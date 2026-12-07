@@ -10,6 +10,7 @@ import type {
     IterationSummary,
     IterationUpdate,
 } from '../types/iteration';
+import type { IterationModelTargetUpdate } from '../types/quota';
 
 export const iterationService = {
     getAll: async (context?: { signal?: AbortSignal }) => {
@@ -69,6 +70,12 @@ export const iterationService = {
         const response = await api.get<IterationPlanningReadinessSummary>(
             `/iterations/${id}/planning-readiness`,
         );
+        return response.data;
+    },
+
+    /** Set (or with null clear) the iteration's target for one supplier model; applies on the next schedule run. */
+    setModelTarget: async (iterationId: number, catalogKey: string, data: IterationModelTargetUpdate) => {
+        const response = await api.put(`/iterations/${iterationId}/model-targets/${encodeURIComponent(catalogKey)}`, data);
         return response.data;
     },
 };

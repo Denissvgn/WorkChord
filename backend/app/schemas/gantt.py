@@ -7,6 +7,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from app.schemas.iteration import InvertedDependency, IterationResponse
+from app.schemas.supplier_quota import QuotaUtilization
 from app.schemas.task import PrerequisiteAcceptanceFlag, TaskBatchUpdateItem
 
 
@@ -205,6 +206,8 @@ class ScheduleResult(BaseModel):
     kept_dates: list[KeptDatesTask] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     # Each assignee's remaining idle working days before its last work, with the task that follows them.
     idle_days: list[AssigneeIdleDays] = Field(default_factory=list, exclude_if=lambda rows: not rows)
+    # Planned utilization per supplier model, for agent rows that plan by supplier quota.
+    quota_utilization: list[QuotaUtilization] = Field(default_factory=list, exclude_if=lambda rows: not rows)
 
 
 class GanttResponse(BaseModel):

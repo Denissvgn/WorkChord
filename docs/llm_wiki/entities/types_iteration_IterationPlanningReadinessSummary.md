@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `frontend/src/types/iteration.ts:104`
+**Location:** `frontend/src/types/iteration.ts:105`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)
@@ -32,6 +32,8 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 | `team_agent_count` | `number` | No | — | — |
 | `agent_rows_undispatchable` | `number` | No | — | — |
 | `undispatchable_agent_rows` | `UndispatchableAgentRow[]` | No | — | — |
+| `quota_utilization` | `QuotaUtilization[]` | No | — | — |
+| `supplier_quota_issues` | `SupplierQuotaIssue[]` | No | — | — |
 | `dispatch_team_key` | `string \| null` | No | — | — |
 | `has_schedule` | `boolean` | Yes | — | — |
 | `risk_count` | `number` | Yes | — | — |

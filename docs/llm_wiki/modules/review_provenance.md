@@ -86,7 +86,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [ReworkReadCache](../entities/ReworkReadCache.md) | 64 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 704 | — | — |
+| [ReviewHistory](../entities/ReviewHistory.md) | 706 | — | — |
 
 ## Functions
 

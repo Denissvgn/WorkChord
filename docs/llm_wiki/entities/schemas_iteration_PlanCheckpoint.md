@@ -1,6 +1,6 @@
 # PlanCheckpoint
 
-**Location:** `backend/app/schemas/iteration.py:149`
+**Location:** `backend/app/schemas/iteration.py:150`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

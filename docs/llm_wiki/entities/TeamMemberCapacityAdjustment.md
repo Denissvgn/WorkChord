@@ -115,3 +115,5 @@ flowchart LR
 | `test_manager_closes_once_and_releases_only_remaining_shared_hours` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
 | `test_released_hours_count_remaining_dates_of_rows_above_zero` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
 | `staffed_iteration` | call | [test_iteration_date_move](../modules/test_iteration_date_move.md) | 1 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

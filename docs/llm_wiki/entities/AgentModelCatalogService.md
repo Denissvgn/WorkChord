@@ -1,6 +1,6 @@
 # AgentModelCatalogService
 
-**Location:** `backend/app/services/agent_model_catalog_service.py:91`
+**Location:** `backend/app/services/agent_model_catalog_service.py:92`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
@@ -34,6 +34,8 @@ Expose secret-free reads and replay-safe admin model mutations.
 | `list_catalog` | *(async)* `(actor: AgentActor, *, include_disabled: bool = False) -> list[AgentModelCatalogResponse]` | — | List bounded provider-neutral model declarations. |
 | `_with_model_cards` | *(async)* `(responses: list[AgentModelCatalogResponse]) -> list[AgentModelCatalogResponse]` | — | Name the model cards that describe each entry, retired ones included. |
 | `get_catalog` | *(async)* `(actor: AgentActor, catalog_key: str) -> AgentModelCatalogResponse` | — | Read one secret-free catalog entry by stable key. |
+| `_with_model_capacity` | *(async)* `(entries: list[AgentModelCatalogEntry]) -> list[AgentModelCatalogResponse]` | — | — |
+| `_with_binding_capacity` | *(async)* `(bindings: list[AgentModelBinding], responses: list[AgentModelBindingResponse]) -> list[AgentModelBindingResponse]` | — | — |
 | `list_bindings` | *(async)* `(actor: AgentActor, *, actor_id: int \| None = None, include_disabled: bool = False) -> list[AgentModelBindingResponse]` | — | List bounded actor binding evidence, including audit-only rows on request. |
 | `get_binding` | *(async)* `(actor: AgentActor, binding_id: int) -> AgentModelBindingResponse` | — | Read one binding, including disabled historical evidence. |
 | `_live_assignments` | *(async)* `(binding_ids: list[int]) -> tuple[list[AgentTaskAssignment], dict[int, AgentActor]]` | — | — |
@@ -99,7 +101,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 32 | — |
+| [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 34 | — |
 
 ### References
 
@@ -118,4 +120,4 @@ flowchart LR
 | `update_agent_model_catalog_entry` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 
-> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.
+> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.

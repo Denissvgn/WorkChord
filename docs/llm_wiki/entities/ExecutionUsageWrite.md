@@ -62,6 +62,8 @@ flowchart LR
     n9["test_human_only_usage_summary_preserves_zero_and_unknown (backend/tests/test_execution_usage.py)"]
     n10["test_usage_zero_unknown_and_currency_validation (backend/tests/test_execution_usage.py)"]
     n11["usage (backend/tests/test_execution_usage.py)"]
+    n12["_report (backend/tests/test_supplier_cost_limits.py)"]
+    n13["_report (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,6 +75,8 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
+    n13 --> n0
     click n0 "../modules/schemas_execution_usage.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
@@ -84,6 +88,8 @@ flowchart LR
     click n9 "../modules/test_execution_usage.md"
     click n10 "../modules/test_execution_usage.md"
     click n11 "../modules/test_execution_usage.md"
+    click n12 "../modules/test_supplier_cost_limits.md"
+    click n13 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -112,3 +118,5 @@ flowchart LR
 | `test_human_only_usage_summary_preserves_zero_and_unknown` | call | [test_execution_usage](../modules/test_execution_usage.md) | 1 |
 | `test_usage_zero_unknown_and_currency_validation` | call | [test_execution_usage](../modules/test_execution_usage.md) | 1 |
 | `usage` | call | [test_execution_usage](../modules/test_execution_usage.md) | 1 |
+| `_report` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
+| `_report` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

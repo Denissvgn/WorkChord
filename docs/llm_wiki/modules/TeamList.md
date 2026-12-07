@@ -15,6 +15,7 @@ The capacity list shows the members assigned to the selected iteration. Before a
 | `../../services/planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
 | `../../services/planningInputService` | `planningInputService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
+| `../../types/quota` | `QuotaUtilization` | Declaration | erased |
 | `../../types/team` | `MemberCapacity`, `MemberWorkload`, `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
@@ -56,8 +57,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -65,16 +66,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TeamListProps](../entities/TeamListProps.md) | Interface | 20 | — | — |
+| [TeamListProps](../entities/TeamListProps.md) | Interface | 21 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TeamList` | `({ iterationId, onEdit, layout = 'cards' }: TeamListProps)` | — | — |
+| `TeamList` | `({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget }: TeamListProps)` | — | — |

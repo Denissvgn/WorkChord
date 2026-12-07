@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2174 | [Open section](#entities) |
-| Modules | 1410 | [Open section](#modules) |
-| Workflows | 323 | [Open section](#workflows) |
+| Entities | 2253 | [Open section](#entities) |
+| Modules | 1433 | [Open section](#modules) |
+| Workflows | 342 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 711 | [Open section](#entry-point-flows) |
+| Entry-point flows | 733 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -22,7 +22,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AbsenceInput](entities/AbsenceInput.md)
 - [AbsenceUpdate](entities/AbsenceUpdate.md)
 - [AccessibleNameViolation](entities/AccessibleNameViolation.md)
+- [AccountKey](entities/AccountKey.md)
 - [AccountSession](entities/AccountSession.md)
+- [AccountShare](entities/AccountShare.md)
 - [ActionLease](entities/ActionLease.md)
 - [ActionLeasePolicy](entities/ActionLeasePolicy.md)
 - [ActionLeaseRequest](entities/ActionLeaseRequest.md)
@@ -338,6 +340,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CasAcceptance](entities/CasAcceptance.md)
 - [CatalogEntry](entities/CatalogEntry.md)
 - [CatalogForm](entities/CatalogForm.md)
+- [CatalogKeys](entities/CatalogKeys.md)
 - [Change](entities/Change.md)
 - [ChangeType](entities/ChangeType.md)
 - [CharterVerificationError](entities/CharterVerificationError.md)
@@ -390,15 +393,18 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ContractTrace](entities/ContractTrace.md)
 - [ControlledFileReader](entities/ControlledFileReader.md)
 - [ControllerState](entities/ControllerState.md)
+- [Conversion](entities/Conversion.md)
 - [ConvertError](entities/ConvertError.md)
 - [ConvertMutationInput](entities/ConvertMutationInput.md)
 - [ConvertTriageDrawerProps](entities/ConvertTriageDrawerProps.md)
 - [CoordinatorReadbackClient](entities/CoordinatorReadbackClient.md)
 - [CorrectionReason](entities/CorrectionReason.md)
 - [CorrelatedProviderAction](entities/CorrelatedProviderAction.md)
+- [CostPosition](entities/CostPosition.md)
 - [CostTier](entities/CostTier.md)
 - [CreateTriageDrawerProps](entities/CreateTriageDrawerProps.md)
 - [CredentialDeliveryError](entities/CredentialDeliveryError.md)
+- [Currency](entities/Currency.md)
 - [CurrentTaskReviewResponse](entities/CurrentTaskReviewResponse.md)
 - [CurrentTopologyMember](entities/CurrentTopologyMember.md)
 - [CurrentTopologySnapshot](entities/CurrentTopologySnapshot.md)
@@ -611,6 +617,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GuideItem](entities/GuideItem.md)
 - [HandoffEvidenceReference](entities/HandoffEvidenceReference.md)
 - [HandoffVerification](entities/HandoffVerification.md)
+- [HarnessKind](entities/HarnessKind.md)
 - [HealthCheckResult](entities/HealthCheckResult.md)
 - [HelpRelatedLink](entities/HelpRelatedLink.md)
 - [HierarchyRepairRequest](entities/HierarchyRepairRequest.md)
@@ -652,6 +659,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [InitiativeGroupInfo](entities/InitiativeGroupInfo.md)
 - [InitiativeResponse](entities/InitiativeResponse.md)
 - [InputProps](entities/InputProps.md)
+- [Instance](entities/Instance.md)
 - [IntendedModel](entities/IntendedModel.md)
 - [InteractiveCalendarProps](entities/InteractiveCalendarProps.md)
 - [Intervention](entities/Intervention.md)
@@ -664,6 +672,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationEditorState](entities/IterationEditorState.md)
 - [IterationFormProps](entities/IterationFormProps.md)
 - [IterationListProps](entities/IterationListProps.md)
+- [IterationModelTargetList](entities/IterationModelTargetList.md)
+- [IterationModelTargetService](entities/IterationModelTargetService.md)
 - [IterationPage](entities/IterationPage.md)
 - [IterationPeriod](entities/IterationPeriod.md)
 - [IterationProfileRedirectHandler](entities/IterationProfileRedirectHandler.md)
@@ -739,6 +749,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ManualPublicationHandoff](entities/ManualPublicationHandoff.md)
 - [MappedModelFactory](entities/MappedModelFactory.md)
 - [MasterProgressProps](entities/MasterProgressProps.md)
+- [MeasuredWindow](entities/MeasuredWindow.md)
 - [Member](entities/Member.md)
 - [MemberConnection](entities/MemberConnection.md)
 - [MemberConnectionAction](entities/MemberConnectionAction.md)
@@ -861,6 +872,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PathRules](entities/PathRules.md)
 - [Pending](entities/Pending.md)
 - [PendingTaskWrite](entities/PendingTaskWrite.md)
+- [Percent](entities/Percent.md)
 - [PeriodCommitments](entities/PeriodCommitments.md)
 - [PersistedState](entities/PersistedState.md)
 - [PersistedTaskRoutingAssessmentFields](entities/PersistedTaskRoutingAssessmentFields.md)
@@ -899,6 +911,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PortfolioFilters](entities/PortfolioFilters.md)
 - [PortfolioView](entities/PortfolioView.md)
 - [Positive](entities/Positive.md)
+- [PositiveAmount](entities/PositiveAmount.md)
 - [PositiveRevision](entities/PositiveRevision.md)
 - [PostgreSQLContractBundle](entities/PostgreSQLContractBundle.md)
 - [PostgreSQLContractManifest](entities/PostgreSQLContractManifest.md)
@@ -977,6 +990,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QueryStaleStateProps](entities/QueryStaleStateProps.md)
 - [Queue](entities/Queue.md)
 - [QuickCaptureTarget](entities/QuickCaptureTarget.md)
+- [QuotaBasis](entities/QuotaBasis.md)
+- [QuotaDecimal](entities/QuotaDecimal.md)
+- [QuotaEffect](entities/QuotaEffect.md)
+- [QuotaPlan](entities/QuotaPlan.md)
+- [QuotaPlanner](entities/QuotaPlanner.md)
 - [RateLimitWindow](entities/RateLimitWindow.md)
 - [ReactivationRequirement](entities/ReactivationRequirement.md)
 - [ReactivationRequirementKind](entities/ReactivationRequirementKind.md)
@@ -984,6 +1002,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReactivationService](entities/ReactivationService.md)
 - [Readiness](entities/Readiness.md)
 - [ReadyTopology](entities/ReadyTopology.md)
+- [Reason](entities/Reason.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
@@ -1219,6 +1238,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SignatureVerificationError](entities/SignatureVerificationError.md)
 - [SignedActionLease](entities/SignedActionLease.md)
 - [SignedAgentPreflightReport](entities/SignedAgentPreflightReport.md)
+- [SignedAmount](entities/SignedAmount.md)
 - [SignedAutonomousEvidence](entities/SignedAutonomousEvidence.md)
 - [SignedAutonomyCharter](entities/SignedAutonomyCharter.md)
 - [SignedBootstrapActionManifest](entities/SignedBootstrapActionManifest.md)
@@ -1241,6 +1261,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SkillBundleReleaseIndex](entities/SkillBundleReleaseIndex.md)
 - [SkillLevel](entities/SkillLevel.md)
 - [SkillPackError](entities/SkillPackError.md)
+- [Slug](entities/Slug.md)
 - [SnapshotIdentity](entities/SnapshotIdentity.md)
 - [SnapshotPathError](entities/SnapshotPathError.md)
 - [SnapshotRestoreRequest](entities/SnapshotRestoreRequest.md)
@@ -1271,6 +1292,53 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Subscription](entities/Subscription.md)
 - [SubscriptionInput](entities/SubscriptionInput.md)
 - [SupervisorNextAction](entities/SupervisorNextAction.md)
+- [SupplierAccount](entities/SupplierAccount.md)
+- [SupplierAccountCreate](entities/SupplierAccountCreate.md)
+- [SupplierAccountMerge](entities/SupplierAccountMerge.md)
+- [SupplierAccountResponse](entities/SupplierAccountResponse.md)
+- [SupplierAccountUpdate](entities/SupplierAccountUpdate.md)
+- [SupplierActorLink](entities/SupplierActorLink.md)
+- [SupplierActorSummary](entities/SupplierActorSummary.md)
+- [SupplierAllocationResponse](entities/SupplierAllocationResponse.md)
+- [SupplierAllocationSet](entities/SupplierAllocationSet.md)
+- [SupplierCapacity](entities/SupplierCapacity.md)
+- [SupplierCapacityRead](entities/SupplierCapacityRead.md)
+- [SupplierCapacityService](entities/SupplierCapacityService.md)
+- [SupplierCapacityWeight](entities/SupplierCapacityWeight.md)
+- [SupplierCapacityWindow](entities/SupplierCapacityWindow.md)
+- [SupplierCorrectionCreate](entities/SupplierCorrectionCreate.md)
+- [SupplierCostAllocation](entities/SupplierCostAllocation.md)
+- [SupplierCostLimits](entities/SupplierCostLimits.md)
+- [SupplierDispatchHold](entities/SupplierDispatchHold.md)
+- [SupplierDispatchHoldResponse](entities/SupplierDispatchHoldResponse.md)
+- [SupplierLedgerEntryResponse](entities/SupplierLedgerEntryResponse.md)
+- [SupplierLedgerPage](entities/SupplierLedgerPage.md)
+- [SupplierLimitNotice](entities/SupplierLimitNotice.md)
+- [SupplierLimitNoticeResponse](entities/SupplierLimitNoticeResponse.md)
+- [SupplierLimitService](entities/SupplierLimitService.md)
+- [SupplierMeasurementResponse](entities/SupplierMeasurementResponse.md)
+- [SupplierModelSetting](entities/SupplierModelSetting.md)
+- [SupplierModelSettingUpdate](entities/SupplierModelSettingUpdate.md)
+- [SupplierObservationCreate](entities/SupplierObservationCreate.md)
+- [SupplierQuotaError](entities/SupplierQuotaError.md)
+- [SupplierQuotaIssue](entities/SupplierQuotaIssue.md)
+- [SupplierQuotaIssueCode](entities/SupplierQuotaIssueCode.md)
+- [SupplierQuotaLedgerEntry](entities/SupplierQuotaLedgerEntry.md)
+- [SupplierQuotaMeasurement](entities/SupplierQuotaMeasurement.md)
+- [SupplierQuotaService](entities/SupplierQuotaService.md)
+- [SupplierQuotaWindow](entities/SupplierQuotaWindow.md)
+- [SupplierQuotaWindowState](entities/SupplierQuotaWindowState.md)
+- [SupplierResolution](entities/SupplierResolution.md)
+- [SupplierRunCharge](entities/SupplierRunCharge.md)
+- [SupplierRunChargeResponse](entities/SupplierRunChargeResponse.md)
+- [SupplierRunMeasurement](entities/SupplierRunMeasurement.md)
+- [SupplierRunPage](entities/SupplierRunPage.md)
+- [SupplierRunService](entities/SupplierRunService.md)
+- [SupplierWeightSample](entities/SupplierWeightSample.md)
+- [SupplierWeightSampleResponse](entities/SupplierWeightSampleResponse.md)
+- [SupplierWindowResponse](entities/SupplierWindowResponse.md)
+- [SupplierWindowStateResponse](entities/SupplierWindowStateResponse.md)
+- [SupplierWindowUpdate](entities/SupplierWindowUpdate.md)
 - [SupportedLanguage](entities/SupportedLanguage.md)
 - [SystemLanguageProviderProps](entities/SystemLanguageProviderProps.md)
 - [SystemSetting](entities/SystemSetting.md)
@@ -1520,6 +1588,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WikiGraph](entities/WikiGraph.md)
 - [WikiLockRootPreflight](entities/WikiLockRootPreflight.md)
 - [WikiSelectionTests](entities/WikiSelectionTests.md)
+- [Window](entities/Window.md)
+- [WindowKey](entities/WindowKey.md)
 - [WindowPreset](entities/WindowPreset.md)
 - [WorkChordClient](entities/WorkChordClient.md)
 - [WorkChordException](entities/WorkChordException.md)
@@ -1650,6 +1720,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [models_saved_view_SavedView](entities/models_saved_view_SavedView.md)
 - [models_saved_view_SavedViewScope](entities/models_saved_view_SavedViewScope.md)
 - [models_saved_view_SavedViewType](entities/models_saved_view_SavedViewType.md)
+- [models_supplier_quota_Amount](entities/models_supplier_quota_Amount.md)
+- [models_supplier_quota_IterationModelTarget](entities/models_supplier_quota_IterationModelTarget.md)
 - [models_task_Task](entities/models_task_Task.md)
 - [models_task_TaskStatus](entities/models_task_TaskStatus.md)
 - [models_task_brief_TaskReviewRecord](entities/models_task_brief_TaskReviewRecord.md)
@@ -1669,6 +1741,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [planShareService_PlanShare](entities/planShareService_PlanShare.md)
 - [planningInputService_MemberPlanningIntent](entities/planningInputService_MemberPlanningIntent.md)
 - [planning_inputs_MemberPlanningIntent](entities/planning_inputs_MemberPlanningIntent.md)
+- [quota_IterationModelTargetUpdate](entities/quota_IterationModelTargetUpdate.md)
+- [quota_QuotaUtilization](entities/quota_QuotaUtilization.md)
 - [requestSource_RequestSource](entities/requestSource_RequestSource.md)
 - [requestSource_RequestSourceCreate](entities/requestSource_RequestSourceCreate.md)
 - [requestSource_RequestSourceLink](entities/requestSource_RequestSourceLink.md)
@@ -1813,6 +1887,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_saved_view_SavedViewUpdate](entities/schemas_saved_view_SavedViewUpdate.md)
 - [schemas_scheduling_rules_SchedulingRulesResponse](entities/schemas_scheduling_rules_SchedulingRulesResponse.md)
 - [schemas_session_UserSession](entities/schemas_session_UserSession.md)
+- [schemas_supplier_quota_Amount](entities/schemas_supplier_quota_Amount.md)
+- [schemas_supplier_quota_IterationModelTarget](entities/schemas_supplier_quota_IterationModelTarget.md)
+- [schemas_supplier_quota_IterationModelTargetUpdate](entities/schemas_supplier_quota_IterationModelTargetUpdate.md)
+- [schemas_supplier_quota_QuotaUtilization](entities/schemas_supplier_quota_QuotaUtilization.md)
 - [schemas_system_settings_AILanguageMode](entities/schemas_system_settings_AILanguageMode.md)
 - [schemas_system_settings_AppRuntimeSettingsUpdate](entities/schemas_system_settings_AppRuntimeSettingsUpdate.md)
 - [schemas_system_settings_GitHubRuntimeSettingsUpdate](entities/schemas_system_settings_GitHubRuntimeSettingsUpdate.md)
@@ -1892,6 +1970,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [sessionService_UserSession](entities/sessionService_UserSession.md)
 - [snapshotService_SnapshotRestoreResponse](entities/snapshotService_SnapshotRestoreResponse.md)
 - [snapshot_SnapshotRestoreResponse](entities/snapshot_SnapshotRestoreResponse.md)
+- [supplier_accounts_Database](entities/supplier_accounts_Database.md)
 - [systemSettings_AILanguageMode](entities/systemSettings_AILanguageMode.md)
 - [systemSettings_AppRuntimeSettingsUpdate](entities/systemSettings_AppRuntimeSettingsUpdate.md)
 - [systemSettings_GitHubRuntimeSettingsUpdate](entities/systemSettings_GitHubRuntimeSettingsUpdate.md)
@@ -2248,6 +2327,11 @@ Retained history; these declarations are absent from the selected source invento
 - [20261206_0049_workspace_admin_grants](modules/20261206_0049_workspace_admin_grants.md) - Record who granted a workspace role and when.
 - [20261206_0050_admin_step_up](modules/20261206_0050_admin_step_up.md) - Hold a short admin elevation on a session and confirm a trusted-local admin.
 - [20261206_0051_admin_key_usage](modules/20261206_0051_admin_key_usage.md) - Record when the static admin key was last used and by what kind of client.
+- [20261206_0052_supplier_accounts](modules/20261206_0052_supplier_accounts.md) - Keep supplier accounts, their quota windows and window states, and an append-only quota ledger.
+- [20261206_0053_supplier_run_charges](modules/20261206_0053_supplier_run_charges.md) - Keep what each agent run charged to its supplier account, and the weight samples measured around runs.
+- [20261206_0054_supplier_model_settings](modules/20261206_0054_supplier_model_settings.md) - Keep each catalog model's consumption weight per supplier account.
+- [20261206_0055_supplier_cost_limits](modules/20261206_0055_supplier_cost_limits.md) - Keep per-agent cost allocations of API supplier accounts, weekly dispatch holds and limit notices.
+- [20261206_0056_iteration_model_targets](modules/20261206_0056_iteration_model_targets.md) - Keep each iteration's planning target per catalog model and supplier account.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2490,6 +2574,9 @@ Retained history; these declarations are absent from the selected source invento
 - [QueryState](modules/QueryState.md) - `frontend/src/components/feedback/QueryState.tsx`
 - [QuickCapture](modules/QuickCapture.md) - `frontend/src/components/tasks/QuickCapture.tsx`
 - [QuickCapture.test](modules/QuickCapture.test.md) - `frontend/src/components/tasks/QuickCapture.test.tsx`
+- [QuotaCapacity.test](modules/QuotaCapacity.test.md) - `frontend/src/components/capacity/QuotaCapacity.test.tsx`
+- [QuotaTargetEditor](modules/QuotaTargetEditor.md) - `frontend/src/components/capacity/QuotaTargetEditor.tsx`
+- [QuotaUtilizationPanel](modules/QuotaUtilizationPanel.md) - `frontend/src/components/capacity/QuotaUtilizationPanel.tsx`
 - [ReadOnlyFieldset](modules/ReadOnlyFieldset.md) - `frontend/src/components/settings/ReadOnlyFieldset.tsx`
 - [ReadOnlySessionFieldset](modules/ReadOnlySessionFieldset.md) - `frontend/src/components/admin/ReadOnlySessionFieldset.tsx`
 - [RefusalNextStepNote](modules/RefusalNextStepNote.md) - `frontend/src/components/tasks/RefusalNextStepNote.tsx`
@@ -2956,6 +3043,7 @@ Retained history; these declarations are absent from the selected source invento
 - [models_routing_qualification](modules/models_routing_qualification.md) - A deployment's declared qualification keys and their append-only revisions.
 - [models_runtime_observation](modules/models_runtime_observation.md) - Advisory observations of agent runtime sessions, reported by independent observers.
 - [models_saved_view](modules/models_saved_view.md) - Saved view model for reusable list and dashboard filters.
+- [models_supplier_quota](modules/models_supplier_quota.md) - Supplier accounts: one shared quota per way agents are paid, and the ledger of what changed it.
 - [models_system_settings](modules/models_system_settings.md) - Runtime system settings model.
 - [models_task](modules/models_task.md) - Task model.
 - [models_task_brief](modules/models_task_brief.md) - Append-only brief, progress and ordinary review history.
@@ -3035,6 +3123,9 @@ Retained history; these declarations are absent from the selected source invento
 - [qualify](modules/qualify.md) - Freeze, assemble, sign, and verify PostgreSQL capacity qualification.
 - [qualify_iteration_job](modules/qualify_iteration_job.md) - Issue one selected workflow job receipt in a coordinator-owned disposable runner.
 - [query_limits](modules/query_limits.md) - Explicit response cardinality bounds for synchronous API surfaces.
+- [quota](modules/quota.md) - /** Amounts arrive as decimal strings (exact on every database); numbers are accepted too. */
+- [quotaPlanning](modules/quotaPlanning.md) - `frontend/src/components/capacity/quotaPlanning.ts`
+- [quota_planning](modules/quota_planning.md) - Planning agent work by supplier quota instead of days of availability.
 - [record_release_deployment](modules/record_release_deployment.md) - Record a verified self-hosted deployment on its WorkChord release.
 - [recovery](modules/recovery.md) - Transactional application recovery points and explicit schedule commitments.
 - [refusal_next_steps](modules/refusal_next_steps.md) - The legal next step for every verification and review refusal, kept in one place.
@@ -3137,6 +3228,7 @@ Retained history; these declarations are absent from the selected source invento
 - [schemas_saved_view](modules/schemas_saved_view.md) - Saved view schemas and filter payload validation primitives.
 - [schemas_scheduling_rules](modules/schemas_scheduling_rules.md) - Scheduling rules schemas for API.
 - [schemas_session](modules/schemas_session.md) - `backend/app/schemas/session.py`
+- [schemas_supplier_quota](modules/schemas_supplier_quota.md) - Supplier accounts, their quota windows, agent measurements and the quota ledger.
 - [schemas_system_settings](modules/schemas_system_settings.md) - Schemas for runtime system settings.
 - [schemas_task](modules/schemas_task.md) - Task schemas.
 - [schemas_task_brief](modules/schemas_task_brief.md) - Canonical brief inputs and separate execution evidence/review contracts.
@@ -3197,6 +3289,11 @@ Retained history; these declarations are absent from the selected source invento
 - [statusScopes](modules/statusScopes.md) - `frontend/src/features/agentTeamSetup/statusScopes.ts`
 - [statusScopes.test](modules/statusScopes.test.md) - `frontend/src/features/agentTeamSetup/statusScopes.test.ts`
 - [stepUp](modules/stepUp.md) - /** * The one place that asks a person to confirm a sensitive admin change. The API client reports a * refused write here, the prompt component shows the question, and the write is sent again once the * person has confirmed, so the form that made it stays exactly as it was. */
+- [supplier_accounts](modules/supplier_accounts.md) - Supplier accounts: agent quota measurements, admin commands and reads for operators and PM agents.
+- [supplier_capacity_service](modules/supplier_capacity_service.md) - Model capacity: how much planned work a catalog model, and each agent bound to it, can still take.
+- [supplier_limit_service](modules/supplier_limit_service.md) - Limits on what agents may draw from their supplier account, and where work is refused because of them.
+- [supplier_quota_service](modules/supplier_quota_service.md) - Supplier accounts, their quota windows, agent measurements and the append-only quota ledger.
+- [supplier_run_service](modules/supplier_run_service.md) - Turn each agent run into exactly one change of its supplier account's quota.
 - [support___init__](modules/support___init__.md) - Reusable test infrastructure for database and concurrency qualification.
 - [support_database](modules/support_database.md) - Safety-fenced lifecycle management for disposable test databases.
 - [surfaces.ru](modules/surfaces.ru.md) - /** Russian copy for per-surface UI strings; its own chunk keeps the main Russian catalog under the route budget. */
@@ -3423,6 +3520,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_project_working_timezone](modules/test_project_working_timezone.md) - Declared project working zones survive transport and drive local work dates.
 - [test_public_origin](modules/test_public_origin.md) - Client-facing links use the configured external origin.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
+- [test_quota_planning](modules/test_quota_planning.md) - Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_record_release_deployment](modules/test_record_release_deployment.md) - The self-hosted acceptance flow records only safe facts of an accepted deployment on its release.
 - [test_refusal_next_steps](modules/test_refusal_next_steps.md) - Every verification and review refusal names the legal next step, over REST, MCP and the task page.
@@ -3479,6 +3577,10 @@ Retained history; these declarations are absent from the selected source invento
 - [test_strict_caller_matrix](modules/test_strict_caller_matrix.md) - Operator caller observations are enforced in both dialects and sampled explicitly.
 - [test_strict_delivery_evidence](modules/test_strict_delivery_evidence.md) - Delivery identity follows the current authenticated submission.
 - [test_supervised_shadow_rework](modules/test_supervised_shadow_rework.md) - A prior supervised worker resumes the exact strict handback on its original publisher.
+- [test_supplier_capacity](modules/test_supplier_capacity.md) - Model capacity: weights learned from recorded usage, person overrides, and available units and hours.
+- [test_supplier_cost_limits](modules/test_supplier_cost_limits.md) - Supplier limits: API cost totals and per-agent allocations, reservations at run start, weekly dispatch holds.
+- [test_supplier_quota](modules/test_supplier_quota.md) - Supplier accounts: agent measurements, admin commands, lazy window resets, resolution and concurrency.
+- [test_supplier_run_charges](modules/test_supplier_run_charges.md) - Each agent run changes its supplier account's quota once: estimates, measurements, usage reports and flags.
 - [test_task_assignee_kind](modules/test_task_assignee_kind.md) - Task responses say whether the assignee is a person or an agent, to every reader of the task.
 - [test_task_discussion](modules/test_task_discussion.md) - Discussion is attributable, versioned, private and independent from execution.
 - [test_task_domain](modules/test_task_domain.md) - Domain commands preserve identity, evidence independence and bounded read contracts.
@@ -3681,8 +3783,10 @@ Retained history; these declarations are absent from the selected source invento
 - [CapacityAdjustmentService__refuse_reducing_issued_work](workflows/CapacityAdjustmentService__refuse_reducing_issued_work.md) - entry: `capacity_adjustments.CapacityAdjustmentService._refuse_reducing_issued_work`
 - [CapacityService__overallocation_context](workflows/CapacityService__overallocation_context.md) - entry: `capacity_service.CapacityService._overallocation_context`
 - [CapacityService__projection](workflows/CapacityService__projection.md) - entry: `capacity_service.CapacityService._projection`
+- [CapacityService_capacity_basis](workflows/CapacityService_capacity_basis.md) - entry: `capacity_service.CapacityService.capacity_basis`
 - [CapacityService_invalidate_profile](workflows/CapacityService_invalidate_profile.md) - entry: `capacity_service.CapacityService.invalidate_profile`
 - [CapacityService_save_absence](workflows/CapacityService_save_absence.md) - entry: `capacity_service.CapacityService.save_absence`
+- [CapacityService_schedule_issues](workflows/CapacityService_schedule_issues.md) - entry: `capacity_service.CapacityService.schedule_issues`
 - [CapacityService_set_calendar](workflows/CapacityService_set_calendar.md) - entry: `capacity_service.CapacityService.set_calendar`
 - [CapacityTransferService__transfer](workflows/CapacityTransferService__transfer.md) - entry: `capacity_transfers.CapacityTransferService._transfer`
 - [CapacityTransferService__withdraw](workflows/CapacityTransferService__withdraw.md) - entry: `capacity_transfers.CapacityTransferService._withdraw`
@@ -3723,6 +3827,7 @@ Retained history; these declarations are absent from the selected source invento
 - [IncrementalScheduler__reschedule_subset](workflows/IncrementalScheduler__reschedule_subset.md) - entry: `scheduler_service.IncrementalScheduler._reschedule_subset`
 - [IterationDateMoveService__row_hours](workflows/IterationDateMoveService__row_hours.md) - entry: `iteration_date_move.IterationDateMoveService._row_hours`
 - [IterationDateMoveService_preview](workflows/IterationDateMoveService_preview.md) - entry: `iteration_date_move.IterationDateMoveService.preview`
+- [IterationModelTargetService_set](workflows/IterationModelTargetService_set.md) - entry: `quota_planning.IterationModelTargetService.set`
 - [IterationService__reconcile_tasks_for_project_scope](workflows/IterationService__reconcile_tasks_for_project_scope.md) - entry: `iteration_service.IterationService._reconcile_tasks_for_project_scope`
 - [IterationService__released_hours](workflows/IterationService__released_hours.md) - entry: `iteration_service.IterationService._released_hours`
 - [IterationService_close](workflows/IterationService_close.md) - entry: `iteration_service.IterationService.close`
@@ -3755,6 +3860,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ProjectService_delete](workflows/ProjectService_delete.md) - entry: `project_service.ProjectService.delete`
 - [ProjectService_get_summary](workflows/ProjectService_get_summary.md) - entry: `project_service.ProjectService.get_summary`
 - [ProjectService_update](workflows/ProjectService_update.md) - entry: `project_service.ProjectService.update`
+- [QuotaPlanner_plan](workflows/QuotaPlanner_plan.md) - entry: `quota_planning.QuotaPlanner.plan`
 - [ReactivationService__evaluate](workflows/ReactivationService__evaluate.md) - entry: `task_reactivation_service.ReactivationService._evaluate`
 - [ReactivationService_record_owner_decision](workflows/ReactivationService_record_owner_decision.md) - entry: `task_reactivation_service.ReactivationService.record_owner_decision`
 - [ReleaseDeploymentService_record](workflows/ReleaseDeploymentService_record.md) - entry: `release_deployment_service.ReleaseDeploymentService.record`
@@ -3770,6 +3876,21 @@ Retained history; these declarations are absent from the selected source invento
 - [SnapshotService_build_snapshot_data](workflows/SnapshotService_build_snapshot_data.md) - entry: `snapshot_service.SnapshotService.build_snapshot_data`
 - [SnapshotService_create_snapshot](workflows/SnapshotService_create_snapshot.md) - entry: `snapshot_service.SnapshotService.create_snapshot`
 - [SnapshotService_restore](workflows/SnapshotService_restore.md) - entry: `snapshot_service.SnapshotService.restore`
+- [SupplierCapacityService_read](workflows/SupplierCapacityService_read.md) - entry: `supplier_capacity_service.SupplierCapacityService.read`
+- [SupplierLimitService__notice](workflows/SupplierLimitService__notice.md) - entry: `supplier_limit_service.SupplierLimitService._notice`
+- [SupplierLimitService_list_allocations](workflows/SupplierLimitService_list_allocations.md) - entry: `supplier_limit_service.SupplierLimitService.list_allocations`
+- [SupplierLimitService_refusal_for](workflows/SupplierLimitService_refusal_for.md) - entry: `supplier_limit_service.SupplierLimitService.refusal_for`
+- [SupplierLimitService_set_allocation](workflows/SupplierLimitService_set_allocation.md) - entry: `supplier_limit_service.SupplierLimitService.set_allocation`
+- [SupplierQuotaService_account_view](workflows/SupplierQuotaService_account_view.md) - entry: `supplier_quota_service.SupplierQuotaService.account_view`
+- [SupplierQuotaService_create_account](workflows/SupplierQuotaService_create_account.md) - entry: `supplier_quota_service.SupplierQuotaService.create_account`
+- [SupplierQuotaService_record_correction](workflows/SupplierQuotaService_record_correction.md) - entry: `supplier_quota_service.SupplierQuotaService.record_correction`
+- [SupplierQuotaService_record_measurement](workflows/SupplierQuotaService_record_measurement.md) - entry: `supplier_quota_service.SupplierQuotaService.record_measurement`
+- [SupplierRunService__book_report](workflows/SupplierRunService__book_report.md) - entry: `supplier_run_service.SupplierRunService._book_report`
+- [SupplierRunService__ensure_charge](workflows/SupplierRunService__ensure_charge.md) - entry: `supplier_run_service.SupplierRunService._ensure_charge`
+- [SupplierRunService__weight_sample](workflows/SupplierRunService__weight_sample.md) - entry: `supplier_run_service.SupplierRunService._weight_sample`
+- [SupplierRunService_on_run_started](workflows/SupplierRunService_on_run_started.md) - entry: `supplier_run_service.SupplierRunService.on_run_started`
+- [SupplierRunService_on_usage_report](workflows/SupplierRunService_on_usage_report.md) - entry: `supplier_run_service.SupplierRunService.on_usage_report`
+- [SupplierRunService_sweep](workflows/SupplierRunService_sweep.md) - entry: `supplier_run_service.SupplierRunService.sweep`
 - [TaskBriefService__record_closed_acceptance](workflows/TaskBriefService__record_closed_acceptance.md) - entry: `task_brief_service.TaskBriefService._record_closed_acceptance`
 - [TaskBriefService_apply_brief](workflows/TaskBriefService_apply_brief.md) - entry: `task_brief_service.TaskBriefService.apply_brief`
 - [TaskBriefService_record_review](workflows/TaskBriefService_record_review.md) - entry: `task_brief_service.TaskBriefService.record_review`
@@ -4032,6 +4153,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-create_request_source_link](flows/http-create_request_source_link.md) - entry: `create_request_source_link`
 - [http-create_saved_view](flows/http-create_saved_view.md) - entry: `create_saved_view`
 - [http-create_subtask](flows/http-create_subtask.md) - entry: `create_subtask`
+- [http-create_supplier_account](flows/http-create_supplier_account.md) - entry: `create_supplier_account`
 - [http-create_task](flows/http-create_task.md) - entry: `create_task`
 - [http-create_task_comment](flows/http-create_task_comment.md) - entry: `create_task_comment`
 - [http-create_task_external_link](flows/http-create_task_external_link.md) - entry: `create_task_external_link`
@@ -4116,6 +4238,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-get_gantt_data](flows/http-get_gantt_data.md) - entry: `get_gantt_data`
 - [http-get_initiative](flows/http-get_initiative.md) - entry: `get_initiative`
 - [http-get_iteration](flows/http-get_iteration.md) - entry: `get_iteration`
+- [http-get_iteration_model_target](flows/http-get_iteration_model_target.md) - entry: `get_iteration_model_target`
 - [http-get_iteration_page](flows/http-get_iteration_page.md) - entry: `get_iteration_page`
 - [http-get_iteration_plan_readiness](flows/http-get_iteration_plan_readiness.md) - entry: `get_iteration_plan_readiness`
 - [http-get_iteration_planning_readiness](flows/http-get_iteration_planning_readiness.md) - entry: `get_iteration_planning_readiness`
@@ -4146,6 +4269,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-get_saved_view](flows/http-get_saved_view.md) - entry: `get_saved_view`
 - [http-get_scheduling_rules](flows/http-get_scheduling_rules.md) - entry: `get_scheduling_rules`
 - [http-get_subtasks](flows/http-get_subtasks.md) - entry: `get_subtasks`
+- [http-get_supplier_account](flows/http-get_supplier_account.md) - entry: `get_supplier_account`
 - [http-get_system_settings](flows/http-get_system_settings.md) - entry: `get_system_settings`
 - [http-get_task](flows/http-get_task.md) - entry: `get_task`
 - [http-get_task_assignee_recommendations](flows/http-get_task_assignee_recommendations.md) - entry: `get_task_assignee_recommendations`
@@ -4184,6 +4308,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-inspect_agent_skill_bundle_file](flows/http-inspect_agent_skill_bundle_file.md) - entry: `inspect_agent_skill_bundle_file`
 - [http-keys](flows/http-keys.md) - entry: `keys`
 - [http-link_profile](flows/http-link_profile.md) - entry: `link_profile`
+- [http-link_supplier_actor](flows/http-link_supplier_actor.md) - entry: `link_supplier_actor`
 - [http-list_agent_actors](flows/http-list_agent_actors.md) - entry: `list_agent_actors`
 - [http-list_agent_assignments](flows/http-list_agent_assignments.md) - entry: `list_agent_assignments`
 - [http-list_agent_assignments_page](flows/http-list_agent_assignments_page.md) - entry: `list_agent_assignments_page`
@@ -4197,6 +4322,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-list_entries](flows/http-list_entries.md) - entry: `list_entries`
 - [http-list_github_status_automation_rules](flows/http-list_github_status_automation_rules.md) - entry: `list_github_status_automation_rules`
 - [http-list_initiatives](flows/http-list_initiatives.md) - entry: `list_initiatives`
+- [http-list_iteration_model_targets](flows/http-list_iteration_model_targets.md) - entry: `list_iteration_model_targets`
 - [http-list_label_groups](flows/http-list_label_groups.md) - entry: `list_label_groups`
 - [http-list_labels](flows/http-list_labels.md) - entry: `list_labels`
 - [http-list_maintenance_windows](flows/http-list_maintenance_windows.md) - entry: `list_maintenance_windows`
@@ -4223,6 +4349,10 @@ Retained history; these declarations are absent from the selected source invento
 - [http-list_saved_view_dashboard_cards](flows/http-list_saved_view_dashboard_cards.md) - entry: `list_saved_view_dashboard_cards`
 - [http-list_saved_views](flows/http-list_saved_views.md) - entry: `list_saved_views`
 - [http-list_snapshots](flows/http-list_snapshots.md) - entry: `list_snapshots`
+- [http-list_supplier_accounts](flows/http-list_supplier_accounts.md) - entry: `list_supplier_accounts`
+- [http-list_supplier_allocations](flows/http-list_supplier_allocations.md) - entry: `list_supplier_allocations`
+- [http-list_supplier_ledger](flows/http-list_supplier_ledger.md) - entry: `list_supplier_ledger`
+- [http-list_supplier_runs](flows/http-list_supplier_runs.md) - entry: `list_supplier_runs`
 - [http-list_task_comments](flows/http-list_task_comments.md) - entry: `list_task_comments`
 - [http-list_task_external_links](flows/http-list_task_external_links.md) - entry: `list_task_external_links`
 - [http-list_task_routing_assessments](flows/http-list_task_routing_assessments.md) - entry: `list_task_routing_assessments`
@@ -4241,6 +4371,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-mark_triage_item_duplicate](flows/http-mark_triage_item_duplicate.md) - entry: `mark_triage_item_duplicate`
 - [http-me](flows/http-me.md) - entry: `me`
 - [http-member_planning_context](flows/http-member_planning_context.md) - entry: `member_planning_context`
+- [http-merge_supplier_accounts](flows/http-merge_supplier_accounts.md) - entry: `merge_supplier_accounts`
 - [http-merge_tasks](flows/http-merge_tasks.md) - entry: `merge_tasks`
 - [http-metric_matches](flows/http-metric_matches.md) - entry: `metric_matches`
 - [http-metrics_endpoint](flows/http-metrics_endpoint.md) - entry: `metrics_endpoint`
@@ -4270,6 +4401,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-read](flows/http-read.md) - entry: `read`
 - [http-read_fault](flows/http-read_fault.md) - entry: `read_fault`
 - [http-read_snapshot](flows/http-read_snapshot.md) - entry: `read_snapshot`
+- [http-read_supplier_capacity](flows/http-read_supplier_capacity.md) - entry: `read_supplier_capacity`
 - [http-readiness_check](flows/http-readiness_check.md) - entry: `readiness_check`
 - [http-receive_github_webhook](flows/http-receive_github_webhook.md) - entry: `receive_github_webhook`
 - [http-reconcile_run_provenance](flows/http-reconcile_run_provenance.md) - entry: `reconcile_run_provenance`
@@ -4283,6 +4415,9 @@ Retained history; these declarations are absent from the selected source invento
 - [http-record_owner_decision](flows/http-record_owner_decision.md) - entry: `record_owner_decision`
 - [http-record_release_deployment](flows/http-record_release_deployment.md) - entry: `record_release_deployment`
 - [http-record_runtime_observation](flows/http-record_runtime_observation.md) - entry: `record_runtime_observation`
+- [http-record_supplier_correction](flows/http-record_supplier_correction.md) - entry: `record_supplier_correction`
+- [http-record_supplier_observation](flows/http-record_supplier_observation.md) - entry: `record_supplier_observation`
+- [http-record_supplier_quota_measurement](flows/http-record_supplier_quota_measurement.md) - entry: `record_supplier_quota_measurement`
 - [http-record_task_progress](flows/http-record_task_progress.md) - entry: `record_task_progress`
 - [http-record_task_replacement-agent_planning](flows/http-record_task_replacement-agent_planning.md) - entry: `record_task_replacement`
 - [http-record_task_replacement-task_domain](flows/http-record_task_replacement-task_domain.md) - entry: `record_task_replacement`
@@ -4293,6 +4428,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-release_task_claim](flows/http-release_task_claim.md) - entry: `release_task_claim`
 - [http-remove_delivery_dependency](flows/http-remove_delivery_dependency.md) - entry: `remove_delivery_dependency`
 - [http-remove_dependency](flows/http-remove_dependency.md) - entry: `remove_dependency`
+- [http-remove_supplier_allocation](flows/http-remove_supplier_allocation.md) - entry: `remove_supplier_allocation`
 - [http-renew_my_agent_work](flows/http-renew_my_agent_work.md) - entry: `renew_my_agent_work`
 - [http-renew_task_claim](flows/http-renew_task_claim.md) - entry: `renew_task_claim`
 - [http-reorder_tasks](flows/http-reorder_tasks.md) - entry: `reorder_tasks`
@@ -4302,6 +4438,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-report_agent_discovery](flows/http-report_agent_discovery.md) - entry: `report_agent_discovery`
 - [http-requeue_agent_recovery_task](flows/http-requeue_agent_recovery_task.md) - entry: `requeue_agent_recovery_task`
 - [http-reset_scheduling_rules](flows/http-reset_scheduling_rules.md) - entry: `reset_scheduling_rules`
+- [http-resolve_supplier_account](flows/http-resolve_supplier_account.md) - entry: `resolve_supplier_account`
 - [http-restore_backlog](flows/http-restore_backlog.md) - entry: `restore_backlog`
 - [http-restore_snapshot](flows/http-restore_snapshot.md) - entry: `restore_snapshot`
 - [http-retarget_delivery_dependency](flows/http-retarget_delivery_dependency.md) - entry: `retarget_delivery_dependency`
@@ -4321,6 +4458,9 @@ Retained history; these declarations are absent from the selected source invento
 - [http-search_request_sources](flows/http-search_request_sources.md) - entry: `search_request_sources`
 - [http-sessions](flows/http-sessions.md) - entry: `sessions`
 - [http-set_availability](flows/http-set_availability.md) - entry: `set_availability`
+- [http-set_iteration_model_target](flows/http-set_iteration_model_target.md) - entry: `set_iteration_model_target`
+- [http-set_supplier_allocation](flows/http-set_supplier_allocation.md) - entry: `set_supplier_allocation`
+- [http-set_supplier_model](flows/http-set_supplier_model.md) - entry: `set_supplier_model`
 - [http-set_task_subscription](flows/http-set_task_subscription.md) - entry: `set_task_subscription`
 - [http-snooze_planning_triage_item](flows/http-snooze_planning_triage_item.md) - entry: `snooze_planning_triage_item`
 - [http-snooze_triage_item](flows/http-snooze_triage_item.md) - entry: `snooze_triage_item`
@@ -4352,6 +4492,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-time_feature](flows/http-time_feature.md) - entry: `time_feature`
 - [http-token](flows/http-token.md) - entry: `token`
 - [http-transfer_guest](flows/http-transfer_guest.md) - entry: `transfer_guest`
+- [http-unlink_supplier_actor](flows/http-unlink_supplier_actor.md) - entry: `unlink_supplier_actor`
 - [http-unmerge_task](flows/http-unmerge_task.md) - entry: `unmerge_task`
 - [http-update_absence](flows/http-update_absence.md) - entry: `update_absence`
 - [http-update_agent_actor](flows/http-update_agent_actor.md) - entry: `update_agent_actor`
@@ -4381,6 +4522,8 @@ Retained history; these declarations are absent from the selected source invento
 - [http-update_release](flows/http-update_release.md) - entry: `update_release`
 - [http-update_saved_view](flows/http-update_saved_view.md) - entry: `update_saved_view`
 - [http-update_scheduling_rules](flows/http-update_scheduling_rules.md) - entry: `update_scheduling_rules`
+- [http-update_supplier_account](flows/http-update_supplier_account.md) - entry: `update_supplier_account`
+- [http-update_supplier_window](flows/http-update_supplier_window.md) - entry: `update_supplier_window`
 - [http-update_task](flows/http-update_task.md) - entry: `update_task`
 - [http-update_task_comment](flows/http-update_task_comment.md) - entry: `update_task_comment`
 - [http-update_team_member-agent_planning](flows/http-update_team_member-agent_planning.md) - entry: `update_team_member`

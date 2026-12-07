@@ -29,7 +29,7 @@ OPERATOR_PREFIXES = ("/system-settings", "/settings", "/email-settings", "/sched
 KNOWN_PREFIXES = ("/tasks", "/time-entries", "/notifications", "/iterations", "/projects", "/initiatives", "/milestones", "/releases", "/roadmap", "/team", "/calendars",
                   "/employees", "/vacations", "/request-source-links",
                   "/triage", "/labels", "/label-groups", "/templates", "/saved-views", "/plan-shares", "/request-sources",
-                  "/external-links", "/llm", "/agent", "/session", "/auth", "/github", "/export", *OPERATOR_PREFIXES)
+                  "/external-links", "/llm", "/agent", "/supplier-accounts", "/supplier-capacity", "/session", "/auth", "/github", "/export", *OPERATOR_PREFIXES)
 
 
 # The only requests besides reads that an observer credential may send: ending
@@ -378,6 +378,8 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         required = set(AGENT_TASK_READ_SCOPES if read else AGENT_TASK_WRITE_SCOPES)
         if relative.startswith(("/team", "/employees", "/vacations")):
             required = {"team:read", "admin"} if read else {"team:write", "admin"}
+        if relative.startswith(("/supplier-accounts", "/supplier-capacity")):
+            required = {"planning:read", "team:read", "admin"} if read else {"admin"}
         if not authority.scopes.intersection(required) and not relative.endswith("/status"):
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
     if admin_read is not None:

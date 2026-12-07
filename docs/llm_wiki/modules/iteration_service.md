@@ -44,6 +44,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.services.plan_checkpoints` | `PLAN_CHECKPOINT_IDS`, `plan_checkpoints` |
 | `app.services.planning_input_context` | `PlanningInputUnavailable` |
 | `app.services.planning_issues` | `LIVE_EXECUTION_ASSIGNMENT_STATES`, `PLANNING_ISSUE_STATUS` |
+| `app.services.quota_planning` | `QUOTA_ISSUE_CODES` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_domain_service` | `nominal_day_hours`, `refresh_nominal_day_hours` |
 | `app.services.task_postponement_service` | `require_unreferenced` |
@@ -77,8 +78,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (32) |
-| Outbound | `backend` (30) |
+| Inbound | `backend` (34) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -86,7 +87,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 62 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

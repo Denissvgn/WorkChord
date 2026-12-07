@@ -1,6 +1,6 @@
 # IterationUpdate
 
-**Location:** `frontend/src/types/iteration.ts:37`
+**Location:** `frontend/src/types/iteration.ts:38`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

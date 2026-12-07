@@ -501,10 +501,79 @@ _SCHEDULE_BLOCKER_TEXT = {
 }
 
 
+def _quota_amount(value, unit: str | None) -> str:
+    if value is None:
+        return "—"
+    return f"{value:g}%" if unit == "percent" else f"{value:g}"
+
+
+def supplier_quota_issue_text(issue: dict, language: LanguageCode = "en") -> str:
+    """Describe a supplier quota planning finding, naming the supplier, the model and the quantities."""
+    ru = language == "ru"
+    code = issue.get("code")
+    account = issue.get("account_name") or issue.get("account_key") or ""
+    model = issue.get("catalog_key")
+    unit = issue.get("quota_unit")
+    planned = _quota_amount(issue.get("planned_units"), unit)
+    available = _quota_amount(issue.get("available_units"), unit)
+    if code == "supplier_quota_overcommitted":
+        planned_hours = _quota_amount(issue.get("planned_hours"), None)
+        available_hours = _quota_amount(issue.get("available_hours"), None)
+        if model is None:
+            if ru:
+                return (f"Модели итерации вместе планируют больше квоты поставщика {account}: "
+                        f"запланировано {planned}, доступно {available}.")
+            return (f"The iteration's models together plan more than supplier {account} has: "
+                    f"{planned} planned, {available} available.")
+        if ru:
+            return (f"Запланировано больше квоты поставщика {account} для модели {model}: запланировано "
+                    f"{planned_hours} ч ({planned}), доступно {available_hours} ч ({available}) при целевой "
+                    "загрузке. Уменьшите работу модели или поднимите цель.")
+        return (f"More is planned than supplier {account} allows for model {model}: {planned_hours} h planned "
+                f"({planned}), {available_hours} h available ({available}) at the target utilization. "
+                "Reduce the model's work or raise its target.")
+    if code == "supplier_quota_shared_overcommit":
+        names = ", ".join(row["name"] for row in issue.get("iterations") or [])
+        hidden = issue.get("hidden_iteration_count") or 0
+        window = issue.get("window_key")
+        resets = issue.get("instance_resets_at")
+        if ru:
+            more = f" и ещё {hidden}" if hidden else ""
+            return (f"Открытые итерации ({names}{more}) вместе планируют больше квоты поставщика {account} "
+                    f"в окне {window} до {resets}: запланировано {planned}, доступно {available}.")
+        more = f" and {hidden} more" if hidden else ""
+        return (f"Open iterations ({names}{more}) together plan more than supplier {account} has in its {window} "
+                f"window until {resets}: {planned} planned, {available} available.")
+    if code == "supplier_quota_drift":
+        tasks = ", ".join(f"#{row['task_id']}" for row in issue.get("tasks_at_risk") or [])
+        window = issue.get("window_key")
+        if ru:
+            return (f"Фактический остаток квоты поставщика {account} в окне {window} ({available}) меньше "
+                    f"работы, запланированной до сброса ({planned}). Под риском задачи: {tasks}.")
+        return (f"Supplier {account} has less left in its {window} window ({available}) than the work planned "
+                f"before the reset ({planned}). Tasks at risk: {tasks}.")
+    if code == "supplier_quota_unknown":
+        reason = issue.get("reason")
+        if ru:
+            return (f"Квота поставщика {account} для модели {model} неизвестна ({reason}); "
+                    "запланированную работу нельзя сравнить с квотой.")
+        return (f"The quota of supplier {account} for model {model} is unknown ({reason}); "
+                "planned work cannot be compared with it.")
+    return str(issue.get("message") or code or "")
+
+
+SUPPLIER_QUOTA_ISSUE_CODES = frozenset({
+    "supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift",
+    "supplier_quota_unknown",
+})
+
+
 def _schedule_blocker_text(issue: dict, language: LanguageCode) -> str:
     """Describe one reason Auto-Schedule is refused in the UI language."""
     ru = language == "ru"
     code = issue.get("code")
+    if code in SUPPLIER_QUOTA_ISSUE_CODES:
+        return supplier_quota_issue_text(issue, language)
     if code == "shared_capacity_overallocated":
         profile = issue.get("profile_name") or (f"профиль {issue.get('profile_id')}" if ru else f"profile {issue.get('profile_id')}")
 

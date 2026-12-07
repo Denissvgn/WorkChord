@@ -2,7 +2,7 @@
 
 **Entry point:** `get_iteration_plan_readiness` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), [agent_readiness](../modules/agent_readiness.md), and 21 more
+**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), [agent_readiness](../modules/agent_readiness.md), and 25 more
 
 **Complete modules touched:**
 
@@ -19,14 +19,18 @@
 - [config](../modules/config.md)
 - [dependency_order](../modules/dependency_order.md)
 - [iteration_service](../modules/iteration_service.md)
+- [language_service](../modules/language_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [plan_checkpoints](../modules/plan_checkpoints.md)
 - [query_limits](../modules/query_limits.md)
+- [quota_planning](../modules/quota_planning.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [schemas_task](../modules/schemas_task.md)
 - [schemas_team](../modules/schemas_team.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [supplier_capacity_service](../modules/supplier_capacity_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [team_service](../modules/team_service.md)
 - [time](../modules/time.md)
@@ -59,14 +63,14 @@ sequenceDiagram
     participant p18 as CapacityService.calendar_status
     participant p19 as CalendarService.get_working_dates
     participant p20 as CapacityService.absence_ranges
-    participant p21 as load_dated_availability
-    participant p22 as requesting_dispatch_team
-    participant p23 as CapacityService._projection
-    participant p24 as evaluate_agent_readiness
-    participant p25 as agent_row_dispatchability
-    participant p26 as TeamService._attach_assignee_profiles
+    participant p21 as QuotaPlanner.plan
+    participant p22 as load_dated_availability
+    participant p23 as evaluate_agent_readiness
+    participant p24 as agent_row_dispatchability
+    participant p25 as TeamService._attach_assignee_profiles
+    participant p26 as CapacityService._projection
     participant p27 as CapacityService._overallocation_context
-    participant p28 as CapacityService.require_visible
+    participant p28 as requesting_dispatch_team
     participant p29 as HTTPException (backend/app/routers/agent…_iteration_plan_readiness)
     participant p30 as exc.detail
     p0->>p1: require_scope
@@ -89,21 +93,21 @@ sequenceDiagram
     p9->>p18: CapacityService.calendar_status
     p9->>p19: CalendarService.get_working_dates
     p9->>p20: CapacityService.absence_ranges
-    p9->>p21: load_dated_availability
-    p13->>p22: requesting_dispatch_team
-    p10->>p23: CapacityService._projection
-    p12->>p24: evaluate_agent_readiness
-    p13->>p25: agent_row_dispatchability
-    p8->>p26: TeamService._attach_assignee_profiles
+    p10->>p21: QuotaPlanner.plan
+    p9->>p22: load_dated_availability
+    p12->>p23: evaluate_agent_readiness
+    p13->>p24: agent_row_dispatchability
+    p8->>p25: TeamService._attach_assignee_profiles
+    p10->>p26: CapacityService._projection
     p10->>p27: CapacityService._overallocation_context
-    p23->>p28: CapacityService.require_visible
+    p21->>p28: requesting_dispatch_team
     p0-->>p29: HTTPException (backend/app/routers/agent…_iteration_plan_readiness)(status_code=status.HTTP_404_NOT_FOUND, detail='Iteration not found')
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 728 interactions; 698 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 967 interactions; 937 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 257 (256 omitted); unresolved 1 of 333 (332 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 335 (334 omitted); unresolved 1 of 430 (429 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +121,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 10 | - | external | 3 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | - | unresolved | 2 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 145 groups; 137 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 188 groups; 180 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +134,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 139; effect analysis evaluated: 103, partial: 3, unavailable: 33. Counts include steps omitted from the displayed trace.
+Source steps: 203; effect analysis evaluated: 157, partial: 8, unavailable: 38. Counts include steps omitted from the displayed trace.
 
-Collector observations for 106 source steps with known totals: observed: 563, emitted: 543, omitted: 20. Unavailable totals are excluded.
+Collector observations for 165 source steps with known totals: observed: 900, emitted: 861, omitted: 39. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -148,7 +152,7 @@ Collector observations for 106 source steps with known totals: observed: 563, em
 | `isinstance (backend/app/services/agent_service.py:actor_scopes)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AgentPermissionError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `get_iteration_plan_readiness (backend/app/mcp_agent_tools.py)` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `IterationService.get_planning_readiness_summary` | `available` | `partial` | `available` | `13` | `11` | `2` |
+| `IterationService.get_planning_readiness_summary` | `available` | `partial` | `available` | `14` | `11` | `3` |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |

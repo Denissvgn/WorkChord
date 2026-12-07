@@ -12,6 +12,11 @@ from typing import Any
 AGENT_DEFINITION_CODE = "agent_definition_incomplete"
 # Agent rows with open work that no agent can be dispatched for: reported on Capacity, never a reason to wait.
 UNDISPATCHABLE_ROWS_CODE = "agent_rows_not_dispatchable"
+# Supplier quota findings of agent rows that plan by quota, in this order: reported on Capacity, never a
+# reason to wait here (an over-commitment still refuses a schedule commitment on its own).
+SUPPLIER_QUOTA_CODES = ("supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift",
+                        "supplier_quota_unknown")
+REPORTED_TEAM_CODES = frozenset({UNDISPATCHABLE_ROWS_CODE, *SUPPLIER_QUOTA_CODES})
 PLAN_CHECKPOINT_IDS = ("iteration", "team", "work", "blockers", "schedule", "review")
 
 
@@ -29,6 +34,7 @@ def plan_checkpoints(
     calendar_covers_iteration: bool = True,
     inverted_dependency_count: int = 0,
     agent_rows_undispatchable: int = 0,
+    supplier_quota_counts: dict[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """Return the ordered checkpoints for one existing planning period."""
 
@@ -40,17 +46,19 @@ def plan_checkpoints(
             "counts": {key: value for key, value in counts.items() if value},
         }
 
+    quota = {code: (supplier_quota_counts or {}).get(code, 0) for code in SUPPLIER_QUOTA_CODES}
     items = [checkpoint("iteration", "done") if calendar_covers_iteration
              else checkpoint("iteration", "warn", "calendar_outside_year")]
     if team_member_count == 0:
         items.append(checkpoint("team", "todo", "no_people"))
-    elif team_members_no_capacity > 0 or agent_rows_undispatchable > 0:
+    elif team_members_no_capacity > 0 or agent_rows_undispatchable > 0 or any(quota.values()):
         codes = [code for code, count in (
             ("people_without_capacity", team_members_no_capacity),
             (UNDISPATCHABLE_ROWS_CODE, agent_rows_undispatchable),
+            *quota.items(),
         ) if count]
         items.append(checkpoint("team", "warn", *codes, people_without_capacity=team_members_no_capacity,
-                                agent_rows_not_dispatchable=agent_rows_undispatchable))
+                                agent_rows_not_dispatchable=agent_rows_undispatchable, **quota))
     else:
         items.append(checkpoint("team", "done", people=team_member_count))
     items.append(checkpoint("work", "todo", "no_tasks") if task_count == 0 else checkpoint("work", "done", tasks=task_count))
@@ -71,7 +79,8 @@ def plan_checkpoints(
     # Unfinished agent definitions are work for the task editor, not a reason to hide a saved schedule.
     definition_only = items[-1]["reason_codes"] == [AGENT_DEFINITION_CODE]
     # The same for agent rows that cannot be dispatched yet: the finding is reported, not enforced.
-    dispatch_only = items[1]["reason_codes"] == [UNDISPATCHABLE_ROWS_CODE]
+    # Supplier quota findings are reported the same way.
+    dispatch_only = bool(items[1]["reason_codes"]) and set(items[1]["reason_codes"]) <= REPORTED_TEAM_CODES
     waiting_on = [item for index, item in enumerate(items)
                   if not (index == 1 and dispatch_only) and not (index == len(items) - 1 and definition_only)]
     if not all(item["state"] == "done" for item in waiting_on):

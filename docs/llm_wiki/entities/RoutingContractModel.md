@@ -1,6 +1,6 @@
 # RoutingContractModel
 
-**Location:** `backend/app/schemas/agent_routing.py:223`
+**Location:** `backend/app/schemas/agent_routing.py:224`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [agent_routing](../modules/agent_routing.md)

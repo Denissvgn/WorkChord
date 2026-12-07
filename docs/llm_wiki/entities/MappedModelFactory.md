@@ -1,6 +1,6 @@
 # MappedModelFactory
 
-**Location:** `backend/tests/support/factories.py:16`
+**Location:** `backend/tests/support/factories.py:17`
 **Kind:** Class
 **Bases:** —
 **Module:** [factories](../modules/factories.md)

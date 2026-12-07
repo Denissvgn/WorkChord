@@ -31,6 +31,8 @@ flowchart LR
     n6["backend/tests/test_agent_skill_routing_guidance.py"]
     n7["backend/tests/test_analytics_scopes.py"]
     n8["backend/tests/test_execution_usage.py"]
+    n9["backend/tests/test_supplier_cost_limits.py"]
+    n10["backend/tests/test_supplier_run_charges.py"]
     n0 --> n2
     n0 --> n4
     n0 --> n5
@@ -49,6 +51,10 @@ flowchart LR
     n8 --> n0
     n8 --> n4
     n8 --> n5
+    n9 --> n4
+    n9 --> n5
+    n10 --> n4
+    n10 --> n5
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/routers_agent.md"
     click n2 "../modules/routers_task_domain.md"
@@ -58,6 +64,8 @@ flowchart LR
     click n6 "../modules/test_agent_skill_routing_guidance.md"
     click n7 "../modules/test_analytics_scopes.md"
     click n8 "../modules/test_execution_usage.md"
+    click n9 "../modules/test_supplier_cost_limits.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Internal neighbors
@@ -72,6 +80,8 @@ flowchart LR
 | Inbound | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) |
 | Inbound | [test_analytics_scopes](../modules/test_analytics_scopes.md) |
 | Inbound | [test_execution_usage](../modules/test_execution_usage.md) |
+| Inbound | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) |
+| Inbound | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) |
 
 ### External packages
 

@@ -76,6 +76,11 @@ provision_actor = importlib.util.module_from_spec(_PROVISION_SPEC)
 _PROVISION_SPEC.loader.exec_module(provision_actor)
 
 
+
+def _without_capacity(item):
+    """Reads add the supplier capacity; a mutation receipt leaves it empty."""
+    return {key: value for key, value in item.items() if key != "capacity"}
+
 def _catalog_values(key: str = "balanced-code", **overrides: Any) -> dict[str, Any]:
     values: dict[str, Any] = {
         "key": key,
@@ -220,7 +225,8 @@ async def test_rest_and_mcp_model_authorization_idempotency_and_conflicts(
             headers=_headers(pm_key),
         )
         assert read.status_code == 200
-        assert read.json() == [receipt["result"]]
+        assert [_without_capacity(item) for item in read.json()] == [_without_capacity(receipt["result"])]
+        assert read.json()[0]["capacity"]["status"] == "unknown"
         _assert_secret_free(read.json())
 
         updated = await client.patch(
@@ -255,7 +261,7 @@ async def test_rest_and_mcp_model_authorization_idempotency_and_conflicts(
             db_session,
             pm,
         )
-        assert mcp_read == read.json()[:0] + [updated.json()["result"]]
+        assert [_without_capacity(item) for item in mcp_read] == [_without_capacity(updated.json()["result"])]
         with pytest.raises(AgentPermissionError):
             await mcp_agent_tools.create_agent_model_catalog_entry(
                 db_session,
@@ -592,7 +598,7 @@ async def test_binding_and_preset_routes_preserve_credential_permissions(
             _assert_secret_free(listed.json())
         if mutation_status == 200:
             assert disabled.json()["authoritative_revision"] == 3
-            assert read.json() == disabled.json()["result"]
+            assert _without_capacity(read.json()) == _without_capacity(disabled.json()["result"])
             assert read.json()["enabled"] is False
             assert len(listed.json()) == 2
             audit = (await db_session.execute(
@@ -907,6 +913,7 @@ _ROSTER_BINDING_FIELDS = {
     "revision",
     "model_catalog",
     "live_assignment_count",
+    "capacity",
     "historical_assignment_count",
     "run_reference_count",
     "created_at",

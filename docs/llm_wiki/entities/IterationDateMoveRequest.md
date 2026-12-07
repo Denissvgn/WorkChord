@@ -1,7 +1,7 @@
 # IterationDateMoveRequest
 
-**Location:** `backend/app/schemas/iteration.py:254`
-**Kind:** Class
+**Location:** `backend/app/schemas/iteration.py:259`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
 

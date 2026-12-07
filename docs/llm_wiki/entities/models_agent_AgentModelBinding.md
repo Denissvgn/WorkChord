@@ -1,6 +1,6 @@
 # AgentModelBinding
 
-**Location:** `backend/app/models/agent.py:224`
+**Location:** `backend/app/models/agent.py:238`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -47,13 +47,13 @@ flowchart LR
     n4["AgentModelCatalogService._binding (backend/app/services/agent_model_catalog_service.py)"]
     n5["AgentModelCatalogService._catalog_bindings (backend/app/services/agent_model_catalog_service.py)"]
     n6["AgentModelCatalogService._locked_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n7["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n10["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n11["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
-    n12["AgentModelCatalogService.update_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n13["backend/app/services/agent_routing_service.py"]
+    n7["AgentModelCatalogService._with_binding_capacity (backend/app/services/agent_model_catalog_service.py)"]
+    n8["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n11["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n12["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
+    n13["AgentModelCatalogService.update_binding (backend/app/services/agent_model_catalog_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -80,7 +80,7 @@ flowchart LR
     click n10 "../modules/agent_model_catalog_service.md"
     click n11 "../modules/agent_model_catalog_service.md"
     click n12 "../modules/agent_model_catalog_service.md"
-    click n13 "../modules/agent_routing_service.md"
+    click n13 "../modules/agent_model_catalog_service.md"
 ```
 
 ### Summary
@@ -104,12 +104,12 @@ flowchart LR
 | `AgentModelCatalogService._binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._catalog_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._locked_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
+| `AgentModelCatalogService._with_binding_capacity` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.binding_response` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.create_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.disable_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.get_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.list_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.update_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
-| `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.
+> References: showing 12 of 69 logical references; 57 omitted by the 12-row generated summary limit.

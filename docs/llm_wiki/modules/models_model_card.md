@@ -30,32 +30,43 @@ flowchart LR
     n3["backend/app/models/model_card.py"]
     n4["backend/app/services/agent_model_catalog_service.py"]
     n5["backend/app/services/model_card_service.py"]
-    n6["backend/app/utils/time.py"]
-    n7["backend/tests/test_model_cards.py"]
+    n6["backend/app/services/supplier_run_service.py"]
+    n7["backend/app/utils/time.py"]
+    n8["backend/tests/test_model_cards.py"]
+    n9["backend/tests/test_supplier_run_charges.py"]
     n1 --> n2
     n1 --> n3
     n2 --> n0
-    n2 --> n6
+    n2 --> n7
     n3 --> n0
     n3 --> n2
-    n3 --> n6
+    n3 --> n7
     n4 --> n2
     n4 --> n3
     n5 --> n2
     n5 --> n3
     n5 --> n4
-    n5 --> n6
-    n7 --> n0
-    n7 --> n2
-    n7 --> n3
+    n5 --> n7
+    n6 --> n2
+    n6 --> n3
+    n6 --> n7
+    n8 --> n0
+    n8 --> n2
+    n8 --> n3
+    n9 --> n2
+    n9 --> n3
+    n9 --> n6
+    n9 --> n7
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_agent.md"
     click n3 "../modules/models_model_card.md"
     click n4 "../modules/agent_model_catalog_service.md"
     click n5 "../modules/model_card_service.md"
-    click n6 "../modules/time.md"
-    click n7 "../modules/test_model_cards.md"
+    click n6 "../modules/supplier_run_service.md"
+    click n7 "../modules/time.md"
+    click n8 "../modules/test_model_cards.md"
+    click n9 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Internal neighbors
@@ -65,7 +76,9 @@ flowchart LR
 | Inbound | [models___init__](../modules/models___init__.md) |
 | Inbound | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) |
 | Inbound | [model_card_service](../modules/model_card_service.md) |
+| Inbound | [supplier_run_service](../modules/supplier_run_service.md) |
 | Inbound | [test_model_cards](../modules/test_model_cards.md) |
+| Inbound | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [time](../modules/time.md) |

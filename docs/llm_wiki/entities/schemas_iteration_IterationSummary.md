@@ -1,7 +1,7 @@
 # IterationSummary
 
-**Location:** `backend/app/schemas/iteration.py:126`
-**Kind:** Class
+**Location:** `backend/app/schemas/iteration.py:127`
+**Kind:** Pydantic model
 **Bases:** `WorkMetricSummary`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
 

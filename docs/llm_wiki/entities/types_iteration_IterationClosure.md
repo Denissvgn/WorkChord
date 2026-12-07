@@ -1,6 +1,6 @@
 # IterationClosure
 
-**Location:** `frontend/src/types/iteration.ts:96`
+**Location:** `frontend/src/types/iteration.ts:97`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

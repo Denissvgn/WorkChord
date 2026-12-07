@@ -642,4 +642,5 @@ async def auto_schedule_blockers(db: AsyncSession, iteration_id: int) -> list[di
         issues = await CapacityService(db).schedule_issues(iteration, members)
     except (AuthorityError, PlanningConflict):
         return []
-    return [issue for issue in issues if issue["code"] != "committed_capacity_exceeded"]
+    from app.services.quota_planning import blocking
+    return [issue for issue in blocking(issues) if issue["code"] != "committed_capacity_exceeded"]

@@ -1,5 +1,6 @@
 import type { TaskDisplayedState } from './task';
 import type { WorkMetrics } from './workMetrics';
+import type { QuotaUtilization, SupplierQuotaIssue } from './quota';
 export interface IterationProject {
     id: number;
     name: string;
@@ -124,6 +125,9 @@ export interface IterationPlanningReadinessSummary {
     /** Agent rows with open work that no agent can be dispatched for (reported, not enforced). */
     agent_rows_undispatchable?: number;
     undispatchable_agent_rows?: UndispatchableAgentRow[];
+    /** Agent rows that plan by supplier quota: planned against available per supplier model, and the findings. */
+    quota_utilization?: QuotaUtilization[];
+    supplier_quota_issues?: SupplierQuotaIssue[];
     /** The team the rows were judged for: the reading PM's team; null for any team. */
     dispatch_team_key?: string | null;
     has_schedule: boolean;
