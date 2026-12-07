@@ -1,7 +1,7 @@
 # AgentTeamRuntimeHandoff
 
-**Location:** `backend/app/schemas/agent_team_setup.py:998`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:999`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -27,6 +27,7 @@ _Auto-generated from `AgentTeamRuntimeHandoff` in `backend/app/schemas/agent_tea
 | `previous_acknowledgement_digest` | `str \| None` | `previous_acknowledgement_digest` | No | Yes | `None` | pattern=unknown (SHA256_PATTERN) | — | — |
 | `role` | `Literal['pm', 'worker', 'verifier']` | `role` | Yes | No | — | — | — | — |
 | `server_url` | `str` | `server_url` | Yes | No | — | — | — | — |
+| `network_access` | `NetworkAccess` | `network_access` | Yes | No | — | — | — | — |
 | `required_server_features` | `tuple[str, ...]` | `required_server_features` | Yes | No | — | — | — | — |
 | `skill_package` | `AgentTeamSkillPackage` | `skill_package` | Yes | No | — | — | — | — |
 | `profile_key` | `str` | `profile_key` | Yes | No | — | pattern=unknown (STABLE_KEY_PATTERN) | — | — |
@@ -55,12 +56,14 @@ flowchart LR
     n4["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
     n5["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
     n6["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
+    n7["backend/tests/test_network_access.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup.md"
@@ -68,13 +71,14 @@ flowchart LR
     click n4 "../modules/test_agent_team_runtime_identity.md"
     click n5 "../modules/test_agent_team_runtime_identity.md"
     click n6 "../modules/test_agent_team_setup_stored_contract.md"
+    click n7 "../modules/test_network_access.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 1 | `actor_id`, `actor_key`, `credential_ref`, `model_binding_revisions`, `previous_acknowledgement_digest`, `profile_key`, `profile_revision`, `required_server_features`, `role`, `runtime_instance_id`, `schema_version`, `server_url` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 1 | `actor_id`, `actor_key`, `credential_ref`, `model_binding_revisions`, `network_access`, `previous_acknowledgement_digest`, `profile_key`, `profile_revision`, `required_server_features`, `role`, `runtime_instance_id`, `schema_version` |
 
 ### Structure
 
@@ -92,3 +96,4 @@ flowchart LR
 | `acknowledgement_for` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `acknowledgement_for` | type_reference | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | — |
+| `test_network_access` | import | [test_network_access](../modules/test_network_access.md) | — |

@@ -29,7 +29,6 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | `set_calendar` | *(async)* `(profile_id, calendar_id, expected_version, additional_calendar_ids = None)` | `@atomic_command` | — |
 | `save_absence` | *(async)* `(profile_id, start, end, *, absence_id = None, expected_version = None, deleted = False)` | `@atomic_command` | — |
 | `projection` | *(async)* `(profile_id, start, end)` | — | — |
-| `capacity_basis` | *(async)* `(profile_id)` | — | Whether the profile's rows plan by days or by supplier quota, and the quota they draw on. |
 | `_projection` | *(async)* `(profile_id, start, end)` | — | — |
 | `schedule_issues` | *(async)* `(iteration, members)` | — | Return aggregate constraints without exposing private work or changing existing plans. |
 | `_overallocation_context` | *(async)* `(profile_id, dates, iteration)` | — | Name the profile, the conflicting day ranges and the iterations that share the profile on them. |
@@ -84,7 +83,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [capacity_service](../modules/capacity_service.md) | 17 | — |
+| [capacity_service](../modules/capacity_service.md) | 16 | — |
 
 ### References
 
@@ -103,4 +102,4 @@ flowchart LR
 | `IterationDateMoveService._row_hours` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 | `IterationDateMoveService.preview` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.

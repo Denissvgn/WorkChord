@@ -1,7 +1,7 @@
 # AgentWorkService_get_work
 
 **Entry point:** `agent_work_service.AgentWorkService.get_work`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [supplier_limit_service](../modules/supplier_limit_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Return the authoritative resume/begin/wait/recovery decision.
 
@@ -14,15 +14,13 @@
 4. `schemas_agent.AgentWorkDecisionResponse`
 5. `agent_service.AgentConflictError`
 6. `schemas_agent.AgentWorkDecisionResponse`
-7. `supplier_limit_service.SupplierLimitService.blockers`
-8. `supplier_limit_service.SupplierLimitService`
-9. `agent_service.AgentConflictError`
-10. `schemas_agent.AgentWorkDecisionResponse`
+7. `agent_service.AgentConflictError`
+8. `schemas_agent.AgentWorkDecisionResponse`
+9. `time.as_utc`
+10. `time.as_utc`
 11. `time.as_utc`
-12. `time.as_utc`
-13. `time.as_utc`
-14. `schemas_agent.AgentWorkDecisionResponse`
-15. `schemas_agent.AgentWorkDecisionResponse`
+12. `schemas_agent.AgentWorkDecisionResponse`
+13. `schemas_agent.AgentWorkDecisionResponse`
 
 ## Touches
 
@@ -30,7 +28,6 @@
 - [agent_work_service](../modules/agent_work_service.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
-- [supplier_limit_service](../modules/supplier_limit_service.md)
 - [time](../modules/time.md)
 
 ## Behavior

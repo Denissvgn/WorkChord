@@ -149,7 +149,7 @@ flowchart LR
 |---|---|---:|---|
 | revoke_owned_session | require_identity_writes | 618 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | revoke_owned_session | _local_observers | 622 | `_local_observers(authority)` |

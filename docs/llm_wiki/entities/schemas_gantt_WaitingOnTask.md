@@ -1,6 +1,6 @@
 # WaitingOnTask
 
-**Location:** `backend/app/schemas/gantt.py:104`
+**Location:** `backend/app/schemas/gantt.py:103`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

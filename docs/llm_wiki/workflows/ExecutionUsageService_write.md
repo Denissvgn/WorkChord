@@ -1,7 +1,7 @@
 # ExecutionUsageService_write
 
 **Entry point:** `execution_usage_service.ExecutionUsageService.write`
-**Modules involved:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [execution_usage_service](../modules/execution_usage_service.md), [identity_service](../modules/identity_service.md), [models_execution_usage](../modules/models_execution_usage.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [execution_usage_service](../modules/execution_usage_service.md), [identity_service](../modules/identity_service.md), [models_execution_usage](../modules/models_execution_usage.md), [time](../modules/time.md)
 
 ## Sequence
 
@@ -21,8 +21,6 @@
 13. `time.as_utc`
 14. `time.as_utc`
 15. `models_execution_usage.ExecutionUsageRecord`
-16. `supplier_run_service.SupplierRunService.on_usage_report`
-17. `supplier_run_service.SupplierRunService`
 
 ## Touches
 
@@ -31,7 +29,6 @@
 - [execution_usage_service](../modules/execution_usage_service.md)
 - [identity_service](../modules/identity_service.md)
 - [models_execution_usage](../modules/models_execution_usage.md)
-- [supplier_run_service](../modules/supplier_run_service.md)
 - [time](../modules/time.md)
 
 ## Behavior

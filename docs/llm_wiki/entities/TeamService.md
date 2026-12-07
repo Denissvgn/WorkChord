@@ -118,4 +118,4 @@ flowchart LR
 | `add_vacation` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `bind_team_member_profile_seed_key` | type_reference | [routers_team](../modules/routers_team.md) | — |
 
-> References: showing 12 of 78 logical references; 66 omitted by the 12-row generated summary limit.
+> References: showing 12 of 76 logical references; 64 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # AgentConnectCredential
 
-**Location:** `backend/app/schemas/agent_connect.py:15`
+**Location:** `backend/app/schemas/agent_connect.py:17`
 **Kind:** Pydantic model
 **Bases:** `AgentConnectModel`
 **Module:** [schemas_agent_connect](../modules/schemas_agent_connect.md)

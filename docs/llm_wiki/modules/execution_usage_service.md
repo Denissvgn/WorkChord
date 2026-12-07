@@ -27,7 +27,6 @@ Usage reports can select an iteration or a project backlog. A backlog filter lim
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope` |
 | `app.services.delivery_metrics_service` | `DeliveryMetricsService`, `validate_report_scope` |
 | `app.services.identity_service` | `IdentityService` |
-| `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `collections` | `defaultdict` |
 | `datetime` | `timedelta` |
@@ -54,8 +53,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (10) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -63,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

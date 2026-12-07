@@ -17,11 +17,9 @@ Iteration API router.
 | `app.query_limits` | `MAX_ITERATION_LIST_ITEMS` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationCreatePolicy`, `IterationDateMovePreview`, `IterationDateMoveRequest`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationUpdate`, `IterationResponse`, `IterationSummary`, `IterationPage` |
-| `app.schemas.supplier_quota` | `IterationModelTargetList`, `IterationModelTargetUpdate` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.iteration_date_move` | `IterationDateMoveService` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.quota_planning` | `IterationModelTargetService`, `IterationModelTargetService`, `IterationModelTargetService` |
 | `datetime` | `date` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `status` |
 | `sqlalchemy` | `select` |
@@ -47,7 +45,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -55,7 +53,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -74,7 +72,3 @@ flowchart LR
 | `delete_iteration` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.delete('/iterations/{iteration_id}', response_model=MessageResponse)` | Delete an iteration. |
 | `get_iteration_summary` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.get('/iterations/{iteration_id}/summary', response_model=IterationSummary)` | Get iteration summary with statistics. |
 | `get_iteration_planning_readiness` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.get('/iterations/{iteration_id}/planning-readiness', response_model=IterationPlanningReadinessSummary)` | Get the compact aggregate used by persistent planning navigation. |
-| `_target_not_found` | `(exc: LookupError)` | — | — |
-| `list_iteration_model_targets` | *(async)* `(iteration_id: int, db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/iterations/{iteration_id}/model-targets', response_model=IterationModelTargetList)` | Each supplier model the iteration's quota rows plan with, its target and its planned utilization. |
-| `get_iteration_model_target` | *(async)* `(iteration_id: int, catalog_key: str, db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/iterations/{iteration_id}/model-targets/{catalog_key}', response_model=IterationModelTargetList)` | — |
-| `set_iteration_model_target` | *(async)* `(iteration_id: int, catalog_key: str, data: IterationModelTargetUpdate, db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.put('/iterations/{iteration_id}/model-targets/{catalog_key}', response_model=IterationModelTargetList)` | Set the model's target (its share of the supplier's projected quota) for this iteration; null clears it. |

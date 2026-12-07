@@ -23,7 +23,6 @@ Several assignments on one queue page can reuse the same team and binding observ
 | `bindings` | `dict` | `field(default_factory=dict)` | — |
 | `modes` | `dict` | `field(default_factory=dict)` | — |
 | `retained_outputs` | `dict` | `field(default_factory=dict)` | — |
-| `supplier_blockers` | `dict` | `field(default_factory=dict)` | — |
 
 ## Methods
 
@@ -69,7 +68,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [review_provenance](../modules/review_provenance.md) | 0 | `assignments`, `bindings`, `modes`, `projects`, `retained_outputs`, `supplier_blockers`, `teams` |
+| [review_provenance](../modules/review_provenance.md) | 0 | `assignments`, `bindings`, `modes`, `projects`, `retained_outputs`, `teams` |
 
 ### References
 

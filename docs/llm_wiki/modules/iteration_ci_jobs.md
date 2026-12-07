@@ -26,19 +26,16 @@ flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_ci_jobs.py"]
     n2["backend/tests/test_iteration_publish.py"]
-    n3["backend/tests/test_quota_planning.py"]
-    n4["scripts/ci/qualify_iteration_job.py"]
+    n3["scripts/ci/qualify_iteration_job.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n1
+    n3 --> n0
     n3 --> n1
-    n4 --> n0
-    n4 --> n1
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
     click n2 "../modules/test_iteration_publish.md"
-    click n3 "../modules/test_quota_planning.md"
-    click n4 "../modules/qualify_iteration_job.md"
+    click n3 "../modules/qualify_iteration_job.md"
 ```
 
 ### Internal neighbors
@@ -47,7 +44,6 @@ flowchart LR
 |---|---|
 | Inbound | [iteration_ci](../modules/iteration_ci.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
-| Inbound | [test_quota_planning](../modules/test_quota_planning.md) |
 | Inbound | [qualify_iteration_job](../modules/qualify_iteration_job.md) |
 
 ### External packages

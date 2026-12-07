@@ -96,4 +96,4 @@ flowchart LR
 | `require_step_up` | call | [http_authority](../modules/http_authority.md) | 2 |
 | `require_workspace_admin_authority` | call | [http_authority](../modules/http_authority.md) | 2 |
 
-> References: showing 12 of 137 logical references; 125 omitted by the 12-row generated summary limit.
+> References: showing 12 of 129 logical references; 117 omitted by the 12-row generated summary limit.

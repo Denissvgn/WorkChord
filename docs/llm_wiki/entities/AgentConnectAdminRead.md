@@ -1,6 +1,6 @@
 # AgentConnectAdminRead
 
-**Location:** `backend/app/schemas/agent_connect.py:36`
+**Location:** `backend/app/schemas/agent_connect.py:38`
 **Kind:** Pydantic model
 **Bases:** `AgentConnectModel`
 **Module:** [schemas_agent_connect](../modules/schemas_agent_connect.md)

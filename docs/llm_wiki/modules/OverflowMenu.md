@@ -45,7 +45,6 @@ flowchart LR
     n11["frontend/src/pages/GanttPage.tsx"]
     n0 --> n2
     n0 --> n9
-    n1 --> n2
     n1 --> n9
     n2 --> n3
     n4 --> n2

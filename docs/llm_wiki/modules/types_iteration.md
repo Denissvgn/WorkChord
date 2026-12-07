@@ -10,7 +10,6 @@ _Auto-generated from `frontend/src/types/iteration.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `./quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
 | `./task` | `TaskDisplayedState` | Declaration | erased |
 | `./workMetrics` | `WorkMetrics` | Declaration | erased |
 
@@ -40,26 +39,26 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (54) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (53) |
+| Outbound | `frontend` (2) |
 
-> All 57 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [IterationProject](../entities/IterationProject.md) | Interface | 4 | — | — |
-| [Iteration](../entities/types_iteration_Iteration.md) | Interface | 11 | — | — |
-| [IterationCreate](../entities/types_iteration_IterationCreate.md) | Interface | 28 | — | — |
-| [IterationUpdate](../entities/types_iteration_IterationUpdate.md) | Interface | 38 | — | — |
-| [IterationSeriesCreate](../entities/types_iteration_IterationSeriesCreate.md) | Interface | 52 | — | — |
-| [IterationSeriesResponse](../entities/types_iteration_IterationSeriesResponse.md) | Interface | 63 | — | — |
-| [IterationSummary](../entities/types_iteration_IterationSummary.md) | Interface | 67 | `WorkMetrics` | — |
-| [AgentDefinitionBlocker](../entities/types_iteration_AgentDefinitionBlocker.md) | Interface | 91 | — | — |
-| [IterationClosure](../entities/types_iteration_IterationClosure.md) | Interface | 97 | — | — |
-| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 105 | — | — |
-| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 154 | — | — |
-| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 164 | — | — |
-| [IterationSeriesStop](../entities/types_iteration_IterationSeriesStop.md) | Type alias | 48 | <pre><code>&#124; &#123; mode&#58; &#39;count&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; mode&#58; &#39;until&#95;date&#39;&#59; until&#95;date&#58; string &#125;</code></pre> | — |
-| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 150 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |
+| [IterationProject](../entities/IterationProject.md) | Interface | 3 | — | — |
+| [Iteration](../entities/types_iteration_Iteration.md) | Interface | 10 | — | — |
+| [IterationCreate](../entities/types_iteration_IterationCreate.md) | Interface | 27 | — | — |
+| [IterationUpdate](../entities/types_iteration_IterationUpdate.md) | Interface | 37 | — | — |
+| [IterationSeriesCreate](../entities/types_iteration_IterationSeriesCreate.md) | Interface | 51 | — | — |
+| [IterationSeriesResponse](../entities/types_iteration_IterationSeriesResponse.md) | Interface | 62 | — | — |
+| [IterationSummary](../entities/types_iteration_IterationSummary.md) | Interface | 66 | `WorkMetrics` | — |
+| [AgentDefinitionBlocker](../entities/types_iteration_AgentDefinitionBlocker.md) | Interface | 90 | — | — |
+| [IterationClosure](../entities/types_iteration_IterationClosure.md) | Interface | 96 | — | — |
+| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 104 | — | — |
+| [UndispatchableAgentRow](../entities/types_iteration_UndispatchableAgentRow.md) | Interface | 150 | — | — |
+| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 160 | — | — |
+| [IterationSeriesStop](../entities/types_iteration_IterationSeriesStop.md) | Type alias | 47 | <pre><code>&#124; &#123; mode&#58; &#39;count&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; mode&#58; &#39;until&#95;date&#39;&#59; until&#95;date&#58; string &#125;</code></pre> | — |
+| [UndispatchableReason](../entities/UndispatchableReason.md) | Type alias | 146 | <pre><code>&#124; &#39;no&#95;agent&#39; &#124; &#39;agent&#95;disabled&#39; &#124; &#39;agent&#95;not&#95;active&#39; &#124; &#39;agent&#95;not&#95;authorized&#39;&#10;    &#124; &#39;agent&#95;team&#95;disabled&#39; &#124; &#39;agent&#95;outside&#95;team&#39; &#124; &#39;no&#95;model&#95;binding&#39;</code></pre> | — |

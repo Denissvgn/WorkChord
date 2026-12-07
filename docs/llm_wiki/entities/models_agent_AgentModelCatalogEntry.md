@@ -1,6 +1,6 @@
 # AgentModelCatalogEntry
 
-**Location:** `backend/app/models/agent.py:149`
+**Location:** `backend/app/models/agent.py:135`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -50,12 +50,12 @@ flowchart LR
     n5["backend/app/services/agent_dispatchability.py"]
     n6["AgentModelCatalogService._catalog_entry (backend/app/services/agent_model_catalog_service.py)"]
     n7["AgentModelCatalogService._catalog_response (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService._with_model_capacity (backend/app/services/agent_model_catalog_service.py)"]
-    n9["backend/app/services/agent_service.py"]
-    n10["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._reconcile_bindings (backend/app/services/agent_team_setup_service.py)"]
-    n12["backend/app/services/execution_planning_window.py"]
-    n13["backend/app/services/manual_provenance_service.py"]
+    n8["backend/app/services/agent_service.py"]
+    n9["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._reconcile_bindings (backend/app/services/agent_team_setup_service.py)"]
+    n11["backend/app/services/execution_planning_window.py"]
+    n12["backend/app/services/manual_provenance_service.py"]
+    n13["ModelCardService._apply_links (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -77,12 +77,12 @@ flowchart LR
     click n5 "../modules/agent_dispatchability.md"
     click n6 "../modules/agent_model_catalog_service.md"
     click n7 "../modules/agent_model_catalog_service.md"
-    click n8 "../modules/agent_model_catalog_service.md"
-    click n9 "../modules/agent_service.md"
+    click n8 "../modules/agent_service.md"
+    click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_team_setup_service.md"
-    click n11 "../modules/agent_team_setup_service.md"
-    click n12 "../modules/execution_planning_window.md"
-    click n13 "../modules/manual_provenance_service.md"
+    click n11 "../modules/execution_planning_window.md"
+    click n12 "../modules/manual_provenance_service.md"
+    click n13 "../modules/model_card_service.md"
 ```
 
 ### Summary
@@ -107,11 +107,11 @@ flowchart LR
 | `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentModelCatalogService._catalog_entry` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._catalog_response` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
-| `AgentModelCatalogService._with_model_capacity` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 | `AgentTeamSetupService._catalog_entries` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._reconcile_bindings` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
+| `ModelCardService._apply_links` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 
-> References: showing 12 of 92 logical references; 80 omitted by the 12-row generated summary limit.
+> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.

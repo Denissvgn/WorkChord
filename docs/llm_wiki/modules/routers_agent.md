@@ -46,6 +46,7 @@ Agent integration API router.
 | `app.services.runtime_observation_service` | `RuntimeObservationService` |
 | `app.services.task_domain_service` | `domain_capabilities` |
 | `app.services.task_service` | `TaskVersionConflictError` |
+| `app.utils.public_origin` | `external_server_url` |
 | `app.utils.time` | `utc_now` |
 | `fastapi` | `APIRouter`, `Depends`, `Header`, `HTTPException`, `Query`, `Request`, `Response`, `status` |
 | `json` | `json` |
@@ -71,8 +72,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
-| Outbound | `backend` (37) |
+| Inbound | `backend` (14) |
+| Outbound | `backend` (38) |
 
 ### External packages
 

@@ -208,8 +208,8 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `declared_sim_units.add` | `ExecutionUsageService.summary` | 219 |
-| mutation | `declared_units.add` | `ExecutionUsageService.summary` | 234 |
+| mutation | `declared_sim_units.add` | `ExecutionUsageService.summary` | 216 |
+| mutation | `declared_units.add` | `ExecutionUsageService.summary` | 231 |
 
 ### Static analysis gaps
 

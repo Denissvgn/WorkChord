@@ -1,7 +1,7 @@
 # IterationUpdate
 
-**Location:** `backend/app/schemas/iteration.py:34`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/iteration.py:33`
+**Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
 

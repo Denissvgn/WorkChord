@@ -16,6 +16,7 @@ Read-only HTTP delivery for immutable agent role-skill artifacts.
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleDiscoveryResponse`, `SkillBundleManifestResponse` |
 | `app.services.agent_service` | `AgentService`, `actor_has_scope` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError`, `SkillBundleNotFoundError`, `SkillBundlePayload` |
+| `app.services.identity_service` | `IdentityService` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `Request`, `Response`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Callable`, `Literal` |
@@ -34,6 +35,7 @@ flowchart LR
     n6["backend/app/schemas/agent_skill_bundle.py"]
     n7["backend/app/services/agent_service.py"]
     n8["backend/app/services/agent_skill_bundle_service.py"]
+    n9["backend/app/services/identity_service.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
@@ -52,9 +54,11 @@ flowchart LR
     n5 --> n6
     n5 --> n7
     n5 --> n8
+    n5 --> n9
     n7 --> n0
     n8 --> n0
     n8 --> n6
+    n9 --> n0
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_main.md"
@@ -64,6 +68,7 @@ flowchart LR
     click n6 "../modules/agent_skill_bundle.md"
     click n7 "../modules/agent_service.md"
     click n8 "../modules/agent_skill_bundle_service.md"
+    click n9 "../modules/identity_service.md"
 ```
 
 ### Internal neighbors
@@ -78,6 +83,7 @@ flowchart LR
 | Outbound | [agent_skill_bundle](../modules/agent_skill_bundle.md) |
 | Outbound | [agent_service](../modules/agent_service.md) |
 | Outbound | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) |
+| Outbound | [identity_service](../modules/identity_service.md) |
 
 ### External packages
 

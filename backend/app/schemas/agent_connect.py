@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.network_access import NetworkAccess
+
 
 class AgentConnectModel(BaseModel):
     """Reject undeclared fields so nothing extra is ever published here."""
@@ -49,6 +51,7 @@ class AgentConnectResponse(AgentConnectModel):
     capabilities_path: str
     mcp_http_path: str
     skill_discovery_path: str
+    network_access: NetworkAccess
     credential: AgentConnectCredential
     roles: list[AgentConnectRole]
     provisioning: list[str]

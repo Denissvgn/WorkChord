@@ -71,8 +71,6 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.review_evidence` | `check_supervised_selection`, `check_supervised_selection` |
 | `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `latest_submitted_run`, `observe_review_candidate`, `require_recorded_candidate_head`, `verify_verdict`, `worker_submission_receipt`, `latest_submitted_run`, `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.scheduler_service` | `SchedulerService` |
-| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
-| `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_definition_blockers`, `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageService` |
@@ -109,8 +107,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (43) |
-| Outbound | `backend` (48) |
+| Inbound | `backend` (42) |
+| Outbound | `backend` (46) |
 
 ### External packages
 
@@ -118,7 +116,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 86 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 83 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -136,9 +136,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_run_detail | service.get_run | 1795 | `service.get_run(run_id)` |
-| get_agent_run_detail | HTTPException | 1797 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Agent run not found')` |
-| get_agent_run_detail | run_harness_sessions | 1798 | `run_harness_sessions(service.db, [...])` |
+| get_agent_run_detail | service.get_run | 1796 | `service.get_run(run_id)` |
+| get_agent_run_detail | HTTPException | 1798 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Agent run not found')` |
+| get_agent_run_detail | run_harness_sessions | 1799 | `run_harness_sessions(service.db, [...])` |
 | run_harness_sessions | (…).scalars().all | 40 | `(await db.execute(select(AgentHarnessSession).where(AgentHarnessSession.run_id.in_(sorted(sessions))).order_by(AgentHarnessSession.run_id, AgentHarnessSession.position))).scalars().all(data not statically known)` |
 | run_harness_sessions | (…).scalars | 40 | `(await db.execute(select(AgentHarnessSession).where(AgentHarnessSession.run_id.in_(sorted(sessions))).order_by(AgentHarnessSession.run_id, AgentHarnessSession.position))).scalars(data not statically known)` |
 | run_harness_sessions | db.execute | 40 | `db.execute(...)` |
@@ -156,8 +156,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_run_detail` | `service.get_run` | 1795 |
-| external_call | `get_agent_run_detail` | `HTTPException` | 1797 |
+| unresolved_call | `get_agent_run_detail` | `service.get_run` | 1796 |
+| external_call | `get_agent_run_detail` | `HTTPException` | 1798 |
 | unresolved_call | `run_harness_sessions` | `(await db.execute(select(AgentHarnessSession).where(AgentHarnessSession.run_id.in_(sorted(sessions))).order_by(AgentHarnessSession.run_id, AgentHarnessSession.position))).scalars().all` | 40 |
 | unresolved_call | `run_harness_sessions` | `(await db.execute(select(AgentHarnessSession).where(AgentHarnessSession.run_id.in_(sorted(sessions))).order_by(AgentHarnessSession.run_id, AgentHarnessSession.position))).scalars` | 40 |
 | unresolved_call | `run_harness_sessions` | `db.execute` | 40 |

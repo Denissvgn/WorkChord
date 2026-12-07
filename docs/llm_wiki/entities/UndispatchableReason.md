@@ -1,6 +1,6 @@
 # UndispatchableReason
 
-**Location:** `frontend/src/types/iteration.ts:150`
+**Location:** `frontend/src/types/iteration.ts:146`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

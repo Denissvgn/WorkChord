@@ -148,6 +148,10 @@ class Settings(BaseSettings):
     snapshot_max_bytes: int = 8 * 1024 * 1024
     allow_private_egress_urls: bool = False
     public_base_url: str = ""
+    # Public facts only, for the generated network-access guidance: a PEM file holding the server
+    # certificate (a file that holds a key is ignored) or the certificate SHA-256 fingerprint.
+    public_tls_certificate_path: str = ""
+    public_tls_fingerprint_sha256: str = ""
     trusted_proxy_ips: list[str] = []
     session_cookie_name: str = "workchord_session"
     session_cookie_secure: bool = True

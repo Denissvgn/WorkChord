@@ -31,44 +31,41 @@ flowchart LR
     n0["frontend/src/components/capacity/capacityMutations.ts"]
     n1["frontend/src/components/capacity/CapacitySection.tsx"]
     n2["frontend/src/components/capacity/PlanQuickAddCapacity.tsx"]
-    n3["frontend/src/components/capacity/QuotaTargetEditor.tsx"]
-    n4["frontend/src/components/capacity/TeamList.tsx"]
-    n5["frontend/src/components/capacity/VacationManager.tsx"]
-    n6["frontend/src/services/planningInputService.ts"]
-    n7["frontend/src/services/teamService.ts"]
-    n8["frontend/src/types/team.ts"]
+    n3["frontend/src/components/capacity/TeamList.tsx"]
+    n4["frontend/src/components/capacity/VacationManager.tsx"]
+    n5["frontend/src/services/planningInputService.ts"]
+    n6["frontend/src/services/teamService.ts"]
+    n7["frontend/src/types/team.ts"]
+    n0 --> n5
     n0 --> n6
     n0 --> n7
-    n0 --> n8
     n1 --> n0
     n1 --> n2
-    n1 --> n4
+    n1 --> n3
+    n1 --> n6
     n1 --> n7
-    n1 --> n8
     n2 --> n0
+    n2 --> n6
     n2 --> n7
-    n2 --> n8
     n3 --> n0
+    n3 --> n4
+    n3 --> n5
+    n3 --> n6
+    n3 --> n7
     n4 --> n0
     n4 --> n5
     n4 --> n6
     n4 --> n7
-    n4 --> n8
-    n5 --> n0
-    n5 --> n6
-    n5 --> n7
-    n5 --> n8
-    n7 --> n6
-    n7 --> n8
+    n6 --> n5
+    n6 --> n7
     click n0 "../modules/capacityMutations.md"
     click n1 "../modules/CapacitySection.md"
     click n2 "../modules/PlanQuickAddCapacity.md"
-    click n3 "../modules/QuotaTargetEditor.md"
-    click n4 "../modules/TeamList.md"
-    click n5 "../modules/VacationManager.md"
-    click n6 "../modules/planningInputService.md"
-    click n7 "../modules/teamService.md"
-    click n8 "../modules/types_team.md"
+    click n3 "../modules/TeamList.md"
+    click n4 "../modules/VacationManager.md"
+    click n5 "../modules/planningInputService.md"
+    click n6 "../modules/teamService.md"
+    click n7 "../modules/types_team.md"
 ```
 
 ### Internal neighbors
@@ -77,7 +74,6 @@ flowchart LR
 |---|---|
 | Inbound | [CapacitySection](../modules/CapacitySection.md) |
 | Inbound | [PlanQuickAddCapacity](../modules/PlanQuickAddCapacity.md) |
-| Inbound | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) |
 | Inbound | [TeamList](../modules/TeamList.md) |
 | Inbound | [VacationManager](../modules/VacationManager.md) |
 | Outbound | [planningInputService](../modules/planningInputService.md) |

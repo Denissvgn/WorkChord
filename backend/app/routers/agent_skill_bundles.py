@@ -60,6 +60,12 @@ async def require_agent_skill_bundle_access(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Missing required scope: skills:read",
         )
+    if db.info.get("authority") is None:
+        # The discovery document sits outside the request-authority check, so apply the
+        # same disabled-identity rule here (401 for an actor whose principal is disabled).
+        from app.services.identity_service import IdentityService
+
+        await IdentityService(db).actor_context(actor, source="agent_rest")
 
 
 def _resolve_payload(action: Callable[[], SkillBundlePayload]) -> SkillBundlePayload:

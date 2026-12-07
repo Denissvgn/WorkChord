@@ -191,7 +191,7 @@ flowchart LR
 |---|---|---:|---|
 | elevate | db.info.get (backend/app/routers/identity.py:elevate) | 265 | `db.info.get('authority')` |
 | elevate | get_settings | 266 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | elevate | AuthorityError | 268 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
 | elevate | _get_session_by_token | 270 | `_get_session_by_token(db, request.cookies.get(...))` |
 | _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 73 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |

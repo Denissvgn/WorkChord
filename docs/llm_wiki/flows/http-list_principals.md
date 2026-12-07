@@ -124,9 +124,9 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_principals | require_workspace_admin_authority | 411 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | list_principals | db.info.get | 411 | `db.info.get('authority')` |
 | list_principals | (…).all | 412 | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all(data not statically known)` |
 | list_principals | db.execute | 412 | `db.execute(...)` |

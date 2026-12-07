@@ -86,4 +86,4 @@ flowchart LR
 | `incomplete_dependency_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `invalid_status_transition_message` | type_reference | [language_service](../modules/language_service.md) | — |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.

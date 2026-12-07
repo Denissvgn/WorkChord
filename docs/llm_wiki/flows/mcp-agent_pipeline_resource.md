@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_pipeline_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 37 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 36 more
 
 **Complete modules touched:**
 
@@ -39,7 +39,6 @@
 - [schemas_agent](../modules/schemas_agent.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [sql_semantics](../modules/sql_semantics.md)
-- [supplier_limit_service](../modules/supplier_limit_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
@@ -81,8 +80,8 @@ sequenceDiagram
     participant p24 as AgentWorkService._selection_pending
     participant p25 as AgentWorkService._is_model_aware_assignment
     participant p26 as AgentWorkService._rework_worker_blocker
-    participant p27 as SupplierLimitService.blocker
-    participant p28 as AgentWorkService._working_today
+    participant p27 as AgentWorkService._working_today
+    participant p28 as assignment_matches
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as task.model_dump
     p0->>p1: _json_resource
@@ -111,15 +110,15 @@ sequenceDiagram
     p9->>p24: AgentWorkService._selection_pending
     p9->>p25: AgentWorkService._is_model_aware_assignment
     p9->>p26: AgentWorkService._rework_worker_blocker
-    p9->>p27: SupplierLimitService.blocker
-    p9->>p28: AgentWorkService._working_today
+    p9->>p27: AgentWorkService._working_today
+    p14->>p28: assignment_matches
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p2-->>p30: task.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1073 interactions; 1043 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1027 interactions; 997 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 256 (255 omitted); unresolved 1 of 548 (547 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 249 (248 omitted); unresolved 1 of 516 (515 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +132,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 234 groups; 226 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 226 groups; 218 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -146,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 270; effect analysis evaluated: 211, partial: 11, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 263; effect analysis evaluated: 205, partial: 11, unavailable: 47. Counts include steps omitted from the displayed trace.
 
-Collector observations for 222 source steps with known totals: observed: 1428, emitted: 1317, omitted: 111. Unavailable totals are excluded.
+Collector observations for 216 source steps with known totals: observed: 1395, emitted: 1286, omitted: 109. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -228,7 +227,7 @@ flowchart LR
 | _json_resource | _tool_call | 436 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `tuple(required_scope)` |

@@ -19,21 +19,16 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `lock_iterations`, `lock_planning` |
 | `app.config` | `get_settings`, `get_settings` |
-| `app.models.agent` | `AgentActor` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.capacity` | `PlanningState`, `ProfileAbsence`, `ProfileAvailability` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.task` | `Task`, `Task`, `Task`, `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `Vacation` |
-| `app.services.agent_dispatchability` | `requesting_dispatch_team` |
 | `app.services.calendar_rules` | `AnnualCalendars`, `YearRules`, `rule_signature`, `task_uses_years` |
 | `app.services.calendar_service` | `CalendarService` |
 | `app.services.capacity_adjustments` | `load_dated_availability` |
 | `app.services.execution_planning_window` | `live_assignments` |
-| `app.services.quota_planning` | `resolve_quota_profiles`, `QuotaPlanner` |
 | `app.services.snapshot_service` | `SnapshotService` |
-| `app.services.supplier_capacity_service` | `SupplierCapacityService` |
-| `app.services.supplier_quota_service` | `PERCENT`, `read_access` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `working_today`, `included_work_ids` |
 | `collections` | `defaultdict` |
@@ -62,9 +57,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (21) |
+| Inbound | `backend` (19) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (20) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -72,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

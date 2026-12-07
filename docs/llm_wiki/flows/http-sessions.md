@@ -138,7 +138,7 @@ flowchart LR
 | sessions | select | 607 | `select(UserSession)` |
 | sessions | _local_observers | 608 | `_local_observers(authority)` |
 | _local_observers | get_settings | 597 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | sessions | select(…).where | 609 | `select(UserSession).where(UserSession.principal_id.is_(...), ...)` |
 | sessions | select | 609 | `select(UserSession)` |
 | sessions | UserSession.principal_id.is_ | 609 | `UserSession.principal_id.is_(None)` |

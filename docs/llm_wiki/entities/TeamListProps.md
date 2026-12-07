@@ -1,6 +1,6 @@
 # TeamListProps
 
-**Location:** `frontend/src/components/capacity/TeamList.tsx:21`
+**Location:** `frontend/src/components/capacity/TeamList.tsx:20`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamList](../modules/TeamList.md)
@@ -16,9 +16,6 @@ _Auto-generated from `TeamListProps` in `frontend/src/components/capacity/TeamLi
 | `iterationId` | `number` | Yes | — | — |
 | `layout` | `'cards' \| 'table'` | No | — | — |
 | `onEdit` | `(member: TeamMember) => void` | Yes | — | — |
-| `quota` | `Map<number, QuotaUtilization>` | No | — | — |
-| `editingTarget` | `string \| null` | No | — | — |
-| `onEditTarget` | `(key: string \| null) => void` | No | — | — |
 
 ## Methods
 
@@ -40,7 +37,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TeamList](../modules/TeamList.md) | 0 | `editingTarget`, `iterationId`, `layout`, `onEdit`, `onEditTarget`, `quota` |
+| [TeamList](../modules/TeamList.md) | 0 | `iterationId`, `layout`, `onEdit` |
 
 ### References
 

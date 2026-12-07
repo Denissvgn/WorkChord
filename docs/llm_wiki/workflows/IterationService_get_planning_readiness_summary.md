@@ -14,8 +14,8 @@
 4. `team_service.TeamService`
 5. `team_service.TeamService.calculate_capacity`
 6. `team_service.TeamService`
-7. `capacity_service.CapacityService`
-8. `capacity_service.CapacityService.schedule_issues`
+7. `capacity_service.CapacityService.schedule_issues`
+8. `capacity_service.CapacityService`
 9. `dependency_order.inverted_saved_dependencies`
 10. `agent_definition_gaps.agent_definition_gaps`
 11. `calendar_rules.AnnualCalendars.for_iteration`

@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
+| Inbound | `backend` (20) |
 | Outbound | `backend` (2) |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -70,8 +70,6 @@ flowchart LR
 | `task_status_label` | `(status: str, language: LanguageCode = 'en') -> str` | — | Return a user-facing label for a task status while preserving unknown enum values. |
 | `invalid_status_transition_message` | `(old_status: str, new_status: str, language: LanguageCode = 'en') -> str` | — | Return the existing status-transition validation detail shape in the UI language. |
 | `task_requires_schedule_message` | `(language: LanguageCode = 'en', blockers: list[dict] \| None = None) -> str` | — | Return the transition error shown when a planned task lacks scheduled dates. |
-| `_quota_amount` | `(value, unit: str \| None) -> str` | — | — |
-| `supplier_quota_issue_text` | `(issue: dict, language: LanguageCode = 'en') -> str` | — | Describe a supplier quota planning finding, naming the supplier, the model and the quantities. |
 | `_schedule_blocker_text` | `(issue: dict, language: LanguageCode) -> str` | — | Describe one reason Auto-Schedule is refused in the UI language. |
 | `incomplete_dependency_message` | `(dependency_title: str, dependency_status: str, language: LanguageCode = 'en') -> str` | — | Return the transition error shown when a dependency blocks activation. |
 | `automatic_child_status_reason` | `(language: LanguageCode = 'en') -> str` | — | Return the audit reason for automatic parent status updates. |

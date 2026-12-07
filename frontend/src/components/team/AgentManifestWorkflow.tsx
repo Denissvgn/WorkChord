@@ -1581,6 +1581,25 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 <dt>{t('agentTeamSetup.serverUrl')}</dt>
                                                 <dd className="mono">{member.handoff.server_url}</dd>
                                             </div>
+                                            {member.handoff.network_access && (
+                                                <div>
+                                                    <dt>{t('agentTeamSetup.networkAccess')}</dt>
+                                                    <dd className="mono">
+                                                        {member.handoff.network_access.mode !== 'loopback_only'
+                                                            ? member.handoff.network_access.public_origin
+                                                            : t('agentTeamSetup.networkLoopbackOnly')}
+                                                    </dd>
+                                                    {member.handoff.network_access.certificate && (
+                                                        <dd className="mono">
+                                                            {t('agentTeamSetup.networkCertificate', {
+                                                                issuer: member.handoff.network_access.certificate.issuer
+                                                                    ?? t('agentTeamSetup.networkIssuerUnknown'),
+                                                                fingerprint: member.handoff.network_access.certificate.sha256_fingerprint,
+                                                            })}
+                                                        </dd>
+                                                    )}
+                                                </div>
+                                            )}
                                         </dl>
                                     </details>
                                 )}

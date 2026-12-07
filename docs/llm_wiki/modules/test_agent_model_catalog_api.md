@@ -73,7 +73,6 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_without_capacity` | `(item)` | — | Reads add the supplier capacity; a mutation receipt leaves it empty. |
 | `_catalog_values` | `(key: str = 'balanced-code', **overrides: Any) -> dict[str, Any]` | — | — |
 | `_command` | `(key: str) -> AgentPlanningCommandContext` | — | — |
 | `_headers` | `(api_key: str, command_key: str \| None = None) -> dict[str, str]` | — | — |

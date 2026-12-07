@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_start_run` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 23 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 17 more
 
 **Complete modules touched:**
 
@@ -14,7 +14,6 @@
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
-- [execution_usage_service](../modules/execution_usage_service.md)
 - [identity_service](../modules/identity_service.md)
 - [maintenance_window_service](../modules/maintenance_window_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
@@ -22,13 +21,8 @@
 - [models_agent](../modules/models_agent.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
-- [models_supplier_quota](../modules/models_supplier_quota.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
 - [schemas_agent](../modules/schemas_agent.md)
-- [supplier_capacity_service](../modules/supplier_capacity_service.md)
-- [supplier_limit_service](../modules/supplier_limit_service.md)
-- [supplier_quota_service](../modules/supplier_quota_service.md)
-- [supplier_run_service](../modules/supplier_run_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -56,20 +50,20 @@ sequenceDiagram
     participant p12 as _require_scope_requirement
     participant p13 as IdentityService.actor_context
     participant p14 as require_start_admission
-    participant p15 as SupplierRunService.on_run_started
-    participant p16 as emit_outbound_webhook_event
-    participant p17 as OutboundWebhookService.safe_emit_event
-    participant p18 as require_scope
-    participant p19 as AgentService.authenticate
-    participant p20 as lock_actors
-    participant p21 as require_identity_writes
-    participant p22 as lock_supplier_account
-    participant p23 as process_reactivation_checks
-    participant p24 as run_identity
-    participant p25 as SupplierRunService._sweep
-    participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as SupplierRunService.expected_charge
-    participant p28 as SupplierLimitService.reserve
+    participant p15 as emit_outbound_webhook_event
+    participant p16 as OutboundWebhookService.safe_emit_event
+    participant p17 as require_scope
+    participant p18 as AgentService.authenticate
+    participant p19 as require_identity_writes
+    participant p20 as process_reactivation_checks
+    participant p21 as DeliveryDependencyService.reconcile
+    participant p22 as check_pending_prerequisites
+    participant p23 as DiscussionService.enqueue
+    participant p24 as actor_has_scope
+    participant p25 as OutboundWebhookService.enqueue_event
+    participant p26 as ReactivationService.evaluate_waiting
+    participant p27 as _refuse_open_prerequisites
+    participant p28 as AgentService._runtime_instance_refused
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -86,27 +80,27 @@ sequenceDiagram
     p4->>p12: _require_scope_requirement
     p4->>p13: IdentityService.actor_context
     p5->>p14: require_start_admission
-    p5->>p15: SupplierRunService.on_run_started
-    p5->>p16: emit_outbound_webhook_event
-    p16->>p17: OutboundWebhookService.safe_emit_event
-    p12->>p18: require_scope
-    p11->>p19: AgentService.authenticate
-    p15->>p20: lock_actors
-    p13->>p21: require_identity_writes
-    p15->>p22: lock_supplier_account
-    p10->>p23: process_reactivation_checks
-    p15->>p24: run_identity
-    p15->>p25: SupplierRunService._sweep
-    p10->>p26: DeliveryDependencyService.reconcile
-    p15->>p27: SupplierRunService.expected_charge
-    p15->>p28: SupplierLimitService.reserve
+    p5->>p15: emit_outbound_webhook_event
+    p15->>p16: OutboundWebhookService.safe_emit_event
+    p12->>p17: require_scope
+    p11->>p18: AgentService.authenticate
+    p13->>p19: require_identity_writes
+    p10->>p20: process_reactivation_checks
+    p10->>p21: DeliveryDependencyService.reconcile
+    p10->>p22: check_pending_prerequisites
+    p10->>p23: DiscussionService.enqueue
+    p17->>p24: actor_has_scope
+    p16->>p25: OutboundWebhookService.enqueue_event
+    p20->>p26: ReactivationService.evaluate_waiting
+    p22->>p27: _refuse_open_prerequisites
+    p18->>p28: AgentService._runtime_instance_refused
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 639 interactions; 609 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 367 interactions; 337 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 146 (145 omitted); unresolved 1 of 288 (287 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 96 (95 omitted); unresolved 1 of 158 (157 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -120,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 192 groups; 184 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 114 groups; 106 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -133,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 206; effect analysis evaluated: 163, partial: 3, unavailable: 40. Counts include steps omitted from the displayed trace.
+Source steps: 114; effect analysis evaluated: 78, partial: 2, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 166 source steps with known totals: observed: 814, emitted: 791, omitted: 23. Unavailable totals are excluded.
+Collector observations for 80 source steps with known totals: observed: 350, emitted: 337, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -213,7 +207,7 @@ flowchart LR
 | agent_start_run | _tool_call | 1465 | `_tool_call('runs:write', ...)` |
 | _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

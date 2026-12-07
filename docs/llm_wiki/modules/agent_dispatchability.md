@@ -67,10 +67,8 @@ flowchart LR
     n4["backend/app/services/agent_dispatchability.py"]
     n5["backend/app/services/agent_routing_policy.py"]
     n6["backend/app/services/agent_service.py"]
-    n7["backend/app/services/capacity_service.py"]
-    n8["backend/app/services/iteration_service.py"]
-    n9["backend/app/services/quota_planning.py"]
-    n10["backend/tests/test_agent_dispatchability.py"]
+    n7["backend/app/services/iteration_service.py"]
+    n8["backend/tests/test_agent_dispatchability.py"]
     n0 --> n1
     n0 --> n2
     n2 --> n3
@@ -90,27 +88,13 @@ flowchart LR
     n7 --> n2
     n7 --> n3
     n7 --> n4
-    n7 --> n9
     n8 --> n0
     n8 --> n1
     n8 --> n2
     n8 --> n3
     n8 --> n4
+    n8 --> n6
     n8 --> n7
-    n8 --> n9
-    n9 --> n0
-    n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n7
-    n9 --> n8
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n3
-    n10 --> n4
-    n10 --> n6
-    n10 --> n8
     click n0 "../modules/authority.md"
     click n1 "../modules/config.md"
     click n2 "../modules/models_agent.md"
@@ -118,19 +102,15 @@ flowchart LR
     click n4 "../modules/agent_dispatchability.md"
     click n5 "../modules/agent_routing_policy.md"
     click n6 "../modules/agent_service.md"
-    click n7 "../modules/capacity_service.md"
-    click n8 "../modules/iteration_service.md"
-    click n9 "../modules/quota_planning.md"
-    click n10 "../modules/test_agent_dispatchability.md"
+    click n7 "../modules/iteration_service.md"
+    click n8 "../modules/test_agent_dispatchability.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [capacity_service](../modules/capacity_service.md) |
 | Inbound | [iteration_service](../modules/iteration_service.md) |
-| Inbound | [quota_planning](../modules/quota_planning.md) |
 | Inbound | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) |
 | Outbound | [authority](../modules/authority.md) |
 | Outbound | [config](../modules/config.md) |

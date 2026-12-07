@@ -1,6 +1,6 @@
 # AgentConnectModel
 
-**Location:** `backend/app/schemas/agent_connect.py:9`
+**Location:** `backend/app/schemas/agent_connect.py:11`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent_connect](../modules/schemas_agent_connect.md)

@@ -1,6 +1,6 @@
 # TaskRoutingAssessmentResponse
 
-**Location:** `backend/app/schemas/agent_routing.py:853`
+**Location:** `backend/app/schemas/agent_routing.py:848`
 **Kind:** Pydantic model
 **Bases:** `PersistedTaskRoutingAssessmentFields`
 **Module:** [agent_routing](../modules/agent_routing.md)

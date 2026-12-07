@@ -1,6 +1,6 @@
 # AgentDefinitionBlocker
 
-**Location:** `frontend/src/types/iteration.ts:91`
+**Location:** `frontend/src/types/iteration.ts:90`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

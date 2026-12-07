@@ -131,4 +131,4 @@ flowchart LR
 | `ModelCardService._retired` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._stale` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
