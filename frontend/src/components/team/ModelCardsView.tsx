@@ -1,0 +1,263 @@
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useAgentAccess } from '../../hooks/useAgentAccess';
+import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { useAgentAdminSession } from '../../hooks/useAdminView';
+import { agentService } from '../../services/agentService';
+import type { AgentActorRosterItem, AgentModelBinding, ModelCard } from '../../types/agent';
+import { formatDate } from '../../utils/formatDate';
+import { protectedQueryRetry } from '../../utils/protectedQueries';
+import { Button } from '../common/Button';
+import { Checkbox } from '../common/Checkbox';
+import { Input } from '../common/Input';
+import { Select } from '../common/Select';
+import { QueryEmptyState, QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import {
+    EMPTY_CARD_FILTERS,
+    capacityFigures,
+    cardAgents,
+    distinctCardValues,
+    filterCards,
+    formatPrice,
+    type CardAgent,
+    type ModelCardFilters,
+} from './modelCardsModel';
+import { actorName } from './directoryModel';
+import { REPO_BLOB_URL } from '../../features/agentTeamSetup/connectAgent';
+
+/** The model and agent a person picked in the view. */
+export interface ModelCardChoice {
+    card: ModelCard;
+    catalogKey: string;
+    binding: AgentModelBinding;
+    actor: AgentActorRosterItem;
+}
+
+export const MAX_COMPARED_CARDS = 4;
+
+const Capacity = ({ agent }: { agent: CardAgent }) => {
+    const { t } = useTranslation();
+    const { status, hours, percent } = capacityFigures(agent.capacity);
+    if (status === 'available' && hours !== null) {
+        return <span>{percent !== null
+            ? t('modelCards.capacityHoursPercent', { hours: Math.round(hours * 10) / 10, percent: Math.round(percent) })
+            : t('modelCards.capacityHours', { hours: Math.round(hours * 10) / 10 })}</span>;
+    }
+    return <span className="text-content-secondary">{t(status === 'learning' ? 'modelCards.capacityLearning' : 'modelCards.capacityUnknown')}</span>;
+};
+
+const PriceBlock = ({ card }: { card: ModelCard }) => {
+    const { t, i18n } = useTranslation();
+    const { pricing } = card;
+    if (!pricing) return <span className="text-content-secondary">{t('modelCards.noPrice')}</span>;
+    return (
+        <div className="space-y-1">
+            <div>{t('modelCards.priceLine', { input: formatPrice(pricing.input_per_million, pricing, i18n.language), output: formatPrice(pricing.output_per_million, pricing, i18n.language) })}</div>
+            {pricing.cached_input_per_million && <div className="text-xs text-content-secondary">{t('modelCards.cachedLine', { price: formatPrice(pricing.cached_input_per_million, pricing, i18n.language) })}</div>}
+            <div className="text-xs text-content-secondary">{pricing.effective_date ? t('modelCards.effectiveOn', { date: formatDate(pricing.effective_date, i18n.language) }) : t('modelCards.noEffectiveDate')}</div>
+            {pricing.cliffs.map(cliff => (
+                <div key={cliff.threshold_tokens} className="text-xs text-content-secondary">
+                    {t('modelCards.cliffLine', {
+                        tokens: new Intl.NumberFormat(i18n.language).format(cliff.threshold_tokens),
+                        input: formatPrice(cliff.input_per_million, pricing, i18n.language),
+                        output: formatPrice(cliff.output_per_million, pricing, i18n.language),
+                    })}
+                </div>
+            ))}
+        </div>
+    );
+};
+
+const StrengthList = ({ card }: { card: ModelCard }) => {
+    const { t } = useTranslation();
+    if (card.domain_strengths.length === 0) return <span className="text-content-secondary">{t('common.none')}</span>;
+    return <>{card.domain_strengths.map(strength => `${strength.domain} (${t(`modelCards.roles.${strength.role}`)})`).join(', ')}</>;
+};
+
+const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[] }) => {
+    const { t, i18n } = useTranslation();
+    const number = (value: number | null) => (value === null ? t('common.none') : new Intl.NumberFormat(i18n.language).format(value));
+    const rows: { key: string; render: (card: ModelCard) => React.ReactNode }[] = [
+        { key: 'provider', render: card => card.provider },
+        { key: 'tier', render: card => card.tier_label ?? t('common.none') },
+        { key: 'price', render: card => <PriceBlock card={card} /> },
+        { key: 'context', render: card => number(card.context_window) },
+        { key: 'maxOutput', render: card => number(card.max_output_tokens) },
+        { key: 'modalities', render: card => (card.modalities.length > 0 ? card.modalities.join(', ') : t('common.none')) },
+        { key: 'strengths', render: card => <StrengthList card={card} /> },
+        {
+            key: 'agents',
+            render: card => {
+                const agents = agentsOf(card);
+                if (agents.length === 0) return <span className="text-content-secondary">{t('modelCards.noAgents')}</span>;
+                return <ul className="space-y-1">{agents.map(agent => <li key={agent.binding.id}>{agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`}: <Capacity agent={agent} /></li>)}</ul>;
+            },
+        },
+    ];
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard to scroll it.
+    return <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t('modelCards.comparisonRegion')}>
+        <table className="w-full min-w-[32rem] text-left text-sm">
+            <thead><tr>
+                <th scope="col" className="p-2"><span className="sr-only">{t('modelCards.comparedAttribute')}</span></th>
+                {cards.map(card => <th scope="col" key={card.key} className="p-2 align-top">{card.name}{card.state === 'retired' && <span className="ml-2 text-xs font-normal text-feedback-warning-foreground">{t('modelCards.retired')}</span>}</th>)}
+            </tr></thead>
+            <tbody>{rows.map(row => <tr key={row.key} className="border-t border-border">
+                <th scope="row" className="p-2 align-top text-xs font-semibold text-content-secondary">{t(`modelCards.attributes.${row.key}`)}</th>
+                {cards.map(card => <td key={card.key} className="p-2 align-top">{row.render(card)}</td>)}
+            </tr>)}</tbody>
+        </table>
+    </div>;
+};
+
+/**
+ * Model cards for people choosing a model: filters, a side-by-side comparison and, for each card, the
+ * agents that can run it with what they can still take. With `onChoose` each usable agent offers a Choose
+ * action; the view saves nothing itself. Capacity is shown as hours and percent only.
+ */
+export const ModelCardsView = ({ initialDomain = '', onChoose }: {
+    initialDomain?: string;
+    onChoose?: (choice: ModelCardChoice) => void;
+}) => {
+    const { t, i18n } = useTranslation();
+    const { hasAgentKey } = useAgentAccess();
+    const { hasAdminAccess } = useAdminAccess();
+    const agentReadOnly = useAgentAdminSession() !== null;
+    const enabled = hasAgentKey || hasAdminAccess || agentReadOnly;
+    const [filters, setFilters] = useState<ModelCardFilters>({ ...EMPTY_CARD_FILTERS, domain: initialDomain });
+    const [compared, setCompared] = useState<string[]>([]);
+
+    // feedback-policy: query loading,error,retry,empty
+    const cardsQuery = useQuery({ queryKey: ['agent-model-cards'], queryFn: agentService.getModelCards, enabled, retry: protectedQueryRetry });
+    // feedback-policy: query loading,error,retry,empty
+    const bindingsQuery = useQuery({ queryKey: ['agent-model-bindings', true], queryFn: () => agentService.getModelBindings({ includeDisabled: true }), enabled, retry: protectedQueryRetry });
+    // feedback-policy: query loading,error,retry,empty
+    const rosterQuery = useQuery({ queryKey: ['agent-actor-roster', true], queryFn: () => agentService.getActorRoster(true), enabled, retry: protectedQueryRetry });
+
+    const cards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
+    const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
+    const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const visible = useMemo(() => filterCards(cards, filters), [cards, filters]);
+    const agentsOf = (card: ModelCard) => cardAgents(card, bindings, actors);
+    const comparedCards = compared.map(key => cards.find(card => card.key === key)).filter((card): card is ModelCard => card !== undefined);
+
+    if (!enabled) return <p className="text-sm text-content-secondary">{t('modelCards.accessNote')}</p>;
+    const failed = cardsQuery.error ?? bindingsQuery.error ?? rosterQuery.error;
+    if (failed) {
+        return <QueryErrorState error={failed} fallback={t('modelCards.loadFailed')} onRetry={() => { void cardsQuery.refetch(); void bindingsQuery.refetch(); void rosterQuery.refetch(); }} />;
+    }
+    if (cardsQuery.isPending || bindingsQuery.isPending || rosterQuery.isPending) return <QueryLoadingState message={t('modelCards.loading')} />;
+    if (cards.length === 0) return <QueryEmptyState title={t('modelCards.emptyTitle')} description={t('modelCards.emptyBody')} />;
+
+    const providers = distinctCardValues(cards, card => [card.provider]);
+    const domains = distinctCardValues(cards, card => card.domain_strengths.map(strength => strength.domain));
+    const modalities = distinctCardValues(cards, card => card.modalities);
+    const setFilter = (key: keyof ModelCardFilters, value: string) => setFilters(current => ({ ...current, [key]: value }));
+    const toggleCompared = (key: string, checked: boolean) => setCompared(current => (
+        checked ? (current.includes(key) || current.length >= MAX_COMPARED_CARDS ? current : [...current, key]) : current.filter(item => item !== key)
+    ));
+    const filtersActive = JSON.stringify(filters) !== JSON.stringify(EMPTY_CARD_FILTERS);
+
+    return (
+        <div className="space-y-4">
+            <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t('modelCards.filters')} onSubmit={event => event.preventDefault()}>
+                <Select label={t('modelCards.provider')} value={filters.provider} onChange={event => setFilter('provider', event.target.value)}>
+                    <option value="">{t('modelCards.any')}</option>
+                    {providers.map(value => <option key={value} value={value}>{value}</option>)}
+                </Select>
+                <Select label={t('modelCards.domain')} value={filters.domain} onChange={event => setFilter('domain', event.target.value)}>
+                    <option value="">{t('modelCards.any')}</option>
+                    {filters.domain && !domains.includes(filters.domain) && <option value={filters.domain}>{filters.domain}</option>}
+                    {domains.map(value => <option key={value} value={value}>{value}</option>)}
+                </Select>
+                <Select label={t('modelCards.modality')} value={filters.modality} onChange={event => setFilter('modality', event.target.value)}>
+                    <option value="">{t('modelCards.any')}</option>
+                    {modalities.map(value => <option key={value} value={value}>{value}</option>)}
+                </Select>
+                <Input label={t('modelCards.maxInputPrice')} type="number" min="0" step="any" inputMode="decimal" value={filters.maxInputPrice} onChange={event => setFilter('maxInputPrice', event.target.value)} />
+            </form>
+            <div className="flex flex-wrap items-center gap-3">
+                <p className="text-xs text-content-secondary">{t('modelCards.maxInputPriceHelp')}</p>
+                <p role="status" className="text-sm text-content-secondary">{t('modelCards.shown', { shown: visible.length, total: cards.length })}</p>
+                {filtersActive && <Button type="button" size="sm" variant="ghost" onClick={() => setFilters(EMPTY_CARD_FILTERS)}>{t('modelCards.clearFilters')}</Button>}
+                {compared.length > 0 && <Button type="button" size="sm" variant="ghost" onClick={() => setCompared([])}>{t('modelCards.clearComparison')}</Button>}
+            </div>
+
+            {comparedCards.length >= 2 && (
+                <section className="card space-y-3" aria-label={t('modelCards.comparison')}>
+                    <h3 className="font-semibold text-content-primary">{t('modelCards.comparison')}</h3>
+                    <ComparisonTable cards={comparedCards} agentsOf={agentsOf} />
+                </section>
+            )}
+            {comparedCards.length === 1 && <p className="text-sm text-content-secondary">{t('modelCards.pickMore')}</p>}
+
+            {visible.length === 0 ? (
+                <QueryEmptyState title={t('modelCards.noMatchTitle')} description={t('modelCards.noMatchBody')} />
+            ) : (
+                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-label={t('modelCards.cards')}>
+                    {visible.map(card => {
+                        const agents = agentsOf(card);
+                        const retired = card.state === 'retired';
+                        const isCompared = compared.includes(card.key);
+                        return (
+                            <li key={card.key} className="card min-w-0 space-y-3" aria-label={card.name}>
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <h3 className="wrap-break-word font-semibold text-content-primary">{card.name}</h3>
+                                        <p className="text-xs text-content-secondary">{card.provider}{card.tier_label ? ` · ${card.tier_label}` : ''}</p>
+                                    </div>
+                                    {retired && <span className="rounded-full bg-feedback-warning-muted px-2 py-0.5 text-xs font-semibold text-feedback-warning-foreground">{t('modelCards.retired')}</span>}
+                                </div>
+                                {card.verdict && <p className="text-sm">{card.verdict}</p>}
+                                <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                                    <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.price')}</dt><dd><PriceBlock card={card} /></dd></div>
+                                    <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.strengths')}</dt><dd><StrengthList card={card} /></dd></div>
+                                    <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.context')}</dt><dd>{card.context_window === null ? t('common.none') : new Intl.NumberFormat(i18n.language).format(card.context_window)}</dd></div>
+                                    <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.modalities')}</dt><dd>{card.modalities.length > 0 ? card.modalities.join(', ') : t('common.none')}</dd></div>
+                                </dl>
+                                <div className="space-y-1 border-t border-border-subtle pt-2">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('modelCards.agentsHeading')}</h4>
+                                    {agents.length === 0 ? (
+                                        <p className="text-sm text-content-secondary">{t('modelCards.noAgents')}</p>
+                                    ) : (
+                                        <ul className="space-y-2">
+                                            {agents.map(agent => {
+                                                const name = agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`;
+                                                return (
+                                                    <li key={agent.binding.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                                        <span className="min-w-0 wrap-break-word"><span className="font-medium">{name}</span>{' · '}<Capacity agent={agent} /></span>
+                                                        {onChoose && (
+                                                            <Button type="button" size="sm" variant="secondary" className="max-sm:min-h-11"
+                                                                disabled={retired || !agent.chooseable || !agent.actor}
+                                                                aria-label={t('modelCards.chooseAction', { model: card.name, agent: name })}
+                                                                onClick={() => {
+                                                                    const catalogKey = agent.binding.model_catalog_key;
+                                                                    if (agent.actor && catalogKey) onChoose({ card, catalogKey, binding: agent.binding, actor: agent.actor });
+                                                                }}>
+                                                                {t('modelCards.choose')}
+                                                            </Button>
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    )}
+                                    {onChoose && retired && <p className="text-xs text-content-secondary">{t('modelCards.retiredNotChoosable')}</p>}
+                                </div>
+                                <Checkbox label={t('modelCards.compare')} checked={isCompared}
+                                    disabled={!isCompared && compared.length >= MAX_COMPARED_CARDS}
+                                    aria-label={t('modelCards.compareAction', { model: card.name })}
+                                    onChange={checked => toggleCompared(card.key, checked)} />
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+            {compared.length >= MAX_COMPARED_CARDS && <p className="text-xs text-content-secondary">{t('modelCards.compareLimit', { count: MAX_COMPARED_CARDS })}</p>}
+            <p className="text-xs text-content-secondary">
+                {t('modelCards.adminNote')}{' '}
+                <a className="text-action underline" href={`${REPO_BLOB_URL}/docs/model-cards.md`} target="_blank" rel="noreferrer">{t('modelCards.apiReference')}</a>
+            </p>
+        </div>
+    );
+};

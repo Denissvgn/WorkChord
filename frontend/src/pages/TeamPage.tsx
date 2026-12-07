@@ -8,10 +8,11 @@ import { PageHeader, PageLayout } from '../components/ui';
 import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
 import { TeamDirectory, type DrawerTarget } from '../components/team/TeamDirectory';
+import { ModelCardsView } from '../components/team/ModelCardsView';
 import { ConnectAgentSteps } from '../components/team/ConnectAgentSteps';
 import { QuotaAdministration } from '../components/team/QuotaAdministration';
 
-const TEAM_TABS = ['members', 'models', 'quotas', 'connect'] as const;
+const TEAM_TABS = ['members', 'models', 'cards', 'quotas', 'connect'] as const;
 type TeamTab = (typeof TEAM_TABS)[number];
 
 const parseTab = (value: string | null): TeamTab => (
@@ -109,6 +110,12 @@ const TeamPage = () => {
                 )}
                 {activeTab === 'models' && (
                     <AgentModelAdministration onHeaderActionsChange={setModelActions} />
+                )}
+                {activeTab === 'cards' && (
+                    <section className="space-y-3" aria-label={t('modelCards.title')}>
+                        <p className="text-sm text-content-secondary">{t('modelCards.description')}</p>
+                        <ModelCardsView />
+                    </section>
                 )}
                 {activeTab === 'quotas' && <QuotaAdministration />}
                 {activeTab === 'connect' && (
