@@ -71,8 +71,8 @@ export const StatusChangeControl = ({ task, iterationId, onStatusChanged, onPend
         if (mutation.isPending) return;
         onPendingChange?.(true);
         mutation.reset();
-        // If it's a significant transition (to closed or might cascade), show confirmation
-        if (newStatus === 'closed' || task.is_delayed) {
+        // A transition that might cascade asks for confirmation first.
+        if (task.is_delayed) {
             onPendingChange?.(false);
             setShowConfirm(newStatus);
         } else {

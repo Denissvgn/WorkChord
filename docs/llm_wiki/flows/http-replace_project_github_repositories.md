@@ -190,11 +190,11 @@ flowchart LR
 | replace_project_github_repositories | HTTPException | 82 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
 | replace_project_github_repositories | exc.detail | 82 | `exc.detail(data not statically known)` |
 | replace_project_github_repositories | resolve_runtime_ui_language | 84 | `resolve_runtime_ui_language(db)` |
-| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
+| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 
 ### Boundary effects

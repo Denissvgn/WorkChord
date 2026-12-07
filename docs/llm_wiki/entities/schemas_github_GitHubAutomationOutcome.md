@@ -1,6 +1,6 @@
 # GitHubAutomationOutcome
 
-**Location:** `backend/app/schemas/github.py:19`
+**Location:** `backend/app/schemas/github.py:22`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_github](../modules/schemas_github.md)

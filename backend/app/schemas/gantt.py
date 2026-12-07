@@ -7,7 +7,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 from app.schemas.iteration import InvertedDependency, IterationResponse
-from app.schemas.task import TaskBatchUpdateItem
+from app.schemas.task import PrerequisiteAcceptanceFlag, TaskBatchUpdateItem
 
 
 class GanttAssignee(BaseModel):
@@ -61,6 +61,10 @@ class GanttTask(TaskMetricSignals):
     is_outside_constraints: bool = False
     # True when this task's saved start is on or before a prerequisite's saved end.
     has_inverted_dependency: bool = False
+    # Implemented work with a current approval that waits only for its delivery merge.
+    accepted_awaiting_merge: bool = False
+    # Prerequisites this work started on as accepted, awaiting merge, whose acceptance later changed.
+    prerequisite_acceptance_flags: list[PrerequisiteAcceptanceFlag] = []
     children: list["GanttTask"] = []
     dependencies: list[int] = []
 

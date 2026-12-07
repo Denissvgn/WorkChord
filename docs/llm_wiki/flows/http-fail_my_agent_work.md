@@ -133,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| fail_my_agent_work | service.fail | 1168 | `service.fail(actor, data, idempotency_key=idempotency_key)` |
-| fail_my_agent_work | _handle_agent_error | 1174 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 344 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 344 | `str(exc)` |
+| fail_my_agent_work | service.fail | 1171 | `service.fail(actor, data, idempotency_key=idempotency_key)` |
+| fail_my_agent_work | _handle_agent_error | 1177 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
 | _handle_agent_error | str | 346 | `str(exc)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | str | 348 | `str(exc)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 352 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 353 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -153,14 +153,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `fail_my_agent_work` | `service.fail` | 1168 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `getattr` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `fail_my_agent_work` | `service.fail` | 1171 |
+| external_call | `_handle_agent_error` | `isinstance` | 344 |
+| external_call | `_handle_agent_error` | `getattr` | 346 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
 | external_call | `_handle_agent_error` | `isinstance` | 351 |
+| external_call | `_handle_agent_error` | `HTTPException` | 352 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 352 |
+| external_call | `_handle_agent_error` | `isinstance` | 353 |
 | step_limit | `fail_my_agent_work` | `first 12 steps` | 0 |
 
 ## Behavior

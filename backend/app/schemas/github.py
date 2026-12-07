@@ -15,7 +15,10 @@ GitHubAutomationEventType = Literal[
     "github_pr_merged",
 ]
 GitHubAutomationFromStatus = Literal["planned", "active", "resolved", "closed"]
-GitHubAutomationTargetStatus = Literal["active", "resolved", "closed"]
+# A rule cannot close work: closing records acceptance and needs a review.
+GitHubAutomationTargetStatus = Literal["active", "resolved"]
+# Rules stored before that still read back, and fail with the reason when they would apply.
+GitHubAutomationStoredTargetStatus = Literal["active", "resolved", "closed"]
 GitHubAutomationOutcome = Literal["applied", "skipped", "failed"]
 TargetBranch = Annotated[str, AfterValidator(normalize_target_branch), Field(min_length=1, max_length=255)]
 
@@ -58,6 +61,7 @@ class GitHubStatusAutomationRuleResponse(GitHubStatusAutomationRuleBase):
     """Response for one GitHub status automation rule."""
 
     id: int
+    target_status: GitHubAutomationStoredTargetStatus
     created_at: datetime
     updated_at: datetime
 

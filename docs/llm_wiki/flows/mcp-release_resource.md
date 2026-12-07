@@ -2,10 +2,11 @@
 
 **Entry point:** `release_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 17 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 18 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -57,13 +58,13 @@ sequenceDiagram
     participant p19 as process_reactivation_checks
     participant p20 as IdentityService.context
     participant p21 as DeliveryDependencyService.reconcile
-    participant p22 as DiscussionService.enqueue
-    participant p23 as working_today
-    participant p24 as state_clause
-    participant p25 as acceptance_exists
-    participant p26 as displayed_state_expression
-    participant p27 as ReleaseService
-    participant p28 as _response
+    participant p22 as check_pending_prerequisites
+    participant p23 as DiscussionService.enqueue
+    participant p24 as working_today
+    participant p25 as state_clause
+    participant p26 as acceptance_exists
+    participant p27 as displayed_state_expression
+    participant p28 as ReleaseService
     participant p29 as int (backend/app/mcp_server.py:release_resource)
     participant p30 as self.db.execute (backend/app/services/rele…:ReleaseService.get_by_id)
     p0->>p1: _json_resource
@@ -87,20 +88,20 @@ sequenceDiagram
     p11->>p19: process_reactivation_checks
     p14->>p20: IdentityService.context
     p11->>p21: DeliveryDependencyService.reconcile
-    p11->>p22: DiscussionService.enqueue
-    p10->>p23: working_today
-    p10->>p24: state_clause
-    p10->>p25: acceptance_exists
-    p10->>p26: displayed_state_expression
-    p2->>p27: ReleaseService
-    p2->>p28: _response
+    p11->>p22: check_pending_prerequisites
+    p11->>p23: DiscussionService.enqueue
+    p10->>p24: working_today
+    p10->>p25: state_clause
+    p10->>p26: acceptance_exists
+    p10->>p27: displayed_state_expression
+    p2->>p28: ReleaseService
     p0-->>p29: int (backend/app/mcp_server.py:release_resource)(release_id)
     p4-->>p30: self.db.execute (backend/app/services/rele…:ReleaseService.get_by_id)(...)
 ```
 
-> Call sequence diagram shows 30 of 560 interactions; 530 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 566 interactions; 536 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 197 (196 omitted); unresolved 1 of 268 (267 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 198 (197 omitted); unresolved 1 of 271 (270 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -114,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 91 groups; 83 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 95 groups; 87 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -127,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 96; effect analysis evaluated: 68, partial: 3, unavailable: 25. Counts include steps omitted from the displayed trace.
+Source steps: 98; effect analysis evaluated: 70, partial: 3, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 323, emitted: 306, omitted: 17. Unavailable totals are excluded.
+Collector observations for 73 source steps with known totals: observed: 330, emitted: 313, omitted: 17. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

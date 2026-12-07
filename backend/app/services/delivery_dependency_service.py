@@ -74,7 +74,15 @@ class DeliveryDependencyService:
         if remaining:
             raise PlanningConflict("delivery_dependency_cycle", "This change would create a delivery dependency cycle.")
 
-    async def projection(self, task_id, *, proposed_policy=None):
+    async def projection(self, task_id, *, proposed_policy=None, for_acceptance=False):
+        """Each delivery prerequisite of a task, whether it is ready, and why not.
+
+        Readiness is for starting the task: a task prerequisite without a target branch
+        that is accepted and awaiting its merge counts (``accepted_awaiting_merge``).
+        With ``for_acceptance`` only a closed, accepted prerequisite counts, as accepting
+        the task needs. A prerequisite with a target branch, and every prerequisite in an
+        iteration that requires merged prerequisites, needs its merge either way.
+        """
         task = await self.db.scalar(select(Task).where(Task.id == task_id))
         if task is None:
             raise ValueError("Task not found or inaccessible")
@@ -127,7 +135,13 @@ class DeliveryDependencyService:
                 result.append(entry)
                 continue
             if edge.target_branch is None:
-                entry.update(ready=accepted, reason=None if accepted else "prerequisite_acceptance_required")
+                awaiting = False
+                if not accepted and not for_acceptance and kind == "task":
+                    from app.services.accepted_prerequisites import awaiting_merge_approval
+                    awaiting = await awaiting_merge_approval(self.db, target) is not None
+                entry["accepted_awaiting_merge"] = awaiting
+                entry.update(ready=accepted or awaiting,
+                             reason=None if accepted or awaiting else "prerequisite_acceptance_required")
                 if not accepted and kind == "task" and target.status == "closed" and not target.canceled_at and not target.is_summary:
                     action, command = reopen_step(target)
                     entry["hold"] = {"case": "not_accepted", "reason": "prerequisite_acceptance_required",
@@ -358,8 +372,9 @@ class DeliveryDependencyService:
         leaves = await delivering_leaves(self.db, leaves)
         return bool(leaves) and all([await self._accepted("task", leaf) for leaf in leaves])
 
-    async def ready(self, task_id):
-        return all(item["ready"] for item in await self.projection(task_id))
+    async def ready(self, task_id, *, for_acceptance=False):
+        """Whether every delivery prerequisite lets the task start, or with ``for_acceptance`` be accepted."""
+        return all(item["ready"] for item in await self.projection(task_id, for_acceptance=for_acceptance))
 
     @atomic_command
     async def add(self, task_id, kind, target_id, expected_version, target_branch=None):

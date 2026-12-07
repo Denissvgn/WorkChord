@@ -87,6 +87,15 @@ async def hierarchy_scope_error(request: Request, exc: HierarchyScopeError):
     return JSONResponse(status_code=409, content={"detail": exc.detail()}, headers={"Cache-Control": "no-store"})
 
 
+from app.services.accepted_prerequisites import PrerequisitesNotClosed
+
+
+@app.exception_handler(PrerequisitesNotClosed)
+async def prerequisites_not_closed(request: Request, exc: PrerequisitesNotClosed):
+    # The request's command checks prerequisites once all its writes applied, after the route returned.
+    return JSONResponse(status_code=409, content={"detail": exc.detail()}, headers={"Cache-Control": "no-store"})
+
+
 app.include_router(identity.router, prefix=settings.api_prefix, tags=["Identity"])
 app.include_router(task_domain.router, prefix=settings.api_prefix, tags=["Task domain"])
 app.include_router(delivery_dependencies.router, prefix=settings.api_prefix, tags=["Delivery dependencies"])

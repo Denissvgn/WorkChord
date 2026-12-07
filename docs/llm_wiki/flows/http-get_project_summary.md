@@ -186,15 +186,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_project_summary | service.get_summary | 701 | `service.get_summary(project_id)` |
-| get_project_summary | HTTPException | 703 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_project_summary | _not_found_detail | 705 | `_not_found_detail(service, 'project', project_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 82 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
+| get_project_summary | service.get_summary | 704 | `service.get_summary(project_id)` |
+| get_project_summary | HTTPException | 706 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_project_summary | _not_found_detail | 708 | `_not_found_detail(service, 'project', project_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 84 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 | RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 284 | `self._definition(key)` |
 
@@ -206,8 +206,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_project_summary` | `service.get_summary` | 701 |
-| external_call | `get_project_summary` | `HTTPException` | 703 |
+| unresolved_call | `get_project_summary` | `service.get_summary` | 704 |
+| external_call | `get_project_summary` | `HTTPException` | 706 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `get_project_summary` | `first 12 steps` | 0 |

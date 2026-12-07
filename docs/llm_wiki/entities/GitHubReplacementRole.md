@@ -1,6 +1,6 @@
 # GitHubReplacementRole
 
-**Location:** `backend/app/schemas/github.py:159`
+**Location:** `backend/app/schemas/github.py:163`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

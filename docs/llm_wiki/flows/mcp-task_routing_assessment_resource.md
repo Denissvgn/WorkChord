@@ -2,10 +2,11 @@
 
 **Entry point:** `task_routing_assessment_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_routing](../modules/agent_routing.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing](../modules/agent_routing.md), [agent_routing_service](../modules/agent_routing_service.md), and 16 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_routing](../modules/agent_routing.md)
 - [agent_routing_service](../modules/agent_routing_service.md)
 - [agent_service](../modules/agent_service.md)
@@ -51,16 +52,16 @@ sequenceDiagram
     participant p16 as process_reactivation_checks
     participant p17 as IdentityService.context
     participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as DiscussionService.enqueue
-    participant p20 as AgentRoutingService
-    participant p21 as AgentRoutingService._task_version
-    participant p22 as AgentRoutingService._assessment_rows
-    participant p23 as TaskRoutingAssessmentResponse.from_record
-    participant p24 as _structured_tool_error
-    participant p25 as TaskRoutingAssessmentState
-    participant p26 as _current_agent_key
-    participant p27 as scope_requirement_is_mutating
-    participant p28 as MCPAuthError
+    participant p19 as check_pending_prerequisites
+    participant p20 as DiscussionService.enqueue
+    participant p21 as AgentRoutingService
+    participant p22 as AgentRoutingService._task_version
+    participant p23 as AgentRoutingService._assessment_rows
+    participant p24 as TaskRoutingAssessmentResponse.from_record
+    participant p25 as _structured_tool_error
+    participant p26 as TaskRoutingAssessmentState
+    participant p27 as _current_agent_key
+    participant p28 as scope_requirement_is_mutating
     participant p29 as int (backend/app/mcp_server.py…uting_assessment_resource)
     participant p30 as state.model_dump
     p0->>p1: _json_resource
@@ -81,23 +82,23 @@ sequenceDiagram
     p9->>p16: process_reactivation_checks
     p12->>p17: IdentityService.context
     p9->>p18: DeliveryDependencyService.reconcile
-    p9->>p19: DiscussionService.enqueue
-    p2->>p20: AgentRoutingService
-    p4->>p21: AgentRoutingService._task_version
-    p4->>p22: AgentRoutingService._assessment_rows
-    p4->>p23: TaskRoutingAssessmentResponse.from_record
-    p3->>p24: _structured_tool_error
-    p4->>p25: TaskRoutingAssessmentState
-    p7->>p26: _current_agent_key
-    p5->>p27: scope_requirement_is_mutating
-    p7->>p28: MCPAuthError
+    p9->>p19: check_pending_prerequisites
+    p9->>p20: DiscussionService.enqueue
+    p2->>p21: AgentRoutingService
+    p4->>p22: AgentRoutingService._task_version
+    p4->>p23: AgentRoutingService._assessment_rows
+    p4->>p24: TaskRoutingAssessmentResponse.from_record
+    p3->>p25: _structured_tool_error
+    p4->>p26: TaskRoutingAssessmentState
+    p7->>p27: _current_agent_key
+    p5->>p28: scope_requirement_is_mutating
     p0-->>p29: int (backend/app/mcp_server.py…uting_assessment_resource)(task_id)
     p2-->>p30: state.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 262 interactions; 232 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 268 interactions; 238 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 107 (106 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 79 (78 omitted); unresolved 1 of 110 (109 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 4 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
-| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 1 |
+| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 2 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 71 groups; 63 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 74 groups; 66 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 78; effect analysis evaluated: 51, partial: 2, unavailable: 25. Counts include steps omitted from the displayed trace.
+Source steps: 80; effect analysis evaluated: 53, partial: 2, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 53 source steps with known totals: observed: 239, emitted: 226, omitted: 13. Unavailable totals are excluded.
+Collector observations for 55 source steps with known totals: observed: 246, emitted: 233, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

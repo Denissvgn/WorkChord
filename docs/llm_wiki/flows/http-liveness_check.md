@@ -128,7 +128,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| liveness_check | maintenance_state | 260 | `maintenance_state(data not statically known)` |
+| liveness_check | maintenance_state | 269 | `maintenance_state(data not statically known)` |
 | maintenance_state | get_settings | 57 | `get_settings(data not statically known)` |
 | get_settings | Settings | 539 | `Settings(data not statically known)` |
 | maintenance_state | socket.gethostname | 59 | `socket.gethostname(data not statically known)` |

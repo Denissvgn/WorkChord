@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_routes_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 15 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -48,18 +49,18 @@ sequenceDiagram
     participant p14 as process_reactivation_checks
     participant p15 as IdentityService.context
     participant p16 as DeliveryDependencyService.reconcile
-    participant p17 as DiscussionService.enqueue
-    participant p18 as AgentProfileCatalogService.routes
-    participant p19 as AgentProfileCatalogService
-    participant p20 as _structured_tool_error
-    participant p21 as _current_agent_key
-    participant p22 as scope_requirement_is_mutating
-    participant p23 as MCPAuthError
-    participant p24 as MaintenanceModeError
-    participant p25 as _open_db_session
-    participant p26 as IdentityService
-    participant p27 as Settings
-    participant p28 as current_command
+    participant p17 as check_pending_prerequisites
+    participant p18 as DiscussionService.enqueue
+    participant p19 as AgentProfileCatalogService.routes
+    participant p20 as AgentProfileCatalogService
+    participant p21 as _structured_tool_error
+    participant p22 as _current_agent_key
+    participant p23 as scope_requirement_is_mutating
+    participant p24 as MCPAuthError
+    participant p25 as MaintenanceModeError
+    participant p26 as _open_db_session
+    participant p27 as IdentityService
+    participant p28 as Settings
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as func
     p0->>p1: _json_resource
@@ -78,25 +79,25 @@ sequenceDiagram
     p7->>p14: process_reactivation_checks
     p10->>p15: IdentityService.context
     p7->>p16: DeliveryDependencyService.reconcile
-    p7->>p17: DiscussionService.enqueue
-    p2->>p18: AgentProfileCatalogService.routes
-    p2->>p19: AgentProfileCatalogService
-    p3->>p20: _structured_tool_error
-    p5->>p21: _current_agent_key
-    p4->>p22: scope_requirement_is_mutating
-    p5->>p23: MCPAuthError
-    p4->>p24: MaintenanceModeError
-    p5->>p25: _open_db_session
-    p5->>p26: IdentityService
-    p6->>p27: Settings
-    p7->>p28: current_command
+    p7->>p17: check_pending_prerequisites
+    p7->>p18: DiscussionService.enqueue
+    p2->>p19: AgentProfileCatalogService.routes
+    p2->>p20: AgentProfileCatalogService
+    p3->>p21: _structured_tool_error
+    p5->>p22: _current_agent_key
+    p4->>p23: scope_requirement_is_mutating
+    p5->>p24: MCPAuthError
+    p4->>p25: MaintenanceModeError
+    p5->>p26: _open_db_session
+    p5->>p27: IdentityService
+    p6->>p28: Settings
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p3-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 228 interactions; 198 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 234 interactions; 204 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 69 (68 omitted); unresolved 1 of 90 (89 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 70 (69 omitted); unresolved 1 of 93 (92 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,9 +109,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | external | 1 |
+| `backend/app/commands.py:command_transaction` | 24 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 25 | - | external | 2 |
-| `backend/app/commands.py:current_command` | 25 | - | unresolved | 1 |
-> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 57 groups; 49 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 70; effect analysis evaluated: 45, partial: 2, unavailable: 23. Counts include steps omitted from the displayed trace.
+Source steps: 72; effect analysis evaluated: 47, partial: 2, unavailable: 23. Counts include steps omitted from the displayed trace.
 
-Collector observations for 47 source steps with known totals: observed: 207, emitted: 194, omitted: 13. Unavailable totals are excluded.
+Collector observations for 49 source steps with known totals: observed: 214, emitted: 201, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

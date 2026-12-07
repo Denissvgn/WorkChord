@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_apply_task_command` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 19 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), and 21 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_readiness](../modules/agent_readiness.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -60,12 +61,12 @@ sequenceDiagram
     participant p20 as process_reactivation_checks
     participant p21 as _add_criterion
     participant p22 as DeliveryDependencyService.reconcile
-    participant p23 as DiscussionService.enqueue
-    participant p24 as actor_has_scope
-    participant p25 as current_link_observation
-    participant p26 as ReactivationService.evaluate_waiting
-    participant p27 as AgentService._runtime_instance_refused
-    participant p28 as commit_or_flush
+    participant p23 as check_pending_prerequisites
+    participant p24 as DiscussionService.enqueue
+    participant p25 as actor_has_scope
+    participant p26 as current_link_observation
+    participant p27 as ReactivationService.evaluate_waiting
+    participant p28 as _refuse_open_prerequisites
     participant p29 as ToolError
     participant p30 as TaskDomainService(…).command
     p0->>p1: _tool_call
@@ -90,19 +91,19 @@ sequenceDiagram
     p7->>p20: process_reactivation_checks
     p12->>p21: _add_criterion
     p7->>p22: DeliveryDependencyService.reconcile
-    p7->>p23: DiscussionService.enqueue
-    p16->>p24: actor_has_scope
-    p15->>p25: current_link_observation
-    p20->>p26: ReactivationService.evaluate_waiting
-    p18->>p27: AgentService._runtime_instance_refused
-    p18->>p28: commit_or_flush
+    p7->>p23: check_pending_prerequisites
+    p7->>p24: DiscussionService.enqueue
+    p16->>p25: actor_has_scope
+    p15->>p26: current_link_observation
+    p20->>p27: ReactivationService.evaluate_waiting
+    p23->>p28: _refuse_open_prerequisites
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: TaskDomainService(…).command(task_id, TaskActionRequest.model_validate(...))
 ```
 
-> Call sequence diagram shows 30 of 433 interactions; 403 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 451 interactions; 421 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 118 (117 omitted); unresolved 1 of 190 (189 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 122 (121 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 129 groups; 121 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -129,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 126; effect analysis evaluated: 86, partial: 2, unavailable: 38. Counts include steps omitted from the displayed trace.
+Source steps: 130; effect analysis evaluated: 89, partial: 2, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 88 source steps with known totals: observed: 438, emitted: 425, omitted: 13. Unavailable totals are excluded.
+Collector observations for 91 source steps with known totals: observed: 448, emitted: 435, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

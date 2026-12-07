@@ -33,15 +33,15 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["_process_import (backend/app/routers/export.py)"]
     n4["backend/app/routers/iterations.py"]
-    n5["backend/app/services/agent_service.py"]
-    n6["backend/app/services/backlog_snapshot_service.py"]
-    n7["DeliveryDependencyService.add (backend/app/services/delivery_dependency_service.py)"]
-    n8["DeliveryDependencyService.projection (backend/app/services/delivery_dependency_service.py)"]
-    n9["backend/app/services/import_review_service.py"]
-    n10["backend/app/services/project_service.py"]
-    n11["backend/app/services/snapshot_service.py"]
-    n12["TaskReplacementService._move_dependents (backend/app/services/task_replacement_service.py)"]
-    n13["backend/app/services/task_service.py"]
+    n5["backend/app/services/accepted_prerequisites.py"]
+    n6["backend/app/services/agent_service.py"]
+    n7["backend/app/services/backlog_snapshot_service.py"]
+    n8["DeliveryDependencyService.add (backend/app/services/delivery_dependency_service.py)"]
+    n9["DeliveryDependencyService.projection (backend/app/services/delivery_dependency_service.py)"]
+    n10["backend/app/services/import_review_service.py"]
+    n11["backend/app/services/project_service.py"]
+    n12["backend/app/services/snapshot_service.py"]
+    n13["TaskReplacementService._move_dependents (backend/app/services/task_replacement_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,15 +60,15 @@ flowchart LR
     click n2 "../modules/models___init__.md"
     click n3 "../modules/export.md"
     click n4 "../modules/iterations.md"
-    click n5 "../modules/agent_service.md"
-    click n6 "../modules/backlog_snapshot_service.md"
-    click n7 "../modules/delivery_dependency_service.md"
+    click n5 "../modules/accepted_prerequisites.md"
+    click n6 "../modules/agent_service.md"
+    click n7 "../modules/backlog_snapshot_service.md"
     click n8 "../modules/delivery_dependency_service.md"
-    click n9 "../modules/import_review_service.md"
-    click n10 "../modules/project_service.md"
-    click n11 "../modules/snapshot_service.md"
-    click n12 "../modules/task_replacement_service.md"
-    click n13 "../modules/task_service.md"
+    click n9 "../modules/delivery_dependency_service.md"
+    click n10 "../modules/import_review_service.md"
+    click n11 "../modules/project_service.md"
+    click n12 "../modules/snapshot_service.md"
+    click n13 "../modules/task_replacement_service.md"
 ```
 
 ### Summary
@@ -90,6 +90,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `_process_import` | call | [export](../modules/export.md) | 1 |
 | `iterations` | import | [iterations](../modules/iterations.md) | — |
+| `accepted_prerequisites` | import | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 | `backlog_snapshot_service` | import | [backlog_snapshot_service](../modules/backlog_snapshot_service.md) | — |
 | `DeliveryDependencyService.add` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
@@ -98,6 +99,5 @@ flowchart LR
 | `project_service` | import | [project_service](../modules/project_service.md) | — |
 | `snapshot_service` | import | [snapshot_service](../modules/snapshot_service.md) | — |
 | `TaskReplacementService._move_dependents` | call | [task_replacement_service](../modules/task_replacement_service.md) | 1 |
-| `task_service` | import | [task_service](../modules/task_service.md) | — |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.

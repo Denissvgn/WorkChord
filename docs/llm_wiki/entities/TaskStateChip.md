@@ -1,6 +1,6 @@
 # TaskStateChip
 
-**Location:** `frontend/src/components/tasks/taskStateChip.ts:5`
+**Location:** `frontend/src/components/tasks/taskStateChip.ts:6`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [taskStateChip](../modules/taskStateChip.md)
@@ -12,11 +12,14 @@
     | { kind: 'waits'; count: number }
     | { kind: 'ready' }
     | { kind: 'inReview' }
+    | { kind: 'acceptedAwaitingMerge' }
+    | { kind: 'prerequisiteAcceptanceChanged'; count: number }
 ```
 
 ## Description
 
-The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review.
+The one state a row names, chosen by priority: Blocked, Prerequisite acceptance changed, Needs definition, Waits for n,
+Ready to start, then In review or Accepted, awaiting merge.
 
 ## Attributes
 

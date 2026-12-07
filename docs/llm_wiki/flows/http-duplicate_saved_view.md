@@ -190,11 +190,11 @@ flowchart LR
 | duplicate_saved_view | service.duplicate_for_session | 171 | `service.duplicate_for_session(view_id, data, current_session.id)` |
 | duplicate_saved_view | raise_saved_view_http_error | 173 | `raise_saved_view_http_error(service, exc)` |
 | raise_saved_view_http_error | resolve_runtime_ui_language | 44 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
+| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 | RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 284 | `self._definition(key)` |
 | RuntimeSettingsService._definition | SETTING_DEFINITIONS.get | 154 | `SETTING_DEFINITIONS.get(key)` |

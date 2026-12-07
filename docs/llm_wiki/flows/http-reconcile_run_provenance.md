@@ -2,10 +2,11 @@
 
 **Entry point:** `reconcile_run_provenance` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_service](../modules/agent_service.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 21 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_catalog](../modules/agent_catalog.md)
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_service](../modules/agent_service.md)
@@ -50,22 +51,22 @@ sequenceDiagram
     participant p10 as process_reactivation_checks
     participant p11 as _json_value
     participant p12 as DeliveryDependencyService.reconcile
-    participant p13 as DiscussionService.enqueue
-    participant p14 as _ack_at_begin
-    participant p15 as _model_at_begin
-    participant p16 as recover_terminal_observation
-    participant p17 as ensure_agent_team_secret_free
-    participant p18 as json_text_field
-    participant p19 as ReactivationService.evaluate_waiting
-    participant p20 as _actor_binding_ids
-    participant p21 as _latest_configuration
-    participant p22 as DeliveryDependencyService.validate_cycles
-    participant p23 as DiscussionService.recipient_authorized
-    participant p24 as no_output_corroborated
-    participant p25 as TaskService.reserve_task_version
-    participant p26 as clear_execution_evidence
-    participant p27 as is_admin_key_principal
-    participant p28 as AuthorityError
+    participant p13 as check_pending_prerequisites
+    participant p14 as DiscussionService.enqueue
+    participant p15 as _ack_at_begin
+    participant p16 as _model_at_begin
+    participant p17 as recover_terminal_observation
+    participant p18 as ensure_agent_team_secret_free
+    participant p19 as json_text_field
+    participant p20 as ReactivationService.evaluate_waiting
+    participant p21 as _refuse_open_prerequisites
+    participant p22 as _actor_binding_ids
+    participant p23 as _latest_configuration
+    participant p24 as DeliveryDependencyService.validate_cycles
+    participant p25 as DiscussionService.recipient_authorized
+    participant p26 as no_output_corroborated
+    participant p27 as TaskService.reserve_task_version
+    participant p28 as clear_execution_evidence
     participant p29 as HTTPException (backend/app/routers/agent…:reconcile_run_provenance)
     participant p30 as exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
     p0->>p1: reconcile_execution_request
@@ -80,29 +81,29 @@ sequenceDiagram
     p6->>p10: process_reactivation_checks
     p8->>p11: _json_value
     p6->>p12: DeliveryDependencyService.reconcile
-    p6->>p13: DiscussionService.enqueue
-    p8->>p14: _ack_at_begin
-    p8->>p15: _model_at_begin
-    p8->>p16: recover_terminal_observation
-    p9->>p17: ensure_agent_team_secret_free
-    p11->>p18: json_text_field
-    p10->>p19: ReactivationService.evaluate_waiting
-    p15->>p20: _actor_binding_ids
-    p15->>p21: _latest_configuration
-    p12->>p22: DeliveryDependencyService.validate_cycles
-    p13->>p23: DiscussionService.recipient_authorized
-    p16->>p24: no_output_corroborated
-    p12->>p25: TaskService.reserve_task_version
-    p12->>p26: clear_execution_evidence
-    p1->>p27: is_admin_key_principal
-    p1->>p28: AuthorityError
+    p6->>p13: check_pending_prerequisites
+    p6->>p14: DiscussionService.enqueue
+    p8->>p15: _ack_at_begin
+    p8->>p16: _model_at_begin
+    p8->>p17: recover_terminal_observation
+    p9->>p18: ensure_agent_team_secret_free
+    p11->>p19: json_text_field
+    p10->>p20: ReactivationService.evaluate_waiting
+    p13->>p21: _refuse_open_prerequisites
+    p16->>p22: _actor_binding_ids
+    p16->>p23: _latest_configuration
+    p12->>p24: DeliveryDependencyService.validate_cycles
+    p14->>p25: DiscussionService.recipient_authorized
+    p17->>p26: no_output_corroborated
+    p12->>p27: TaskService.reserve_task_version
+    p12->>p28: clear_execution_evidence
     p0-->>p29: HTTPException (backend/app/routers/agent…:reconcile_run_provenance)(status_code=422, detail=str(...))
     p2-->>p30: exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
 ```
 
-> Call sequence diagram shows 30 of 491 interactions; 461 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 509 interactions; 479 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 276 (275 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 128 (127 omitted); unresolved 1 of 286 (285 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -110,13 +111,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_operator` | 3 | - | unresolved | 1 |
 | `backend/app/authority.py:require_operator` | 3 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/execution_reconciliation.py:reconcile_execution_request` | 2 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_has_scope` | 7 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 8 | - | external | 2 |
+| `backend/app/services/execution_reconciliation.py:reconcile_execution_request` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/execution_reconciliation.py:reconcile_execution_request` | 2 | - | external | 1 |
 | `backend/app/services/execution_reconciliation.py:reconcile_execution_request` | 2 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
-| `backend/app/services/execution_reconciliation.py:reconcile_execution_request` | 2 | - | unresolved | 2 |
-| `backend/app/services/execution_reconciliation.py:reconcile_execution` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-> Omission summary shows 8 of 88 groups; 80 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 96 groups; 88 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -129,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 92; effect analysis evaluated: 68, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
+Source steps: 96; effect analysis evaluated: 71, partial: 3, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 408, emitted: 398, omitted: 10. Unavailable totals are excluded.
+Collector observations for 74 source steps with known totals: observed: 418, emitted: 408, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

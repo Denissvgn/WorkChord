@@ -2,10 +2,11 @@
 
 **Entry point:** `system_get_runtime_config_status` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 16 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -55,13 +56,13 @@ sequenceDiagram
     participant p19 as require_identity_writes
     participant p20 as process_reactivation_checks
     participant p21 as DeliveryDependencyService.reconcile
-    participant p22 as DiscussionService.enqueue
-    participant p23 as actor_has_scope
-    participant p24 as RuntimeSettingsService._definition
-    participant p25 as RuntimeSettingsService.has_secret
-    participant p26 as RuntimeSettingsService._decrypt_secret
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as RuntimeSettingsService._coerce
+    participant p22 as check_pending_prerequisites
+    participant p23 as DiscussionService.enqueue
+    participant p24 as actor_has_scope
+    participant p25 as RuntimeSettingsService._definition
+    participant p26 as RuntimeSettingsService.has_secret
+    participant p27 as RuntimeSettingsService._decrypt_secret
+    participant p28 as ReactivationService.evaluate_waiting
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -85,20 +86,20 @@ sequenceDiagram
     p14->>p19: require_identity_writes
     p9->>p20: process_reactivation_checks
     p9->>p21: DeliveryDependencyService.reconcile
-    p9->>p22: DiscussionService.enqueue
-    p16->>p23: actor_has_scope
-    p15->>p24: RuntimeSettingsService._definition
-    p18->>p25: RuntimeSettingsService.has_secret
-    p15->>p26: RuntimeSettingsService._decrypt_secret
-    p20->>p27: ReactivationService.evaluate_waiting
-    p15->>p28: RuntimeSettingsService._coerce
+    p9->>p22: check_pending_prerequisites
+    p9->>p23: DiscussionService.enqueue
+    p16->>p24: actor_has_scope
+    p15->>p25: RuntimeSettingsService._definition
+    p18->>p26: RuntimeSettingsService.has_secret
+    p15->>p27: RuntimeSettingsService._decrypt_secret
+    p20->>p28: ReactivationService.evaluate_waiting
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 370 interactions; 340 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 388 interactions; 358 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 140 (139 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 150 (149 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 110 groups; 102 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 117 groups; 109 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 143; effect analysis evaluated: 93, partial: 2, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 147; effect analysis evaluated: 96, partial: 2, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 381, emitted: 368, omitted: 13. Unavailable totals are excluded.
+Collector observations for 98 source steps with known totals: observed: 391, emitted: 378, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

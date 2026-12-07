@@ -108,6 +108,24 @@ class OwnerAcceptanceWrite(BaseModel):
         return value
 
 
+class ClosedAcceptanceWrite(BaseModel):
+    """An acceptance that was given for already closed work, recorded without changing its status."""
+    model_config = ConfigDict(extra="forbid")
+    expected_version: int = Field(ge=1)
+    brief_revision: int = Field(ge=0)
+    artifact_revision: int = Field(ge=0)
+    verdict: Literal["accept"] = Field(description="Only an acceptance can be recorded; closed work is not reopened.")
+    reason: str = Field(min_length=1, max_length=2000)
+    evidence: str = Field(min_length=1, max_length=8000, description="What shows the work was reviewed and accepted.")
+
+    @field_validator("reason", "evidence")
+    @classmethod
+    def has_content(cls, value):
+        if not value.strip():
+            raise ValueError("A recorded acceptance needs a reason and evidence")
+        return value
+
+
 class TaskReviewResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int

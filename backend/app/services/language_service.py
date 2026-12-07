@@ -157,6 +157,10 @@ _DELETED_LABELS: dict[str, tuple[str, str, str]] = {
 }
 
 _EXACT_BACKEND_MESSAGES: dict[str, str] = {
+    "A GitHub rule cannot close work, because closing records acceptance and needs a review. Change this rule's target status, and accept the work with POST /api/tasks/{task_id}/review.":
+        "Правило GitHub не может закрыть работу, потому что закрытие записывает приемку и требует проверки. Измените целевой статус этого правила и примите работу через POST /api/tasks/{task_id}/review.",
+    "Closing records acceptance and needs review evidence. Accept the work with POST /api/tasks/{task_id}/review, giving the brief revision, artifact revision, reason and evidence.":
+        "Закрытие записывает приемку, и для него нужны доказательства проверки. Примите работу через POST /api/tasks/{task_id}/review, указав ревизию брифа, ревизию артефакта, причину и доказательства.",
     "A triage item cannot be a duplicate of itself.": "Элемент Triage не может быть дубликатом самого себя.",
     "This deployment is already recorded with different facts; a distinct deployment needs its own environment, revision or time.": "Это развертывание уже записано с другими данными; для другого развертывания укажите свою среду, ревизию или время.",
     "Automation already processed for this delivery": "Автоматизация уже обработана для этой доставки",

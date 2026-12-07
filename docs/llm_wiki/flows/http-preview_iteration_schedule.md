@@ -2,10 +2,11 @@
 
 **Entry point:** `preview_iteration_schedule` (`http`)
 **Source:** [routers_gantt](../modules/routers_gantt.md)
-**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 17 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -50,19 +51,19 @@ sequenceDiagram
     participant p13 as task_signals
     participant p14 as DeliveryDependencyService.reconcile
     participant p15 as TaskService._load_iteration_tree
-    participant p16 as DiscussionService.enqueue
-    participant p17 as TaskHierarchyService._load_iteration_tree
-    participant p18 as working_today
-    participant p19 as ReactivationService.evaluate_waiting
-    participant p20 as DeliveryDependencyService.validate_cycles
-    participant p21 as DiscussionService.recipient_authorized
-    participant p22 as TaskService.reserve_task_version
-    participant p23 as clear_execution_evidence
-    participant p24 as DeliveryDependencyService.graph
-    participant p25 as IdentityService.context
-    participant p26 as ReactivationService._evaluate_isolated
-    participant p27 as ReactivationService._due
-    participant p28 as lock_planning
+    participant p16 as check_pending_prerequisites
+    participant p17 as DiscussionService.enqueue
+    participant p18 as TaskHierarchyService._load_iteration_tree
+    participant p19 as working_today
+    participant p20 as ReactivationService.evaluate_waiting
+    participant p21 as _refuse_open_prerequisites
+    participant p22 as DeliveryDependencyService.validate_cycles
+    participant p23 as DiscussionService.recipient_authorized
+    participant p24 as TaskService.reserve_task_version
+    participant p25 as clear_execution_evidence
+    participant p26 as DeliveryDependencyService.graph
+    participant p27 as IdentityService.context
+    participant p28 as ReactivationService._evaluate_isolated
     participant p29 as HTTPException
     participant p30 as service.schedule_iteration
     p0->>p1: command_transaction
@@ -80,26 +81,26 @@ sequenceDiagram
     p4->>p13: task_signals
     p1->>p14: DeliveryDependencyService.reconcile
     p3->>p15: TaskService._load_iteration_tree
-    p1->>p16: DiscussionService.enqueue
-    p15->>p17: TaskHierarchyService._load_iteration_tree
-    p13->>p18: working_today
-    p12->>p19: ReactivationService.evaluate_waiting
-    p14->>p20: DeliveryDependencyService.validate_cycles
-    p16->>p21: DiscussionService.recipient_authorized
-    p14->>p22: TaskService.reserve_task_version
-    p14->>p23: clear_execution_evidence
-    p20->>p24: DeliveryDependencyService.graph
-    p21->>p25: IdentityService.context
-    p19->>p26: ReactivationService._evaluate_isolated
-    p26->>p27: ReactivationService._due
-    p26->>p28: lock_planning
+    p1->>p16: check_pending_prerequisites
+    p1->>p17: DiscussionService.enqueue
+    p15->>p18: TaskHierarchyService._load_iteration_tree
+    p13->>p19: working_today
+    p12->>p20: ReactivationService.evaluate_waiting
+    p16->>p21: _refuse_open_prerequisites
+    p14->>p22: DeliveryDependencyService.validate_cycles
+    p17->>p23: DiscussionService.recipient_authorized
+    p14->>p24: TaskService.reserve_task_version
+    p14->>p25: clear_execution_evidence
+    p22->>p26: DeliveryDependencyService.graph
+    p23->>p27: IdentityService.context
+    p20->>p28: ReactivationService._evaluate_isolated
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 486 interactions; 456 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 504 interactions; 474 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 140 (139 omitted); unresolved 1 of 243 (242 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 144 (143 omitted); unresolved 1 of 253 (252 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 15 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 15 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 14 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 14 | - | unresolved | 13 |
+| `backend/app/commands.py:command_transaction` | 14 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 24 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 109 groups; 101 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 116 groups; 108 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 104; effect analysis evaluated: 69, partial: 0, unavailable: 35. Counts include steps omitted from the displayed trace.
+Source steps: 108; effect analysis evaluated: 72, partial: 0, unavailable: 36. Counts include steps omitted from the displayed trace.
 
-Collector observations for 69 source steps with known totals: observed: 342, emitted: 342, omitted: 0. Unavailable totals are excluded.
+Collector observations for 72 source steps with known totals: observed: 352, emitted: 352, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

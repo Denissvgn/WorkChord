@@ -2,10 +2,11 @@
 
 **Entry point:** `recommendations_for_triage` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [assignee_recommendation_service](../modules/assignee_recommendation_service.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), and 16 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [assignee_recommendation_service](../modules/assignee_recommendation_service.md)
@@ -50,17 +51,17 @@ sequenceDiagram
     participant p15 as require_identity_writes
     participant p16 as process_reactivation_checks
     participant p17 as DeliveryDependencyService.reconcile
-    participant p18 as AssigneeRecommendationService._score_candidate
-    participant p19 as DiscussionService.enqueue
-    participant p20 as actor_has_scope
-    participant p21 as ReactivationService.evaluate_waiting
-    participant p22 as AgentService._runtime_instance_refused
-    participant p23 as commit_or_flush
-    participant p24 as DeliveryDependencyService.validate_cycles
-    participant p25 as DiscussionService.recipient_authorized
-    participant p26 as TaskService.reserve_task_version
-    participant p27 as clear_execution_evidence
-    participant p28 as AssigneeRecommendationService
+    participant p18 as check_pending_prerequisites
+    participant p19 as AssigneeRecommendationService._score_candidate
+    participant p20 as DiscussionService.enqueue
+    participant p21 as actor_has_scope
+    participant p22 as ReactivationService.evaluate_waiting
+    participant p23 as _refuse_open_prerequisites
+    participant p24 as AgentService._runtime_instance_refused
+    participant p25 as commit_or_flush
+    participant p26 as DeliveryDependencyService.validate_cycles
+    participant p27 as DiscussionService.recipient_authorized
+    participant p28 as TaskService.reserve_task_version
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -80,24 +81,24 @@ sequenceDiagram
     p11->>p15: require_identity_writes
     p8->>p16: process_reactivation_checks
     p8->>p17: DeliveryDependencyService.reconcile
-    p12->>p18: AssigneeRecommendationService._score_candidate
-    p8->>p19: DiscussionService.enqueue
-    p13->>p20: actor_has_scope
-    p16->>p21: ReactivationService.evaluate_waiting
-    p14->>p22: AgentService._runtime_instance_refused
-    p14->>p23: commit_or_flush
-    p17->>p24: DeliveryDependencyService.validate_cycles
-    p19->>p25: DiscussionService.recipient_authorized
-    p17->>p26: TaskService.reserve_task_version
-    p17->>p27: clear_execution_evidence
-    p2->>p28: AssigneeRecommendationService
+    p8->>p18: check_pending_prerequisites
+    p12->>p19: AssigneeRecommendationService._score_candidate
+    p8->>p20: DiscussionService.enqueue
+    p13->>p21: actor_has_scope
+    p16->>p22: ReactivationService.evaluate_waiting
+    p18->>p23: _refuse_open_prerequisites
+    p14->>p24: AgentService._runtime_instance_refused
+    p14->>p25: commit_or_flush
+    p17->>p26: DeliveryDependencyService.validate_cycles
+    p20->>p27: DiscussionService.recipient_authorized
+    p17->>p28: TaskService.reserve_task_version
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 392 interactions; 362 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 410 interactions; 380 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 189 (188 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 107 (106 omitted); unresolved 1 of 199 (198 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 102 groups; 94 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 110 groups; 102 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 101; effect analysis evaluated: 70, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 105; effect analysis evaluated: 73, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 73 source steps with known totals: observed: 333, emitted: 312, omitted: 21. Unavailable totals are excluded.
+Collector observations for 76 source steps with known totals: observed: 343, emitted: 322, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

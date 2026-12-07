@@ -1,6 +1,6 @@
 # TargetBranch
 
-**Location:** `backend/app/schemas/github.py:20`
+**Location:** `backend/app/schemas/github.py:23`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_github](../modules/schemas_github.md)

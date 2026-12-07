@@ -136,16 +136,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| move_task | service.move_task | 366 | `service.move_task(task_id, target_iteration_id=data.iteration_id, parent_id=data.parent_id, expected_version=data.expected_version, expected_revisions=data.expected_revisions)` |
-| move_task | _raise_task_version_conflict | 374 | `_raise_task_version_conflict(exc)` |
-| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 59 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _raise_task_version_conflict | exc.detail | 61 | `exc.detail(data not statically known)` |
-| move_task | str | 376 | `str(e)` |
-| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 378 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)` |
-| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 382 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)` |
-| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 387 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| move_task | IterationService | 392 | `IterationService(db)` |
-| move_task | IterationService.get_by_id | 393 | `iteration_service.get_by_id(task.iteration_id)` |
+| move_task | service.move_task | 380 | `service.move_task(task_id, target_iteration_id=data.iteration_id, parent_id=data.parent_id, expected_version=data.expected_version, expected_revisions=data.expected_revisions)` |
+| move_task | _raise_task_version_conflict | 388 | `_raise_task_version_conflict(exc)` |
+| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 61 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _raise_task_version_conflict | exc.detail | 63 | `exc.detail(data not statically known)` |
+| move_task | str | 390 | `str(e)` |
+| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 392 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)` |
+| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 396 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)` |
+| move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 401 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| move_task | IterationService | 406 | `IterationService(db)` |
+| move_task | IterationService.get_by_id | 407 | `iteration_service.get_by_id(task.iteration_id)` |
 | IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
 
 ### Boundary effects
@@ -156,12 +156,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `move_task` | `service.move_task` | 366 |
-| external_call | `_raise_task_version_conflict` | `HTTPException` | 59 |
-| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 61 |
-| external_call | `move_task` | `HTTPException` | 378 |
-| external_call | `move_task` | `HTTPException` | 382 |
-| external_call | `move_task` | `HTTPException` | 387 |
+| unresolved_call | `move_task` | `service.move_task` | 380 |
+| external_call | `_raise_task_version_conflict` | `HTTPException` | 61 |
+| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 63 |
+| external_call | `move_task` | `HTTPException` | 392 |
+| external_call | `move_task` | `HTTPException` | 396 |
+| external_call | `move_task` | `HTTPException` | 401 |
 | unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | step_limit | `move_task` | `first 12 steps` | 0 |
 
