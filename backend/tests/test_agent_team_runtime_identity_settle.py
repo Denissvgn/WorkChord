@@ -5,16 +5,20 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
+import httpx
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.main import app
 from app.models.agent import AgentActor, TaskEvent
-from app.models.identity import CommandAudit
+from app.models.identity import CommandAudit, Principal, WorkspaceMembership
+from app.models.user_session import UserSession
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import AgentTeamRuntimeIdentityChangeAcknowledgement
-from app.services.agent_service import AgentService
+from app.services.agent_service import AgentService, hash_api_key
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError, AgentTeamSetupService
+from app.services.identity_service import digest
 from app.utils.time import utc_now
 from tests.test_agent_team_runtime_identity import (
     WORKER,
@@ -26,9 +30,13 @@ from tests.test_agent_team_runtime_identity import (
 from tests.test_agent_team_setup import operator
 from tests.test_agent_team_setup_stored_contract import TOPOLOGY_KEY, operator_client
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
+from tests.test_managed_authority import managed_store  # noqa: F401  (fixture)
 
 pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
 EVENT = "agent.team_runtime_identity_change_acknowledged"
+SETTLE_PATH = f"/api/agent/team-setup/members/{WORKER}/runtime-identity/acknowledge-change"
+MANAGED_ADMIN_KEY = "managed-operator-fixture"
+ADMIN_AGENT_KEY = "settle-identity-admin-agent-key"
 
 
 def command(key: str = "settle-identity-1") -> AgentPlanningCommandContext:
@@ -299,6 +307,78 @@ async def test_settling_and_refused_contact_on_each_database(delivery_store) -> 
         # Settling the change is not contact either: the refusal still stands.
         assert member.connection_state == "stale"
         assert member.runtime_identity.refused_instance_id is not None
+
+
+def settle_headers(key: str) -> dict[str, str]:
+    return {"Idempotency-Key": key, "X-Agent-Rationale": "Seen", "X-Correlation-ID": key}
+
+
+def settle_body(previous: str) -> dict[str, str | None]:
+    return {"topology_key": TOPOLOGY_KEY, "previous_instance_id": previous, "acknowledged_instance_id": None}
+
+
+def managed_client(token: str | None = None, **headers: str) -> httpx.AsyncClient:
+    if token is not None:
+        headers.update({"X-CSRF-Token": "csrf-0", "Origin": "https://test"})
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test",
+                             cookies={"workchord_session": token} if token else {}, headers=headers)
+
+
+async def changed_member_state(factory) -> str:
+    async with factory() as db:
+        return (await worker_status(AgentTeamSetupService(db))).runtime_identity.state
+
+
+async def test_an_admin_session_confirms_admin_access_before_settling_a_change(managed_store) -> None:
+    factory, _, tokens, ids = managed_store
+    async with factory() as db:
+        _, _, handoff, _ = await changed_team(db)
+        db.add(WorkspaceMembership(principal_id=ids[0], role="operator"))
+        await db.commit()
+    previous = handoff.runtime_instance_id
+    async with managed_client(tokens[0]) as admin:
+        refused = await admin.post(SETTLE_PATH, headers=settle_headers("settle-session"), json=settle_body(previous))
+        assert refused.status_code == 403, refused.text
+        assert refused.json()["detail"]["code"] == "step_up_required"
+        assert "elevate_url" in refused.json()["detail"]
+        assert await changed_member_state(factory) == "changed"
+
+        async with factory() as db:
+            session = await db.scalar(select(UserSession).where(UserSession.session_token_hash == digest(tokens[0])))
+            session.elevated_until = utc_now() + timedelta(minutes=10)
+            await db.commit()
+        # The same command, sent again once the session holds a live elevation, settles the change.
+        settled = await admin.post(SETTLE_PATH, headers=settle_headers("settle-session"), json=settle_body(previous))
+        assert settled.status_code == 200, settled.text
+        assert settled.json()["previous_instance_id"] == previous
+    assert await changed_member_state(factory) == "unknown"
+    async with factory() as db:
+        events = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == EVENT))).all()
+        assert [event.idempotency_key for event in events] == ["settle-session"]
+
+
+@pytest.mark.parametrize("credential", ["admin_key", "agent_key"])
+async def test_the_admin_key_and_an_admin_agent_key_settle_without_confirming(managed_store, credential) -> None:
+    factory, _, _, _ = managed_store
+    async with factory() as db:
+        _, _, handoff, _ = await changed_team(db)
+        # An admin agent that is also a workspace operator: the strongest agent key there is, and still not a session.
+        agent = AgentActor(name="settle-identity-admin", display_name="Settle Identity Admin",
+                           api_key_hash=hash_api_key(ADMIN_AGENT_KEY), scopes='["admin"]', enabled=True, role="pm")
+        db.add(agent)
+        await db.flush()
+        principal = Principal(kind="agent", display_name=agent.display_name, agent_actor_id=agent.id)
+        db.add(principal)
+        await db.flush()
+        db.add(WorkspaceMembership(principal_id=principal.id, role="operator"))
+        await db.commit()
+    header = {"X-Admin-API-Key": MANAGED_ADMIN_KEY} if credential == "admin_key" else {"X-Agent-API-Key": ADMIN_AGENT_KEY}
+    async with managed_client(**header) as caller:
+        settled = await caller.post(
+            SETTLE_PATH, headers=settle_headers(f"settle-{credential}"), json=settle_body(handoff.runtime_instance_id)
+        )
+        assert settled.status_code == 200, settled.text
+    assert await changed_member_state(factory) == "unknown"
 
 
 @pytest.mark.postgresql

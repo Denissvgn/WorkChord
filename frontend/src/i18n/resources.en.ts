@@ -3018,6 +3018,7 @@ export const englishResources = {
                         rationale: 'The operator acknowledged the runtime identity change on the Team page',
                         settled: 'Change acknowledged. The record of it stays in the audit log.',
                         failed: 'The change was not acknowledged: {{message}} The status was read again; check the identities and try again.',
+                        notConfirmed: 'The change was not acknowledged because admin access was not confirmed. Select Acknowledge the change to try again.',
                     },
                 },
                 modelAttestation: 'Model execution evidence',
