@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 import pytest
 
+from app.admin_read import ADMIN_READ_SCOPE
 from app.config import get_settings
 from app.maintenance import (
     MaintenanceModeError,
@@ -277,9 +278,24 @@ def test_every_mcp_tool_uses_scope_classification_and_mutators_are_write_only() 
             for call in ast.walk(node)
             if isinstance(call, ast.Call)
             and isinstance(call.func, ast.Name)
-            and call.func.id == "_tool_call"
+            and call.func.id in {"_tool_call", "_admin_read_call"}
         ]
         assert len(calls) == 1, f"{node.name} must use exactly one _tool_call boundary"
+
+        if calls[0].func.id == "_admin_read_call":
+            # The admin reader boundary always requires admin:read and is read-only and audited.
+            assert not scope_requirement_is_mutating(ADMIN_READ_SCOPE)
+            assert not node.name.removeprefix("agent_").startswith(mutation_prefixes), (
+                f"{node.name} is a mutation behind the read-only admin reader boundary")
+            annotations = [
+                ast.unparse(keyword.value)
+                for decorator in node.decorator_list
+                if isinstance(decorator, ast.Call)
+                for keyword in decorator.keywords
+                if keyword.arg == "annotations"
+            ]
+            assert annotations == ["READ_ONLY_TOOL"], f"{node.name} must be annotated read-only"
+            continue
 
         scope_node = calls[0].args[0]
         if isinstance(scope_node, ast.Name):
