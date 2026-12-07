@@ -1,0 +1,48 @@
+# Optional private-network HTTPS gateway. It is a separate Compose project that
+# runs next to an existing self-hosted stack and only forwards to that stack's
+# loopback frontend: it mounts no application volume and joins no application
+# network, so starting, restarting or removing it never touches workspace data.
+# The loopback-only listener stays the default and the rollback path.
+#
+#   docker compose --project-name workchord-lan-gateway \
+#     --env-file lan-gateway.env -f docker-compose.lan-gateway.yml up -d
+#
+# See docs/runbooks/lan-https-gateway.md and deploy/lan-gateway.env.example.
+name: workchord-lan-gateway
+
+services:
+  lan-gateway:
+    image: ${WORKCHORD_LAN_PROXY_IMAGE:-nginx:1.28.3-alpine3.23@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236}
+    restart: unless-stopped
+    ports:
+      # One address, one port, TCP only. Never publish on all interfaces.
+      - "${WORKCHORD_LAN_BIND_ADDRESS:?Set the private host address to listen on}:${WORKCHORD_LAN_PORT:?Set the private HTTPS port}:8443/tcp"
+    environment:
+      NGINX_ENVSUBST_FILTER: WORKCHORD_LAN_
+      WORKCHORD_LAN_SERVER_NAME: ${WORKCHORD_LAN_SERVER_NAME:?Set the canonical private name in the certificate}
+      WORKCHORD_LAN_PUBLIC_HOST: ${WORKCHORD_LAN_SERVER_NAME:?Set the canonical private name in the certificate}:${WORKCHORD_LAN_PORT:?Set the private HTTPS port}
+      WORKCHORD_LAN_ALLOWED_NETWORK: ${WORKCHORD_LAN_ALLOWED_NETWORK:?Set the approved client network in CIDR form}
+      WORKCHORD_LAN_UPSTREAM: ${WORKCHORD_LAN_UPSTREAM:?Set the loopback frontend address as seen from the gateway}
+    volumes:
+      - ./deploy/nginx.lan-gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${WORKCHORD_LAN_TLS_CERT_DIR:?Set the host directory holding fullchain.pem and privkey.pem}:/etc/workchord/tls:ro
+    read_only: true
+    tmpfs:
+      - /etc/nginx/conf.d
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    networks:
+      - gateway
+
+networks:
+  gateway:
+    driver: bridge

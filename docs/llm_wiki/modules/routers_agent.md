@@ -46,6 +46,7 @@ Agent integration API router.
 | `app.services.runtime_observation_service` | `RuntimeObservationService` |
 | `app.services.task_domain_service` | `domain_capabilities` |
 | `app.services.task_service` | `TaskVersionConflictError` |
+| `app.utils.public_origin` | `external_server_url` |
 | `app.utils.time` | `utc_now` |
 | `fastapi` | `APIRouter`, `Depends`, `Header`, `HTTPException`, `Query`, `Request`, `Response`, `status` |
 | `json` | `json` |
@@ -72,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (15) |
-| Outbound | `backend` (37) |
+| Outbound | `backend` (38) |
 
 ### External packages
 
@@ -80,7 +81,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 52 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 53 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -140,6 +140,8 @@ Application settings.
 | `snapshot_max_bytes` | `int` | `snapshot_max_bytes` | No | No | `8 * 1024 * 1024` | — | — | — |
 | `allow_private_egress_urls` | `bool` | `allow_private_egress_urls` | No | No | `False` | — | — | — |
 | `public_base_url` | `str` | `public_base_url` | No | No | `''` | — | — | — |
+| `public_tls_certificate_path` | `str` | `public_tls_certificate_path` | No | No | `''` | — | — | — |
+| `public_tls_fingerprint_sha256` | `str` | `public_tls_fingerprint_sha256` | No | No | `''` | — | — | — |
 | `trusted_proxy_ips` | `list[str]` | `trusted_proxy_ips` | No | No | `[]` | — | — | — |
 | `session_cookie_name` | `str` | `session_cookie_name` | No | No | `'workchord_session'` | — | — | — |
 | `session_cookie_secure` | `bool` | `session_cookie_secure` | No | No | `True` | — | — | — |

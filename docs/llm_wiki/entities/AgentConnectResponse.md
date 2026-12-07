@@ -1,6 +1,6 @@
 # AgentConnectResponse
 
-**Location:** `backend/app/schemas/agent_connect.py:43`
+**Location:** `backend/app/schemas/agent_connect.py:45`
 **Kind:** Pydantic model
 **Bases:** `AgentConnectModel`
 **Module:** [schemas_agent_connect](../modules/schemas_agent_connect.md)
@@ -19,6 +19,7 @@ How to reach this server as an agent; never holds credentials or instance data.
 | `capabilities_path` | `str` | `capabilities_path` | Yes | No | — | — | — | — |
 | `mcp_http_path` | `str` | `mcp_http_path` | Yes | No | — | — | — | — |
 | `skill_discovery_path` | `str` | `skill_discovery_path` | Yes | No | — | — | — | — |
+| `network_access` | `NetworkAccess` | `network_access` | Yes | No | — | — | — | — |
 | `credential` | `AgentConnectCredential` | `credential` | Yes | No | — | — | — | — |
 | `roles` | `list[AgentConnectRole]` | `roles` | Yes | No | — | — | — | — |
 | `provisioning` | `list[str]` | `provisioning` | Yes | No | — | — | — | — |
@@ -47,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_agent_connect](../modules/schemas_agent_connect.md) | 0 | `admin_read`, `api_prefix`, `auth_mode`, `capabilities_path`, `credential`, `mcp_http_path`, `provisioning`, `roles`, `schema_version`, `skill_discovery_path` |
+| [schemas_agent_connect](../modules/schemas_agent_connect.md) | 0 | `admin_read`, `api_prefix`, `auth_mode`, `capabilities_path`, `credential`, `mcp_http_path`, `network_access`, `provisioning`, `roles`, `schema_version`, `skill_discovery_path` |
 
 ### Structure
 

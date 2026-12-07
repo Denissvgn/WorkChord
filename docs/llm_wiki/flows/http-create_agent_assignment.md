@@ -133,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_assignment | service.create_assignment | 872 | `service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| create_agent_assignment | _handle_agent_error | 880 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 404 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 406 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 406 | `str(exc)` |
-| _handle_agent_error | str | 408 | `str(exc)` |
-| _handle_agent_error | HTTPException | 410 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 411 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 412 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 412 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 413 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| create_agent_assignment | service.create_assignment | 873 | `service.create_assignment(actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| create_agent_assignment | _handle_agent_error | 881 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 405 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 407 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 407 | `str(exc)` |
+| _handle_agent_error | str | 409 | `str(exc)` |
+| _handle_agent_error | HTTPException | 411 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 412 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 413 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 413 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 414 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -153,14 +153,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_agent_assignment` | `service.create_assignment` | 872 |
-| external_call | `_handle_agent_error` | `isinstance` | 404 |
-| external_call | `_handle_agent_error` | `getattr` | 406 |
-| external_call | `_handle_agent_error` | `HTTPException` | 410 |
-| external_call | `_handle_agent_error` | `isinstance` | 411 |
-| external_call | `_handle_agent_error` | `HTTPException` | 412 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 412 |
-| external_call | `_handle_agent_error` | `isinstance` | 413 |
+| unresolved_call | `create_agent_assignment` | `service.create_assignment` | 873 |
+| external_call | `_handle_agent_error` | `isinstance` | 405 |
+| external_call | `_handle_agent_error` | `getattr` | 407 |
+| external_call | `_handle_agent_error` | `HTTPException` | 411 |
+| external_call | `_handle_agent_error` | `isinstance` | 412 |
+| external_call | `_handle_agent_error` | `HTTPException` | 413 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 413 |
+| external_call | `_handle_agent_error` | `isinstance` | 414 |
 | step_limit | `create_agent_assignment` | `first 12 steps` | 0 |
 
 ## Behavior

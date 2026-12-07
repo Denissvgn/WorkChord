@@ -129,9 +129,9 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_admin_key_usage | require_workspace_admin_authority | 404 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | get_admin_key_usage | db.info.get (backend/app/routers/identity.py:get_admin_key_usage) | 404 | `db.info.get('authority')` |
 | get_admin_key_usage | admin_key_usage | 406 | `admin_key_usage(db)` |
 | admin_key_usage | internal_authority | 61 | `internal_authority(db)` |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 import sqlite3
 from typing import Any
@@ -40,6 +41,8 @@ class MappedModelFactory:
             return datetime(2026, 1, 1, tzinfo=UTC)
         if isinstance(column_type, Date):
             return date(2026, 1, 1)
+        if isinstance(column_type, TypeDecorator) and isinstance(column_type.impl, Numeric):
+            return Decimal(sequence)
         if isinstance(column_type, Integer):
             return sequence
         if isinstance(column_type, (Float, Numeric)):

@@ -12,6 +12,7 @@ Deterministic mapped-model and representative legacy-database factories.
 |--------|---------|
 | `__future__` | `annotations` |
 | `datetime` | `UTC`, `date`, `datetime` |
+| `decimal` | `Decimal` |
 | `pathlib` | `Path` |
 | `sqlalchemy` | `Boolean`, `Column`, `Date`, `DateTime`, `Float`, `Integer`, `JSON`, `LargeBinary`, `Numeric`, `inspect` |
 | `sqlalchemy.sql.sqltypes` | `String` |
@@ -47,5 +48,5 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [MappedModelFactory](../entities/MappedModelFactory.md) | 16 | — | Build any registered SQLAlchemy model with deterministic safe values. |
-| [LegacySQLiteFactory](../entities/LegacySQLiteFactory.md) | 83 | — | Create representative pre-Alembic SQLite sources for migration tests. |
+| [MappedModelFactory](../entities/MappedModelFactory.md) | 17 | — | Build any registered SQLAlchemy model with deterministic safe values. |
+| [LegacySQLiteFactory](../entities/LegacySQLiteFactory.md) | 86 | — | Create representative pre-Alembic SQLite sources for migration tests. |

@@ -984,6 +984,32 @@ export interface AgentTeamApplyResponse {
     blocker_codes: string[];
 }
 
+export interface NetworkAccessPlatformSteps {
+    platform: 'macos' | 'linux' | 'windows' | 'node' | 'python';
+    steps: string[];
+}
+
+/** How a remote host reaches the server, generated from its configured public origin. */
+export interface NetworkAccess {
+    mode: 'loopback_only' | 'lan' | 'public';
+    public_origin: string | null;
+    host: string | null;
+    port: number | null;
+    summary: string;
+    certificate: {
+        sha256_fingerprint: string;
+        sha256_fingerprint_openssl?: string;
+        issuer: string | null;
+        subject: string | null;
+        not_after: string | null;
+        self_signed: boolean | null;
+        source: 'certificate_file' | 'configured_fingerprint';
+    } | null;
+    name_resolution_steps: NetworkAccessPlatformSteps[];
+    trust_steps: NetworkAccessPlatformSteps[];
+    notes: string[];
+}
+
 export interface AgentTeamRuntimeHandoff {
     previous_acknowledgement_digest?: string | null;
     schema_version: 'agent-team-runtime-handoff-v1';
@@ -993,6 +1019,7 @@ export interface AgentTeamRuntimeHandoff {
     actor_id: number;
     role: AgentTeamRole;
     server_url: string;
+    network_access?: NetworkAccess;
     required_server_features: string[];
     skill_package: AgentTeamSkillPackage;
     profile_key: string;
