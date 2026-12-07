@@ -1,0 +1,138 @@
+# record_supplier_correction
+
+**Entry point:** `record_supplier_correction` (`http`)
+**Source:** [supplier_accounts](../modules/supplier_accounts.md)
+**Modules touched:** [supplier_accounts](../modules/supplier_accounts.md), [supplier_quota_service](../modules/supplier_quota_service.md)
+
+## Call sequence
+
+> Static overview in presentation order, not runtime execution order. Arrows retain captured callers; representative internal continuations and boundary examples precede repeated helper detail.
+
+<!-- Auto-generated from static call edges. Dashed arrows are external or unresolved calls. Reviewed runtime conditions and side effects belong in Behavior. -->
+```mermaid
+sequenceDiagram
+    participant p0 as record_supplier_correction
+    participant p1 as SupplierQuotaService(…).record_correction
+    participant p2 as SupplierQuotaService
+    participant p3 as _refuse
+    participant p4 as isinstance
+    participant p5 as HTTPException
+    participant p6 as exc.detail
+    participant p7 as str
+    p0-->>p1: SupplierQuotaService(…).record_correction(account_id, data)
+    p0->>p2: SupplierQuotaService
+    p0->>p3: _refuse
+    p3-->>p4: isinstance(exc, SupplierQuotaError)
+    p3-->>p5: HTTPException(status_code=exc.status, detail=exc.detail(...))
+    p3-->>p6: exc.detail
+    p3-->>p4: isinstance(exc, LookupError)
+    p3-->>p5: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})
+    p3-->>p7: str(exc)
+```
+
+> Call sequence diagram shows 9 of 9 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+
+> Captured boundary calls: external 5 of 5 (0 omitted); unresolved 2 of 2 (0 omitted). These counts cover the captured static trace.
+> Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+## Data flow
+
+<!-- Auto-generated static analysis. Treat values and boundaries as best-effort hints, not runtime proof. -->
+
+### Analysis coverage
+
+**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+
+Source steps: 3; effect analysis evaluated: 2, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+
+Collector observations for 2 source steps with known totals: observed: 7, emitted: 7, omitted: 0. Unavailable totals are excluded.
+
+- Callable record unavailable for one or more source steps; those steps have no represented callable body.
+- Effect collector totals unavailable; observed counts cover captured records only.
+
+| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
+|---|---|---|---|---:|---:|---:|
+| `record_supplier_correction` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `SupplierQuotaService(…).record_correction` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `SupplierQuotaService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `_refuse` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+
+```mermaid
+flowchart LR
+    s1["1. record_supplier_correction"]
+    s2["2. SupplierQuotaService(…).record_correction"]
+    s3["3. SupplierQuotaService"]
+    s4["4. _refuse"]
+    s5["5. isinstance"]
+    s6["6. HTTPException"]
+    s7["7. exc.detail"]
+    s8["8. isinstance"]
+    s9["9. HTTPException"]
+    s10["10. str"]
+    s1 -. "SupplierQuotaService(…).record_correction(account_id, data)" .-> s2
+    s1 -->|"SupplierQuotaService(db)"| s3
+    s1 -->|"_refuse(exc)"| s4
+    s4 -. "isinstance(exc, SupplierQuotaError)" .-> s5
+    s4 -. "HTTPException(status_code=exc.status, detail=exc.detail(...))" .-> s6
+    s4 -. "exc.detail(data not statically known)" .-> s7
+    s4 -. "isinstance(exc, LookupError)" .-> s8
+    s4 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})" .-> s9
+    s4 -. "str(exc)" .-> s10
+    click s1 "../modules/supplier_accounts.md"
+    click s3 "../modules/supplier_quota_service.md"
+    click s4 "../modules/supplier_accounts.md"
+```
+
+### Step data
+
+| Step | Inputs | Reads | Writes | Returns |
+|---|---|---|---|---|
+| `record_supplier_correction` | `account_id: int`, `data: SupplierCorrectionCreate`, `db: Database` | - | - | `...` |
+| `SupplierQuotaService(…).record_correction` | - | - | - | - |
+| `SupplierQuotaService` | - | - | - | - |
+| `_refuse` | `exc: Exception` | `SupplierQuotaError`, `status` | - | - |
+| `isinstance` | - | - | - | - |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
+| `isinstance` | - | - | - | - |
+| `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
+
+### Call data
+
+| From | To | Line | Call |
+|---|---|---:|---|
+| record_supplier_correction | SupplierQuotaService(…).record_correction | 152 | `SupplierQuotaService(db).record_correction(account_id, data)` |
+| record_supplier_correction | SupplierQuotaService | 152 | `SupplierQuotaService(db)` |
+| record_supplier_correction | _refuse | 154 | `_refuse(exc)` |
+| _refuse | isinstance | 41 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 42 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 42 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 43 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 44 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 45 | `str(exc)` |
+
+### Boundary effects
+
+*No boundary-effect observations were captured in this static trace.*
+
+### Static analysis gaps
+
+| Kind | Step | Target | Line |
+|---|---|---|---:|
+| unresolved_call | `record_supplier_correction` | `SupplierQuotaService(db).record_correction` | 152 |
+| external_call | `_refuse` | `isinstance` | 41 |
+| external_call | `_refuse` | `HTTPException` | 42 |
+| unresolved_call | `_refuse` | `exc.detail` | 42 |
+| external_call | `_refuse` | `isinstance` | 43 |
+| external_call | `_refuse` | `HTTPException` | 44 |
+
+## Behavior
+
+This flow starts at `record_supplier_correction` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

@@ -104,9 +104,9 @@ sequenceDiagram
     p0-->>p30: build_parser().parse_args (backend/app/cli/iteration_publish.py:main)(argv)
 ```
 
-> Call sequence diagram shows 30 of 2650 interactions; 2620 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2652 interactions; 2622 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 597 (596 omitted); unresolved 1 of 1118 (1117 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 598 (597 omitted); unresolved 1 of 1118 (1117 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,9 +133,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 936; effect analysis evaluated: 509, partial: 12, unavailable: 415. Counts include steps omitted from the displayed trace.
+Source steps: 937; effect analysis evaluated: 509, partial: 12, unavailable: 416. Counts include steps omitted from the displayed trace.
 
-Collector observations for 521 source steps with known totals: observed: 2632, emitted: 2567, omitted: 65. Unavailable totals are excluded.
+Collector observations for 521 source steps with known totals: observed: 2637, emitted: 2571, omitted: 66. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -237,12 +237,12 @@ flowchart LR
 | build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 983 | `argparse.ArgumentParser(description=__doc__)` |
 | build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 984 | `parser.add_subparsers(dest='command', required=True)` |
 | build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_dispatch.py) | 985 | `iteration_dispatch.add_arguments(commands)` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | commands.add_parser (backend/app/cli/iteration_dispatch.py:add_arguments) | 34 | `commands.add_parser('dispatch', help='Reconcile assigned work into host runtime reservations')` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 35 | `command.add_argument('--repository-root', type=Path, default=Path.cwd(...))` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | Path.cwd (backend/app/cli/iteration_dispatch.py:add_arguments) | 35 | `Path.cwd(data not statically known)` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 36 | `command.add_argument('--instance-profile', type=Path, required=True)` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 37 | `command.add_argument('--host-profile', type=Path, required=True)` |
-| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 38 | `command.add_argument('--consume', metavar='HANDOFF_ID', help='Revalidate an issued reservation and perform its worker atomic begin')` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | commands.add_parser (backend/app/cli/iteration_dispatch.py:add_arguments) | 38 | `commands.add_parser('dispatch', help='Reconcile assigned work into host runtime reservations')` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 39 | `command.add_argument('--repository-root', type=Path, default=Path.cwd(...))` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | Path.cwd (backend/app/cli/iteration_dispatch.py:add_arguments) | 39 | `Path.cwd(data not statically known)` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 40 | `command.add_argument('--instance-profile', type=Path, required=True)` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 41 | `command.add_argument('--host-profile', type=Path, required=True)` |
+| add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 42 | `command.add_argument('--consume', metavar='HANDOFF_ID', help='Revalidate an issued reservation and perform its worker atomic begin')` |
 
 ### Boundary effects
 
@@ -264,12 +264,12 @@ flowchart LR
 | unresolved_call | `main` | `build_parser().parse_args` | 1046 |
 | external_call | `build_parser` | `argparse.ArgumentParser` | 983 |
 | unresolved_call | `build_parser` | `parser.add_subparsers` | 984 |
-| unresolved_call | `add_arguments` | `commands.add_parser` | 34 |
-| unresolved_call | `add_arguments` | `command.add_argument` | 35 |
-| external_call | `add_arguments` | `Path.cwd` | 35 |
-| unresolved_call | `add_arguments` | `command.add_argument` | 36 |
-| unresolved_call | `add_arguments` | `command.add_argument` | 37 |
-| unresolved_call | `add_arguments` | `command.add_argument` | 38 |
+| unresolved_call | `add_arguments` | `commands.add_parser` | 38 |
+| unresolved_call | `add_arguments` | `command.add_argument` | 39 |
+| external_call | `add_arguments` | `Path.cwd` | 39 |
+| unresolved_call | `add_arguments` | `command.add_argument` | 40 |
+| unresolved_call | `add_arguments` | `command.add_argument` | 41 |
+| unresolved_call | `add_arguments` | `command.add_argument` | 42 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

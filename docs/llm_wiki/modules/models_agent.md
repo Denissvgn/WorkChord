@@ -41,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (178) |
+| Inbound | `backend` (190) |
 | Inbound | `scripts` (2) |
 | Outbound | `backend` (5) |
 
@@ -51,28 +51,28 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 182 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 194 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [AgentActor](../entities/models_agent_AgentActor.md) | 39 | `Base` | Automated agent identity authorized to operate on tasks. |
-| [AgentModelCatalogEntry](../entities/models_agent_AgentModelCatalogEntry.md) | 135 | `Base` | Secret-free provider-neutral model capability declaration. |
-| [AgentModelBinding](../entities/models_agent_AgentModelBinding.md) | 224 | `Base` | Versioned runtime capability binding owned by one exact actor. |
-| [AgentTeamTopology](../entities/AgentTeamTopology.md) | 320 | `Base` | Applied portable agent-team manifest and authoritative readiness state. |
-| [AgentTeamTopologyMember](../entities/AgentTeamTopologyMember.md) | 392 | `Base` | Installation-local mapping from a portable actor key to one actor. |
-| [AgentTeamManagedObject](../entities/AgentTeamManagedObject.md) | 562 | `Base` | Topology-local mapping for reusable profiles, catalogs, and bindings. |
-| [AgentTeamApplyRun](../entities/AgentTeamApplyRun.md) | 618 | `Base` | Replay-safe setup command receipt with a resumable action plan. |
-| [AgentTeamActionReceipt](../entities/models_agent_AgentTeamActionReceipt.md) | 714 | `Base` | Durable redacted result for one explicitly approved setup action. |
-| [TaskRoutingAssessment](../entities/models_agent_TaskRoutingAssessment.md) | 771 | `Base` | Append-only routing assessment for one concrete task version. |
-| [ImmutableRoutingAssessmentError](../entities/ImmutableRoutingAssessmentError.md) | 901 | `RuntimeError` | Raised when application code attempts to mutate append-only evidence. |
-| [AgentTaskAssignment](../entities/models_agent_AgentTaskAssignment.md) | 913 | `Base` | Durable delegation of task execution or verification to one actor. |
-| [AgentHarnessSession](../entities/models_agent_AgentHarnessSession.md) | 1019 | `Base` | A runtime session an actor declared for its work, in declaration order. |
-| [AgentIdempotencyRecord](../entities/AgentIdempotencyRecord.md) | 1073 | `Base` | Replay-safe record for agent and PM mutations. |
-| [TaskEvent](../entities/TaskEvent.md) | 1103 | `Base` | Append-only ledger entry for task mutations and agent checkpoints. |
-| [AgentRun](../entities/models_agent_AgentRun.md) | 1149 | `Base` | Trace record for one automated agent execution. |
-| [AgentRunEvent](../entities/models_agent_AgentRunEvent.md) | 1257 | `Base` | Append-only event emitted during an agent run. |
+| [AgentModelCatalogEntry](../entities/models_agent_AgentModelCatalogEntry.md) | 149 | `Base` | Secret-free provider-neutral model capability declaration. |
+| [AgentModelBinding](../entities/models_agent_AgentModelBinding.md) | 238 | `Base` | Versioned runtime capability binding owned by one exact actor. |
+| [AgentTeamTopology](../entities/AgentTeamTopology.md) | 334 | `Base` | Applied portable agent-team manifest and authoritative readiness state. |
+| [AgentTeamTopologyMember](../entities/AgentTeamTopologyMember.md) | 406 | `Base` | Installation-local mapping from a portable actor key to one actor. |
+| [AgentTeamManagedObject](../entities/AgentTeamManagedObject.md) | 576 | `Base` | Topology-local mapping for reusable profiles, catalogs, and bindings. |
+| [AgentTeamApplyRun](../entities/AgentTeamApplyRun.md) | 632 | `Base` | Replay-safe setup command receipt with a resumable action plan. |
+| [AgentTeamActionReceipt](../entities/models_agent_AgentTeamActionReceipt.md) | 728 | `Base` | Durable redacted result for one explicitly approved setup action. |
+| [TaskRoutingAssessment](../entities/models_agent_TaskRoutingAssessment.md) | 785 | `Base` | Append-only routing assessment for one concrete task version. |
+| [ImmutableRoutingAssessmentError](../entities/ImmutableRoutingAssessmentError.md) | 915 | `RuntimeError` | Raised when application code attempts to mutate append-only evidence. |
+| [AgentTaskAssignment](../entities/models_agent_AgentTaskAssignment.md) | 927 | `Base` | Durable delegation of task execution or verification to one actor. |
+| [AgentHarnessSession](../entities/models_agent_AgentHarnessSession.md) | 1033 | `Base` | A runtime session an actor declared for its work, in declaration order. |
+| [AgentIdempotencyRecord](../entities/AgentIdempotencyRecord.md) | 1087 | `Base` | Replay-safe record for agent and PM mutations. |
+| [TaskEvent](../entities/TaskEvent.md) | 1117 | `Base` | Append-only ledger entry for task mutations and agent checkpoints. |
+| [AgentRun](../entities/models_agent_AgentRun.md) | 1163 | `Base` | Trace record for one automated agent execution. |
+| [AgentRunEvent](../entities/models_agent_AgentRunEvent.md) | 1271 | `Base` | Append-only event emitted during an agent run. |
 
 ## Functions
 

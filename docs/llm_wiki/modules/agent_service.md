@@ -34,6 +34,8 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.services.maintenance_window_service` | `require_start_admission`, `require_start_admission` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.review_provenance` | `ReworkReadCache` |
+| `app.services.supplier_limit_service` | `SupplierLimitService` |
+| `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
 | `app.utils.time` | `as_utc`, `utc_now` |
@@ -65,8 +67,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (80) |
-| Outbound | `backend` (25) |
+| Inbound | `backend` (84) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -74,7 +76,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 103 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 109 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

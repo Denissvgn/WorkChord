@@ -1,6 +1,6 @@
 # IterationSeriesResponse
 
-**Location:** `frontend/src/types/iteration.ts:62`
+**Location:** `frontend/src/types/iteration.ts:63`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

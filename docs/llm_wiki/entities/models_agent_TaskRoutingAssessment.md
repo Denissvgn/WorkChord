@@ -1,6 +1,6 @@
 # TaskRoutingAssessment
 
-**Location:** `backend/app/models/agent.py:771`
+**Location:** `backend/app/models/agent.py:785`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

@@ -199,7 +199,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_prerequisite_policy | IterationService.get_by_id | 188 | `IterationService(db).get_by_id(iteration_id)` |
+| preview_prerequisite_policy | IterationService.get_by_id | 189 | `IterationService(db).get_by_id(iteration_id)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
@@ -208,8 +208,8 @@ flowchart LR
 | IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
 | IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
 | IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
-| preview_prerequisite_policy | IterationService | 188 | `IterationService(db)` |
-| preview_prerequisite_policy | HTTPException | 190 | `HTTPException(status_code=404, detail='Iteration not found')` |
+| preview_prerequisite_policy | IterationService | 189 | `IterationService(db)` |
+| preview_prerequisite_policy | HTTPException | 191 | `HTTPException(status_code=404, detail='Iteration not found')` |
 
 ### Boundary effects
 
@@ -227,7 +227,7 @@ flowchart LR
 | external_call | `IterationService.get_by_id` | `selectinload` | 346 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 347 |
 | unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
-| external_call | `preview_prerequisite_policy` | `HTTPException` | 190 |
+| external_call | `preview_prerequisite_policy` | `HTTPException` | 191 |
 | step_limit | `preview_prerequisite_policy` | `first 12 steps` | 0 |
 | truncated_flow | `preview_prerequisite_policy` | `depth limit` | 0 |
 

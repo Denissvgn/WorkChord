@@ -27,6 +27,9 @@ Automated agent identity authorized to operate on tasks.
 | `queue_revision` | `Mapped[int]` | `mapped_column(Integer, default=1, nullable=False)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `last_seen_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
+| `supplier_account_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('supplier_accounts.id', ondelete='SET NULL', name='fk_agent_actors_supplier_account_id'), nullable=True, index=True)` | — |
+| `supplier_account_opt_out` | `Mapped[bool]` | `mapped_column(Boolean, server_default=false(), nullable=False)` | — |
+| `session_limited_until` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `claimed_tasks` | `Mapped[list['Task']]` | `relationship('Task', back_populates='claimed_agent')` | — |
 | `task_events` | `Mapped[list['TaskEvent']]` | `relationship('TaskEvent', back_populates='actor')` | — |
 | `runs` | `Mapped[list['AgentRun']]` | `relationship('AgentRun', back_populates='actor')` | — |
@@ -115,4 +118,4 @@ flowchart LR
 | `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 588 logical references; 576 omitted by the 12-row generated summary limit.
+> References: showing 12 of 612 logical references; 600 omitted by the 12-row generated summary limit.

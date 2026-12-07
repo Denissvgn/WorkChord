@@ -6590,3 +6590,23 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Infrastructure removed: 0
 - Unsupported infrastructure YAML: 9
 - Generated surface pages retired: 2
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:4976a3e5cea0dc772f242c3bc67548a1a4927f6cd08a6451b12f38c8b84de160`
+- Pages created: 143
+- Pages updated: 271
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 4302
+- Pages deprecated: 0
+- Semantic fields preserved: 27
+- Moved entities: none
+- Flow pages initialized: 22 (http=22)
+- Workflow pages created: 19
+- Dependency pages initialized: 0
+- Surface policy updated: no

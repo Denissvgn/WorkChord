@@ -1,6 +1,6 @@
 # SchedulePreviewRequest
 
-**Location:** `backend/app/schemas/gantt.py:229`
+**Location:** `backend/app/schemas/gantt.py:232`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

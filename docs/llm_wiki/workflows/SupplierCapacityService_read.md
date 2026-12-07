@@ -1,0 +1,28 @@
+# SupplierCapacityService_read
+
+**Entry point:** `supplier_capacity_service.SupplierCapacityService.read`
+**Modules involved:** [authority](../modules/authority.md), [supplier_capacity_service](../modules/supplier_capacity_service.md), [supplier_quota_service](../modules/supplier_quota_service.md), [time](../modules/time.md)
+
+> Capacity per model and per agent, narrowed by account, catalog model or agent.
+
+## Sequence
+
+<!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
+1. `time.as_utc`
+2. `time.utc_now`
+3. `authority.internal_authority`
+4. `supplier_quota_service.SupplierQuotaError`
+5. `authority.internal_authority`
+6. `authority.internal_authority`
+7. `authority.internal_authority`
+
+## Touches
+
+- [authority](../modules/authority.md)
+- [supplier_capacity_service](../modules/supplier_capacity_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
+- [time](../modules/time.md)
+
+## Behavior
+
+This workflow starts at `supplier_capacity_service.SupplierCapacityService.read`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.

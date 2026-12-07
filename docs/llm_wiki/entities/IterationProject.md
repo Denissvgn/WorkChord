@@ -1,6 +1,6 @@
 # IterationProject
 
-**Location:** `frontend/src/types/iteration.ts:3`
+**Location:** `frontend/src/types/iteration.ts:4`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)

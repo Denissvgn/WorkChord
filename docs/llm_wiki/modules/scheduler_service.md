@@ -34,6 +34,7 @@ Applying dates that change accepted work is guarded regardless of how the iterat
 | `app.services.capacity_service` | `CapacityService`, `CapacityService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.iteration_service` | `IterationService`, `IterationService` |
+| `app.services.quota_planning` | `blocking` |
 | `app.services.scheduling_rules_service` | `SchedulingRulesService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
@@ -67,8 +68,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (18) |
-| Outbound | `backend` (20) |
+| Inbound | `backend` (19) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -76,7 +77,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -88,7 +89,7 @@ flowchart LR
 | [RescheduleResult](../entities/RescheduleResult.md) | Class | 70 | — | Result of an incremental reschedule operation. |
 | [MemberSchedule](../entities/MemberSchedule.md) | Class | 80 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
 | [SchedulerService](../entities/SchedulerService.md) | Class | 400 | — | Service for automatic task scheduling. |
-| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1765 | — | Handles incremental rescheduling when a single task changes. |
+| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1782 | — | Handles incremental rescheduling when a single task changes. |
 
 ## Functions
 

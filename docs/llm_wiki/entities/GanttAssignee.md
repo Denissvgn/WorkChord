@@ -1,6 +1,6 @@
 # GanttAssignee
 
-**Location:** `backend/app/schemas/gantt.py:13`
+**Location:** `backend/app/schemas/gantt.py:14`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)
