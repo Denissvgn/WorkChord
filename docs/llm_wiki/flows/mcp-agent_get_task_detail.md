@@ -111,9 +111,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 820 interactions; 790 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 822 interactions; 792 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 214 (213 omitted); unresolved 1 of 383 (382 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 216 (215 omitted); unresolved 1 of 383 (382 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

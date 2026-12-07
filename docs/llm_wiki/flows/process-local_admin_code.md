@@ -247,4 +247,4 @@ flowchart LR
 
 ## Behavior
 
-`python -m app.cli.local_admin_code` runs on the server machine (or through `docker compose exec`); holding its output proves access to that machine. It exits with status 2 unless `WORKCHORD_AUTH_MODE=trusted_local` and maintenance mode is off. It deletes used and expired codes, stores the SHA-256 digest of a new eight-character code (an alphabet without 0/O and 1/I/L), records an `admin_elevation_started` audit row with `via: server_command`, prints the code on stdout and its five-minute, single-use expiry on stderr. No HTTP route mints codes; the browser redeems one at `POST /api/auth/local-admin/confirm`.
+This flow starts at `main` and is classified as `process`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

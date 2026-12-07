@@ -28,6 +28,4 @@
 
 ## Behavior
 
-Builds the quota plan of an iteration for capacity reads and schedule checks. A capacity row is a quota row when its agent profile has a dispatchable agent drawing on an active supplier account and that agent's default model has a consumption weight; every other row plans by days. For each supplier model it projects the quota the account can still give before the iteration ends (current window remainder plus later instances, the last pro-rated, capped by API allocations), applies the iteration's model target share and the target utilization, and divides by the weight to get available hours, pooled across the model's quota rows.
-
-Planned effort above that is `supplier_quota_overcommitted`; iterations sharing an account that together exceed a window instance get `supplier_quota_shared_overcommit`. Work dated in the current window that needs more than is left yields advisory `supplier_quota_drift`, and an unreadable quota yields advisory `supplier_quota_unknown`; advisory findings never refuse a schedule. The plan writes nothing.
+This workflow starts at `quota_planning.QuotaPlanner.plan`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.

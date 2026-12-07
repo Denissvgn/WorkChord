@@ -169,6 +169,4 @@ flowchart LR
 
 ## Behavior
 
-Settles a team member's changed runtime identity on an operator's word. A change is recorded when a runtime acknowledges under another instance identity than the one that held the seat; nothing the runtime sends settles it, so a takeover cannot hide itself. The route is a sensitive admin write: a signed-in admin needs a live step-up elevation (a trusted-local browser a local admin code).
-
-The request names the topology, member, both instance identities and an idempotency key. Under the member lock it refuses a member acknowledging its own change, a member with no unsettled change (`agent_team_runtime_identity_not_changed`) and identities that differ from the change on record (`agent_team_runtime_identity_change_mismatch`, returning both identities). A repeated key replays the earlier receipt; the same key for another change is refused. On success the change fields are cleared and an `agent.team_runtime_identity_change_acknowledged` event names the member, both identities and the rationale. While a refused runtime instance is on record, contact authenticated with the member's key no longer updates its `last_seen_at`.
+This flow starts at `acknowledge_agent_team_runtime_identity_change` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

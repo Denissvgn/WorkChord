@@ -100,9 +100,9 @@ sequenceDiagram
     p1-->>p30: self.db.info.get (backend/app/services/task….record_closed_acceptance)('authority')
 ```
 
-> Call sequence diagram shows 30 of 372 interactions; 342 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 374 interactions; 344 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 150 (149 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 111 (110 omitted); unresolved 1 of 150 (149 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -234,6 +234,4 @@ flowchart LR
 
 ## Behavior
 
-Records an acceptance that was really given for work that is already closed, since closing is terminal and closed work without an acceptance record could otherwise never get one. It needs closed, uncanceled leaf work, the caller's expected version and matching brief and artifact revisions; agents are refused (an assigned verifier uses its verification command) and the admin key needs an explicit accountable override with a reason.
-
-The same reviewer independence, publisher policy and accountable-override rules as an accepting review apply; under a different-publisher policy only an owner may decide. The status, dates and progress stay as they are. The task version advances, the acceptance principal and version are set, and a review record (`review` or `owner_override`) and a `closed_acceptance_recorded` timeline event name the principal, reason and evidence.
+This flow starts at `record_closed_acceptance` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

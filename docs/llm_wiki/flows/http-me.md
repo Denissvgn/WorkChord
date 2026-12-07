@@ -260,6 +260,4 @@ flowchart LR
 
 ## Behavior
 
-Reports the access mode, whether identity is configured, the resolved principal and memberships, the linked or locally chosen work profile, and for any session its access level. Authentication errors other than conflicting credentials are reported in `authentication_error` without failing the request. It always lists the server's `features`, so a client without a credential can choose which reads and pairing to use.
-
-`admin` is true for a workspace admin. For an admin session `elevated_until` shows a live step-up elevation, and a trusted-local session confirmed with a local admin code reports `local_admin_confirmed` and receives its CSRF token. An observer also receives its client label, expiry and `renewable_until`; an agent's read-only admin session is reported in `agent_admin_session` with its actor and expiry and `renewable: false`. The response is `no-store`.
+Reports the access mode, the resolved principal and memberships, and for any session its access level. An observer also receives its client label, expiry and `renewable_until`. Authentication errors other than conflicting credentials are reported without failing the request. It always lists the server's `features`, so a client without a credential can choose which reads and pairing to use.

@@ -269,4 +269,4 @@ flowchart LR
 
 ## Behavior
 
-`python -m app.cli.demo_workspace seed` fills a freshly migrated, empty database for the demo workspace; it requires `WORKCHORD_DEMO_MODE=true` and the published demo admin key. It refuses a database that already holds data or already carries the demo marker. It writes projects, an iteration with tasks, people and a hybrid profile, a model catalog with bindings, and an agent team with one member in each connection state, then records the demo marker (a `system_settings` row only this seed writes). Agent keys it creates are not kept, so the members can be looked at but not driven. A demo-mode server refuses to start on a database without the marker, and a non-demo server refuses the demo key.
+This flow starts at `main` and is classified as `process`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

@@ -219,6 +219,4 @@ flowchart LR
 
 ## Behavior
 
-`GET /api/auth/elevate` starts a step-up for a signed-in workspace admin. It requires the cookie session of this browser (not an observer or bearer) and the owner or operator role; a trusted-local caller is refused with `local_admin_code_required` and must use a local admin code instead. Failed elevations are counted per person: after five refusals in 15 minutes the start is refused with `elevation_rate_limited` (429).
-
-It records an `admin_elevation_started` audit row, stores an OIDC login attempt with purpose `elevate` bound to this session, sets the short-lived `workchord_login` browser cookie and redirects (303) to the identity provider with `prompt=login` and `max_age=0`. The callback then elevates the same session for the configured step-up lifetime (see the `IdentityService._finish_elevation` workflow) and returns to the sanitized `return_to` path. Elevation is never extended by use.
+This flow starts at `elevate` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

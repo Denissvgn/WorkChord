@@ -125,3 +125,5 @@ flowchart LR
 | `test_every_open_task_appears_in_exactly_one_stage` | *(async)* `(delivery_store)` | — | — |
 | `test_outside_run_task_is_not_offered_for_recovery` | *(async)* `(delivery_store)` | — | — |
 | `test_pipeline_classifies_unowned_active_work_by_its_latest_lifecycle_event` | *(async)* `(delivery_store)` | — | — |
+| `seed_hierarchy` | *(async)* `(factory)` | — | Subtasks whose inherited policy comes from parents in and outside the pipeline. |
+| `test_pipeline_lists_subtasks_with_their_inherited_policy` | *(async)* `(delivery_store, monkeypatch)` | — | — |

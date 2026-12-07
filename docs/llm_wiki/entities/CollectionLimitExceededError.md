@@ -34,8 +34,8 @@ flowchart LR
     n6["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
     n7["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
     n8["AgentService.get_task_timeline (backend/app/services/agent_service.py)"]
-    n9["AgentWorkService._recovery_ancestry (backend/app/services/agent_work_service.py)"]
-    n10["AgentWorkService.list_actor_roster (backend/app/services/agent_work_service.py)"]
+    n9["AgentWorkService.list_actor_roster (backend/app/services/agent_work_service.py)"]
+    n10["AgentWorkService.policy_ancestry (backend/app/services/agent_work_service.py)"]
     n11["CapacityAdjustmentService.list_adjustments (backend/app/services/capacity_adjustments.py)"]
     n12["DeliveryMetricsService._window_observations (backend/app/services/delivery_metrics_service.py)"]
     n13["DeliveryMetricsService.report (backend/app/services/delivery_metrics_service.py)"]
@@ -90,8 +90,8 @@ flowchart LR
 | `AgentRoutingService._preview_context` | call | [agent_routing_service](../modules/agent_routing_service.md) | 4 |
 | `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentService.get_task_timeline` | call | [agent_service](../modules/agent_service.md) | 1 |
-| `AgentWorkService._recovery_ancestry` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.list_actor_roster` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.policy_ancestry` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `CapacityAdjustmentService.list_adjustments` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
 | `DeliveryMetricsService._window_observations` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 1 |
 | `DeliveryMetricsService.report` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 3 |

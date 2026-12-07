@@ -23,4 +23,4 @@
 
 ## Behavior
 
-Books an accepted usage report of an API run once. It finds the run's charge (or the actor's account), locks the account and ignores subscription accounts, whose quota is measured by the agent. Reports at or below the last booked sequence are ignored; otherwise the report is converted to the account currency (reported cost, else the single active model card's list prices, else the report's own pricing basis) and booked, with a later revision booking only the difference. Estimates are refreshed, due runs are swept and limit notices re-evaluated under the same lock.
+This workflow starts at `supplier_run_service.SupplierRunService.on_usage_report`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.

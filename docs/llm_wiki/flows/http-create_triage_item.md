@@ -217,4 +217,4 @@ flowchart LR
 
 ## Behavior
 
-`POST /api/triage` files a triage item. Before creating it, `TriageService.require_filing_details` refuses an item that lacks what is needed to find and plan it: a project hint, at least one label and a priority hint (1 to 10). The refusal names each missing field and lists the active projects (id and name) and existing label slugs, noting that assignee and iteration hints are optional. Items created by imports, mirrors and webhooks bypass this check; their responses report `missing_details` and `needs_details`.
+This flow starts at `create_triage_item` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

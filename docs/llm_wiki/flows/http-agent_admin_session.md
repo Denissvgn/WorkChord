@@ -177,6 +177,4 @@ flowchart LR
 
 ## Behavior
 
-`POST /api/auth/agent-admin-session` exchanges an agent key that holds `admin:read` for a short read-only admin browser session. Only an agent key credential qualifies (not an existing session); otherwise the request is refused with `agent_scope_required`.
-
-The issued session is a cookie with access `observe`, client label `agent admin view` and a CSRF token used only for its own sign-out. It lives for `auth_agent_admin_session_seconds` from now and is never renewed (`POST /api/auth/native-token` refuses it with `session_renewal_unavailable`). Through it the browser reads what the agent key reads, admin screens included, with the same redaction and per-read audit as REST admin reads; every other write is refused as `read_only_credential`. Issuing is audited with the actor, session public id and lifetime; only the token hash is stored.
+This flow starts at `agent_admin_session` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

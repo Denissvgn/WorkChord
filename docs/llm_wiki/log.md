@@ -6695,24 +6695,11 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Generator version: `6.1.1`
 - Source selection profile: none (default discovery)
 - Source selection fingerprint: none
-- Source snapshot digest: `sha256:9050975c7768115bf750f76e439a5a2f6b5e7f8fcc1e1ee710c30d7f60af453d`
+- Source snapshot digest: `sha256:028422151250ce787c1ec93e7a2fe14b3fcb45ee7f2f9ae135d5b08094bf7677`
 - Pages created: 0
-- Pages updated: 3
+- Pages updated: 31
 - Pages metadata-only: 0
-- Pages skipped (unchanged): 4790
+- Pages skipped (unchanged): 4759
 - Pages deprecated: 0
-- Semantic fields preserved: 0
+- Semantic fields preserved: 4
 - Moved entities: none
-- Flow pages initialized: 0 (none)
-- Workflow pages created: 0
-- Dependency pages initialized: 0
-- Surface policy updated: no
-- Infrastructure added: 0
-- Infrastructure changed: 3
-- Infrastructure moved: 0
-- Infrastructure removed: 0
-- Unsupported infrastructure YAML: 10
-
-### Admin authority, supplier quota and review-only closing
-
-Behavior and descriptions now cover workspace admin by role with the admin key kept as a break-glass credential and a one-time admin claim; step-up elevation for sensitive admin writes by fresh sign-in or a local admin code; the `admin:read` agent scope with redacted, audited REST and MCP admin reads and a short read-only admin browser session; supplier accounts with measurements, the quota ledger, run charges, cost allocations, model capacity and quota-based planning; model card import and reads; closing only through review with closed prerequisites and starts on accepted prerequisites; required triage filing fields; operator settlement of changed runtime identities; scoped key-delivery blockers; roster bindings for waiting actors; the demo workspace and its local admin code; and the connect hint's network access section.

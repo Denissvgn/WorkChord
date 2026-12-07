@@ -236,4 +236,4 @@ flowchart LR
 
 ## Behavior
 
-`scripts/demo/start_demo_workspace.py` starts a disposable WorkChord for looking at every admin state. It builds the role skill release, creates a new SQLite database in a new temporary directory, migrates and seeds it with `app.cli.demo_workspace`, and runs the backend in demo mode with the published demo admin key, plus the frontend dev server when `frontend/node_modules` exists. It never reads database or admin-key values from `backend/.env`. Once the backend is ready it issues a local admin code against the demo database and prints it together with the command that issues a fresh one. Ctrl-C stops both processes and removes the data.
+This flow starts at `main` and is classified as `process`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

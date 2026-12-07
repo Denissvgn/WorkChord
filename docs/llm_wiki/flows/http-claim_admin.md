@@ -227,6 +227,4 @@ flowchart LR
 
 ## Behavior
 
-`POST /api/auth/admin-claim` lets a signed-in person become the workspace owner on a server where no person administers the workspace yet. The caller must be a human with a full, writable session; the admin key travels in the JSON body, never in the `X-Admin-API-Key` header, so the request carries one identity. It is refused with `admin_key_not_configured` (503) when the server has no admin key and `admin_key_invalid` for a wrong key.
-
-Recording the key's use (time and client kind derived from the User-Agent) updates the workspace authority state row first, which also serializes concurrent claims. While any enabled human holds the owner or operator role the claim is refused with `admin_already_present` (409). Otherwise the caller's workspace membership becomes `owner` (granted by the operator principal), the bootstrap principal is set if it was empty, and one `workspace_admin_claimed` command-audit row records the previous role. The response is `no-store`.
+This flow starts at `claim_admin` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

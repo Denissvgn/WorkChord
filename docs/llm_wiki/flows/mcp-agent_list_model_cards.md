@@ -233,4 +233,4 @@ flowchart LR
 
 ## Behavior
 
-MCP read of model cards (capability, list price per million tokens, speed) for agents with `planning:read`, `team:read` or `tasks:read`. Optional filters for provider, domain, modality, maximum input and output price and catalog key must all match; retired cards are included only on request. Nothing is written.
+This flow starts at `agent_list_model_cards` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

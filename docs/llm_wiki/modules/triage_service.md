@@ -8,8 +8,6 @@ Triage service with inbox, lifecycle, and conversion logic.
 
 Triage retains the legacy iteration-required conversion route and adds an explicit project backlog destination. Structured task drafts are validated, retained with readable derived text and reused only while that text still matches. Conversion preserves canonical criterion identity and applies the destination’s project, owner and capacity checks.
 
-Items filed through the HTTP route, the agent route and the MCP tool must carry a project hint, at least one label and a priority hint; agent-filed items also need a `source`. The refusal lists the valid projects and labels. Imported, mirrored and webhook items are accepted as they are and report `needs_details`.
-
 ## Imports
 
 | Source | Symbols |

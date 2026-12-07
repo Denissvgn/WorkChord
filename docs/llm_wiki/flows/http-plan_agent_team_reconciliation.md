@@ -165,4 +165,4 @@ flowchart LR
 
 ## Behavior
 
-`POST /api/agent/team-setup/plan` compares a team manifest with the stored topology and returns the reconciliation actions, blocker codes, warnings and the manifest digest. A member whose key delivery is pending or uncertain blocks only the actions that touch it: an action that changes that member, or gives another member its credential or runtime reference, is blocked with `credential_delivery_uncertain`, while a plan that leaves the member unchanged proceeds and carries a `credential_delivery_uncertain` warning naming it; that member stays disabled until its delivery is recovered.
+This flow starts at `plan_agent_team_reconciliation` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

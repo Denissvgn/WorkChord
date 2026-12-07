@@ -24,4 +24,4 @@
 
 ## Behavior
 
-Builds the `step_up_required` refusal for a sensitive admin write sent without a live elevation. A trusted-local caller is told to confirm with a local admin code and receives `local_confirm_url`. A signed-in admin receives `elevate_url`, pointing at `/auth/elevate` with a `return_to` of the page it came from when the Referer belongs to this server or an allowed origin, else `/`. Sensitive writes are the routes listed in `STEP_UP_ROUTES` (workspace and principal administration, runtime, email and webhook settings, team setup apply and identity acknowledgement, actor writes, snapshot restore, iteration import, seed keys); the admin key and agent keys are not sessions and are never asked.
+This workflow starts at `http_authority.step_up_refusal`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.

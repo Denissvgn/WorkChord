@@ -231,4 +231,4 @@ flowchart LR
 
 ## Behavior
 
-MCP write tool for the same measurement as `POST /api/agent/supplier-quota/measurements`: it validates the payload as a supplier quota measurement and calls `SupplierQuotaService.record_measurement` for the authenticated agent, so account auto-creation, window updates, superseded and conflicting measurements, and run-estimate replacement behave identically. It is fenced as an MCP mutation and returns the measurement response.
+This flow starts at `agent_report_supplier_quota` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

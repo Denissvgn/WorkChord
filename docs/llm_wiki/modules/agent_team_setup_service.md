@@ -16,8 +16,6 @@ Stored contracts are read with the stored-contract loaders, so a team stored und
 
 A plan request may carry `expected_topology_key`, the key of the team the caller means to change. A draft naming another topology, or an expected existing team that has no topology under the draft's key, is refused with the 409 `agent_team_topology_identity_mismatch` (listing the draft key, the configured keys and the expected key) before any plan is built; refreshing cannot clear it, only naming the right `topology_key` can. A changed revision of the named topology remains `agent_team_topology_revision_conflict`.
 
-A changed runtime identity of a member stays recorded until an operator, never the member itself, acknowledges it naming both instance identities; the settlement is idempotent, audited and requires a fresh admin elevation over REST. While a refused instance is on record, contact under the member's key does not count as observation. A member whose key delivery is pending or uncertain blocks only plan actions that change it or take over its credential or runtime reference; other plans proceed with a `credential_delivery_uncertain` warning naming it.
-
 ## Imports
 
 | Source | Symbols |

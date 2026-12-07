@@ -4055,12 +4055,12 @@ class AgentWorkService:
         sessions = await run_harness_sessions(self.db, runs)
         return [self.run_response(run, sessions[run.id]) for run in runs]
 
-    async def _recovery_ancestry(self, tasks: list[Task]) -> dict[int, Any]:
-        """Load the complete ancestry of recovery candidates in one bounded read.
+    async def policy_ancestry(self, tasks: list[Task], *, collection: str) -> dict[int, Any]:
+        """Load the complete ancestry of listed tasks in one bounded read.
 
         Inherited deferral and optional policy must see every ancestor, including summary parents
-        that are not recovery candidates. Only identity and policy columns are read, and the
-        listing never returns these ancestors.
+        that are not listed themselves. Only identity and policy columns are read, and the
+        listing never returns these ancestors. ``collection`` names the listing in the limit error.
         """
         if not tasks:
             return {}
@@ -4068,7 +4068,7 @@ class AgentWorkService:
         chain = (
             select(table.c.id, table.c.parent_id)
             .where(table.c.id.in_([task.id for task in tasks]))
-            .cte("recovery_ancestry", recursive=True)
+            .cte("policy_ancestry", recursive=True)
         )
         chain = chain.union(
             select(table.c.id, table.c.parent_id).join(chain, table.c.id == chain.c.parent_id)
@@ -4081,7 +4081,7 @@ class AgentWorkService:
             )
         ).all()
         if len(rows) > MAX_ITERATION_TREE_TASKS:
-            raise CollectionLimitExceededError("recovery task ancestry", MAX_ITERATION_TREE_TASKS)
+            raise CollectionLimitExceededError(collection, MAX_ITERATION_TREE_TASKS)
         return {row.id: row for row in rows}
 
     async def list_recovery_tasks(
@@ -4359,7 +4359,7 @@ class AgentWorkService:
             cursor=cursor,
             key=lambda entry: [entry[0].priority, entry[0].id],
         )
-        ancestry = await self._recovery_ancestry([task for task, _ in page])
+        ancestry = await self.policy_ancestry([task for task, _ in page], collection="recovery task ancestry")
         items = [
             AgentRecoveryItem(
                 task=self.task_service.task_to_response(

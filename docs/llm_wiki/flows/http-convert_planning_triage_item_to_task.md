@@ -68,8 +68,8 @@ sequenceDiagram
     participant p19 as current_triage_brief
     participant p20 as brief_from_draft
     participant p21 as evaluate_agent_readiness
-    participant p22 as ExternalLinkService.task_links_to_response
-    participant p23 as RequestSourceService.copy_triage_links_to_task
+    participant p22 as RequestSourceService.copy_triage_links_to_task
+    participant p23 as ExternalLinkService.task_links_to_response
     participant p24 as TriageService._record_triage_event
     participant p25 as emit_outbound_webhook_event
     participant p26 as TriageService._request_reactivation_check
@@ -98,8 +98,8 @@ sequenceDiagram
     p9->>p19: current_triage_brief
     p9->>p20: brief_from_draft
     p10->>p21: evaluate_agent_readiness
-    p10->>p22: ExternalLinkService.task_links_to_response
-    p9->>p23: RequestSourceService.copy_triage_links_to_task
+    p9->>p22: RequestSourceService.copy_triage_links_to_task
+    p10->>p23: ExternalLinkService.task_links_to_response
     p9->>p24: TriageService._record_triage_event
     p9->>p25: emit_outbound_webhook_event
     p9->>p26: TriageService._request_reactivation_check
@@ -109,9 +109,9 @@ sequenceDiagram
     p0-->>p30: data.model_dump (backend/app/routers/agent…nning_triage_item_to_task)(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 548 interactions; 518 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 550 interactions; 520 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 134 (133 omitted); unresolved 1 of 242 (241 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 136 (135 omitted); unresolved 1 of 242 (241 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

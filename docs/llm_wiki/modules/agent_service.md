@@ -8,8 +8,6 @@ Agent integration services.
 
 The supervision pipeline places every open task in exactly one stage, in the order the shared workflow vocabulary lists them; defined but unassigned planned work is `ready_to_assign`. A claim-fenced `agent.blocker` task event from an assigned worker sets the task's `blocked_reason` from the payload's first readable text field, bounded to 1,000 characters, without advancing the task version, so the blocker people see and the one agents report are the same state.
 
-A signed-in workspace admin acting in person is represented by a transient operator actor named after their principal, alongside the admin key's operator actor; neither has a stored row. A task lease is refused while the agent's supplier limits do not allow new work, and a run start books its supplier charge. While a member's refused runtime instance is on record, authenticated contact does not update its `last_seen_at`.
-
 ## Imports
 
 | Source | Symbols |
@@ -40,6 +38,7 @@ A signed-in workspace admin acting in person is represented by a transient opera
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
+| `app.services.work_metrics` | `effective_work_flags` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
 | `hashlib` | `hashlib` |
@@ -70,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (87) |
-| Outbound | `backend` (27) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -78,7 +77,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 112 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 113 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

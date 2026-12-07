@@ -135,4 +135,4 @@ flowchart LR
 
 ## Behavior
 
-Creates a supplier account; workspace admin authority is required, and an API account (whose month limit is a cost total) can only be created by a person, never an agent key. The key defaults to `<provider>-<harness>-subscription` or `<provider>-api` and must be unused (`supplier_account_key_taken`). A subscription account gets a `weekly` window with a 100% limit and a default run estimate of 2%; an API account gets a `month` window with the given limit, starting its first instance at the billing-cycle day. Target utilization defaults to 80%. Each step adds a configuration entry to the append-only quota ledger with the principal and reason, and the response is the account at full visibility.
+This flow starts at `create_supplier_account` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

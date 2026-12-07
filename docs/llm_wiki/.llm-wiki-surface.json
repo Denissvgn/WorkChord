@@ -3742,7 +3742,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 549,
+          "step_count": 551,
           "truncated": true
         }
       },
@@ -4889,7 +4889,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 166,
+          "step_count": 168,
           "truncated": true
         }
       },
@@ -7687,7 +7687,7 @@
             "backend/app/services/task_postponement_service.py",
             "backend/app/services/task_review_projection.py"
           ],
-          "step_count": 587,
+          "step_count": 589,
           "truncated": true
         }
       },
@@ -14486,7 +14486,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 225,
+          "step_count": 227,
           "truncated": true
         }
       },
@@ -22984,7 +22984,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 195,
+          "step_count": 197,
           "truncated": true
         }
       },
@@ -25131,7 +25131,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 373,
+          "step_count": 375,
           "truncated": true
         }
       },
@@ -26083,7 +26083,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 164,
+          "step_count": 166,
           "truncated": true
         }
       },
@@ -28277,7 +28277,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 164,
+          "step_count": 166,
           "truncated": true
         }
       },
@@ -30415,7 +30415,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 164,
+          "step_count": 166,
           "truncated": true
         }
       },
@@ -30621,7 +30621,7 @@
             "backend/app/sql_semantics.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 576,
+          "step_count": 578,
           "truncated": true
         }
       },
@@ -31505,7 +31505,7 @@
             "backend/app/sql_semantics.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 583,
+          "step_count": 585,
           "truncated": true
         }
       },
@@ -35165,7 +35165,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 164,
+          "step_count": 166,
           "truncated": true
         }
       },
@@ -35886,7 +35886,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 455,
+          "step_count": 457,
           "truncated": true
         }
       },
@@ -36617,7 +36617,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 710,
+          "step_count": 712,
           "truncated": true
         }
       },
@@ -36798,7 +36798,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 457,
+          "step_count": 459,
           "truncated": true
         }
       },
@@ -40032,6 +40032,7 @@
             "backend/app/query_limits.py",
             "backend/app/services/agent_work_service.py",
             "backend/app/services/review_provenance.py",
+            "backend/app/services/work_metrics.py",
             "backend/app/models/delivery_dependency.py",
             "backend/app/services/task_review_projection.py",
             "backend/app/services/task_replacement_service.py",
@@ -40050,10 +40051,9 @@
             "backend/app/services/agent_routing_rollout.py",
             "backend/app/schemas/agent_team_setup.py",
             "backend/app/services/agent_routing_policy.py",
-            "backend/app/services/supplier_limit_service.py",
-            "backend/app/services/work_metrics.py"
+            "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 1150,
+          "step_count": 1168,
           "truncated": true
         }
       },
@@ -40544,7 +40544,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 821,
+          "step_count": 823,
           "truncated": true
         }
       },
@@ -42624,6 +42624,7 @@
             "backend/app/query_limits.py",
             "backend/app/services/agent_work_service.py",
             "backend/app/services/review_provenance.py",
+            "backend/app/services/work_metrics.py",
             "backend/app/models/delivery_dependency.py",
             "backend/app/services/task_review_projection.py",
             "backend/app/services/task_replacement_service.py",
@@ -42642,10 +42643,9 @@
             "backend/app/services/agent_routing_rollout.py",
             "backend/app/schemas/agent_team_setup.py",
             "backend/app/services/agent_routing_policy.py",
-            "backend/app/services/supplier_limit_service.py",
-            "backend/app/services/work_metrics.py"
+            "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 1077,
+          "step_count": 1095,
           "truncated": true
         }
       },
@@ -46680,7 +46680,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 455,
+          "step_count": 457,
           "truncated": true
         }
       },
@@ -48943,7 +48943,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 764,
+          "step_count": 766,
           "truncated": true
         }
       },
@@ -51608,7 +51608,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 588,
+          "step_count": 590,
           "truncated": true
         }
       },
@@ -121414,6 +121414,7 @@
         "modules/query_limits.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/services_work_metrics.md",
         "modules/time.md"
       ],
       "role": "mixed",
@@ -144744,5 +144745,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:a7b0d1ce011e8c4faa4dbf33ed3509d401b2073515445e890c5f18b838973b66"
+  "source_hash": "sha256:48f2f9eb1e3a207f2b4ff1fe3eb94d8414d7f791fa644ed02487e5ecced869cb"
 }

@@ -238,4 +238,4 @@ flowchart LR
 
 ## Behavior
 
-MCP read for an agent key holding `admin:read`. Inside the admin-read context it records one `admin_read` audit row for each of `/agent/model-catalog` and `/agent/model-bindings`, then returns `{"catalog": [...], "bindings": [...]}` as the two REST reads return them to an admin reader, optionally including disabled entries. Both payloads pass the admin-read redaction (credential fields removed, credential-shaped text replaced). Nothing is written apart from the audit rows.
+This flow starts at `system_get_admin_model_catalog` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
