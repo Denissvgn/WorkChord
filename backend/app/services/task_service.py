@@ -1819,8 +1819,13 @@ class TaskService:
                 display_name=loaded_claimed_agent.display_name,
             )
 
+        # A child inherits this task's effective policy, already read from its complete ancestry,
+        # so a subtree loaded without each child's parent link is still judged on every ancestor.
         children = [
-            self.task_to_response(child, iteration_end_date)
+            self.task_to_response(child, iteration_end_date, effective_flags={
+                "effective_is_deferred": signals["effective_is_deferred"] or bool(child.is_deferred),
+                "effective_is_optional": signals["effective_is_optional"] or bool(child.is_optional),
+            } if child.parent_id == task.id else None)
             for child in loaded_children
         ]
 
@@ -1838,6 +1843,7 @@ class TaskService:
             children=loaded_children,
             dependencies=loaded_dependencies,
             capability_slugs=self.agent_capability_slugs,
+            effective_deferred=signals["effective_is_deferred"],
         )
 
         return TaskResponse(

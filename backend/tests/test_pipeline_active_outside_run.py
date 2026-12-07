@@ -146,3 +146,59 @@ async def test_pipeline_classifies_unowned_active_work_by_its_latest_lifecycle_e
     assert await current_stage() == "active_outside_run"
     await record_event("agent.verification_verdict", started_at + timedelta(seconds=4), {"verdict": "reject"})
     assert await current_stage() == "active_outside_run"
+
+
+async def seed_hierarchy(factory):
+    """Subtasks whose inherited policy comes from parents in and outside the pipeline."""
+    async with factory() as db:
+        iteration = Iteration(name="Pipeline hierarchy iteration", start_date=date(2026, 7, 1), end_date=date(2026, 7, 31),
+                              calendar=Calendar(name="Pipeline hierarchy calendar", year=2026))
+        db.add(iteration)
+        await db.flush()
+
+        async def task(title, **values):
+            created = Task(title=title, iteration_id=iteration.id, **values)
+            db.add(created)
+            await db.flush()
+            return created
+
+        # An optional parent that is in the pipeline itself, with its subtasks.
+        optional_parent = await task("Optional parent", status="planned", is_summary=True, is_optional=True)
+        planned_child = await task("Planned subtask", status="planned", parent_id=optional_parent.id)
+        active_child = await task("Active subtask", status="active", parent_id=optional_parent.id)
+        # A deferred grandparent and a postponed parent stay out of the pipeline; the subtask
+        # below them still inherits the deferral through both levels.
+        deferred_root = await task("Deferred root", status="planned", is_summary=True, is_deferred=True)
+        postponed_parent = await task("Postponed parent", status="postponed", is_summary=True, parent_id=deferred_root.id)
+        nested_child = await task("Nested subtask", status="planned", parent_id=postponed_parent.id)
+        await db.commit()
+        return {"optional_parent": optional_parent.id, "planned_child": planned_child.id,
+                "active_child": active_child.id, "deferred_root": deferred_root.id,
+                "postponed_parent": postponed_parent.id, "nested_child": nested_child.id}
+
+
+async def test_pipeline_lists_subtasks_with_their_inherited_policy(delivery_store, monkeypatch):
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", KEY)
+    get_settings.cache_clear()
+    factory, _, _ = delivery_store
+    await seed(factory)
+    ids = await seed_hierarchy(factory)
+
+    async with client() as reader:
+        response = await reader.get("/api/agent/pipeline")
+    assert response.status_code == 200, response.text
+    async with factory() as db:
+        mcp = await mcp_agent_tools.get_agent_pipeline(db, None)
+
+    for pipeline in (response.json(), mcp):
+        listed = {item["id"]: item for tasks in pipeline.values() for item in tasks}
+        assert ids["deferred_root"] not in listed and ids["postponed_parent"] not in listed
+        parent = listed[ids["optional_parent"]]
+        children = {child["id"]: child for child in parent["children"]}
+        assert set(children) == {ids["planned_child"], ids["active_child"]}
+        for child in (*children.values(), listed[ids["planned_child"]], listed[ids["active_child"]]):
+            assert child["effective_is_optional"] is True
+            assert child["effective_is_deferred"] is False
+        nested = listed[ids["nested_child"]]
+        assert nested["effective_is_deferred"] is True
+        assert stage_of(pipeline, ids["nested_child"]) == "needs_definition"

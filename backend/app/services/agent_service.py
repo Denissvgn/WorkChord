@@ -1746,8 +1746,13 @@ class AgentService:
                 .join(Iteration, Iteration.id == Task.iteration_id)
                 .where(TaskDependency.task_id.in_(task_ids), Iteration.require_merged_prerequisites.is_(True)))).all())
 
+        # Inherited deferral and optional policy needs every ancestor, including parents that are
+        # not in the pipeline (summaries, deferred or closed work); the query loads one level only.
+        from app.services.work_metrics import effective_work_flags
+        ancestry = await work_service.policy_ancestry(tasks, collection="agent pipeline task ancestry")
         for task in tasks:
-            task_resp = self.task_service.task_to_response(task)
+            task_resp = self.task_service.task_to_response(
+                task, effective_flags=effective_work_flags(task, by_id=ancestry))
             if task.id in with_delivery:
                 task_resp.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
 
