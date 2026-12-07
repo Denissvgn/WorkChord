@@ -20,9 +20,13 @@ available for a particular task.
 Open **Team**, then the **Connect** tab. The **Members** tab lists the people and
 agents already on the team, and the **Models** tab holds the model catalog.
 
-Connecting an agent needs unlocked editing. Choose **Unlock editing** from the
-account menu, or at the top of Settings, and enter the admin key the operator
-gave you. See [identity and recovery](identity-and-recovery.md#account-menu-and-unlock-editing).
+Connecting an agent needs the admin view. In a managed workspace, sign in with
+an account that holds the owner or operator role. In a trusted-local workspace,
+choose **Unlock admin view** and enter a one-time local admin code from the
+server (`python -m app.cli.local_admin_code`). Applying the team setup is a
+sensitive change, so it asks for a fresh sign-in or a new code once 15 minutes
+have passed since the last confirmation. The browser never takes the admin key.
+See [identity and recovery](identity-and-recovery.md#account-menu-and-the-admin-view).
 The operator must also have configured the server's credential folder.
 
 Then answer five questions:

@@ -18,27 +18,41 @@ A self-hosted server on a private network without an external provider can run a
 
 The development-only `OIDC_ALLOW_HTTP_LOOPBACK` option permits loopback and the isolated issuer hostname `oidc`; production ignores it. Do not enable it for a shared deployment. Compose passes the identity settings to the web process. Apply the normal migration service, then the dedicated repairs service, before starting web replicas; repairs initialize the operator control-plane identity. Schema-only transfer targets intentionally remain empty.
 
-## Account menu and Unlock editing
+## Account menu and the admin view
 
 The account menu, **Account and access**, sits in the top bar. It shows how
 this browser is signed in: your work profile, your workspace role, whether the
 workspace is managed or trusted-local, and whether editing is **locked** or
-**unlocked**.
+**unlocked**. The top bar also shows **Admin view on** or **Admin view off**.
 
-Reading the workspace needs no key. Protected changes do: until you unlock
-editing, addresses, logins, and URL paths stay hidden in the settings that show
-them. Editing follows the workspace role of your account, so a role that can
-edit needs no key. Otherwise:
+Reading the workspace needs no admin access. Admin changes do: while the admin
+view is off, admin-only sections say what is hidden and why, and addresses,
+logins, and URL paths stay hidden in the settings that show them. The browser
+never takes the admin key. How the admin view turns on depends on the
+workspace:
 
-1. Open the account menu and choose **Unlock**, or choose **Unlock editing** at
-   the top of Settings.
-2. Enter the admin key the operator gave you. It stays in this browser tab. One
-   key unlocks every protected settings section, agent team setup, and recovery.
-3. Choose **Lock** to remove it from this tab.
+- **Managed workspace.** The admin view follows the role of the account you
+  signed in with: a workspace owner or operator has it, anyone else does not.
+  A person without admin access asks a workspace owner to grant it in
+  **Settings → Access**. If your session has ended, **Sign in** restores it.
+- **Trusted-local workspace.** Confirm this browser with a one-time local admin
+  code. On the server machine, run `python -m app.cli.local_admin_code` in the
+  backend (for example `docker compose exec backend python -m app.cli.local_admin_code`).
+  Then open **Settings → Access**, enter the code under **Admin access** in the
+  **Admin code** field and choose **Confirm**. **Unlock** in the account menu,
+  or **Unlock admin view** on a hidden section, asks for the same code. A code
+  works once within five minutes, and the browser stays confirmed until its
+  session ends.
 
-The admin key is an operator credential. Unlocking does not grant project
-access and does not change your profile link. Ask the operator for the key
-rather than sharing one.
+[Sensitive changes](#confirm-sensitive-admin-changes) ask for a fresh confirmation once 15 minutes
+have passed since the last one: a new sign-in in a managed workspace, or a new
+local admin code in a trusted-local one. The page asks in place and sends the
+change once you confirm. **Settings → Access** shows until when sensitive
+changes are confirmed and offers **Confirm now**.
+
+The admin view does not grant project access and does not change your profile
+link. The static admin key is for the command-line tools, scripts, and API
+calls only; see [the admin key](#the-admin-key). Never type it into a browser.
 
 ## Establish ownership and grant access
 
