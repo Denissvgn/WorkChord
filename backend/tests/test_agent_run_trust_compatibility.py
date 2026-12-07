@@ -31,12 +31,23 @@ async def test_legacy_run_start_classifies_reported_model_evidence(
     class RecordingSession:
         added: AgentRun | None = None
 
+        def __init__(self) -> None:
+            self.info: dict[str, Any] = {}
+
         def add(self, value: AgentRun) -> None:
             self.added = value
 
         async def scalar(self, _statement: Any) -> None:
             # No maintenance window is open.
             return None
+
+        async def scalars(self, _statement: Any) -> Any:
+            # The actor has no supplier account to charge.
+            class NoRows:
+                def all(self) -> list[Any]:
+                    return []
+
+            return NoRows()
 
         async def flush(self) -> None:
             assert self.added is not None
