@@ -47,6 +47,20 @@ workaround; continue safely and mention the report at handoff.
 ## Agent quality guidelines
 - Keep edits surgical; state uncertainty.
 # --- End LLM Wiki Constraints ---
+
+# WorkChord repository
+- Backend tests, from `backend/` (the root `.venv` holds tooling only, so use a throwaway environment):
+  `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups --with greenlet python -m pytest <files>`.
+  If `greenlet` goes missing: `../.venv/bin/uv pip install --python <scratch>/backend-venv/bin/python greenlet`.
+- PostgreSQL tests skip without `POSTGRES_ADMIN_URL`. Start your own container, stop it when done, and never touch containers you did not start:
+  `docker run -d --rm --name <name> -e POSTGRES_PASSWORD=pw -p 127.0.0.1:<free port>:5432 postgres:18.4-bookworm`,
+  then add `DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL=postgresql+psycopg://postgres:pw@127.0.0.1:<port>/postgres` to the pytest command.
+- Migrations: `backend/app/migrations/versions/`; file numbers are not chain order, so follow `down_revision` and check that `alembic -c app/migrations/alembic.ini heads` (same `uv run` prefix, from `backend/`) shows one head. A new head updates `backend/tests/migrations/test_sqlite_migrations.py`, `backend/tests/autonomy/test_autonomy_migrations.py`, `backend/tests/test_agent_routing_migrations.py` and the table pops in `backend/tests/migrations/test_project_identity.py`.
+- A changed API response schema: from `backend/` with the same `uv run` prefix, run `python ../scripts/generate_client_contract.py` and `python ../scripts/generate_mobile_contract_fixtures.py` and commit the result; `--check` verifies.
+- Frontend, from `frontend/` (`npm ci` first in a new worktree): `npx tsc -b` (`tsc --noEmit -p .` checks nothing), `npm run lint` (includes `lint:query-feedback`), `NODE_OPTIONS="--no-experimental-webstorage" npx vitest run`.
+- Query-feedback fingerprints: a changed hook in a reviewed file fails `npm run lint:query-feedback`. Review its loading, error, empty and pending policy, then update `REVIEWED_HOOK_COUNTS` and `REVIEWED_HOOK_FINGERPRINTS` in `frontend/scripts/check-query-feedback.mjs` with
+  `node -e "import('./scripts/check-query-feedback.mjs').then(m=>{const f='<src path>';console.log(m.hookInventoryFingerprint(require('fs').readFileSync(f,'utf8'),f))})"`.
+- Role packages: `.venv/bin/python scripts/build_agent_skills.py validate`. Changed role bytes need a role and catalog version bump, then `generate`, `freeze-release` and `build-adapters --output-dir adapters`.
 # --- Python Environment Rules ---
 - ALWAYS use the project virtual environment at `.venv/` for all Python commands.
 - Run Python tools as `.venv/bin/python`, `.venv/bin/pip`, `.venv/bin/pytest`, etc.

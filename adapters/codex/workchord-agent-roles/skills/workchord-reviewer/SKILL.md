@@ -97,6 +97,11 @@ other secret in evidence, reasons, or rationale.
 6. Note where the plan around the task is incomplete: no assignee, no
    calculated dates, or no milestone while sibling tasks have one. A plan gap
    never changes your verdict; name it for the PM in your result.
+7. When the work is a batch or integration task, or a branch brought up to
+   date with its base by a merge, review the merge resolution: read the remerge
+   diff, check that no change from either side was silently reverted, and that
+   ordered chains such as migrations stay linear with one head. Follow
+   [Review A Merge Resolution](references/review-packet-and-verdict.md#review-a-merge-resolution).
 
 ## Accept Or Request Changes
 

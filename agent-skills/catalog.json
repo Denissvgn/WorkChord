@@ -9,22 +9,22 @@
         {
           "format": "tar.gz",
           "path": "workchord-pm-1.23.0.tar.gz",
-          "sha256": "3543cabd3d3faf0d70ecc01e223511bc5211a7973892f8d9ce043e1f5221c6b2",
-          "size": 307243
+          "sha256": "2a19c81ec179a5c5c87231a2ecd206dcaa08eebaf88a0ee6b3b4e445dafa1784",
+          "size": 317483
         },
         {
           "format": "zip",
           "path": "workchord-pm-1.23.0.zip",
-          "sha256": "e9652473ced2e190bb9e28c9ade83357af7bbedc9a2356883eef12c3da7fbe90",
-          "size": 299176
+          "sha256": "56b9889a288fd70d881b5e0725c560377550496a7ca9c670bf3573fcebdd472c",
+          "size": 302914
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "cdfc7710ddc3ccef17930cbde313ae42ff21dd4033ae768f6882b43402f8da84",
-          "size": 21572
+          "sha256": "bd26900f627945cc48c197ced235ad3a7f9d6a9be31b01d742a71bef764fa342",
+          "size": 22158
         },
         {
           "path": "agents/openai.yaml",
@@ -68,8 +68,8 @@
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "c761add80d7df6c4e349f8216dec788b64d2404cc79e25164701c2a3e5af708d",
-          "size": 59786
+          "sha256": "cca974d9743fccb3b0b8788ed3a8db37eae43a1c135a76f70dd4cfe5169361e8",
+          "size": 62938
         },
         {
           "path": "references/workflow-and-names.md",
@@ -127,22 +127,22 @@
         {
           "format": "tar.gz",
           "path": "workchord-reviewer-1.10.0.tar.gz",
-          "sha256": "efef6d40f5f8ced4342400aebab0fb730baf1ad0eb6e355a1a54f5741acace79",
-          "size": 92188
+          "sha256": "df4180385926a6816445f2aef411c0fb9f295bdd058c29b98fbd8e64ed92648c",
+          "size": 102428
         },
         {
           "format": "zip",
           "path": "workchord-reviewer-1.10.0.zip",
-          "sha256": "f5109fde59e9aa536acfac6ca15568de0b56714bf771d75a8f7ba499b2524446",
-          "size": 87882
+          "sha256": "1a7a71f796cc4cdf565dd342d1186ba3103b45a34ca9a4dd4def9e0907167e8a",
+          "size": 90409
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4a847348c460ff67aa8352ed7753f82f3164ebc6962f647ddc0dd6ec7b2bc11b",
-          "size": 9529
+          "sha256": "2e8557530b093aae1b338ac4fe8e6c432567004cfe289997755b54f43f35a093",
+          "size": 9933
         },
         {
           "path": "agents/openai.yaml",
@@ -156,8 +156,8 @@
         },
         {
           "path": "references/review-packet-and-verdict.md",
-          "sha256": "750c85219fa44558b04e1c131e7bc03178fb107b4a85da8ae55baccb6f509e08",
-          "size": 20267
+          "sha256": "18c6cc65fe037e38fea5783051cd86ffe702a6e01eb0a4043324ad1f3ce477e4",
+          "size": 22390
         },
         {
           "path": "references/runner-lifecycle.md",
@@ -202,22 +202,22 @@
         {
           "format": "tar.gz",
           "path": "workchord-worker-1.22.0.tar.gz",
-          "sha256": "2f01ef85eca9cb078580201b9ef6fbd0546b463479d6a4ddf0622e8e7d3f267a",
-          "size": 133153
+          "sha256": "b22b4b1ced4c7d25377fdf83cb29e9789b46e325d683c8c14046b0f7e8b09e5e",
+          "size": 143393
         },
         {
           "format": "zip",
           "path": "workchord-worker-1.22.0.zip",
-          "sha256": "47ef0c3d8e25ab25d0582aac7cbfe7f9a2f295d835227b4d4e3a9a0ecd18c2d5",
-          "size": 124066
+          "sha256": "264233c26407a4d7bb8a007abcd080ac347e2dfe0851b9886872d5037af64085",
+          "size": 133457
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "a00e3692c35522f527a49f12507a75b4d0e8368d6ed96706dca49eb30fdd038f",
-          "size": 12230
+          "sha256": "4f65d5885cd0578fedea4bbffd1abdb082a8425abdcaf05cb0efe86ff3a76b70",
+          "size": 14168
         },
         {
           "path": "agents/openai.yaml",
@@ -243,6 +243,11 @@
           "path": "references/identity-and-my-work.md",
           "sha256": "6eb651e6fed1d0bd62742ff50b1165a1d5e5edbb04dbc1a2b084dbd0792be171",
           "size": 11680
+        },
+        {
+          "path": "references/integration-tasks.md",
+          "sha256": "94b7e739d483a83e4731404a7e0a674f1301fc3be4002b14b37f0cd78b4e6681",
+          "size": 7281
         },
         {
           "path": "references/runner-lifecycle.md",
@@ -295,5 +300,5 @@
       "version": "1.22.0"
     }
   ],
-  "source_revision": "sha256:5241513c592889dafa293901de69db38a614498d25466309600e7c7776cf675c"
+  "source_revision": "sha256:4fabf61ea2bb79857bbccb23bdfe6296c0d7e376dae40de3efd6264388be2269"
 }

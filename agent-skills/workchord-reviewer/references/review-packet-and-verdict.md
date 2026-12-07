@@ -9,6 +9,7 @@ changes, and hand rework to an explicit owner.
 - [Build the review packet](#build-the-review-packet)
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
+- [Review a merge resolution](#review-a-merge-resolution)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Accept](#accept)
 - [Close after the merge](#close-after-the-merge)
@@ -190,12 +191,46 @@ binding and the run's observed model and trust state:
 A queued model-aware review cannot be recorded while enforcement is inactive;
 report that to the PM.
 
+## Review A Merge Resolution
+
+A batch or integration task combines branches that were already reviewed, and
+a branch brought up to date with its base carries a merge of its own. Review
+what the merge decided, not the members again:
+
+1. **Read the remerge diff.** For each merge commit, compare the recorded
+   resolution with the result an automatic merge would give, for example
+   `git show --remerge-diff <merge-commit>` (Git 2.36 or later), or redo the
+   merge on a throwaway branch and diff it with the recorded commit. A clean
+   merge shows nothing; every hunk is a decision to check.
+2. **Check that nothing was silently reverted.** For each member, compare what
+   it changed (`git diff <base>...<member-head>`) with what the batch changes
+   over the base for the same files (`git diff <base> <batch-head> -- <files>`).
+   Every change the member made is still there, and every base change survives.
+   A missing change is a Request changes finding unless the description names
+   and justifies it.
+3. **Check ordered chains.** Database migrations and other entries that name a
+   parent form one linear chain with exactly one head and unique identifiers.
+   The tests that assert the head, or list the tables and columns, name the
+   combined result.
+4. **Check regenerated files,** when the project keeps any in the repository.
+   Generated documentation matches the base or a fresh run of the project's
+   generator, never a hand merge or a mix of both sides. Generated fixtures
+   match a fresh run of their generator in its check mode.
+5. **Check the scope of fixes.** Commits after the merges fix only breakage that
+   appears because members meet. New features or rewrites of a member belong in
+   that member's own task.
+6. **Check the description.** It names every member, every conflict and how it
+   was resolved, and the combined test results. When it is split into comments
+   because of the host's size limit, every member's section is present.
+
 ## Probe Beyond The Diff
 
 Confirm each finding with a throwaway probe test before you report it, and do
 not commit the probe. Check the skill or documentation text against the code it
 describes. Always look for:
 
+- a fix that defers a check and also delays a read-only probe that must answer
+  immediately;
 - UI gating that differs from the backend's authority rule;
 - caches keyed by a version that goes stale;
 - a next step that points at an action the server would refuse;

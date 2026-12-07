@@ -12,6 +12,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
 - [Gate every merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run)
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
+- [Deliver several tasks as one batch](#deliver-several-tasks-as-one-batch)
 - [Return work for rework](#return-work-for-rework)
 - [Reconcile the pull request and replace unattributable work](#reconcile-the-pull-request-and-replace-unattributable-work)
 - [Supersede work another task already delivered](#supersede-work-another-task-already-delivered)
@@ -462,6 +463,53 @@ did not close; it never writes task statuses.
 
 Put a small follow-up change into the next queued pull request instead of
 opening a new one; a new one joins the queue and conflicts again.
+
+## Deliver Several Tasks as One Batch
+
+Batch tasks that belong together, such as the subtasks of one parent or tasks
+that change the same files, when separate pull requests would conflict with
+each other or wait for CI one after another. Leave out a task whose review is
+still open, and a task risky enough that you may have to drop it.
+
+1. **Review the members first.** Each member task is implemented on its own
+   branch from the same base and passes its independent review before it joins
+   the batch. Until the merge, that pass is a held approval, not acceptance.
+2. **Hand out shared numbers.** When members add entries to a shared ordered
+   sequence, such as database migrations, give each worker its number in member
+   order when it asks, so the chain is already close to linear.
+3. **Order the members.** Put prerequisites first, and a member that others
+   build on before them. Keep the order of the chain entries you handed out.
+4. **Assign the integration as a task.** It is a worker task, not a new role:
+   name the base, the batch branch, the members in order, and where their
+   descriptions are. The worker follows the worker skill's integration
+   reference, which resolves conflicts by kind of file, resets any generated
+   directories to the base exactly, verifies the combined result, and splits a
+   description longer than the host's limit (GitHub: 65,536 characters) into
+   comments.
+5. **Review the merge resolution.** Route the batch to an independent reviewer,
+   on a different model from the ones that implemented and integrated it when
+   the team has one. A reviewer on the same model tends to share their blind
+   spots: a fix that defers a check can also delay a read-only probe that must
+   answer immediately, and a reviewer reasoning the same way accepts it.
+6. **Merge on the gate.** Merge only when the batch head has a completed,
+   successful CI run for that exact SHA, as in [Gate every merge on the head's
+   CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed
+   for that head, and you re-read the review threads immediately before the
+   merge.
+7. **Merge one at a time when generated files conflict.** When the project
+   keeps generated files in the repository and open pull requests share them,
+   merge one, then bring each remaining one up to date with the base, reset its
+   generated files to the base, regenerate them with the project's own tool, and
+   wait for its new CI run before you merge it. Without shared generated files,
+   only the merge gate applies.
+8. **Close by review.** Link the merged pull request to every member task, as
+   in [One pull request, several tasks](#one-pull-request-several-tasks), run
+   GitHub catch-up, and let each task's reviewer close it from its approval.
+   Never close a member with a status change.
+9. **Delete only listed branches.** Write down the member and batch branches
+   you will delete, confirm each one is merged into the base and its head's CI
+   run has finished, and delete exactly those. Never delete branches by pattern
+   or by age.
 
 ## Return Work for Rework
 

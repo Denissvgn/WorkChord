@@ -201,6 +201,40 @@ state.
 7. Preserve the selected binding and reported-model evidence in the run and
    handoff. Never describe a matching self-report as independent attestation.
 
+## Work Under A Supervising Coordinator
+
+A PM or coordinator may hand you one task and keep the WorkChord state, the
+pull request, and the merge. In any server mode:
+
+- Change no WorkChord state the coordinator kept; it records start, submit,
+  review, and close. The task brief still binds you: confirm its code pointers
+  against the code.
+- Create your branch from the base the coordinator names, with the name it
+  gives. Push only that branch, with an explicit upstream on the first push.
+  Never push the base, force-push a branch you did not create, or open, merge,
+  or close a pull request.
+- For a stacked task, branch from the predecessor's head the coordinator names
+  and say what you are stacked on.
+- Ask the coordinator for your entry in a shared ordered sequence, such as a
+  database migration number, and name the number you used in your report.
+- Write the pull-request description where the coordinator asks: a summary,
+  each acceptance criterion with how it is met and its evidence, the checks you
+  ran with exact commands and results, a skill or documentation follow-up (or
+  "none") for guidance you were not allowed to change, and known gaps.
+- Keep task numbers, iteration or release names, and other planning provenance
+  out of code, comments, identifiers, test names, and fixtures.
+- Clean up what you started, as in
+  [Leave nothing behind](references/claim-run-and-task-state.md#leave-nothing-behind).
+- End with a short report: branch, head commit, where the description is, test
+  results, gaps, and each defect or friction you noticed in WorkChord itself
+  (server, interface, role skills, workflow) with what you observed, as
+  candidate Triage items.
+
+An integration task combines already-reviewed member branches into one batch
+branch. Follow [integration-tasks.md](references/integration-tasks.md) for the
+merge order, the conflict policy by kind of file, verification, and the batch
+description.
+
 ## Use The Shared Names
 
 Write events, blocker reports, discovery Triage items, and submitted evidence
