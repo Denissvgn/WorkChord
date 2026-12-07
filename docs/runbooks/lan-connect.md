@@ -227,8 +227,10 @@ host, and after the backup in step 2):
 4. On the server: `curl -sS http://127.0.0.1:<loopback-port>/health` still
    passes. On a peer: the checks in the next section pass.
 5. Switch the workspace to managed sign-in for LAN users if it was not already
-   (see [identity and recovery](../identity-and-recovery.md)); trusted-local
-   observers and agents pair again.
+   (see [managed sign-in on a private network](lan-managed-sign-in.md) and
+   [identity and recovery](../identity-and-recovery.md)); trusted-local
+   observers pair again, and agent keys need a project role for their
+   principal.
 
 **Restart** the application stack the same way as step 2. The proxy is a
 separate project and keeps running.

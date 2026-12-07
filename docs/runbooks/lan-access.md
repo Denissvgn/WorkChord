@@ -200,9 +200,14 @@ password hashes live in the provider's configuration on the host and in
 The redirect URI must be exactly `https://<lan-name>:<port>/api/auth/callback`.
 Before the live switch, rehearse how existing local users and approved client
 identities reconnect, as described in
+[managed sign-in on a private network](lan-managed-sign-in.md) and
 [identity and recovery](../identity-and-recovery.md). A trusted-local observer
-stops working when the workspace becomes managed, so observers and agents pair
-again.
+stops working when the workspace becomes managed, so observers pair again from
+a signed-in person; agent keys keep working once their principal has a project
+role. In managed mode the owner and operators administer the workspace with
+their own accounts and confirm sensitive changes by signing in again at the
+provider; local admin codes apply only in trusted-local mode, and the admin key
+stays the break-glass credential on the host-local maintenance address.
 
 ## Independent test host
 

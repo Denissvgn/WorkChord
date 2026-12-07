@@ -140,7 +140,9 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | After a project grant | sees that project only; other projects' records answer 404 |
 | Browser write without `X-CSRF-Token`, or with another `Origin` | 403 |
 | Sign-out | 200; later reads 401; the old cookie reports `session_revoked` |
-| Provider stopped | sign-in answers 503 `identity_provider_unavailable`; existing sessions and the admin key keep working |
+| Owner links a profile or changes a workspace role without a recent re-authentication | 403 `step_up_required` with `elevate_url` |
+| Owner opens `elevate_url` and signs in again at the provider | back on the page; `/api/auth/me` reports `elevated_until`; the change is accepted |
+| Provider stopped | sign-in and re-authentication answer 503 `identity_provider_unavailable`; existing sessions keep reading and making ordinary changes, and the admin key keeps working |
 
 ## Live switch
 
@@ -180,12 +182,25 @@ Record these outcomes, with cookies, codes and secrets omitted:
 4. **Owner.** The owner signs in once at the canonical origin. From the host,
    with the admin key and no browser cookie, POST `/api/auth/bootstrap` with
    `{"principal_id":<the owner's id from /api/auth/me>}` on the host-local
-   maintenance address. This works once; it cannot replace an existing owner.
+   maintenance address. This works only while no enabled person holds the
+   owner or operator role, and it cannot replace an existing owner. The owner
+   can instead claim the workspace from their own session (POST
+   `/api/auth/admin-claim`, see
+   [the admin key](../identity-and-recovery.md#the-admin-key)). From then on
+   the owner administers the workspace with their own account; the admin key
+   stays for scripts and recovery.
 5. **People.** Each person signs in once; the owner then grants project roles
    (PUT `/api/auth/project-members/{project_id}/{principal_id}`) and links the
    account to that person's existing work profile (PUT
    `/api/auth/principals/{principal_id}/profile`). Linking keeps their My Work
-   queue, task ownership and history.
+   queue, task ownership and history. Linking a profile, changing a workspace
+   role and enabling or disabling an account are sensitive admin changes: the
+   first one answers `step_up_required`, the owner signs in again at Dex
+   through `elevate_url`, and the session may then make them for 15 minutes
+   (`AUTH_STEP_UP_SECONDS`); see
+   [confirm sensitive admin changes](../identity-and-recovery.md#confirm-sensitive-admin-changes).
+   Dex reports the sign-in time (`auth_time`) that this check needs when
+   WorkChord asks for a fresh sign-in.
 6. **Agents and readers**, as below.
 7. **Verify** the rehearsal table against the live origin.
 
@@ -196,14 +211,19 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | A browser that chose a person profile ("local, not verified") | Signs in through Dex. The owner links the new account to the same profile. The local choice is not carried over. |
 | Agent API keys (REST `X-Agent-API-Key`, MCP `Authorization: Bearer`) | Keep working with the same key, but see only projects their principal is a member of. Grant each approved agent's principal a project role (the principal id is in `/api/auth/me` with the agent key). Remote agents use the canonical origin; MCP is under `/api/mcp`. |
 | Observers (dashboards) paired from a local browser | Stop working (`authentication_required`). Pair them again from a signed-in person; they then read what that person can read. |
-| Admin key | Unchanged. Use it from the host-local maintenance address. |
+| A browser confirmed as a workspace admin with a local admin code | Local admin codes apply only in `trusted_local`. Admins are now the signed-in owner and operators, who confirm sensitive changes by signing in again at Dex. |
+| Admin key | Unchanged, as the break-glass and automation credential. Use it from the host-local maintenance address, not from a browser. |
 
 ## Recovery
 
 - **Break-glass.** The admin key keeps operator access on the host-local
   maintenance address when sign-in is broken or the provider is down: list
   principals (GET `/api/auth/principals`), change memberships, disable or
-  enable accounts. Keep it in the host credential store.
+  enable accounts. Requests made with the key need no re-authentication. Keep
+  it in the host credential store. While Dex is down, signed-in admins cannot
+  confirm sensitive changes; use the key, or set
+  `WORKCHORD_ADMIN_STEP_UP_ENABLED=false` only until Dex is back (the server
+  logs a warning while it is off).
 - **A person is locked out or leaves.** PUT `/api/auth/principals/{id}` with
   `{"enabled":false,"reason":"..."}` revokes their sessions; their sign-in is
   then refused. Enabling again does not revive old sessions.
@@ -230,7 +250,10 @@ The switch changes no schema; identity tables only gain rows.
    so the overlay is no longer layered), recreate `backend` and
    `delivery-worker` without the overlay, and restart `frontend`.
 3. Confirm `GET /api/auth/me` reports `trusted_local`. Agent keys, observers
-   paired before the switch and each browser's chosen profile work again.
+   paired before the switch and each browser's chosen profile work again. A
+   browser that should administer the workspace confirms itself with a new
+   local admin code (`python -m app.cli.local_admin_code` in the backend on
+   the server).
 4. Only if managed-mode writes must be undone, restore the base backup from
    step 1 of the switch with its matching image, as described in
    [identity and recovery](../identity-and-recovery.md#backup-and-deployment-rollback).

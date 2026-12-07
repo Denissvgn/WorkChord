@@ -292,6 +292,8 @@ def test_optional_dex_overlay_is_pinned_loopback_and_secret_free() -> None:
         "OIDC_CLIENT_SECRET",
         "OIDC_REDIRECT_URI",
         "PUBLIC_BASE_URL",
+        "PUBLIC_TLS_CERTIFICATE_PATH",
+        "PUBLIC_TLS_FINGERPRINT_SHA256",
         "WORKCHORD_DEX_CONFIG_FILE",
     ):
         assert name in launcher.split('carried_setting_names="', 1)[1].split('"', 1)[0]
