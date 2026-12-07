@@ -1,6 +1,6 @@
 # IterationSummary
 
-**Location:** `frontend/src/types/iteration.ts:66`
+**Location:** `frontend/src/types/iteration.ts:67`
 **Kind:** Interface
 **Bases:** `WorkMetrics`
 **Module:** [types_iteration](../modules/types_iteration.md)

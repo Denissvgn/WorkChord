@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/services/iterationService.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../types/iteration` | `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSummary`, `IterationUpdate` | Declaration | erased |
+| `../types/quota` | `IterationModelTargetUpdate` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 | `./planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
 | `./planningInputService` | `revisionHeaders` | — | compiler-dependent |
@@ -42,7 +43,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (29) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (30) |
+| Outbound | `frontend` (4) |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

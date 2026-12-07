@@ -1,6 +1,6 @@
 # KeptDatesTask
 
-**Location:** `backend/app/schemas/gantt.py:129`
+**Location:** `backend/app/schemas/gantt.py:130`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

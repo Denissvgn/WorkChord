@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_model_binding` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 17 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -44,24 +45,24 @@ sequenceDiagram
     participant p8 as AgentModelCatalogService._require_read
     participant p9 as command_transaction
     participant p10 as _authenticate_agent_key
-    participant p11 as AgentModelCatalogService.binding_response
+    participant p11 as AgentModelCatalogService._with_binding_capacity
     participant p12 as _require_scope_requirement
-    participant p13 as IdentityService.actor_context
-    participant p14 as require_scope
-    participant p15 as AgentService.authenticate
-    participant p16 as require_identity_writes
-    participant p17 as process_reactivation_checks
-    participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as check_pending_prerequisites
-    participant p20 as DiscussionService.enqueue
-    participant p21 as actor_has_scope
-    participant p22 as ReactivationService.evaluate_waiting
-    participant p23 as _refuse_open_prerequisites
-    participant p24 as AgentService._runtime_instance_refused
-    participant p25 as commit_or_flush
-    participant p26 as DeliveryDependencyService.validate_cycles
-    participant p27 as DiscussionService.recipient_authorized
-    participant p28 as TaskService.reserve_task_version
+    participant p13 as AgentModelCatalogService.binding_response
+    participant p14 as IdentityService.actor_context
+    participant p15 as SupplierCapacityService.binding_capacities
+    participant p16 as require_scope
+    participant p17 as AgentService.authenticate
+    participant p18 as require_identity_writes
+    participant p19 as process_reactivation_checks
+    participant p20 as DeliveryDependencyService.reconcile
+    participant p21 as check_pending_prerequisites
+    participant p22 as DiscussionService.enqueue
+    participant p23 as actor_has_scope
+    participant p24 as ReactivationService.evaluate_waiting
+    participant p25 as _refuse_open_prerequisites
+    participant p26 as SupplierCapacityService.agent_capacities
+    participant p27 as AgentService._runtime_instance_refused
+    participant p28 as commit_or_flush
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -74,31 +75,31 @@ sequenceDiagram
     p6->>p8: AgentModelCatalogService._require_read
     p5->>p9: command_transaction
     p5->>p10: _authenticate_agent_key
-    p6->>p11: AgentModelCatalogService.binding_response
+    p6->>p11: AgentModelCatalogService._with_binding_capacity
     p5->>p12: _require_scope_requirement
-    p5->>p13: IdentityService.actor_context
-    p12->>p14: require_scope
-    p10->>p15: AgentService.authenticate
-    p13->>p16: require_identity_writes
-    p9->>p17: process_reactivation_checks
-    p9->>p18: DeliveryDependencyService.reconcile
-    p9->>p19: check_pending_prerequisites
-    p9->>p20: DiscussionService.enqueue
-    p14->>p21: actor_has_scope
-    p17->>p22: ReactivationService.evaluate_waiting
-    p19->>p23: _refuse_open_prerequisites
-    p15->>p24: AgentService._runtime_instance_refused
-    p15->>p25: commit_or_flush
-    p18->>p26: DeliveryDependencyService.validate_cycles
-    p20->>p27: DiscussionService.recipient_authorized
-    p18->>p28: TaskService.reserve_task_version
+    p6->>p13: AgentModelCatalogService.binding_response
+    p5->>p14: IdentityService.actor_context
+    p11->>p15: SupplierCapacityService.binding_capacities
+    p12->>p16: require_scope
+    p10->>p17: AgentService.authenticate
+    p14->>p18: require_identity_writes
+    p9->>p19: process_reactivation_checks
+    p9->>p20: DeliveryDependencyService.reconcile
+    p9->>p21: check_pending_prerequisites
+    p9->>p22: DiscussionService.enqueue
+    p16->>p23: actor_has_scope
+    p19->>p24: ReactivationService.evaluate_waiting
+    p21->>p25: _refuse_open_prerequisites
+    p15->>p26: SupplierCapacityService.agent_capacities
+    p17->>p27: AgentService._runtime_instance_refused
+    p17->>p28: commit_or_flush
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 358 interactions; 328 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 393 interactions; 363 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 162 (161 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 105 (104 omitted); unresolved 1 of 179 (178 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 103 groups; 95 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 115 groups; 107 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 99; effect analysis evaluated: 68, partial: 2, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 110; effect analysis evaluated: 78, partial: 2, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 70 source steps with known totals: observed: 306, emitted: 293, omitted: 13. Unavailable totals are excluded.
+Collector observations for 80 source steps with known totals: observed: 352, emitted: 339, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

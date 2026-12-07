@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `UndispatchableAgentRow` | Declaration | erased |
+| `../../types/quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -22,12 +23,14 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 | `../ui/OverflowMenu` | `OverflowMenu` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./PlanQuickAddCapacity` | `PlanQuickAddCapacity` | — | compiler-dependent |
+| `./QuotaUtilizationPanel` | `QuotaUtilizationPanel` | — | compiler-dependent |
 | `./TeamForm` | `TeamForm` | — | compiler-dependent |
 | `./TeamList` | `TeamList` | — | compiler-dependent |
 | `./UndispatchableAgentRows` | `UndispatchableAgentRows` | — | compiler-dependent |
 | `./capacityMutations` | `addCapacityRows`, `refreshCapacity` | — | compiler-dependent |
+| `./quotaPlanning` | `quotaByMember` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
-| `react` | `useState` | — | compiler-dependent |
+| `react` | `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `useSearchParams` | — | compiler-dependent |
 
@@ -58,8 +61,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -67,10 +70,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `CapacitySection` | <pre><code>&#40;&#123; iteration&#44; iterations&#44; members&#44; primary&#44; undispatchable &#61; &#91;&#93; &#125;&#58; &#123;&#10;    iteration&#58; Iteration&#59; iterations&#58; Iteration&#91;&#93;&#59; members&#58; TeamMember&#91;&#93;&#59; primary&#58; boolean&#59;&#10;    &#47;&#42;&#42; Agent rows with open work that no agent can be dispatched for&#44; from planning readiness&#46; &#42;&#47;&#10;    undispatchable&#63;&#58; UndispatchableAgentRow&#91;&#93;&#59;&#10;&#125;&#41;</code></pre> | — | — |
+| `CapacitySection` | <pre><code>&#40;&#123; iteration&#44; iterations&#44; members&#44; primary&#44; undispatchable &#61; &#91;&#93;&#44; quota &#61; &#91;&#93;&#44; quotaIssues &#61; &#91;&#93;&#44; canManage &#61; true &#125;&#58; &#123;&#10;    iteration&#58; Iteration&#59; iterations&#58; Iteration&#91;&#93;&#59; members&#58; TeamMember&#91;&#93;&#59; primary&#58; boolean&#59;&#10;    &#47;&#42;&#42; Agent rows with open work that no agent can be dispatched for&#44; from planning readiness&#46; &#42;&#47;&#10;    undispatchable&#63;&#58; UndispatchableAgentRow&#91;&#93;&#59;&#10;    &#47;&#42;&#42; Agent rows that plan by supplier quota&#44; and the quota findings&#44; from planning readiness&#46; &#42;&#47;&#10;    quota&#63;&#58; QuotaUtilization&#91;&#93;&#59;&#10;    quotaIssues&#63;&#58; SupplierQuotaIssue&#91;&#93;&#59;&#10;    &#47;&#42;&#42; Whether the reader may manage the iteration &#40;set its model targets&#41;&#59; readers see the targets only&#46; &#42;&#47;&#10;    canManage&#63;&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | — |

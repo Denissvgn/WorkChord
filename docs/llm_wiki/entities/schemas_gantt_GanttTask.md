@@ -1,6 +1,6 @@
 # GanttTask
 
-**Location:** `backend/app/schemas/gantt.py:32`
+**Location:** `backend/app/schemas/gantt.py:33`
 **Kind:** Pydantic model
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

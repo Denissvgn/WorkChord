@@ -1,0 +1,118 @@
+# SupplierLimitService
+
+**Location:** `backend/app/services/supplier_limit_service.py:148`
+**Kind:** Class
+**Bases:** —
+**Module:** [supplier_limit_service](../modules/supplier_limit_service.md)
+
+## Description
+
+_Auto-generated from `SupplierLimitService` in `backend/app/services/supplier_limit_service.py`._
+
+## Attributes
+
+*No annotated attributes found.*
+
+## Methods
+
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `__init__` | `(db, quota: Optional[SupplierQuotaService] = None)` | — | — |
+| `_authority` | `()` | `@property` | — |
+| `_month_window` | *(async)* `(account_id: int) -> Optional[tuple[int, Decimal]]` | — | — |
+| `position` | *(async)* `(account: SupplierAccount, actor_id: Optional[int] = None, *, now: Optional[datetime] = None) -> Optional[CostPosition]` | — | The account's month (and the agent's share of it), as it stands at ``now``. |
+| `_actor_account` | *(async)* `(actor: AgentActor) -> Optional[SupplierAccount]` | — | — |
+| `_catalog_key` | *(async)* `(actor_id: int) -> Optional[str]` | — | — |
+| `active_holds` | *(async)* `(account: SupplierAccount, *, catalog_key: Optional[str] = None, any_model: bool = True, now: Optional[datetime] = None) -> list[dict[str, Any]]` | — | Weekly-exhausted holds in force; with ``any_model`` off, only those whose window applies to the model. |
+| `_cost_refusal` | `(position: CostPosition, requested: Decimal)` | — | — |
+| `_hold_refusal` | `(account: SupplierAccount, actor_id: int, holds: list[dict[str, Any]])` | — | — |
+| `refusal_for` | *(async)* `(actor: AgentActor, *, now: Optional[datetime] = None)` | — | Why no work may be handed to this agent now, as a refusal, or None. Reserves nothing. |
+| `require_dispatchable` | *(async)* `(actor: AgentActor, *, now: Optional[datetime] = None) -> None` | — | — |
+| `blockers` | *(async)* `(actor_ids, *, now: Optional[datetime] = None) -> dict[int, Optional[str]]` | — | The refusal code (or None) for each agent, read in a fixed number of queries however many agents. |
+| `_api_blockers` | *(async)* `(api: list[int], links: dict[int, int], accounts: dict[int, SupplierAccount], now: datetime, result: dict[int, Optional[str]]) -> None` | — | — |
+| `agent_positions` | *(async)* `(agents: dict[int, SupplierAccount], *, now: Optional[datetime] = None) -> dict[int, CostPosition]` | — | Each API agent's month position on its account, in a fixed number of queries however many agents. |
+| `blocker` | *(async)* `(actor: AgentActor, *, now: Optional[datetime] = None, cache: Optional[dict] = None) -> Optional[str]` | — | One agent's refusal code; ``cache`` keeps the answers of one queue read, filled in a batch. |
+| `reserve` | *(async)* `(account: SupplierAccount, actor_id: int, expected: Decimal, *, now: datetime) -> tuple[Decimal, dict[str, Any]]` | — | Check and size a run's reservation. Call with the actor and then the account locked. |
+| `_pm_recipients` | *(async)* `(actor_ids: list[int]) -> list[int]` | — | PM actors of the autonomy topologies containing these agents; every active PM when there are none. |
+| `_notice` | *(async)* `(account: SupplierAccount, state_id: int, kind: str, ref: str, *, actor_id: Optional[int], actors: list[int], details: dict[str, Any]) -> Optional[SupplierLimitNotice]` | — | Record and send a notice once per window instance and limit. Call under the account lock. |
+| `after_change` | *(async)* `(account: SupplierAccount, *, now: Optional[datetime] = None) -> None` | — | Bring holds and notices up to date after the account's quota changed. Call under the account lock. |
+| `_sync_holds` | *(async)* `(account: SupplierAccount, now: datetime) -> None` | — | — |
+| `_cost_notices` | *(async)* `(account: SupplierAccount, now: datetime) -> None` | — | — |
+| `view` | *(async)* `(account: SupplierAccount, *, access: str = FULL, now: Optional[datetime] = None) -> dict[str, Any]` | — | The account's limits for its read: cost limits (API), holds (subscription) and recent notices. |
+| `_cost_view` | *(async)* `(account: SupplierAccount, amounts: bool, now: datetime) -> Optional[dict[str, Any]]` | — | — |
+| `list_allocations` | *(async)* `(account_id: int, *, access: str = FULL) -> dict[str, Any]` | — | — |
+| `_allocated_except` | *(async)* `(account_id: int, actor_id: Optional[int]) -> Decimal` | — | — |
+| `set_allocation` | *(async)* `(account_id: int, actor_id: int, data) -> dict[str, Any]` | `@atomic_command` | Set an API agent's share of the total; raising it needs a reason; the shares never exceed the total. |
+| `remove_allocation` | *(async)* `(account_id: int, actor_id: int, data) -> dict[str, Any]` | `@atomic_command` | — |
+| `drop_allocations` | *(async)* `(account: SupplierAccount, actor_ids, *, reason: Optional[str], cause: str) -> None` | — | Remove the allocations of agents leaving the account, so their share of the total is free again. |
+| `check_total_change` | *(async)* `(account: SupplierAccount, previous: Decimal, total: Decimal, reason: Optional[str]) -> None` | — | A new month total: only a person sets it, raising it needs a reason, and it never drops below the shares. |
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["SupplierLimitService (backend/app/services/supplier_limit_service.py)"]
+    n1["list_supplier_allocations (backend/app/routers/supplier_accounts.py)"]
+    n2["remove_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
+    n3["set_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
+    n4["AgentService.claim_task (backend/app/services/agent_service.py)"]
+    n5["AgentWorkService._start_blockers (backend/app/services/agent_work_service.py)"]
+    n6["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
+    n7["AgentWorkService.create_assignment (backend/app/services/agent_work_service.py)"]
+    n8["AgentWorkService.get_work (backend/app/services/agent_work_service.py)"]
+    n9["SupplierCapacityService._load (backend/app/services/supplier_capacity_service.py)"]
+    n10["allocation_remaining (backend/app/services/supplier_limit_service.py)"]
+    n11["SupplierQuotaService._drop_allocations (backend/app/services/supplier_quota_service.py)"]
+    n12["SupplierQuotaService._limits_changed (backend/app/services/supplier_quota_service.py)"]
+    n1 --> n0
+    n2 --> n0
+    n3 --> n0
+    n4 --> n0
+    n5 --> n0
+    n6 --> n0
+    n7 --> n0
+    n8 --> n0
+    n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
+    click n0 "../modules/supplier_limit_service.md"
+    click n1 "../modules/supplier_accounts.md"
+    click n2 "../modules/supplier_accounts.md"
+    click n3 "../modules/supplier_accounts.md"
+    click n4 "../modules/agent_service.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/agent_work_service.md"
+    click n7 "../modules/agent_work_service.md"
+    click n8 "../modules/agent_work_service.md"
+    click n9 "../modules/supplier_capacity_service.md"
+    click n10 "../modules/supplier_limit_service.md"
+    click n11 "../modules/supplier_quota_service.md"
+    click n12 "../modules/supplier_quota_service.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [supplier_limit_service](../modules/supplier_limit_service.md) | 29 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `list_supplier_allocations` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
+| `remove_supplier_allocation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
+| `set_supplier_allocation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
+| `AgentService.claim_task` | call | [agent_service](../modules/agent_service.md) | 1 |
+| `AgentWorkService._start_blockers` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.begin` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.create_assignment` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.get_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `SupplierCapacityService._load` | call | [supplier_capacity_service](../modules/supplier_capacity_service.md) | 1 |
+| `allocation_remaining` | call | [supplier_limit_service](../modules/supplier_limit_service.md) | 1 |
+| `SupplierQuotaService._drop_allocations` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
+| `SupplierQuotaService._limits_changed` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
+
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

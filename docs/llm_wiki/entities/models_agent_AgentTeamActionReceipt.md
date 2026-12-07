@@ -1,6 +1,6 @@
 # AgentTeamActionReceipt
 
-**Location:** `backend/app/models/agent.py:714`
+**Location:** `backend/app/models/agent.py:728`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

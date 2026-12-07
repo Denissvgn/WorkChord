@@ -1,0 +1,25 @@
+# CapacityService_schedule_issues
+
+**Entry point:** `capacity_service.CapacityService.schedule_issues`
+**Modules involved:** [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [quota_planning](../modules/quota_planning.md), [services_work_metrics](../modules/services_work_metrics.md)
+
+> Return aggregate constraints without exposing private work or changing existing plans.
+
+## Sequence
+
+<!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
+1. `services_work_metrics.working_today`
+2. `calendar_rules.AnnualCalendars.for_iteration`
+3. `quota_planning.QuotaPlanner.plan`
+4. `quota_planning.QuotaPlanner`
+
+## Touches
+
+- [calendar_rules](../modules/calendar_rules.md)
+- [capacity_service](../modules/capacity_service.md)
+- [quota_planning](../modules/quota_planning.md)
+- [services_work_metrics](../modules/services_work_metrics.md)
+
+## Behavior
+
+This workflow starts at `capacity_service.CapacityService.schedule_issues`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
