@@ -310,7 +310,8 @@ describe('Connect agent steps', () => {
         buttons[1].focus();
         await view.user.keyboard('{Enter}');
         expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
-        expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
+        // The credential details fill in after the waiting status appears, so wait for them under a loaded runner.
+        await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
     });
 
     it('names a waiting actor by its own name on the choice and the resumed heading, with the differing profile beneath', async () => {
