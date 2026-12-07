@@ -10,6 +10,7 @@ changes, and hand rework to an explicit owner.
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
 - [Probe beyond the diff](#probe-beyond-the-diff)
+- [Check interface changes](#check-interface-changes)
 - [Accept](#accept)
 - [Close after the merge](#close-after-the-merge)
 - [Request changes](#request-changes)
@@ -202,6 +203,29 @@ describes. Always look for:
 - pagination swamped by permanent history;
 - work done before the authority check.
 
+## Check Interface Changes
+
+- Run the frontend suite as
+  `WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest run`.
+  Rerun a failing file alone before you treat it as a failure, and name both runs
+  in your evidence.
+- To check an admin-only screen, start the demo workspace
+  (`.venv/bin/python scripts/demo/start_demo_workspace.py`) and follow
+  `docs/demo-workspace.md` to open its admin screens. Its published demo values
+  are not credentials; never enter a shared or production server's admin key in a
+  page.
+- To check or screenshot an admin screen of a real workspace, ask an owner to
+  grant your actor `admin:read`, then `POST /api/auth/agent-admin-session` with
+  your `X-Agent-API-Key` and load the returned `workchord_session` cookie (path
+  `/api`) into your browser, or call the route by a same-origin fetch from a page
+  of the workspace. Confirm the "Read-only admin view (agent)" banner before a
+  screenshot. The session lasts 30 minutes, is never renewed and can only read;
+  sign out with `POST /api/auth/logout` when done.
+- A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
+  with a `data-surface` name and an "is hidden" heading: it is locked, not
+  missing.
+- Record the states you looked at in your criterion evidence.
+
 ## Accept
 
 Accept (`verdict: "pass"`) only when every current criterion passes with
@@ -292,7 +316,9 @@ should take it, and let the PM decide.
 
 Report out-of-scope findings and plan gaps to the PM in your final message so
 they can be captured in Triage or fixed in the plan; do not fold them into the
-failed criteria.
+failed criteria. Give each finding a project, labels from the existing
+vocabulary, a priority from 1 to 10 and its source (your review), the fields a
+Triage item requires.
 
 ## Review Through The Iteration CLI
 

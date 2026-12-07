@@ -11,7 +11,7 @@ The Closed row below describes the display label after a passing review and a
 verified merge. A pass for work whose pull request is not verified as merged
 leaves the task Implemented until the reviewer closes it after the merge. For a
 release report, check the current independent verdict and its evidence. A
-manual status closure leaves acceptance unknown. An owner override has its own
+plain status close is refused; close through a review. An owner override has its own
 receipt in review history.
 
 <!-- BEGIN GENERATED: WORKCHORD-SHARED-WORKFLOW-V1 -->

@@ -22,6 +22,16 @@ Use this reference to move uncertain requests through Triage and turn accepted o
 5. Ask for clarification when a decision-changing fact is missing. Update the item with the question and available context; keep it `new` or snooze it until a defined follow-up time.
 6. Record one explicit disposition.
 
+When you file an item (`workspace_create_triage_item` or `POST /api/agent/planning/triage`),
+always send `project_hint_id`, at least one `labels` entry from the existing
+vocabulary (`workspace_list_labels` or `GET /api/labels`), `priority_hint` (1 to
+10) and `source` (the run or review that produced it). Send `assignee_hint` and
+`iteration_hint_id` when you know them. A refusal names every missing field and
+lists the valid projects and labels; correct the request instead of resending it.
+Imported, mirrored and discovery items are accepted without these fields: read
+`needs_details` and `missing_details` on listed items and complete them before a
+disposition.
+
 Do not invent a `clarify` status. Use an update plus `new`, or use `snoozed` with a follow-up time and reason.
 
 Do not use a universal duplicate-score threshold. Scores are advisory and may
@@ -44,7 +54,8 @@ which routes a worker's business-domain findings; a self-observed system
 defect follows the same intake mechanics below.
 
 1. Label it `bug` plus the `agent` source label so it is distinguishable
-   from a business intake request in the same queue.
+   from a business intake request in the same queue, and send the other
+   required fields in [Run Triage](#run-triage).
 2. Title it with the faulting operation. Describe the exact endpoint or
    tool, the request sent, the expected versus observed response or state,
    and minimal reproduction steps.
