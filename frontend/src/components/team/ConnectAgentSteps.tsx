@@ -464,7 +464,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         {CONNECT_STEPS.map((id, index) => <li key={id} className={step === index ? 'min-w-0 flex-1' : 'shrink-0 sm:shrink'}>
                             <Button type="button" aria-current={step === index ? 'step' : undefined} title="" aria-label={t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
                                 disabled={busy || locked || index > step} onClick={() => editStep(index)}
-                                className={`w-full border-b-2 px-2 py-3 text-left text-sm [overflow-wrap:anywhere] disabled:cursor-default sm:px-3 ${step === index ? 'border-action font-semibold text-action' : 'border-transparent text-content-secondary'}`} variant="secondary">
+                                className={`w-full border-b-2 px-2 py-3 text-left text-sm [overflow-wrap:anywhere] disabled:cursor-default sm:px-3 ${step === index ? 'border-action font-semibold text-action hover:text-action-hover' : 'border-transparent text-content-secondary'}`} variant="secondary">
                                 <span data-testid="step-number">{index + 1}. </span>
                                 <span data-testid="step-name" className={step === index ? '' : 'sr-only sm:not-sr-only'}>{t(`${P}.steps.${id}`)}</span>
                             </Button>

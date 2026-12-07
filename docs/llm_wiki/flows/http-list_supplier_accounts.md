@@ -29,26 +29,26 @@ sequenceDiagram
     participant p6 as SupplierQuotaService._state_view
     participant p7 as SupplierLimitService.view
     participant p8 as SupplierQuotaService.session_limit
-    participant p9 as next_instance
-    participant p10 as SupplierLimitService._cost_view
-    participant p11 as SupplierLimitService.active_holds
-    participant p12 as month_bounds
-    participant p13 as SupplierLimitService.position
-    participant p14 as _allocation_view
-    participant p15 as internal_authority
-    participant p16 as as_utc
-    participant p17 as utc_now
-    participant p18 as AuthorityError
-    participant p19 as SupplierQuotaService._windows
-    participant p20 as SupplierQuotaService._latest_state
-    participant p21 as SupplierRunService.flag_counts
-    participant p22 as SupplierRunService
-    participant p23 as SupplierLimitService
-    participant p24 as _amount
-    participant p25 as _public_notice
-    participant p26 as _allocation_view.<locals>.share
-    participant p27 as _add_months
-    participant p28 as SupplierLimitService._month_window
+    participant p9 as SupplierQuotaService._worker_view
+    participant p10 as next_instance
+    participant p11 as SupplierLimitService._cost_view
+    participant p12 as SupplierLimitService.active_holds
+    participant p13 as month_bounds
+    participant p14 as SupplierLimitService.position
+    participant p15 as _allocation_view
+    participant p16 as internal_authority
+    participant p17 as as_utc
+    participant p18 as utc_now
+    participant p19 as AuthorityError
+    participant p20 as SupplierQuotaService._windows
+    participant p21 as SupplierQuotaService._latest_state
+    participant p22 as SupplierRunService.flag_counts
+    participant p23 as SupplierRunService
+    participant p24 as SupplierLimitService
+    participant p25 as _amount
+    participant p26 as _public_notice
+    participant p27 as _allocation_view.<locals>.share
+    participant p28 as _add_months
     participant p29 as getattr
     participant p30 as (…).all (backend/app/services/supp…uotaService.list_accounts)
     p0->>p1: SupplierQuotaService.list_accounts
@@ -59,33 +59,33 @@ sequenceDiagram
     p5->>p6: SupplierQuotaService._state_view
     p5->>p7: SupplierLimitService.view
     p5->>p8: SupplierQuotaService.session_limit
-    p6->>p9: next_instance
-    p7->>p10: SupplierLimitService._cost_view
-    p7->>p11: SupplierLimitService.active_holds
-    p9->>p12: month_bounds
-    p10->>p13: SupplierLimitService.position
-    p10->>p14: _allocation_view
-    p1->>p15: internal_authority
-    p5->>p16: as_utc
-    p5->>p17: utc_now
-    p4->>p18: AuthorityError
-    p5->>p19: SupplierQuotaService._windows
-    p5->>p20: SupplierQuotaService._latest_state
-    p5->>p21: SupplierRunService.flag_counts
-    p5->>p22: SupplierRunService
-    p5->>p23: SupplierLimitService
-    p6->>p24: _amount
-    p7->>p25: _public_notice
-    p14->>p26: _allocation_view.<locals>.share
-    p12->>p27: _add_months
-    p13->>p28: SupplierLimitService._month_window
+    p5->>p9: SupplierQuotaService._worker_view
+    p6->>p10: next_instance
+    p7->>p11: SupplierLimitService._cost_view
+    p7->>p12: SupplierLimitService.active_holds
+    p10->>p13: month_bounds
+    p11->>p14: SupplierLimitService.position
+    p11->>p15: _allocation_view
+    p1->>p16: internal_authority
+    p5->>p17: as_utc
+    p5->>p18: utc_now
+    p4->>p19: AuthorityError
+    p5->>p20: SupplierQuotaService._windows
+    p5->>p21: SupplierQuotaService._latest_state
+    p5->>p22: SupplierRunService.flag_counts
+    p5->>p23: SupplierRunService
+    p5->>p24: SupplierLimitService
+    p6->>p25: _amount
+    p7->>p26: _public_notice
+    p15->>p27: _allocation_view.<locals>.share
+    p13->>p28: _add_months
     p2-->>p29: getattr(request.state, 'authority', None)
     p1-->>p30: (…).all (backend/app/services/supp…uotaService.list_accounts)
 ```
 
-> Call sequence diagram shows 30 of 165 interactions; 135 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 178 interactions; 148 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 32 (31 omitted); unresolved 1 of 68 (67 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 34 (33 omitted); unresolved 1 of 75 (74 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -99,7 +99,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService._windows` | 15 | - | external | 2 |
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService._windows` | 15 | - | unresolved | 4 |
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService._latest_state` | 22 | - | unresolved | 6 |
-> Omission summary shows 8 of 48 groups; 40 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 52 groups; 44 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 66; effect analysis evaluated: 60, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 70; effect analysis evaluated: 62, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 60 source steps with known totals: observed: 277, emitted: 277, omitted: 0. Unavailable totals are excluded.
+Collector observations for 62 source steps with known totals: observed: 301, emitted: 301, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -129,7 +129,7 @@ Collector observations for 60 source steps with known totals: observed: 277, emi
 | `self.db.scalars (backend/app/services/supp…uotaService.list_accounts)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).order_by` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/services/supp…uotaService.list_accounts)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SupplierQuotaService.account_view` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `SupplierQuotaService.account_view` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
 | `as_utc` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `value.replace` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `value.astimezone` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -182,7 +182,7 @@ flowchart LR
 | `self.db.scalars (backend/app/services/supp…uotaService.list_accounts)` | - | - | - | - |
 | `select(…).order_by` | - | - | - | - |
 | `select (backend/app/services/supp…uotaService.list_accounts)` | - | - | - | - |
-| `SupplierQuotaService.account_view` | `account: SupplierAccount`, `access: str`, `now: Optional[datetime]` | `PERCENT` | - | `{...}` |
+| `SupplierQuotaService.account_view` | `account: SupplierAccount`, `access: str`, `now: Optional[datetime]`, `viewer: Optional[AgentActor]` | `WORKER`, `PERCENT`, `PERCENT` | - | `...` |
 | `as_utc` | `value: datetime` | `UTC`, `UTC` | - | `value.replace(...)`, `value.astimezone(...)` |
 | `value.replace` | - | - | - | - |
 | `value.astimezone` | - | - | - | - |
@@ -192,14 +192,14 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_accounts | SupplierQuotaService.list_accounts | 82 | `SupplierQuotaService(db).list_accounts(access=_access(...))` |
-| SupplierQuotaService.list_accounts | internal_authority | 370 | `internal_authority(self.db)` |
+| SupplierQuotaService.list_accounts | internal_authority | 404 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 371 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |
-| SupplierQuotaService.list_accounts | self.db.scalars (backend/app/services/supp…uotaService.list_accounts) | 371 | `self.db.scalars(...)` |
-| SupplierQuotaService.list_accounts | select(…).order_by | 371 | `select(SupplierAccount).order_by(SupplierAccount.key)` |
-| SupplierQuotaService.list_accounts | select (backend/app/services/supp…uotaService.list_accounts) | 371 | `select(SupplierAccount)` |
-| SupplierQuotaService.list_accounts | SupplierQuotaService.account_view | 372 | `self.account_view(account, access=access)` |
-| SupplierQuotaService.account_view | as_utc | 326 | `as_utc(...)` |
+| SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 405 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |
+| SupplierQuotaService.list_accounts | self.db.scalars (backend/app/services/supp…uotaService.list_accounts) | 405 | `self.db.scalars(...)` |
+| SupplierQuotaService.list_accounts | select(…).order_by | 405 | `select(SupplierAccount).order_by(SupplierAccount.key)` |
+| SupplierQuotaService.list_accounts | select (backend/app/services/supp…uotaService.list_accounts) | 405 | `select(SupplierAccount)` |
+| SupplierQuotaService.list_accounts | SupplierQuotaService.account_view | 406 | `self.account_view(account, access=access)` |
+| SupplierQuotaService.account_view | as_utc | 329 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
@@ -207,17 +207,17 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 331 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 337 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all` | 371 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `self.db.scalars` | 371 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `select(SupplierAccount).order_by` | 371 |
-| external_call | `SupplierQuotaService.list_accounts` | `select` | 371 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all` | 405 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `self.db.scalars` | 405 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `select(SupplierAccount).order_by` | 405 |
+| external_call | `SupplierQuotaService.list_accounts` | `select` | 405 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `list_supplier_accounts` | `first 12 steps` | 0 |

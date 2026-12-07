@@ -14,7 +14,7 @@
 - [mcp_server](../modules/mcp_server.md)
 - [upgrade_service](../modules/upgrade_service.md)
 
-**Related modules:** [admin_read](../modules/admin_read.md), [agent_key_file](../modules/agent_key_file.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 21 more
+**Related modules:** [admin_read](../modules/admin_read.md), [agent_key_file](../modules/agent_key_file.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 23 more
 
 **Complete related modules:**
 
@@ -32,6 +32,7 @@
 - [execution_reconciliation](../modules/execution_reconciliation.md)
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
+- [model_card_service](../modules/model_card_service.md)
 - [models_agent](../modules/models_agent.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
@@ -40,6 +41,7 @@
 - [schemas_agent](../modules/schemas_agent.md)
 - [services_review_evidence](../modules/services_review_evidence.md)
 - [source_link_policy](../modules/source_link_policy.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_service](../modules/task_service.md)
 - [triage_service](../modules/triage_service.md)
 
@@ -230,13 +232,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 3261 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
-| main | parser.add_argument | 3262 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
-| main | parser.parse_args | 3268 | `parser.parse_args(argv)` |
-| main | _load_stdio_agent_key | 3272 | `_load_stdio_agent_key(data not statically known)` |
-| _load_stdio_agent_key | os.getenv | 216 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _load_stdio_agent_key | os.getenv | 218 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
-| _load_stdio_agent_key | read_agent_key_file | 221 | `read_agent_key_file(key_file)` |
+| main | argparse.ArgumentParser | 3360 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
+| main | parser.add_argument | 3361 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
+| main | parser.parse_args | 3367 | `parser.parse_args(argv)` |
+| main | _load_stdio_agent_key | 3371 | `_load_stdio_agent_key(data not statically known)` |
+| _load_stdio_agent_key | os.getenv | 219 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _load_stdio_agent_key | os.getenv | 221 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
+| _load_stdio_agent_key | read_agent_key_file | 224 | `read_agent_key_file(key_file)` |
 | read_agent_key_file | Path(…).expanduser | 28 | `Path(path).expanduser(data not statically known)` |
 | read_agent_key_file | Path | 28 | `Path(path)` |
 | read_agent_key_file | location.stat | 30 | `location.stat(data not statically known)` |
@@ -246,19 +248,19 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 3274 |
-| output | `print` | `main` | 3277 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 216 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 218 |
+| output | `print` | `main` | 3373 |
+| output | `print` | `main` | 3376 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 219 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 221 |
 | filesystem_read | `location.read_text` | `read_agent_key_file` | 43 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 3261 |
-| unresolved_call | `main` | `parser.add_argument` | 3262 |
-| unresolved_call | `main` | `parser.parse_args` | 3268 |
+| external_call | `main` | `argparse.ArgumentParser` | 3360 |
+| unresolved_call | `main` | `parser.add_argument` | 3361 |
+| unresolved_call | `main` | `parser.parse_args` | 3367 |
 | unresolved_call | `read_agent_key_file` | `Path(path).expanduser` | 28 |
 | unresolved_call | `read_agent_key_file` | `location.stat` | 30 |
 | step_limit | `main` | `first 12 steps` | 0 |

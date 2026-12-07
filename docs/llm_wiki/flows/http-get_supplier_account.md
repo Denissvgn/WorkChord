@@ -30,25 +30,25 @@ sequenceDiagram
     participant p7 as SupplierQuotaService._state_view
     participant p8 as SupplierLimitService.view
     participant p9 as SupplierQuotaService.session_limit
-    participant p10 as next_instance
-    participant p11 as SupplierLimitService._cost_view
-    participant p12 as SupplierLimitService.active_holds
-    participant p13 as month_bounds
-    participant p14 as SupplierLimitService.position
-    participant p15 as _allocation_view
-    participant p16 as internal_authority
-    participant p17 as SupplierQuotaService._account
-    participant p18 as as_utc
-    participant p19 as utc_now
-    participant p20 as AuthorityError
-    participant p21 as SupplierQuotaService._windows
-    participant p22 as SupplierQuotaService._latest_state
-    participant p23 as SupplierRunService.flag_counts
-    participant p24 as SupplierRunService
-    participant p25 as SupplierLimitService
-    participant p26 as _amount
-    participant p27 as _public_notice
-    participant p28 as _allocation_view.<locals>.share
+    participant p10 as SupplierQuotaService._worker_view
+    participant p11 as next_instance
+    participant p12 as SupplierLimitService._cost_view
+    participant p13 as SupplierLimitService.active_holds
+    participant p14 as month_bounds
+    participant p15 as SupplierLimitService.position
+    participant p16 as _allocation_view
+    participant p17 as internal_authority
+    participant p18 as SupplierQuotaService._account
+    participant p19 as as_utc
+    participant p20 as utc_now
+    participant p21 as AuthorityError
+    participant p22 as SupplierQuotaService._windows
+    participant p23 as SupplierQuotaService._latest_state
+    participant p24 as SupplierRunService.flag_counts
+    participant p25 as SupplierRunService
+    participant p26 as SupplierLimitService
+    participant p27 as _amount
+    participant p28 as _public_notice
     participant p29 as isinstance
     participant p30 as exc.detail
     p0->>p1: SupplierQuotaService.get_account
@@ -60,32 +60,32 @@ sequenceDiagram
     p6->>p7: SupplierQuotaService._state_view
     p6->>p8: SupplierLimitService.view
     p6->>p9: SupplierQuotaService.session_limit
-    p7->>p10: next_instance
-    p8->>p11: SupplierLimitService._cost_view
-    p8->>p12: SupplierLimitService.active_holds
-    p10->>p13: month_bounds
-    p11->>p14: SupplierLimitService.position
-    p11->>p15: _allocation_view
-    p1->>p16: internal_authority
-    p1->>p17: SupplierQuotaService._account
-    p6->>p18: as_utc
-    p6->>p19: utc_now
-    p5->>p20: AuthorityError
-    p6->>p21: SupplierQuotaService._windows
-    p6->>p22: SupplierQuotaService._latest_state
-    p6->>p23: SupplierRunService.flag_counts
-    p6->>p24: SupplierRunService
-    p6->>p25: SupplierLimitService
-    p7->>p26: _amount
-    p8->>p27: _public_notice
-    p15->>p28: _allocation_view.<locals>.share
+    p6->>p10: SupplierQuotaService._worker_view
+    p7->>p11: next_instance
+    p8->>p12: SupplierLimitService._cost_view
+    p8->>p13: SupplierLimitService.active_holds
+    p11->>p14: month_bounds
+    p12->>p15: SupplierLimitService.position
+    p12->>p16: _allocation_view
+    p1->>p17: internal_authority
+    p1->>p18: SupplierQuotaService._account
+    p6->>p19: as_utc
+    p6->>p20: utc_now
+    p5->>p21: AuthorityError
+    p6->>p22: SupplierQuotaService._windows
+    p6->>p23: SupplierQuotaService._latest_state
+    p6->>p24: SupplierRunService.flag_counts
+    p6->>p25: SupplierRunService
+    p6->>p26: SupplierLimitService
+    p7->>p27: _amount
+    p8->>p28: _public_notice
     p4-->>p29: isinstance(exc, SupplierQuotaError)
     p4-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 171 interactions; 141 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 184 interactions; 154 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 37 (36 omitted); unresolved 1 of 67 (66 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 39 (38 omitted); unresolved 1 of 74 (73 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -99,7 +99,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService._latest_state` | 18 | - | unresolved | 6 |
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService._latest_state` | 18 | - | external | 1 |
 | `backend/app/services/supplier_quota_service.py:SupplierQuotaService.account_view` | 5 | - | unresolved | 5 |
-> Omission summary shows 8 of 50 groups; 42 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 68; effect analysis evaluated: 62, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 72; effect analysis evaluated: 64, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 62 source steps with known totals: observed: 285, emitted: 285, omitted: 0. Unavailable totals are excluded.
+Collector observations for 64 source steps with known totals: observed: 309, emitted: 309, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -125,7 +125,7 @@ Collector observations for 62 source steps with known totals: observed: 285, emi
 | `SupplierQuotaService.get_account` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `internal_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SupplierQuotaService.account_view` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `SupplierQuotaService.account_view` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
 | `as_utc` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `value.replace` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `value.astimezone` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -180,7 +180,7 @@ flowchart LR
 | `SupplierQuotaService.get_account` | `account_id: int`, `access: str` | `self.db` | - | `...` |
 | `internal_authority` | `db` | - | `db.info[...]`, `db.info[...]` | - |
 | `db.info.get` | - | - | - | - |
-| `SupplierQuotaService.account_view` | `account: SupplierAccount`, `access: str`, `now: Optional[datetime]` | `PERCENT` | - | `{...}` |
+| `SupplierQuotaService.account_view` | `account: SupplierAccount`, `access: str`, `now: Optional[datetime]`, `viewer: Optional[AgentActor]` | `WORKER`, `PERCENT`, `PERCENT` | - | `...` |
 | `as_utc` | `value: datetime` | `UTC`, `UTC` | - | `value.replace(...)`, `value.astimezone(...)` |
 | `value.replace` | - | - | - | - |
 | `value.astimezone` | - | - | - | - |
@@ -194,22 +194,22 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_supplier_account | SupplierQuotaService.get_account | 113 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
-| SupplierQuotaService.get_account | internal_authority | 375 | `internal_authority(self.db)` |
+| SupplierQuotaService.get_account | internal_authority | 409 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 376 | `self.account_view(..., access=access)` |
-| SupplierQuotaService.account_view | as_utc | 326 | `as_utc(...)` |
+| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 410 | `self.account_view(..., access=access)` |
+| SupplierQuotaService.account_view | as_utc | 329 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| SupplierQuotaService.account_view | utc_now | 326 | `utc_now(data not statically known)` |
+| SupplierQuotaService.account_view | utc_now | 329 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| SupplierQuotaService.account_view | SupplierQuotaService._windows | 329 | `self._windows(account.id)` |
-| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 227 | `list(...)` |
+| SupplierQuotaService.account_view | SupplierQuotaService._windows | 335 | `self._windows(account.id)` |
+| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 230 | `list(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 331 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 337 |
 
 ### Static analysis gaps
 

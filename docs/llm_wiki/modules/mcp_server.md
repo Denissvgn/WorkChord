@@ -33,9 +33,11 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError` |
 | `app.services.execution_reconciliation` | `reconcile_execution_request` |
 | `app.services.identity_service` | `IdentityService` |
+| `app.services.model_card_service` | `CARD_READ_SCOPES`, `ModelCardRefusedError` |
 | `app.services.planning_window_reconciliation` | `reconcile_window` |
 | `app.services.retained_planning_output` | `attest_retained_output` |
 | `app.services.review_evidence` | `record_review_evidence` |
+| `app.services.supplier_quota_service` | `SupplierQuotaError` |
 | `app.services.task_service` | `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageConflictError` |
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
@@ -44,13 +46,14 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `contextlib` | `asynccontextmanager`, `redirect_stdout` |
 | `contextvars` | `ContextVar` |
 | `dataclasses` | `replace` |
+| `decimal` | `Decimal` |
 | `json` | `json` |
 | `mcp.server.fastmcp` | `FastMCP` |
 | `mcp.server.fastmcp.exceptions` | `ToolError` |
 | `mcp.server.transport_security` | `TransportSecuritySettings` |
 | `mcp.types` | `ToolAnnotations` |
 | `os` | `os` |
-| `pydantic` | `ValidationError`, `WithJsonSchema` |
+| `pydantic` | `Field`, `ValidationError`, `WithJsonSchema` |
 | `starlette.requests` | `Request` |
 | `starlette.responses` | `PlainTextResponse` |
 | `starlette.routing` | `Route` |
@@ -76,8 +79,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (42) |
-| Outbound | `backend` (25) |
+| Inbound | `backend` (43) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -85,17 +88,17 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 67 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 70 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MCPAuthError](../entities/MCPAuthError.md) | Class | 53 | `PermissionError` | Raised when MCP agent authentication fails. |
-| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 76 | — | Reject untrusted MCP Host/Origin values before database authentication. |
-| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 111 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 157 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 239 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPAuthError](../entities/MCPAuthError.md) | Class | 56 | `PermissionError` | Raised when MCP agent authentication fails. |
+| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 79 | — | Reject untrusted MCP Host/Origin values before database authentication. |
+| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 114 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 160 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 242 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 

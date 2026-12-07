@@ -102,9 +102,9 @@ sequenceDiagram
     p1-->>p30: func(db, reader)
 ```
 
-> Call sequence diagram shows 30 of 584 interactions; 554 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 587 interactions; 557 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 171 (170 omitted); unresolved 1 of 250 (249 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 173 (172 omitted); unresolved 1 of 251 (250 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +133,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 164; effect analysis evaluated: 105, partial: 3, unavailable: 56. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 494, emitted: 473, omitted: 21. Unavailable totals are excluded.
+Collector observations for 108 source steps with known totals: observed: 496, emitted: 473, omitted: 23. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_team_setup_status | _admin_read_call | 2927 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 391 | `enforce_mcp_access(None)` |
+| system_get_admin_team_setup_status | _admin_read_call | 3026 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 401 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

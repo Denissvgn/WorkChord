@@ -28,14 +28,14 @@ account or measurement reads as ``unknown`` and a missing weight as
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `internal_authority` |
+| `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierModelSetting`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
 | `app.models.task` | `Task` |
 | `app.schemas.supplier_quota` | `SupplierModelSettingUpdate` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `lock_supplier_account`, `require_admin` |
+| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WORKER`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `lock_supplier_account`, `require_admin` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime` |
 | `decimal` | `Decimal` |
@@ -60,7 +60,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
+| Inbound | `backend` (7) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -69,13 +69,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 87 | — | — |
+| [SupplierCapacityService](../entities/SupplierCapacityService.md) | 88 | — | — |
 
 ## Functions
 

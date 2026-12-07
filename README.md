@@ -42,7 +42,7 @@ The web app supports English and Russian. The Android companion gives people acc
 ## Documentation
 
 - **Run from source** with Python, Node.js, and a local SQLite database. [Local development](docs/local-development.md)
-- **Look around** a throwaway workspace with seed data and a published admin key. [Demo workspace](docs/demo-workspace.md)
+- **Look around** a throwaway workspace with seed data and a local admin code for the browser. [Demo workspace](docs/demo-workspace.md)
 - **Operate PostgreSQL** and keep a recoverable copy of your workspace. [Deployment](docs/runbooks/postgresql-deployment.md) · [Operations](docs/runbooks/postgresql-operations.md) · [Backup and restore](docs/runbooks/postgresql-backup-restore.md) · [Troubleshooting](docs/runbooks/postgresql-troubleshooting.md)
 - **Configure or upgrade a workspace.** [Environment settings](.env.example) · [Release 1.13.0 notes](docs/releases/1.13.0.md) · [Interface upgrade notes](docs/releases/interface-1.1.md)
 

@@ -1,6 +1,6 @@
 # NetworkAccess
 
-**Location:** `frontend/src/types/agent.ts:917`
+**Location:** `frontend/src/types/agent.ts:993`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

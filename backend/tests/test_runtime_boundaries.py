@@ -224,6 +224,9 @@ def test_every_mcp_tool_uses_scope_classification_and_mutators_are_write_only() 
         "AGENT_TASK_READ_SCOPES": authority.AGENT_TASK_READ_SCOPES,
         "AGENT_TASK_WRITE_SCOPES": authority.AGENT_TASK_WRITE_SCOPES,
         "ROUTING_READ_SCOPE_REQUIREMENT": mcp_server.ROUTING_READ_SCOPE_REQUIREMENT,
+        "QUOTA_READ_SCOPES": mcp_server.QUOTA_READ_SCOPES,
+        "QUOTA_REPORT_SCOPES": mcp_server.QUOTA_REPORT_SCOPES,
+        "CARD_READ_SCOPES": mcp_server.CARD_READ_SCOPES,
     }
     mutation_prefixes = (
         "run_",

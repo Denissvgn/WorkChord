@@ -51,24 +51,27 @@ _Auto-generated from `ModelCardResponse` in `backend/app/schemas/model_card.py`.
 flowchart LR
     n0["ModelCardResponse (backend/app/schemas/model_card.py)"]
     n1["_CardModel (backend/app/schemas/model_card.py)"]
-    n2["get_model_card (backend/app/routers/agent_catalog.py)"]
-    n3["list_model_cards (backend/app/routers/agent_catalog.py)"]
-    n4["ModelCardService._response (backend/app/services/model_card_service.py)"]
-    n5["ModelCardService.get_card (backend/app/services/model_card_service.py)"]
-    n6["ModelCardService.list_cards (backend/app/services/model_card_service.py)"]
+    n2["backend/app/mcp_agent_tools.py"]
+    n3["get_model_card (backend/app/routers/agent_catalog.py)"]
+    n4["list_model_cards (backend/app/routers/agent_catalog.py)"]
+    n5["ModelCardService._response (backend/app/services/model_card_service.py)"]
+    n6["ModelCardService.get_card (backend/app/services/model_card_service.py)"]
+    n7["ModelCardService.list_cards (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/schemas_model_card.md"
     click n1 "../modules/schemas_model_card.md"
-    click n2 "../modules/agent_catalog.md"
+    click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/agent_catalog.md"
-    click n4 "../modules/model_card_service.md"
+    click n4 "../modules/agent_catalog.md"
     click n5 "../modules/model_card_service.md"
     click n6 "../modules/model_card_service.md"
+    click n7 "../modules/model_card_service.md"
 ```
 
 ### Summary
@@ -87,6 +90,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `get_model_card` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `list_model_cards` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `ModelCardService._response` | call | [model_card_service](../modules/model_card_service.md) | 1 |

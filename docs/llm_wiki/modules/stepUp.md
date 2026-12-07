@@ -25,38 +25,47 @@
 flowchart LR
     n0["frontend/src/components/settings/AdminAccessPanel.test.tsx"]
     n1["frontend/src/components/settings/AdminAccessPanel.tsx"]
-    n2["frontend/src/features/identity/AccountMenu.tsx"]
-    n3["frontend/src/features/identity/IdentityProvider.tsx"]
-    n4["frontend/src/features/identity/StepUpPrompt.test.tsx"]
-    n5["frontend/src/features/identity/StepUpPrompt.tsx"]
-    n6["frontend/src/services/api.stepUp.test.ts"]
-    n7["frontend/src/services/api.ts"]
-    n8["frontend/src/services/stepUp.ts"]
+    n2["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
+    n3["frontend/src/components/team/IdentityChangeRemedy.tsx"]
+    n4["frontend/src/features/identity/AccountMenu.tsx"]
+    n5["frontend/src/features/identity/IdentityProvider.tsx"]
+    n6["frontend/src/features/identity/StepUpPrompt.test.tsx"]
+    n7["frontend/src/features/identity/StepUpPrompt.tsx"]
+    n8["frontend/src/services/api.stepUp.test.ts"]
+    n9["frontend/src/services/api.ts"]
+    n10["frontend/src/services/stepUp.ts"]
     n0 --> n1
-    n0 --> n7
-    n0 --> n8
-    n1 --> n8
+    n0 --> n9
+    n0 --> n10
+    n1 --> n10
+    n2 --> n3
     n2 --> n7
-    n2 --> n8
-    n3 --> n5
-    n3 --> n7
-    n3 --> n8
-    n4 --> n5
-    n4 --> n7
-    n4 --> n8
-    n5 --> n8
+    n2 --> n9
+    n2 --> n10
+    n3 --> n10
+    n4 --> n9
+    n4 --> n10
+    n5 --> n7
+    n5 --> n9
+    n5 --> n10
     n6 --> n7
-    n6 --> n8
-    n7 --> n8
+    n6 --> n9
+    n6 --> n10
+    n7 --> n10
+    n8 --> n9
+    n8 --> n10
+    n9 --> n10
     click n0 "../modules/AdminAccessPanel.test.md"
     click n1 "../modules/AdminAccessPanel.md"
-    click n2 "../modules/AccountMenu.md"
-    click n3 "../modules/IdentityProvider.md"
-    click n4 "../modules/StepUpPrompt.test.md"
-    click n5 "../modules/StepUpPrompt.md"
-    click n6 "../modules/api.stepUp.test.md"
-    click n7 "../modules/api.md"
-    click n8 "../modules/stepUp.md"
+    click n2 "../modules/IdentityChangeRemedy.test.md"
+    click n3 "../modules/IdentityChangeRemedy.md"
+    click n4 "../modules/AccountMenu.md"
+    click n5 "../modules/IdentityProvider.md"
+    click n6 "../modules/StepUpPrompt.test.md"
+    click n7 "../modules/StepUpPrompt.md"
+    click n8 "../modules/api.stepUp.test.md"
+    click n9 "../modules/api.md"
+    click n10 "../modules/stepUp.md"
 ```
 
 ### Internal neighbors
@@ -65,6 +74,8 @@ flowchart LR
 |---|---|
 | Inbound | [AdminAccessPanel.test](../modules/AdminAccessPanel.test.md) |
 | Inbound | [AdminAccessPanel](../modules/AdminAccessPanel.md) |
+| Inbound | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) |
+| Inbound | [IdentityChangeRemedy](../modules/IdentityChangeRemedy.md) |
 | Inbound | [AccountMenu](../modules/AccountMenu.md) |
 | Inbound | [IdentityProvider](../modules/IdentityProvider.md) |
 | Inbound | [StepUpPrompt.test](../modules/StepUpPrompt.test.md) |
@@ -77,7 +88,7 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [StepUpRequest](../entities/StepUpRequest.md) | Interface | 12 | — | — |
-| [Pending](../entities/Pending.md) | Interface | 37 | — | — |
+| [Pending](../entities/stepUp_Pending.md) | Interface | 37 | — | — |
 | [StepUpKind](../entities/StepUpKind.md) | Type alias | 10 | `'sign_in' \| 'local_code'` | — |
 
 ## Functions

@@ -286,9 +286,11 @@ async def read_supplier_capacity(
     divide them by the model's weight. No account or measurement reads as
     ``unknown`` and no weight as ``learning``, never as zero.
     """
-    access = _access(request)
+    access = read_access(getattr(request.state, "authority", None), worker_ok=True)
     try:
         return await SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key,
-                                                      actor_id=actor_id, access=access)
+                                                      actor_id=actor_id, access=access,
+                                                      viewer_id=getattr(request.state, "authority", None).actor_id
+                                                      if access == "worker" else None)
     except Exception as exc:
         _refuse(exc)

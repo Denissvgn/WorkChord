@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { RoutingCheck, TaskRoutingResolution, Task, TaskRouting } from '../../types/task';
+import type { RoutingCheck, TaskBrief, TaskRoutingResolution, Task, TaskRouting } from '../../types/task';
 import { taskService } from '../../services/taskService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { routingCheckFromError, routingNeedsResolution, routingShape } from '../../utils/routingCheck';
 import { Button } from '../common/Button';
+import { Modal } from '../common/Modal';
+import { ModelCardsView, type ModelCardChoice } from '../team/ModelCardsView';
+import { taskCardDomain } from '../team/modelCardsModel';
 import { QueryErrorState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
 import { AssigneeSelect } from './AssigneeSelect';
@@ -18,6 +21,15 @@ import { useAssigneeOptions } from './useTaskRowEdits';
  * suggested reviewer are shown first; the person then reassigns with the suggestion, or, where
  * the project only warns, without it.
  */
+const FIRST_RUNG_CONFLICT = 'first_rung_not_assignee_model';
+
+/** The check without the conflict a staged first rung removes; the rest of the check stands. */
+const withoutResolvedFirstRung = (check: RoutingCheck): RoutingCheck => {
+    const issues = check.issues.filter(issue => issue.code !== FIRST_RUNG_CONFLICT);
+    if (issues.length === check.issues.length) return check;
+    return { ...check, issues, consistent: !issues.some(issue => issue.severity === 'conflict') };
+};
+
 export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onTaskUpdated, onPending, onSaved }: {
     task: Task;
     disabled?: boolean;
@@ -36,32 +48,61 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
     useEffect(() => { if (focusOnMount) formRef.current?.querySelector('select')?.focus(); }, [focusOnMount]);
     const [choice, setChoice] = useState<number | null | undefined>(undefined);
     const [refused, setRefused] = useState<RoutingCheck | null>(null);
-    const changing = choice !== undefined && choice !== (task.assignee?.id ?? null);
-    const assigneeToCheck = changing && choice !== null ? choice : null;
+    // A model and agent chosen by capability stay here, unsaved, until the person saves.
+    const [staged, setStaged] = useState<ModelCardChoice | null>(null);
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [pickerNote, setPickerNote] = useState<string | null>(null);
+    const assigneeChanging = choice !== undefined && choice !== (task.assignee?.id ?? null);
+    const rungChanging = staged !== null && task.brief != null && staged.catalogKey !== task.brief.routing?.first_rung?.catalog_key;
+    const changing = assigneeChanging || rungChanging;
+    const assigneeToCheck = assigneeChanging && choice !== null ? choice : null;
     // feedback-policy: query loading,error,retry,empty - saving waits for the routing check; a failed check offers retry.
     const check = useQuery({
         queryKey: ['tasks', 'routing-check', task.id, task.version, assigneeToCheck],
         queryFn: () => taskService.routingCheck(task.id, assigneeToCheck),
         enabled: assigneeToCheck !== null,
     });
-    const activeCheck = refused ?? (assigneeToCheck !== null ? check.data ?? null : null);
+    // The preview is computed against the saved first rung; a staged rung resolves its first-rung conflict, and the
+    // server checks the whole change again on save.
+    const previewCheck = check.data && rungChanging ? withoutResolvedFirstRung(check.data) : check.data;
+    const activeCheck = refused ?? (assigneeToCheck !== null ? previewCheck ?? null : null);
     const needsResolution = routingNeedsResolution(activeCheck);
     const chosenName = options.find(option => option.id === choice)?.name ?? t('common.unassigned');
 
     // feedback-policy: mutation pending,inline - the result is announced here and the refused change keeps its conflict on screen.
     const save = useMutation({
-        mutationFn: ({ resolution }: { resolution: TaskRoutingResolution; shown: TaskRouting | null }) => taskService.update(task.id, {
-            assignee_id: choice ?? null, expected_version: task.version, routing_resolution: resolution,
-        }),
+        mutationFn: ({ resolution }: { resolution: TaskRoutingResolution; shown: TaskRouting | null }) => {
+            // One request: the server applies the brief, sets the assignee, then checks the routing once.
+            let brief: TaskBrief | undefined;
+            if (rungChanging && staged && task.brief) {
+                const entry = staged.binding.model_catalog;
+                const previous = task.brief.routing?.first_rung;
+                const routing: TaskRouting = {
+                    escalation: [], escalate_after_failed_runs: 2, ...task.brief.routing, schema_version: 1,
+                    first_rung: {
+                        catalog_key: staged.catalogKey, effort: entry?.effort ?? null, configured_model_alias: entry?.configured_model_alias ?? null,
+                        // The roster carries no runtime kind, so the previous harness is kept only when the agent stays the same.
+                        harness: (choice === (task.assignee?.id ?? null) && previous?.harness) || staged.actor.display_name || staged.actor.name,
+                    },
+                };
+                brief = { ...task.brief, routing };
+            }
+            return taskService.update(task.id, {
+                ...(brief ? { brief } : {}),
+                ...(assigneeChanging ? { assignee_id: choice ?? null } : {}),
+                expected_version: task.version, routing_resolution: resolution,
+            });
+        },
         onMutate: () => onPending(true),
         onSuccess: (updated, { resolution, shown }) => {
             setChoice(undefined);
+            setStaged(null);
             setRefused(null);
             onSaved?.(updated);
             onTaskUpdated(updated);
             void queryClient.invalidateQueries({ queryKey: ['tasks'] });
             void queryClient.invalidateQueries({ queryKey: ['workload'] });
-            toast.success(t('taskReassign.reassigned', { title: updated.title }));
+            toast.success(t(assigneeChanging ? 'taskReassign.reassigned' : 'taskReassign.routingSaved', { title: updated.title }));
             // What was saved is what the server made of the suggestion; say so when it is not what was shown.
             if (resolution === 'apply_suggestion' && shown && routingShape(updated.brief?.routing) !== routingShape(shown)) {
                 toast.info(t('taskReassign.savedDiffers', { title: updated.title }));
@@ -73,8 +114,24 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
 
     const choose = (next: number | null | undefined) => {
         setChoice(next);
+        if (next === undefined) setStaged(null);
+        setPickerNote(null);
         setRefused(null);
         save.reset();
+    };
+    const takeChoice = (picked: ModelCardChoice) => {
+        const option = options.find(item => item.profileId !== null && item.profileId === picked.actor.profile_id);
+        setPickerOpen(false);
+        save.reset();
+        setRefused(null);
+        if (!option) {
+            setStaged(null);
+            setPickerNote(t('taskReassign.agentNotInIteration', { agent: picked.actor.display_name || picked.actor.name }));
+            return;
+        }
+        setPickerNote(null);
+        setStaged(picked);
+        setChoice(option.id);
     };
     const waiting = assigneeToCheck !== null && !refused && (check.isLoading || check.isError);
     const canSave = changing && !waiting && !disabled && !save.isPending;
@@ -94,6 +151,16 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
                         onChange={choose} />
                 </label>
             </div>
+            {staged && task.brief && (
+                <p role="status" className="text-sm text-content-primary">
+                    {t('taskReassign.stagedChoice', { model: staged.card.name, agent: staged.actor.display_name || staged.actor.name })}
+                    {' '}<span className="text-content-secondary">{t('taskReassign.stagedUnsaved')}</span>
+                </p>
+            )}
+            {pickerNote && <p role="alert" className="text-sm text-feedback-danger-foreground">{pickerNote}</p>}
+            <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} closeLabel={t('actions.close')} title={t('taskReassign.chooseByCapability')} description={t('taskReassign.chooseByCapabilityHelp')} className="max-w-5xl" footerCommits={false}>
+                <ModelCardsView initialDomain={taskCardDomain(task)} onChoose={takeChoice} />
+            </Modal>
             {/* Mounted before it has text, so a conflict that appears is announced. */}
             <p role="status" className="sr-only">{needsResolution && changing ? t('taskReassign.conflictStatus', { name: chosenName }) : ''}</p>
             {optionsError != null && <QueryErrorState error={optionsError} fallback={t('queryFeedback.optionLoadFailed')} onRetry={() => void refetchOptions()} />}
@@ -104,12 +171,15 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
             {activeCheck && changing && <RoutingCheckNotice check={activeCheck} assigneeName={chosenName} />}
             {changing && (
                 <div className="flex flex-wrap items-center gap-2">
-                    {!needsResolution && !waiting && <Button type="submit" size="sm" disabled={!canSave} isLoading={save.isPending}>{t('taskReassign.reassign')}</Button>}
+                    {!needsResolution && !waiting && <Button type="submit" size="sm" disabled={!canSave} isLoading={save.isPending}>{t(rungChanging ? 'taskReassign.saveChoice' : 'taskReassign.reassign')}</Button>}
                     {needsResolution && suggestion && <Button type="button" size="sm" disabled={!canSave} isLoading={save.isPending} onClick={() => save.mutate({ resolution: 'apply_suggestion', shown: activeCheck?.suggestion ?? null })}>{t('taskReassign.reassignWithSuggestion')}</Button>}
                     {needsResolution && !refuses && <Button type="button" size="sm" variant="secondary" disabled={!canSave} onClick={() => save.mutate({ resolution: 'check', shown: null })}>{t('taskReassign.reassignAnyway')}</Button>}
                     <Button type="button" size="sm" variant="ghost" disabled={save.isPending} onClick={() => choose(undefined)}>{t('actions.cancel')}</Button>
                 </div>
             )}
+            <div>
+                <Button type="button" size="sm" variant="secondary" disabled={disabled || save.isPending || task.iteration_id === null} onClick={() => setPickerOpen(true)}>{t('taskReassign.chooseByCapability')}</Button>
+            </div>
             {refusedMessage && <p role="alert" className="text-sm text-feedback-danger-foreground">{refusedMessage}</p>}
         </form>
     );

@@ -115,4 +115,4 @@ flowchart LR
 | `SupplierQuotaService._drop_allocations` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 | `SupplierQuotaService._limits_changed` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

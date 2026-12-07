@@ -64,7 +64,7 @@ flowchart LR
 |-------|------|-------|-------------|
 | [ScalarResult](../entities/ScalarResult.md) | 37 | — | — |
 | [SessionDouble](../entities/SessionDouble.md) | 45 | — | — |
-| [ProviderSessionDouble](../entities/ProviderSessionDouble.md) | 404 | — | — |
+| [ProviderSessionDouble](../entities/ProviderSessionDouble.md) | 407 | — | — |
 
 ## Functions
 

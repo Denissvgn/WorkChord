@@ -1,6 +1,6 @@
 # ProviderSessionDouble
 
-**Location:** `backend/tests/test_runtime_boundaries.py:404`
+**Location:** `backend/tests/test_runtime_boundaries.py:407`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_runtime_boundaries](../modules/test_runtime_boundaries.md)

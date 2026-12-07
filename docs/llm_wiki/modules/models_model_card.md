@@ -93,5 +93,5 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ModelCard](../entities/ModelCard.md) | 31 | `Base` | One reference card for a model, separate from routing catalog entries. |
+| [ModelCard](../entities/models_model_card_ModelCard.md) | 31 | `Base` | One reference card for a model, separate from routing catalog entries. |
 | [ModelCardCatalogLink](../entities/ModelCardCatalogLink.md) | 96 | `Base` | Names one routing catalog entry that a model card describes. |

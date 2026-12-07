@@ -1,6 +1,6 @@
 # RoutingQualificationKeyDeclare
 
-**Location:** `frontend/src/types/agent.ts:363`
+**Location:** `frontend/src/types/agent.ts:439`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

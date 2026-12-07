@@ -37,10 +37,11 @@ flowchart LR
     n2["emptyTaskBrief (frontend/src/components/tasks/taskEditorContract.ts)"]
     n3["frontend/src/components/tasks/TaskEvidenceHistory.tsx"]
     n4["frontend/src/components/tasks/TaskReadView.tsx"]
-    n5["TriageDraftPreview (frontend/src/components/triage/TriageDraftPreview.tsx)"]
-    n6["frontend/src/features/firstRun/sampleProject.fixture.ts"]
-    n7["frontend/src/services/taskService.ts"]
-    n8["frontend/src/types/triage.ts"]
+    n5["frontend/src/components/tasks/TaskReassign.tsx"]
+    n6["TriageDraftPreview (frontend/src/components/triage/TriageDraftPreview.tsx)"]
+    n7["frontend/src/features/firstRun/sampleProject.fixture.ts"]
+    n8["frontend/src/services/taskService.ts"]
+    n9["frontend/src/types/triage.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -49,15 +50,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/types_task.md"
     click n1 "../modules/TaskBriefEditor.md"
     click n2 "../modules/taskEditorContract.md"
     click n3 "../modules/TaskEvidenceHistory.md"
     click n4 "../modules/TaskReadView.md"
-    click n5 "../modules/TriageDraftPreview.md"
-    click n6 "../modules/sampleProject.fixture.md"
-    click n7 "../modules/taskService.md"
-    click n8 "../modules/types_triage.md"
+    click n5 "../modules/TaskReassign.md"
+    click n6 "../modules/TriageDraftPreview.md"
+    click n7 "../modules/sampleProject.fixture.md"
+    click n8 "../modules/taskService.md"
+    click n9 "../modules/types_triage.md"
 ```
 
 ### Summary
@@ -74,6 +77,7 @@ flowchart LR
 | `emptyTaskBrief` | type_reference | [taskEditorContract](../modules/taskEditorContract.md) | — |
 | `TaskEvidenceHistory` | import | [TaskEvidenceHistory](../modules/TaskEvidenceHistory.md) | — |
 | `TaskReadView` | import | [TaskReadView](../modules/TaskReadView.md) | — |
+| `TaskReassign` | import | [TaskReassign](../modules/TaskReassign.md) | — |
 | `TriageDraftPreview` | type_reference | [TriageDraftPreview](../modules/TriageDraftPreview.md) | — |
 | `sampleProject.fixture` | import | [sampleProject.fixture](../modules/sampleProject.fixture.md) | — |
 | `taskService` | import | [taskService](../modules/taskService.md) | — |

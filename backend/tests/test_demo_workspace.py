@@ -235,3 +235,117 @@ async def test_init_db_requires_the_marker_in_demo_mode(demo_session, monkeypatc
         await database.init_db()
     await seed_demo_workspace(demo_session)
     await database.init_db()
+
+
+def start_command_module():
+    spec = importlib.util.spec_from_file_location("start_demo_workspace", ROOT / "scripts/demo/start_demo_workspace.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_start_command_says_where_the_code_goes_and_how_to_get_another(monkeypatch, tmp_path):
+    import shlex
+    from datetime import datetime, timezone
+
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "a-private-key")
+    monkeypatch.setenv("MAINTENANCE_MODE", "read_only")
+    module = start_command_module()
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    cwd = module.run_directory(tmp_path)
+    expires = datetime(2026, 1, 20, 9, 30, 15, tzinfo=timezone.utc)
+    text = module.admin_code_instructions("ABCD2345", expires, "http://localhost:5173", environment, cwd)
+    lines = text.splitlines()
+
+    assert lines[0] == "Local admin code: ABCD2345"
+    assert f"until {expires.astimezone().strftime('%H:%M:%S')} (five minutes)" in lines[1]
+    assert ("open http://localhost:5173, then Settings, then Access: enter it under Admin access "
+            "in the Admin code field and choose Confirm") in lines[2]
+    assert "Unlock admin view" in lines[3]
+    # The names are the ones the browser shows.
+    copy = (ROOT / "frontend/src/i18n/adminView.ts").read_text()
+    for shown in ("title: 'Admin access'", "codeLabel: 'Admin code'", "confirm: 'Confirm'", "unlockAction: 'Unlock admin view'"):
+        assert shown in copy
+    assert "access: 'Access'" in (ROOT / "frontend/src/i18n/resources.en.ts").read_text()
+
+    words = shlex.split(lines[-1])
+    assert words[:3] == ["cd", str(cwd), "&&"]
+    assert words[3:5] == ["env", "-i"]
+    assert words[-3:] == [module.sys.executable, "-m", "app.cli.local_admin_code"]
+    settings = dict(word.split("=", 1) for word in words[5:-3])
+    assert settings["DATABASE_URL"] == f"sqlite+aiosqlite:///{tmp_path / 'workchord-demo.db'}"
+    assert settings["WORKCHORD_AUTH_MODE"] == "trusted_local"
+    assert settings["WORKCHORD_DEMO_MODE"] == "true"
+    assert settings["WORKCHORD_ADMIN_API_KEY"] == DEMO_ADMIN_API_KEY
+    assert "MAINTENANCE_MODE" not in settings
+
+    without_frontend = module.admin_code_instructions("ABCD2345", expires, None, environment, cwd)
+    assert "open the WorkChord frontend, then Settings, then Access" in without_frontend
+    assert "localhost:8001" not in without_frontend
+
+
+@pytest.mark.sqlite
+async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkeypatch, tmp_path):
+    import subprocess
+    from datetime import timedelta
+
+    from fastapi import Request
+
+    from app.commands import command_transaction
+    from app.database import get_db, request_command_mode
+    from app.main import app
+    from app.models.user_session import UserSession
+    from app.services.identity_service import digest
+    from app.utils.time import utc_now
+
+    module = start_command_module()
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    cwd = module.run_directory(tmp_path)
+    for name in ("WORKCHORD_DEMO_MODE", "WORKCHORD_ADMIN_API_KEY", "WORKCHORD_AUTH_MODE"):
+        monkeypatch.setenv(name, environment[name])
+    monkeypatch.setenv("CORS_ORIGINS", '["https://test"]')
+    get_settings.cache_clear()
+    engine = create_async_engine(environment["DATABASE_URL"])
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    token = "d" * 43
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        async with factory() as db:
+            await seed_demo_workspace(db)
+            db.add(UserSession(session_token_hash=digest(token), ip_address="127.0.0.1", user_agent="demo-browser",
+                               expires_at=utc_now() + timedelta(hours=1)))
+            await db.commit()
+
+        code, expires = module.issue_local_admin_code(environment, cwd)
+        assert len(code) == 8
+        assert timedelta(minutes=4) < expires - utc_now() <= timedelta(minutes=5)
+        printed = module.admin_code_instructions(code, expires, "http://localhost:5173", environment, cwd)
+        fresh = subprocess.run(printed.splitlines()[-1].strip(), shell=True, capture_output=True, text=True, check=True)
+        fresh_code = fresh.stdout.strip()
+        assert len(fresh_code) == 8 and fresh_code != code
+
+        async def demo_db(request: Request):
+            async with factory() as db:
+                async with command_transaction(db, mode=await request_command_mode(request)):
+                    yield db
+
+        previous = app.dependency_overrides.copy()
+        app.dependency_overrides[get_db] = demo_db
+        try:
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test",
+                                         cookies={"workchord_session": token}) as browser:
+                assert (await browser.get("/api/auth/me")).json()["admin"] is False
+                for issued in (code, fresh_code):
+                    confirmed = await browser.post("/api/auth/local-admin/confirm", json={"code": issued})
+                    assert confirmed.status_code == 200, confirmed.text
+                    assert confirmed.json()["local_admin_confirmed"] is True
+                assert (await browser.get("/api/auth/me")).json()["admin"] is True
+                reused = await browser.post("/api/auth/local-admin/confirm", json={"code": code})
+                assert reused.status_code == 403
+        finally:
+            app.dependency_overrides.clear()
+            app.dependency_overrides.update(previous)
+    finally:
+        await engine.dispose()
+        get_settings.cache_clear()

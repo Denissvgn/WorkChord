@@ -1,0 +1,292 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithProviders } from '../../test/renderWithProviders';
+import { adminIdentity, confirmedLocalIdentity, localIdentity, memberIdentity } from '../../test/identityFixtures';
+import { changeAppLanguage } from '../../i18n/i18n';
+import type { SupplierAccount, SupplierCapacityRead } from '../../types/supplierQuota';
+import { QuotaAdministration } from './QuotaAdministration';
+import { checkAllocations } from './quotaAdminModel';
+
+const service = vi.hoisted(() => ({
+    list: vi.fn(),
+    create: vi.fn(),
+    rename: vi.fn(),
+    merge: vi.fn(),
+    setMonthLimit: vi.fn(),
+    observe: vi.fn(),
+    setAllocation: vi.fn(),
+    ledger: vi.fn(),
+    capacity: vi.fn(),
+    setModelWeight: vi.fn(),
+}));
+vi.mock('../../services/supplierQuotaService', () => ({ supplierQuotaService: service }));
+
+const NOW = '2026-12-06T10:00:00Z';
+
+const subscription = (overrides: Partial<SupplierAccount> = {}): SupplierAccount => ({
+    id: 1, key: 'anthropic-claude-code-subscription', name: 'Claude subscription', provider: 'anthropic', harness: 'claude-code',
+    kind: 'subscription', quota_unit: 'percent', currency: null, billing_cycle_day: null,
+    default_target_utilization_percent: '80', state: 'active', created_by: 'auto', revision: 4, created_at: NOW, updated_at: NOW,
+    amounts_visible: true, flagged_runs: null, min_reservation: null, cost_limits: null, dispatch_holds: [],
+    actors: [{ id: 7, name: 'worker', display_name: 'Worker', enabled: true, session_limited_until: null }],
+    windows: [{
+        key: 'weekly', applies_to: [], limit: '100', revision: 2,
+        state: {
+            starts_at: '2026-12-03T00:00:00Z', resets_at: '2026-12-10T00:00:00Z', used: '46', estimated: '0', reserved: '0', remaining: '54',
+            used_percent: '46', remaining_percent: '54', source: 'measured', observed_at: NOW, age_seconds: 600, stale: false, reset_pending: false, revision: 3,
+        },
+    }],
+    ...overrides,
+});
+
+const api = (overrides: Partial<SupplierAccount> = {}): SupplierAccount => ({
+    ...subscription(),
+    id: 2, key: 'anthropic-api', name: 'Anthropic API', kind: 'api', quota_unit: 'cost', currency: 'USD', created_by: 'person',
+    harness: null, revision: 9,
+    actors: [
+        { id: 11, name: 'alpha', display_name: 'Alpha', enabled: true, session_limited_until: null },
+        { id: 12, name: 'beta', display_name: 'Beta', enabled: true, session_limited_until: null },
+    ],
+    windows: [{
+        key: 'month', applies_to: [], limit: '100', revision: 5,
+        state: {
+            starts_at: '2026-12-01T00:00:00Z', resets_at: '2027-01-01T00:00:00Z', used: '30', estimated: '0', reserved: '5', remaining: '65',
+            used_percent: '30', remaining_percent: '65', source: 'measured', observed_at: NOW, age_seconds: 60, stale: false, reset_pending: false, revision: 1,
+        },
+    }],
+    cost_limits: {
+        currency: 'USD', resets_at: '2027-01-01T00:00:00Z', total: '100', spent: '30', reserved: '5', remaining: '65', min_reservation: '1',
+        allocated: '40', unallocated: '60', spent_percent: '30', reserved_percent: '5', allocated_percent: '40', limit_reached: false,
+        allocations: [{
+            actor_id: 11, actor_name: 'Alpha', revision: 3, amount: '40', spent: '20', reserved: '0', remaining: '20',
+            share_of_total_percent: '40', spent_percent: '20', limit_reached: false, updated_at: NOW,
+        }],
+    },
+    ...overrides,
+});
+
+const capacity = (): SupplierCapacityRead => ({
+    computed_at: NOW,
+    agents: [],
+    models: [{
+        status: 'available', reason: null, account_id: 1, quota_unit: 'percent', catalog_key: 'anthropic.claude-opus-5-5.high',
+        available_units: '54', available_hours: '12',
+        weight: { weight_per_hour: '4.5', source: 'measured', person_weight: null, suggested_weight_per_hour: '4.5', sample_count: 5, samples_required: 3, revision: 6 },
+    }],
+});
+
+const renderQuotas = (identity = confirmedLocalIdentity()) => renderWithProviders(<QuotaAdministration />, { identity });
+
+describe('QuotaAdministration', () => {
+    beforeEach(async () => {
+        await changeAppLanguage('en');
+        Object.values(service).forEach(mock => mock.mockReset());
+        service.list.mockResolvedValue([subscription(), api()]);
+        service.capacity.mockResolvedValue(capacity());
+        service.ledger.mockResolvedValue({ items: [], has_more: false, next_before_id: null, limit: 25 });
+        service.setAllocation.mockResolvedValue(api());
+        service.setMonthLimit.mockResolvedValue(api());
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('shows each account with remaining quota, reset time, age and source', async () => {
+        renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        expect(within(account).getByText('Claude subscription')).toBeInTheDocument();
+        expect(within(account).getByTestId('quota-window-remaining-weekly')).toHaveTextContent('Used 46%, remaining 54%');
+        expect(within(account).getByTestId('quota-window-age-weekly')).toHaveTextContent('10 minutes ago');
+        expect(within(account).getByText('Measured by the agent')).toBeInTheDocument();
+        expect(within(account).getByText(/auto|automatically/)).toBeInTheDocument();
+        expect(await within(account).findByTestId('quota-weight-value-anthropic.claude-opus-5-5.high')).toHaveTextContent(/4\.5/);
+    });
+
+    it('marks stale readings, session-limited agents and holds with the reset time', async () => {
+        const state = { ...subscription().windows[0].state!, stale: true, used_percent: '100', remaining_percent: '0' };
+        service.list.mockResolvedValue([subscription({
+            windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 2, state }],
+            actors: [{ id: 7, name: 'worker', display_name: 'Worker', enabled: true, session_limited_until: '2999-01-01T00:00:00Z' }],
+            dispatch_holds: [{ id: 1, reason: 'weekly_exhausted', window_key: 'weekly', applies_to: [], used_percent: '100', resets_at: '2026-12-10T00:00:00Z', since: NOW }],
+        })]);
+        renderQuotas();
+        const banner = await screen.findByTestId('quota-hold-banner');
+        expect(banner).toHaveTextContent(/weekly window is used up/);
+        expect(banner).toHaveTextContent(/Dec 10, 2026/);
+        expect(screen.getAllByText('Stale').length).toBeGreaterThan(0);
+        expect(screen.getByText(/Session limit until/)).toBeInTheDocument();
+    });
+
+    it('lets an admin create an API account', async () => {
+        service.create.mockResolvedValue(api());
+        const { user } = renderQuotas();
+        await user.click(await screen.findByRole('button', { name: 'Add supplier account' }));
+        await user.type(screen.getByLabelText(/^Name/), 'Direct API');
+        await user.type(screen.getByLabelText(/^Provider/), 'anthropic');
+        await user.type(screen.getByLabelText(/^Monthly cost limit/), '250');
+        await user.click(screen.getByRole('button', { name: 'Create account' }));
+        await waitFor(() => expect(service.create).toHaveBeenCalledWith({ name: 'Direct API', provider: 'anthropic', kind: 'api', currency: 'USD', month_limit: 250 }));
+    });
+
+    it('enters an observed quota', async () => {
+        service.observe.mockResolvedValue(subscription());
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Enter an observed quota' }));
+        await user.type(screen.getByLabelText(/^Amount/), '61');
+        await user.click(screen.getByRole('button', { name: 'Save observation' }));
+        await waitFor(() => expect(service.observe).toHaveBeenCalledWith(1, { window_key: 'weekly', used: 61 }));
+    });
+
+    it('refuses allocations above the total before sending, and sends ones that fit after confirmation', async () => {
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-2');
+        const share = within(account).getByLabelText('Share of Beta');
+        await user.type(share, '70');
+        expect(within(account).getByTestId('quota-allocation-sum')).toHaveTextContent(/110.*above the total of \$100/);
+        expect(within(account).getByRole('alert')).toBeInTheDocument();
+        const beta = within(account).getByTestId('quota-allocation-12');
+        expect(within(beta).getByRole('button', { name: 'Set share' })).toBeDisabled();
+        expect(service.setAllocation).not.toHaveBeenCalled();
+
+        await user.clear(share);
+        await user.type(share, '50');
+        expect(within(account).getByTestId('quota-allocation-sum')).toHaveTextContent('Shares add up to $90.00 of $100.00.');
+        await user.click(within(beta).getByRole('button', { name: 'Set share' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByTestId('quota-change-summary')).toHaveTextContent('Set Beta to $50.00.');
+        // A new share needs a reason on the server.
+        expect(within(dialog).getByRole('button', { name: 'Confirm change' })).toBeDisabled();
+        await user.type(within(dialog).getByLabelText(/^Reason/), 'New share for Beta');
+        await user.click(within(dialog).getByRole('button', { name: 'Confirm change' }));
+        await waitFor(() => expect(service.setAllocation).toHaveBeenCalledWith(2, 12, 50, 9, 'New share for Beta'));
+    });
+
+    it('names the old and new amounts when raising the total and requires a reason', async () => {
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-2');
+        await user.type(within(account).getByLabelText(/^New monthly total/), '150');
+        await user.click(within(account).getByRole('button', { name: 'Change total' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(within(dialog).getByTestId('quota-change-summary')).toHaveTextContent('Raise Monthly total from $100.00 to $150.00.');
+        expect(within(dialog).getByText(/confirm your identity/)).toBeInTheDocument();
+        const confirm = within(dialog).getByRole('button', { name: 'Confirm change' });
+        expect(confirm).toBeDisabled();
+        await user.type(within(dialog).getByLabelText(/^Reason/), 'Budget raised for December');
+        await user.click(confirm);
+        await waitFor(() => expect(service.setMonthLimit).toHaveBeenCalledWith(2, 'month', 150, 9, 'Budget raised for December'));
+    });
+
+    it('refuses a total below the shares already given', async () => {
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-2');
+        await user.type(within(account).getByLabelText(/^New monthly total/), '30');
+        expect(within(account).getByRole('button', { name: 'Change total' })).toBeDisabled();
+        expect(within(account).getByText(/below what the agents’ shares already add up to/)).toBeInTheDocument();
+    });
+
+    it('asks when an unmeasured subscription window resets and sends it with the observation', async () => {
+        service.list.mockResolvedValue([subscription({ windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 1, state: null }] })]);
+        service.observe.mockResolvedValue(subscription());
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Enter an observed quota' }));
+        await user.type(screen.getByLabelText(/^Amount/), '30');
+        expect(screen.getByRole('button', { name: 'Save observation' })).toBeDisabled();
+        await user.type(screen.getByLabelText(/^When the window resets/), '2999-01-01T00:00');
+        await user.click(screen.getByRole('button', { name: 'Save observation' }));
+        await waitFor(() => expect(service.observe).toHaveBeenCalledWith(1, { window_key: 'weekly', used: 30, resets_at: new Date('2999-01-01T00:00').toISOString() }));
+    });
+
+    it('reads the accounts again when a write is refused', async () => {
+        service.rename.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'supplier_account_revision_conflict', message: 'changed' } } } });
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Rename' }));
+        const input = screen.getByLabelText(/^Account name/);
+        await user.clear(input);
+        await user.type(input, 'Renamed');
+        const calls = service.list.mock.calls.length;
+        await user.click(screen.getByRole('button', { name: 'Save name' }));
+        await waitFor(() => expect(service.list.mock.calls.length).toBeGreaterThan(calls));
+    });
+
+    it('sets and clears a person weight', async () => {
+        service.setModelWeight.mockResolvedValue(capacity().models[0]);
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        const row = await within(account).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        await user.type(within(row).getByLabelText(/^Weight for/), '5');
+        await user.click(within(row).getByRole('button', { name: 'Set weight' }));
+        await waitFor(() => expect(service.setModelWeight).toHaveBeenCalledWith(1, 'anthropic.claude-opus-5-5.high', 5, 6));
+    });
+
+    it('shows the quota state and no editing controls without admin authority', async () => {
+        service.list.mockResolvedValue([subscription(), api({
+            amounts_visible: false,
+            cost_limits: { ...api().cost_limits!, total: null, spent: null, reserved: null, remaining: null, allocated: null, unallocated: null,
+                allocations: [{ ...api().cost_limits!.allocations[0], amount: null, spent: null, remaining: null }] },
+        })]);
+        renderQuotas(localIdentity());
+        const account = await screen.findByTestId('quota-account-2');
+        expect(screen.getByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'quotas');
+        expect(screen.queryByRole('button', { name: 'Add supplier account' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Rename' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Enter an observed quota' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Show ledger' })).not.toBeInTheDocument();
+        expect(within(account).queryByLabelText(/^Share of/)).not.toBeInTheDocument();
+        expect(within(account).queryByLabelText(/^New monthly total/)).not.toBeInTheDocument();
+        expect(within(account).getByTestId('quota-limit-spent')).toHaveTextContent('30%');
+        expect(within(account).getByTestId('quota-allocation-11')).toHaveTextContent('Share 40% of the total, spent 20%');
+        expect(await within(screen.getByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Set weight' })).not.toBeInTheDocument();
+    });
+
+    it('treats a workspace member and an admin member by the server capability', async () => {
+        renderQuotas(memberIdentity());
+        await screen.findByTestId('quota-account-1');
+        expect(screen.queryByRole('button', { name: 'Add supplier account' })).not.toBeInTheDocument();
+    });
+
+    it('offers the editing controls to a signed-in admin', async () => {
+        renderQuotas(adminIdentity());
+        await screen.findByTestId('quota-account-1');
+        expect(screen.getByRole('button', { name: 'Add supplier account' })).toBeInTheDocument();
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
+    });
+
+    it('uses the locked surface when the server refuses the read', async () => {
+        service.list.mockRejectedValue({ response: { status: 403, data: { detail: 'forbidden' } } });
+        renderQuotas(localIdentity());
+        expect(await screen.findByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'quotas');
+    });
+
+    it('reads the list again every 30 seconds so remaining quota and its age update without a reload', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        renderQuotas();
+        const first = await screen.findByTestId('quota-window-remaining-weekly');
+        expect(first).toHaveTextContent('46');
+        const state = { ...subscription().windows[0].state!, used: '58', used_percent: '58', remaining: '42', remaining_percent: '42', age_seconds: 5 };
+        service.list.mockResolvedValue([subscription({ revision: 5, windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 2, state }] })]);
+        await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+        await waitFor(() => expect(screen.getByTestId('quota-window-remaining-weekly')).toHaveTextContent('58'));
+        expect(screen.getByTestId('quota-window-age-weekly')).toHaveTextContent('0 minutes ago');
+    });
+
+    it('is written in Russian', async () => {
+        await changeAppLanguage('ru');
+        renderQuotas();
+        expect(await screen.findByRole('button', { name: 'Добавить аккаунт поставщика' })).toBeInTheDocument();
+        expect(screen.getByTestId('quota-window-age-weekly')).toHaveTextContent('10 минут назад');
+        await changeAppLanguage('en');
+    });
+});
+
+describe('checkAllocations', () => {
+    it('replaces saved shares with drafts and reports the excess', () => {
+        const saved = [{ actorId: 1, amount: 40 }, { actorId: 2, amount: null }];
+        expect(checkAllocations(100, saved, {})).toMatchObject({ allocated: 40, over: 0, ok: true });
+        expect(checkAllocations(100, saved, { 2: '60' })).toMatchObject({ allocated: 100, over: 0, ok: true });
+        expect(checkAllocations(100, saved, { 2: '60.5' })).toMatchObject({ over: 0.5, ok: false });
+        expect(checkAllocations(100, saved, { 1: '10', 2: '60' })).toMatchObject({ allocated: 70, ok: true });
+        expect(checkAllocations(null, saved, {}).ok).toBe(false);
+    });
+});

@@ -1,0 +1,91 @@
+import type {
+    AgentActorRosterItem,
+    AgentModelBinding,
+    ModelCard,
+    ModelCardPricing,
+    SupplierCapacity,
+} from '../../types/agent';
+import type { Task } from '../../types/task';
+
+export interface ModelCardFilters {
+    provider: string;
+    domain: string;
+    modality: string;
+    /** The most a card may charge per million input tokens; empty for no limit. */
+    maxInputPrice: string;
+}
+
+export const EMPTY_CARD_FILTERS: ModelCardFilters = { provider: '', domain: '', modality: '', maxInputPrice: '' };
+
+/** A card with no price states none, so a price limit leaves it out rather than treating it as free. */
+export const filterCards = (cards: ModelCard[], filters: ModelCardFilters): ModelCard[] => {
+    const limit = filters.maxInputPrice.trim() === '' ? null : Number(filters.maxInputPrice);
+    return cards.filter(card => {
+        if (filters.provider && card.provider !== filters.provider) return false;
+        if (filters.domain && !card.domain_strengths.some(strength => strength.domain === filters.domain)) return false;
+        if (filters.modality && !card.modalities.includes(filters.modality)) return false;
+        if (limit !== null && Number.isFinite(limit)) {
+            if (!card.pricing || Number(card.pricing.input_per_million) > limit) return false;
+        }
+        return true;
+    });
+};
+
+export const distinctCardValues = (cards: ModelCard[], pick: (card: ModelCard) => string[]) => (
+    [...new Set(cards.flatMap(pick))].sort((a, b) => a.localeCompare(b))
+);
+
+const CAPABILITY_DOMAINS: Record<string, string> = { code: 'coding', review: 'review', docs: 'writing', research: 'research', data: 'extraction' };
+
+/** The domain a task asks for: an explicit `domain:` label, else the one its capability label implies. */
+export const taskCardDomain = (task: Pick<Task, 'tags'>): string => {
+    const tags = task.tags ?? [];
+    const explicit = tags.find(tag => tag.startsWith('domain:'));
+    if (explicit) return explicit.slice('domain:'.length).trim().toLowerCase();
+    const capability = tags.find(tag => tag.startsWith('cap:'));
+    return capability ? CAPABILITY_DOMAINS[capability.slice('cap:'.length)] ?? '' : '';
+};
+
+export interface CardAgent {
+    binding: AgentModelBinding;
+    actor: AgentActorRosterItem | null;
+    capacity: SupplierCapacity | null;
+    /** The binding can take the work now: it and its agent are enabled and the binding is selectable. */
+    chooseable: boolean;
+}
+
+/** The agents bound to the routing entries a card describes, with what each can still take. */
+export const cardAgents = (card: ModelCard, bindings: AgentModelBinding[], actors: AgentActorRosterItem[]): CardAgent[] => (
+    bindings
+        .filter(binding => binding.enabled && binding.model_catalog_key !== null && card.catalog_keys.includes(binding.model_catalog_key))
+        .map(binding => {
+            const actor = actors.find(item => item.id === binding.actor_id) ?? null;
+            return {
+                binding,
+                actor,
+                capacity: binding.capacity ?? null,
+                chooseable: binding.enabled && binding.selectable && actor !== null && actor.enabled,
+            };
+        })
+);
+
+const toNumber = (value: string | number | null | undefined) => {
+    if (value === null || value === undefined) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+};
+
+/** Hours and percent are all a planning reader may see of capacity; money amounts are never read here. */
+export const capacityFigures = (capacity: SupplierCapacity | null) => {
+    if (!capacity) return { status: 'unknown' as const, hours: null, percent: null };
+    const window = capacity.windows?.find(item => item.key === capacity.binding_window) ?? null;
+    return { status: capacity.status, hours: toNumber(capacity.available_hours), percent: toNumber(window?.remaining_percent) };
+};
+
+export const formatPrice = (value: string, pricing: Pick<ModelCardPricing, 'currency'>, language?: string) => {
+    const amount = Number(value);
+    const text = Number.isFinite(amount)
+        ? new Intl.NumberFormat(language, { maximumFractionDigits: 4 }).format(amount)
+        : value;
+    return `${pricing.currency} ${text}`;
+};

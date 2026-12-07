@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:187`
+**Location:** `backend/app/services/supplier_quota_service.py:190`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -32,7 +32,8 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 | `current_state` | *(async)* `(account: SupplierAccount, window: SupplierQuotaWindow, at: datetime, *, actor_id: Optional[int] = None) -> Optional[SupplierQuotaWindowState]` | — | The window's instance containing ``at``, materializing a passed reset. Call under the account lock. |
 | `_set_actor` | *(async)* `(actor_id: int, **values: Any) -> None` | — | Change only the supplier columns of an actor; callers check who may. |
 | `_state_view` | `(account: SupplierAccount, window: SupplierQuotaWindow, state: Optional[SupplierQuotaWindowState], now: datetime, amounts: bool) -> Optional[dict]` | — | — |
-| `account_view` | *(async)* `(account: SupplierAccount, *, access: str = FULL, now: Optional[datetime] = None) -> dict[str, Any]` | — | — |
+| `account_view` | *(async)* `(account: SupplierAccount, *, access: str = FULL, now: Optional[datetime] = None, viewer: Optional[AgentActor] = None) -> dict[str, Any]` | — | — |
+| `_worker_view` | *(async)* `(account: SupplierAccount, view: dict[str, Any], viewer: Optional[AgentActor], now: datetime) -> dict[str, Any]` | — | What a worker sees of its account: itself, the windows for its models, its own allocation and refusals. |
 | `session_limit` | `(actor: AgentActor, now: Optional[datetime] = None) -> Optional[datetime]` | `@staticmethod` | The reported session limit while it lasts; a passed limit reads as cleared. |
 | `list_accounts` | *(async)* `(*, access: str = FULL) -> list[dict[str, Any]]` | — | — |
 | `get_account` | *(async)* `(account_id: int, *, access: str = FULL) -> dict[str, Any]` | — | — |
@@ -62,18 +63,18 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 ```mermaid
 flowchart LR
     n0["SupplierQuotaService (backend/app/services/supplier_quota_service.py)"]
-    n1["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n2["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n3["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
-    n4["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n5["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
-    n6["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n7["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
-    n8["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
-    n9["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
-    n10["resolve_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n11["unlink_supplier_actor (backend/app/routers/supplier_accounts.py)"]
-    n12["update_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n1["get_supplier_quota (backend/app/mcp_agent_tools.py)"]
+    n2["report_supplier_quota (backend/app/mcp_agent_tools.py)"]
+    n3["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n4["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n5["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
+    n6["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n7["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
+    n8["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n9["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
+    n10["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
+    n11["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
+    n12["resolve_supplier_account (backend/app/routers/supplier_accounts.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -87,8 +88,8 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/supplier_quota_service.md"
-    click n1 "../modules/supplier_accounts.md"
-    click n2 "../modules/supplier_accounts.md"
+    click n1 "../modules/mcp_agent_tools.md"
+    click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/supplier_accounts.md"
     click n4 "../modules/supplier_accounts.md"
     click n5 "../modules/supplier_accounts.md"
@@ -105,12 +106,14 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_quota_service](../modules/supplier_quota_service.md) | 38 | — |
+| [supplier_quota_service](../modules/supplier_quota_service.md) | 39 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `get_supplier_quota` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `report_supplier_quota` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `get_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `link_supplier_actor` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
@@ -121,7 +124,5 @@ flowchart LR
 | `record_supplier_observation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `resolve_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
-| `unlink_supplier_actor` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
-| `update_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
