@@ -192,13 +192,13 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | recover_principal | require_workspace_admin_authority | 662 | `require_workspace_admin_authority(db.info.get(...))` |
-| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | recover_principal | db.info.get (backend/app/routers/identity.py:recover_principal) | 662 | `db.info.get('authority')` |
 | recover_principal | require_identity_writes | 663 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
 | recover_principal | internal_authority | 665 | `internal_authority(db)` |

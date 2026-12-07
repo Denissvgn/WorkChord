@@ -117,7 +117,7 @@ if [ -f "$env_file" ]; then
 fi
 
 # Optional operator settings that survive every rewrite of the environment file.
-carried_setting_names="WORKCHORD_AUTH_MODE MODEL_AWARE_ROUTING_MODE AGENT_TEAM_CREDENTIAL_SINK_REF AGENT_SKILL_BUNDLES_PUBLIC AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256 CORS_ORIGINS AGENT_LAST_SEEN_INTERVAL_SECONDS TRUSTED_PROXY_IPS"
+carried_setting_names="WORKCHORD_AUTH_MODE MODEL_AWARE_ROUTING_MODE AGENT_TEAM_CREDENTIAL_SINK_REF AGENT_SKILL_BUNDLES_PUBLIC AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256 CORS_ORIGINS PUBLIC_BASE_URL PUBLIC_TLS_CERTIFICATE_PATH PUBLIC_TLS_FINGERPRINT_SHA256 AGENT_LAST_SEEN_INTERVAL_SECONDS TRUSTED_PROXY_IPS OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI WORKCHORD_DEX_CONFIG_FILE WORKCHORD_DEX_TLS_DIR WORKCHORD_DEX_CA_BUNDLE_FILE WORKCHORD_DEX_ISSUER_HOST WORKCHORD_DEX_HTTP_PORT"
 
 # An optional credential sink in the server's own folder: a private directory
 # that is mounted into the backend. It is created here, never by Docker.
@@ -126,6 +126,16 @@ if [ -n "${WORKCHORD_CREDENTIAL_SINK_HOST_DIR:-}" ]; then
     sink_overlay="-f docker-compose.credential-sink.yml"
     mkdir -p "$WORKCHORD_CREDENTIAL_SINK_HOST_DIR"
     chmod 700 "$WORKCHORD_CREDENTIAL_SINK_HOST_DIR"
+fi
+
+# An optional local OpenID Connect provider (Dex) for managed sign-in, through
+# docker-compose.dex.yml. Its configuration, TLS files and CA bundle are
+# host-owned files outside the repository.
+identity_overlay=""
+identity_services=""
+if [ -n "${WORKCHORD_DEX_CONFIG_FILE:-}" ]; then
+    identity_overlay="-f docker-compose.dex.yml"
+    identity_services="dex"
 fi
 
 random_hex() {
@@ -243,6 +253,7 @@ compose() {
         -f docker-compose.yml \
         -f docker-compose.server.yml \
         $sink_overlay \
+        $identity_overlay \
         --profile autonomy \
         "$@"
 }
@@ -254,13 +265,13 @@ if [ "$isolated" = "true" ]; then
 fi
 compose config --quiet
 if [ "$isolated" = "true" ]; then compose pull postgres; fi
-compose pull openbao evidence-store evidence-store-bootstrap valkey
+compose pull openbao evidence-store evidence-store-bootstrap valkey $identity_services
 compose build backend frontend
 if [ "$isolated" = "true" ]; then
     compose config --images >"$runtime_dir/images.txt"
     python3 "$script_dir/isolated_rehearsal.py" images --runtime-root "$runtime_dir" <"$runtime_dir/images.txt"
 fi
-compose up --detach --wait --wait-timeout 180 postgres openbao evidence-store valkey
+compose up --detach --wait --wait-timeout 180 postgres openbao evidence-store valkey $identity_services
 downtime_started_at="$(date -u +%s)"
 compose stop frontend delivery-worker backend
 compose run --rm --no-deps database-bootstrap

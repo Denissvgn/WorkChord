@@ -144,7 +144,7 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | callback | get_settings | 243 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | callback | IdentityService(…).finish_login | 244 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
 | callback | IdentityService | 244 | `IdentityService(db)` |
 | callback | request.cookies.get | 244 | `request.cookies.get('workchord_login')` |

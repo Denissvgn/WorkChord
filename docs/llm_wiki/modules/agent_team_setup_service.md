@@ -40,6 +40,7 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `app.services.agent_team_credentials` | `CredentialDeliveryError`, `AgentTeamCredentialSink`, `FilesystemAgentTeamCredentialSink` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.identity_service` | `bind_verified_system`, `bind_verified_system` |
+| `app.services.network_access` | `build_network_access` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `timedelta` |
@@ -71,7 +72,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (27) |
-| Outbound | `backend` (20) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -79,17 +80,17 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 124 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
-| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 139 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
-| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 150 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
-| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 155 | — | Current topology/revision and active member set for exact-actor routing. |
-| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 256 | — | Reconcile one portable topology without making the UI a control plane. |
+| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 125 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
+| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 140 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
+| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 151 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
+| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 156 | — | Current topology/revision and active member set for exact-actor routing. |
+| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 257 | — | Reconcile one portable topology without making the UI a control plane. |
 
 ## Functions
 

@@ -197,7 +197,7 @@ flowchart LR
 | ProjectGitHubRepositoryService.list_for_project | require_project | 34 | `require_project(self.db, project_id, 'read')` |
 | require_project | db.info.get | 98 | `db.info.get('authority')` |
 | require_project | get_settings | 100 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
 | require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |

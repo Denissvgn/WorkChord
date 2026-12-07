@@ -1,0 +1,63 @@
+# Template for the Dex provider in docker-compose.dex.yml. Copy it to a
+# host-owned file outside the repository (WORKCHORD_DEX_CONFIG_FILE), replace
+# every REPLACE_ value, and never commit the copy: it holds password hashes.
+# See docs/runbooks/lan-managed-sign-in.md.
+
+# The exact issuer URL. WorkChord's OIDC_ISSUER_URL must be the same string.
+# The port is the canonical HTTPS port; the web.https listener below uses it.
+issuer: https://REPLACE_HOST:8443/dex
+
+storage:
+  type: sqlite3
+  config:
+    file: /var/dex/dex.db
+
+web:
+  # Plain HTTP for the host TLS proxy only (published on 127.0.0.1).
+  http: 0.0.0.0:5556
+  # HTTPS for the backend inside the Compose identity network. Listen on the
+  # canonical port so the issuer URL resolves to this listener there.
+  https: 0.0.0.0:8443
+  tlsCert: /etc/dex/tls/fullchain.pem
+  tlsKey: /etc/dex/tls/privkey.pem
+
+telemetry:
+  http: 0.0.0.0:5558
+
+signer:
+  type: local
+  config:
+    keysRotationPeriod: 6h
+    algorithm: RS256
+
+expiry:
+  idTokens: 1h
+  authRequests: 10m
+
+logger:
+  level: info
+  format: text
+
+oauth2:
+  responseTypes: [code]
+  skipApprovalScreen: true
+  passwordConnector: local
+
+staticClients:
+  - id: workchord
+    name: WorkChord
+    # Read from the container environment (OIDC_CLIENT_SECRET in server.env).
+    secretEnv: WORKCHORD_DEX_CLIENT_SECRET
+    redirectURIs:
+      - https://REPLACE_HOST:8443/api/auth/callback
+
+enablePasswordDB: true
+
+# One entry per person. userID is the durable identity WorkChord links to:
+# never change or reuse it. Create the hash with
+#   htpasswd -nBC 12 "" | tr -d ':\n'
+staticPasswords:
+  - email: REPLACE_PERSON@example.invalid
+    username: REPLACE_PERSON
+    userID: REPLACE_WITH_A_NEW_UUID
+    hash: "REPLACE_WITH_BCRYPT_HASH"

@@ -135,17 +135,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_assignments_page | service.list_assignments_for_people_page | 903 | `service.list_assignments_for_people_page(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
-| list_agent_assignments_page | service.list_assignments_page | 907 | `service.list_assignments_page(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
-| list_agent_assignments_page | _handle_agent_error | 912 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 404 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 406 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 406 | `str(exc)` |
-| _handle_agent_error | str | 408 | `str(exc)` |
-| _handle_agent_error | HTTPException | 410 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 411 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 412 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 412 | `exc.detail(data not statically known)` |
+| list_agent_assignments_page | service.list_assignments_for_people_page | 904 | `service.list_assignments_for_people_page(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
+| list_agent_assignments_page | service.list_assignments_page | 908 | `service.list_assignments_page(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
+| list_agent_assignments_page | _handle_agent_error | 913 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 405 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 407 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 407 | `str(exc)` |
+| _handle_agent_error | str | 409 | `str(exc)` |
+| _handle_agent_error | HTTPException | 411 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 412 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 413 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 413 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -155,14 +155,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_for_people_page` | 903 |
-| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_page` | 907 |
-| external_call | `_handle_agent_error` | `isinstance` | 404 |
-| external_call | `_handle_agent_error` | `getattr` | 406 |
-| external_call | `_handle_agent_error` | `HTTPException` | 410 |
-| external_call | `_handle_agent_error` | `isinstance` | 411 |
-| external_call | `_handle_agent_error` | `HTTPException` | 412 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 412 |
+| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_for_people_page` | 904 |
+| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_page` | 908 |
+| external_call | `_handle_agent_error` | `isinstance` | 405 |
+| external_call | `_handle_agent_error` | `getattr` | 407 |
+| external_call | `_handle_agent_error` | `HTTPException` | 411 |
+| external_call | `_handle_agent_error` | `isinstance` | 412 |
+| external_call | `_handle_agent_error` | `HTTPException` | 413 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 413 |
 | step_limit | `list_agent_assignments_page` | `first 12 steps` | 0 |
 
 ## Behavior
