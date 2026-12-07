@@ -6,10 +6,10 @@
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `identity_service.IdentityService`
-2. `session_service.get_client_ip`
-3. `session_service._cookie_options`
-4. `config.get_settings`
+1. `config.get_settings`
+2. `identity_service.IdentityService`
+3. `session_service.get_client_ip`
+4. `session_service._cookie_options`
 
 ## Touches
 

@@ -15,12 +15,10 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue`, `MemberConnection` | Specifier | compiler-dependent |
 | `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
-| `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/agent` | `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole`, `ModelEffort` | Declaration | erased |
-| `../../utils/adminAccess` | `hasAdminApiKey` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/modelRouting` | `createAgentCommandMetadata` | — | compiler-dependent |
 | `../admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
@@ -68,7 +66,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (22) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -76,16 +74,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 32 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 41 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 73 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 79 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 30 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 39 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 71 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 77 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

@@ -121,7 +121,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 775 interactions; 745 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 193 (192 omitted); unresolved 1 of 307 (306 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 191 (190 omitted); unresolved 1 of 307 (306 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 2 |
-> Omission summary shows 8 of 149 groups; 141 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 148 groups; 140 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +148,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 276; effect analysis evaluated: 156, partial: 19, unavailable: 101. Counts include steps omitted from the displayed trace.
+Source steps: 278; effect analysis evaluated: 158, partial: 19, unavailable: 101. Counts include steps omitted from the displayed trace.
 
-Collector observations for 175 source steps with known totals: observed: 1156, emitted: 976, omitted: 180. Unavailable totals are excluded.
+Collector observations for 177 source steps with known totals: observed: 1161, emitted: 980, omitted: 181. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -241,7 +241,7 @@ flowchart LR
 | _main | parser.add_argument | 343 | `parser.add_argument('command', choices=[...])` |
 | _main | parser.parse_args | 344 | `parser.parse_args(argv)` |
 | _main | get_settings | 348 | `get_settings(data not statically known)` |
-| get_settings | Settings | 539 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | _main | print | 350 | `print('Refused: set WORKCHORD_DEMO_MODE=true to seed a demo workspace.', file=sys.stderr)` |
 | _main | async_session_maker | 353 | `async_session_maker(data not statically known)` |
 

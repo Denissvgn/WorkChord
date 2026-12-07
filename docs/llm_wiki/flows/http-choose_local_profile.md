@@ -135,15 +135,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| choose_local_profile | get_settings | 203 | `get_settings(data not statically known)` |
-| get_settings | Settings | 539 | `Settings(data not statically known)` |
-| choose_local_profile | AuthorityError | 204 | `AuthorityError('local_profile_unavailable', 'Signed-in accounts are linked to a work profile by an operator.', 409)` |
-| choose_local_profile | local_work_profile | 205 | `local_work_profile(db, data.profile_id)` |
-| local_work_profile | internal_authority | 59 | `internal_authority(db)` |
-| internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
-| local_work_profile | db.get | 60 | `db.get(TeamMemberProfile, profile_id)` |
-| choose_local_profile | AuthorityError | 207 | `AuthorityError('profile_not_found', 'Choose an existing person profile.', 404)` |
-| choose_local_profile | commit_or_flush | 209 | `commit_or_flush(db)` |
+| choose_local_profile | get_settings | 217 | `get_settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| choose_local_profile | AuthorityError | 218 | `AuthorityError('local_profile_unavailable', 'Signed-in accounts are linked to a work profile by an operator.', 409)` |
+| choose_local_profile | local_work_profile | 219 | `local_work_profile(db, data.profile_id)` |
+| local_work_profile | internal_authority | 63 | `internal_authority(db)` |
+| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| local_work_profile | db.get | 64 | `db.get(TeamMemberProfile, profile_id)` |
+| choose_local_profile | AuthorityError | 221 | `AuthorityError('profile_not_found', 'Choose an existing person profile.', 404)` |
+| choose_local_profile | commit_or_flush | 223 | `commit_or_flush(db)` |
 | commit_or_flush | current_command | 104 | `current_command(db)` |
 | current_command | getattr | 98 | `getattr(db, 'info', None)` |
 
@@ -155,8 +155,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 114 |
-| unresolved_call | `local_work_profile` | `db.get` | 60 |
+| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `local_work_profile` | `db.get` | 64 |
 | external_call | `current_command` | `getattr` | 98 |
 | step_limit | `choose_local_profile` | `first 12 steps` | 0 |
 

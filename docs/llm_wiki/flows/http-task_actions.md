@@ -124,9 +124,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1872 interactions; 1842 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1873 interactions; 1843 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 476 (475 omitted); unresolved 1 of 944 (943 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 477 (476 omitted); unresolved 1 of 944 (943 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

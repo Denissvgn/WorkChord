@@ -154,17 +154,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_agent_actor | require_scope | 772 | `require_scope(actor, 'admin')` |
-| require_scope | actor_has_scope | 119 | `actor_has_scope(actor, scope)` |
+| update_agent_actor | require_scope | 832 | `require_scope(actor, 'admin')` |
+| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 120 | `AgentPermissionError(...)` |
-| update_agent_actor | service.db.get | 773 | `service.db.get(AgentActor, actor_id)` |
-| update_agent_actor | ValueError | 774 | `ValueError('Agent actor not found')` |
-| update_agent_actor | service.update_actor | 775 | `service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)` |
-| update_agent_actor | _handle_agent_error | 777 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 344 | `isinstance(exc, AgentPermissionError)` |
+| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
+| update_agent_actor | service.db.get | 833 | `service.db.get(AgentActor, actor_id)` |
+| update_agent_actor | ValueError | 834 | `ValueError('Agent actor not found')` |
+| update_agent_actor | service.update_actor | 835 | `service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)` |
+| update_agent_actor | _handle_agent_error | 837 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 404 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -176,10 +176,10 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 93 |
 | external_call | `actor_scopes` | `isinstance` | 96 |
-| unresolved_call | `update_agent_actor` | `service.db.get` | 773 |
-| external_call | `update_agent_actor` | `ValueError` | 774 |
-| unresolved_call | `update_agent_actor` | `service.update_actor` | 775 |
-| external_call | `_handle_agent_error` | `isinstance` | 344 |
+| unresolved_call | `update_agent_actor` | `service.db.get` | 833 |
+| external_call | `update_agent_actor` | `ValueError` | 834 |
+| unresolved_call | `update_agent_actor` | `service.update_actor` | 835 |
+| external_call | `_handle_agent_error` | `isinstance` | 404 |
 | step_limit | `update_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

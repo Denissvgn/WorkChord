@@ -2,7 +2,7 @@
 
 **Entry point:** `import_new_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 29 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 30 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [export](../modules/export.md)
 - [github_links](../modules/github_links.md)
+- [http_authority](../modules/http_authority.md)
 - [import_parser](../modules/import_parser.md)
 - [import_planning_service](../modules/import_planning_service.md)
 - [import_review_service](../modules/import_review_service.md)
@@ -69,13 +70,13 @@ sequenceDiagram
     participant p19 as _process_import
     participant p20 as prospective_member_profiles
     participant p21 as _sort_key
-    participant p22 as inspect_allocation_history
-    participant p23 as lock_planning
-    participant p24 as transfer_iteration_ids
-    participant p25 as process_reactivation_checks
-    participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as check_pending_prerequisites
-    participant p28 as parse_team_members_text
+    participant p22 as require_workspace_admin_authority
+    participant p23 as inspect_allocation_history
+    participant p24 as lock_planning
+    participant p25 as transfer_iteration_ids
+    participant p26 as process_reactivation_checks
+    participant p27 as DeliveryDependencyService.reconcile
+    participant p28 as check_pending_prerequisites
     participant p29 as len (backend/app/routers/export.py:_read_json_upload)
     participant p30 as file.read
     p0->>p1: _validate_import_data
@@ -99,18 +100,18 @@ sequenceDiagram
     p4->>p19: _process_import
     p9->>p20: prospective_member_profiles
     p13->>p21: _sort_key
-    p15->>p22: inspect_allocation_history
-    p15->>p23: lock_planning
-    p15->>p24: transfer_iteration_ids
-    p14->>p25: process_reactivation_checks
-    p14->>p26: DeliveryDependencyService.reconcile
-    p14->>p27: check_pending_prerequisites
-    p20->>p28: parse_team_members_text
+    p17->>p22: require_workspace_admin_authority
+    p15->>p23: inspect_allocation_history
+    p15->>p24: lock_planning
+    p15->>p25: transfer_iteration_ids
+    p14->>p26: process_reactivation_checks
+    p14->>p27: DeliveryDependencyService.reconcile
+    p14->>p28: check_pending_prerequisites
     p3-->>p29: len (backend/app/routers/export.py:_read_json_upload)(content)
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 862 interactions; 832 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 865 interactions; 835 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 269 (268 omitted); unresolved 1 of 402 (401 omitted). These counts cover the captured static trace.
 
@@ -126,7 +127,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | unresolved | 4 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | external | 15 |
 | `backend/app/services/import_review_service.py:apply_reviewed_import` | 53 | [backend/app/services/import_review_service.py](../modules/import_review_service.md) | internal | 5 |
-> Omission summary shows 8 of 180 groups; 172 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 182 groups; 174 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 192; effect analysis evaluated: 124, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
+Source steps: 195; effect analysis evaluated: 126, partial: 8, unavailable: 61. Counts include steps omitted from the displayed trace.
 
-Collector observations for 132 source steps with known totals: observed: 711, emitted: 678, omitted: 33. Unavailable totals are excluded.
+Collector observations for 134 source steps with known totals: observed: 721, emitted: 688, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

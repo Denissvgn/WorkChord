@@ -14,6 +14,7 @@ A revision conflict exposes the current revision; taking the latest keeps the dr
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
+| `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `ModelEffort` | Declaration | erased |
@@ -75,7 +76,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (28) |
+| Outbound | `frontend` (29) |
 
 ### External packages
 
@@ -83,17 +84,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 50 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 73 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 90 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 100 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 167 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 51 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 74 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 91 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 101 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 168 | — | — |
 
 ## Functions
 

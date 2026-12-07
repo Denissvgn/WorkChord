@@ -1,6 +1,6 @@
 # AgentReworkHandoff
 
-**Location:** `backend/app/schemas/agent.py:576`
+**Location:** `backend/app/schemas/agent.py:577`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

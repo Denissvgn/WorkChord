@@ -51,6 +51,7 @@ flowchart LR
     n1 --> n2
     n1 --> n5
     n1 --> n6
+    n4 --> n2
     n4 --> n3
     click n0 "../modules/CapacitySection.test.md"
     click n1 "../modules/CapacitySection.md"

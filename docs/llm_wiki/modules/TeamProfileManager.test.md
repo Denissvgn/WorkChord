@@ -11,10 +11,11 @@ _Auto-generated from `frontend/src/components/team/TeamProfileManager.test.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
+| `../../test/adminSession` | `grantTestAdmin`, `revokeTestAdmin`, `testAdminIdentity` | — | compiler-dependent |
+| `../../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamStatus` | Declaration | erased |
 | `../../types/team` | `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileUpdate` | Declaration | erased |
-| `../../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `../feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `DirectoryRow` | Specifier | compiler-dependent |
@@ -49,13 +50,14 @@ flowchart LR
     n3["frontend/src/components/team/TeamProfileManager.test.tsx"]
     n4["frontend/src/components/team/TeamProfileManager.tsx"]
     n5["frontend/src/i18n/i18n.ts"]
-    n6["frontend/src/test/renderWithProviders.tsx"]
-    n7["frontend/src/types/agent.ts"]
-    n8["frontend/src/types/team.ts"]
-    n9["frontend/src/utils/adminAccess.ts"]
-    n1 --> n7
-    n1 --> n8
-    n2 --> n8
+    n6["frontend/src/test/adminSession.ts"]
+    n7["frontend/src/test/identityFixtures.ts"]
+    n8["frontend/src/test/renderWithProviders.tsx"]
+    n9["frontend/src/types/agent.ts"]
+    n10["frontend/src/types/team.ts"]
+    n1 --> n9
+    n1 --> n10
+    n2 --> n10
     n3 --> n0
     n3 --> n1
     n3 --> n2
@@ -65,22 +67,26 @@ flowchart LR
     n3 --> n7
     n3 --> n8
     n3 --> n9
+    n3 --> n10
     n4 --> n1
     n4 --> n2
-    n4 --> n7
-    n4 --> n8
-    n6 --> n0
-    n6 --> n5
+    n4 --> n9
+    n4 --> n10
+    n6 --> n7
+    n8 --> n0
+    n8 --> n5
+    n8 --> n6
     click n0 "../modules/ToastProvider.md"
     click n1 "../modules/directoryModel.md"
     click n2 "../modules/roleAssignmentModes.md"
     click n3 "../modules/TeamProfileManager.test.md"
     click n4 "../modules/TeamProfileManager.md"
     click n5 "../modules/i18n.md"
-    click n6 "../modules/renderWithProviders.md"
-    click n7 "../modules/types_agent.md"
-    click n8 "../modules/types_team.md"
-    click n9 "../modules/adminAccess.md"
+    click n6 "../modules/adminSession.md"
+    click n7 "../modules/identityFixtures.md"
+    click n8 "../modules/renderWithProviders.md"
+    click n9 "../modules/types_agent.md"
+    click n10 "../modules/types_team.md"
 ```
 
 ### Internal neighbors
@@ -92,10 +98,11 @@ flowchart LR
 | Outbound | [roleAssignmentModes](../modules/roleAssignmentModes.md) |
 | Outbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [adminSession](../modules/adminSession.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_team](../modules/types_team.md) |
-| Outbound | [adminAccess](../modules/adminAccess.md) |
 
 ### External packages
 

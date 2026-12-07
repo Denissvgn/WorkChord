@@ -1,6 +1,6 @@
 # SavedInPart
 
-**Location:** `frontend/src/pages/SettingsPage.tsx:61`
+**Location:** `frontend/src/pages/SettingsPage.tsx:63`
 **Kind:** Interface
 **Bases:** —
 **Module:** [SettingsPage](../modules/SettingsPage.md)

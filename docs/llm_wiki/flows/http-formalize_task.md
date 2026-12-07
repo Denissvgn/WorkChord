@@ -2,7 +2,19 @@
 
 **Entry point:** `formalize_task` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [query_limits](../modules/query_limits.md), [routers_llm](../modules/routers_llm.md), [task_hierarchy_service](../modules/task_hierarchy_service.md), [task_service](../modules/task_service.md)
+**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 5 more
+
+**Complete modules touched:**
+
+- [app_maintenance](../modules/app_maintenance.md)
+- [authority](../modules/authority.md)
+- [config](../modules/config.md)
+- [identity_service](../modules/identity_service.md)
+- [models_identity](../modules/models_identity.md)
+- [query_limits](../modules/query_limits.md)
+- [routers_llm](../modules/routers_llm.md)
+- [task_hierarchy_service](../modules/task_hierarchy_service.md)
+- [task_service](../modules/task_service.md)
 
 ## Call sequence
 
@@ -13,78 +25,84 @@
 sequenceDiagram
     participant p0 as formalize_task
     participant p1 as TaskService.get_by_id
-    participant p2 as TaskService
-    participant p3 as TaskService._load_iteration_tree
-    participant p4 as TaskHierarchyService._load_iteration_tree
-    participant p5 as TaskHierarchyService
-    participant p6 as CollectionLimitExceededError
-    participant p7 as TaskHierarchyService._task_graph_query
-    participant p8 as HTTPException
-    participant p9 as db.rollback
-    participant p10 as llm_service.formalize_task
-    participant p11 as (…).first
-    participant p12 as self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)
-    participant p13 as select(…).where (backend/app/services/task…e.py:TaskService.get_by_id)
-    participant p14 as select (backend/app/services/task…e.py:TaskService.get_by_id)
-    participant p15 as tasks_by_id.get
-    participant p16 as select(…).where(…).limit
-    participant p17 as select(…).where (backend/app/services/task…rvice._load_iteration_tree)
-    participant p18 as select (backend/app/services/task…rvice._load_iteration_tree)
-    participant p19 as len
-    participant p20 as (…).all
-    participant p21 as self.db.scalars
-    participant p22 as self.db.execute (backend/app/services/task…rvice._load_iteration_tree)
-    participant p23 as self._task_graph_query(…).limit
-    participant p24 as list
-    participant p25 as result.scalars().all
-    participant p26 as result.scalars
-    participant p27 as self.load_owner_names
-    participant p28 as select(…).where(…).options(…).order_by
+    participant p2 as _record_authoring_call
+    participant p3 as TaskService
+    participant p4 as acting_principal_id
+    participant p5 as TaskService._load_iteration_tree
+    participant p6 as TaskHierarchyService._load_iteration_tree
+    participant p7 as local_work_profile
+    participant p8 as require_identity_writes
+    participant p9 as get_settings
+    participant p10 as internal_authority
+    participant p11 as CommandAudit
+    participant p12 as TaskHierarchyService
+    participant p13 as Principal
+    participant p14 as IdentitySubject
+    participant p15 as MaintenanceModeError
+    participant p16 as CollectionLimitExceededError
+    participant p17 as TaskHierarchyService._task_graph_query
+    participant p18 as Settings
+    participant p19 as HTTPException
+    participant p20 as llm_service.formalize_task
+    participant p21 as (…).first
+    participant p22 as db.rollback
+    participant p23 as self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)
+    participant p24 as db.info.get (backend/app/routers/llm.py:_record_authoring_call)
+    participant p25 as select(…).where (backend/app/services/task…e.py:TaskService.get_by_id)
+    participant p26 as select (backend/app/services/task…e.py:TaskService.get_by_id)
+    participant p27 as db.add (backend/app/routers/llm.py:_record_authoring_call)
+    participant p28 as tasks_by_id.get
+    participant p29 as db.commit
+    participant p30 as db.info.get (backend/app/services/iden…ice.py:acting_principal_id)
     p0->>p1: TaskService.get_by_id
-    p0->>p2: TaskService
-    p1->>p3: TaskService._load_iteration_tree
-    p3->>p4: TaskHierarchyService._load_iteration_tree
-    p3->>p5: TaskHierarchyService
-    p4->>p6: CollectionLimitExceededError
-    p4->>p7: TaskHierarchyService._task_graph_query
-    p0-->>p8: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p9: db.rollback
-    p0-->>p10: llm_service.formalize_task(title=title, description=description, context=data.context)
-    p1-->>p11: (…).first
-    p1-->>p12: self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)(...)
-    p1-->>p13: select(…).where (backend/app/services/task…e.py:TaskService.get_by_id)(...)
-    p1-->>p14: select (backend/app/services/task…e.py:TaskService.get_by_id)(Task.iteration_id, Task.project_id)
-    p1-->>p15: tasks_by_id.get(task_id)
-    p4-->>p16: select(…).where(…).limit(...)
-    p4-->>p17: select(…).where (backend/app/services/task…rvice._load_iteration_tree)(..., ...)
-    p4-->>p18: select (backend/app/services/task…rvice._load_iteration_tree)(Task.id)
-    p4-->>p19: len(...)
-    p4-->>p20: (…).all
-    p4-->>p21: self.db.scalars(identities)
-    p4-->>p22: self.db.execute (backend/app/services/task…rvice._load_iteration_tree)(...)
-    p4-->>p23: self._task_graph_query(…).limit(...)
-    p4-->>p24: list(...)
-    p4-->>p25: result.scalars().all
-    p4-->>p26: result.scalars
-    p4-->>p19: len(tasks)
-    p4-->>p27: self.load_owner_names(tasks)
-    p4-->>p22: self.db.execute (backend/app/services/task…rvice._load_iteration_tree)(...)
-    p4-->>p28: select(…).where(…).options(…).order_by(TaskDependency.task_id, TaskDependency.id)
+    p0->>p2: _record_authoring_call
+    p0->>p3: TaskService
+    p2->>p4: acting_principal_id
+    p1->>p5: TaskService._load_iteration_tree
+    p5->>p6: TaskHierarchyService._load_iteration_tree
+    p4->>p7: local_work_profile
+    p4->>p8: require_identity_writes
+    p8->>p9: get_settings
+    p2->>p10: internal_authority
+    p2->>p11: CommandAudit
+    p5->>p12: TaskHierarchyService
+    p4->>p13: Principal
+    p4->>p14: IdentitySubject
+    p8->>p15: MaintenanceModeError
+    p6->>p16: CollectionLimitExceededError
+    p6->>p17: TaskHierarchyService._task_graph_query
+    p9->>p18: Settings
+    p0-->>p19: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0-->>p20: llm_service.formalize_task(title=title, description=description, context=data.context)
+    p1-->>p21: (…).first
+    p2-->>p22: db.rollback
+    p1-->>p23: self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id)(...)
+    p2-->>p24: db.info.get (backend/app/routers/llm.py:_record_authoring_call)('authority')
+    p1-->>p25: select(…).where (backend/app/services/task…e.py:TaskService.get_by_id)(...)
+    p1-->>p26: select (backend/app/services/task…e.py:TaskService.get_by_id)(Task.iteration_id, Task.project_id)
+    p2-->>p27: db.add (backend/app/routers/llm.py:_record_authoring_call)(CommandAudit(...))
+    p1-->>p28: tasks_by_id.get(task_id)
+    p2-->>p29: db.commit
+    p4-->>p30: db.info.get (backend/app/services/iden…ice.py:acting_principal_id)('authority')
 ```
 
-> Call sequence diagram shows 30 of 61 interactions; 31 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 94 interactions; 64 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 6 of 21 (15 omitted); unresolved 17 of 32 (15 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 25 (23 omitted); unresolved 10 of 47 (37 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | - | unresolved | 20 |
+| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | - | external | 11 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | unresolved | 6 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | external | 8 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | [backend/app/query_limits.py](../modules/query_limits.md) | internal | 1 |
-| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | - | unresolved | 9 |
-| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | - | external | 7 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 64 | - | external | 4 |
+| `backend/app/services/identity_service.py:local_work_profile` | 67 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 68 | - | unresolved | 1 |
+> Omission summary shows 8 of 12 groups; 4 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -95,9 +113,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 9; effect analysis evaluated: 5, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 23; effect analysis evaluated: 14, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 24, emitted: 24, omitted: 0. Unavailable totals are excluded.
+Collector observations for 14 source steps with known totals: observed: 60, emitted: 60, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -177,8 +195,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| formalize_task | TaskService | 178 | `TaskService(db)` |
-| formalize_task | TaskService.get_by_id | 179 | `task_service.get_by_id(task_id)` |
+| formalize_task | TaskService | 228 | `TaskService(db)` |
+| formalize_task | TaskService.get_by_id | 229 | `task_service.get_by_id(task_id)` |
 | TaskService.get_by_id | (…).first | 616 | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first(data not statically known)` |
 | TaskService.get_by_id | self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id) | 616 | `self.db.execute(...)` |
 | TaskService.get_by_id | select(…).where (backend/app/services/task…e.py:TaskService.get_by_id) | 616 | `select(Task.iteration_id, Task.project_id).where(...)` |

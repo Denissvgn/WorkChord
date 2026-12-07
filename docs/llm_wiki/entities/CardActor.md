@@ -1,6 +1,6 @@
 # CardActor
 
-**Location:** `backend/app/routers/agent_catalog.py:774`
+**Location:** `backend/app/routers/agent_catalog.py:781`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agent_catalog](../modules/agent_catalog.md)

@@ -22,6 +22,8 @@ Opaque browser identity with non-authoritative request audit metadata.
 | `client_label` | `Mapped[str \| None]` | `mapped_column(String(80), nullable=True)` | — |
 | `principal` | `Mapped['Principal \| None']` | `relationship('Principal', lazy='selectin')` | — |
 | `local_profile_id` | `Mapped[int \| None]` | `mapped_column(Integer, nullable=True)` | — |
+| `elevated_until` | `Mapped[datetime \| None]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
+| `local_admin_confirmed_at` | `Mapped[datetime \| None]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `session_token_hash` | `Mapped[str \| None]` | `mapped_column(String(64), unique=True, index=True, nullable=True)` | — |
 | `ip_address` | `Mapped[str]` | `mapped_column(String, index=True)` | — |
 | `user_agent` | `Mapped[str \| None]` | `mapped_column(String, nullable=True)` | — |
@@ -55,12 +57,12 @@ flowchart LR
     n5["backend/app/models/project.py"]
     n6["backend/app/models/saved_view.py"]
     n7["choose_local_profile (backend/app/routers/identity.py)"]
-    n8["create_plan_share (backend/app/routers/plan_shares.py)"]
-    n9["get_current_plan_share (backend/app/routers/plan_shares.py)"]
-    n10["revoke_plan_share (backend/app/routers/plan_shares.py)"]
-    n11["create_project_update (backend/app/routers/projects.py)"]
-    n12["create_saved_view (backend/app/routers/saved_views.py)"]
-    n13["delete_saved_view (backend/app/routers/saved_views.py)"]
+    n8["confirm_local_admin (backend/app/routers/identity.py)"]
+    n9["create_plan_share (backend/app/routers/plan_shares.py)"]
+    n10["get_current_plan_share (backend/app/routers/plan_shares.py)"]
+    n11["revoke_plan_share (backend/app/routers/plan_shares.py)"]
+    n12["create_project_update (backend/app/routers/projects.py)"]
+    n13["create_saved_view (backend/app/routers/saved_views.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -82,11 +84,11 @@ flowchart LR
     click n5 "../modules/models_project.md"
     click n6 "../modules/models_saved_view.md"
     click n7 "../modules/routers_identity.md"
-    click n8 "../modules/plan_shares.md"
+    click n8 "../modules/routers_identity.md"
     click n9 "../modules/plan_shares.md"
     click n10 "../modules/plan_shares.md"
-    click n11 "../modules/projects.md"
-    click n12 "../modules/saved_views.md"
+    click n11 "../modules/plan_shares.md"
+    click n12 "../modules/projects.md"
     click n13 "../modules/saved_views.md"
 ```
 
@@ -94,7 +96,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [user_session](../modules/user_session.md) | 4 | `access`, `authenticated_at`, `client_label`, `created_at`, `csrf_token`, `expires_at`, `id`, `ip_address`, `last_seen_at`, `local_profile_id`, `plan_shares`, `principal` |
+| [user_session](../modules/user_session.md) | 4 | `access`, `authenticated_at`, `client_label`, `created_at`, `csrf_token`, `elevated_until`, `expires_at`, `id`, `ip_address`, `last_seen_at`, `local_admin_confirmed_at`, `local_profile_id` |
 
 ### Structure
 
@@ -112,11 +114,11 @@ flowchart LR
 | `project` | import | [models_project](../modules/models_project.md) | — |
 | `saved_view` | import | [models_saved_view](../modules/models_saved_view.md) | — |
 | `choose_local_profile` | type_reference | [routers_identity](../modules/routers_identity.md) | — |
+| `confirm_local_admin` | type_reference | [routers_identity](../modules/routers_identity.md) | — |
 | `create_plan_share` | type_reference | [plan_shares](../modules/plan_shares.md) | — |
 | `get_current_plan_share` | type_reference | [plan_shares](../modules/plan_shares.md) | — |
 | `revoke_plan_share` | type_reference | [plan_shares](../modules/plan_shares.md) | — |
 | `create_project_update` | type_reference | [projects](../modules/projects.md) | — |
 | `create_saved_view` | type_reference | [saved_views](../modules/saved_views.md) | — |
-| `delete_saved_view` | type_reference | [saved_views](../modules/saved_views.md) | — |
 
-> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.

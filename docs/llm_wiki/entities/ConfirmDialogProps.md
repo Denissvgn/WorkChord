@@ -1,6 +1,6 @@
 # ConfirmDialogProps
 
-**Location:** `frontend/src/components/common/ConfirmDialog.tsx:10`
+**Location:** `frontend/src/components/common/ConfirmDialog.tsx:12`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ConfirmDialog](../modules/ConfirmDialog.md)

@@ -203,11 +203,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_routing_assessment_resource | _json_resource | 2942 | `_json_resource(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
-| _json_resource | _tool_call | 391 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| task_routing_assessment_resource | _json_resource | 3023 | `_json_resource(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
+| _json_resource | _tool_call | 436 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 539 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

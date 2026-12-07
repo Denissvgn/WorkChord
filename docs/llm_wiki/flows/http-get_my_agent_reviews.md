@@ -133,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_agent_reviews | service.get_reviews | 1189 | `service.get_reviews(actor, limit=limit, cursor=cursor)` |
-| get_my_agent_reviews | _handle_agent_error | 1191 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 346 | `str(exc)` |
-| _handle_agent_error | str | 348 | `str(exc)` |
-| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 352 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 353 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| get_my_agent_reviews | service.get_reviews | 1249 | `service.get_reviews(actor, limit=limit, cursor=cursor)` |
+| get_my_agent_reviews | _handle_agent_error | 1251 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 404 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 406 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 406 | `str(exc)` |
+| _handle_agent_error | str | 408 | `str(exc)` |
+| _handle_agent_error | HTTPException | 410 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 411 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 412 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 412 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 413 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -153,14 +153,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_my_agent_reviews` | `service.get_reviews` | 1189 |
-| external_call | `_handle_agent_error` | `isinstance` | 344 |
-| external_call | `_handle_agent_error` | `getattr` | 346 |
-| external_call | `_handle_agent_error` | `HTTPException` | 350 |
-| external_call | `_handle_agent_error` | `isinstance` | 351 |
-| external_call | `_handle_agent_error` | `HTTPException` | 352 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 352 |
-| external_call | `_handle_agent_error` | `isinstance` | 353 |
+| unresolved_call | `get_my_agent_reviews` | `service.get_reviews` | 1249 |
+| external_call | `_handle_agent_error` | `isinstance` | 404 |
+| external_call | `_handle_agent_error` | `getattr` | 406 |
+| external_call | `_handle_agent_error` | `HTTPException` | 410 |
+| external_call | `_handle_agent_error` | `isinstance` | 411 |
+| external_call | `_handle_agent_error` | `HTTPException` | 412 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 412 |
+| external_call | `_handle_agent_error` | `isinstance` | 413 |
 | step_limit | `get_my_agent_reviews` | `first 12 steps` | 0 |
 
 ## Behavior

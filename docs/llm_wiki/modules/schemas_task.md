@@ -72,7 +72,7 @@ flowchart LR
 | [TaskAgentReadinessCriterion](../entities/schemas_task_TaskAgentReadinessCriterion.md) | Pydantic model | 176 | `BaseModel` | One deterministic criterion used for agent-readiness evaluation. |
 | [TaskAgentReadiness](../entities/schemas_task_TaskAgentReadiness.md) | Pydantic model | 184 | `BaseModel` | Computed advisory readiness for agent execution. |
 | [PrerequisiteAcceptanceFlag](../entities/schemas_task_PrerequisiteAcceptanceFlag.md) | Pydantic model | 195 | `BaseModel` | A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed. |
-| [TaskResponse](../entities/TaskResponse.md) | Class | 207 | `TaskMetricSignals` | Schema for task response. |
+| [TaskResponse](../entities/TaskResponse.md) | Pydantic model | 207 | `TaskMetricSignals` | Schema for task response. |
 | [TaskMerge](../entities/TaskMerge.md) | Pydantic model | 310 | `BaseModel` | Request schema for merging tasks under a new parent. |
 | [TaskUnmerge](../entities/TaskUnmerge.md) | Pydantic model | 319 | `BaseModel` | Request schema for unmerging a parent task. |
 | [TaskBulkAction](../entities/schemas_task_TaskBulkAction.md) | Type alias | 326 | `Literal['set_assignee', 'clear_assignee', 'auto_assign', 'set_project', 'clear_project', 'set_milestone', 'clear_milestone', 'set_priority', 'add_labels', 'remove_labels', 'set_flags', 'change_status', 'delete']` | — |

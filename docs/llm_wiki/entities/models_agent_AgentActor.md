@@ -49,16 +49,16 @@ flowchart LR
     n0["AgentActor (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["_operator (backend/app/cli/demo_workspace.py)"]
-    n3["_mutate_triage_item (backend/app/mcp_agent_tools.py)"]
-    n4["_release_command (backend/app/mcp_agent_tools.py)"]
-    n5["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n6["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n7["accept_triage_item (backend/app/mcp_agent_tools.py)"]
-    n8["add_delivery_dependency (backend/app/mcp_agent_tools.py)"]
-    n9["append_run_event (backend/app/mcp_agent_tools.py)"]
-    n10["append_task_event (backend/app/mcp_agent_tools.py)"]
-    n11["apply_agent_profile_preset (backend/app/mcp_agent_tools.py)"]
-    n12["apply_capacity_adjustment (backend/app/mcp_agent_tools.py)"]
+    n3["backend/app/http_authority.py"]
+    n4["_mutate_triage_item (backend/app/mcp_agent_tools.py)"]
+    n5["_release_command (backend/app/mcp_agent_tools.py)"]
+    n6["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n7["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n8["accept_triage_item (backend/app/mcp_agent_tools.py)"]
+    n9["add_delivery_dependency (backend/app/mcp_agent_tools.py)"]
+    n10["admin_read_model_catalog (backend/app/mcp_agent_tools.py)"]
+    n11["admin_read_settings (backend/app/mcp_agent_tools.py)"]
+    n12["admin_read_team_setup_status (backend/app/mcp_agent_tools.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,7 +74,7 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/demo_workspace.md"
-    click n3 "../modules/mcp_agent_tools.md"
+    click n3 "../modules/http_authority.md"
     click n4 "../modules/mcp_agent_tools.md"
     click n5 "../modules/mcp_agent_tools.md"
     click n6 "../modules/mcp_agent_tools.md"
@@ -104,15 +104,15 @@ flowchart LR
 |---|---|---|---:|
 | `_operator` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `_operator` | type_reference | [demo_workspace](../modules/demo_workspace.md) | — |
+| `http_authority` | import | [http_authority](../modules/http_authority.md) | — |
 | `_mutate_triage_item` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_release_command` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_stage_context_command_audit_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_stage_triage_command_audit_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `accept_triage_item` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `add_delivery_dependency` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
-| `append_run_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
-| `append_task_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
-| `apply_agent_profile_preset` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
-| `apply_capacity_adjustment` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
+| `admin_read_model_catalog` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
+| `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
+| `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 570 logical references; 558 omitted by the 12-row generated summary limit.
+> References: showing 12 of 588 logical references; 576 omitted by the 12-row generated summary limit.

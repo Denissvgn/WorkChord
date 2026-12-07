@@ -1,6 +1,6 @@
 # ScalarResult
 
-**Location:** `backend/tests/test_runtime_boundaries.py:36`
+**Location:** `backend/tests/test_runtime_boundaries.py:37`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_runtime_boundaries](../modules/test_runtime_boundaries.md)

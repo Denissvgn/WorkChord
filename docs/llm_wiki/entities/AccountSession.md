@@ -1,6 +1,6 @@
 # AccountSession
 
-**Location:** `frontend/src/features/identity/identityService.ts:26`
+**Location:** `frontend/src/features/identity/identityService.ts:46`
 **Kind:** Interface
 **Bases:** —
 **Module:** [identityService](../modules/identityService.md)
