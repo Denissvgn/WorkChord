@@ -1,6 +1,6 @@
 # RoutingChoice
 
-**Location:** `frontend/src/components/tasks/TaskBulkOperationsPanel.tsx:43`
+**Location:** `frontend/src/components/tasks/TaskBulkOperationsPanel.tsx:44`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskBulkOperationsPanel](../modules/TaskBulkOperationsPanel.md)

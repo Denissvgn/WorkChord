@@ -33,6 +33,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `./TaskOwnerAcceptance` | `TaskOwnerAcceptance`, `VERIFIED_PUBLISHER_CODE` | — | compiler-dependent |
 | `./TaskPostponeForm` | `TaskPostponeForm` | — | compiler-dependent |
 | `./TaskPostponementPanel` | `TaskPostponementPanel` | — | compiler-dependent |
+| `./TaskRecordAcceptance` | `TaskRecordAcceptance` | — | compiler-dependent |
 | `./TaskRecordProvenance` | `TaskRecordProvenance` | — | compiler-dependent |
 | `./TaskReviewHistory` | `TaskReviewHistory` | — | compiler-dependent |
 | `./TaskReviewer` | `TaskReviewer` | — | compiler-dependent |
@@ -71,8 +72,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (7) |
-| Outbound | `frontend` (28) |
+| Inbound | `frontend` (8) |
+| Outbound | `frontend` (29) |
 
 ### External packages
 
@@ -80,7 +81,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

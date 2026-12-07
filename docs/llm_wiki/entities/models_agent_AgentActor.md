@@ -115,4 +115,4 @@ flowchart LR
 | `apply_agent_profile_preset` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_capacity_adjustment` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 569 logical references; 557 omitted by the 12-row generated summary limit.
+> References: showing 12 of 570 logical references; 558 omitted by the 12-row generated summary limit.

@@ -137,17 +137,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| release_task_claim | service.release_claim | 1458 | `service.release_claim(task_id, actor, idempotency_key)` |
-| release_task_claim | _handle_agent_error | 1460 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 344 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 344 | `str(exc)` |
+| release_task_claim | service.release_claim | 1462 | `service.release_claim(task_id, actor, idempotency_key)` |
+| release_task_claim | _handle_agent_error | 1464 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
 | _handle_agent_error | str | 346 | `str(exc)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | str | 348 | `str(exc)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 350 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 352 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 353 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -157,14 +157,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `release_task_claim` | `service.release_claim` | 1458 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `getattr` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `release_task_claim` | `service.release_claim` | 1462 |
+| external_call | `_handle_agent_error` | `isinstance` | 344 |
+| external_call | `_handle_agent_error` | `getattr` | 346 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
 | external_call | `_handle_agent_error` | `isinstance` | 351 |
+| external_call | `_handle_agent_error` | `HTTPException` | 352 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 352 |
+| external_call | `_handle_agent_error` | `isinstance` | 353 |
 | step_limit | `release_task_claim` | `first 12 steps` | 0 |
 
 ## Behavior

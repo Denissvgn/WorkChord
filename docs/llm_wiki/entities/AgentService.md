@@ -121,4 +121,4 @@ flowchart LR
 | `get_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_ready_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 73 logical references; 61 omitted by the 12-row generated summary limit.
+> References: showing 12 of 74 logical references; 62 omitted by the 12-row generated summary limit.

@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_get_run_detail` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_run_read_service](../modules/agent_run_read_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_run_read_service](../modules/agent_run_read_service.md), [agent_service](../modules/agent_service.md), and 17 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_run_read_service](../modules/agent_run_read_service.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
@@ -50,18 +51,18 @@ sequenceDiagram
     participant p14 as require_identity_writes
     participant p15 as process_reactivation_checks
     participant p16 as DeliveryDependencyService.reconcile
-    participant p17 as DiscussionService.enqueue
-    participant p18 as actor_has_scope
-    participant p19 as ReactivationService.evaluate_waiting
-    participant p20 as AgentService._runtime_instance_refused
-    participant p21 as commit_or_flush
-    participant p22 as DeliveryDependencyService.validate_cycles
-    participant p23 as DiscussionService.recipient_authorized
-    participant p24 as TaskService.reserve_task_version
-    participant p25 as clear_execution_evidence
-    participant p26 as AgentService
-    participant p27 as AgentService.get_run
-    participant p28 as run_harness_sessions
+    participant p17 as check_pending_prerequisites
+    participant p18 as DiscussionService.enqueue
+    participant p19 as actor_has_scope
+    participant p20 as ReactivationService.evaluate_waiting
+    participant p21 as _refuse_open_prerequisites
+    participant p22 as AgentService._runtime_instance_refused
+    participant p23 as commit_or_flush
+    participant p24 as DeliveryDependencyService.validate_cycles
+    participant p25 as DiscussionService.recipient_authorized
+    participant p26 as TaskService.reserve_task_version
+    participant p27 as clear_execution_evidence
+    participant p28 as AgentService
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -80,25 +81,25 @@ sequenceDiagram
     p11->>p14: require_identity_writes
     p8->>p15: process_reactivation_checks
     p8->>p16: DeliveryDependencyService.reconcile
-    p8->>p17: DiscussionService.enqueue
-    p12->>p18: actor_has_scope
-    p15->>p19: ReactivationService.evaluate_waiting
-    p13->>p20: AgentService._runtime_instance_refused
-    p13->>p21: commit_or_flush
-    p16->>p22: DeliveryDependencyService.validate_cycles
-    p17->>p23: DiscussionService.recipient_authorized
-    p16->>p24: TaskService.reserve_task_version
-    p16->>p25: clear_execution_evidence
-    p2->>p26: AgentService
-    p2->>p27: AgentService.get_run
-    p2->>p28: run_harness_sessions
+    p8->>p17: check_pending_prerequisites
+    p8->>p18: DiscussionService.enqueue
+    p12->>p19: actor_has_scope
+    p15->>p20: ReactivationService.evaluate_waiting
+    p17->>p21: _refuse_open_prerequisites
+    p13->>p22: AgentService._runtime_instance_refused
+    p13->>p23: commit_or_flush
+    p16->>p24: DeliveryDependencyService.validate_cycles
+    p18->>p25: DiscussionService.recipient_authorized
+    p16->>p26: TaskService.reserve_task_version
+    p16->>p27: clear_execution_evidence
+    p2->>p28: AgentService
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 319 interactions; 289 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 337 interactions; 307 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 143 (142 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 93 groups; 85 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 101 groups; 93 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 93; effect analysis evaluated: 62, partial: 2, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 97; effect analysis evaluated: 65, partial: 2, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 64 source steps with known totals: observed: 281, emitted: 268, omitted: 13. Unavailable totals are excluded.
+Collector observations for 67 source steps with known totals: observed: 291, emitted: 278, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

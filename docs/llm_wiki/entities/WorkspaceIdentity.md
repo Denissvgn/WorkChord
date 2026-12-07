@@ -46,9 +46,9 @@ flowchart LR
     n7["frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx"]
     n8["frontend/src/components/tasks/TaskPostponement.test.tsx"]
     n9["frontend/src/components/tasks/TaskReadView.operatorKey.test.tsx"]
-    n10["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
-    n11["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
-    n12["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
+    n10["frontend/src/components/tasks/TaskRecordAcceptance.test.tsx"]
+    n11["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
+    n12["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,9 +71,9 @@ flowchart LR
     click n7 "../modules/TaskOwnerAcceptance.test.md"
     click n8 "../modules/TaskPostponement.test.md"
     click n9 "../modules/TaskReadView.operatorKey.test.md"
-    click n10 "../modules/TaskRefusalNextSteps.test.md"
-    click n11 "../modules/GetStartedFlow.test.md"
-    click n12 "../modules/GetStartedPanel.test.md"
+    click n10 "../modules/TaskRecordAcceptance.test.md"
+    click n11 "../modules/TaskRefusalNextSteps.test.md"
+    click n12 "../modules/GetStartedFlow.test.md"
 ```
 
 ### Summary
@@ -95,8 +95,8 @@ flowchart LR
 | `TaskOwnerAcceptance.test` | import | [TaskOwnerAcceptance.test](../modules/TaskOwnerAcceptance.test.md) | — |
 | `TaskPostponement.test` | import | [TaskPostponement.test](../modules/TaskPostponement.test.md) | — |
 | `TaskReadView.operatorKey.test` | import | [TaskReadView.operatorKey.test](../modules/TaskReadView.operatorKey.test.md) | — |
+| `TaskRecordAcceptance.test` | import | [TaskRecordAcceptance.test](../modules/TaskRecordAcceptance.test.md) | — |
 | `TaskRefusalNextSteps.test` | import | [TaskRefusalNextSteps.test](../modules/TaskRefusalNextSteps.test.md) | — |
 | `GetStartedFlow.test` | import | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) | — |
-| `GetStartedPanel.test` | import | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

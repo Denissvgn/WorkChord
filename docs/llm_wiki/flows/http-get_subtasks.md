@@ -125,10 +125,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_subtasks | service.get_by_id | 604 | `service.get_by_id(task_id)` |
-| get_subtasks | HTTPException | 606 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_subtasks | IterationService | 611 | `IterationService(db)` |
-| get_subtasks | IterationService.get_by_id | 612 | `iteration_service.get_by_id(task.iteration_id)` |
+| get_subtasks | service.get_by_id | 623 | `service.get_by_id(task_id)` |
+| get_subtasks | HTTPException | 625 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_subtasks | IterationService | 630 | `IterationService(db)` |
+| get_subtasks | IterationService.get_by_id | 631 | `iteration_service.get_by_id(task.iteration_id)` |
 | IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
@@ -145,8 +145,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_subtasks` | `service.get_by_id` | 604 |
-| external_call | `get_subtasks` | `HTTPException` | 606 |
+| unresolved_call | `get_subtasks` | `service.get_by_id` | 623 |
+| external_call | `get_subtasks` | `HTTPException` | 625 |
 | unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |

@@ -2,10 +2,11 @@
 
 **Entry point:** `iteration_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 15 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -50,17 +51,17 @@ sequenceDiagram
     participant p15 as process_reactivation_checks
     participant p16 as IdentityService.context
     participant p17 as DeliveryDependencyService.reconcile
-    participant p18 as DiscussionService.enqueue
-    participant p19 as IterationService.get_by_id
-    participant p20 as IterationService
-    participant p21 as _iteration_project_payload
-    participant p22 as AnnualCalendars
-    participant p23 as _structured_tool_error
-    participant p24 as _current_agent_key
-    participant p25 as scope_requirement_is_mutating
-    participant p26 as MCPAuthError
-    participant p27 as MaintenanceModeError
-    participant p28 as _open_db_session
+    participant p18 as check_pending_prerequisites
+    participant p19 as DiscussionService.enqueue
+    participant p20 as IterationService.get_by_id
+    participant p21 as IterationService
+    participant p22 as _iteration_project_payload
+    participant p23 as AnnualCalendars
+    participant p24 as _structured_tool_error
+    participant p25 as _current_agent_key
+    participant p26 as scope_requirement_is_mutating
+    participant p27 as MCPAuthError
+    participant p28 as MaintenanceModeError
     participant p29 as int
     participant p30 as AnnualCalendars.for_iteration(…).missing_years
     p0->>p1: _json_resource
@@ -80,24 +81,24 @@ sequenceDiagram
     p8->>p15: process_reactivation_checks
     p11->>p16: IdentityService.context
     p8->>p17: DeliveryDependencyService.reconcile
-    p8->>p18: DiscussionService.enqueue
-    p2->>p19: IterationService.get_by_id
-    p2->>p20: IterationService
-    p2->>p21: _iteration_project_payload
-    p4->>p22: AnnualCalendars
-    p3->>p23: _structured_tool_error
-    p6->>p24: _current_agent_key
-    p5->>p25: scope_requirement_is_mutating
-    p6->>p26: MCPAuthError
-    p5->>p27: MaintenanceModeError
-    p6->>p28: _open_db_session
+    p8->>p18: check_pending_prerequisites
+    p8->>p19: DiscussionService.enqueue
+    p2->>p20: IterationService.get_by_id
+    p2->>p21: IterationService
+    p2->>p22: _iteration_project_payload
+    p4->>p23: AnnualCalendars
+    p3->>p24: _structured_tool_error
+    p6->>p25: _current_agent_key
+    p5->>p26: scope_requirement_is_mutating
+    p6->>p27: MCPAuthError
+    p5->>p28: MaintenanceModeError
     p0-->>p29: int(iteration_id)
     p2-->>p30: AnnualCalendars.for_iteration(…).missing_years(iteration.start_date, iteration.end_date)
 ```
 
-> Call sequence diagram shows 30 of 243 interactions; 213 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 249 interactions; 219 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 73 (72 omitted); unresolved 1 of 98 (97 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 74 (73 omitted); unresolved 1 of 101 (100 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,10 +109,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 7 | - | unresolved | 3 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
+| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | external | 1 |
-| `backend/app/commands.py:command_transaction` | 24 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-> Omission summary shows 8 of 61 groups; 53 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 65 groups; 57 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 73; effect analysis evaluated: 47, partial: 2, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 75; effect analysis evaluated: 49, partial: 2, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 49 source steps with known totals: observed: 216, emitted: 203, omitted: 13. Unavailable totals are excluded.
+Collector observations for 51 source steps with known totals: observed: 223, emitted: 210, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -2,10 +2,11 @@
 
 **Entry point:** `attest_review_evidence` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 25 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 26 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_catalog](../modules/agent_catalog.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_service](../modules/agent_routing_service.md)
@@ -61,16 +62,16 @@ sequenceDiagram
     participant p16 as actor_provenance
     participant p17 as DeliveryDependencyService.reconcile
     participant p18 as _carries_unattributed_run
-    participant p19 as DiscussionService.enqueue
-    participant p20 as _publisher_step
-    participant p21 as resolve
-    participant p22 as next_step_for
-    participant p23 as _attempt_history
-    participant p24 as _event
-    participant p25 as _validate_json_native
-    participant p26 as carried_contributors
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as history_digest
+    participant p19 as check_pending_prerequisites
+    participant p20 as DiscussionService.enqueue
+    participant p21 as _publisher_step
+    participant p22 as resolve
+    participant p23 as next_step_for
+    participant p24 as _attempt_history
+    participant p25 as _event
+    participant p26 as _validate_json_native
+    participant p27 as carried_contributors
+    participant p28 as ReactivationService.evaluate_waiting
     participant p29 as isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)
     participant p30 as TypeAdapter(…).validate_python
     p0->>p1: record_review_evidence
@@ -91,23 +92,23 @@ sequenceDiagram
     p9->>p16: actor_provenance
     p6->>p17: DeliveryDependencyService.reconcile
     p9->>p18: _carries_unattributed_run
-    p6->>p19: DiscussionService.enqueue
-    p9->>p20: _publisher_step
-    p9->>p21: resolve
-    p10->>p22: next_step_for
-    p14->>p23: _attempt_history
-    p21->>p24: _event
-    p13->>p25: _validate_json_native
-    p14->>p26: carried_contributors
-    p15->>p27: ReactivationService.evaluate_waiting
-    p21->>p28: history_digest
+    p6->>p19: check_pending_prerequisites
+    p6->>p20: DiscussionService.enqueue
+    p9->>p21: _publisher_step
+    p9->>p22: resolve
+    p10->>p23: next_step_for
+    p14->>p24: _attempt_history
+    p22->>p25: _event
+    p13->>p26: _validate_json_native
+    p14->>p27: carried_contributors
+    p15->>p28: ReactivationService.evaluate_waiting
     p2-->>p29: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentPermissionError)
     p1-->>p30: TypeAdapter(…).validate_python(payload)
 ```
 
-> Call sequence diagram shows 30 of 804 interactions; 774 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 822 interactions; 792 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 207 (206 omitted); unresolved 1 of 365 (364 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 211 (210 omitted); unresolved 1 of 375 (374 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -121,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/review_evidence.py:record_review_evidence` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/review_evidence.py:record_review_evidence` | 2 | - | external | 12 |
 | `backend/app/services/review_evidence.py:record_review_evidence` | 2 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
-> Omission summary shows 8 of 178 groups; 170 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 185 groups; 177 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 233; effect analysis evaluated: 179, partial: 6, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 237; effect analysis evaluated: 182, partial: 6, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 185 source steps with known totals: observed: 1040, emitted: 1007, omitted: 33. Unavailable totals are excluded.
+Collector observations for 188 source steps with known totals: observed: 1050, emitted: 1017, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -1,6 +1,6 @@
 # GanttResponse
 
-**Location:** `frontend/src/types/gantt.ts:69`
+**Location:** `frontend/src/types/gantt.ts:73`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

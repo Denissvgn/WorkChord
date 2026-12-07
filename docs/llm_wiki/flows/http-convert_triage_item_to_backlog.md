@@ -2,10 +2,11 @@
 
 **Entry point:** `convert_triage_item_to_backlog` (`http`)
 **Source:** [routers_triage](../modules/routers_triage.md)
-**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), and 13 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 14 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -39,27 +40,27 @@ sequenceDiagram
     participant p5 as evaluate_source_link
     participant p6 as process_reactivation_checks
     participant p7 as DeliveryDependencyService.reconcile
-    participant p8 as DiscussionService.enqueue
-    participant p9 as ReactivationService.evaluate_waiting
-    participant p10 as _instance_authorities
-    participant p11 as DeliveryDependencyService.validate_cycles
-    participant p12 as normalize_stored_display_url
-    participant p13 as DiscussionService.recipient_authorized
-    participant p14 as TaskService.reserve_task_version
-    participant p15 as clear_execution_evidence
-    participant p16 as DeliveryDependencyService.graph
-    participant p17 as normalize_external_http_url
-    participant p18 as lock_iterations
-    participant p19 as IdentityService.context
-    participant p20 as ReactivationService._evaluate_isolated
-    participant p21 as ReactivationService._due
-    participant p22 as lock_planning
-    participant p23 as ReactivationService._save_state
-    participant p24 as ReactivationService._evaluate
-    participant p25 as ReactivationService._restore_state
-    participant p26 as require_mutation_revision
-    participant p27 as validate_public_host
-    participant p28 as current_command
+    participant p8 as check_pending_prerequisites
+    participant p9 as DiscussionService.enqueue
+    participant p10 as ReactivationService.evaluate_waiting
+    participant p11 as _refuse_open_prerequisites
+    participant p12 as _instance_authorities
+    participant p13 as DeliveryDependencyService.validate_cycles
+    participant p14 as normalize_stored_display_url
+    participant p15 as DiscussionService.recipient_authorized
+    participant p16 as TaskService.reserve_task_version
+    participant p17 as clear_execution_evidence
+    participant p18 as DeliveryDependencyService.graph
+    participant p19 as normalize_external_http_url
+    participant p20 as lock_iterations
+    participant p21 as IdentityService.context
+    participant p22 as ReactivationService._evaluate_isolated
+    participant p23 as ReactivationService._due
+    participant p24 as lock_planning
+    participant p25 as ReactivationService._save_state
+    participant p26 as ReactivationService._evaluate
+    participant p27 as ReactivationService._restore_state
+    participant p28 as require_mutation_revision
     participant p29 as HTTPException (backend/app/routers/triag…rt_triage_item_to_backlog)
     participant p30 as service.convert_to_task
     p0->>p1: command_transaction
@@ -69,48 +70,48 @@ sequenceDiagram
     p2->>p5: evaluate_source_link
     p1->>p6: process_reactivation_checks
     p1->>p7: DeliveryDependencyService.reconcile
-    p1->>p8: DiscussionService.enqueue
-    p6->>p9: ReactivationService.evaluate_waiting
-    p5->>p10: _instance_authorities
-    p7->>p11: DeliveryDependencyService.validate_cycles
-    p5->>p12: normalize_stored_display_url
-    p8->>p13: DiscussionService.recipient_authorized
-    p7->>p14: TaskService.reserve_task_version
-    p7->>p15: clear_execution_evidence
-    p11->>p16: DeliveryDependencyService.graph
-    p12->>p17: normalize_external_http_url
-    p14->>p18: lock_iterations
-    p13->>p19: IdentityService.context
-    p9->>p20: ReactivationService._evaluate_isolated
-    p20->>p21: ReactivationService._due
-    p20->>p22: lock_planning
-    p20->>p23: ReactivationService._save_state
-    p20->>p24: ReactivationService._evaluate
-    p20->>p25: ReactivationService._restore_state
-    p18->>p26: require_mutation_revision
-    p17->>p27: validate_public_host
-    p1->>p28: current_command
+    p1->>p8: check_pending_prerequisites
+    p1->>p9: DiscussionService.enqueue
+    p6->>p10: ReactivationService.evaluate_waiting
+    p8->>p11: _refuse_open_prerequisites
+    p5->>p12: _instance_authorities
+    p7->>p13: DeliveryDependencyService.validate_cycles
+    p5->>p14: normalize_stored_display_url
+    p9->>p15: DiscussionService.recipient_authorized
+    p7->>p16: TaskService.reserve_task_version
+    p7->>p17: clear_execution_evidence
+    p13->>p18: DeliveryDependencyService.graph
+    p14->>p19: normalize_external_http_url
+    p16->>p20: lock_iterations
+    p15->>p21: IdentityService.context
+    p10->>p22: ReactivationService._evaluate_isolated
+    p22->>p23: ReactivationService._due
+    p22->>p24: lock_planning
+    p22->>p25: ReactivationService._save_state
+    p22->>p26: ReactivationService._evaluate
+    p22->>p27: ReactivationService._restore_state
+    p20->>p28: require_mutation_revision
     p0-->>p29: HTTPException (backend/app/routers/triag…rt_triage_item_to_backlog)(409, detail=str(...))
     p0-->>p30: service.convert_to_task(triage_item_id, data)
 ```
 
-> Call sequence diagram shows 30 of 412 interactions; 382 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 432 interactions; 402 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 202 (201 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/commands.py:command_transaction` | 2 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 3 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 3 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 2 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 2 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
-| `backend/app/commands.py:command_transaction` | 2 | - | unresolved | 13 |
+| `backend/app/commands.py:command_transaction` | 2 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | external | 3 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | unresolved | 3 |
-> Omission summary shows 8 of 103 groups; 95 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 109 groups; 101 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 113; effect analysis evaluated: 74, partial: 0, unavailable: 39. Counts include steps omitted from the displayed trace.
+Source steps: 117; effect analysis evaluated: 77, partial: 0, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 74 source steps with known totals: observed: 305, emitted: 305, omitted: 0. Unavailable totals are excluded.
+Collector observations for 77 source steps with known totals: observed: 316, emitted: 316, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -233,10 +234,10 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 136 |
-| mutation | `db.info.pop` | `command_transaction` | 149 |
-| mutation | `db.info.pop` | `command_transaction` | 150 |
-| mutation | `db.info.pop` | `command_transaction` | 152 |
+| mutation | `db.info.pop` | `command_transaction` | 140 |
+| mutation | `db.info.pop` | `command_transaction` | 153 |
+| mutation | `db.info.pop` | `command_transaction` | 154 |
+| mutation | `db.info.pop` | `command_transaction` | 156 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
