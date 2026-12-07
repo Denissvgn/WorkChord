@@ -14,6 +14,7 @@ from app.schemas.agent_connect import (
     AgentConnectRole,
 )
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
+from app.services.network_access import build_network_access
 from app.services.agent_skill_bundle_service import (
     AgentSkillBundleService,
     SkillBundleArtifactError,
@@ -85,6 +86,7 @@ async def get_agent_connect_hint(
         capabilities_path=f"{prefix}/agent/capabilities",
         mcp_http_path=f"{prefix}/mcp",
         skill_discovery_path="/.well-known/workchord-agent-skills.json",
+        network_access=build_network_access(),
         credential=AgentConnectCredential(
             key_sources=KEY_SOURCES,
             mcp_stdio_key_sources=MCP_STDIO_KEY_SOURCES,
