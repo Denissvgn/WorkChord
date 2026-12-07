@@ -1,6 +1,6 @@
 # Settings
 
-**Location:** `backend/app/config.py:12`
+**Location:** `backend/app/config.py:13`
 **Kind:** Pydantic model
 **Bases:** `BaseSettings`
 **Module:** [config](../modules/config.md)
@@ -117,6 +117,7 @@ Application settings.
 | `mcp_http_host` | `str` | `mcp_http_host` | No | No | `'127.0.0.1'` | — | — | — |
 | `mcp_unsafe_allow_public_binding` | `bool` | `mcp_unsafe_allow_public_binding` | No | No | `False` | — | — | — |
 | `workchord_admin_api_key` | `str` | `workchord_admin_api_key` | No | No | `''` | — | — | — |
+| `workchord_demo_mode` | `bool` | `workchord_demo_mode` | No | No | `False` | — | — | — |
 | `workchord_auth_mode` | `Literal['managed', 'trusted_local']` | `workchord_auth_mode` | No | No | `'managed'` | — | — | — |
 | `readiness_detail_token` | `str` | `readiness_detail_token` | No | No | `''` | — | — | — |
 | `time_entries_enabled` | `bool` | `time_entries_enabled` | No | No | `False` | — | — | — |
@@ -199,7 +200,8 @@ flowchart LR
     n6["settings (backend/tests/database/test_database_configuration.py)"]
     n7["_settings (backend/tests/test_agent_routing_rollout.py)"]
     n8["test_public_skill_bundles_require_the_trusted_checksum (backend/tests/test_client_contract.py)"]
-    n9["test_renewal_caps_cannot_be_shorter_than_one_session (backend/tests/test_observer_sessions.py)"]
+    n9["test_settings_refuse_the_published_key_outside_demo_mode (backend/tests/test_demo_workspace.py)"]
+    n10["test_renewal_caps_cannot_be_shorter_than_one_session (backend/tests/test_observer_sessions.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -209,6 +211,7 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/config.md"
     click n2 "../modules/config.md"
     click n3 "../modules/config.md"
@@ -217,7 +220,8 @@ flowchart LR
     click n6 "../modules/test_database_configuration.md"
     click n7 "../modules/test_agent_routing_rollout.md"
     click n8 "../modules/test_client_contract.md"
-    click n9 "../modules/test_observer_sessions.md"
+    click n9 "../modules/test_demo_workspace.md"
+    click n10 "../modules/test_observer_sessions.md"
 ```
 
 ### Summary
@@ -246,4 +250,5 @@ flowchart LR
 | `_settings` | call | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | 1 |
 | `_settings` | type_reference | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | — |
 | `test_public_skill_bundles_require_the_trusted_checksum` | call | [test_client_contract](../modules/test_client_contract.md) | 2 |
+| `test_settings_refuse_the_published_key_outside_demo_mode` | call | [test_demo_workspace](../modules/test_demo_workspace.md) | 4 |
 | `test_renewal_caps_cannot_be_shorter_than_one_session` | call | [test_observer_sessions](../modules/test_observer_sessions.md) | 3 |

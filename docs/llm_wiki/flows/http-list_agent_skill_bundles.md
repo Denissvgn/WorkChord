@@ -135,7 +135,7 @@ flowchart LR
 |---|---|---:|---|
 | list_agent_skill_bundles | _response | 147 | `_response(_resolve_payload(...), request)` |
 | _response | get_settings | 108 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | _response | cache_control.replace | 109 | `cache_control.replace('public,', 'private,', 1)` |
 | _response | _etag_matches | 118 | `_etag_matches(request.headers.get(...), payload.etag)` |
 | _etag_matches | if_none_match.split | 99 | `if_none_match.split(',')` |

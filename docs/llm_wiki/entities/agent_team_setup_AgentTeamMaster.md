@@ -1,7 +1,7 @@
 # AgentTeamMaster
 
 **Location:** `backend/app/schemas/agent_team_setup.py:333`
-**Kind:** Pydantic model
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -51,18 +51,18 @@ Canonical portable desired-state document for one agent team.
 flowchart LR
     n0["AgentTeamMaster (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
-    n2["_build_action (backend/app/schemas/agent_team_setup.py)"]
-    n3["AgentTeamMaster.validate_complete_topology (backend/app/schemas/agent_team_setup.py)"]
-    n4["load_stored_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n5["parse_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n6["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n7["AgentTeamSetupService._compatibility_blockers (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._refresh_handoffs (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService._topology_identity_mismatch (backend/app/services/agent_team_setup_service.py)"]
+    n2["_manifest (backend/app/cli/demo_workspace.py)"]
+    n3["_build_action (backend/app/schemas/agent_team_setup.py)"]
+    n4["AgentTeamMaster.validate_complete_topology (backend/app/schemas/agent_team_setup.py)"]
+    n5["load_stored_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n6["parse_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n7["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n8["AgentTeamSetupService._compatibility_blockers (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._refresh_handoffs (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -78,12 +78,12 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
-    click n2 "../modules/agent_team_setup.md"
+    click n2 "../modules/demo_workspace.md"
     click n3 "../modules/agent_team_setup.md"
     click n4 "../modules/agent_team_setup.md"
     click n5 "../modules/agent_team_setup.md"
     click n6 "../modules/agent_team_setup.md"
-    click n7 "../modules/agent_team_setup_service.md"
+    click n7 "../modules/agent_team_setup.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_team_setup_service.md"
@@ -108,6 +108,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_manifest` | type_reference | [demo_workspace](../modules/demo_workspace.md) | — |
 | `_build_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamMaster.validate_complete_topology` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `load_stored_agent_team_master` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
@@ -119,6 +120,5 @@ flowchart LR
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._refresh_handoffs` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._topology_identity_mismatch` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

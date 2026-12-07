@@ -38,17 +38,17 @@ Stores holidays and weekend days configuration for a year.
 flowchart LR
     n0["Calendar (backend/app/models/calendar.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["backend/app/models/capacity.py"]
-    n4["backend/app/models/iteration.py"]
-    n5["backend/app/services/agent_planning_service.py"]
-    n6["AnnualCalendars.__init__ (backend/app/services/calendar_rules.py)"]
-    n7["rule_signature (backend/app/services/calendar_rules.py)"]
-    n8["YearRules.__init__ (backend/app/services/calendar_rules.py)"]
-    n9["CalendarService._parse_holiday_csv (backend/app/services/calendar_service.py)"]
-    n10["CalendarService.calculate_working_days (backend/app/services/calendar_service.py)"]
-    n11["CalendarService.create (backend/app/services/calendar_service.py)"]
-    n12["CalendarService.get_all (backend/app/services/calendar_service.py)"]
+    n2["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/models/__init__.py"]
+    n4["backend/app/models/capacity.py"]
+    n5["backend/app/models/iteration.py"]
+    n6["backend/app/services/agent_planning_service.py"]
+    n7["AnnualCalendars.__init__ (backend/app/services/calendar_rules.py)"]
+    n8["rule_signature (backend/app/services/calendar_rules.py)"]
+    n9["YearRules.__init__ (backend/app/services/calendar_rules.py)"]
+    n10["CalendarService._parse_holiday_csv (backend/app/services/calendar_service.py)"]
+    n11["CalendarService.calculate_working_days (backend/app/services/calendar_service.py)"]
+    n12["CalendarService.create (backend/app/services/calendar_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -63,14 +63,14 @@ flowchart LR
     n12 --> n0
     click n0 "../modules/models_calendar.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/models_capacity.md"
-    click n4 "../modules/models_iteration.md"
-    click n5 "../modules/agent_planning_service.md"
-    click n6 "../modules/calendar_rules.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/models_capacity.md"
+    click n5 "../modules/models_iteration.md"
+    click n6 "../modules/agent_planning_service.md"
     click n7 "../modules/calendar_rules.md"
     click n8 "../modules/calendar_rules.md"
-    click n9 "../modules/calendar_service.md"
+    click n9 "../modules/calendar_rules.md"
     click n10 "../modules/calendar_service.md"
     click n11 "../modules/calendar_service.md"
     click n12 "../modules/calendar_service.md"
@@ -92,6 +92,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `capacity` | import | [models_capacity](../modules/models_capacity.md) | — |
 | `iteration` | import | [models_iteration](../modules/models_iteration.md) | — |
@@ -103,6 +104,5 @@ flowchart LR
 | `CalendarService.calculate_working_days` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
 | `CalendarService.create` | call | [calendar_service](../modules/calendar_service.md) | 1 |
 | `CalendarService.create` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
-| `CalendarService.get_all` | type_reference | [calendar_service](../modules/calendar_service.md) | — |
 
-> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.
+> References: showing 12 of 63 logical references; 51 omitted by the 12-row generated summary limit.

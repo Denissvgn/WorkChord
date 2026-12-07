@@ -1,7 +1,7 @@
 # AgentTeamReconciliationPlan
 
-**Location:** `backend/app/schemas/agent_team_setup.py:572`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:585`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -26,6 +26,7 @@ Digest-bound dry-run output applied only by exact action ID.
 | `manifest_digest` | `str` | `manifest_digest` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 | `actions` | `tuple[AgentTeamPlanAction, ...]` | `actions` | Yes | No | — | max_length=unknown (MAX_AGENT_TEAM_ACTIONS) | — | — |
 | `blocker_codes` | `tuple[str, ...]` | `blocker_codes` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_BLOCKERS) | — | — |
+| `warnings` | `tuple[AgentTeamPlanWarning, ...]` | `warnings` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS) | — | — |
 | `plan_digest` | `str` | `plan_digest` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 
 ## Methods
@@ -63,7 +64,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 2 | `actions`, `blocker_codes`, `expected_topology_revision`, `manifest_digest`, `plan_digest`, `schema_version`, `topology_key` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 2 | `actions`, `blocker_codes`, `expected_topology_revision`, `manifest_digest`, `plan_digest`, `schema_version`, `topology_key`, `warnings` |
 
 ### Structure
 

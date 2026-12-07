@@ -26,6 +26,8 @@ sed "/^greenlet==/s/'aarch64'/'arm64'/" backend/requirements.lock |
   .venv/bin/pip install --require-hashes -r /dev/stdin
 ```
 
+To look at seeded data without configuring anything, use the [demo workspace](demo-workspace.md).
+
 ## Configure access
 
 Edit `backend/.env`. Backend settings load `.env` from the process's working

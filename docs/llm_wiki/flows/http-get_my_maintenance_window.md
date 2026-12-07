@@ -26,9 +26,10 @@ sequenceDiagram
     participant p12 as MaintenanceWindowService._running_runs
     participant p13 as isinstance
     participant p14 as receipts.get
-    participant p15 as str
-    participant p16 as HTTPException
-    participant p17 as exc.detail
+    participant p15 as getattr
+    participant p16 as str
+    participant p17 as HTTPException
+    participant p18 as exc.detail
     p0->>p1: MaintenanceWindowService.current_for_actor
     p0->>p2: MaintenanceWindowService
     p0->>p3: _handle_agent_error
@@ -43,27 +44,27 @@ sequenceDiagram
     p4->>p12: MaintenanceWindowService._running_runs
     p3-->>p13: isinstance(exc, AgentPermissionError)
     p1-->>p14: receipts.get(_owner_key(...))
-    p3-->>p15: str(exc)
-    p3-->>p15: str(exc)
-    p3-->>p16: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p15: getattr(exc, 'code', 'agent_permission_denied')
+    p3-->>p16: str(exc)
+    p3-->>p16: str(exc)
+    p3-->>p17: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p13: isinstance(exc, AgentRoutingConflictError)
-    p3-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p17: exc.detail
+    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p18: exc.detail
     p3-->>p13: isinstance(exc, AgentTeamSetupConflictError)
-    p3-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p17: exc.detail
+    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p18: exc.detail
     p3-->>p13: isinstance(exc, TaskVersionConflictError)
-    p3-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p17: exc.detail
+    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p18: exc.detail
     p3-->>p13: isinstance(exc, AgentConflictError)
-    p3-->>p15: str(exc)
-    p3-->>p15: str(exc)
-    p3-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    p3-->>p16: str(exc)
+    p3-->>p16: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 71 interactions; 41 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 72 interactions; 42 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 14 of 29 (15 omitted); unresolved 4 of 25 (21 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 14 of 30 (16 omitted); unresolved 4 of 25 (21 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -164,7 +165,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1091 | `MaintenanceWindowService(db).current_for_actor(actor)` |
+| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1125 | `MaintenanceWindowService(db).current_for_actor(actor)` |
 | MaintenanceWindowService.current_for_actor | open_window | 409 | `open_window(self.db)` |
 | open_window | select(…).where (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow).where(...)` |
 | open_window | select (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow)` |

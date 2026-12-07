@@ -1,0 +1,99 @@
+# demo_workspace Module
+
+**Path:** `backend/app/cli/demo_workspace.py`
+
+## Description
+
+Seed a throwaway demo workspace so every admin state can be rendered.
+
+Run it against a freshly migrated, empty database, with ``WORKCHORD_DEMO_MODE=true``
+and the published demo admin key (see ``app.demo_mode``)::
+
+    python -m app.cli.demo_workspace seed
+
+It writes projects, an iteration with tasks, people and a hybrid profile, a model
+catalog with bindings, and an agent team with one member in each connection
+state, then records the demo marker. It refuses a database that already holds
+data, or that is already marked as a demo. No agent key it creates is kept: the
+members cannot be driven, only looked at.
+
+## Imports
+
+| Source | Symbols |
+|--------|---------|
+| `__future__` | `annotations` |
+| `app.config` | `get_settings` |
+| `app.database` | `async_session_maker`, `close_database` |
+| `app.demo_mode` | `DEMO_ADMIN_API_KEY`, `DEMO_MARKER_CATEGORY`, `DEMO_MARKER_KEY`, `DemoWorkspaceRefusal`, `has_demo_marker` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentTeamTopologyMember` |
+| `app.models.calendar` | `Calendar` |
+| `app.models.iteration` | `Iteration` |
+| `app.models.project` | `Project` |
+| `app.models.system_settings` | `SystemSetting` |
+| `app.models.task` | `Task` |
+| `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `TeamMemberProfileSkill` |
+| `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
+| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamRuntimeAcknowledgement` |
+| `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
+| `app.services.identity_service` | `initialize_control_plane` |
+| `app.utils.time` | `utc_now` |
+| `argparse` | `argparse` |
+| `asyncio` | `asyncio` |
+| `datetime` | `date`, `timedelta` |
+| `json` | `json` |
+| `sqlalchemy` | `func`, `select`, `update` |
+| `sqlalchemy.ext.asyncio` | `AsyncSession` |
+| `sys` | `sys` |
+| `typing` | `Any` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["backend"]
+    n1["backend/app/cli/demo_workspace.py"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/demo_workspace.md"
+```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | `backend` (1) |
+| Outbound | `backend` (15) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 1 | 0 |
+
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Line | Bases | Description |
+|-------|------|-------|-------------|
+| [DemoSink](../entities/DemoSink.md) | 98 | — | Keeps each member's key in memory only, so the seed can acknowledge runtimes and then forgets them. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `_operator` | `() -> AgentActor` | — | The system principal the setup service expects; it is never stored. |
+| `database_state` | *(async)* `(db: AsyncSession) -> str` | — | ``demo`` for a seeded demo, ``empty`` for a new database, ``foreign`` for anything else. |
+| `refuse_unless_empty` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `_seed_models` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `_manifest` | `(template: dict[str, Any]) -> AgentTeamMaster` | — | The team manifest, filled with this server's own role packages from the setup template. |
+| `_seed_team` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `_shape_connection_states` | *(async)* `(db: AsyncSession, states: dict[str, str]) -> None` | — | Move acknowledged members to the observation and identity conditions the demo shows. |
+| `_seed_planning` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `_record_marker` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `seed_demo_workspace` | *(async)* `(db: AsyncSession) -> None` | — | Seed the demo workspace, or refuse. The marker goes in first, so a half-seeded database is never mistaken for a real one. |
+| `_main` | *(async)* `(argv: list[str]) -> int` | — | — |
+| `main` | `() -> None` | — | — |

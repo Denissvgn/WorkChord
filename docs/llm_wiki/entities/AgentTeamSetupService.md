@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:234`
+**Location:** `backend/app/services/agent_team_setup_service.py:245`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -72,6 +72,7 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 | `_account_ack_attempt` | *(async)* `(api_key: str, supplied_instance_id: str \| None) -> None` | — | Count this acknowledgement attempt against the limit, and turn away a foreign identity. |
 | `acknowledge_runtime` | *(async)* `(api_key: str, acknowledgement: AgentTeamRuntimeAcknowledgement) -> AgentTeamRuntimeAcknowledgementResponse` | — | Accept only the exact restricted onboarding handoff acknowledgement. |
 | `_acknowledge_runtime_locked` | *(async)* `(actor: AgentActor, acknowledgement: AgentTeamRuntimeAcknowledgement) -> AgentTeamRuntimeAcknowledgementResponse` | — | — |
+| `acknowledge_runtime_identity_change` | *(async)* `(actor: AgentActor, actor_key: str, request: AgentTeamRuntimeIdentityChangeAcknowledgement, *, command: AgentPlanningCommandContext) -> AgentTeamRuntimeIdentityChangeReceipt` | — | Settle a member's changed runtime identity on an operator's word. |
 | `membership_boundary` | *(async)* `(actor_id: int) -> AgentTeamMembershipBoundary \| None` | — | Return the live, drift-aware topology boundary for one bound actor. |
 | `require_dispatch_member` | *(async)* `(principal: AgentActor, target_actor_id: int) -> AgentTeamMembershipBoundary \| None` | — | Fail closed when a bound caller selects outside its active roster. |
 | `_project_allows` | `(project_id: int \| None, action: str) -> bool` | — | Whether the caller's authority covers the project, without raising. |
@@ -85,17 +86,17 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 ```mermaid
 flowchart LR
     n0["AgentTeamSetupService (backend/app/services/agent_team_setup_service.py)"]
-    n1["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
-    n2["get_agent_team_setup_status (backend/app/mcp_agent_tools.py)"]
-    n3["get_agent_team_topology (backend/app/mcp_agent_tools.py)"]
-    n4["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
-    n5["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
-    n6["get_agent_capabilities (backend/app/routers/agent.py)"]
-    n7["get_agent_team_setup_report (backend/app/routers/agent.py)"]
-    n8["get_agent_team_setup_service (backend/app/routers/agent.py)"]
-    n9["get_agent_team_setup_status (backend/app/routers/agent.py)"]
-    n10["get_agent_team_starting_points (backend/app/routers/agent.py)"]
-    n11["get_agent_team_topology (backend/app/routers/agent.py)"]
+    n1["_seed_team (backend/app/cli/demo_workspace.py)"]
+    n2["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
+    n3["get_agent_team_setup_status (backend/app/mcp_agent_tools.py)"]
+    n4["get_agent_team_topology (backend/app/mcp_agent_tools.py)"]
+    n5["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
+    n6["acknowledge_agent_team_runtime_identity_change (backend/app/routers/agent.py)"]
+    n7["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
+    n8["get_agent_capabilities (backend/app/routers/agent.py)"]
+    n9["get_agent_team_setup_report (backend/app/routers/agent.py)"]
+    n10["get_agent_team_setup_service (backend/app/routers/agent.py)"]
+    n11["get_agent_team_setup_status (backend/app/routers/agent.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -108,10 +109,10 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     click n0 "../modules/agent_team_setup_service.md"
-    click n1 "../modules/mcp_agent_tools.md"
+    click n1 "../modules/demo_workspace.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/mcp_agent_tools.md"
-    click n4 "../modules/routers_agent.md"
+    click n4 "../modules/mcp_agent_tools.md"
     click n5 "../modules/routers_agent.md"
     click n6 "../modules/routers_agent.md"
     click n7 "../modules/routers_agent.md"
@@ -125,23 +126,23 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 59 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 60 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `get_agent_capabilities` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_team_setup_status` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_team_topology` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `acknowledge_agent_team_runtime` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `acknowledge_agent_team_runtime_identity_change` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `apply_agent_team_reconciliation` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_capabilities` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 | `get_agent_team_setup_report` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_setup_service` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 | `get_agent_team_setup_service` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_setup_status` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `get_agent_team_starting_points` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `get_agent_team_topology` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 
-> References: showing 12 of 69 logical references; 57 omitted by the 12-row generated summary limit.
+> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.

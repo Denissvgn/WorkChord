@@ -24,7 +24,7 @@ Contract and service coverage for portable agent-team setup.
 | `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master` |
 | `app.services.agent_routing_policy` | `evaluate_model_envelope` |
 | `app.services.agent_service` | `AgentService`, `hash_api_key` |
-| `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService` |
+| `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `_digest` |
 | `app.services.identity_service` | `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `deepcopy` |
@@ -56,7 +56,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (8) |
 | Outbound | `backend` (17) |
 
 ### External packages
@@ -65,14 +65,14 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 72 | — | — |
-| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 93 | `CapturingCredentialSink` | — |
+| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 73 | — | — |
+| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 94 | `CapturingCredentialSink` | — |
 
 ## Functions
 
@@ -103,3 +103,10 @@ flowchart LR
 | `test_declared_tool_tags_stay_unverified_until_the_binding_carries_them` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_reconciliation_without_declarations_records_no_tool_capabilities` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_largest_declaration_keeps_apply_status_and_handoff_valid` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `team_with_unconfirmed_delivery` | *(async)* `(db_session: AsyncSession) -> tuple[AgentTeamSetupService, FailingOnceCredentialSink, int, str]` | — | Apply the example team with one member's key delivery left uncertain. |
+| `payload_members` | `(payload: dict[str, Any]) -> list[dict[str, Any]]` | — | — |
+| `added_worker` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
+| `test_unrelated_unconfirmed_delivery_warns_without_blocking` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_plan_without_warnings_keeps_its_digest_without_the_warnings_key` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_plan_changing_unconfirmed_member_stays_blocked` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_plan_depending_on_unconfirmed_member_reference_is_blocked` | *(async)* `(db_session: AsyncSession, reference: str) -> None` | `@both_databases`, `@pytest.mark.asyncio`, `@pytest.mark.parametrize('reference', ['credential_ref', 'runtime_ref'])` | — |

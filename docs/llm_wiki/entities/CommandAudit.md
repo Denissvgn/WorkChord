@@ -104,4 +104,4 @@ flowchart LR
 | `IdentityService.transfer_guest` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `IterationService.close` | call | [iteration_service](../modules/iteration_service.md) | 1 |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.

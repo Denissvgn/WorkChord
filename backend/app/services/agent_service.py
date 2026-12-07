@@ -22,6 +22,7 @@ from app.models.agent import (
     AgentRun,
     AgentRunEvent,
     AgentTaskAssignment,
+    AgentTeamTopologyMember,
     TaskEvent,
 )
 from app.models.label import Label, LabelGroup
@@ -169,12 +170,37 @@ class AgentService:
             # Authentication remains a pure read while the deployment write
             # fence is active. In normal operation, throttle this audit field
             # so 200 concurrent MCP clients do not turn every read into a write.
-            if settings.maintenance_mode == "off" and touch_due and touch:
+            if (
+                settings.maintenance_mode == "off"
+                and touch_due
+                and touch
+                and not await self._runtime_instance_refused(actor.id)
+            ):
                 actor.last_seen_at = now
                 await commit_or_flush(self.db)
                 await self.db.refresh(actor)
 
         return actor
+
+    async def _runtime_instance_refused(self, actor_id: int) -> bool:
+        """Whether the actor's team seat has a refused runtime instance on record.
+
+        A refused instance holds the actor's key, so while its refusal stands an
+        authenticated request may be its own: such contact is not observation
+        evidence and leaves ``last_seen_at`` where it was. The refusal ends, and
+        contact counts again, when the accepted instance acknowledges again.
+        """
+
+        from app.authority import internal_authority
+
+        # No autoflush: a pending write must never be flushed under the internal authority.
+        with self.db.no_autoflush, internal_authority(self.db):
+            refused = await self.db.scalar(
+                select(AgentTeamTopologyMember.rejected_runtime_instance_id).where(
+                    AgentTeamTopologyMember.actor_id == actor_id
+                )
+            )
+        return refused is not None
 
     async def authenticate_onboarding(self, api_key: str) -> Optional[AgentActor]:
         """Authenticate only a disabled onboarding identity for setup acknowledgement."""

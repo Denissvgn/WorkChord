@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 | `../../features/agentTeamSetup/connectAgent` | `currentPM`, `hasPM`, `runtimeSnippet` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS` | — | compiler-dependent |
 | `../../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
-| `../../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 | `../../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
-| `@testing-library/react` | `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
+| `@testing-library/react` | `act`, `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `axios` | `AxiosError` | — | compiler-dependent |
 | `node:crypto` | `createHash` | — | compiler-dependent |
 | `react-router-dom` | `useLocation`, `useNavigate`, `useSearchParams` | — | compiler-dependent |

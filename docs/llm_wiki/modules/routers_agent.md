@@ -21,7 +21,7 @@ Agent integration API router.
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `AgentRoutingPreviewResponse` |
 | `app.schemas.agent_run_read` | `AgentRunReadItem` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse` |
-| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamSetupReport`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse` |
+| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamSetupReport`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.execution_usage` | `ExecutionUsageResponse`, `ExecutionUsageWrite` |
 | `app.schemas.maintenance` | `MaintenanceOwnerAcknowledgement` |
@@ -66,7 +66,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (12) |
 | Outbound | `backend` (32) |
 
 ### External packages
@@ -75,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -105,6 +105,7 @@ flowchart LR
 | `get_agent_team_topology` | *(async)* `(response: Response, reader: Annotated[AgentActor \| None, Depends(get_topology_reader)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/topology', response_model=AgentTeamTopologyResponse)` | Return team members, roles, model binding keys and runtime references; never credentials. |
 | `get_agent_team_setup_status` | *(async)* `(response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/status', response_model=AgentTeamStatusResponse)` | Return backend-derived desired, configured, and runtime readiness. |
 | `get_agent_team_setup_report` | *(async)* `(response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/report', response_model=AgentTeamSetupReport)` | Export a bounded report derived from redacted authoritative status. |
+| `acknowledge_agent_team_runtime_identity_change` | *(async)* `(actor_key: str, data: AgentTeamRuntimeIdentityChangeAcknowledgement, response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], idempotency_key: Annotated[str, Header(alias='Idempotency-Key')], rationale: Annotated[str, Header(alias='X-Agent-Rationale')], correlation_id: Annotated[str, Header(alias='X-Correlation-ID')])` | `@router.post('/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change', response_model=AgentTeamRuntimeIdentityChangeReceipt)` | Settle a member's changed runtime identity: an operator names the member and both identities. |
 | `acknowledge_agent_team_runtime` | *(async)* `(data: AgentTeamRuntimeAcknowledgement, response: Response, service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None)` | `@router.post('/agent/team-setup/onboarding/acknowledge', response_model=AgentTeamRuntimeAcknowledgementResponse)` | Accept the restricted exact handoff acknowledgement during onboarding. |
 | `create_agent_actor` | *(async)* `(data: AgentActorCreate, response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentService, Depends(get_agent_service)])` | `@router.post('/agent/actors', response_model=AgentActorCreatedResponse, status_code=status.HTTP_201_CREATED)` | Create an agent actor. Requires admin scope. |
 | `list_agent_actors` | *(async)* `(actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentWorkService, Depends(get_agent_work_service)], include_disabled: Annotated[bool, Query()] = False)` | `@router.get('/agent/actors', response_model=list[AgentActorRosterItem])` | Return the secret-free actor roster for scoped PM planning. |

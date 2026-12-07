@@ -52,17 +52,17 @@ flowchart LR
     n0["Project (backend/app/models/project.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/authority.py"]
-    n3["backend/app/commands.py"]
-    n4["backend/app/models/__init__.py"]
-    n5["backend/app/models/iteration.py"]
-    n6["_default_routing_conflict_mode (backend/app/models/project.py)"]
-    n7["backend/app/models/release.py"]
-    n8["backend/app/models/request_source.py"]
-    n9["backend/app/models/task.py"]
-    n10["backend/app/models/team_member.py"]
-    n11["backend/app/models/triage.py"]
-    n12["backend/app/routers/identity.py"]
-    n13["backend/app/routers/task_domain.py"]
+    n3["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n4["backend/app/commands.py"]
+    n5["backend/app/models/__init__.py"]
+    n6["backend/app/models/iteration.py"]
+    n7["_default_routing_conflict_mode (backend/app/models/project.py)"]
+    n8["backend/app/models/release.py"]
+    n9["backend/app/models/request_source.py"]
+    n10["backend/app/models/task.py"]
+    n11["backend/app/models/team_member.py"]
+    n12["backend/app/models/triage.py"]
+    n13["backend/app/routers/identity.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,17 +79,17 @@ flowchart LR
     click n0 "../modules/models_project.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/authority.md"
-    click n3 "../modules/commands.md"
-    click n4 "../modules/models___init__.md"
-    click n5 "../modules/models_iteration.md"
-    click n6 "../modules/models_project.md"
-    click n7 "../modules/models_release.md"
-    click n8 "../modules/models_request_source.md"
-    click n9 "../modules/models_task.md"
-    click n10 "../modules/team_member.md"
-    click n11 "../modules/models_triage.md"
-    click n12 "../modules/routers_identity.md"
-    click n13 "../modules/routers_task_domain.md"
+    click n3 "../modules/demo_workspace.md"
+    click n4 "../modules/commands.md"
+    click n5 "../modules/models___init__.md"
+    click n6 "../modules/models_iteration.md"
+    click n7 "../modules/models_project.md"
+    click n8 "../modules/models_release.md"
+    click n9 "../modules/models_request_source.md"
+    click n10 "../modules/models_task.md"
+    click n11 "../modules/team_member.md"
+    click n12 "../modules/models_triage.md"
+    click n13 "../modules/routers_identity.md"
 ```
 
 ### Summary
@@ -109,6 +109,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `authority` | import | [authority](../modules/authority.md) | — |
+| `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 2 |
 | `commands` | import | [commands](../modules/commands.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `iteration` | import | [models_iteration](../modules/models_iteration.md) | — |
@@ -119,6 +120,5 @@ flowchart LR
 | `team_member` | import | [team_member](../modules/team_member.md) | — |
 | `triage` | import | [models_triage](../modules/models_triage.md) | — |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
-| `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 142 logical references; 130 omitted by the 12-row generated summary limit.
+> References: showing 12 of 144 logical references; 132 omitted by the 12-row generated summary limit.

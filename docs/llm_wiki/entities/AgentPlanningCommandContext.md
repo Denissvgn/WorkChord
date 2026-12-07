@@ -42,15 +42,15 @@ Required audit metadata carried by every PM setup command.
 flowchart LR
     n0["AgentPlanningCommandContext (backend/app/schemas/agent_planning.py)"]
     n1["BaseModel"]
-    n2["_model_command (backend/app/mcp_agent_tools.py)"]
-    n3["_planning_command_context (backend/app/mcp_agent_tools.py)"]
-    n4["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n5["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n6["_stage_triage_command_receipt (backend/app/mcp_agent_tools.py)"]
-    n7["_triage_audited_request (backend/app/mcp_agent_tools.py)"]
-    n8["_triage_command_context (backend/app/mcp_agent_tools.py)"]
-    n9["apply_agent_profile_preset (backend/app/mcp_agent_tools.py)"]
-    n10["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
+    n2["_seed_team (backend/app/cli/demo_workspace.py)"]
+    n3["_model_command (backend/app/mcp_agent_tools.py)"]
+    n4["_planning_command_context (backend/app/mcp_agent_tools.py)"]
+    n5["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n6["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n7["_stage_triage_command_receipt (backend/app/mcp_agent_tools.py)"]
+    n8["_triage_audited_request (backend/app/mcp_agent_tools.py)"]
+    n9["_triage_command_context (backend/app/mcp_agent_tools.py)"]
+    n10["apply_agent_profile_preset (backend/app/mcp_agent_tools.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,7 +62,7 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     click n0 "../modules/schemas_agent_planning.md"
-    click n2 "../modules/mcp_agent_tools.md"
+    click n2 "../modules/demo_workspace.md"
     click n3 "../modules/mcp_agent_tools.md"
     click n4 "../modules/mcp_agent_tools.md"
     click n5 "../modules/mcp_agent_tools.md"
@@ -70,7 +70,7 @@ flowchart LR
     click n7 "../modules/mcp_agent_tools.md"
     click n8 "../modules/mcp_agent_tools.md"
     click n9 "../modules/mcp_agent_tools.md"
-    click n10 "../modules/routers_agent.md"
+    click n10 "../modules/mcp_agent_tools.md"
 ```
 
 ### Summary
@@ -89,6 +89,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `_model_command` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_model_command` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_planning_command_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -100,6 +101,5 @@ flowchart LR
 | `_triage_command_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_triage_command_context` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_agent_profile_preset` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `apply_agent_team_reconciliation` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 
-> References: showing 12 of 139 logical references; 127 omitted by the 12-row generated summary limit.
+> References: showing 12 of 146 logical references; 134 omitted by the 12-row generated summary limit.

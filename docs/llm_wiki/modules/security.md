@@ -11,6 +11,7 @@ Shared request authorization helpers.
 | Source | Symbols |
 |--------|---------|
 | `app.config` | `get_settings` |
+| `app.demo_mode` | `is_demo_admin_key` |
 | `fastapi` | `Header`, `HTTPException`, `status`, `Request` |
 | `secrets` | `secrets` |
 | `typing` | `Annotated`, `Optional` |
@@ -20,69 +21,29 @@ Shared request authorization helpers.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/config.py"]
-    n1["backend/app/http_authority.py"]
-    n2["backend/app/routers/agent.py"]
-    n3["backend/app/routers/agent_catalog.py"]
-    n4["backend/app/routers/export.py"]
-    n5["backend/app/routers/identity.py"]
-    n6["backend/app/routers/llm.py"]
-    n7["backend/app/routers/snapshots.py"]
-    n8["backend/app/security.py"]
-    n9["backend/app/settings_read.py"]
-    n10["backend/tests/test_strict_delivery_evidence.py"]
+    n0["backend"]
+    n1["backend/app/security.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n8
-    n1 --> n9
-    n2 --> n0
-    n2 --> n8
-    n3 --> n2
-    n3 --> n8
-    n4 --> n8
-    n5 --> n0
-    n5 --> n1
-    n5 --> n8
-    n6 --> n8
-    n7 --> n4
-    n7 --> n8
-    n8 --> n0
-    n9 --> n8
-    n10 --> n0
-    n10 --> n4
-    n10 --> n8
-    click n0 "../modules/config.md"
-    click n1 "../modules/http_authority.md"
-    click n2 "../modules/routers_agent.md"
-    click n3 "../modules/agent_catalog.md"
-    click n4 "../modules/export.md"
-    click n5 "../modules/routers_identity.md"
-    click n6 "../modules/routers_llm.md"
-    click n7 "../modules/snapshots.md"
-    click n8 "../modules/security.md"
-    click n9 "../modules/settings_read.md"
-    click n10 "../modules/test_strict_delivery_evidence.md"
+    click n1 "../modules/security.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [http_authority](../modules/http_authority.md) |
-| Inbound | [routers_agent](../modules/routers_agent.md) |
-| Inbound | [agent_catalog](../modules/agent_catalog.md) |
-| Inbound | [export](../modules/export.md) |
-| Inbound | [routers_identity](../modules/routers_identity.md) |
-| Inbound | [routers_llm](../modules/routers_llm.md) |
-| Inbound | [snapshots](../modules/snapshots.md) |
-| Inbound | [settings_read](../modules/settings_read.md) |
-| Inbound | [test_strict_delivery_evidence](../modules/test_strict_delivery_evidence.md) |
-| Outbound | [config](../modules/config.md) |
+| Inbound | `backend` (10) |
+| Outbound | `backend` (2) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

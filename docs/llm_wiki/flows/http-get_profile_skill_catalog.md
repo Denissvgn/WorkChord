@@ -116,9 +116,9 @@ flowchart LR
 | get_profile_skill_catalog | _require_catalog_read | 201 | `_require_catalog_read(actor)` |
 | _require_catalog_read | any | 185 | `any(...)` |
 | _require_catalog_read | actor_has_scope | 186 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance | 95 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance | 96 | `isinstance(scopes, list)` |
 | _require_catalog_read | HTTPException | 189 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Missing catalog read scope')` |
 | get_profile_skill_catalog | AgentProfileCatalogService.catalog | 202 | `AgentProfileCatalogService(db).catalog(data not statically known)` |
 | get_profile_skill_catalog | AgentProfileCatalogService | 202 | `AgentProfileCatalogService(db)` |
@@ -132,8 +132,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `_require_catalog_read` | `any` | 185 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
-| external_call | `actor_scopes` | `isinstance` | 95 |
+| external_call | `actor_scopes` | `json.loads` | 93 |
+| external_call | `actor_scopes` | `isinstance` | 96 |
 | external_call | `_require_catalog_read` | `HTTPException` | 189 |
 
 ## Behavior
