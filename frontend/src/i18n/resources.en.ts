@@ -278,7 +278,8 @@ export const englishResources = {
                     "retry_candidate_check": "The candidate could not be verified on GitHub. Retry the verdict once GitHub is reachable; if it keeps failing, have the executor resubmit the artifact with the exact pull request or compare URL.",
                     "unrecorded_publisher": "No contributing run or execution records a model publisher, so independence cannot be shown. A workspace owner or operator can accept it as owner with a reason; the project policy stays on. Otherwise redo the work so a run records its observed model.",
                     "profile_evidence_missing": "A contributing run or the reviewer has no recorded profile, which a provenance record cannot add. Give the verifier a profile and assign it again; for runs that never recorded a profile, a workspace owner or operator can accept it as owner with a reason; the project policy stays on.",
-                    "enable_routing_mode": "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to shadow or enforced and restarts the backend; previews work in either mode."
+                    "enable_routing_mode": "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to shadow or enforced and restarts the backend; previews work in either mode.",
+                    "use_schedule_route": "Start and end dates are set only by the scheduler, so this update is refused and nothing changed. Change the task's effort, dependencies or capacity inputs instead, then run the schedule route of its iteration.",
                 },
                 "recordProvenance": "Record provenance",
                 "recordProvenanceHelp": "Record who executed this work and the exact commits they delivered, so a verifier can be shown to be independent of it. The record is added to the timeline; the task's status and progress do not change.",

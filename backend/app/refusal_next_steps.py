@@ -63,6 +63,12 @@ _READY_TEAM_ACTOR = _step(
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    # Scheduler-owned dates: a task update never sets them.
+    "dates_set_by_scheduler": _step(
+        "use_schedule_route", AUTHORITY_TEAM_MANAGER,
+        "Start and end dates are set only by the scheduler, so this update is refused and nothing changed. Change the task's"
+        " effort, dependencies or capacity inputs instead, then run the schedule route of its iteration.",
+        {"rest": "POST /api/iterations/{iteration_id}/schedule", "mcp": "agent_apply_schedule"}),
     # Acceptance waits for the work's prerequisites.
     "prerequisites_not_closed": _step(
         "close_prerequisites", AUTHORITY_REVIEWER,
