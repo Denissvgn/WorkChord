@@ -280,6 +280,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
     "observation_actor_unverifiable": _step(
         "name_actor_through_run", AUTHORITY_ANY,
         "Name an actor through a run or an assignment of a task you can read, then record the observation again."),
+    # Every raise site (managed authority, identity bootstrap and integrations) refuses with the same cause: the workspace
+    # authority row has no operator yet, which only the repair step sets up on a fresh or unrepaired database.
+    "identity_migration_required": _step(
+        "run_repairs_only", AUTHORITY_DEPLOYMENT_OPERATOR,
+        "The deployment operator runs the repair step once the migration step has finished: with DATABASE_PROCESS_ROLE=repair,"
+        " run ./scripts/upgrade_database.sh --repairs-only (Compose runs it as the repair service). Then repeat the request."),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already

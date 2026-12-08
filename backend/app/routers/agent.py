@@ -342,7 +342,7 @@ async def require_agent_read_access(
 def _reads_work_as_person(authority) -> bool:
     """A person, a trusted-local browser or a paired observer that can read some work."""
     return authority is not None and authority.kind in {"human", "local"} and (
-        authority.local or authority.workspace_role is not None or bool(authority.projects))
+        authority.is_local_person or authority.workspace_role is not None or bool(authority.projects))
 
 
 async def require_pipeline_read_access(
@@ -393,7 +393,7 @@ async def get_topology_reader(
         return await get_agent_admin_actor(service, agent_api_key, None)
     authority = service.db.info.get("authority")
     if authority is not None and (authority.operator or authority.kind in {"human", "local"} and (
-            authority.local or authority.workspace_role is not None)):
+            authority.is_local_person or authority.workspace_role is not None)):
         return None
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

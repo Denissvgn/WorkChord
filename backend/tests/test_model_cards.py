@@ -11,15 +11,18 @@ from fastapi import FastAPI
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
 from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
-from app.models.model_card import ModelCard
+from app.models.identity import CommandAudit, Principal, WorkspaceAuthorityState
+from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.services.agent_service import hash_api_key
 
 ADMIN_KEY = "cards-admin-key"
 AUTHOR_KEY = "cards-author-key"
 READER_KEY = "cards-reader-key"
+PLANNER_KEY = "cards-planner-key"
 CARDS = "/api/agent/model-cards"
 
 
@@ -208,6 +211,85 @@ async def test_authority_reads_for_planning_readers_writes_for_admin_or_catalog_
     finally:
         main_app.dependency_overrides.pop(get_db, None)
         await client.aclose()
+
+
+@pytest.mark.sqlite
+@pytest.mark.asyncio
+@pytest.mark.parametrize("auth_mode", ["managed", "trusted_local"])
+async def test_a_catalog_author_writes_cards_through_the_authority_layer(
+    db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch, auth_mode: str
+) -> None:
+    """The author holds no workspace or project role; its scope alone opens the card tables, and each write is audited."""
+
+    await _setup(db_session, "example.large.high", "example.large.low")
+    db_session.add(
+        AgentActor(
+            name="cards-planner",
+            display_name="cards-planner",
+            api_key_hash=hash_api_key(PLANNER_KEY),
+            scopes='["planning:read", "planning:write", "tasks:write", "team:write"]',
+            enabled=True,
+            role="pm",
+        )
+    )
+    operator = Principal(kind="system", display_name="Operator API")
+    db_session.add(operator)
+    await db_session.flush()
+    db_session.add(WorkspaceAuthorityState(id=1, operator_principal_id=operator.id))
+    await db_session.commit()
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", auth_mode)
+    get_settings.cache_clear()
+    client = await _client(main_app, db_session)
+    try:
+        created = await _create(client, _card(catalog_keys=["example.large.high"]), "author-create", AUTHOR_KEY)
+        assert created.status_code == 201, created.text
+        relinked = await client.patch(
+            f"{CARDS}/example-large",
+            headers=_headers(AUTHOR_KEY, "author-relink"),
+            json={"expected_revision": 1, "catalog_keys": ["example.large.low"]},
+        )
+        assert relinked.status_code == 200, relinked.text
+        assert relinked.json()["result"]["catalog_keys"] == ["example.large.low"]
+        imported = await client.post(
+            f"{CARDS}/import",
+            headers=_headers(AUTHOR_KEY, "author-import"),
+            json={"cards": [_card("example-small", name="Small")]},
+        )
+        assert imported.status_code == 200, imported.text
+        assert imported.json()["created"] == ["example-small"]
+        retired = await client.post(
+            f"{CARDS}/example-large/retire", headers=_headers(AUTHOR_KEY, "author-retire"), json={"expected_revision": 2}
+        )
+        assert retired.status_code == 200, retired.text
+
+        # Project write scopes do not open the card tables.
+        for key in (PLANNER_KEY, READER_KEY):
+            refused = await _create(client, _card(f"by-{key}"), f"refused-{key}", key)
+            assert refused.status_code == 403, refused.text
+            stale = await client.patch(
+                f"{CARDS}/example-small", headers=_headers(key, f"refused-patch-{key}"), json={"expected_revision": 1, "verdict": "x"}
+            )
+            assert stale.status_code == 403, stale.text
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        db_session.info.pop("authority", None)
+        await client.aclose()
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+    cards = (await db_session.execute(select(ModelCard).order_by(ModelCard.key))).scalars().all()
+    assert [(card.key, card.state) for card in cards] == [("example-large", "retired"), ("example-small", "active")]
+    links = (await db_session.execute(select(ModelCardCatalogLink))).scalars().all()
+    assert [(link.card_id, link.active) for link in links] == [(cards[0].id, False)]
+    author = await db_session.scalar(select(AgentActor).where(AgentActor.name == "cards-author"))
+    principal = await db_session.scalar(select(Principal).where(Principal.agent_actor_id == author.id))
+    actions = (
+        await db_session.execute(select(CommandAudit.action).where(CommandAudit.principal_id == principal.id))
+    ).scalars().all()
+    tables = [action.split(":")[0] for action in actions]
+    assert {"model_cards", "model_card_catalog_links", "task_events"} <= set(tables)
+    # Two links added, one removed by the relink.
+    assert tables.count("model_card_catalog_links") >= 3
 
 
 @pytest.mark.sqlite

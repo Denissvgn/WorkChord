@@ -562,7 +562,7 @@ class TaskBriefService:
         """
         authority = self.db.info.get("authority")
         attributable = authority is not None and not authority.read_only and (
-            authority.principal_id is not None or authority.local and authority.profile_id is not None)
+            authority.principal_id is not None or authority.is_local_person and authority.profile_id is not None)
         if not attributable:
             raise AuthorityError("attributable_reviewer_required",
                 "Recording accepted, awaiting merge needs an attributable person or operator identity.")

@@ -1,8 +1,10 @@
 """Principal-bound authorization shared by transport adapters and ORM commands."""
 
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import and_, event, false, func, inspect, or_, select, true
@@ -59,15 +61,29 @@ class Authority:
     # Whether that confirmed admin access applies to this request: a write must
     # also carry the session's CSRF token.
     local_admin: bool = False
+    # Why a confirmed trusted-local write is not admin: the request-integrity
+    # reason (origin_not_allowed or csrf_missing) and the Origin header it came with.
+    local_integrity: tuple[str, str | None] | None = None
     # An agent's admin:read on one of the listed admin reads, for this request
     # only: it reads like an admin and changes nothing (app.admin_read).
     admin_read: bool = False
 
     @property
+    def is_local_person(self):
+        """A person on a trusted-local workspace: the local browser or a signed-in person.
+
+        ``local`` alone also holds for agent credentials on such a workspace, which
+        keeps their workspace-wide reads; a check that stands in for the person at
+        the machine (their identity, profile or owner decisions) uses this instead.
+        """
+        return self.local and self.kind != "agent"
+
+    @property
     def operator(self):
+        # A trusted-local agent holding the admin scope acts as an operator.
         return (self.workspace_role in {"owner", "operator"} or self.kind == "system"
                 or self.local and self.kind == "agent" and "admin" in self.scopes
-                or self.local and self.local_admin)
+                or self.is_local_person and self.local_admin)
 
     def allows(self, project_id, action="read"):
         if self.read_only and action != "read":
@@ -137,6 +153,71 @@ def internal_authority(db):
         yield
     finally:
         db.info["authority_internal"] = previous
+
+
+# The scope of a catalog author: it writes the model cards and their links.
+CATALOG_WRITE_SCOPE = "catalog:write"
+# The session key a supplier measurement command sets to the measuring agent's id.
+SUPPLIER_MEASUREMENT_GRANT = "supplier_measurement_actor"
+AGENT_PROTOCOL_SOURCES = frozenset({"agent_rest", "mcp"})
+
+
+@dataclass(frozen=True)
+class ProjectlessWrite:
+    """Which agent, short of an operator, may write a table that belongs to no project.
+
+    The agent writes through the agent protocol (REST or MCP) and holds ``scope``
+    (``admin`` includes it), or, for a table a command opens to one agent, is the
+    agent ``grant`` names in the session. Removing rows needs ``deletes``. ``rows``
+    narrows an entry to the project-less rows of a shared table; such an entry
+    never covers a bulk statement, whose rows it cannot see.
+    """
+
+    scope: str | None = None
+    grant: str | None = None
+    deletes: bool = False
+    rows: Callable[[Any], bool] | None = None
+
+    def covers(self, obj):
+        return self.rows is None or self.rows(obj)
+
+    def permits(self, session, authority, *, deleting=False):
+        if authority.kind != "agent" or authority.source not in AGENT_PROTOCOL_SOURCES:
+            return False
+        if deleting and not self.deletes:
+            return False
+        if self.scope is not None and not authority.scopes.intersection({self.scope, "admin"}):
+            return False
+        if self.grant is not None and (authority.actor_id is None or session.info.get(self.grant) != authority.actor_id):
+            return False
+        return self.scope is not None or self.grant is not None
+
+    def refusal(self, table):
+        if self.scope is not None:
+            return AuthorityError("agent_scope_required", f"Writing {table} needs the {self.scope} scope.")
+        return AuthorityError("agent_scope_required", f"Only the command that opened {table} to this agent may write it.")
+
+
+def _model_card_audit(obj):
+    return obj.task_id is None and obj.event_type == "agent.model_card_changed"
+
+
+_SUPPLIER_MEASUREMENT = ProjectlessWrite(grant=SUPPLIER_MEASUREMENT_GRANT)
+# Project-less tables an agent writes. An agent that is not an operator is
+# refused on these unless its entry permits the write; project roles never
+# apply to them.
+PROJECTLESS_WRITES = {
+    "model_cards": ProjectlessWrite(scope=CATALOG_WRITE_SCOPE),
+    # Changing a card's catalog keys removes the links it no longer names.
+    "model_card_catalog_links": ProjectlessWrite(scope=CATALOG_WRITE_SCOPE, deletes=True),
+    # The audit event of a card change belongs to no task.
+    "task_events": ProjectlessWrite(scope=CATALOG_WRITE_SCOPE, rows=_model_card_audit),
+    # An agent records its own harness measurement into the windows of its own supplier account.
+    "supplier_accounts": _SUPPLIER_MEASUREMENT,
+    "supplier_quota_windows": _SUPPLIER_MEASUREMENT,
+    "supplier_quota_window_states": _SUPPLIER_MEASUREMENT,
+    "supplier_quota_ledger": _SUPPLIER_MEASUREMENT,
+}
 
 
 def _scope_conditions(authority):
@@ -237,6 +318,13 @@ def scope_orm_operation(state):
         raise AuthorityError("read_only_credential", "This credential can only read.")
     if authority.admin_read and state.is_select:
         return
+    if (state.is_insert or state.is_update or state.is_delete) and authority.kind == "agent" and not authority.operator:
+        table_name = getattr(getattr(state.statement, "table", None), "name", None)
+        projectless = PROJECTLESS_WRITES.get(table_name)
+        if projectless is not None and projectless.rows is None:
+            if not projectless.permits(state.session, authority, deleting=state.is_delete):
+                raise projectless.refusal(table_name)
+            return
     if (not authority.operator and (state.is_insert or state.is_update)
             and getattr(getattr(state.statement, "table", None), "name", None) == "projects"):
         _guard_bulk_project_review_policy(state)
@@ -397,7 +485,7 @@ def authorize_domain_writes(session, _flush_context, _instances):
     from app.models.identity import CommandAudit
     from app.models.task import Task
     from app.models.agent import AgentTaskAssignment
-    protocol = authority.kind == "agent" and authority.source in {"agent_rest", "mcp"}
+    protocol = authority.kind == "agent" and authority.source in AGENT_PROTOCOL_SOURCES
     rework_actors = {obj.actor_id for obj in session.new if isinstance(obj, AgentTaskAssignment) and obj.task_id in session.info.get("review_rework_tasks", set())}
     pending = session.info.setdefault("authority_audit_pending", [])
     seen = session.info.setdefault("authority_audited", set())
@@ -439,13 +527,14 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 raise AuthorityError("time_entry_author_required", "Time records are private to their author.")
             owned_personal = True
         if table in {"task_comments", "task_comment_revisions"} and obj in session.new and (obj.principal_id != authority.principal_id
-                or obj.principal_id is None and (not authority.local or obj.author_profile_id is None or obj.author_profile_id != authority.profile_id)):
+                or obj.principal_id is None and (not authority.is_local_person or obj.author_profile_id is None or obj.author_profile_id != authority.profile_id)):
             raise AuthorityError("comment_authorship_required", "Discussion authorship must match the current account.")
         if protocol and table == "agent_idempotency_records" and obj.actor_id == authority.actor_id:
             owned_personal = True
-        if (protocol and obj not in session.deleted and session.info.get("supplier_measurement_actor") == authority.actor_id
-                and table in {"supplier_accounts", "supplier_quota_windows", "supplier_quota_window_states", "supplier_quota_ledger"}):
-            # An agent records its own harness measurement into the windows of its own supplier account.
+        projectless = PROJECTLESS_WRITES.get(table)
+        if projectless is not None and projectless.covers(obj) and authority.kind == "agent" and not authority.operator:
+            if not projectless.permits(session, authority, deleting=obj in session.deleted):
+                raise projectless.refusal(table)
             owned_personal = True
         project_id = _object_project(session, obj)
         action = "edit"
