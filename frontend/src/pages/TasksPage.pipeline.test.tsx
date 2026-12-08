@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../test/adminAccessMock';
 import { screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -13,8 +14,9 @@ import i18n from '../i18n/i18n';
 import { localIdentity } from '../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ pipeline: vi.fn(), iterations: vi.fn(), task: vi.fn(), snapshot: vi.fn() }));
-const access = vi.hoisted(() => ({ hasAdminAccess: true, workViews: true }));
-vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.workViews }) }));
+const access = vi.hoisted(() => ({ hasAdminAccess: true }));
+const readerAccess = vi.hoisted(() => ({ workViews: true }));
+vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess(access), useKeylessReader: () => keylessReader(readerAccess) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
 vi.mock('../services/iterationService', () => ({ iterationService: { getAll: api.iterations } }));
@@ -67,7 +69,7 @@ describe('Tasks pipeline view', () => {
         vi.clearAllMocks();
         access.hasAdminAccess = true;
         access.hasAdminAccess = true;
-        access.workViews = true;
+        readerAccess.workViews = true;
         useScopeStore.setState({ project: null, iteration: null });
         api.iterations.mockResolvedValue([
             { id: 1, project_id: 3, name: 'Orchard iteration', start_date: '2026-11-01', end_date: '2026-11-30' },
@@ -266,7 +268,7 @@ describe('Tasks pipeline view', () => {
 
     it('offers one unlock, not two, when the pipeline itself cannot be read', async () => {
         access.hasAdminAccess = false;
-        access.workViews = false;
+        readerAccess.workViews = false;
         renderTasks();
         await screen.findByTestId('admin-locked-surface');
         expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);

@@ -8,9 +8,12 @@ directory, upgrades and seeds it (``app.cli.demo_workspace``), then runs the
 backend and, when ``frontend/node_modules`` exists, the frontend dev server. Once
 the backend is ready it issues a local admin code against the demo database
 (``app.cli.local_admin_code``) and prints it with the command that issues a fresh
-one. It never reads ``backend/.env`` values for the database or the admin key:
+one. It also creates a mode-0700 ``credentials`` folder in the data directory and points
+``AGENT_TEAM_CREDENTIAL_SINK_DIR`` at it, so Connect can deliver a one-time agent key
+there; the seed itself stores no credential. It never reads ``backend/.env`` values for the database or the admin key:
 every setting that decides what the server is, is set here. Press Ctrl-C to stop
-both and remove the data.
+both and remove the data. If the backend or frontend stops on its own, the data is
+kept and its path is printed.
 """
 
 import argparse
@@ -19,6 +22,7 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -32,6 +36,9 @@ BACKEND = ROOT / "backend"
 sys.path.insert(0, str(BACKEND))
 
 from app.demo_mode import DEMO_ADMIN_API_KEY  # noqa: E402
+
+
+CREDENTIALS_DIRECTORY = "credentials"
 
 
 def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skills_dir: Path) -> dict:
@@ -48,6 +55,7 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "WORKCHORD_ADMIN_API_KEY": DEMO_ADMIN_API_KEY,
         "WORKCHORD_AUTH_MODE": "trusted_local",
         "WORKCHORD_AGENT_SKILL_ARTIFACTS_DIR": str(skills_dir),
+        "AGENT_TEAM_CREDENTIAL_SINK_DIR": str(data_dir / CREDENTIALS_DIRECTORY),
         "CORS_ORIGINS": f'["http://localhost:{frontend_port}","http://127.0.0.1:{frontend_port}"]',
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
@@ -101,6 +109,14 @@ def admin_code_instructions(code: str, expires: datetime, browser_address: Optio
     ])
 
 
+def credentials_directory(data_dir: Path) -> Path:
+    """The folder that receives one-time agent keys: owner-only, whatever the process mask or the parent's mode."""
+    path = data_dir / CREDENTIALS_DIRECTORY
+    path.mkdir(mode=0o700, exist_ok=True)
+    path.chmod(0o700)
+    return path
+
+
 def run_directory(data_dir: Path) -> Path:
     """Where backend processes run: settings read ``.env`` from the working directory, and this one has none."""
     path = data_dir / "run"
@@ -125,6 +141,40 @@ def wait_ready(url: str, process: subprocess.Popen, seconds: float = 60) -> None
     raise SystemExit(f"The backend did not become ready at {url} within {seconds:.0f} seconds.")
 
 
+# How long a dead child waits for a stop request that may still be on its way: Ctrl-C reaches the whole process
+# group, so the children can be seen dead a moment before the launcher's own signal handler has run.
+STOP_GRACE_SECONDS = 2.0
+
+
+class StopRequest:
+    """A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread."""
+
+    def __init__(self) -> None:
+        self.requested = False
+
+    def set(self) -> None:
+        self.requested = True
+
+    def is_set(self) -> bool:
+        return self.requested
+
+    def wait(self, seconds: float) -> bool:
+        """Sleep in short steps (a signal ends a sleep early) until the request is made or the time is over."""
+        deadline = time.monotonic() + seconds
+        while not self.requested and time.monotonic() < deadline:
+            time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
+        return self.requested
+
+
+def monitor(children: list[subprocess.Popen], stop: StopRequest) -> int:
+    """Wait until a stop is requested (0) or a child exits on its own (1)."""
+    while not stop.is_set():
+        if any(child.poll() is not None for child in children):
+            return 0 if stop.wait(STOP_GRACE_SECONDS) else 1
+        stop.wait(1)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--backend-port", type=int, default=8001)
@@ -143,7 +193,19 @@ def main() -> int:
     skills_dir = data_dir / "agent-skills"
     environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
     cwd = run_directory(data_dir)
+    credentials_directory(data_dir)
     children: list[subprocess.Popen] = []
+    stop = StopRequest()
+    monitoring = False
+    stopped = False  # the data is removed only after a stop that was asked for
+
+    def request_stop(signum: int, frame: object) -> None:
+        stop.set()
+        if not monitoring:  # while starting up, abandon the start; the cleanup below still runs
+            raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
     try:
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/build_agent_skills.py"), "--skills-dir", str(ROOT / "agent-skills"),
@@ -177,11 +239,14 @@ def main() -> int:
         print(admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd), flush=True)
         print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
               f"{DEMO_ADMIN_API_KEY}", flush=True)
-        print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.")
-        while all(child.poll() is None for child in children):
-            time.sleep(1)
-        return 1
+        print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
+              flush=True)
+        monitoring = True
+        status = monitor(children, stop)
+        stopped = status == 0
+        return status
     except KeyboardInterrupt:
+        stopped = True
         return 0
     finally:
         for child in children:
@@ -192,8 +257,11 @@ def main() -> int:
                 child.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 child.kill()
-        if remove:
+        if remove and stopped:
             shutil.rmtree(data_dir, ignore_errors=True)
+        elif remove:
+            print(f"The demo stopped without being asked to. Its data is kept in {data_dir}; remove it when done.",
+                  file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

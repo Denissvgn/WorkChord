@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { changeAppLanguage } from '../../i18n/i18n';
@@ -8,7 +9,7 @@ import { ModelCardsView } from './ModelCardsView';
 const service = vi.hoisted(() => ({ getModelCards: vi.fn(), getModelBindings: vi.fn(), getActorRoster: vi.fn() }));
 vi.mock('../../services/agentService', () => ({ agentService: service }));
 vi.mock('../../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: true }) }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: false }) }));
 vi.mock('../../hooks/useAdminView', () => ({ useAgentAdminSession: () => null }));
 
 const card = (key: string, overrides: Partial<ModelCard> = {}): ModelCard => ({

@@ -2362,8 +2362,20 @@ def _validate_release_baseline(
     catalog: dict[str, Any],
     *,
     require_current: bool,
+    drift: list[str] | None = None,
 ) -> None:
-    """Prevent published role/version bytes from being changed in place."""
+    """Prevent published role/version bytes from being changed in place.
+
+    With ``drift`` given, drift from the frozen baseline (changed bytes under a
+    published version, versions not yet frozen) is appended to it instead of
+    raised; every other baseline problem still raises.
+    """
+
+    def report(message: str) -> None:
+        if drift is None:
+            raise SkillPackError(message)
+        drift.append(message)
+
     baseline = _load_release_baseline(skills_dir)
     if baseline is None:
         if require_current:
@@ -2380,13 +2392,13 @@ def _validate_release_baseline(
         record = indexed.get(identity)
         if record is None:
             if require_current:
-                raise SkillPackError(
+                report(
                     f"Unfrozen role version {skill['name']}@{skill['version']}; "
                     "run freeze-release before building"
                 )
             continue
         if record["catalog_entry_sha256"] != _catalog_entry_digest(skill):
-            raise SkillPackError(
+            report(
                 f"Immutable published role drift for {skill['name']}@{skill['version']}; "
                 "bump the role version instead of replacing released bytes"
             )
@@ -2401,22 +2413,37 @@ def _validate_release_baseline(
     )
     if catalog_record is None:
         if require_current:
-            raise SkillPackError(
+            report(
                 f"Unfrozen catalog/plugin version {catalog_version}; "
                 "bump the catalog version and run freeze-release"
             )
         return
     if catalog_record["catalog_sha256"] != _catalog_release_digest(catalog):
-        raise SkillPackError(
+        report(
             f"Immutable published catalog/plugin drift for {catalog_version}; "
             "bump the catalog version before freezing changed role bytes"
         )
 
 
+def branch_requires_strict_validation(branch: str | None) -> bool:
+    """Main and release branches always validate against the frozen baseline."""
+    if not branch:
+        return False
+    name = branch.removeprefix("refs/heads/")
+    return name == "main" or name.startswith(("release/", "release-"))
+
+
 def validate_catalog(
-    skills_dir: Path, *, require_frozen: bool = True
+    skills_dir: Path,
+    *,
+    require_frozen: bool = True,
+    drift: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Validate catalog fields, file coverage, digests, and generated archive metadata."""
+    """Validate catalog fields, file coverage, digests, and generated archive metadata.
+
+    Pass a list as ``drift`` for the lenient mode: baseline drift is collected
+    there instead of failing; all other checks stay strict.
+    """
     if skills_dir.resolve() == DEFAULT_SKILLS_DIR.resolve():
         validate_generated_skill_sources(REPOSITORY_ROOT, skills_dir)
     catalog_path = skills_dir / CATALOG_FILENAME
@@ -2487,7 +2514,7 @@ def validate_catalog(
     if raw != _canonical_json(catalog):
         raise SkillPackError("catalog.json is not in canonical deterministic JSON form")
     _validate_release_baseline(
-        skills_dir, catalog, require_current=require_frozen
+        skills_dir, catalog, require_current=require_frozen, drift=drift
     )
     return catalog
 
@@ -4120,7 +4147,21 @@ def _parser() -> argparse.ArgumentParser:
         "freeze-release",
         help="Append current exact role versions to the immutable release baseline",
     )
-    subparsers.add_parser("validate", help="Validate role folders and catalog.json")
+    validate_parser = subparsers.add_parser(
+        "validate", help="Validate role folders and catalog.json"
+    )
+    validate_parser.add_argument(
+        "--skills-only",
+        action="store_true",
+        help="Lenient mode for skill-text work: run every source, generated-source, "
+        "runner-lifecycle and catalog check, but report drift from the frozen "
+        "release baseline as an expected status instead of failing",
+    )
+    validate_parser.add_argument(
+        "--branch",
+        help="Branch name; with --skills-only, main and release branches "
+        "(release/*, release-*) still validate strictly",
+    )
     build_parser = subparsers.add_parser("build", help="Build reproducible role archives")
     build_parser.add_argument("--output-dir", type=Path, required=True)
     archive_parser = subparsers.add_parser("validate-archive", help="Validate one role archive")
@@ -4206,8 +4247,18 @@ def main(argv: list[str] | None = None) -> int:
             path = freeze_release(skills_dir)
             print(f"Froze exact role versions in {path}")
         elif args.command == "validate":
-            validate_catalog(skills_dir)
-            print(f"Validated {skills_dir}")
+            if args.skills_only and not branch_requires_strict_validation(args.branch):
+                drift: list[str] = []
+                validate_catalog(skills_dir, drift=drift)
+                for message in drift:
+                    print(f"expected baseline drift: {message}")
+                print(
+                    f"Validated {skills_dir} (lenient: {len(drift)} baseline drift "
+                    "status(es); release validation stays strict)"
+                )
+            else:
+                validate_catalog(skills_dir)
+                print(f"Validated {skills_dir}")
         elif args.command == "build":
             index = build_release(skills_dir, args.output_dir.resolve())
             print(
