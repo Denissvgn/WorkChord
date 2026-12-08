@@ -62,8 +62,32 @@ _READY_TEAM_ACTOR = _step(
     "Read the team setup status: its non_ready_actors say which actors are not runtime-ready and its readiness_rule says why."
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
+_PROGRESS_COMMANDS = {"rest": "POST /api/tasks/{task_id}/progress", "mcp": "agent_submit_my_work"}
+
 NEXT_STEPS: dict[str, dict[str, Any]] = {
-    # Acceptance waits for the work's prerequisites.
+    # A review needs resolved leaf work that is not replaced.
+    "review_requires_resolved_leaf": _step(
+        "resolve_work_first", AUTHORITY_ANY,
+        "Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit"
+        " the work as resolved, or review the leaf tasks instead of a summary, then review again.",
+        {"rest": "GET /api/tasks/{task_id}"}),
+    "task_replaced": _step(
+        "review_replacement", AUTHORITY_ANY,
+        "A replaced original is kept for audit and is never accepted. Review the replacement task the refusal names instead.",
+        {"rest": "GET /api/tasks/{task_id}"}),
+    # Acceptance waits for the work's evidence and prerequisites.
+    "brief_evidence_stale": _step(
+        "record_current_evidence", AUTHORITY_ANY,
+        "The recorded evidence belongs to an earlier brief revision. Have the executor record progress against the task's"
+        " current brief, then review again.", _PROGRESS_COMMANDS),
+    "criterion_evidence_missing": _step(
+        "record_criterion_evidence", AUTHORITY_ANY,
+        "Every current acceptance criterion needs completed progress with evidence. Have the executor record each missing or"
+        " outdated criterion with its evidence, then review again.", _PROGRESS_COMMANDS),
+    "delivery_prerequisites_not_accepted": _step(
+        "accept_delivery_prerequisites", AUTHORITY_REVIEWER,
+        "Accept each delivery prerequisite this task waits for first: the task's delivery dependencies name them and why each"
+        " one holds. Then accept this work again.", {"rest": "GET /api/tasks/{task_id}/delivery-dependencies"}),
     "prerequisites_not_closed": _step(
         "close_prerequisites", AUTHORITY_REVIEWER,
         "Close each prerequisite the refusal names first: it is accepted once its own delivery merge is verified."
@@ -273,6 +297,21 @@ NOT_REFUSAL_CODES = frozenset({
     # refusal's routing_check), each with its own message and a suggested routing.
     "reviewer_profile_is_assignee_profile", "reviewer_profile_lacks_model",
 })
+
+
+class ReviewRefused(ValueError):
+    """A review or acceptance refused for one specific cause.
+
+    It is a ``ValueError`` with the same message as before, so callers that only know
+    value errors keep working; the code and the catalogue's next step travel with it.
+    """
+
+    def __init__(self, code: str, message: str, *, task_id: int | None = None):
+        self.code, self.task_id = code, task_id
+        super().__init__(message)
+
+    def detail(self) -> dict[str, Any]:
+        return with_next_step({"code": self.code, "message": str(self)}, task_id=self.task_id)
 
 
 def _fill(step: dict[str, Any], task_id: int | None) -> dict[str, Any]:

@@ -279,7 +279,7 @@ class TaskDomainService:
                     availability["blockers"] = [{"code": exc.code, "message": str(exc), "next_step": exc.hold["next_step"]}]
                 except (AuthorityError, ValueError) as exc:
                     availability["allowed"] = False
-                    availability["blockers"] = [{"code": getattr(exc, "code", "current_evidence_required"), "message": str(exc)}]
+                    availability["blockers"] = [{"code": getattr(exc, "code", "review_refused"), "message": str(exc)}]
         actions.append(accept_action)
         actions.append(await self._hold_for_merge_availability(task, authority))
         progress_blockers = []
@@ -313,7 +313,7 @@ class TaskDomainService:
                     # A pass while the delivery merge is pending records a non-closing approval.
                     await TaskBriefService(self.db).require_review(task, accepting=True, merge_gate=False)
                 except (AuthorityError, ValueError) as exc:
-                    review_codes.append(getattr(exc, "code", "current_evidence_required"))
+                    review_codes.append(getattr(exc, "code", "review_refused"))
             for action_name, codes in (("begin_assigned_work", start_codes), ("submit_assigned_work", [] if live and authority.allows(task.project_id, "execute") and not task.canceled_at and not task.blocked_reason else ["live_execution_fence_required"]), ("review_assigned_work", review_codes)):
                 actions.append({"action": action_name, "allowed": not codes, "blockers": [{"code": code, "message": code.replace("_", " ")} for code in sorted(set(codes))]})
         from app.services.manual_provenance_service import provenance_blockers

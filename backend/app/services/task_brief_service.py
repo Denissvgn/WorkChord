@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from app.authority import AuthorityError, require_owner_override, require_project
 from app.commands import atomic_command
 from app.models.task import Task
+from app.refusal_next_steps import ReviewRefused
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.services.accepted_prerequisites import require_closed_prerequisites
 from app.services.identity_service import acting_principal_id
@@ -440,12 +441,12 @@ class TaskBriefService:
         ):
             raise AuthorityError("independent_review_required", "Another reviewer must review this work.")
         if task.canceled_at or task.is_summary or task.status != "resolved":
-            raise ValueError("Review requires resolved, uncanceled leaf work")
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work", task_id=task.id)
         if not accepting:
             return
         from app.services.delivery_dependency_service import DeliveryDependencyService
         if not await DeliveryDependencyService(self.db).ready(task.id, for_acceptance=True):
-            raise ValueError("Delivery prerequisites must be accepted before this work can be accepted")
+            raise ReviewRefused("delivery_prerequisites_not_accepted", "Delivery prerequisites must be accepted before this work can be accepted", task_id=task.id)
         if merge_gate:
             from app.services.delivery_merge_gate import require_merged_delivery
             await require_merged_delivery(self.db, task)
@@ -464,12 +465,12 @@ class TaskBriefService:
         if task.brief and not override:
             progress = task.progress or {}
             if progress.get("brief_revision") != task.brief_revision:
-                raise ValueError("Current brief evidence is required before acceptance")
+                raise ReviewRefused("brief_evidence_stale", "Current brief evidence is required before acceptance", task_id=task.id)
             reported = {item["criterion_id"]: item for item in progress.get("criteria", [])}
             for criterion in task.brief.get("acceptance_criteria", []):
                 item = reported.get(criterion["id"], {})
                 if item.get("criterion_revision") != criterion["revision"] or item.get("state") != "completed" or not item.get("evidence", "").strip():
-                    raise ValueError("Every current criterion requires completed progress and evidence")
+                    raise ReviewRefused("criterion_evidence_missing", "Every current criterion requires completed progress and evidence", task_id=task.id)
 
     async def record_review(self, task, *, reviewed_task_version, verdict, reason, evidence=""):
         from app.commands import current_command
@@ -517,7 +518,7 @@ class TaskBriefService:
         task, _, _ = await self.tasks.change_status(task.id, "closed", reason=reason, expected_version=task.version,
             review_evidence=data.evidence, commit=False)
         if task is None or task.status != "closed":
-            raise ValueError("Review requires resolved, uncanceled leaf work")
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work", task_id=task_id)
         await self.tasks.record_task_event(task.id, "owner_acceptance_override",
             {"version": task.version, "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision,
              "reason": reason})

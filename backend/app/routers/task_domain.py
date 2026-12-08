@@ -49,6 +49,7 @@ async def member_planning_context(resource_id: int, data: MemberPlanningIntent, 
         intent=data.model_dump(exclude_unset=True)))
 
 
+from app.refusal_next_steps import ReviewRefused
 from app.services.accepted_prerequisites import PrerequisitesNotClosed, with_acceptance_state
 
 
@@ -59,6 +60,9 @@ async def domain_result(awaitable):
         raise HTTPException(409, detail=exc.detail()) from exc
     except PrerequisitesNotClosed as exc:
         raise HTTPException(409, detail=exc.detail()) from exc
+    except ReviewRefused as exc:
+        # The same status as every other refused value, with the cause's code and next step in the detail.
+        raise HTTPException(422, detail=exc.detail()) from exc
     except LookupError as exc:
         raise HTTPException(404, detail=str(exc)) from exc
     except ValueError as exc:

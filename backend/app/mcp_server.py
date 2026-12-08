@@ -11,6 +11,7 @@ from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
 from app.commands import command_transaction, AggregateVersionConflict, HierarchyScopeError, PlanningConflict
+from app.refusal_next_steps import ReviewRefused
 from app.authority import AGENT_TASK_READ_SCOPES, AGENT_TASK_WRITE_SCOPES, AuthorityError
 from app.services.identity_service import IdentityService
 from mcp.server.fastmcp.exceptions import ToolError
@@ -322,7 +323,7 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
 def _structured_tool_error(exc: Exception) -> str:
     """Return stable, machine-readable conflict and validation errors."""
     from app.commands import AggregateVersionConflict, HierarchyScopeError
-    if isinstance(exc, (AuthorityError, AggregateVersionConflict, HierarchyScopeError, MissingMutationRevision, PlanningConflict)):
+    if isinstance(exc, (AuthorityError, AggregateVersionConflict, HierarchyScopeError, MissingMutationRevision, PlanningConflict, ReviewRefused)):
         return json.dumps(exc.detail(), ensure_ascii=False, sort_keys=True)
     if isinstance(exc, AgentRoutingConflictError):
         payload = exc.detail()
