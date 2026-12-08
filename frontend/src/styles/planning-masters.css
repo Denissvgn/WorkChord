@@ -4166,6 +4166,9 @@
   overflow-y: auto; background: var(--bg); min-height: 0;
 }
 .wc .main.scroll-lock { overflow: hidden; }
+/* Banners at the top of a full-height page take their own height and the page below them gives way. */
+.wc .main.scroll-lock { display: flex; flex-direction: column; }
+.wc .main.scroll-lock > * { min-height: 0; }
 .wc .skip-link {
   position: fixed;
   inset-block-start: 8px;
