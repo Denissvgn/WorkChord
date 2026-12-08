@@ -27,7 +27,7 @@ import type {
     TaskBatchUpdateResponse,
 } from '../types/task';
 import type { RoutingCheck } from '../types/task';
-import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput } from '../types/task';
+import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput, TaskApprovals, TaskApprovalRecord, TaskApprovalWrite } from '../types/task';
 import type { AssigneeRecommendation } from '../types/team';
 
 export const taskService = {
@@ -58,6 +58,9 @@ export const taskService = {
     review: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; verdict: 'accept' | 'reject'; reason: string; evidence?: string }) => (await api.post<Task>(`/tasks/${taskId}/review`, data)).data,
     ownerAccept: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; reason: string; evidence?: string }) => (await api.post<Task>(`/tasks/${taskId}/owner-acceptance`, data)).data,
     recordAcceptance: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; verdict: 'accept'; reason: string; evidence: string }) => (await api.post<Task>(`/tasks/${taskId}/acceptance`, data)).data,
+    approvals: async (taskId: number) => (await api.get<TaskApprovals>(`/tasks/${taskId}/approvals`)).data,
+    /** Records the owner's approval on the owner's instruction; only an operator or the project's PM agent may. */
+    recordApproval: async (taskId: number, data: TaskApprovalWrite) => (await api.post<TaskApprovalRecord>(`/tasks/${taskId}/approvals`, data)).data,
     recordProvenance: async (taskId: number, data: ManualProvenanceWrite) => (await api.post<{ event_id: number; task_version: number }>(`/tasks/${taskId}/manual-provenance`, data)).data,
     reviews: async (taskId: number, params: { limit?: number; after_id?: number } = {}) => (await api.get<TaskReviewRecord[]>(`/tasks/${taskId}/reviews`, { params })).data,
     briefHistory: async (taskId: number, after_id = 0) => (await api.get<{ items: { id: number; revision: number; payload: TaskBrief }[]; has_more: boolean; next_after_id: number | null }>(`/tasks/${taskId}/brief/history`, { params: { limit: 20, after_id } })).data,

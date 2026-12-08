@@ -36,6 +36,10 @@ class TaskBrief(BaseModel):
     artifact_expectations: str = Field(default="", max_length=12000)
     routing: TaskRouting | None = Field(default=None,
         description="First rung, escalation and reviewer as catalog entries; the brief text renders a Routing section from it.")
+    owner_approval_gate: bool = Field(default=False, description=(
+        "Work that depends on this task starts only after the owner's approval of it is recorded (POST "
+        "/api/tasks/{task_id}/approvals). A writer that leaves it out keeps it. Like routing, it does not change "
+        "what is accepted, so it leaves the brief revision and criterion evidence as they are."))
 
     @model_validator(mode="after")
     def unique_criteria(self):

@@ -7,6 +7,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_serializer, model_validator
 
 from app.schemas.agent_routing import AgentModelBindingResponse
+from app.schemas.merge_approval import AgentMergeApprovalReceipt  # noqa: F401 - part of the agent schema
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
 from app.schemas.project_access import ProjectAccessNotice
 from app.schemas.request_source import RequestSourceLinkWithSourceResponse
@@ -1360,33 +1361,6 @@ class AgentRunHarnessSessionResponse(BaseModel):
     recorded: bool
     harness: AgentHarnessSession
     harness_sessions: list[AgentHarnessSession]
-
-
-class AgentMergeApprovalReceipt(BaseModel):
-    """A non-closing independent approval of one exact submitted candidate, waiting for its merge."""
-
-    id: int
-    task_id: int
-    assignment_id: int
-    actor_id: int
-    state: Literal["pending", "closed", "stale"] = Field(description=(
-        "pending waits for a verified merge, closed closed the task, stale can never close it because the "
-        "task's context or submission changed after the approval."))
-    stale_reasons: list[str] = Field(default_factory=list)
-    close_ready: bool = Field(description="The reviewer can close the task from this receipt now.")
-    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
-        "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge."))
-    reviewed_task_version: int
-    brief_revision: int
-    artifact_revision: int
-    run_id: Optional[int] = None
-    candidate_digest: Optional[str] = None
-    commit_sha: Optional[str] = None
-    pr_url: Optional[str] = None
-    hold_reason: str = Field(description="The merge hold recorded when the approval was made.")
-    closed_task_version: Optional[int] = None
-    created_at: datetime
-    closed_at: Optional[datetime] = None
 
 
 class AgentReviewVerdictResponse(BaseModel):
