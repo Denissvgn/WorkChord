@@ -283,6 +283,10 @@ remains. What the pass does depends on the delivery:
 Re-read the task from the response and report which of the two happened. Never
 describe an approval as an acceptance.
 
+When a batch of dependent tasks is accepted one at a time, accept them in
+dependency order. A `409 prerequisites_not_closed` names the prerequisite to
+accept first; accept it, then read the dependent again. Never retry unchanged.
+
 On a server that does not list `merge-approval-receipt-v1`, send no pass for a
 pull request that is not verified as merged. Keep the assessment, wait until the
 PM or the runner reports that WorkChord recorded the merge, then send one

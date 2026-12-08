@@ -422,7 +422,8 @@ accepted count requires a current independent verdict.
 A dependent task cannot be accepted while a prerequisite is still open
 (`prerequisites_not_closed`). A dependent and its prerequisite can be accepted
 in one command, in either order: the closed-prerequisite check runs when the
-command finishes, against its final state.
+command finishes, against its final state. So the order only matters when you
+accept them one at a time.
 
 When you accept a batch of tasks separately, accept them in dependency order:
 the prerequisite at the bottom of the chain first, then each task that builds on
