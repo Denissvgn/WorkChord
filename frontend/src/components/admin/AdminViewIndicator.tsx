@@ -5,7 +5,7 @@ import { useAdminView } from '../../hooks/useAdminView';
 /**
  * Says in the page chrome whether the admin view is on. The state is always in text for assistive
  * technology, in a polite live region, so a change (unlocking, locking in another tab) is announced.
- * Up to 1440 px only the icon remains visible; the text stays for screen readers and as the tooltip.
+ * Up to 1600 px only the icon remains visible; the text stays for screen readers and as the tooltip.
  * An agent's read-only admin session has its own state: it reads admin screens and changes nothing.
  */
 export const AdminViewIndicator = () => {
