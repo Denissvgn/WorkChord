@@ -19,9 +19,11 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from typing import Optional
 import urllib.error
@@ -125,6 +127,20 @@ def wait_ready(url: str, process: subprocess.Popen, seconds: float = 60) -> None
     raise SystemExit(f"The backend did not become ready at {url} within {seconds:.0f} seconds.")
 
 
+# How long a dead child waits for a stop request that may still be on its way: Ctrl-C reaches the whole process
+# group, so the children can be seen dead a moment before the launcher's own signal handler has run.
+STOP_GRACE_SECONDS = 2.0
+
+
+def monitor(children: list[subprocess.Popen], stop: threading.Event) -> int:
+    """Wait until a stop is requested (0) or a child exits on its own (1)."""
+    while not stop.is_set():
+        if any(child.poll() is not None for child in children):
+            return 0 if stop.wait(STOP_GRACE_SECONDS) else 1
+        stop.wait(1)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--backend-port", type=int, default=8001)
@@ -144,6 +160,16 @@ def main() -> int:
     environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
     cwd = run_directory(data_dir)
     children: list[subprocess.Popen] = []
+    stop = threading.Event()
+    monitoring = False
+
+    def request_stop(signum: int, frame: object) -> None:
+        stop.set()
+        if not monitoring:  # while starting up, abandon the start; the cleanup below still runs
+            raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, request_stop)
+    signal.signal(signal.SIGTERM, request_stop)
     try:
         subprocess.run(
             [sys.executable, str(ROOT / "scripts/build_agent_skills.py"), "--skills-dir", str(ROOT / "agent-skills"),
@@ -178,9 +204,8 @@ def main() -> int:
         print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
               f"{DEMO_ADMIN_API_KEY}", flush=True)
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.")
-        while all(child.poll() is None for child in children):
-            time.sleep(1)
-        return 1
+        monitoring = True
+        return monitor(children, stop)
     except KeyboardInterrupt:
         return 0
     finally:
