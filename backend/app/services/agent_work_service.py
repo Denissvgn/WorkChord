@@ -127,6 +127,7 @@ from app.services.agent_routing_rollout import (
     AgentRoutingTopologyReadinessStatus,
 )
 from app.services.agent_model_catalog_service import AgentModelCatalogService
+from app.services.profile_merge_service import refuse_merged_profile
 from app.services.review_provenance import (
     ReworkReadCache, actor_provenance, different_publisher_required, require_independent_profile,
     require_verifiable_candidate, rework_binding_identity, select_reviewer, supervised_rework_evidence,
@@ -5245,6 +5246,7 @@ class AgentWorkService:
                 raise ValueError("Team member profile not found")
             # Only a new link is refused: one the actor already has is kept and reported on read.
             if actor.profile_id != profile.id:
+                refuse_merged_profile(profile)
                 refuse_person_profile_link(profile)
         if data.model_fields_set & {"role", "scopes"}:
             # A change to the role or the scopes must not leave a PM actor holding work:execute. A

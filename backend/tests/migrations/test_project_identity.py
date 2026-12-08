@@ -88,6 +88,7 @@ LATER_COLUMNS = {
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
     "tasks": {"execution_planning_window": None},
+    "team_member_profiles": {"merged_into_profile_id": None, "merged_at": None},
     "iterations": {
         "require_merged_prerequisites": 0,
         "prerequisite_repository": None,
@@ -153,6 +154,11 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         profiles = after_catalog["team_member_profiles"]
         assert profiles["columns"].pop("profile_token") == {"type": {"family": "text"}, "nullable": False}
         profiles["unique_constraints"].remove(("profile_token",))
+        # A later revision lets a merged profile stay as a tombstone pointing to the profile it was merged into.
+        assert profiles["columns"].pop("merged_into_profile_id") == {"type": {"family": "integer"}, "nullable": True}
+        assert profiles["columns"].pop("merged_at")["nullable"] is True
+        profiles["foreign_keys"].remove((("merged_into_profile_id",), "team_member_profiles", ("id",), None))
+        profiles["indexes"].remove(("ix_team_member_profiles_merged_into_profile_id", ("merged_into_profile_id",), False))
         # Later revisions: the profile a trusted-local session works as, and comments it writes.
         assert after_catalog["user_sessions"]["columns"].pop("local_profile_id") == {"type": {"family": "integer"}, "nullable": True}
         for table in ("task_comments", "task_comment_revisions"):

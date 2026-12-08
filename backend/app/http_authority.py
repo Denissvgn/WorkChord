@@ -150,6 +150,8 @@ STEP_UP_ROUTES = (
     ("POST", "/iterations/{iteration_id}/snapshots/{filename}/restore"),
     ("POST", "/iterations/{iteration_id}/import"),
     ("POST", "/team-member-profiles/{profile_id}/seed-key"),
+    # A profile merge moves agent actors, capacity rows and task ownership to another profile.
+    ("POST", "/team-member-profiles/{profile_id}/merge"),
     # Supplier cost limits, quota windows and per-agent allocations decide whether agents may start runs.
     ("PATCH", "/supplier-accounts/{account_id}/windows/{window_key}"),
     ("PUT", "/supplier-accounts/{account_id}/allocations/{actor_id}"),

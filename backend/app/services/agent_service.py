@@ -49,6 +49,7 @@ from app.schemas.task import TaskCreate, TaskUpdate, TaskResponse
 from app.services.agent_readiness import evaluate_agent_readiness
 from app.services.agent_routing_policy import EXECUTION_REFUSED_ROLE, EXECUTION_SCOPE
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
+from app.services.profile_merge_service import refuse_merged_profile
 from app.services.task_service import TaskService
 from app.utils.time import as_utc, utc_now
 
@@ -333,6 +334,7 @@ class AgentService:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
                 raise ValueError("Team member profile not found")
+            refuse_merged_profile(profile)
             refuse_person_profile_link(profile)
         catalog: AgentModelCatalogEntry | None = None
         if data.model_binding is not None:

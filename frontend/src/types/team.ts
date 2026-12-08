@@ -69,8 +69,56 @@ export interface TeamMemberProfile {
     profile_kind: TeamMemberProfileKind;
     assignment_modes: TeamMemberAssignmentMode[];
     skills: TeamMemberProfileSkill[];
+    /** Set on a merged profile: the profile it was merged into. A merged profile takes no new work or links. */
+    merged_into_profile_id?: number | null;
+    merged_at?: string | null;
     created_at: string;
     updated_at: string;
+}
+
+/** One finding of a profile merge preview; a blocking one must be resolved before the merge applies. */
+export interface TeamMemberProfileMergeConflict {
+    code: string;
+    blocking: boolean;
+    message: string;
+    iteration_id?: number | null;
+    iteration_name?: string | null;
+    row_ids: number[];
+    details: Record<string, unknown>;
+}
+
+/** Everything merging one profile into another would move, every conflict, and the revisions to apply it at. */
+export interface TeamMemberProfileMergePreview {
+    survivor_profile_id: number;
+    survivor_name: string;
+    source_profile_id: number;
+    source_name: string;
+    can_apply: boolean;
+    conflicts: TeamMemberProfileMergeConflict[];
+    rows: { id: number; iteration_id?: number | null; iteration_name?: string | null; name: string; availability_percent: number; vacations: number; adjustments: number }[];
+    actors: { id: number; name: string; display_name: string; role: string; enabled: boolean; models: string[]; supplier_account_id?: number | null; live_assignments: number }[];
+    tasks: { id: number; title: string; status: string; iteration_id?: number | null; references: ('owner' | 'assignee' | 'reviewer')[] }[];
+    tasks_total: number;
+    tasks_truncated: boolean;
+    owned_project_ids: number[];
+    owned_initiative_ids: number[];
+    absences: number;
+    skills_added: string[];
+    skills_kept_on_merged_profile: string[];
+    assignment_modes_added: string[];
+    models_after: string[];
+    models_added: string[];
+    seed_key_moves?: string | null;
+    merged_profiles_repointed: number[];
+    expected_revisions: Record<number, number>;
+    preview_digest: string;
+}
+
+export interface TeamMemberProfileMergeResult {
+    survivor: TeamMemberProfile;
+    merged_profile_id: number;
+    audit_id: number;
+    preview: TeamMemberProfileMergePreview;
 }
 
 export interface TeamMemberProfileCompact {

@@ -463,6 +463,17 @@ alone does not admit a person, because the team is workspace-wide. Pass
   changes. The actor roster reports such an actor with the same warning code.
 - Package, profile, binding, credential-delivery, acknowledgement, and
   connection drift remain separate status evidence.
+- Duplicate per-model profiles of one agent can be merged by an operator in
+  the profile drawer on the Team page (`GET
+  /api/team-member-profiles/{id}/merge-preview?source_profile_id=...`, then
+  `POST /api/team-member-profiles/{id}/merge` with the preview's digest,
+  revisions and a reason). The preview lists every conflict, and the capacity
+  rows, agents and tasks that move; a blocking conflict, such as two rows of
+  the profiles in one iteration, must be resolved first. The merged profile
+  stays as a tombstone that points to the survivor and takes no new work or
+  links. When both profiles have a seed key, the merged profile keeps its key:
+  point the manifest members that used it at the survivor's key before the
+  next apply, or the moved actors report `actor_profile_mismatch`.
 
 #### Move reviewers to the reviewer package
 
