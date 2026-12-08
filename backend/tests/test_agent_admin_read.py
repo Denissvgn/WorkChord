@@ -5,7 +5,6 @@ import re
 
 import httpx
 import pytest
-from fastapi.routing import APIRoute
 from sqlalchemy import select
 from starlette.requests import Request
 
@@ -18,6 +17,7 @@ from app.models.identity import CommandAudit, Principal
 from app.models.outbound_webhook import OutboundWebhookTarget
 from app.schemas.agent import SUPPORTED_AGENT_SCOPES
 from app.services.agent_team_setup_service import preset_scopes_held
+from tests.support.routes import api_routes
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_managed_authority import managed_store  # noqa: F401  (fixture)
 
@@ -88,17 +88,6 @@ def test_the_scope_is_supported_and_no_preset_holds_it():
     from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
     assert ADMIN_READ_SCOPE in SUPPORTED_AGENT_SCOPES
     assert all(ADMIN_READ_SCOPE not in scopes for scopes in ROLE_SCOPE_PRESETS.values())
-
-
-def api_routes():
-    """Every API route of the app as (full path, route), through included routers."""
-    for included in app.routes:
-        original_router = getattr(included, "original_router", None)
-        candidates = [included] if original_router is None else original_router.routes
-        prefix = "" if original_router is None else included.include_context.prefix
-        for route in candidates:
-            if isinstance(route, APIRoute):
-                yield f"{prefix}{route.path}", route
 
 
 def test_every_listed_admin_read_is_a_real_get_route():
