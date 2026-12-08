@@ -239,16 +239,47 @@ include:
 .venv/bin/llm-wiki team check --src-dir . --wiki-dir docs/llm_wiki --jobs 1
 ```
 
-- Keep the wiki current in every pull request that changes a class, function,
-  module or cross-module flow, rather than in one large refresh before a
-  release. Small syncs stay fast because the caches stay warm.
-- Run wiki writes one at a time from a single normal checkout with the
-  canonical `origin`, so the caches stay warm and runs do not race.
-- When two pull requests both changed generated pages, merge one, update the
-  other from `main`, and run `llm-wiki team resolve-conflicts --wiki-dir
-  docs/llm_wiki` (add `--write` to apply). It resolves generated pages only;
-  workflow pages and written descriptions are resolved by hand.
 - Canonical page naming is off for now: older retained "Retired source
   member" pages lack the removal record that the naming rule requires. Turn
   `conventions.canonical_naming` on once those pages can be validated or
   released.
+
+#### One writer for the generated wiki
+
+The team policy gives the generated wiki one writer. Only `main` and
+`llm-wiki/refresh` may run a writing `sync`:
+
+- Feature branches do not sync or commit generated wiki files.
+  `sync --dry-run` still works on every branch. Pages under
+  `docs/llm_wiki/guides/` may be edited on any branch.
+- On a feature branch, `lint` and `ci-check` report pages that are behind the
+  source as pending refresh without failing. To check that a branch left the
+  generated files alone:
+
+  ```bash
+  .venv/bin/llm-wiki knowledge git-check --wiki-dir docs/llm_wiki --base origin/main
+  ```
+
+- Refresh the wiki after merges, from a single normal checkout with the
+  canonical `origin`. One refresh covers everything merged since the last one:
+
+  ```bash
+  git switch -C llm-wiki/refresh origin/main
+  .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
+  ```
+
+  Review the written pages, then stage the wiki directory, run
+  `knowledge git-check --staged`, and deliver it as its own pull request.
+  Until it merges, the wiki on `main` describes an earlier commit.
+- Check the refresh branch with `lint` and `ci-check` plus `--require-fresh`.
+
+The knowledge store uses the `packed-v4-fine-deflate` format, which keeps each
+refresh small in Git. Later syncs keep it, and every reader needs llm-wiki
+6.2.0 or later.
+
+Keep `--prune-storage` on refreshes. Without it, superseded storage files pile
+up until a forced sync fails with `Recovery catalog exceeds its metadata
+bound`
+([python-wiki-llm#221](https://github.com/Denissvgn/python-wiki-llm/issues/221)).
+In that case, run `knowledge prune-storage` with `--save-plan`, apply the saved
+plan with `--apply --plan`, and repeat until it removes nothing.
