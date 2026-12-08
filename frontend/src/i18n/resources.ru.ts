@@ -80,6 +80,7 @@ export const russianResources = {
                     availableHours: 'Доступно {{hours}} ч',
                     plannedHours: 'Запланировано {{hours}} ч',
                     plannedOfAvailable: 'Запланировано {{planned}} из доступных {{available}}',
+                    hours: '{{hours}} ч',
                     share: '{{capacity}} ч доли квоты, заполняется до {{fill}}%',
                     pooled_one: 'общая для {{count}} строки',
                     pooled_few: 'общая для {{count}} строк',
@@ -114,6 +115,8 @@ export const russianResources = {
                     issue: {
                         nextAction: 'Дальше:',
                         quantities: 'запланировано {{planned}}, доступно {{available}}',
+                        percentOfWeeklyWindow: '{{percent}}% недельного окна',
+                        plannedShareOfWindow: 'запланировано {{percent}}% доступного в окне',
                         supplier_quota_overcommitted: {
                             title: 'Запланировано больше квоты',
                             body: 'Запланировано больше, чем поставщик {{supplier}} допускает для {{model}}: запланировано {{planned}}, доступно {{available}} при цели.',

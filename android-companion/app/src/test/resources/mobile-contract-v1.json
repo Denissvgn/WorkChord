@@ -2437,8 +2437,7 @@
             },
             "supplier_quota_issues": {
               "items": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/SupplierQuotaIssue"
               },
               "title": "Supplier Quota Issues",
               "type": "array"
@@ -6661,6 +6660,360 @@
             "reset_pending"
           ],
           "title": "SupplierCapacityWindow",
+          "type": "object"
+        },
+        "SupplierQuotaIssue": {
+          "description": "A supplier quota planning finding.\n\n``message`` is worded in the reader's (workspace) language; ``message_key`` and ``params`` carry the same\nfinding for a client that words it itself (raw numbers, ISO 8601 times). ``percent_base`` names what 100% of\n``planned_units`` and ``available_units`` stands for: ``weekly_window`` (one weekly window of a subscription\naccount), or null when the amounts are money (API accounts). ``planned_percent`` is the planned amount as a\npercentage of ``available_units``; ``target_percent`` is the model's share of the supplier's projected quota\nand ``utilization_percent`` how much of that share the scheduler fills. Money is null for planning readers.",
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "integer"
+            },
+            "account_key": {
+              "title": "Account Key",
+              "type": "string"
+            },
+            "account_name": {
+              "title": "Account Name",
+              "type": "string"
+            },
+            "available_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Hours"
+            },
+            "available_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Units"
+            },
+            "catalog_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Catalog Key"
+            },
+            "code": {
+              "enum": [
+                "supplier_quota_overcommitted",
+                "supplier_quota_shared_overcommit",
+                "supplier_quota_drift",
+                "supplier_quota_unknown"
+              ],
+              "title": "Code",
+              "type": "string"
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            },
+            "current_instance": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Current Instance"
+            },
+            "hidden_iteration_count": {
+              "default": 0,
+              "title": "Hidden Iteration Count",
+              "type": "integer"
+            },
+            "instance_resets_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instance Resets At"
+            },
+            "instance_starts_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instance Starts At"
+            },
+            "iterations": {
+              "items": {
+                "$ref": "#/components/schemas/SupplierQuotaIssueIteration"
+              },
+              "title": "Iterations",
+              "type": "array"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "message_key": {
+              "enum": [
+                "supplier_quota_overcommitted",
+                "supplier_quota_overcommitted_account",
+                "supplier_quota_shared_overcommit",
+                "supplier_quota_drift",
+                "supplier_quota_unknown"
+              ],
+              "title": "Message Key",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "title": "Params",
+              "type": "object"
+            },
+            "percent_base": {
+              "anyOf": [
+                {
+                  "const": "weekly_window",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Percent Base"
+            },
+            "planned_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Hours"
+            },
+            "planned_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Percent"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "profile_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Profile Id"
+            },
+            "quota_unit": {
+              "enum": [
+                "percent",
+                "cost"
+              ],
+              "title": "Quota Unit",
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "target_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Percent"
+            },
+            "tasks_at_risk": {
+              "items": {
+                "$ref": "#/components/schemas/SupplierQuotaTaskAtRisk"
+              },
+              "title": "Tasks At Risk",
+              "type": "array"
+            },
+            "team_member_ids": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Team Member Ids",
+              "type": "array"
+            },
+            "utilization_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Utilization Percent"
+            },
+            "window_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Key"
+            }
+          },
+          "required": [
+            "code",
+            "message_key",
+            "message",
+            "account_id",
+            "account_key",
+            "account_name",
+            "quota_unit"
+          ],
+          "title": "SupplierQuotaIssue",
+          "type": "object"
+        },
+        "SupplierQuotaIssueIteration": {
+          "description": "An open iteration sharing the over-committed window instance (named only when the reader may read it).",
+          "properties": {
+            "end_date": {
+              "title": "End Date",
+              "type": "string"
+            },
+            "is_current": {
+              "title": "Is Current",
+              "type": "boolean"
+            },
+            "iteration_id": {
+              "title": "Iteration Id",
+              "type": "integer"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "start_date": {
+              "title": "Start Date",
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "name",
+            "start_date",
+            "end_date",
+            "is_current"
+          ],
+          "title": "SupplierQuotaIssueIteration",
+          "type": "object"
+        },
+        "SupplierQuotaTaskAtRisk": {
+          "description": "Work dated before the window resets that the window's remainder no longer covers.",
+          "properties": {
+            "catalog_key": {
+              "title": "Catalog Key",
+              "type": "string"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "start_date": {
+              "title": "Start Date",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "title",
+            "catalog_key",
+            "start_date"
+          ],
+          "title": "SupplierQuotaTaskAtRisk",
           "type": "object"
         },
         "TaskActionAvailability": {

@@ -32,6 +32,11 @@ dated inside the current window instance needs more than the window has left,
 read is ``supplier_quota_unknown``. Drift and unknown quota are advisory: they
 never refuse a schedule.
 
+Each finding carries a ``message_key`` and its ``params`` for clients that word
+it themselves, and a ``message`` in the reader's (workspace) language. Its
+``percent_base`` names what 100% of its quota amounts stands for: one weekly
+window of a subscription account (API amounts are money).
+
 Days remain the layout of quota rows: the scheduler places their work at the
 row's pace (calendar hours × (1 − operational utilization) × coefficient), with
 the availability percentage ignored. The day-based shared-profile checks do not
@@ -66,6 +71,12 @@ from app.models.supplier_quota import (
 from app.models.task import Task
 from app.models.team_member import TeamMember, TeamMemberProfile
 from app.services.calendar_rules import AnnualCalendars
+from app.services.language_service import (
+    QUOTA_PERCENT_BASE_WEEKLY_WINDOW,
+    resolve_runtime_ui_language,
+    supplier_quota_issue_params,
+    supplier_quota_issue_text,
+)
 from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
@@ -92,6 +103,11 @@ HUNDRED = Decimal(100)
 EPSILON = Decimal("0.000001")
 NOON = time(12, tzinfo=UTC)
 MAX_INSTANCES = 64
+
+
+def percent_base(quota_unit: Optional[str]) -> Optional[str]:
+    """What 100% stands for in an issue's quota amounts: one weekly window of a subscription; API quota is money."""
+    return QUOTA_PERCENT_BASE_WEEKLY_WINDOW if quota_unit == "percent" else None
 
 
 def blocking(issues: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -207,6 +223,8 @@ class QuotaPlanner:
         self.now = as_utc(now or utc_now())
         self.team = team
         self.capacity = SupplierCapacityService(db)
+        # The reader's language: findings are worded in it (the workspace language).
+        self.language = "en"
 
     # ------------------------------------------------------------------ windows
     def _instances(self, account: SupplierAccount, window: SupplierQuotaWindow, start: datetime,
@@ -345,6 +363,7 @@ class QuotaPlanner:
         plan = QuotaPlan()
         if iteration.closed_on is not None:
             return plan
+        self.language = await resolve_runtime_ui_language(self.db)
         bases = await resolve_quota_profiles(self.db, (member.profile_id for member in members), team=self.team)
         quota_members = [member for member in members if member.profile_id in bases]
         if not quota_members:
@@ -531,14 +550,20 @@ class QuotaPlanner:
             item.update(projected_units=None, allotment_units=None, available_units=None, planned_units=None)
         return item
 
-    def _issue(self, code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]:
-        from app.services.language_service import supplier_quota_issue_text
+    def _worded(self, issue: dict[str, Any]) -> dict[str, Any]:
+        """Add the message key, its values and the text in the reader's language to a finding."""
+        key, params = supplier_quota_issue_params(issue)
+        issue.update(message_key=key, params=params)
+        issue["message"] = supplier_quota_issue_text(issue, self.language)
+        return issue
 
+    def _issue(self, code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]:
         money = self._money(item, access)
         issue = {
             "profile_id": None, "code": code, "account_id": item["account_id"], "account_key": item["account_key"],
             "account_name": item["account_name"], "catalog_key": item["catalog_key"],
-            "quota_unit": item["quota_unit"], "team_member_ids": item["team_member_ids"],
+            "quota_unit": item["quota_unit"], "percent_base": percent_base(item["quota_unit"]),
+            "currency": item["currency"], "team_member_ids": item["team_member_ids"],
             "planned_hours": _number(item["planned_hours"]), "available_hours": _number(item["available_hours"]),
             "planned_units": _number(item["planned_units"]) if money else None,
             "available_units": _number(item["available_units"]) if money else None,
@@ -546,13 +571,10 @@ class QuotaPlanner:
             "utilization_percent": _number(item["utilization_percent"]),
             **extra,
         }
-        issue["message"] = supplier_quota_issue_text(issue, "en")
-        return issue
+        return self._worded(issue)
 
     def _shared_issue(self, iteration, account, window_key, instance, by_iteration, iterations, total, access,
                       authority) -> dict[str, Any]:
-        from app.services.language_service import supplier_quota_issue_text
-
         money = access != PERCENT or account.kind != "api"
         named, hidden = [], 0
         for iteration_id, units in sorted(by_iteration.items(), key=lambda item: (
@@ -570,6 +592,7 @@ class QuotaPlanner:
         issue = {
             "profile_id": None, "code": code, "account_id": account.id, "account_key": account.key,
             "account_name": account.name, "catalog_key": None, "quota_unit": account.quota_unit,
+            "percent_base": percent_base(account.quota_unit), "currency": account.currency,
             "window_key": window_key, "instance_starts_at": instance.starts_at.isoformat(),
             "instance_resets_at": instance.resets_at.isoformat(), "current_instance": instance.current,
             "planned_units": _number(total) if money else None,
@@ -579,14 +602,12 @@ class QuotaPlanner:
         }
         if hidden:
             issue["hidden_iteration_count"] = hidden
-        issue["message"] = supplier_quota_issue_text(issue, "en")
-        return issue
+        return self._worded(issue)
 
     # ------------------------------------------------------------------ drift
     def _drift(self, bases: dict[int, QuotaBasis], members: list[TeamMember],
                account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]:
         """Work dated inside each window's current instance, in planned order, against what the window has left."""
-        from app.services.language_service import supplier_quota_issue_text
         from app.services.supplier_capacity_service import _applies
 
         profile_of = {member.id: member.profile_id for member in members}
@@ -621,13 +642,13 @@ class QuotaPlanner:
                 issue = {
                     "profile_id": None, "code": DRIFT, "account_id": account.id, "account_key": account.key,
                     "account_name": account.name, "catalog_key": None, "quota_unit": account.quota_unit,
+                    "percent_base": percent_base(account.quota_unit), "currency": account.currency,
                     "window_key": window.key, "instance_resets_at": current.resets_at.isoformat(),
                     "planned_units": _number(cumulative) if money else None,
                     "available_units": _number(current.capacity) if money else None,
                     "tasks_at_risk": at_risk,
                 }
-                issue["message"] = supplier_quota_issue_text(issue, "en")
-                issues.append(issue)
+                issues.append(self._worded(issue))
         return issues
 
 

@@ -70,6 +70,7 @@ export const englishResources = {
                     availableHours: '{{hours}} h available',
                     plannedHours: '{{hours}} h planned',
                     plannedOfAvailable: '{{planned}} planned of {{available}} available',
+                    hours: '{{hours}} h',
                     share: '{{capacity}} h of the quota share, filled to {{fill}}%',
                     pooled_one: 'shared by {{count}} row',
                     pooled_other: 'shared by {{count}} rows',
@@ -100,6 +101,8 @@ export const englishResources = {
                     issue: {
                         nextAction: 'Next:',
                         quantities: '{{planned}} planned, {{available}} available',
+                        percentOfWeeklyWindow: '{{percent}}% of a weekly window',
+                        plannedShareOfWindow: '{{percent}}% of what the window has is planned',
                         supplier_quota_overcommitted: {
                             title: 'Over-committed',
                             body: 'More is planned than supplier {{supplier}} allows for {{model}}: {{planned}} planned, {{available}} available at the target.',

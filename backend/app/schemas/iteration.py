@@ -1,7 +1,7 @@
 """Iteration schemas."""
 
 from app.schemas.planning_inputs import PlanningInputRevisions, WorkingZone
-from app.schemas.supplier_quota import QuotaUtilization
+from app.schemas.supplier_quota import QuotaUtilization, SupplierQuotaIssue
 
 from app.schemas.work_metrics import WorkMetricSummary
 from datetime import date
@@ -254,7 +254,7 @@ class IterationPlanningReadinessSummary(BaseModel):
     # Agent rows that plan by supplier quota: planned utilization per supplier and model, and the quota
     # findings (over-commitment, sharing with other iterations, drift with the tasks at risk, unknown quota).
     quota_utilization: list[QuotaUtilization] = Field(default_factory=list)
-    supplier_quota_issues: list[dict] = Field(default_factory=list)
+    supplier_quota_issues: list[SupplierQuotaIssue] = Field(default_factory=list)
     has_schedule: bool
     risk_count: int
     # Saved dependency pairs placed out of order; a schedule preview shows the corrected dates.
