@@ -2885,14 +2885,16 @@ async def list_triage_items(
     source: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
+    needs_details: Optional[bool] = None,
 ) -> list[dict[str, Any]]:
-    """MCP handler: list triage items."""
+    """MCP handler: list triage items, with the same filters as GET /triage."""
     normalized_statuses = [TriageItemStatus(status) for status in statuses] if statuses else None
     items = await TriageService(db).list_items(
         active=active,
         statuses=normalized_statuses,
         q=q,
         source=source,
+        needs_details=needs_details,
         limit=limit,
         offset=offset,
     )
