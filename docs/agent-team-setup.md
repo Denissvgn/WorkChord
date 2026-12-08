@@ -473,9 +473,12 @@ alone does not admit a person, because the team is workspace-wide. Pass
   rows, agents and tasks that move; a blocking conflict, such as two rows of
   the profiles in one iteration, must be resolved first. The merged profile
   stays as a tombstone that points to the survivor and takes no new work or
-  links. When both profiles have a seed key, the merged profile keeps its key:
-  point the manifest members that used it at the survivor's key before the
-  next apply, or the moved actors report `actor_profile_mismatch`.
+  links. Naming it as the profile of a capacity row or agent, as the owner of a
+  project, initiative or task, as a reviewer, or in a sign-in link, and
+  editing it or its availability, are refused with `profile_merged`, which
+  names the survivor. When both profiles have a seed key, the merged profile
+  keeps its key: point the manifest members that used it at the survivor's key
+  before the next apply, or the moved actors report `actor_profile_mismatch`.
 
 #### Move reviewers to the reviewer package
 

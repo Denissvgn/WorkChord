@@ -280,3 +280,85 @@ async def test_only_an_operator_merges_over_http(managed_store):
     async with factory() as db:
         audit = await db.scalar(select(CommandAudit).where(CommandAudit.action == MERGE_AUDIT_ACTION))
         assert audit.reason == "One profile per agent" and audit.principal_id is not None
+
+
+async def _merged_person(db):
+    """Two profiles of one person, the second merged into the first; returns (survivor, tombstone) ids."""
+    survivor = TeamMemberProfile(display_name="Dana", profile_kind="human", assignment_modes=[])
+    source = TeamMemberProfile(display_name="Dana (old profile)", profile_kind="human", assignment_modes=[])
+    db.add_all([survivor, source])
+    await db.commit()
+    service = ProfileMergeService(db)
+    await service.merge(survivor.id, _request(await service.preview(survivor.id, source.id)))
+    return survivor.id, source.id
+
+
+def _assert_merged_refusal(response, survivor_id):
+    assert response.status_code == 409, response.text
+    detail = response.json()["detail"]
+    assert (detail["code"], detail["merged_into_profile_id"]) == ("profile_merged", survivor_id)
+
+
+async def test_a_merged_profile_is_refused_as_an_owner_over_http(managed_store):
+    factory, scenario, _, principal_ids = managed_store
+    async with factory() as db:
+        survivor_id, merged_id = await _merged_person(db)
+        task = Task(title="Owned task", status="planned", priority=3, project_id=scenario.projects[0])
+        db.add(task)
+        await db.commit()
+        task_id = task.id
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as admin:
+        _assert_merged_refusal(await admin.post("/api/projects", json={
+            "name": "Owned by a merged profile", "owner_profile_id": merged_id}), survivor_id)
+        _assert_merged_refusal(await admin.put(f"/api/projects/{scenario.projects[0]}", json={
+            "owner_profile_id": merged_id}), survivor_id)
+        _assert_merged_refusal(await admin.post("/api/initiatives", json={
+            "name": "Owned by a merged profile", "owner_profile_id": merged_id}), survivor_id)
+        _assert_merged_refusal(await admin.post(f"/api/iterations/{scenario.iterations[0]}/tasks", json={
+            "title": "Owned by a merged profile", "project_id": scenario.projects[0], "effort_days": 1,
+            "owner_profile_id": merged_id}), survivor_id)
+        _assert_merged_refusal(await admin.put(f"/api/tasks/{task_id}", json={
+            "owner_profile_id": merged_id}), survivor_id)
+        _assert_merged_refusal(await admin.put(f"/api/auth/principals/{principal_ids[0]}/profile", json={
+            "profile_id": merged_id, "reason": "Link the old profile"}), survivor_id)
+        _assert_merged_refusal(await admin.post(f"/api/team-member-profiles/{merged_id}/absences", json={
+            "start_date": "2026-02-02", "end_date": "2026-02-03"}), survivor_id)
+        # The survivor is accepted where the merged profile was refused.
+        created = await admin.post("/api/projects", json={"name": "Owned by the survivor", "owner_profile_id": survivor_id})
+        assert created.status_code == 201, created.text
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(Project).where(
+            Project.owner_profile_id == merged_id)) == 0
+        assert (await db.get(Task, task_id)).owner_profile_id is None
+
+
+async def test_a_merged_profile_is_refused_as_a_reviewer(delivery_store):
+    from app.schemas.task_routing import RoutingReviewer, TaskRouting
+    from app.services.agent_work_service import AgentWorkService
+    from app.services.task_routing_service import resolve_routing
+
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        survivor_id, merged_id = await _merged_person(db)
+        db.add(AgentModelCatalogEntry(
+            key="review-model", provider="configured-provider", configured_model_alias="review-model",
+            reasoning_tier=2, context_tier="medium", modality_tags=["text"], cost_tier="medium",
+            latency_tier="balanced", enabled=True, revision=1))
+        task = Task(title="Reviewed task", status="planned", priority=3, project_id=scenario.projects[0])
+        db.add(task)
+        await db.commit()
+    async with factory() as db:
+        task = await db.get(Task, task.id)
+        with pytest.raises(PlanningConflict) as assignment:
+            await AgentWorkService(db)._validate_assignment_context(
+                task, team_member_id=None, reviewer_profile_id=merged_id)
+        with pytest.raises(PlanningConflict) as routing:
+            await resolve_routing(db, TaskRouting(reviewer=RoutingReviewer(catalog_key="review-model",
+                                                                           profile_id=merged_id)))
+        for refused in (assignment, routing):
+            assert refused.value.code == "profile_merged"
+            assert refused.value.detail()["merged_into_profile_id"] == survivor_id
+        await AgentWorkService(db)._validate_assignment_context(task, team_member_id=None, reviewer_profile_id=survivor_id)
+        resolved = await resolve_routing(db, TaskRouting(reviewer=RoutingReviewer(catalog_key="review-model",
+                                                                                  profile_id=survivor_id)))
+        assert resolved.reviewer.profile_id == survivor_id

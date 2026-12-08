@@ -101,8 +101,12 @@ async def resolve_routing(db, routing: TaskRouting) -> TaskRouting:
     if data["reviewer"]:
         fill(data["reviewer"])
         profile_id = data["reviewer"].get("profile_id")
-        if profile_id is not None and await db.scalar(select(TeamMemberProfile.id).where(TeamMemberProfile.id == profile_id)) is None:
-            raise ValueError(f"Routing names the unknown reviewer profile {profile_id}")
+        if profile_id is not None:
+            from app.services.profile_merge_service import refuse_merged_profile
+            profile = await db.scalar(select(TeamMemberProfile).where(TeamMemberProfile.id == profile_id))
+            if profile is None:
+                raise ValueError(f"Routing names the unknown reviewer profile {profile_id}")
+            refuse_merged_profile(profile)
     return TaskRouting.model_validate(data)
 
 

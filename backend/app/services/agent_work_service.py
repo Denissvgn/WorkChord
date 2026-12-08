@@ -1440,6 +1440,7 @@ class AgentWorkService:
             reviewer = await self.db.get(TeamMemberProfile, reviewer_profile_id)
             if reviewer is None:
                 raise ValueError("Reviewer profile not found")
+            refuse_merged_profile(reviewer)
 
     async def list_assignments(
         self,

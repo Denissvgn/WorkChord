@@ -152,6 +152,12 @@ class CapacityService:
             if await self.db.get(TeamMemberProfile, profile_id) is None:
                 raise PlanningConflict("profile_unavailable", "Profile not found or inaccessible.")
 
+    async def refuse_merged(self, profile_id):
+        """A merged profile's availability lives on the profile that replaced it; refuse edits here."""
+        from app.services.profile_merge_service import refuse_merged_profile
+        with internal_authority(self.db):
+            refuse_merged_profile(await self.db.get(TeamMemberProfile, profile_id))
+
     async def calendar_for(self, member):
         """Use durable rules; retain a flagged local fallback until conflicts are reconciled."""
         return (await self.coverage_for(member)).primary
@@ -268,6 +274,7 @@ class CapacityService:
     async def set_calendar(self, profile_id, calendar_id, expected_version, additional_calendar_ids=None):
         self.require_owner(profile_id)
         await self.require_visible(profile_id)
+        await self.refuse_merged(profile_id)
         await lock_planning(self.db)
         calendar = await self.db.scalar(select(Calendar).where(Calendar.id == calendar_id))
         if calendar is None:
@@ -303,6 +310,7 @@ class CapacityService:
     async def save_absence(self, profile_id, start, end, *, absence_id=None, expected_version=None, deleted=False):
         self.require_owner(profile_id)
         await self.require_visible(profile_id)
+        await self.refuse_merged(profile_id)
         if end < start:
             raise PlanningConflict("invalid_absence_dates", "The end date must be on or after the start date.")
         await lock_planning(self.db)
