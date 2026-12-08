@@ -8,9 +8,12 @@ directory, upgrades and seeds it (``app.cli.demo_workspace``), then runs the
 backend and, when ``frontend/node_modules`` exists, the frontend dev server. Once
 the backend is ready it issues a local admin code against the demo database
 (``app.cli.local_admin_code``) and prints it with the command that issues a fresh
-one. It never reads ``backend/.env`` values for the database or the admin key:
+one. It also creates a mode-0700 ``credentials`` folder in the data directory and points
+``AGENT_TEAM_CREDENTIAL_SINK_DIR`` at it, so Connect can deliver a one-time agent key
+there; the seed itself stores no credential. It never reads ``backend/.env`` values for the database or the admin key:
 every setting that decides what the server is, is set here. Press Ctrl-C to stop
-both and remove the data.
+both and remove the data. If the backend or frontend stops on its own, the data is
+kept and its path is printed.
 """
 
 import argparse
@@ -35,6 +38,9 @@ sys.path.insert(0, str(BACKEND))
 from app.demo_mode import DEMO_ADMIN_API_KEY  # noqa: E402
 
 
+CREDENTIALS_DIRECTORY = "credentials"
+
+
 def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skills_dir: Path) -> dict:
     """The process environment of every demo command: fixed values, and nothing inherited that selects data or keys."""
     environment = {
@@ -49,6 +55,7 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "WORKCHORD_ADMIN_API_KEY": DEMO_ADMIN_API_KEY,
         "WORKCHORD_AUTH_MODE": "trusted_local",
         "WORKCHORD_AGENT_SKILL_ARTIFACTS_DIR": str(skills_dir),
+        "AGENT_TEAM_CREDENTIAL_SINK_DIR": str(data_dir / CREDENTIALS_DIRECTORY),
         "CORS_ORIGINS": f'["http://localhost:{frontend_port}","http://127.0.0.1:{frontend_port}"]',
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
@@ -100,6 +107,14 @@ def admin_code_instructions(code: str, expires: datetime, browser_address: Optio
         "For a fresh code while the demo runs:",
         f"  {local_admin_code_shell_command(environment, cwd)}",
     ])
+
+
+def credentials_directory(data_dir: Path) -> Path:
+    """The folder that receives one-time agent keys: owner-only, whatever the process mask or the parent's mode."""
+    path = data_dir / CREDENTIALS_DIRECTORY
+    path.mkdir(mode=0o700, exist_ok=True)
+    path.chmod(0o700)
+    return path
 
 
 def run_directory(data_dir: Path) -> Path:
@@ -178,9 +193,11 @@ def main() -> int:
     skills_dir = data_dir / "agent-skills"
     environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
     cwd = run_directory(data_dir)
+    credentials_directory(data_dir)
     children: list[subprocess.Popen] = []
     stop = StopRequest()
     monitoring = False
+    stopped = False  # the data is removed only after a stop that was asked for
 
     def request_stop(signum: int, frame: object) -> None:
         stop.set()
@@ -225,8 +242,11 @@ def main() -> int:
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
               flush=True)
         monitoring = True
-        return monitor(children, stop)
+        status = monitor(children, stop)
+        stopped = status == 0
+        return status
     except KeyboardInterrupt:
+        stopped = True
         return 0
     finally:
         for child in children:
@@ -237,8 +257,11 @@ def main() -> int:
                 child.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 child.kill()
-        if remove:
+        if remove and stopped:
             shutil.rmtree(data_dir, ignore_errors=True)
+        elif remove:
+            print(f"The demo stopped without being asked to. Its data is kept in {data_dir}; remove it when done.",
+                  file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

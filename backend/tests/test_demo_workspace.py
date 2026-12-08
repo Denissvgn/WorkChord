@@ -28,6 +28,7 @@ from app.models.system_settings import SystemSetting
 from app.models.task import Task
 from app.models.team_member import TeamMemberProfile
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid, require_admin_api_key
+from app.services.agent_team_credentials import FilesystemAgentTeamCredentialSink
 from app.services.agent_team_setup_service import AgentTeamSetupService
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -192,6 +193,22 @@ def test_the_start_command_fixes_the_settings_that_choose_data_and_keys(monkeypa
     assert environment["DATABASE_URL"] == f"sqlite+aiosqlite:///{tmp_path / 'workchord-demo.db'}"
     assert "SETTINGS_ENCRYPTION_KEY" not in environment
     assert environment["UNRELATED_SETTING"] == "kept"
+
+
+def test_the_demo_gets_an_owner_only_credential_folder_for_connect(monkeypatch, tmp_path):
+    import stat
+
+    monkeypatch.setenv("AGENT_TEAM_CREDENTIAL_SINK_DIR", "/somewhere/real")
+    module = start_command_module()
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    folder = module.credentials_directory(tmp_path)
+    assert environment["AGENT_TEAM_CREDENTIAL_SINK_DIR"] == str(folder) == str(tmp_path / "credentials")
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    sink = FilesystemAgentTeamCredentialSink(directory=environment["AGENT_TEAM_CREDENTIAL_SINK_DIR"], reference="demo")
+    assert sink.available
+    folder.chmod(0o755)
+    assert module.credentials_directory(tmp_path) == folder
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
 
 
 def test_a_backend_env_file_does_not_reach_the_demo_server(tmp_path):
@@ -383,7 +400,7 @@ def running_demo(tmp_path):
     process = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts/demo/start_demo_workspace.py"), "--no-frontend",
          "--backend-port", str(free_port())],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
         env={**os.environ, "PYTHONUNBUFFERED": "1"},
     )
 
@@ -430,6 +447,15 @@ def wait_until_gone(pids: list[int], seconds: float = 15) -> None:
     assert not any(process_is_alive(pid) for pid in pids)
 
 
+def test_the_running_demo_has_an_empty_owner_only_credential_folder(running_demo):
+    import stat
+
+    _, data_dir, _ = running_demo
+    folder = data_dir / "credentials"
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    assert list(folder.iterdir()) == []  # the seed delivers no key
+
+
 def test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup(running_demo):
     import os
     import signal
@@ -441,14 +467,15 @@ def test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup(running_
     wait_until_gone(children)
 
 
-def test_a_demo_process_that_dies_on_its_own_makes_the_start_command_exit_with_status_one(running_demo):
+def test_a_demo_process_that_dies_on_its_own_keeps_the_data_and_exits_with_status_one(running_demo):
     import os
     import signal
 
     process, data_dir, children = running_demo
     os.kill(children[0], signal.SIGKILL)
     assert process.wait(timeout=60) == 1
-    assert not data_dir.exists()
+    assert data_dir.is_dir() and (data_dir / "workchord-demo.db").is_file()
+    assert str(data_dir) in process.stdout.read()
     wait_until_gone(children)
 
 
