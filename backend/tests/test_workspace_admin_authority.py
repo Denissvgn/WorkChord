@@ -101,7 +101,7 @@ def admin_reads(scenario):
 
 # Admin writes, one or more per route class. The bodies are valid where the route
 # checks authority inside the handler; elsewhere the check precedes validation.
-# None of them writes outside the test database (scheduling rules live in a file).
+# None of them writes outside the test database (scheduling rules are stored in the database).
 def admin_writes(scenario, principal_ids):
     iteration = scenario.iterations[0]
     other = principal_ids[1]
@@ -109,7 +109,7 @@ def admin_writes(scenario, principal_ids):
         ("PUT", "/api/system-settings/app", {}),
         ("PUT", "/api/system-settings/llm", {}),
         ("PUT", "/api/email-settings", {}),
-        ("PUT", "/api/scheduling-rules", []),  # not a rules object: refused before any file write
+        ("PUT", "/api/scheduling-rules", []),  # not a rules object: refused before anything is stored
         ("POST", "/api/outbound-webhooks/targets", {}),
         ("DELETE", "/api/outbound-webhooks/targets/999999", None),
         ("POST", "/api/github/status-automation-rules", {}),
