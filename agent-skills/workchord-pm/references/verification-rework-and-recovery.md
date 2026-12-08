@@ -285,7 +285,8 @@ project update, read the task's external links
   artifact links; or
 - a stated reason in the submission's `delivery_trace.none` why no commit or
   pull request exists, such as a docs-only change kept outside version control,
-  an analysis, or a recorded no-change decision.
+  an analysis, or a recorded no-change decision. Accept such work as in [Accept
+  work without a pull request](#accept-work-without-a-pull-request).
 
 When neither is present, the task is not finished. For work still to be
 reviewed or in rework, ask the reviewer to request changes or the worker to
@@ -335,6 +336,69 @@ change. Link each task after its worker has submitted, and before the merge at
 the latest, and run catch-up for each task. A task with no link to the merged pull request has no merge for
 WorkChord to verify, so it stays held for the merge and so does every task that
 waits for it.
+
+### Accept work without a pull request
+
+Some tasks change no repository: a change to a running system, a data
+correction, an analysis or a recorded decision. They are accepted on an
+evidence record instead of a pull request.
+
+1. **The submission says why there is no pull request.** It states the reason
+   in `delivery_trace.none`. Work whose newest submission names no pull request
+   is not held for a merge, so an accepting review closes it at once. A link
+   on the task alone does not hold it. When the newest submission names a pull
+   request after all, the accept waits for its merge: an agent reviewer's pass
+   is kept as an approval, and a person's or operator's accept is kept as
+   accepted, awaiting merge, as in [Wait for the merge before
+   acceptance](#wait-for-the-merge-before-acceptance).
+2. **The worker keeps an evidence record.** It maps each acceptance criterion to
+   the result observed for it: what was checked, when, on which system, and what
+   it showed. Redact it before anyone else reads it: no keys, tokens, passwords,
+   personal data or raw logs. Name a secret or a record, never its value. Keep
+   the record where the project's rule for internal records says, and name where
+   it is in the submission's criterion progress and artifacts. Agent keys cannot
+   post task comments, so the evidence never goes there.
+3. **Reported results are marked.** A result that an operator, the owner or a
+   peer reported, and the worker did not observe itself, is marked as reported,
+   with who reported it and when. The reviewer decides whether a reported result
+   is enough for its criterion.
+4. **Residuals are listed.** The record names what was not done or not checked,
+   what is left to watch, and who owns it. A residual that a criterion needs
+   means the criterion is not met; the reviewer requests changes. Record any
+   other residual as a linked Triage item or a follow-up task.
+5. **An independent reviewer on a different model accepts it.** Route it like
+   any other review: a reviewer who did not do or report the work, on a
+   different model from the worker when the team has one, otherwise an
+   independent reviewer session or a person. The reviewer checks each criterion
+   against the evidence record, not against the worker's summary.
+6. **Accept in dependency order.** When these tasks build on each other, such as
+   a rehearsal before a live change, accept the prerequisite first, as in [Move
+   tasks through their statuses](#move-tasks-through-their-statuses).
+
+Before a task changes a live system, such as a production server, a shared
+database or a running deployment, its brief requires four things, and the
+evidence record shows each of them:
+
+- **Rehearse.** Run the change on a copy or a test system first, and record the
+  result.
+- **Back up.** Take a backup that can be restored, and record where it is.
+- **Record the rollback.** Write down the steps that undo the change, and the
+  point after which they no longer work.
+- **Get the owner's approval.** The owner approves the change before it starts.
+  A workspace operator or the project's PM agent records that approval on the
+  task with `POST /api/tasks/{task_id}/approvals` (MCP
+  `agent_record_owner_approval`), on the owner's instruction: who approved, the
+  day, the current `brief_revision` and `artifact_revision`, a note of what was
+  approved, and the reason in `X-Command-Reason`. The record is advisory: it is
+  not a review and accepts nothing. To hold the live change until the owner
+  approves, make the rehearsal its own task with `owner_approval_gate` in its
+  brief, make the live task wait for it, and record the approval on the
+  rehearsal task. The live task's start is refused with
+  `owner_approval_required` until then. On a server that does not list
+  `recorded-owner-approvals-v1`, record the approval as a decision in a project
+  update, with the approver and the date.
+
+A reviewer requests changes when any of the four is missing from the record.
 
 ### Reopen a closed prerequisite whose acceptance is stale
 
