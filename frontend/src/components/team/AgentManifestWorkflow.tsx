@@ -30,6 +30,7 @@ import {
     type SessionAuthorityState,
     type TopologyConfigurationState,
 } from '../../features/agentTeamSetup/statusScopes';
+import { useManifestCodeText } from '../../features/agentTeamSetup/manifestCodes';
 import { useAgentTeamReadiness } from '../../features/agentTeamSetup/useAgentTeamReadiness';
 import { agentService } from '../../services/agentService';
 import type {
@@ -225,6 +226,7 @@ const STARTER_MANIFEST = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
 
 const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => {
     const { i18n, t } = useTranslation();
+    const codeText = useManifestCodeText();
     const queryClient = useQueryClient();
     const readiness = useAgentTeamReadiness();
     const fileInput = useRef<HTMLInputElement>(null);
@@ -747,8 +749,10 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                             {action.actor_key}
                                                         </div>
                                                         {action.blocker_code && (
-                                                            <div className="mono" style={{ color: 'var(--blocked)', marginTop: 5 }}>
-                                                                {action.blocker_code}
+                                                            <div className="agent-team-code-list" style={{ marginTop: 5 }} data-testid="plan-action-code">
+                                                                <strong style={{ color: 'var(--blocked)' }}>{codeText(action.blocker_code).label}</strong>
+                                                                <span className="muted">{codeText(action.blocker_code).recovery}</span>
+                                                                <small className="mono muted">{action.blocker_code}</small>
                                                             </div>
                                                         )}
                                                     </div>
@@ -1044,9 +1048,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                             >
                                 {mobileBlockerCodes.map(code => (
                                     <li key={code} className="pill warn">
-                                        <span>{t(`agentTeamSetup.blockerRecovery.${code}`, {
-                                            defaultValue: t('agentTeamSetup.blockerRecovery.unknown'),
-                                        })}</span>
+                                        <span>{codeText(code).recovery}</span>
                                         <small className="mono">{code}</small>
                                     </li>
                                 ))}
@@ -1283,11 +1285,15 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     <DisabledReason className="agent-team-technical-line" reason={t(validation ? 'disabledReasons.fixManifest' : 'disabledReasons.validateFirst')} />
                                 )}
                                 {validation && validation.blocker_codes.length > 0 && (
-                                    <div className="row wrap" style={{ marginTop: 10 }}>
+                                    <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')} data-testid="validation-codes">
                                         {validation.blocker_codes.map(code => (
-                                            <span key={code} className="pill warn mono">{code}</span>
+                                            <li key={code}>
+                                                <strong>{codeText(code).label}</strong>
+                                                <span className="muted">{codeText(code).recovery}</span>
+                                                <small className="mono muted">{code}</small>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
                                 )}
                             </section>
 

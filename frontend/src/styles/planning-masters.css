@@ -516,6 +516,20 @@
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+.wc .agent-team-code-list,
+.wc ul.agent-team-code-list > li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.wc ul.agent-team-code-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  gap: 8px;
+}
 .wc .agent-team-runtime-details {
   min-width: 0;
 }

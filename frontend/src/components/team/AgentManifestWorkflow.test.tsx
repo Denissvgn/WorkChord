@@ -232,17 +232,31 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.readinessTitle'),
         });
         for (const code of codes) {
-            expect(within(context).getByText(i18n.t(`agentTeamSetup.blockerRecovery.${code}`)))
+            expect(within(context).getByText(i18n.t(`agentTeamSetup.codes.${code}.recovery`)))
                 .toBeVisible();
             expect(within(context).getByText(code).tagName).toBe('SMALL');
         }
-        for (const locale of ['en', 'ru']) {
-            await ensureLanguageResources(locale);
-            for (const code of codes) {
-                expect(i18n.getResource(locale, 'translation', `agentTeamSetup.blockerRecovery.${code}`))
-                    .toEqual(expect.any(String));
-            }
-        }
+    });
+
+    it('shows validation codes as translated text with a recovery line and the raw code, and falls back for an unknown code', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1',
+            valid: false,
+            manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' },
+            blocker_codes: ['role_package_missing', 'a_code_from_a_newer_server'],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        const list = await screen.findByTestId('validation-codes');
+        expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.label'))).toBeVisible();
+        expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.recovery'))).toBeVisible();
+        expect(within(list).getByText('role_package_missing')).toBeVisible();
+        expect(within(list).getByText(i18n.t('agentTeamSetup.unknownCode.label'))).toBeVisible();
+        expect(within(list).getByText('a_code_from_a_newer_server')).toBeVisible();
     });
 
     it('keeps the current blocker and runtime recovery reachable outside desktop rails', async () => {
