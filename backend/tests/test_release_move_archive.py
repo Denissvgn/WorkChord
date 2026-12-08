@@ -8,7 +8,7 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 
-from app import http_authority, mcp_agent_tools
+from app import mcp_agent_tools
 from app.authority import Authority
 from app.main import app
 from app.mcp_server import _structured_tool_error, mcp
@@ -22,6 +22,7 @@ from app.models.task import Task
 from app.schemas.release import ReleaseMoveRequest
 from app.services.release_service import ReleaseRefusal, ReleaseService
 from app.utils.time import utc_now
+from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store
 
 __all__ = ["delivery_store"]
@@ -167,7 +168,8 @@ async def test_an_active_version_conflict_is_refused_and_an_archived_or_canceled
         assert frozen.status_code == 409 and frozen.json()["detail"]["code"] == "release_archived"
 
 
-async def test_a_move_needs_management_in_both_projects(delivery_store, monkeypatch):
+@pytest.mark.usefixtures("http_authority_override")
+async def test_a_move_needs_management_in_both_projects(delivery_store):
     factory, scenario, _ = delivery_store
     source, target = scenario.projects
     async with factory() as db:
@@ -182,14 +184,12 @@ async def test_a_move_needs_management_in_both_projects(delivery_store, monkeypa
         "target-only": {source: "editor", target: "manager"},
         "both": {source: "manager", target: "manager"},
     }
-
-    async def resolve(request, _db):
-        return Authority(pm_id, "human", workspace_role="member", projects=roles[request.headers["X-Test-Roles"]])
-
-    monkeypatch.setattr(http_authority, "resolve_http_identity", resolve)
     before = await _snapshot(factory, release_id)
-    for refused_roles in ("source-only", "target-only"):
-        async with _client(**{"X-Test-Roles": refused_roles}) as client:
+    async with _client() as plain:
+        as_pm = {name: as_authority(plain, "human", principal_id=pm_id, workspace_role="member", project_roles=project_roles)
+                 for name, project_roles in roles.items()}
+        for refused_roles in ("source-only", "target-only"):
+            client = as_pm[refused_roles]
             check = (await client.get(f"/api/releases/{release_id}/move-check",
                                       params={"target_project_id": target})).json()
             assert check["authorized"] is False and check["can_move"] is False
@@ -206,9 +206,8 @@ async def test_a_move_needs_management_in_both_projects(delivery_store, monkeypa
                     row.archived_at = row.archive_reason = row.archived_by_principal_id = None
                     await db.execute(ReleaseHistoryEntry.__table__.delete())
                     await db.commit()
-        assert await _snapshot(factory, release_id) == before
-    async with _client(**{"X-Test-Roles": "both"}) as client:
-        moved = await client.post(f"/api/releases/{release_id}/move", json={"target_project_id": target})
+            assert await _snapshot(factory, release_id) == before
+        moved = await as_pm["both"].post(f"/api/releases/{release_id}/move", json={"target_project_id": target})
         assert moved.status_code == 200, moved.text
     entry = moved.json()["history"][0]
     assert (entry["recorded_by_principal_id"], entry["source"]) == (pm_id, "rest")
