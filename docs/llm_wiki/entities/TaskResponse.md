@@ -1,7 +1,7 @@
 # TaskResponse
 
 **Location:** `backend/app/schemas/task.py:207`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_task](../modules/schemas_task.md)
 

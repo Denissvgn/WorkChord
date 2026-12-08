@@ -29,6 +29,13 @@
     ],
     "workflow_filename_pattern": "^[A-Za-z0-9_.-]+$"
   },
+  "ownership": {
+    "mode": "trunk",
+    "trunk": "main",
+    "writer_branches": [
+      "llm-wiki/refresh"
+    ]
+  },
   "version": 1,
   "wiki_dir": "docs/llm_wiki"
 }

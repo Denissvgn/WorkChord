@@ -49,6 +49,7 @@ workaround; continue safely and mention the report at handoff.
 # --- End LLM Wiki Constraints ---
 
 # WorkChord repository
+- The wiki has one writer (`.llm-wiki/team.json`): feature branches never sync or commit generated `docs/llm_wiki/` files, and this replaces the per-change sync rule above. Refresh from `llm-wiki/refresh` as described under "Team policy" in `docs/local-development.md`.
 - Backend tests, from `backend/` (the root `.venv` holds tooling only, so use a throwaway environment):
   `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups --with greenlet python -m pytest <files>`.
   If `greenlet` goes missing: `../.venv/bin/uv pip install --python <scratch>/backend-venv/bin/python greenlet`.

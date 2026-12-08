@@ -1,7 +1,7 @@
 # ReleaseResponse
 
 **Location:** `backend/app/schemas/release.py:224`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `WorkMetricSummary`
 **Module:** [schemas_release](../modules/schemas_release.md)
 
