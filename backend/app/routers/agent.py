@@ -123,6 +123,7 @@ from app.services.agent_skill_bundle_service import (
 )
 from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
+    AgentTeamSetupPermissionError,
     AgentTeamSetupService,
 )
 from app.routers.agent_skill_bundles import get_agent_skill_bundle_service
@@ -403,11 +404,14 @@ async def get_topology_reader(
 def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn:
     """Convert service errors to HTTP errors."""
     if isinstance(exc, AgentPermissionError):
-        detail: Any = (
-            {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
-            if structured
-            else str(exc)
-        )
+        detail: Any
+        if structured and isinstance(exc, AgentTeamSetupPermissionError):
+            # A setup refusal carries its own context and the code's next step.
+            detail = exc.detail()
+        elif structured:
+            detail = {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
+        else:
+            detail = str(exc)
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     if isinstance(exc, AgentRoutingConflictError):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail())

@@ -39,6 +39,7 @@ from app.schemas.team import (
     MemberWorkload,
 )
 from app.services.calendar_service import CalendarService
+from app.services.profile_merge_service import refuse_merged_profile
 from app.sql_semantics import portable_case_insensitive_equal
 
 
@@ -136,6 +137,7 @@ class TeamService:
             profile = await self._get_profile_by_id(profile_id)
             if not profile:
                 raise ValueError(f"Team member profile with id {profile_id} not found")
+            refuse_merged_profile(profile)
             return profile
 
         normalized_email = self._normalize_text_key(email)
@@ -147,7 +149,8 @@ class TeamService:
                     portable_case_insensitive_equal(
                         TeamMemberProfile.email,
                         normalized_email,
-                    )
+                    ),
+                    TeamMemberProfile.merged_into_profile_id.is_(None),
                 )
                 .order_by(TeamMemberProfile.id)
             )
@@ -160,6 +163,7 @@ class TeamService:
             result = await self.db.execute(
                 select(TeamMemberProfile)
                 .options(self._profile_options())
+                .where(TeamMemberProfile.merged_into_profile_id.is_(None))
                 .order_by(TeamMemberProfile.id)
             )
             for profile in result.scalars().all():
@@ -182,10 +186,11 @@ class TeamService:
         return profile
 
     async def list_profiles(self) -> Sequence[TeamMemberProfile]:
-        """List reusable capability profiles."""
+        """List reusable capability profiles; a merged profile is read by its id only."""
         result = await self.db.execute(
             select(TeamMemberProfile)
             .options(self._profile_options())
+            .where(TeamMemberProfile.merged_into_profile_id.is_(None))
             .order_by(TeamMemberProfile.display_name, TeamMemberProfile.id)
             .limit(MAX_BOUNDED_LIST_ITEMS + 1)
         )
@@ -217,6 +222,20 @@ class TeamService:
         await self.db.refresh(profile)
         return await self._get_profile_by_id(profile.id) or profile
 
+    async def _refuse_person_kind_with_linked_agent(self, profile_id: int) -> None:
+        """Refuse making a profile a person's while an agent actor, enabled or not, is linked to it."""
+        from app.models.agent import AgentActor
+
+        # The caller may not read agent actors; whether one is linked is read inside the server boundary.
+        with self.db.no_autoflush, internal_authority(self.db):
+            linked = await self.db.scalar(select(AgentActor.id).where(AgentActor.profile_id == profile_id).limit(1))
+        if linked is not None:
+            raise PlanningConflict(
+                "profile_kind_person_agent_linked",
+                "An agent is linked to this profile, so it cannot become a person's profile."
+                " Keep it an agent or hybrid profile, or link the agent to another agent or hybrid profile first.",
+            )
+
     @schedule_input_command("profile")
     async def update_profile(
         self,
@@ -229,6 +248,9 @@ class TeamService:
         profile = await self._get_profile_by_id(profile_id)
         if not profile:
             return None
+        refuse_merged_profile(profile)
+        if data.profile_kind == "human" and profile.profile_kind != "human":
+            await self._refuse_person_kind_with_linked_agent(profile.id)
 
         for field, value in data.model_dump(exclude_unset=True, exclude={"expected_revisions"}).items():
             setattr(profile, field, value)
@@ -265,6 +287,7 @@ class TeamService:
         profile = await self._get_profile_by_id(profile_id)
         if not profile:
             return None
+        refuse_merged_profile(profile)
         if profile.seed_key is not None:
             raise PlanningConflict(
                 "profile_seed_key_already_bound",
@@ -324,8 +347,14 @@ class TeamService:
         from app.commands import PlanningConflict
         with internal_authority(self.db):
             retained = await self.db.scalar(select(ProfileAbsence.id).where(ProfileAbsence.profile_id == profile_id).limit(1))
+            merged_here = await self.db.scalar(select(TeamMemberProfile.id).where(
+                TeamMemberProfile.merged_into_profile_id == profile_id).limit(1))
         if retained is not None:
             raise PlanningConflict("availability_history_retained", "This profile has retained absence history and cannot be deleted.")
+        if profile.merged_into_profile_id is not None or merged_here is not None:
+            # A merged profile keeps old references resolving to the profile it was merged into.
+            raise PlanningConflict("profile_merge_history_retained",
+                                   "This profile is part of a profile merge, so it is kept and cannot be deleted.")
         await self.db.delete(profile)
         await commit_or_flush(self.db)
         return True
@@ -519,6 +548,7 @@ class TeamService:
             profile = await self._get_profile_by_id(update_data["profile_id"])
             if not profile:
                 raise ValueError(f"Team member profile with id {update_data['profile_id']} not found")
+            refuse_merged_profile(profile)
             await self._require_profile_not_assigned_to_iteration(
                 profile.id,
                 member.iteration_id,

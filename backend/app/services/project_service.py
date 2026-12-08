@@ -45,6 +45,7 @@ from app.schemas.project import (
 )
 from app.schemas.team import TeamMemberOptionResponse, TeamMemberProfileCompact
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
+from app.services.profile_merge_service import refuse_merged_profile
 from app.services.request_source_service import RequestSourceService
 from app.sql_semantics import portable_case_insensitive_equal
 from app.utils.time import as_utc, utc_now
@@ -107,6 +108,7 @@ class ProjectService:
         profile = await self._get_owner_profile(owner_profile_id)
         if profile is None:
             raise ValueError(f"Team member profile with id {owner_profile_id} not found")
+        refuse_merged_profile(profile)
         return profile
 
     async def _find_matching_profile_for_member(
@@ -122,7 +124,8 @@ class ProjectService:
                     portable_case_insensitive_equal(
                         TeamMemberProfile.email,
                         normalized_email,
-                    )
+                    ),
+                    TeamMemberProfile.merged_into_profile_id.is_(None),
                 )
                 .order_by(TeamMemberProfile.id)
             )
@@ -133,7 +136,9 @@ class ProjectService:
         normalized_name = self._normalize_text_key(member.name)
         if normalized_name:
             result = await self.db.execute(
-                select(TeamMemberProfile).order_by(TeamMemberProfile.id)
+                select(TeamMemberProfile)
+                .where(TeamMemberProfile.merged_into_profile_id.is_(None))
+                .order_by(TeamMemberProfile.id)
             )
             for profile in result.scalars().all():
                 if self._normalize_text_key(profile.display_name) == normalized_name:
@@ -149,6 +154,7 @@ class ProjectService:
         if member.profile_id is not None:
             profile = await self._get_owner_profile(member.profile_id)
             if profile is not None:
+                refuse_merged_profile(profile)
                 return profile
 
         profile = await self._find_matching_profile_for_member(member)

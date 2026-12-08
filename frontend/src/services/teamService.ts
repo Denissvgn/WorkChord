@@ -8,6 +8,8 @@ import type {
     TeamMemberOption,
     TeamMemberProfile,
     TeamMemberProfileCreate,
+    TeamMemberProfileMergePreview,
+    TeamMemberProfileMergeResult,
     TeamMemberProfileSkill,
     TeamMemberProfileSkillCreate,
     TeamMemberProfileSkillUpdate,
@@ -55,6 +57,23 @@ export const teamService = {
 
     deleteProfile: async (profileId: number, revisions: ObservedRevisions) => {
         const response = await api.delete<{ success: boolean; message: string }>(`/team-member-profiles/${profileId}`, { headers: revisionHeaders(revisions) });
+        return response.data;
+    },
+
+    /** Operator-only: what merging the source profile into the survivor would move, and every conflict. */
+    getProfileMergePreview: async (survivorId: number, sourceProfileId: number) => {
+        const response = await api.get<TeamMemberProfileMergePreview>(`/team-member-profiles/${survivorId}/merge-preview`, { params: { source_profile_id: sourceProfileId } });
+        return response.data;
+    },
+
+    /** Operator-only: apply a previewed merge; the server refuses it if anything changed since the preview. */
+    mergeProfile: async (survivorId: number, preview: TeamMemberProfileMergePreview, reason: string) => {
+        const response = await api.post<TeamMemberProfileMergeResult>(`/team-member-profiles/${survivorId}/merge`, {
+            source_profile_id: preview.source_profile_id,
+            preview_digest: preview.preview_digest,
+            expected_revisions: preview.expected_revisions,
+            reason,
+        });
         return response.data;
     },
 
