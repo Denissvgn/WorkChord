@@ -38,7 +38,9 @@ MAX_AGENT_TEAM_MANIFEST_BYTES = 65_536
 MAX_AGENT_TEAM_PLAN_BYTES = 131_072
 MAX_AGENT_TEAM_REPORT_BYTES = 65_536
 MAX_AGENT_TEAM_MEMBERS = 128
-MAX_AGENT_TEAM_ACTIONS = 256
+# Every member can carry its own action plus a keep and a revoke action for
+# the extra scopes its actor holds, and the current team can add removed members.
+MAX_AGENT_TEAM_ACTIONS = 512
 MAX_AGENT_TEAM_BLOCKERS = 64
 SHA256_PATTERN = r"^[0-9a-f]{64}$"
 _BINDING_KEY_RE = re.compile(r"^[a-z0-9](?:[a-z0-9._-]{0,118}[a-z0-9])?$")
@@ -549,6 +551,8 @@ class AgentTeamPlanAction(AgentTeamSetupModel):
         "replace_member",
         "blocked",
         "unmanaged",
+        "keep_extra_scopes",
+        "revoke_extra_scopes",
     ]
     actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
     target_actor_id: int | None = Field(default=None, ge=1)
@@ -575,13 +579,18 @@ class AgentTeamPlanWarning(AgentTeamSetupModel):
     """A condition the plan leaves in place without being blocked by it.
 
     A member whose key delivery is unconfirmed is named here when the plan
-    neither changes that member nor depends on its credential.
+    neither changes that member nor depends on its credential. Scopes an owner
+    granted on top of a member's preset are named here too, with ``scopes``:
+    ``keep_extra_scopes`` lists those every apply keeps, and
+    ``privileged_extra_scopes`` those an apply of the member keeps only when
+    the operator confirms its ``keep_extra_scopes`` action.
     """
 
     code: str = Field(pattern=FEATURE_PATTERN, max_length=128)
     actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
     actor_name: str = Field(pattern=STABLE_KEY_PATTERN)
     display_name: str = Field(min_length=1, max_length=255)
+    scopes: tuple[str, ...] | None = Field(default=None, max_length=64)
 
 
 class AgentTeamReconciliationPlan(AgentTeamSetupModel):
@@ -602,7 +611,7 @@ class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     )
     warnings: tuple[AgentTeamPlanWarning, ...] = Field(
         default=(),
-        max_length=MAX_AGENT_TEAM_MEMBERS,
+        max_length=MAX_AGENT_TEAM_MEMBERS * 4,
     )
     plan_digest: str = Field(pattern=SHA256_PATTERN)
 

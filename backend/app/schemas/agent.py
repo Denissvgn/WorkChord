@@ -945,6 +945,13 @@ class AgentActorRosterProfile(BaseModel):
     updated_at: datetime
 
 
+class AgentActorWarning(BaseModel):
+    """A condition of the actor that is kept as it is and reported, such as a link to a person's profile."""
+
+    code: str
+    message: str
+
+
 class AgentActorRosterItem(AgentActorResponse):
     """Secret-free actor dispatch roster item."""
 
@@ -968,6 +975,10 @@ class AgentActorRosterItem(AgentActorResponse):
     # Whether the actor's principal reads any project. False on a managed workspace
     # until it is given a project role; it then sees nothing.
     project_access: bool = True
+    # Conditions kept as they are and reported: an agent_profile_is_person link
+    # made before such links were refused stays, and routing gives it no work;
+    # pm_holds_work_execute names a PM actor that still holds work:execute.
+    warnings: list[AgentActorWarning] = Field(default_factory=list)
 
 
 class AgentDependencyContext(BaseModel):

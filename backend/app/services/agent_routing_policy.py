@@ -603,19 +603,29 @@ VALID_ASSIGNMENT_INTENTS = MappingProxyType(
     }
 )
 
+# The roles authority admits to each kind of work (evaluate_actor_authorization).
+# Execution, rework and recovery reach a worker only: a pm actor plans and
+# owns work but is never routed execution work, and the work:execute scope is
+# refused for it where actors are created or changed. Verification reaches a
+# verifier, and a pm actor as before.
+EXECUTION_ROLES = frozenset({"worker"})
+VERIFICATION_ROLES = frozenset({"verifier", "pm"})
+# The role whose actors may not hold the execution scope, and that scope.
+EXECUTION_SCOPE = "work:execute"
+EXECUTION_REFUSED_ROLE = "pm"
+
 # The assignment modes a profile linked to an actor of each role holds, so
 # that routing accepts the profile for the work that actor can be given.
-# Authority admits a pm actor to execution, rework and recovery as well as a
-# worker (evaluate_actor_authorization), and every one of those intents
-# requires the execution mode (required_assignment_mode), so a pm profile
-# holds execution next to the ownership mode of its role. Verification is
-# different: it is routed to the reviewer profile named for the task, and that
-# profile's own verification mode is what makes it a reviewer, so no role
-# other than verifier implies it. The Team page offers and creates profiles
-# for an agent from the same mapping.
+# Execution, rework and recovery all require the execution mode
+# (required_assignment_mode) and reach only a worker, so only a worker profile
+# implies it; a pm profile holds the ownership mode of its role. Verification
+# is different: it is routed to the reviewer profile named for the task, and
+# that profile's own verification mode is what makes it a reviewer, so no
+# role other than verifier implies it. The Team page offers and creates
+# profiles for an agent from the same mapping.
 ROLE_PROFILE_ASSIGNMENT_MODES: Mapping[str, frozenset[str]] = MappingProxyType(
     {
-        "pm": frozenset({"ownership", "execution"}),
+        "pm": frozenset({"ownership"}),
         "worker": frozenset({"execution"}),
         "verifier": frozenset({"verification"}),
     }
@@ -1374,14 +1384,15 @@ def evaluate_actor_authorization(
         blockers.append(RoutingBlockerCode.ACTOR_DISABLED.value)
     scope_set = {str(scope) for scope in scopes}
     if normalized_intent == AssignmentIntent.VERIFICATION:
-        if role not in {"verifier", "pm"}:
+        if role not in VERIFICATION_ROLES:
             blockers.append(RoutingBlockerCode.ACTOR_ROLE_INCOMPATIBLE.value)
         if "admin" not in scope_set and "verification:write" not in scope_set:
             blockers.append(RoutingBlockerCode.ACTOR_SCOPE_MISSING.value)
     else:
-        if role not in {"worker", "pm"}:
+        # Execution, rework and recovery: a pm actor is refused whatever scopes it holds.
+        if role not in EXECUTION_ROLES:
             blockers.append(RoutingBlockerCode.ACTOR_ROLE_INCOMPATIBLE.value)
-        if "admin" not in scope_set and "work:execute" not in scope_set:
+        if "admin" not in scope_set and EXECUTION_SCOPE not in scope_set:
             blockers.append(RoutingBlockerCode.ACTOR_SCOPE_MISSING.value)
     return RoutingEligibilityDecision(
         authority_evaluated=True,

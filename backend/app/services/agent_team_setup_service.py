@@ -12,6 +12,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
+from uuid import uuid4
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import IntegrityError
@@ -39,6 +40,7 @@ from app.models.agent import (
     TaskEvent,
     new_runtime_instance_id,
 )
+from app.models.identity import CommandAudit
 from app.models.team_member import TeamMemberProfile
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
 from app.services.agent_skill_bundle_service import (
@@ -96,26 +98,141 @@ from app.services.agent_profile_catalog_service import (
 from app.services.agent_routing_rollout import AgentRoutingTopologyReadiness
 from app.services.network_access import build_network_access
 from app.services.agent_service import (
+    AGENT_PROFILE_IS_PERSON,
+    AGENT_PROFILE_IS_PERSON_MESSAGE,
+    PERSON_PROFILE_KIND,
+    PM_HOLDS_WORK_EXECUTE,
+    PM_WORK_EXECUTE_REFUSED,
     AgentConflictError,
     AgentPermissionError,
     AgentService,
     actor_scopes,
     hash_api_key,
+    holds_refused_execution_scope,
     is_admin_reader,
     require_scope,
     validate_idempotency_key,
 )
-from app.admin_read import ADMIN_READ_SCOPE
+from app.admin_read import record_admin_read_grant
 from app.utils.time import as_utc, utc_now
 
 
-def preset_scopes_held(actor: AgentActor) -> set[str]:
-    """The actor's scopes that its scope preset governs.
+EXTRA_SCOPES_KEPT_ACTION = "agent_extra_scopes_kept"
+EXTRA_SCOPES_REVOKED_ACTION = "agent_extra_scopes_revoked"
+EXTRA_SCOPE_OPERATIONS = frozenset({"keep_extra_scopes", "revoke_extra_scopes"})
 
-    admin:read is an owner's grant to one actor, outside every preset, so it is
-    neither drift nor removed when the team setup is applied again.
+
+def is_privileged_scope(scope: str) -> bool:
+    """Whether keeping this scope outside a preset needs the operator's confirmation.
+
+    Read scopes (admin:read among them) only read. admin, and every scope that
+    writes or executes, widens what the actor may change.
     """
-    return set(actor_scopes(actor)) - {ADMIN_READ_SCOPE}
+    return not scope.endswith(":read")
+
+
+def extra_scopes_held(
+    actor: AgentActor,
+    scope_preset: str,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The actor's scopes outside its preset: (non-privileged, privileged), sorted.
+
+    They are an owner's grants to one actor. An apply keeps the non-privileged
+    ones and the privileged ones the operator confirmed keeping (a privileged
+    one nobody confirmed is drift); only an explicit revoke_extra_scopes action
+    removes the rest.
+    """
+    extras = set(actor_scopes(actor)).difference(ROLE_SCOPE_PRESETS[scope_preset])
+    return (
+        tuple(sorted(scope for scope in extras if not is_privileged_scope(scope))),
+        tuple(sorted(scope for scope in extras if is_privileged_scope(scope))),
+    )
+
+
+def refused_extra_scopes(role: str, scopes: tuple[str, ...]) -> tuple[str, ...]:
+    """The scopes among these that an actor of this role may not hold at all.
+
+    No confirmation keeps them: a PM member's work:execute is never kept by an
+    apply, and only the revoke_extra_scopes action removes it from a member the
+    apply leaves unchanged.
+    """
+    return tuple(scope for scope in scopes if holds_refused_execution_scope(role, (scope,)))
+
+
+def stored_privileged_confirmations(record: AgentTeamTopologyMember | None) -> frozenset[str]:
+    """The privileged extras the operator confirmed keeping for this member, as stored."""
+    if record is None:
+        return frozenset()
+    return frozenset(_json_loads(record.confirmed_privileged_scopes, []))
+
+
+def unconfirmed_privileged_scopes(
+    actor: AgentActor,
+    member: AgentTeamMemberSpec,
+    confirmed: frozenset[str],
+) -> tuple[str, ...]:
+    """Privileged extras the actor holds that no operator confirmed keeping.
+
+    They are scope drift: the member's update drops them unless the operator
+    confirms its keep_extra_scopes action. A scope the member's role may not
+    hold at all is reported apart and is never offered for keeping.
+    """
+    _, held_privileged = extra_scopes_held(actor, member.scope_preset)
+    refused = refused_extra_scopes(member.role, held_privileged)
+    return tuple(
+        scope
+        for scope in held_privileged
+        if scope not in refused and scope not in confirmed
+    )
+
+
+def preset_scopes_missing(actor: AgentActor, scope_preset: str) -> bool:
+    """Whether the actor lacks any scope of its preset, which is scope drift."""
+    return not set(ROLE_SCOPE_PRESETS[scope_preset]).issubset(actor_scopes(actor))
+
+
+def extra_scope_action_id(operation: str, actor_key: str) -> str:
+    return f"{operation.replace('_', '-')}-{actor_key}"
+
+
+def record_extra_scopes_change(
+    db: AsyncSession,
+    *,
+    action: str,
+    actor: AgentActor,
+    actor_key: str,
+    topology_key: str,
+    plan_action_id: str,
+    scopes: list[str] | tuple[str, ...],
+    previous_scopes: list[str],
+    reason: str,
+) -> None:
+    """Audit extra scopes an apply kept or removed, the way admin:read grants are."""
+    authority = db.info.get("authority")
+    db.add(
+        CommandAudit(
+            principal_id=authority.principal_id if authority is not None else None,
+            action=action,
+            source=authority.source if authority is not None else "operator",
+            correlation_id=(
+                authority.correlation_id if authority is not None else uuid4().hex
+            ),
+            reason=authority.reason if authority is not None else None,
+            details={
+                "actor_id": actor.id,
+                "actor_key": actor_key,
+                "topology_key": topology_key,
+                "plan_action_id": plan_action_id,
+                "scopes": sorted(scopes),
+                "privileged_scopes": sorted(
+                    scope for scope in scopes if is_privileged_scope(scope)
+                ),
+                "reason": reason,
+                "previous_scopes": sorted(previous_scopes),
+                "resulting_scopes": sorted(actor_scopes(actor)),
+            },
+        )
+    )
 
 
 ACK_WINDOW_SECONDS = 60
@@ -140,12 +257,22 @@ class AgentTeamSetupConflictError(AgentConflictError):
 class AgentTeamSetupPermissionError(AgentPermissionError):
     """A refused setup command with a stable code of its own, reported as 403."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, **context: Any):
         self.code = code
+        self.message = message
+        self.context = context
         super().__init__(message)
+
+    def detail(self) -> dict[str, Any]:
+        from app.refusal_next_steps import with_next_step
+
+        return with_next_step({"code": self.code, "message": self.message, **self.context})
 
 
 CALLER_NOT_BOUND_BLOCKER = "caller_not_bound_to_topology"
+# An agent key reaches the other members' rows only through a workspace role, so a
+# team-setup write by an agent that is not a workspace operator is refused up front.
+WORKSPACE_ROLE_REQUIRED = "workspace_role_required"
 
 
 class AgentTeamCallerUnboundError(AgentPermissionError):
@@ -284,6 +411,33 @@ class AgentTeamSetupService:
                 "The bootstrap provisioning identity cannot reconcile agent teams"
             )
 
+    def _require_workspace_operator_role(self) -> None:
+        """Refuse a team-setup write by an agent key that is not a workspace operator.
+
+        The write reads and changes other members' rows, and an agent sees those only
+        through a workspace role; without one a member it cannot see would be reported
+        as missing. The admin scope alone does not make an agent an operator in a
+        managed workspace, and the refusal never widens what the key may read. A
+        trusted-local admin agent, a person and the admin key are operators already.
+        """
+
+        authority = self.db.info.get("authority")
+        if authority is None or authority.kind != "agent" or authority.operator:
+            return
+        held = (
+            f"its workspace role is {authority.workspace_role}"
+            if authority.workspace_role is not None
+            else "it has no workspace role"
+        )
+        raise AgentTeamSetupPermissionError(
+            WORKSPACE_ROLE_REQUIRED,
+            "This agent key holds the admin scope, but "
+            + held
+            + ". Changing the agent team needs the workspace operator role.",
+            principal_id=authority.principal_id,
+            workspace_role=authority.workspace_role,
+        )
+
     @staticmethod
     def _principal_key(actor: AgentActor) -> str:
         return f"actor:{actor.id}" if actor.id > 0 else actor.name
@@ -410,7 +564,49 @@ class AgentTeamSetupService:
             or self.credential_sink.reference != manifest.credential_sink_ref
         ):
             blockers.add("credential_sink_unavailable")
+        if not all((await self._person_profile_links(manifest)).values()):
+            blockers.add(AGENT_PROFILE_IS_PERSON)
         return tuple(sorted(blockers))
+
+    async def _person_profile_links(
+        self,
+        manifest: AgentTeamMaster,
+    ) -> dict[str, bool]:
+        """Members whose profile is a person's, by actor key: True when their actor already has that link.
+
+        A new link is refused; a link the actor already had is kept and reported as a warning.
+        """
+        keys = {member.profile_key for member in manifest.all_members}
+        rows = {
+            seed_key: (profile_id, kind)
+            for seed_key, profile_id, kind in (
+                await self.db.execute(
+                    select(
+                        TeamMemberProfile.seed_key,
+                        TeamMemberProfile.id,
+                        TeamMemberProfile.profile_kind,
+                    ).where(TeamMemberProfile.seed_key.in_(keys))
+                )
+            ).all()
+        }
+        preset_kinds = {
+            item["key"]: item["profile_kind"] for item in ALL_PROFILE_PRESETS
+        }
+        links: dict[str, bool] = {}
+        for member in manifest.all_members:
+            profile_id, kind = rows.get(
+                member.profile_key,
+                (None, preset_kinds.get(member.profile_key)),
+            )
+            if kind != PERSON_PROFILE_KIND:
+                continue
+            actor = await self._actor_by_name(member.actor_name)
+            links[member.actor_key] = (
+                profile_id is not None
+                and actor is not None
+                and actor.profile_id == profile_id
+            )
+        return links
 
     async def validate(
         self,
@@ -527,6 +723,86 @@ class AgentTeamSetupService:
         values["action_digest"] = _digest(values)
         return AgentTeamPlanAction.model_validate(values)
 
+    @staticmethod
+    def _extra_scope_plan_items(
+        *,
+        manifest: AgentTeamMaster,
+        member: AgentTeamMemberSpec,
+        member_action: AgentTeamPlanAction,
+        actor: AgentActor,
+        confirmed: frozenset[str] = frozenset(),
+    ) -> tuple[list[AgentTeamPlanAction], list[AgentTeamPlanWarning]]:
+        """Report the actor's scopes beyond its preset and offer what may change them.
+
+        Non-privileged extras, and the privileged ones an operator already
+        confirmed keeping (stored on the member), are kept by every apply and
+        named in a keep_extra_scopes note. Other privileged extras are named in
+        a privileged_extra_scopes note: they are drift, so the member's action
+        is an update or adoption that drops them unless the operator confirms
+        its keep_extra_scopes action, and that confirmation is stored. Any
+        extra is removed only through the revoke_extra_scopes action.
+        A privileged extra the member's role may not hold at all (work:execute
+        for a PM member) is named in a pm_holds_work_execute note instead and
+        is never offered for keeping: an update or adoption drops it.
+        """
+
+        kept, held_privileged = extra_scopes_held(actor, member.scope_preset)
+        refused = refused_extra_scopes(member.role, held_privileged)
+        privileged = tuple(scope for scope in held_privileged if scope not in refused)
+        unconfirmed = tuple(scope for scope in privileged if scope not in confirmed)
+        kept = tuple(sorted((*kept, *(scope for scope in privileged if scope in confirmed))))
+        warnings = [
+            AgentTeamPlanWarning(
+                code=code,
+                actor_key=member.actor_key,
+                actor_name=member.actor_name,
+                display_name=member.display_name,
+                scopes=scopes,
+            )
+            for code, scopes in (
+                ("keep_extra_scopes", kept),
+                ("privileged_extra_scopes", unconfirmed),
+                (PM_HOLDS_WORK_EXECUTE, refused),
+            )
+            if scopes
+        ]
+
+        def scope_action(operation: str, before: tuple[str, ...], after: tuple[str, ...]) -> AgentTeamPlanAction:
+            values = {
+                "action_id": extra_scope_action_id(operation, member.actor_key),
+                "reconciliation_class": AgentTeamReconciliationClass.SAFE_UPDATE.value,
+                "operation": operation,
+                "actor_key": member.actor_key,
+                "target_actor_id": actor.id,
+                "expected_object_revision": None,
+                "expected_actor_revision": None,
+                "before": {"scopes": list(before)},
+                "after": {"scopes": list(after)},
+                "preconditions": {
+                    "manifest_digest": manifest.digest(),
+                    "topology_key": manifest.topology_key,
+                },
+                "blocker_code": None,
+                "requires_explicit_confirmation": True,
+                "authority_change": True,
+            }
+            return AgentTeamPlanAction.model_validate(
+                {**values, "action_digest": _digest(values)}
+            )
+
+        actions: list[AgentTeamPlanAction] = []
+        if unconfirmed:
+            actions.append(scope_action("keep_extra_scopes", unconfirmed, unconfirmed))
+        if kept or held_privileged:
+            actions.append(
+                scope_action(
+                    "revoke_extra_scopes",
+                    tuple(sorted({*kept, *held_privileged})),
+                    (),
+                )
+            )
+        return actions, warnings
+
     async def _actor_by_name(self, name: str) -> AgentActor | None:
         result = await self.db.execute(
             select(AgentActor)
@@ -546,14 +822,18 @@ class AgentTeamSetupService:
     def _actual_member_drift(
         actor: AgentActor,
         desired: AgentTeamMemberSpec,
+        confirmed_privileged: frozenset[str] = frozenset(),
     ) -> tuple[tuple[str, ...], bool]:
         blockers: set[str] = set()
         authority_change = False
         if actor.role != desired.role:
             blockers.add("actor_role_mismatch")
             authority_change = True
-        expected_scopes = set(ROLE_SCOPE_PRESETS[desired.scope_preset])
-        if preset_scopes_held(actor) != expected_scopes:
+        # Scopes beyond the preset are an owner's grants, reported apart. A
+        # privileged one is drift until an operator confirms keeping it.
+        if preset_scopes_missing(actor, desired.scope_preset) or (
+            unconfirmed_privileged_scopes(actor, desired, confirmed_privileged)
+        ):
             blockers.add("actor_scope_mismatch")
             authority_change = True
         if actor.profile is None or actor.profile.seed_key != desired.profile_key:
@@ -627,7 +907,11 @@ class AgentTeamSetupService:
         actor: AgentActor,
         request: AgentTeamPlanRequest,
     ) -> AgentTeamReconciliationPlan:
-        """Return the exact current redacted plan without mutating any object."""
+        """Return the exact current redacted plan without mutating any object.
+
+        The one write is housekeeping that changes no plan: stored keep
+        confirmations of scopes the actors no longer hold are forgotten.
+        """
 
         self._require_operator(actor)
         manifest = parse_agent_team_master(request.manifest)
@@ -652,8 +936,10 @@ class AgentTeamSetupService:
                 expected_topology_revision=request.expected_topology_revision,
                 current_topology_revision=snapshot.revision,
             )
+        await self._forget_confirmations_not_held(manifest.topology_key)
         baseline = reconcile_agent_team_master(manifest, snapshot)
         compatibility = set(await self._compatibility_blockers(manifest))
+        person_profile_links = await self._person_profile_links(manifest)
         desired_by_key = {
             member.actor_key: member for member in manifest.all_members
         }
@@ -749,6 +1035,11 @@ class AgentTeamSetupService:
                 None,
             )
             adjusted = action
+            # The live actor this member's action keeps or changes, whose
+            # scopes beyond its preset the plan reports.
+            scope_actor: AgentActor | None = None
+            # Adoption has no member record yet, so nothing is confirmed.
+            scope_confirmations: frozenset[str] = frozenset()
             if (
                 desired is not None
                 and action.operation != "no_change"
@@ -842,6 +1133,29 @@ class AgentTeamSetupService:
                 )
                 actions.append(adjusted)
                 continue
+            if desired is not None and desired.actor_key in person_profile_links:
+                if not person_profile_links[desired.actor_key]:
+                    # The action would newly link this agent to a person's profile.
+                    actions.append(
+                        self._action_with(
+                            action,
+                            reconciliation_class=(
+                                AgentTeamReconciliationClass.BLOCKED_CONFLICT.value
+                            ),
+                            operation="blocked",
+                            blocker_code=AGENT_PROFILE_IS_PERSON,
+                        )
+                    )
+                    continue
+                # A link the actor already had is kept and named in a warning.
+                warnings.append(
+                    AgentTeamPlanWarning(
+                        code=AGENT_PROFILE_IS_PERSON,
+                        actor_key=desired.actor_key,
+                        actor_name=desired.actor_name,
+                        display_name=desired.display_name,
+                    )
+                )
 
             if action.reconciliation_class == AgentTeamReconciliationClass.CREATE:
                 assert desired is not None
@@ -902,6 +1216,7 @@ class AgentTeamSetupService:
                             blocker_code=drift[0],
                         )
                     else:
+                        scope_actor = existing_actor
                         adjusted = self._action_with(
                             action,
                             reconciliation_class=(
@@ -995,9 +1310,14 @@ class AgentTeamSetupService:
                             blocker_code="member_has_live_work",
                         )
                     else:
+                        scope_actor = mapped_actor
+                        scope_confirmations = stored_privileged_confirmations(
+                            member_record
+                        )
                         drift, authority_change = self._actual_member_drift(
                             mapped_actor,
                             desired or current.desired_spec,
+                            scope_confirmations,
                         )
                         if drift and action.operation == "no_change":
                             adjusted = self._action_with(
@@ -1042,6 +1362,21 @@ class AgentTeamSetupService:
                                 **updates,
                             )
             actions.append(adjusted)
+            if (
+                desired is not None
+                and scope_actor is not None
+                and adjusted.operation
+                in {"no_change", "update_member", "adopt_member"}
+            ):
+                extra_actions, extra_warnings = self._extra_scope_plan_items(
+                    manifest=manifest,
+                    member=desired,
+                    member_action=adjusted,
+                    actor=scope_actor,
+                    confirmed=scope_confirmations,
+                )
+                actions.extend(extra_actions)
+                warnings.extend(extra_warnings)
 
         blocker_codes = tuple(
             sorted(
@@ -1196,22 +1531,41 @@ class AgentTeamSetupService:
     async def _resolve_profile(
         self,
         member: AgentTeamMemberSpec,
+        *,
+        linked_actor: AgentActor | None = None,
     ) -> TeamMemberProfile:
+        """The member's profile; a person's profile only for an actor that is already linked to it."""
         result = await self.db.execute(
             select(TeamMemberProfile)
             .options(selectinload(TeamMemberProfile.skills))
             .where(TeamMemberProfile.seed_key == member.profile_key)
         )
         profile = result.scalar_one_or_none()
+        preset = next(
+            (item for item in ALL_PROFILE_PRESETS if item["key"] == member.profile_key),
+            None,
+        )
+        if profile is not None:
+            kind = profile.profile_kind
+        elif preset is not None:
+            kind = preset["profile_kind"]
+        else:
+            raise AgentTeamSetupConflictError(
+                "agent_team_profile_missing",
+                "Referenced profile is not available",
+                profile_key=member.profile_key,
+            )
+        if kind == PERSON_PROFILE_KIND and (
+            profile is None
+            or linked_actor is None
+            or linked_actor.profile_id != profile.id
+        ):
+            raise AgentTeamSetupConflictError(
+                AGENT_PROFILE_IS_PERSON,
+                AGENT_PROFILE_IS_PERSON_MESSAGE,
+                profile_key=member.profile_key,
+            )
         if profile is None:
-            if member.profile_key not in {
-                item["key"] for item in ALL_PROFILE_PRESETS
-            }:
-                raise AgentTeamSetupConflictError(
-                    "agent_team_profile_missing",
-                    "Referenced profile is not available",
-                    profile_key=member.profile_key,
-                )
             profile = await AgentProfileCatalogService(self.db).apply_preset(
                 member.profile_key,
                 commit=False,
@@ -1418,6 +1772,34 @@ class AgentTeamSetupService:
         record.runtime_ref = member.runtime_ref
         record.credential_ref = member.credential_ref
 
+    async def _forget_confirmations_not_held(self, topology_key: str) -> None:
+        """Drop stored privileged-scope confirmations the member's actor no longer holds.
+
+        A confirmation covers one grant. Once the scope is gone, whoever removed
+        it and wherever, granting it again is asked about again; so every plan
+        and apply forgets confirmations of scopes the actor does not hold now.
+        """
+
+        rows = (
+            await self.db.execute(
+                select(AgentTeamTopologyMember, AgentActor.scopes)
+                .join(
+                    AgentTeamTopology,
+                    AgentTeamTopology.id == AgentTeamTopologyMember.topology_id,
+                )
+                .join(AgentActor, AgentActor.id == AgentTeamTopologyMember.actor_id)
+                .where(AgentTeamTopology.topology_key == topology_key)
+            )
+        ).all()
+        for record, scopes in rows:
+            stored = stored_privileged_confirmations(record)
+            held = _json_loads(scopes, [])
+            still_held = stored.intersection(held if isinstance(held, list) else ())
+            if still_held != stored:
+                record.confirmed_privileged_scopes = _canonical_json(
+                    sorted(still_held)
+                )
+
     async def _member_record(
         self,
         topology_id: int,
@@ -1502,6 +1884,7 @@ class AgentTeamSetupService:
         member: AgentTeamMemberSpec,
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
+        kept_privileged_scopes: frozenset[str] = frozenset(),
     ) -> tuple[AgentTeamActionReceipt, bool]:
         record = await self._member_record(
             topology.id,
@@ -1510,6 +1893,8 @@ class AgentTeamSetupService:
         )
         actor: AgentActor | None = record.actor if record is not None else None
         generated_api_key: str | None = None
+        kept_extras: tuple[str, ...] = ()
+        dropped_extras: tuple[str, ...] = ()
         before_revision = record.object_revision if record else None
 
         if action.operation == "create_member":
@@ -1700,7 +2085,7 @@ class AgentTeamSetupService:
                     expected_actor_revision=action.expected_actor_revision,
                     current_actor_revision=actor.queue_revision,
                 )
-            profile = await self._resolve_profile(member)
+            profile = await self._resolve_profile(member, linked_actor=actor)
             entries = await self._catalog_entries(member)
             if record is None:
                 record = AgentTeamTopologyMember(
@@ -1767,9 +2152,69 @@ class AgentTeamSetupService:
             self._set_member_contract(record, member)
             actor.display_name = member.display_name
             actor.role = member.role
+            # Scopes the owner granted beyond the preset survive the rewrite:
+            # every non-privileged one, and the privileged ones the operator
+            # confirmed keeping, in this plan or in an earlier one. The other
+            # privileged ones drop, and so does a scope the member's role may
+            # not hold at all, even when a keep of it was confirmed.
+            previous_scopes = actor_scopes(actor)
+            non_privileged, held_privileged = extra_scopes_held(
+                actor, member.scope_preset
+            )
+            refused_extras = refused_extra_scopes(member.role, held_privileged)
+            privileged = tuple(
+                scope for scope in held_privileged if scope not in refused_extras
+            )
+            kept_privileged_scopes = kept_privileged_scopes.union(
+                stored_privileged_confirmations(record)
+            )
+            record.confirmed_privileged_scopes = _canonical_json(
+                [scope for scope in privileged if scope in kept_privileged_scopes]
+            )
+            kept_extras = tuple(
+                sorted(
+                    (
+                        *non_privileged,
+                        *(
+                            scope
+                            for scope in privileged
+                            if scope in kept_privileged_scopes
+                        ),
+                    )
+                )
+            )
+            unconfirmed_extras = tuple(
+                scope
+                for scope in privileged
+                if scope not in kept_privileged_scopes
+            )
+            dropped_extras = tuple(sorted((*unconfirmed_extras, *refused_extras)))
             actor.scopes = _canonical_json(
-                list(ROLE_SCOPE_PRESETS[member.scope_preset])
-                + ([ADMIN_READ_SCOPE] if ADMIN_READ_SCOPE in actor_scopes(actor) else [])
+                list(ROLE_SCOPE_PRESETS[member.scope_preset]) + list(kept_extras)
+            )
+            for audit_action, scopes, reason in (
+                (EXTRA_SCOPES_KEPT_ACTION, kept_extras, action.operation),
+                (
+                    EXTRA_SCOPES_REVOKED_ACTION,
+                    unconfirmed_extras,
+                    "privileged_keep_not_confirmed",
+                ),
+                (EXTRA_SCOPES_REVOKED_ACTION, refused_extras, PM_WORK_EXECUTE_REFUSED),
+            ):
+                if scopes:
+                    record_extra_scopes_change(
+                        self.db,
+                        action=audit_action,
+                        actor=actor,
+                        actor_key=member.actor_key,
+                        topology_key=topology.topology_key,
+                        plan_action_id=action.action_id,
+                        scopes=scopes,
+                        previous_scopes=previous_scopes,
+                        reason=reason,
+                    )
+            record_admin_read_grant(
+                self.db, actor.id, previous_scopes, actor_scopes(actor)
             )
             actor.profile_id = profile.id
             actor.work_policy = "assigned_only"
@@ -1811,6 +2256,16 @@ class AgentTeamSetupService:
                 "topology_key": topology.topology_key,
                 "target_actor_id": actor.id if actor else None,
                 "object_revision": record.object_revision,
+                **(
+                    {"kept_extra_scopes": list(kept_extras)}
+                    if kept_extras
+                    else {}
+                ),
+                **(
+                    {"dropped_extra_scopes": list(dropped_extras)}
+                    if dropped_extras
+                    else {}
+                ),
             },
         )
         await commit_or_flush(self.db)
@@ -2366,6 +2821,144 @@ class AgentTeamSetupService:
             True,
         )
 
+    async def _apply_extra_scopes(
+        self,
+        *,
+        topology: AgentTeamTopology,
+        member: AgentTeamMemberSpec,
+        action: AgentTeamPlanAction,
+        run: AgentTeamApplyRun,
+    ) -> tuple[AgentTeamActionReceipt, bool]:
+        """Apply a confirmed keep_extra_scopes or revoke_extra_scopes action.
+
+        Keeping changes no scope: it stores the confirmation on the member, so
+        this and every later apply keeps the listed privileged extras the
+        actor still holds. Revoking removes exactly the extras the plan listed
+        that the actor still holds, never a preset scope, and forgets their
+        confirmation.
+        """
+
+        def receipt(
+            status: AgentTeamActionStatus,
+            *,
+            blocker_code: str | None = None,
+            next_action: str,
+        ) -> AgentTeamActionReceipt:
+            return AgentTeamActionReceipt(
+                action_id=action.action_id,
+                action_digest=action.action_digest,
+                reconciliation_class=action.reconciliation_class,
+                operation=action.operation,
+                actor_key=action.actor_key,
+                status=status,
+                target_actor_id=action.target_actor_id,
+                blocker_code=blocker_code,
+                next_action=next_action,
+            )
+
+        record = await self._member_record(
+            topology.id,
+            member.actor_key,
+            for_update=True,
+        )
+        actor = record.actor if record is not None else None
+        if actor is None or actor.id != action.target_actor_id:
+            # The actor is not this topology's member yet: adopt it first.
+            return (
+                receipt(
+                    AgentTeamActionStatus.BLOCKED,
+                    blocker_code="member_not_configured",
+                    next_action="Apply the member's adoption, then request a fresh plan",
+                ),
+                False,
+            )
+        listed = set((action.before or {}).get("scopes", ())).difference(
+            ROLE_SCOPE_PRESETS[member.scope_preset]
+        )
+        previous_scopes = actor_scopes(actor)
+        affected = sorted(listed.intersection(previous_scopes))
+        if not affected:
+            return (
+                receipt(
+                    AgentTeamActionStatus.NO_CHANGE,
+                    next_action="No operator action is required",
+                ),
+                False,
+            )
+        stored = stored_privileged_confirmations(record)
+        if action.operation == "keep_extra_scopes":
+            _, held_privileged = extra_scopes_held(actor, member.scope_preset)
+            confirmed_now = stored.intersection(held_privileged).union(
+                scope
+                for scope in affected
+                if scope not in refused_extra_scopes(member.role, (scope,))
+            )
+            record.confirmed_privileged_scopes = _canonical_json(
+                sorted(confirmed_now)
+            )
+            newly_confirmed = sorted(confirmed_now.difference(stored))
+            if newly_confirmed:
+                record_extra_scopes_change(
+                    self.db,
+                    action=EXTRA_SCOPES_KEPT_ACTION,
+                    actor=actor,
+                    actor_key=member.actor_key,
+                    topology_key=topology.topology_key,
+                    plan_action_id=action.action_id,
+                    scopes=newly_confirmed,
+                    previous_scopes=previous_scopes,
+                    reason=action.operation,
+                )
+        if action.operation == "revoke_extra_scopes":
+            actor.scopes = _canonical_json(
+                [scope for scope in previous_scopes if scope not in listed]
+            )
+            actor.queue_revision += 1
+            record.confirmed_privileged_scopes = _canonical_json(
+                sorted(stored.difference(listed))
+            )
+            record_extra_scopes_change(
+                self.db,
+                action=EXTRA_SCOPES_REVOKED_ACTION,
+                actor=actor,
+                actor_key=member.actor_key,
+                topology_key=topology.topology_key,
+                plan_action_id=action.action_id,
+                scopes=affected,
+                previous_scopes=previous_scopes,
+                reason=action.operation,
+            )
+            record_admin_read_grant(
+                self.db, actor.id, previous_scopes, actor_scopes(actor)
+            )
+        await self._stage_event(
+            event_type="agent.team_setup_action",
+            actor_id=run.principal_actor_id if run.principal_actor_id else None,
+            correlation_id=run.correlation_id,
+            idempotency_key=run.idempotency_key,
+            payload={
+                "action_id": action.action_id,
+                "actor_key": member.actor_key,
+                "operation": action.operation,
+                "status": "applied",
+                "topology_key": topology.topology_key,
+                "target_actor_id": actor.id,
+                "scopes": affected,
+            },
+        )
+        await commit_or_flush(self.db)
+        return (
+            receipt(
+                AgentTeamActionStatus.APPLIED,
+                next_action=(
+                    "The actor's next request uses its remaining scopes"
+                    if action.operation == "revoke_extra_scopes"
+                    else "No operator action is required"
+                ),
+            ),
+            action.operation == "revoke_extra_scopes",
+        )
+
     async def _record_action_receipt(
         self,
         run: AgentTeamApplyRun,
@@ -2399,6 +2992,7 @@ class AgentTeamSetupService:
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
         confirmed_action_ids: set[str],
+        confirmed_privileged_scopes: dict[str, frozenset[str]] | None = None,
     ) -> tuple[AgentTeamActionReceipt, bool, bool]:
         if (
             action.requires_explicit_confirmation
@@ -2481,6 +3075,22 @@ class AgentTeamSetupService:
                     "Approved action is not present in the manifest",
                 )
             receipt, mutated = await self._apply_create_or_update(
+                topology=topology,
+                member=desired,
+                action=action,
+                run=run,
+                kept_privileged_scopes=(confirmed_privileged_scopes or {}).get(
+                    action.actor_key, frozenset()
+                ),
+            )
+            return receipt, mutated or created, receipt.status == AgentTeamActionStatus.BLOCKED
+        if action.operation in {"keep_extra_scopes", "revoke_extra_scopes"}:
+            if desired is None:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_action_stale",
+                    "Approved action is not present in the manifest",
+                )
+            receipt, mutated = await self._apply_extra_scopes(
                 topology=topology,
                 member=desired,
                 action=action,
@@ -2752,6 +3362,7 @@ class AgentTeamSetupService:
         """Apply only exact approved action IDs and persist resumable receipts."""
 
         self._require_operator(actor)
+        self._require_workspace_operator_role()
         idempotency_key = validate_idempotency_key(
             command.idempotency_key,
             required=True,
@@ -2771,6 +3382,9 @@ class AgentTeamSetupService:
             )
             if replay is not None:
                 return replay
+            # A resumed apply reuses its stored plan; forget stale
+            # confirmations here as a fresh plan would.
+            await self._forget_confirmations_not_held(manifest.topology_key)
             run = existing_run
             plan = AgentTeamReconciliationPlan.model_validate_json(
                 run.plan_payload
@@ -2798,6 +3412,20 @@ class AgentTeamSetupService:
                     "agent_team_unknown_action",
                     "Approved action IDs are not in the current plan",
                     unknown_action_ids=unknown,
+                )
+            contradicted = sorted(
+                action.actor_key
+                for action in plan.actions
+                if action.operation == "keep_extra_scopes"
+                and action.action_id in request.approved_action_ids
+                and extra_scope_action_id("revoke_extra_scopes", action.actor_key)
+                in request.approved_action_ids
+            )
+            if contradicted:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_extra_scopes_conflict",
+                    "Approve either keeping or revoking a member's extra scopes, not both",
+                    actor_keys=contradicted,
                 )
             if request.expected_topology_revision == 0:
                 controller_action = next(
@@ -2881,6 +3509,14 @@ class AgentTeamSetupService:
             for record in run.action_receipts
         ]
         actions_by_id = {action.action_id: action for action in plan.actions}
+        # Privileged extras an update or adoption keeps: only those a confirmed
+        # keep_extra_scopes action of this plan lists.
+        confirmed_privileged_scopes = {
+            action.actor_key: frozenset((action.before or {}).get("scopes", ()))
+            for action in plan.actions
+            if action.operation == "keep_extra_scopes"
+            and action.action_id in confirmed
+        }
         for action_id in sorted(
             approved,
             key=lambda value: (
@@ -2888,9 +3524,11 @@ class AgentTeamSetupService:
                     "create_member": 0,
                     "adopt_member": 1,
                     "update_member": 2,
-                    "replace_member": 3,
-                    "disable_member": 4,
-                    "no_change": 5,
+                    "keep_extra_scopes": 3,
+                    "revoke_extra_scopes": 4,
+                    "replace_member": 5,
+                    "disable_member": 6,
+                    "no_change": 7,
                 }.get(actions_by_id[value].operation, 9),
                 value,
             ),
@@ -2905,6 +3543,7 @@ class AgentTeamSetupService:
                         action=action,
                         run=run,
                         confirmed_action_ids=confirmed,
+                        confirmed_privileged_scopes=confirmed_privileged_scopes,
                     )
                 )
             except CredentialDeliveryError:
@@ -2968,7 +3607,11 @@ class AgentTeamSetupService:
                 ).scalars()
             }
             for action in plan.actions:
-                if action.action_id in applied_action_ids:
+                if (
+                    action.action_id in applied_action_ids
+                    or action.operation in EXTRA_SCOPE_OPERATIONS
+                ):
+                    # A member's extra scopes are not part of its contract.
                     continue
                 previous = persisted_members.get(action.actor_key)
                 if previous is not None:
@@ -2983,7 +3626,12 @@ class AgentTeamSetupService:
             for actor_key, previous in persisted_members.items():
                 if actor_key not in proposed_keys:
                     disable_action = next(
-                        (item for item in plan.actions if item.actor_key == actor_key),
+                        (
+                            item
+                            for item in plan.actions
+                            if item.actor_key == actor_key
+                            and item.operation not in EXTRA_SCOPE_OPERATIONS
+                        ),
                         None,
                     )
                     if disable_action is None or disable_action.action_id not in applied_action_ids:
@@ -3082,6 +3730,9 @@ class AgentTeamSetupService:
                     AgentTeamReconciliationClass.NO_CHANGE,
                     AgentTeamReconciliationClass.UNMANAGED,
                 }
+                # Keeping or revoking extra scopes is the operator's choice,
+                # not work the apply left undone.
+                and action.operation not in EXTRA_SCOPE_OPERATIONS
             )
         )
         blocker_codes = tuple(
@@ -3568,8 +4219,10 @@ class AgentTeamSetupService:
                     blockers.add("runtime_instance_not_issued")
                 if actor.role != desired.role:
                     blockers.add("actor_role_mismatch")
-                if preset_scopes_held(actor) != set(
-                    ROLE_SCOPE_PRESETS[desired.scope_preset]
+                if preset_scopes_missing(actor, desired.scope_preset) or (
+                    unconfirmed_privileged_scopes(
+                        actor, desired, stored_privileged_confirmations(record)
+                    )
                 ):
                     blockers.add("actor_scope_mismatch")
                 if actor.profile is None or actor.profile.seed_key != desired.profile_key:
@@ -4336,6 +4989,8 @@ class AgentTeamSetupService:
         """
 
         self._require_operator(actor)
+        # Before any lookup: without a workspace role the member would read as not found.
+        self._require_workspace_operator_role()
         idempotency_key = validate_idempotency_key(command.idempotency_key, required=True)
         assert idempotency_key is not None
         event_type = "agent.team_runtime_identity_change_acknowledged"

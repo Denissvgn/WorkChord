@@ -448,6 +448,12 @@ export interface RoutingQualificationKeyRevise {
     description?: string | null;
 }
 
+/** A condition of an actor that is kept as it is and reported, such as a link to a person's profile. */
+export interface AgentActorWarning {
+    code: string;
+    message: string;
+}
+
 export interface AgentActorRosterItem extends AgentActor {
     actor_revision: number;
     profile_revision: string | null;
@@ -458,6 +464,8 @@ export interface AgentActorRosterItem extends AgentActor {
     running_runs: number;
     /** False on a managed server while the actor's principal holds no project role: it then sees nothing. */
     project_access?: boolean;
+    /** Kept conditions the server reports, such as `agent_profile_is_person`; absent from older servers. */
+    warnings?: AgentActorWarning[];
 }
 
 export interface TaskDifficultyAxes {
@@ -955,6 +963,8 @@ export interface AgentTeamPlanWarning {
     actor_key: string;
     actor_name: string;
     display_name: string;
+    /** For keep_extra_scopes and privileged_extra_scopes: the scopes beyond the member's preset. */
+    scopes?: string[] | null;
 }
 
 export interface AgentTeamActionReceipt {

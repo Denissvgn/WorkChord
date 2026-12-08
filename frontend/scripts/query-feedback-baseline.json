@@ -1,0 +1,1530 @@
+{
+  "files": {
+    "src/components/capacity/TeamForm.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "52d7886942492305",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d5490b270655cb88"
+        },
+        {
+          "kind": "mutation",
+          "signature": "9674d2b9701a8a35"
+        },
+        {
+          "kind": "mutation",
+          "signature": "f3f0f8954a8dbe5a"
+        }
+      ]
+    },
+    "src/components/capacity/TeamList.tsx": {
+      "counts": [
+        4,
+        1
+      ],
+      "fingerprint": "3729e8c0dcce00b3",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "077122b71e1ad27c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "eb389320226f0d95"
+        },
+        {
+          "kind": "query",
+          "signature": "6933b6ef29e7ee25"
+        },
+        {
+          "kind": "query",
+          "signature": "6767aac49e62fa09"
+        },
+        {
+          "kind": "query",
+          "signature": "8363df8bbe97d9ae"
+        }
+      ]
+    },
+    "src/components/capacity/VacationManager.tsx": {
+      "counts": [
+        0,
+        2
+      ],
+      "fingerprint": "f8414b0f137392f9",
+      "calls": [
+        {
+          "kind": "mutation",
+          "signature": "6a77852b295ffee6"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5a817485121a0522"
+        }
+      ]
+    },
+    "src/components/gantt/TaskEditDrawer.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "756c8142815e0aad",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "21edc264358bdf66"
+        }
+      ]
+    },
+    "src/components/iteration/IterationForm.tsx": {
+      "counts": [
+        2,
+        3
+      ],
+      "fingerprint": "cd4cd9cbfd648d71",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d026079ce4e13293"
+        },
+        {
+          "kind": "query",
+          "signature": "1ad3662303b11851"
+        },
+        {
+          "kind": "mutation",
+          "signature": "7059c8e4e89ebb61"
+        },
+        {
+          "kind": "mutation",
+          "signature": "0f4bfc7a7dc61b72"
+        },
+        {
+          "kind": "mutation",
+          "signature": "3cd6c528eb435664"
+        }
+      ]
+    },
+    "src/components/iteration/IterationList.tsx": {
+      "counts": [
+        1,
+        1
+      ],
+      "fingerprint": "2c9af61095e84d2b",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "8ae89ad0ecc478c9"
+        },
+        {
+          "kind": "mutation",
+          "signature": "12bc5a11ca63e487"
+        }
+      ]
+    },
+    "src/components/labels/LabelSelector.tsx": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "b27bfa83465539dd",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "413f8b050b7a999f"
+        },
+        {
+          "kind": "query",
+          "signature": "c1206692bdabfebe"
+        }
+      ]
+    },
+    "src/components/layout/AppSidebar.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "78ebdb449b4d7743",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "02e01807f54dba4a"
+        }
+      ]
+    },
+    "src/components/layout/CommandMenu.tsx": {
+      "counts": [
+        4,
+        0
+      ],
+      "fingerprint": "10199ff85ea7e8df",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "eb88ad1d1cd0b98b"
+        },
+        {
+          "kind": "query",
+          "signature": "a65a97a7626c51e3"
+        },
+        {
+          "kind": "query",
+          "signature": "33735e46e23a4d2b"
+        },
+        {
+          "kind": "query",
+          "signature": "01c0dcc6ac5051a6"
+        }
+      ]
+    },
+    "src/components/notifications/NotificationsPanel.tsx": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "6d48fbf5a238b163",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "27fcf9b7d494af04"
+        },
+        {
+          "kind": "query",
+          "signature": "7eeaa53589049333"
+        }
+      ]
+    },
+    "src/components/projects/InitiativeForm.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "247661179bf6c949",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d5490b270655cb88"
+        },
+        {
+          "kind": "mutation",
+          "signature": "33abaf41d4f450b3"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1705da44649cebeb"
+        }
+      ]
+    },
+    "src/components/projects/ProjectForm.tsx": {
+      "counts": [
+        3,
+        2
+      ],
+      "fingerprint": "af87c769ef9a559f",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "dacac7654a9bec08"
+        },
+        {
+          "kind": "query",
+          "signature": "3c0933e4c2085d29"
+        },
+        {
+          "kind": "query",
+          "signature": "d5490b270655cb88"
+        },
+        {
+          "kind": "mutation",
+          "signature": "095f150719eb67d5"
+        },
+        {
+          "kind": "mutation",
+          "signature": "53af970701115ca5"
+        }
+      ]
+    },
+    "src/components/projects/ProjectIterationsSection.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "d7d5bffa05a82217",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "8ae89ad0ecc478c9"
+        },
+        {
+          "kind": "mutation",
+          "signature": "7acc936f771c4082"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5530a2b294a27af8"
+        }
+      ]
+    },
+    "src/components/projects/TimeEntriesReport.tsx": {
+      "counts": [
+        1,
+        1
+      ],
+      "fingerprint": "e713a6d28f0867fa",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "9c49f6e09a65246b"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5f82b65247c3b21d"
+        }
+      ]
+    },
+    "src/components/releases/ReleaseForm.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "91c6487c6874dc84",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "cae13998f6add5e7"
+        },
+        {
+          "kind": "mutation",
+          "signature": "acb3dc7d6e6317ea"
+        },
+        {
+          "kind": "mutation",
+          "signature": "0a75d2bbb9cc8e1f"
+        }
+      ]
+    },
+    "src/components/requestSources/RequestSourceLinksPanel.tsx": {
+      "counts": [
+        2,
+        3
+      ],
+      "fingerprint": "8808b501891c1768",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "799bb9155243094c"
+        },
+        {
+          "kind": "query",
+          "signature": "3f08529f37c9651c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1b7288e8e2e00378"
+        },
+        {
+          "kind": "mutation",
+          "signature": "ea11b253e6c78c19"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1e29101f4a104659"
+        }
+      ]
+    },
+    "src/components/settings/EmailSettingsPanel.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "5e708d82e35b68d2",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "34ced22d78bdb216"
+        },
+        {
+          "kind": "mutation",
+          "signature": "dc231cd0066b245a"
+        },
+        {
+          "kind": "mutation",
+          "signature": "c6be34f59159d6db"
+        }
+      ]
+    },
+    "src/components/settings/GitHubSettingsPanel.tsx": {
+      "counts": [
+        2,
+        4
+      ],
+      "fingerprint": "b2f3e1586849907e",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "7146614c6c330b4d"
+        },
+        {
+          "kind": "query",
+          "signature": "37831ac7d1dfd673"
+        },
+        {
+          "kind": "mutation",
+          "signature": "04cba756c0625e15"
+        },
+        {
+          "kind": "mutation",
+          "signature": "9b72e0953a08cfdc"
+        },
+        {
+          "kind": "mutation",
+          "signature": "b3cfcc300550ba19"
+        },
+        {
+          "kind": "mutation",
+          "signature": "d576d1ecf426b04d"
+        }
+      ]
+    },
+    "src/components/settings/InterfaceLanguageSettings.tsx": {
+      "counts": [
+        1,
+        1
+      ],
+      "fingerprint": "37833eab286e1764",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "ee7663a04fbe6b9e"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a5a16af63c0a2e30"
+        }
+      ]
+    },
+    "src/components/settings/OutboundWebhooksPanel.tsx": {
+      "counts": [
+        2,
+        6
+      ],
+      "fingerprint": "a8744630d0d6a843",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "f486c5f292841f52"
+        },
+        {
+          "kind": "query",
+          "signature": "82e2475b4d75a255"
+        },
+        {
+          "kind": "mutation",
+          "signature": "4b077c95bc287fce"
+        },
+        {
+          "kind": "mutation",
+          "signature": "160d0e35037a9e9c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "60223ec4bb1daa62"
+        },
+        {
+          "kind": "mutation",
+          "signature": "271cf06165cc199a"
+        },
+        {
+          "kind": "mutation",
+          "signature": "0fcbea2d979b6c17"
+        },
+        {
+          "kind": "mutation",
+          "signature": "28ed20ef0531ef2f"
+        }
+      ]
+    },
+    "src/components/settings/RuntimeConfigSettings.tsx": {
+      "counts": [
+        1,
+        4
+      ],
+      "fingerprint": "0285c40ff1b8d02e",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "199094df7c06eef6"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5b1a1ad94afceab3"
+        },
+        {
+          "kind": "mutation",
+          "signature": "28914be467d46694"
+        },
+        {
+          "kind": "mutation",
+          "signature": "fbea7b08ec511e3d"
+        },
+        {
+          "kind": "mutation",
+          "signature": "095ac6329a92e3d2"
+        }
+      ]
+    },
+    "src/components/settings/SchedulingRulesSettings.tsx": {
+      "counts": [
+        1,
+        2
+      ],
+      "fingerprint": "6f982b278246407d",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "0a3b6599fa8e6f31"
+        },
+        {
+          "kind": "mutation",
+          "signature": "7245a7d89d72bfca"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a56a9937f06a7959"
+        }
+      ]
+    },
+    "src/components/settings/SystemHealthPanel.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "e843e84c8c183f6d",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "b07e0bc7c5888f07"
+        }
+      ]
+    },
+    "src/components/settings/TemplateLabelSettings.tsx": {
+      "counts": [
+        2,
+        9
+      ],
+      "fingerprint": "9e2ebb450efd2f78",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "079c33192285f795"
+        },
+        {
+          "kind": "query",
+          "signature": "df4e8d06017314fd"
+        },
+        {
+          "kind": "mutation",
+          "signature": "28b68f055a611fd1"
+        },
+        {
+          "kind": "mutation",
+          "signature": "de51d8641e91a4f1"
+        },
+        {
+          "kind": "mutation",
+          "signature": "68af6ecc9f39d36e"
+        },
+        {
+          "kind": "mutation",
+          "signature": "f371c28af1f049d6"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5d83c1ff34930f97"
+        },
+        {
+          "kind": "mutation",
+          "signature": "547600227769edbc"
+        },
+        {
+          "kind": "mutation",
+          "signature": "2eecddf2725d32fc"
+        },
+        {
+          "kind": "mutation",
+          "signature": "12f1c58db4337ccc"
+        },
+        {
+          "kind": "mutation",
+          "signature": "08d658e7b11ea911"
+        }
+      ]
+    },
+    "src/components/settings/WorkCalendarSettings.tsx": {
+      "counts": [
+        1,
+        5
+      ],
+      "fingerprint": "792583c5752638ee",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "4dacc4a4260948ee"
+        },
+        {
+          "kind": "mutation",
+          "signature": "223b8de25b6db8d2"
+        },
+        {
+          "kind": "mutation",
+          "signature": "17685621be571cd1"
+        },
+        {
+          "kind": "mutation",
+          "signature": "988ce1f39ccf422d"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a6c01df5fdba5934"
+        },
+        {
+          "kind": "mutation",
+          "signature": "be9aef75e02a9aff"
+        }
+      ]
+    },
+    "src/components/tasks/BacklogPanel.tsx": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "b9aed1daacb99f0a",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "f326495f8b32982e"
+        },
+        {
+          "kind": "query",
+          "signature": "35caf3c44332b27e"
+        }
+      ]
+    },
+    "src/components/tasks/DeliveryDependencies.tsx": {
+      "counts": [
+        4,
+        2
+      ],
+      "fingerprint": "3c8655faae8b9e52",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "85e62021e95fc102"
+        },
+        {
+          "kind": "query",
+          "signature": "36537c7e2fa56814"
+        },
+        {
+          "kind": "query",
+          "signature": "73d9aa5f052606b7"
+        },
+        {
+          "kind": "query",
+          "signature": "78c23d48623a35bd"
+        },
+        {
+          "kind": "mutation",
+          "signature": "43059cb51659a67a"
+        },
+        {
+          "kind": "mutation",
+          "signature": "0000d1e62bb7a8c1"
+        }
+      ]
+    },
+    "src/components/tasks/ImportTasksModal.tsx": {
+      "counts": [
+        1,
+        1
+      ],
+      "fingerprint": "eaa4e0db79bcf81a",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "e0bd119db4fdbff9"
+        },
+        {
+          "kind": "mutation",
+          "signature": "58558a313f22378a"
+        }
+      ]
+    },
+    "src/components/tasks/KanbanBoard/KanbanBoard.tsx": {
+      "counts": [
+        3,
+        1
+      ],
+      "fingerprint": "aaf1756ea0e0c4d0",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "225aa5f12990e7cd"
+        },
+        {
+          "kind": "query",
+          "signature": "077122b71e1ad27c"
+        },
+        {
+          "kind": "query",
+          "signature": "6cf15bc63b3c55d6"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a3821c165d0151c7"
+        }
+      ]
+    },
+    "src/components/tasks/PagedTaskBrowser.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "5e20eeaf74bec28f",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "84543f956d895644"
+        }
+      ]
+    },
+    "src/components/tasks/PersonCapacity.tsx": {
+      "counts": [
+        3,
+        2
+      ],
+      "fingerprint": "f73547c880d046e2",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "ee794fd6c49072d2"
+        },
+        {
+          "kind": "query",
+          "signature": "c78d478f97d07853"
+        },
+        {
+          "kind": "query",
+          "signature": "d32de029dc847973"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1460e46d844d648e"
+        },
+        {
+          "kind": "mutation",
+          "signature": "95a6a84c89281a77"
+        }
+      ]
+    },
+    "src/components/tasks/PipelineTaskEvidence.tsx": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "28a0a153997c2cac",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "cd2deeb9e0bc71ba"
+        },
+        {
+          "kind": "query",
+          "signature": "c284a96ddfa1f4ad"
+        }
+      ]
+    },
+    "src/components/tasks/StatusChangeControl.tsx": {
+      "counts": [
+        0,
+        1
+      ],
+      "fingerprint": "9999ffd7f79d6c9e",
+      "calls": [
+        {
+          "kind": "mutation",
+          "signature": "22e5467e169b7413"
+        }
+      ]
+    },
+    "src/components/tasks/TaskBulkOperationsPanel.tsx": {
+      "counts": [
+        5,
+        1
+      ],
+      "fingerprint": "dc9185f9c2916880",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "6a09520f2b5979c8"
+        },
+        {
+          "kind": "query",
+          "signature": "edf87bee3f5ccf89"
+        },
+        {
+          "kind": "query",
+          "signature": "9edbb962e3e9dab0"
+        },
+        {
+          "kind": "query",
+          "signature": "edfdf5117ba660de"
+        },
+        {
+          "kind": "query",
+          "signature": "ae0558dc2f82e718"
+        },
+        {
+          "kind": "mutation",
+          "signature": "6371dd60d9aa273c"
+        }
+      ]
+    },
+    "src/components/tasks/TaskDependencySelector.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "a95773dee19beda4",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "fe939e6febaa01f4"
+        }
+      ]
+    },
+    "src/components/tasks/TaskDiscussion.tsx": {
+      "counts": [
+        4,
+        2
+      ],
+      "fingerprint": "3eef4282f9fcb368",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "ce5bd1fa80d4cbf6"
+        },
+        {
+          "kind": "query",
+          "signature": "a51c680dba18e050"
+        },
+        {
+          "kind": "query",
+          "signature": "74d4403dc74e2592"
+        },
+        {
+          "kind": "query",
+          "signature": "e18e6736341f6056"
+        },
+        {
+          "kind": "mutation",
+          "signature": "02b5f852b9c5d0fb"
+        },
+        {
+          "kind": "mutation",
+          "signature": "3a1b9383aec9cdd6"
+        }
+      ]
+    },
+    "src/components/tasks/TaskFiltersBar.tsx": {
+      "counts": [
+        4,
+        0
+      ],
+      "fingerprint": "137fc349161949ce",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "c5e952cda3f08e94"
+        },
+        {
+          "kind": "query",
+          "signature": "5dec15207d25dcdb"
+        },
+        {
+          "kind": "query",
+          "signature": "6cf15bc63b3c55d6"
+        },
+        {
+          "kind": "query",
+          "signature": "9c5b7cbf764caa01"
+        }
+      ]
+    },
+    "src/components/tasks/TaskForm.tsx": {
+      "counts": [
+        6,
+        4
+      ],
+      "fingerprint": "7787640db6daab9f",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "257d1e979d5a2ebd"
+        },
+        {
+          "kind": "query",
+          "signature": "abbcb1a646ecb3c6"
+        },
+        {
+          "kind": "query",
+          "signature": "5dec15207d25dcdb"
+        },
+        {
+          "kind": "query",
+          "signature": "76d6213c8d0796d1"
+        },
+        {
+          "kind": "query",
+          "signature": "acfe759e39418920"
+        },
+        {
+          "kind": "query",
+          "signature": "3a63686683914088"
+        },
+        {
+          "kind": "mutation",
+          "signature": "f83e50efc77dfba8"
+        },
+        {
+          "kind": "mutation",
+          "signature": "ff6c76e4f2948176"
+        },
+        {
+          "kind": "mutation",
+          "signature": "cdcd25026f253f50"
+        },
+        {
+          "kind": "mutation",
+          "signature": "3235e9ba50f1af56"
+        }
+      ]
+    },
+    "src/components/tasks/TaskList.tsx": {
+      "counts": [
+        3,
+        3
+      ],
+      "fingerprint": "9a72cf5b61f1d183",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "225aa5f12990e7cd"
+        },
+        {
+          "kind": "query",
+          "signature": "6cf15bc63b3c55d6"
+        },
+        {
+          "kind": "query",
+          "signature": "c1206692bdabfebe"
+        },
+        {
+          "kind": "mutation",
+          "signature": "fafed6456c717ed8"
+        },
+        {
+          "kind": "mutation",
+          "signature": "49f7070524160559"
+        },
+        {
+          "kind": "mutation",
+          "signature": "f8fa142225d7c32e"
+        }
+      ]
+    },
+    "src/components/tasks/TaskTextEditorModal.tsx": {
+      "counts": [
+        1,
+        1
+      ],
+      "fingerprint": "1a455f699d3e28df",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "a11f9fb6df7f2bbe"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a20228312ef03a46"
+        }
+      ]
+    },
+    "src/components/tasks/TaskTimelinePanel.tsx": {
+      "counts": [
+        2,
+        3
+      ],
+      "fingerprint": "7872f24ecad9c45c",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "9259d7c07415e6fd"
+        },
+        {
+          "kind": "query",
+          "signature": "de7e395aacddbb13"
+        },
+        {
+          "kind": "mutation",
+          "signature": "e63fe829729b655a"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5af3040df276eb9a"
+        },
+        {
+          "kind": "mutation",
+          "signature": "53b2d0acc4578d57"
+        }
+      ]
+    },
+    "src/components/tasks/TimeEntriesPanel.tsx": {
+      "counts": [
+        3,
+        2
+      ],
+      "fingerprint": "ec418c8617746822",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "b28a3dc721888d03"
+        },
+        {
+          "kind": "query",
+          "signature": "7bf003480bece78e"
+        },
+        {
+          "kind": "query",
+          "signature": "562f184eace0e18b"
+        },
+        {
+          "kind": "mutation",
+          "signature": "6d5ee7477dd75cc7"
+        },
+        {
+          "kind": "mutation",
+          "signature": "2c5aee31b4a94348"
+        }
+      ]
+    },
+    "src/components/tasks/usePipeline.ts": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "521455e7005036e2",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "773b083dfa779f97"
+        }
+      ]
+    },
+    "src/components/tasks/useSavedViewManager.tsx": {
+      "counts": [
+        2,
+        4
+      ],
+      "fingerprint": "1bbeb39ebaf10ee3",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "ee54686a0c37232d"
+        },
+        {
+          "kind": "query",
+          "signature": "ddfd6d500d22ad55"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a5048267328e6629"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1a92afde7aad82ee"
+        },
+        {
+          "kind": "mutation",
+          "signature": "a88de8bcd4ed8bd7"
+        },
+        {
+          "kind": "mutation",
+          "signature": "8c75afb12164b77b"
+        }
+      ]
+    },
+    "src/components/team/AssigneeRecommendationsPanel.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "8450676dbd07de86",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "07a2455c4ce87486"
+        }
+      ]
+    },
+    "src/components/team/ImportTeamModal.tsx": {
+      "counts": [
+        0,
+        1
+      ],
+      "fingerprint": "b0663a95bdbc701e",
+      "calls": [
+        {
+          "kind": "mutation",
+          "signature": "450cdfe0f8dba117"
+        }
+      ]
+    },
+    "src/components/team/TeamDirectory.tsx": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "a7e98c622e688db4",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d5490b270655cb88"
+        },
+        {
+          "kind": "query",
+          "signature": "38bc1143dd286ae3"
+        }
+      ]
+    },
+    "src/components/team/TeamProfileManager.tsx": {
+      "counts": [
+        0,
+        7
+      ],
+      "fingerprint": "0e987835e0dacd09",
+      "calls": [
+        {
+          "kind": "mutation",
+          "signature": "864e5275922e65bc"
+        },
+        {
+          "kind": "mutation",
+          "signature": "7e043362b4ea1958"
+        },
+        {
+          "kind": "mutation",
+          "signature": "98adb3ef84980860"
+        },
+        {
+          "kind": "mutation",
+          "signature": "5eb96a874e0a8b90"
+        },
+        {
+          "kind": "mutation",
+          "signature": "0830f7acc5ac8c65"
+        },
+        {
+          "kind": "mutation",
+          "signature": "70db4944a7bb6824"
+        },
+        {
+          "kind": "mutation",
+          "signature": "38716d581cd094a6"
+        }
+      ]
+    },
+    "src/features/planningMasters/usePlanningNavigationSummary.ts": {
+      "counts": [
+        2,
+        0
+      ],
+      "fingerprint": "a3c7904176ba9f46",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d208bb415f02336f"
+        },
+        {
+          "kind": "query",
+          "signature": "bfe0407e50485105"
+        }
+      ]
+    },
+    "src/features/planningMasters/usePlanningReadiness.ts": {
+      "counts": [
+        6,
+        0
+      ],
+      "fingerprint": "2b782515dca8677c",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "d208bb415f02336f"
+        },
+        {
+          "kind": "query",
+          "signature": "1cc7ae7f099184d6"
+        },
+        {
+          "kind": "query",
+          "signature": "3b04e5cb46fbe4d8"
+        },
+        {
+          "kind": "query",
+          "signature": "14648f6d397e49ae"
+        },
+        {
+          "kind": "query",
+          "signature": "bfe0407e50485105"
+        },
+        {
+          "kind": "query",
+          "signature": "43133ba4adee7c2b"
+        }
+      ]
+    },
+    "src/features/timeEntries/useTimeEntries.ts": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "b689ed77e0980dbd",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "2300067d4719cb48"
+        }
+      ]
+    },
+    "src/i18n/SystemLanguageProvider.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "9a0ed9e5f3e0b582",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "3c1f17f97c3d0b2c"
+        }
+      ]
+    },
+    "src/pages/AnalyticsPage.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "3670fe84a9253869",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "ed75837b38b3a07c"
+        }
+      ]
+    },
+    "src/pages/GanttPage.tsx": {
+      "counts": [
+        4,
+        3
+      ],
+      "fingerprint": "64b5230667168749",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "8ae89ad0ecc478c9"
+        },
+        {
+          "kind": "query",
+          "signature": "41ffe31b19c012ae"
+        },
+        {
+          "kind": "query",
+          "signature": "4c29196135b088dd"
+        },
+        {
+          "kind": "mutation",
+          "signature": "d32632da16861889"
+        },
+        {
+          "kind": "query",
+          "signature": "c752351470309171"
+        },
+        {
+          "kind": "mutation",
+          "signature": "584d6c22e9f94a3b"
+        },
+        {
+          "kind": "mutation",
+          "signature": "85cbcde4217b89e6"
+        }
+      ]
+    },
+    "src/pages/MyWorkPage.tsx": {
+      "counts": [
+        4,
+        2
+      ],
+      "fingerprint": "f86cbb529ce840e6",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "bb2b6eceefd963d1"
+        },
+        {
+          "kind": "query",
+          "signature": "2bd0fdeb91cad211"
+        },
+        {
+          "kind": "query",
+          "signature": "19e106df0ccc40bb"
+        },
+        {
+          "kind": "query",
+          "signature": "e4ddc5726ac0822c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "139006e014657bb7"
+        },
+        {
+          "kind": "mutation",
+          "signature": "b8f5c3baa5a4c84b"
+        }
+      ]
+    },
+    "src/pages/OverviewPage.tsx": {
+      "counts": [
+        4,
+        0
+      ],
+      "fingerprint": "9651876dd0ff9df8",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "1e357c03b238f662"
+        },
+        {
+          "kind": "query",
+          "signature": "560d93a02d8c9883"
+        },
+        {
+          "kind": "query",
+          "signature": "609713b1ff03c5b5"
+        },
+        {
+          "kind": "query",
+          "signature": "fb048b735c448b78"
+        }
+      ]
+    },
+    "src/pages/PlanSharePage.tsx": {
+      "counts": [
+        1,
+        0
+      ],
+      "fingerprint": "9e333df62efb5575",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "8a9a49da153ae8a2"
+        }
+      ]
+    },
+    "src/pages/ProjectDetailPage.tsx": {
+      "counts": [
+        7,
+        6
+      ],
+      "fingerprint": "b5affff9731daec0",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "0347a13369d4b8d0"
+        },
+        {
+          "kind": "query",
+          "signature": "668e4af1e0ad3df9"
+        },
+        {
+          "kind": "query",
+          "signature": "f010232fa5681f92"
+        },
+        {
+          "kind": "query",
+          "signature": "f91edaf9a00b3a85"
+        },
+        {
+          "kind": "query",
+          "signature": "b19280808939b8a6"
+        },
+        {
+          "kind": "query",
+          "signature": "9667db9a809199a0"
+        },
+        {
+          "kind": "query",
+          "signature": "6c82d4c3b98ba71c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "14408bbd21dbda7c"
+        },
+        {
+          "kind": "mutation",
+          "signature": "01998b56a0e31f1d"
+        },
+        {
+          "kind": "mutation",
+          "signature": "7720608c342270b2"
+        },
+        {
+          "kind": "mutation",
+          "signature": "977afed9c56fa8ec"
+        },
+        {
+          "kind": "mutation",
+          "signature": "058ee0aff0679eb6"
+        },
+        {
+          "kind": "mutation",
+          "signature": "efdfa6d8ee8e6d64"
+        }
+      ]
+    },
+    "src/pages/ProjectReleaseDetailPage.tsx": {
+      "counts": [
+        3,
+        1
+      ],
+      "fingerprint": "f1c7231c62d3d593",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "359c0c136516b67b"
+        },
+        {
+          "kind": "query",
+          "signature": "f5f05df22a41f14b"
+        },
+        {
+          "kind": "query",
+          "signature": "75be0c8806765e85"
+        },
+        {
+          "kind": "mutation",
+          "signature": "522cd5a2301ee8b8"
+        }
+      ]
+    },
+    "src/pages/ProjectsPage.tsx": {
+      "counts": [
+        4,
+        1
+      ],
+      "fingerprint": "3dc607312f108bd3",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "5dec15207d25dcdb"
+        },
+        {
+          "kind": "query",
+          "signature": "3c0933e4c2085d29"
+        },
+        {
+          "kind": "query",
+          "signature": "5b10351e2f984ee4"
+        },
+        {
+          "kind": "query",
+          "signature": "05c1a8400c7c2543"
+        },
+        {
+          "kind": "mutation",
+          "signature": "c1fe9d1ef06fc665"
+        }
+      ]
+    },
+    "src/pages/TasksPage.tsx": {
+      "counts": [
+        4,
+        0
+      ],
+      "fingerprint": "826f718625e7f291",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "56d9443df77093c0"
+        },
+        {
+          "kind": "query",
+          "signature": "8ae89ad0ecc478c9"
+        },
+        {
+          "kind": "query",
+          "signature": "f1f42734d31c7c23"
+        },
+        {
+          "kind": "query",
+          "signature": "ddfd6d500d22ad55"
+        }
+      ]
+    },
+    "src/pages/TriagePage.tsx": {
+      "counts": [
+        5,
+        3
+      ],
+      "fingerprint": "b626b02c7e45d11b",
+      "calls": [
+        {
+          "kind": "query",
+          "signature": "05c1a8400c7c2543"
+        },
+        {
+          "kind": "query",
+          "signature": "8578eefc837e941f"
+        },
+        {
+          "kind": "query",
+          "signature": "0f6250c130ef4280"
+        },
+        {
+          "kind": "query",
+          "signature": "8ae89ad0ecc478c9"
+        },
+        {
+          "kind": "query",
+          "signature": "5dec15207d25dcdb"
+        },
+        {
+          "kind": "mutation",
+          "signature": "1a735ce6006779de"
+        },
+        {
+          "kind": "mutation",
+          "signature": "67d2a0f643b6d3ca"
+        },
+        {
+          "kind": "mutation",
+          "signature": "c43666a8e04ee8af"
+        }
+      ]
+    }
+  }
+}

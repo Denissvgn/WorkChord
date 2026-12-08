@@ -153,6 +153,11 @@ export const normalizeApiError = (error: unknown, fallback: string): NormalizedA
         // The server's refusal of a reviewer conflict is English; say it in the app's language and say where to resolve it.
         if (payload.code === 'routing_inconsistent') return { kind: 'response', status, ...payload, message: routingInconsistentMessage(payload.details) };
         // A read-only session's refused change is said in the app's language, naming the agent's admin view when that is the session.
+        // An agent and a person's profile are never newly linked; say why, and what to do, in the app's language.
+        if (payload.code === 'agent_profile_is_person') return { kind: 'response', status, ...payload, message: i18n.t('teamProfiles.agentProfileIsPerson') };
+        if (payload.code === 'profile_kind_person_agent_linked') {
+            return { kind: 'response', status, ...payload, message: i18n.t('teamProfiles.profileKindPersonAgentLinked') };
+        }
         if (payload.code === 'read_only_credential') {
             return { kind: 'response', status, ...payload,
                 message: i18n.t(isAgentAdminSessionMode() ? 'adminView.agentSession.writeRefused' : 'adminView.readOnlyRefused') };

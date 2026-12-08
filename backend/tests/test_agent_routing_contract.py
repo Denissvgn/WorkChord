@@ -734,9 +734,16 @@ def test_verification_rejects_execution_only_queue_classes(
     ("intent", "enabled", "role", "scopes", "expected"),
     [
         ("execution", True, "worker", {"work:execute"}, ()),
-        ("rework", True, "pm", {"work:execute"}, ()),
+        ("rework", True, "worker", {"work:execute"}, ()),
         ("recovery", True, "worker", {"admin"}, ()),
         ("verification", True, "verifier", {"verification:write"}, ()),
+        # A PM agent is never routed execution, rework or recovery work,
+        # whatever scopes it holds; it may still verify.
+        ("execution", True, "pm", {"work:execute"}, ("actor_role_incompatible",)),
+        ("rework", True, "pm", {"work:execute"}, ("actor_role_incompatible",)),
+        ("recovery", True, "pm", {"admin"}, ("actor_role_incompatible",)),
+        ("recovery", True, "pm", {"recovery:write"}, ("actor_role_incompatible", "actor_scope_missing")),
+        ("verification", True, "pm", {"verification:write"}, ()),
         ("execution", False, "worker", {"work:execute"}, ("actor_disabled",)),
         (
             "execution",
@@ -839,9 +846,10 @@ def test_role_profile_modes_cover_every_intent_the_role_receives(
         in compatibility.compatibility_blocker_codes
     )
     if intent != AssignmentIntent.VERIFICATION.value:
-        # Execution, rework and recovery reach a worker or a pm actor.
-        assert authority.authorized is (role in {"worker", "pm"})
-        assert missing is (role == "verifier")
+        # Execution, rework and recovery reach a worker only; a pm profile
+        # holds no execution mode because a pm actor never receives that work.
+        assert authority.authorized is (role == "worker")
+        assert missing is (role != "worker")
     else:
         # Verification goes to the task's reviewer profile; only the verifier
         # role implies the verification mode that makes a profile a reviewer.
