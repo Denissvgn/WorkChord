@@ -470,3 +470,19 @@ async def test_explaining_a_schedule_leaves_nothing_behind_without_the_audit_wri
     assert await _schedule_state(factory, iteration_id) == before
     async with factory() as db:
         assert (await db.scalars(select(CommandAudit).where(CommandAudit.action == "ai_authoring_requested"))).all() == []
+
+
+@pytest.mark.parametrize(("method", "path", "mode"), [
+    ("POST", "/api/iterations/7/explain-schedule", "preview"),
+    ("POST", "/api/iterations/7/schedule/preview", "preview"),
+    ("PATCH", "/api/agent/model-cards/explain-schedule", "apply"),
+    ("POST", "/api/agent/model-cards/explain-schedule", "apply"),
+    ("POST", "/api/iterations/7/explain-schedule/extra", "apply"),
+    ("POST", "/api/iterations/seven/explain-schedule", "apply"),
+])
+async def test_only_the_explain_schedule_route_runs_as_a_preview(method, path, mode):
+    from starlette.requests import Request
+    from app.database import request_command_mode
+
+    request = Request({"type": "http", "method": method, "path": path, "headers": [], "query_string": b""})
+    assert await request_command_mode(request) == mode
