@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.config import get_settings
 from app.models.capacity import PlanningState
 from app.models.identity import CommandAudit
+from app.models.iteration import Iteration
 from app.models.recovery import TaskScheduleBaseline
 from app.models.task import Task
 from app.models.task_replacement import TaskReplacement
@@ -89,6 +90,7 @@ async def test_manager_closes_once_and_releases_only_remaining_shared_hours(
     db.add_all([TaskScheduleBaseline(task_id=leaf.id, revision=1, start_date=FIRST, end_date=THIRD,
                                     timezone="UTC", reason="Committed plan") for leaf in leaves])
     await db.commit()
+    finished_id, finished_name = finished.id, finished.name
     manager = await human(db, {projects[0].id: "manager"})
     other_manager = await human(db, {projects[0].id: "manager"})
     editor = await human(db, {projects[0].id: "editor"})
@@ -112,8 +114,11 @@ async def test_manager_closes_once_and_releases_only_remaining_shared_hours(
             response, replay = await asyncio.gather(api.post(url, headers=headers), concurrent.post(url, headers=headers))
         assert replay.status_code == 200 and replay.json() == response.json()
         assert response.status_code == 200, response.text
+        assert status["released_hours_by_row"] == []
         assert response.json() == {**status, "revision": status["revision"] + 1,
-                                   "closed_on": SECOND.isoformat(), "released_hours": 68.0}
+                                   "closed_on": SECOND.isoformat(), "released_hours": 68.0,
+                                   "released_hours_by_row": [{"team_member_id": finished_id, "row_name": finished_name,
+                                                              "hours": 68.0}]}
         assert (await api.post(url, headers=headers)).json() == response.json()
         assert await readiness(api, finished.iteration_id) == response.json()
         detail = (await api.get(f"/api/iterations/{finished.iteration_id}")).json()
@@ -261,13 +266,13 @@ async def test_agent_routing_ignores_closed_work_and_closed_capacity(db_session,
     assert (closed_row["committed_effort_days"], closed_row["available_capacity_days"]) == (1, 2)
 
 
-async def close_as_operator(iteration_id):
+async def close_as_operator(iteration_id, *, closure=False):
     async with operator() as api:
         status = await readiness(api, iteration_id)
         response = await api.post(f"/api/iterations/{iteration_id}/close", headers={
             "X-Expected-Revisions": json.dumps({iteration_id: status["revision"]})})
         assert response.status_code == 200, response.text
-        return response.json()["released_hours"]
+        return response.json() if closure else response.json()["released_hours"]
 
 
 # Released hours of one capacity row in a 2027-01-04..2027-01-15 iteration (8-hour weekdays): the
@@ -294,7 +299,59 @@ async def test_released_hours_count_remaining_dates_of_rows_above_zero(
         db.add(TeamMemberCapacityAdjustment(team_member_id=row.id, start_date=SECOND, end_date=date(2027, 1, 15),
             availability_percent=adjusted, base_availability_percent=percent, reason="Moved", group_token="b" * 36))
     await db.commit()
-    assert await close_as_operator(row.iteration_id) == expected
+    closure = await close_as_operator(row.iteration_id, closure=True)
+    assert closure["released_hours"] == expected
+    assert [item["hours"] for item in closure["released_hours_by_row"]] == [expected]
+
+
+@database_engines
+async def test_closure_read_lists_released_hours_per_row_adding_up_to_the_total(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (row, _) = await shared_person(db, profile_factory, team_member_factory)
+    iteration = await db.get(Iteration, row.iteration_id)
+    row.name = "Argon (Pi)"
+    helper = await team_member_factory(profile=await profile_factory(display_name="Boron"), iteration=iteration,
+                                       name="Boron", availability_percent=50, operational_utilization=0)
+    idle = await team_member_factory(profile=await profile_factory(display_name="Carbon"), iteration=iteration,
+                                     name="Carbon", availability_percent=100, operational_utilization=0)
+    db.add(Task(title="Accepted", status="closed", iteration_id=row.iteration_id, project_id=projects[0].id,
+                assignee_id=row.id, effort_hours=8))
+    # Argon is at 25% on 2027-01-06 and 2027-01-07; Carbon is moved off every remaining date.
+    db.add_all([
+        TeamMemberCapacityAdjustment(team_member_id=row.id, start_date=THIRD, end_date=date(2027, 1, 7),
+            availability_percent=25, base_availability_percent=100, reason="Shared", group_token="f" * 36),
+        TeamMemberCapacityAdjustment(team_member_id=idle.id, start_date=SECOND, end_date=date(2027, 1, 15),
+            availability_percent=0, base_availability_percent=100, reason="Moved", group_token="g" * 36),
+    ])
+    await db.commit()
+    ids = {"Argon (Pi)": row.id, "Boron": helper.id, "Carbon": idle.id}
+    iteration_id = row.iteration_id
+    viewer = await human(db, {projects[0].id: "viewer"}, workspace_member=False)
+
+    closure = await close_as_operator(iteration_id, closure=True)
+    # Nine working days from 2027-01-05: Argon 7 x 8 + 2 x 2 hours, Boron 9 x 4 hours, Carbon none.
+    assert closure["released_hours_by_row"] == [
+        {"team_member_id": ids["Argon (Pi)"], "row_name": "Argon (Pi)", "hours": 60.0},
+        {"team_member_id": ids["Boron"], "row_name": "Boron", "hours": 36.0},
+        {"team_member_id": ids["Carbon"], "row_name": "Carbon", "hours": 0.0},
+    ]
+    assert closure["released_hours"] == 96.0 == sum(item["hours"] for item in closure["released_hours_by_row"])
+    async with operator() as api:
+        assert await readiness(api, iteration_id) == closure
+    async with viewer() as api:
+        assert await readiness(api, iteration_id) == {**closure, "can_manage": False}
+
+    # The breakdown is computed on read; the recorded total stays as it was at the close.
+    async with db_session_factory() as write:
+        (await write.get(type(row), helper.id)).availability_percent = 100
+        await write.commit()
+    async with operator() as api:
+        later = await readiness(api, iteration_id)
+    assert later["released_hours"] == 96.0
+    assert [item["hours"] for item in later["released_hours_by_row"]] == [60.0, 72.0, 0.0]
 
 
 async def overallocation(api, iteration_id):

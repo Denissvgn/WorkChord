@@ -36,6 +36,8 @@ export const russianResources = {
                 hours: 'Часы в этой итерации',
                 timeOff: 'Отсутствия',
                 noTimeOff: 'Нет',
+                adjustmentsLabel: 'Изменения доступности по датам: {{name}}',
+                adjustment: '{{percent}}% — {{dates}}',
                 person: 'Человек',
                 agent: 'Агент',
                 remove: 'Удалить',

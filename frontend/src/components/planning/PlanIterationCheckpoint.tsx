@@ -9,6 +9,7 @@ import { iterationService } from '../../services/iterationService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import type { Iteration, IterationClosure, IterationPlanningReadinessSummary } from '../../types/iteration';
 import { formatDate } from '../../utils/formatDate';
+import { formatDecimal } from '../../utils/workNumbers';
 
 /**
  * The body of the Iteration checkpoint: what the iteration in scope is, and the actions that manage
@@ -29,6 +30,13 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
             'workload', 'capacity', 'plan-schedule-workloads', 'gantt', 'iterationSummary', 'projectSummary'].map(key =>
             client.invalidateQueries({ queryKey: [key] }))),
     });
+    const releasedRows = closure?.released_hours_by_row ?? [];
+    // The rows are computed on read; once a row changes after the close they no longer add up to the recorded total.
+    const releasedSum = releasedRows.some(row => row.hours === null) ? null
+        : releasedRows.reduce((sum, row) => sum + (row.hours ?? 0), 0);
+    const recorded = closure?.released_hours ?? null;
+    const rowsChanged = releasedRows.length > 0 && (recorded === null || releasedSum === null
+        ? recorded !== releasedSum : Math.abs(releasedSum - recorded) > 0.005);
     const blockers = Object.entries(closure?.blocking_tasks ?? {}).map(([status, count]) =>
         `${count} ${status === 'resolved' ? t('plan.page.awaitingReview') : t(`statuses.${status}`)}`);
 
@@ -82,6 +90,14 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
                 ? 'plan.page.closedUnknownHours' : 'plan.page.closedReleasedHours', {
                 date: formatDate(closure.closed_on, i18n.language), hours: closure.released_hours,
             })}</p>}
+            {closure?.closed_on && Boolean(releasedRows.length) && <>
+                <ul aria-label={t('plan.page.releasedByRow')} className="text-sm">
+                    {releasedRows.map(row => <li key={row.team_member_id}>{row.hours === null
+                        ? t('plan.page.releasedRowUnknown', { row: row.row_name })
+                        : t('plan.page.releasedRow', { row: row.row_name, hours: formatDecimal(row.hours, i18n.language, 2) })}</li>)}
+                </ul>
+                {rowsChanged && <p className="text-sm text-content-secondary">{t('plan.page.releasedRowsChanged')}</p>}
+            </>}
             {closure?.can_manage && !closure.closed_on && blockers.length > 0 &&
                 <p>{t('plan.page.closureBlocked', { states: blockers.join(', ') })}</p>}
             {close.isError && <p role="alert">{getApiErrorMessage(close.error, t('plan.page.closeFailed'))}</p>}

@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.schemas.team import (
-    TeamMemberCreate, TeamMemberUpdate, TeamMemberResponse,
+    TeamMemberCreate, TeamMemberUpdate, TeamMemberResponse, TeamMemberDetailResponse,
     TeamMemberOptionResponse,
     VacationCreate, VacationResponse, MemberCapacity, MemberWorkload,
     VacationImportRequest, VacationImportResponse,
@@ -31,14 +31,16 @@ async def get_team_service(db: Annotated[AsyncSession, Depends(get_db, scope="fu
 
 @router.get(
     "/iterations/{iteration_id}/team",
-    response_model=list[TeamMemberResponse]
+    response_model=list[TeamMemberDetailResponse]
 )
 async def get_team_members(
     iteration_id: int,
     service: Annotated[TeamService, Depends(get_team_service)]
 ):
-    """Get all team members for an iteration."""
-    return await service.get_by_iteration(iteration_id)
+    """Get all team members for an iteration, each with its active dated adjustments."""
+    members = await service.get_by_iteration(iteration_id)
+    await service.attach_active_adjustments(members)
+    return members
 
 
 @router.get("/employees/unique", response_model=list[dict])
@@ -220,18 +222,19 @@ async def create_team_member(
     return await service.get_by_id(member.id)
 
 
-@router.get("/team-members/{member_id}", response_model=TeamMemberResponse)
+@router.get("/team-members/{member_id}", response_model=TeamMemberDetailResponse)
 async def get_team_member(
     member_id: int,
     service: Annotated[TeamService, Depends(get_team_service)]
 ):
-    """Get team member by ID."""
+    """Get team member by ID, with its active dated adjustments."""
     member = await service.get_by_id(member_id)
     if not member:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Team member with id {member_id} not found"
         )
+    await service.attach_active_adjustments([member])
     return member
 
 

@@ -30,6 +30,7 @@ from app.schemas.iteration import (
     IterationSeriesCreate,
     IterationSummary,
     IterationUpdate,
+    ReleasedHoursRow,
 )
 from app.services.calendar_service import CalendarService
 
@@ -434,42 +435,53 @@ class IterationService:
         can_manage = (authority.allows(iteration.project_id, "manage") if authority
                       else get_settings().workchord_auth_mode == "trusted_local")
         blockers = {}
+        rows = []
         if iteration.closed_on is None:
             if included is None:
                 included = await included_work_ids(self.db, {iteration.id})
             blockers = dict((await self.db.execute(select(Task.status, func.count())
                 .where(Task.id.in_(included), Task.status != "closed").group_by(Task.status))).all())
+        else:
+            # Computed on read from the rows as they are now; released_hours stays the value recorded at the close.
+            _, rows = await self._released_hours(iteration, iteration.closed_on)
         return IterationClosure(revision=iteration.revision, can_manage=can_manage,
-            blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=iteration.released_hours)
+            blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=iteration.released_hours,
+            released_hours_by_row=rows)
 
-    async def _released_hours(self, iteration: Iteration, effective: date) -> float | None:
-        """Booked person-hours on released dates, after absences and dated adjustments.
+    async def _released_hours(self, iteration: Iteration, effective: date) -> tuple[float | None, list[ReleasedHoursRow]]:
+        """Booked person-hours on released dates, after absences and dated adjustments, in total and per row.
 
         The released dates run from the closing date (or the start, if later) to the planned end date.
         Each row contributes its calendar hours on those dates times its effective percentage on each
         date: a row at 0%, or with a dated adjustment to 0% on those dates, releases nothing. A close
-        after the planned end date releases 0.0. A missing calendar year makes the value unknown (None).
+        after the planned end date releases 0.0. A row whose calendar misses a year on those dates has
+        unknown hours (None), and then the total is unknown too. The total is the sum of the rounded
+        row values, so the rows add up to it.
         """
         from app.services.capacity_adjustments import load_dated_availability
         from app.services.capacity_service import CapacityService
         from app.services.team_service import TeamService
 
         start = max(effective, iteration.start_date)
-        if start > iteration.end_date:
-            return 0.0
-        capacity = CapacityService(self.db)
         members = await TeamService(self.db).get_by_iteration(iteration.id)
+        if start > iteration.end_date:
+            return 0.0, [ReleasedHoursRow(team_member_id=member.id, row_name=member.name, hours=0.0)
+                         for member in members]
+        capacity = CapacityService(self.db)
         dated = await load_dated_availability(self.db, [member.id for member in members])
-        total = 0.0
+        rows = []
         for member in members:
             coverage = await capacity.coverage_for(member)
-            if coverage.missing_years(start, iteration.end_date):
-                return None
-            absences = await capacity.absence_ranges(member)
-            total += sum(rule.hours(day) * dated.percent(member, day) / 100
-                         for day, rule in coverage.dated_rules(start, iteration.end_date)
-                         if not any(first <= day <= last for first, last in absences))
-        return round(total, 4)
+            hours = None
+            if not coverage.missing_years(start, iteration.end_date):
+                absences = await capacity.absence_ranges(member)
+                hours = round(sum(rule.hours(day) * dated.percent(member, day) / 100
+                                  for day, rule in coverage.dated_rules(start, iteration.end_date)
+                                  if not any(first <= day <= last for first, last in absences)), 4)
+            rows.append(ReleasedHoursRow(team_member_id=member.id, row_name=member.name, hours=hours))
+        if any(row.hours is None for row in rows):
+            return None, rows
+        return round(sum(row.hours for row in rows), 4), rows
 
     @atomic_command
     async def close(self, iteration_id: int) -> IterationClosure:
@@ -492,7 +504,7 @@ class IterationService:
         if status.blocking_tasks:
             raise PlanningConflict("iteration_unfinished", "Close or cancel the remaining leaf tasks before closing this iteration.")
         effective = working_today(iteration.working_timezone)
-        iteration.released_hours = await self._released_hours(iteration, effective)
+        iteration.released_hours, _ = await self._released_hours(iteration, effective)
         iteration.closed_on = effective
         authority = self.db.info.get("authority")
         self.db.add(CommandAudit(action="iteration_closed", project_id=iteration.project_id,

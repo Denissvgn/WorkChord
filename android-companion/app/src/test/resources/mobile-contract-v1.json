@@ -2163,6 +2163,14 @@
               ],
               "title": "Released Hours"
             },
+            "released_hours_by_row": {
+              "description": "For a closed iteration, released hours per capacity row, computed on read from the rows, absences and dated adjustments as they are now. Unchanged inputs add up to released_hours, the value recorded at the close; a later change to them can make the rows differ from it. Empty while open.",
+              "items": {
+                "$ref": "#/components/schemas/ReleasedHoursRow"
+              },
+              "title": "Released Hours By Row",
+              "type": "array"
+            },
             "revision": {
               "title": "Revision",
               "type": "integer"
@@ -4774,6 +4782,38 @@
             "message"
           ],
           "title": "RefusalNextStep",
+          "type": "object"
+        },
+        "ReleasedHoursRow": {
+          "description": "The hours one capacity row released when its iteration closed.",
+          "properties": {
+            "hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Calendar hours from the closing date to the planned end, after absences and dated adjustments; null when the row's calendar misses a year on those dates.",
+              "title": "Hours"
+            },
+            "row_name": {
+              "title": "Row Name",
+              "type": "string"
+            },
+            "team_member_id": {
+              "title": "Team Member Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "team_member_id",
+            "row_name",
+            "hours"
+          ],
+          "title": "ReleasedHoursRow",
           "type": "object"
         },
         "RootBlocker": {

@@ -82,6 +82,17 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                                 aria-expanded={editing} aria-label={t('capacity.quota.editTarget', { model: planned.catalog_key })}
                                 onClick={() => onEditTarget(editing ? null : quotaKey(planned))}>{t('capacity.quota.edit')}</Button>}
                         </> : <>{member.availability_percent}%</>}
+                        {Boolean(member.active_adjustments?.length) && <ul aria-label={t('capacity.adjustmentsLabel', { name: member.profile?.display_name ?? member.name })}
+                            className="mt-1 space-y-0.5 text-xs text-content-secondary">
+                            {member.active_adjustments?.map(adjustment => <li key={adjustment.id ?? `${adjustment.start_date}:${adjustment.end_date}`}>
+                                {t('capacity.adjustment', {
+                                    percent: formatDecimal(adjustment.availability_percent, i18n.language, 2),
+                                    dates: adjustment.start_date === adjustment.end_date
+                                        ? formatDate(adjustment.start_date, i18n.language)
+                                        : `${formatDate(adjustment.start_date, i18n.language)} – ${formatDate(adjustment.end_date, i18n.language)}`,
+                                })}
+                            </li>)}
+                        </ul>}
                     </td>
                     <td className="px-2 py-4 tabular-nums">
                         {planned ? <QuotaHours item={planned} /> : query?.isError ? <QueryErrorState error={query.error} onRetry={() => void query.refetch()} />

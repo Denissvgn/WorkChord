@@ -462,6 +462,14 @@ class CapacityAdjustmentResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TeamMemberDetailResponse(TeamMemberResponse):
+    """A capacity row with its active dated adjustments."""
+
+    active_adjustments: list[CapacityAdjustmentResponse] = Field(default_factory=list, description=(
+        "Dated adjustments not withdrawn, in date order. Each replaces availability_percent on its dates; "
+        "a date without one keeps the row's own percentage."))
+
+
 class EffectiveCapacityDay(BaseModel):
     """One date of this row and of every row sharing its person, before and after the change."""
 

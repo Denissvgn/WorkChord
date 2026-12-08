@@ -198,12 +198,25 @@ class UndispatchableAgentRow(BaseModel):
     open_task_count: int
 
 
+class ReleasedHoursRow(BaseModel):
+    """The hours one capacity row released when its iteration closed."""
+    team_member_id: int
+    row_name: str
+    hours: float | None = Field(description=(
+        "Calendar hours from the closing date to the planned end, after absences and dated adjustments; "
+        "null when the row's calendar misses a year on those dates."))
+
+
 class IterationClosure(BaseModel):
     revision: int
     can_manage: bool
     blocking_tasks: dict[str, int]
     closed_on: date | None
     released_hours: float | None
+    released_hours_by_row: list[ReleasedHoursRow] = Field(default_factory=list, description=(
+        "For a closed iteration, released hours per capacity row, computed on read from the rows, absences "
+        "and dated adjustments as they are now. Unchanged inputs add up to released_hours, the value "
+        "recorded at the close; a later change to them can make the rows differ from it. Empty while open."))
 
 
 class IterationPlanningReadinessSummary(BaseModel):
