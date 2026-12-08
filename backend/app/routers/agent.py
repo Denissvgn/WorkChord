@@ -12,7 +12,9 @@ from app.database import get_db
 from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
 from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
+from app.authority import AuthorityError
 from app.http_authority import is_workspace_admin
+from app.refusal_next_steps import next_step_for
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
 from app.schemas.agent import (
     AgentAssignmentPage,
@@ -122,6 +124,7 @@ from app.services.agent_skill_bundle_service import (
     SkillBundleArtifactError,
 )
 from app.services.agent_team_setup_service import (
+    WORKSPACE_ROLE_REQUIRED,
     AgentTeamSetupConflictError,
     AgentTeamSetupPermissionError,
     AgentTeamSetupService,
@@ -279,6 +282,21 @@ async def workspace_admin_actor(db, authority) -> AgentActor | None:
     return _admin_header_actor()
 
 
+def refuse_person_without_role(authority, message: str, *, variant: str) -> None:
+    """Refuse a signed-in person, or the trusted-local browser, that lacks the workspace role.
+
+    Their credential is valid, so the answer is 403 with a coded refusal and its next step, not
+    401: a 401 tells the browser the session ended. Without a person this returns and the caller
+    keeps its 401 for a missing or invalid credential.
+    """
+    if authority is None or authority.kind not in {"human", "local"}:
+        return
+    extra: dict[str, Any] = {"next_step": next_step_for(WORKSPACE_ROLE_REQUIRED, variant=variant)}
+    if authority.principal_id is not None:
+        extra["principal_id"] = authority.principal_id
+    raise AuthorityError(WORKSPACE_ROLE_REQUIRED, message, status.HTTP_403_FORBIDDEN, extra=extra)
+
+
 async def get_agent_admin_actor(
     service: Annotated[AgentService, Depends(get_agent_service)],
     agent_api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
@@ -301,6 +319,8 @@ async def get_agent_admin_actor(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or disabled agent API key",
         )
+    refuse_person_without_role(service.db.info.get("authority"), "Agent administration needs the owner or operator"
+                               " workspace role.", variant="ask_for_workspace_admin")
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail=f"Missing or invalid {ADMIN_API_KEY_HEADER} or X-Agent-API-Key header",
@@ -318,6 +338,8 @@ async def require_agent_read_access(
     if is_workspace_admin(service.db.info.get("authority"), write=False):
         return
     if not agent_api_key:
+        refuse_person_without_role(service.db.info.get("authority"), "Reading agent run traces needs the owner or"
+                                   " operator workspace role.", variant="ask_for_workspace_admin")
         if not get_settings().workchord_admin_api_key:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -395,6 +417,8 @@ async def get_topology_reader(
     if authority is not None and (authority.operator or authority.kind in {"human", "local"} and (
             authority.is_local_person or authority.workspace_role is not None)):
         return None
+    refuse_person_without_role(authority, "Reading the agent team needs a workspace role; a project role alone does not"
+                               " admit you.", variant="ask_for_workspace_role")
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Reading the agent team needs a workspace role or an agent key.",

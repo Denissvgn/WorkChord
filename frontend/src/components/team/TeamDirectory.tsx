@@ -6,6 +6,7 @@ import { teamService } from '../../services/teamService';
 import { agentService } from '../../services/agentService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
+import { useIdentity } from '../../features/identity/identityContext';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { Button } from '../common/Button';
 import { ButtonLink } from '../common/ButtonLink';
@@ -68,7 +69,11 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
-    const canReadRoster = hasAdminAccess || hasAgentKey;
+    const identity = useIdentity()?.identity;
+    // A signed-in person's session (or an agent's read-only admin session) is the credential and a stored key is not sent
+    // beside it, so the key admits a roster read only when no one is signed in.
+    const sessionIsCredential = identity?.principal?.kind === 'human' || Boolean(identity?.agent_admin_session);
+    const canReadRoster = hasAdminAccess || (hasAgentKey && !sessionIsCredential);
     const tick = useNow(CLOCK_TICK_MS);
 
     // feedback-policy: query loading,error,retry,empty
