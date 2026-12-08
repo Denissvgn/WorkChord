@@ -20,6 +20,22 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=backend \
   .venv/bin/python -m pytest -q -m postgresql backend/tests
 ```
 
+Run one test on both dialects with the shared fixture. Import it once in the
+test module and decorate each test; `db_session` and every fixture built on
+`db_session_factory` then follow the selected database:
+
+```python
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
+
+@both_databases
+async def test_roster(db_session): ...
+```
+
+The SQLite variant is marked `sqlite`. The PostgreSQL variant is marked
+`postgresql` and `allow_network`, builds the schema with
+`Base.metadata.create_all` in a fresh database and skips when
+`POSTGRES_ADMIN_URL` is not set. Undecorated tests in the module stay on SQLite.
+
 Psycopg is a packaged runtime dependency. CI pins PostgreSQL 18.4 by digest,
 runs both dialect lanes, and validates the installed wheel outside the source
 tree, including the `workchord-mcp`, `workchord-worker`,

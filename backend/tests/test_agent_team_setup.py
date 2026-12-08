@@ -44,6 +44,7 @@ from app.services.agent_team_setup_service import (
 )
 from app.services.agent_team_setup_service import _digest as agent_team_setup_digest
 from app.utils.time import utc_now
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store
 
 
@@ -1110,29 +1111,6 @@ async def test_template_on_a_configured_team_names_that_team(db_session: AsyncSe
         manifest=AgentTeamMaster.model_validate(template), expected_topology_revision=1, expected_topology_key="delivery-team"))
     assert plan.topology_key == "delivery-team"
     await _assert_dry_run_changed_nothing(db_session, topology, runs)
-
-
-@pytest.fixture
-async def db_session_factory(request, db_session_factory):
-    if getattr(request, "param", "sqlite") == "sqlite":
-        yield db_session_factory
-        return
-    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-    from app import database
-    database_target = request.getfixturevalue("postgres_database")
-    engine = create_async_engine(database_target.url)
-    try:
-        async with engine.begin() as connection:
-            await connection.run_sync(database.Base.metadata.create_all)
-        yield async_sessionmaker(engine, expire_on_commit=False)
-    finally:
-        await engine.dispose()
-
-
-both_databases = pytest.mark.parametrize("db_session_factory", [
-    pytest.param("sqlite", marks=pytest.mark.sqlite),
-    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
-], indirect=True)
 
 
 async def _apply_example(db_session: AsyncSession, payload: dict[str, Any], key: str):

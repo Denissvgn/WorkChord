@@ -1,0 +1,62 @@
+"""Run a backend test on SQLite and on PostgreSQL through one shared fixture.
+
+Opt in from a test module with one import line and one decorator per test::
+
+    from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
+
+    @both_databases
+    async def test_something(db_session): ...
+
+The imported fixture is registered under the name ``db_session_factory``, so it
+overrides the SQLite factory of ``tests/conftest.py`` for that module and every
+fixture built on it (``db_session`` and friends) follows the selected database.
+Tests that are not decorated keep running on SQLite only.
+
+``@both_databases`` expands a test into two variants. The ``sqlite`` variant
+carries the ``sqlite`` marker and uses the ordinary SQLite factory. The
+``postgresql`` variant carries the ``postgresql`` and ``allow_network`` markers,
+asks for the ``postgres_database`` fixture (which skips the test when
+``POSTGRES_ADMIN_URL`` is not set), creates the schema through
+``Base.metadata.create_all`` in a fresh database and disposes the engine
+afterwards. ``db_session_factory`` yields an ``async_sessionmaker`` with
+``expire_on_commit=False`` in both variants.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+
+import pytest
+import pytest_asyncio
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from app.database import Base
+
+both_databases = pytest.mark.parametrize(
+    "db_session_factory",
+    [
+        pytest.param("sqlite", marks=pytest.mark.sqlite),
+        pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
+    ],
+    indirect=True,
+)
+
+
+@pytest_asyncio.fixture(name="db_session_factory")
+async def both_databases_session_factory(
+    request: pytest.FixtureRequest,
+    db_session_factory: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    """The SQLite factory, or a factory on a fresh PostgreSQL database for a test run on both."""
+
+    if getattr(request, "param", "sqlite") == "sqlite":
+        yield db_session_factory
+        return
+    database_target = request.getfixturevalue("postgres_database")
+    engine = create_async_engine(database_target.url)
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        yield async_sessionmaker(engine, expire_on_commit=False)
+    finally:
+        await engine.dispose()
