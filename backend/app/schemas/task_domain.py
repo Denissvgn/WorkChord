@@ -1,6 +1,6 @@
 """Explicit task commands and typed action availability."""
 
-from typing import Literal
+from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -58,6 +58,11 @@ class TaskActionAvailability(BaseModel):
     action: str
     allowed: bool
     blockers: list[TaskActionBlocker] = Field(default_factory=list)
+    holds_for_merge: bool = Field(default=False, exclude_if=lambda value: not value, description=(
+        "accept_review only: the delivery pull request is not verified as merged, so accepting records accepted, "
+        "awaiting merge; the task stays Implemented and closes when the merge is verified."))
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, exclude_if=lambda value: value is None, description=(
+        "accept_review only, with holds_for_merge: why the delivery merge is not verified yet."))
 
 
 class TaskActionsResponse(BaseModel):

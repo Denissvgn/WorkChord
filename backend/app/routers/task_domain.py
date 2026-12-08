@@ -291,8 +291,22 @@ async def record_task_progress(task_id: int, data: ProgressWrite, db: DB):
 @router.post("/tasks/{task_id}/review", response_model=TaskResponse)
 @with_acceptance_state
 async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
-    task = await domain_result(TaskBriefService(db).review(task_id, data))
-    return TaskService(db).task_to_response(task)
+    """Accept or reject resolved work.
+
+    An accept while the delivery pull request is not verified as merged records *accepted,
+    awaiting merge* for the independent reviewer, or for an operator with the review override
+    and a written reason: the task stays Implemented, the response carries the approval's
+    receipt in ``merge_approval``, and the task closes when WorkChord verifies the merge.
+    """
+    task, approval = await domain_result(TaskBriefService(db).review_or_hold(task_id, data))
+    if task is None:
+        raise HTTPException(404, detail="Task not found or inaccessible")
+    response = TaskService(db).task_to_response(task)
+    if approval is not None:
+        from app.services import merge_approval_service as approvals
+        response.merge_approval = await approvals.receipt(db, task, approval)
+        response.merge_hold = response.merge_approval.merge_hold
+    return response
 
 
 @router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse)

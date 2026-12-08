@@ -10,6 +10,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.external_link import ExternalLinkResponse
+from app.schemas.merge_approval import AgentMergeApprovalReceipt
 from app.schemas.team import AssigneeRecommendationResponse
 from app.utils.source_link_policy import SourceLinkRefused, normalize_source_link
 
@@ -291,10 +292,14 @@ class TaskResponse(TaskMetricSignals):
         description=("Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into "
                      "the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval."),
     )
+    merge_approval: Optional[AgentMergeApprovalReceipt] = Field(default=None, exclude_if=lambda value: value is None,
+        description=("The approval that waits for this task's delivery merge: returned by an accepting review recorded "
+                     "while the merge is not verified, and on the task detail of Implemented work that has one."))
     accepted_awaiting_merge: bool = Field(default=False, description=(
         "Implemented work with a current independent approval that waits only for its delivery merge. Work that "
-        "depends on it may start; none of it can be accepted until this task closes. Filled on iteration task "
-        "lists, task reads and the Gantt."))
+        "depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's "
+        "approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled "
+        "on iteration task lists, task reads and the Gantt."))
     prerequisite_acceptance_flags: list[PrerequisiteAcceptanceFlag] = Field(default_factory=list, description=(
         "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was "
         "later withdrawn or superseded. The work is not changed; review whether it still builds on the right base."))

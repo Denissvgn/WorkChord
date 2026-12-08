@@ -273,7 +273,15 @@ class TaskDomainService:
             if availability["allowed"]:
                 from app.services.task_brief_service import TaskBriefService
                 try:
-                    await TaskBriefService(self.db).require_review(task, accepting=accepting)
+                    try:
+                        await TaskBriefService(self.db).require_review(task, accepting=accepting)
+                    except DeliveryMergePending as exc:
+                        if not accepting or authority is None or authority.kind == "agent":
+                            raise
+                        # A person's or operator's accept on a merge hold records accepted, awaiting merge.
+                        await TaskBriefService(self.db).require_held_acceptance(task)
+                        availability["holds_for_merge"] = True
+                        availability["merge_hold"] = exc.hold
                 except DeliveryMergePending as exc:
                     availability["allowed"] = False
                     availability["blockers"] = [{"code": exc.code, "message": str(exc), "next_step": exc.hold["next_step"]}]

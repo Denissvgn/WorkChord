@@ -252,6 +252,48 @@ describe('review by a person', () => {
         expect(accept).toBeDisabled();
     });
 
+    it.each(['en', 'ru'])('offers Accept, awaiting merge while the delivery merge is unverified and records it in %s', async language => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        const hold = { code: 'delivery_merge_pending' as const, reason: 'open' as const, message: 'Open', external_key: 'example/project#39' };
+        service.actions.mockResolvedValue({ actions: [
+            { action: 'review', allowed: true, blockers: [] },
+            { action: 'accept_review', allowed: true, blockers: [], holds_for_merge: true, merge_hold: hold },
+        ] });
+        const receipt = { id: 9, task_id: 42, approver_kind: 'person' as const, state: 'pending' as const, stale_reasons: [],
+            close_ready: false, merge_hold: hold, reviewed_task_version: 3, brief_revision: 1, artifact_revision: 0,
+            commit_sha: 'a'.repeat(40), pr_url: 'https://github.com/example/project/pull/39', hold_reason: 'open', created_at: '2026-12-08T10:00:00Z' };
+        const held = { ...resolved, accepted_awaiting_merge: true, merge_approval: receipt };
+        service.review.mockResolvedValue(held);
+        const onUpdated = vi.fn();
+        const { user } = renderWithProviders(<TaskWorkPanel task={resolved} disabled={false} draftKey={null}
+            onDirty={vi.fn()} onPending={vi.fn()} onUpdated={onUpdated} onReload={vi.fn()} />);
+        const accept = await screen.findByRole('button', { name: i18n.t('domain.acceptAwaitingMerge') });
+        expect(screen.getByText(i18n.t('domain.acceptHoldsForMerge', { pr: 'example/project#39' }))).toBeInTheDocument();
+        await user.selectOptions(screen.getByLabelText(i18n.t('domain.resultFor', { criterion: 'Inspect the result' })), 'pass');
+        await user.type(screen.getByRole('textbox', { name: i18n.t('domain.reason') }), 'Checked the result');
+        expect(accept).toHaveAccessibleDescription(i18n.t('domain.acceptHoldsForMerge', { pr: 'example/project#39' }));
+        await user.click(accept);
+        await waitFor(() => expect(onUpdated).toHaveBeenCalledWith(held));
+        expect(service.review.mock.lastCall?.[1]).toEqual(expect.objectContaining({ verdict: 'accept', expected_version: 3 }));
+    });
+
+    it.each(['en', 'ru'])('shows who accepted, awaiting merge and when the task closes in %s', async language => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        const receipt = { id: 9, task_id: 42, approver_kind: 'operator' as const, override_reason: 'Holding for the release merge',
+            state: 'pending' as const, stale_reasons: [], close_ready: false, reviewed_task_version: 3, brief_revision: 1,
+            artifact_revision: 0, pr_url: 'https://github.com/example/project/pull/39', hold_reason: 'open', created_at: '2026-12-08T10:00:00Z' };
+        const { unmount } = renderPanel2({ ...resolved, accepted_awaiting_merge: true, merge_approval: receipt });
+        expect(screen.getByText(i18n.t('domain.heldAcceptance'))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('domain.heldBy_operator', { reason: 'Holding for the release merge' }))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('domain.heldClosesOnMerge', { pr: 'https://github.com/example/project/pull/39' }))).toBeInTheDocument();
+        unmount();
+        renderPanel2({ ...resolved, merge_approval: { ...receipt, approver_kind: 'person', state: 'stale', stale_reasons: ['submission_changed'] } });
+        expect(screen.getByText(i18n.t('domain.heldBy_person'))).toBeInTheDocument();
+        expect(screen.getByText(i18n.t('domain.heldStale'))).toBeInTheDocument();
+    });
+
     it('names the reviewer and the rework owner', async () => {
         renderPanel2(resolved);
         expect(await screen.findByText('Independent Verification Runtime')).toBeInTheDocument();

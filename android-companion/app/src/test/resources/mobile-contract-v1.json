@@ -53,6 +53,215 @@
           "title": "AgentDefinitionCriterion",
           "type": "object"
         },
+        "AgentMergeApprovalReceipt": {
+          "description": "A non-closing independent approval of one exact submitted candidate, waiting for its merge.",
+          "properties": {
+            "actor_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The verifier actor of an agent's approval.",
+              "title": "Actor Id"
+            },
+            "approver_kind": {
+              "default": "agent",
+              "description": "agent: an assigned verifier, which closes the task from this receipt after the merge. person: the independent reviewer. operator: an accountable review override with its recorded reason. A person's or operator's approval closes the task when WorkChord verifies the merge; work that depends on it starts only after that.",
+              "enum": [
+                "agent",
+                "person",
+                "operator"
+              ],
+              "title": "Approver Kind",
+              "type": "string"
+            },
+            "artifact_revision": {
+              "title": "Artifact Revision",
+              "type": "integer"
+            },
+            "assignment_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The review assignment of an agent's approval.",
+              "title": "Assignment Id"
+            },
+            "brief_revision": {
+              "title": "Brief Revision",
+              "type": "integer"
+            },
+            "candidate_digest": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Candidate Digest"
+            },
+            "close_ready": {
+              "description": "The task can close from this receipt now.",
+              "title": "Close Ready",
+              "type": "boolean"
+            },
+            "closed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Closed At"
+            },
+            "closed_task_version": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Closed Task Version"
+            },
+            "commit_sha": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Commit Sha"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "hold_reason": {
+              "description": "The merge hold recorded when the approval was made.",
+              "title": "Hold Reason",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge.",
+              "title": "Merge Hold"
+            },
+            "override_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "An operator's recorded reason for the override.",
+              "title": "Override Reason"
+            },
+            "pr_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pr Url"
+            },
+            "principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The principal the approval is attributed to.",
+              "title": "Principal Id"
+            },
+            "reviewed_task_version": {
+              "title": "Reviewed Task Version",
+              "type": "integer"
+            },
+            "run_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            },
+            "stale_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Stale Reasons",
+              "type": "array"
+            },
+            "state": {
+              "description": "pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval.",
+              "enum": [
+                "pending",
+                "closed",
+                "stale"
+              ],
+              "title": "State",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "task_id",
+            "state",
+            "close_ready",
+            "reviewed_task_version",
+            "brief_revision",
+            "artifact_revision",
+            "hold_reason",
+            "created_at"
+          ],
+          "title": "AgentMergeApprovalReceipt",
+          "type": "object"
+        },
         "AgentModelBindingCreate": {
           "additionalProperties": false,
           "description": "Create payload for an actor-model binding.",
@@ -6627,6 +6836,25 @@
               },
               "title": "Blockers",
               "type": "array"
+            },
+            "holds_for_merge": {
+              "default": false,
+              "description": "accept_review only: the delivery pull request is not verified as merged, so accepting records accepted, awaiting merge; the task stays Implemented and closes when the merge is verified.",
+              "title": "Holds For Merge",
+              "type": "boolean"
+            },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "accept_review only, with holds_for_merge: why the delivery merge is not verified yet.",
+              "title": "Merge Hold"
             }
           },
           "required": [
@@ -7830,7 +8058,7 @@
             },
             "accepted_awaiting_merge": {
               "default": false,
-              "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
+              "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
               "title": "Accepted Awaiting Merge",
               "type": "boolean"
             },
@@ -8227,6 +8455,17 @@
                 }
               ],
               "title": "Max End Date"
+            },
+            "merge_approval": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AgentMergeApprovalReceipt"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one."
             },
             "merge_hold": {
               "anyOf": [
@@ -15515,6 +15754,7 @@
       },
       "/api/tasks/{task_id}/review": {
         "post": {
+          "description": "Accept or reject resolved work.\n\nAn accept while the delivery pull request is not verified as merged records *accepted,\nawaiting merge* for the independent reviewer, or for an operator with the review override\nand a written reason: the task stays Implemented, the response carries the approval's\nreceipt in ``merge_approval``, and the task closes when WorkChord verifies the merge.",
           "operationId": "review_task_api_tasks__task_id__review_post",
           "parameters": [
             {

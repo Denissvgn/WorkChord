@@ -526,18 +526,75 @@ class TaskBriefService:
         await self.db.flush()
         return task
 
-    @atomic_command
     async def review(self, task_id: int, data: TaskReviewWrite):
+        """Accept or reject resolved work; an accept waits on no merge hold here and is refused by one."""
+        task, _ = await self.review_or_hold(task_id, data, hold_on_merge=False)
+        return task
+
+    def held_acceptance_approver(self) -> tuple[str, str | None]:
+        """Who records accepted, awaiting merge: the independent reviewer, or an operator with a recorded reason.
+
+        An operator's review override needs its written reason; an integration credential
+        is never a reviewer, so it needs the override as well.
+        """
+        authority = self.db.info.get("authority")
+        attributable = authority is not None and not authority.read_only and (
+            authority.principal_id is not None or authority.local and authority.profile_id is not None)
+        if not attributable:
+            raise AuthorityError("attributable_reviewer_required",
+                "Recording accepted, awaiting merge needs an attributable person or operator identity.")
+        if _accountable_review_override(authority):
+            return "operator", authority.reason
+        if authority.kind == "system" or authority.review_override:
+            raise AuthorityError("accountable_review_required",
+                "An operator records accepted, awaiting merge with the review override and a written reason; a person"
+                " who did not contribute to the work records it with an ordinary review.")
+        return "person", None
+
+    async def require_held_acceptance(self, task: Task, *, defer_prerequisites: bool = False) -> tuple[str, str | None]:
+        """Every acceptance check except the delivery merge, for a person's or operator's accept on a merge hold."""
+        approver = self.held_acceptance_approver()
+        await self.require_review(task, accepting=True, merge_gate=False, defer_prerequisites=defer_prerequisites)
+        return approver
+
+    @atomic_command
+    async def review_or_hold(self, task_id: int, data: TaskReviewWrite, *, hold_on_merge: bool = True):
+        """Review resolved work; with ``hold_on_merge`` an accept on a merge hold records accepted, awaiting merge.
+
+        Returns the task and, for a held accept, its pending approval. The task then stays
+        Implemented and closes when WorkChord verifies the merge of exactly that delivery.
+        """
         task = await self._locked(task_id, data.expected_version)
         authority = self.db.info.get("authority")
         if authority and authority.kind == "agent":
             raise AuthorityError("agent_protocol_required", "Use the assigned verification command.")
         if (task.brief_revision, task.artifact_revision) != (data.brief_revision, data.artifact_revision):
             raise ValueError("Brief or artifact revision is stale")
-        await self.require_review(task, accepting=data.verdict == "accept", defer_prerequisites=True)
-        task, _, _ = await self.tasks.change_status(task.id, "closed" if data.verdict == "accept" else "active",
+        accepting = data.verdict == "accept"
+        hold = None
+        if accepting and hold_on_merge and task.status == "resolved" and not task.is_summary:
+            from app.services.delivery_merge_gate import merge_hold
+            hold = await merge_hold(self.db, task)
+        if hold is not None:
+            from app.services import merge_approval_service as approvals
+            kind, override_reason = await self.require_held_acceptance(task, defer_prerequisites=True)
+            approval, created = await approvals.record_held_acceptance(
+                self.db, task=task, data=data, hold=hold, approver_kind=kind, override_reason=override_reason)
+            if created:
+                await self.tasks.record_task_event(task.id, "merge_approval_recorded", {
+                    **approvals.approval_event(approval, hold, task_version=task.version, rationale=data.reason),
+                    "summary": "Accepted, awaiting merge: the task stays Implemented and closes when its delivery merge is verified",
+                })
+                await self.db.flush()
+            return task, approval
+        await self.require_review(task, accepting=accepting, defer_prerequisites=True)
+        task, _, _ = await self.tasks.change_status(task.id, "closed" if accepting else "active",
             reason=data.reason, expected_version=task.version, review_evidence=data.evidence, review_rework=data.verdict == "reject", commit=False)
-        return task
+        if accepting and task is not None:
+            from app.services import merge_approval_service as approvals
+            await approvals.mark_closed_by_review(self.db, task)
+            await self.db.flush()
+        return task, None
 
     async def record_closed_acceptance(self, task_id: int, data: ClosedAcceptanceWrite):
         """Record an acceptance that was really given for work that is already closed.

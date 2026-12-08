@@ -20,6 +20,7 @@ import { Input } from '../common/Input';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { TaskReviewer } from './TaskReviewer';
 import { TaskReviewHistory } from './TaskReviewHistory';
+import { TaskHeldAcceptance } from './TaskHeldAcceptance';
 import { TaskEvidenceHistory } from './TaskEvidenceHistory';
 import { TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
 import { TaskPostponeForm } from './TaskPostponeForm';
@@ -166,8 +167,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const reviewEvidenceTooLong = reviewEvidence.length > 8000;
     // feedback-policy: mutation pending,inline
     const command = useMutation({
-        meta: { success: (_data, operation) => operation === 'progress' ? t('feedback.progressSaved', { name: task.title })
-            : operation === 'accept' ? t('feedback.accepted', { name: task.title })
+        meta: { success: (data, operation) => operation === 'progress' ? t('feedback.progressSaved', { name: task.title })
+            : operation === 'accept' ? t((data as Task | undefined)?.merge_approval ? 'feedback.acceptedAwaitingMerge' : 'feedback.accepted', { name: task.title })
                 : operation === 'reject' ? t('feedback.changesRequested', { name: task.title })
                     : t('feedback.commandDone', { action: t(`domain.action_${action}`, { defaultValue: action }), name: task.title }) } satisfies MutationFeedbackMeta,
         mutationFn: async (operation: 'progress' | 'command' | 'accept' | 'reject') => {
@@ -204,6 +205,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const canReview = actions.data?.actions.find(item => item.action === 'review')?.allowed;
     const canAccept = actions.data?.actions.find(item => item.action === 'accept_review')?.allowed;
     const acceptAction = actions.data?.actions.find(item => item.action === 'accept_review');
+    // An accept while the delivery merge is unverified records accepted, awaiting merge.
+    const holdsForMerge = Boolean(canAccept && acceptAction?.holds_for_merge);
     // Each server blocker is its own sentence under Accept, so it ends with a full stop whatever the server sent.
     const acceptBlockerSentences = acceptAction?.blockers.map(blocker => asSentence(blocker.message)).filter(Boolean) ?? [];
     const acceptMissing = [
@@ -245,6 +248,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         {task.blocked_reason && <p className="text-sm text-feedback-warning-foreground">{t('domain.blocked')}: {task.blocked_reason}</p>}
         <TaskReviewer task={task} />
         <TaskReviewHistory task={task} />
+        <TaskHeldAcceptance task={task} />
         <TaskEvidenceHistory task={task} />
         {submitBlocked && <div role="alert" className="space-y-2 text-sm text-feedback-warning-foreground">
             <p>{t('domain.submitNeedsCriterion')}</p>
@@ -330,7 +334,10 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
                 : t('domain.reworkOwnerNone')}</p>}
             {task.status === 'resolved' && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
             {task.status === 'resolved' && <div className="flex flex-wrap items-center gap-2">
-                <Button type="button" aria-describedby={acceptMissing.length ? `${id}-accept-missing` : undefined} disabled={acceptMissing.length > 0} onClick={() => run('accept')}>{t('domain.accept')}</Button>
+                {holdsForMerge && <p id={`${id}-accept-holds`} role="status" className="w-full text-sm text-content-secondary">
+                    {t('domain.acceptHoldsForMerge', { pr: acceptAction?.merge_hold?.external_key ?? t('domain.heldThePullRequest') })}</p>}
+                <Button type="button" aria-describedby={[acceptMissing.length ? `${id}-accept-missing` : '', holdsForMerge ? `${id}-accept-holds` : ''].filter(Boolean).join(' ') || undefined}
+                    disabled={acceptMissing.length > 0} onClick={() => run('accept')}>{t(holdsForMerge ? 'domain.acceptAwaitingMerge' : 'domain.accept')}</Button>
                 <Button type="button" variant="secondary" disabled={!canReview || !reason.trim() || (reviewCriteria.length > 0 && !someCriterionFails) || reviewEvidenceTooLong} onClick={() => run('reject')}>{t('domain.requestRework')}</Button>
                 {acceptMissing.length > 0 && <p id={`${id}-accept-missing`} role="status" className="w-full text-sm text-content-secondary">{acceptMissing.join(' ')}</p>}
             </div>}

@@ -5,8 +5,10 @@ verified as merged is kept as a pending approval of the exact submitted candidat
 (see ``merge_approval_service``). While that approval still describes the work, the
 prerequisite is *accepted, awaiting merge*:
 
-- a dependant may start on it, also where a delivery prerequisite would otherwise
-  need the prerequisite closed and accepted;
+- on an assigned agent verifier's approval a dependant may start on it, also where a
+  delivery prerequisite would otherwise need the prerequisite closed and accepted; a
+  person's or operator's approval lets it start only once the merge is verified and
+  the prerequisite closed;
 - starting records which prerequisites were accepted but not merged, with the
   approval each start relied on;
 - no dependant can be accepted until its prerequisites are closed;
@@ -41,6 +43,11 @@ async def _latest_approvals(db, task_ids: Iterable[int]) -> dict[int, TaskMergeA
     return {approval.task_id: approval for approval in rows}
 
 
+def start_eligible(approval: Optional[TaskMergeApproval]) -> bool:
+    from app.services.merge_approval_service import start_eligible as eligible
+    return eligible(approval)
+
+
 async def _current(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]:
     from app.services.merge_approval_service import stale_reasons
     if (approval is None or approval.state != "pending" or task.is_summary or task.canceled_at is not None
@@ -49,26 +56,28 @@ async def _current(db, task: Task, approval: Optional[TaskMergeApproval]) -> Opt
     return None if await stale_reasons(db, task, approval) else approval
 
 
-async def awaiting_merge_approval(db, task: Task) -> Optional[TaskMergeApproval]:
+async def awaiting_merge_approval(db, task: Task, *, for_start: bool = False) -> Optional[TaskMergeApproval]:
     """The pending approval that keeps this task accepted, awaiting merge; None otherwise.
 
     Only the task's newest approval counts, and only while it still describes the
     current work: Implemented, uncanceled, the same evidence, context and submission.
+    ``for_start`` counts only an approval a dependant may start on: an agent verifier's.
     """
     if task.is_summary or task.canceled_at is not None or task.status != "resolved":
         return None
-    return await _current(db, task, (await _latest_approvals(db, [task.id])).get(task.id))
+    current = await _current(db, task, (await _latest_approvals(db, [task.id])).get(task.id))
+    return current if not for_start or start_eligible(current) else None
 
 
-async def awaiting_merge_approvals(db, tasks: Iterable[Task]) -> dict[int, TaskMergeApproval]:
-    """The current awaiting-merge approval of each given task that has one."""
+async def awaiting_merge_approvals(db, tasks: Iterable[Task], *, for_start: bool = False) -> dict[int, TaskMergeApproval]:
+    """The current awaiting-merge approval of each given task that has one (``for_start``: as above)."""
     candidates = {task.id: task for task in tasks
                   if not task.is_summary and task.canceled_at is None and task.status == "resolved"}
     latest = await _latest_approvals(db, candidates)
     result = {}
     for task_id, approval in latest.items():
         current = await _current(db, candidates[task_id], approval)
-        if current is not None:
+        if current is not None and (not for_start or start_eligible(current)):
             result[task_id] = current
     return result
 
@@ -89,7 +98,7 @@ async def start_prerequisites(db, task: Task) -> list[Task]:
 async def accepted_unmerged(db, task: Task) -> list[dict[str, Any]]:
     """The prerequisites this task would start on that are accepted but not merged, with their approvals."""
     prerequisites = await start_prerequisites(db, task)
-    approvals = await awaiting_merge_approvals(db, prerequisites)
+    approvals = await awaiting_merge_approvals(db, prerequisites, for_start=True)
     return [{"task_id": item.id, "title": item.title, "approval_id": approvals[item.id].id,
              "reviewed_task_version": approvals[item.id].reviewed_task_version,
              "commit_sha": approvals[item.id].commit_sha, "pr_url": approvals[item.id].pr_url}

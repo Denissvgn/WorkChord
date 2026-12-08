@@ -106,6 +106,30 @@ export interface TaskMergeHold {
     external_key?: string | null;
 }
 
+/** An independent approval of the exact submitted delivery that waits for its merge: accepted, awaiting merge. */
+export interface TaskMergeApprovalReceipt {
+    id: number;
+    task_id: number;
+    /** agent: an assigned verifier; person: the independent reviewer; operator: a review override with its reason. */
+    approver_kind: 'agent' | 'person' | 'operator';
+    assignment_id?: number | null;
+    actor_id?: number | null;
+    principal_id?: number | null;
+    override_reason?: string | null;
+    state: 'pending' | 'closed' | 'stale';
+    stale_reasons: string[];
+    close_ready: boolean;
+    merge_hold?: TaskMergeHold | null;
+    reviewed_task_version: number;
+    brief_revision: number;
+    artifact_revision: number;
+    commit_sha?: string | null;
+    pr_url?: string | null;
+    hold_reason: string;
+    created_at: string;
+    closed_at?: string | null;
+}
+
 export interface Task {
     iteration_revision?: number;
     effective_is_deferred?: boolean;
@@ -186,6 +210,8 @@ export interface Task {
     merge_hold?: TaskMergeHold | null;
     /** Implemented work with a current independent approval that waits only for its delivery merge. */
     accepted_awaiting_merge?: boolean;
+    /** The approval waiting for the delivery merge: on an accepting review held for it, and on the task detail. */
+    merge_approval?: TaskMergeApprovalReceipt | null;
     /** Prerequisites this open work started on as accepted, awaiting merge, whose acceptance later changed. */
     prerequisite_acceptance_flags?: PrerequisiteAcceptanceFlag[];
     version: number;
@@ -614,7 +640,12 @@ export interface RefusalNextStep {
 }
 /** The first task in a dependency chain that is blocked for its own reason. */
 export interface RootBlocker { task_id: number; title: string; code: string; message: string; next_action: string }
-export interface TaskActionAvailability { action: string; allowed: boolean; blockers: { code: string; message: string; next_step?: RefusalNextStep | null; root_blocker?: RootBlocker | null }[] }
+export interface TaskActionAvailability {
+    action: string; allowed: boolean; blockers: { code: string; message: string; next_step?: RefusalNextStep | null; root_blocker?: RootBlocker | null }[];
+    /** accept_review only: accepting records accepted, awaiting merge because the delivery merge is not verified yet. */
+    holds_for_merge?: boolean;
+    merge_hold?: TaskMergeHold | null;
+}
 /** The executor of work that was delivered outside recorded runs. */
 export interface ManualProvenanceExecutor { kind: 'human' | 'agent'; principal_id?: number; actor_id?: number; model_binding_id?: number }
 export interface ManualProvenanceWrite {

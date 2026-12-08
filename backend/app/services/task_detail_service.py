@@ -189,7 +189,13 @@ class TaskDetailService:
         response.routing_check = await routing_check_on_read(self.db, task)
         if task.status == "resolved" and not task.is_summary:
             from app.services.delivery_merge_gate import merge_hold
+            from app.services import merge_approval_service as approvals
+            from app.services.accepted_prerequisites import awaiting_merge_approval
             response.merge_hold = await merge_hold(self.db, task)
+            approval = await approvals.latest_for_task(self.db, task.id)
+            if approval is not None and approval.state == "pending":
+                response.merge_approval = await approvals.receipt(self.db, task, approval)
+            response.accepted_awaiting_merge = await awaiting_merge_approval(self.db, task) is not None
         children = await self.page(self.references().where(Task.parent_id == task.id), limit=limit, after_id=children_after_id)
         dependencies = await self.page(self.references().join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(TaskDependency.task_id == task.id), limit=limit, after_id=dependencies_after_id)
         ancestors, seen, parent_id = [], {task.id}, task.parent_id

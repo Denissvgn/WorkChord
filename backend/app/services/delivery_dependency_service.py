@@ -78,7 +78,9 @@ class DeliveryDependencyService:
         """Each delivery prerequisite of a task, whether it is ready, and why not.
 
         Readiness is for starting the task: a task prerequisite without a target branch
-        that is accepted and awaiting its merge counts (``accepted_awaiting_merge``).
+        that an agent verifier accepted and that awaits its merge counts
+        (``accepted_awaiting_merge``); a person's or operator's held acceptance counts once
+        the merge is verified and the prerequisite closed.
         With ``for_acceptance`` only a closed, accepted prerequisite counts, as accepting
         the task needs. A prerequisite with a target branch, and every prerequisite in an
         iteration that requires merged prerequisites, needs its merge either way.
@@ -138,7 +140,7 @@ class DeliveryDependencyService:
                 awaiting = False
                 if not accepted and not for_acceptance and kind == "task":
                     from app.services.accepted_prerequisites import awaiting_merge_approval
-                    awaiting = await awaiting_merge_approval(self.db, target) is not None
+                    awaiting = await awaiting_merge_approval(self.db, target, for_start=True) is not None
                 entry["accepted_awaiting_merge"] = awaiting
                 entry.update(ready=accepted or awaiting,
                              reason=None if accepted or awaiting else "prerequisite_acceptance_required")
