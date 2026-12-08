@@ -5013,6 +5013,13 @@ export const englishResources = {
                     blockers: "Blockers",
                     ready: "Agent ready",
                     notReady: "Not agent-ready",
+                    stage: {
+                        active: "In progress",
+                        in_review: "In review",
+                        waiting_on_merge: "Waiting on merge",
+                        done: "Done",
+                        canceled: "Canceled",
+                    },
                     detailsLabel: "{{status}} details",
                     explanation: "Agent readiness is separate from plan readiness. It means the task can be claimed safely now and checks definition, labels, schedule, dependencies, and active claims.",
                 },

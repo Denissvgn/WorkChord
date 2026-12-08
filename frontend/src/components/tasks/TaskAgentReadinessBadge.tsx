@@ -82,17 +82,27 @@ export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact' }: TaskAge
         };
     }, [isOpen, updatePosition]);
 
-    const badgeClassName = readiness.is_ready
+    // Work past planning names its stage in a neutral chip instead of a start verdict.
+    const stage = readiness.stage && readiness.stage !== 'planned' && readiness.stage !== 'postponed'
+        && readiness.blockers.length === 0 && !readiness.is_ready ? readiness.stage : null;
+    const badgeClassName = stage
+        ? 'border-border bg-surface-muted text-content-secondary hover:bg-surface-hover'
+        : readiness.is_ready
         ? 'border-feedback-success-border bg-feedback-success-muted text-feedback-success-foreground hover:bg-feedback-success-muted-hover'
         : 'border-feedback-warning-border bg-feedback-warning-muted text-feedback-warning-foreground hover:bg-feedback-warning-muted-hover';
-    const Icon = readiness.is_ready ? CheckCircle2 : AlertTriangle;
-    const label = t(readiness.is_ready ? 'surfaces.taskReadiness.ready' : 'surfaces.taskReadiness.notReady');
+    const Icon = stage ? Bot : readiness.is_ready ? CheckCircle2 : AlertTriangle;
+    const label = stage
+        ? t(`surfaces.taskReadiness.stage.${stage}`)
+        : t(readiness.is_ready ? 'surfaces.taskReadiness.ready' : 'surfaces.taskReadiness.notReady');
 
     const details = (
         <div className="space-y-2 text-xs">
             <p className="text-left text-content-secondary">
                 {t('surfaces.taskReadiness.explanation')}
             </p>
+            {stage && readiness.stage_reason && (
+                <p className="text-left text-content-primary">{readiness.stage_reason}</p>
+            )}
             {readiness.blockers.length > 0 && (
                 <div>
                     <p className="font-semibold text-feedback-warning-foreground">{t('surfaces.taskReadiness.blockers')}</p>
@@ -120,7 +130,7 @@ export const TaskAgentReadinessBadge = ({ readiness, mode = 'compact' }: TaskAge
                 </div>
             )}
             <div className="grid gap-1 pt-1 border-t border-border-subtle">
-                {readiness.criteria.map(criterion => (
+                {readiness.criteria.filter(criterion => !(stage && criterion.key === 'status')).map(criterion => (
                     <div key={criterion.key} className="flex items-start gap-2">
                         {criterion.passed ? (
                             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-feedback-success" />

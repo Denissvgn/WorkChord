@@ -36,7 +36,12 @@ export interface TaskAgentReadinessCriterion {
     reason: string;
 }
 
+export type TaskReadinessStage = 'planned' | 'active' | 'in_review' | 'waiting_on_merge' | 'done' | 'postponed' | 'canceled';
+
 export interface TaskAgentReadiness {
+    /** Server-owned: where the work is. Only planned work is judged on start rules; other stages add no start blocker. */
+    stage?: TaskReadinessStage | null;
+    stage_reason?: string | null;
     blocker_codes?: string[];
     is_ready: boolean;
     /** Server-owned: the brief and planning fields are complete enough to route. */

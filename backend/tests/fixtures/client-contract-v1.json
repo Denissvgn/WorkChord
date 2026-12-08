@@ -6839,6 +6839,39 @@
             "title": "Is Ready",
             "type": "boolean"
           },
+          "stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "active",
+                  "in_review",
+                  "waiting_on_merge",
+                  "done",
+                  "postponed",
+                  "canceled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the work is: planned, active, in_review (resolved), waiting_on_merge (accepted, only its delivery merge is missing), done (closed), postponed or canceled. Only planned work is judged on start rules; other stages name themselves and add no start blocker.",
+            "title": "Stage"
+          },
+          "stage_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One sentence naming the stage.",
+            "title": "Stage Reason"
+          },
           "start_ready": {
             "default": false,
             "title": "Start Ready",

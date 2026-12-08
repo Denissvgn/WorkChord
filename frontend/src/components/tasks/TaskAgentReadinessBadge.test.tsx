@@ -38,4 +38,42 @@ describe('TaskAgentReadinessBadge', () => {
         expect(screen.getByText(/can be claimed safely now/i)).toBeVisible();
         expect(screen.getByText('Add acceptance criteria')).toBeVisible();
     });
+
+    it.each([
+        ['active', 'In progress'],
+        ['in_review', 'In review'],
+        ['waiting_on_merge', 'Waiting on merge'],
+        ['done', 'Done'],
+        ['canceled', 'Canceled'],
+    ] as const)('names the %s stage without a start blocker', async (stage, label) => {
+        const user = userEvent.setup();
+        render(
+            <MemoryRouter>
+                <TaskAgentReadinessBadge readiness={{
+                    is_ready: false,
+                    start_ready: false,
+                    stage,
+                    stage_reason: `Stage reason for ${stage}.`,
+                    blockers: [],
+                    warnings: [],
+                    criteria: [{ key: 'status', label: 'Planned and available', passed: false, reason: `Stage reason for ${stage}.` }],
+                }} />
+            </MemoryRouter>,
+        );
+
+        expect(screen.queryByRole('button', { name: 'Not agent-ready' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: label }));
+        expect(screen.getByText(`Stage reason for ${stage}.`)).toBeVisible();
+        expect(screen.queryByText('Blockers')).not.toBeInTheDocument();
+        expect(screen.queryByText('Planned and available')).not.toBeInTheDocument();
+    });
+
+    it('keeps the verdict chip for planned work', () => {
+        render(
+            <MemoryRouter>
+                <TaskAgentReadinessBadge readiness={{ ...readiness, stage: 'planned' }} />
+            </MemoryRouter>,
+        );
+        expect(screen.getByRole('button', { name: 'Not agent-ready' })).toBeInTheDocument();
+    });
 });

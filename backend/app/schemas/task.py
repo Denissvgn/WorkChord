@@ -186,6 +186,12 @@ class TaskAgentReadiness(BaseModel):
     is_ready: bool = False
     definition_ready: bool = False
     start_ready: bool = False
+    stage: Optional[Literal["planned", "active", "in_review", "waiting_on_merge", "done", "postponed", "canceled"]] = Field(
+        default=None, description=(
+            "Where the work is: planned, active, in_review (resolved), waiting_on_merge (accepted, only its delivery "
+            "merge is missing), done (closed), postponed or canceled. Only planned work is judged on start rules; "
+            "other stages name themselves and add no start blocker."))
+    stage_reason: Optional[str] = Field(default=None, description="One sentence naming the stage.")
     blocker_codes: list[str] = Field(default_factory=list)
     blockers: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

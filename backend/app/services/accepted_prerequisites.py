@@ -257,6 +257,10 @@ async def annotate(db, responses: Iterable[Any]) -> None:
     flags = await acceptance_flags(db, tasks, approvals={**dict.fromkeys(scanned), **approvals})
     for node in nodes:
         node.accepted_awaiting_merge = node.id in approvals
+        readiness = getattr(node, "agent_readiness", None)
+        if node.accepted_awaiting_merge and readiness is not None and readiness.stage == "in_review":
+            readiness.stage = "waiting_on_merge"
+            readiness.stage_reason = "Work is accepted and waits only for its delivery merge; start rules apply only to planned tasks."
         node.prerequisite_acceptance_flags = flags.get(node.id, [])
 
 
