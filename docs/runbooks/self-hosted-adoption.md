@@ -431,7 +431,7 @@ ls "$NEW_SINK" | wc -l
 
 ## 10. Name the replaced deployment, hand over, close the window
 
-The acceptance run in step 6 already wrote the deployment record. Rewrite it
+The acceptance run in step 9 already wrote the deployment record. Rewrite it
 once more here so it names the project it replaces; the first record is kept
 under `.runtime/autonomy/deployments/`.
 
