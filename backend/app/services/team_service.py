@@ -257,7 +257,7 @@ class TeamService:
         """
         authority = self.db.info.get("authority")
         if authority is not None and (
-            authority.kind == "agent" or not (authority.operator or authority.local)
+            authority.kind == "agent" or not (authority.operator or authority.is_local_person)
         ):
             raise AuthorityError(
                 "operator_required", "Workspace operator permission is required."

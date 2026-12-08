@@ -12,11 +12,11 @@ from decimal import Decimal
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select, text
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.authority import internal_authority
+from app.authority import CATALOG_WRITE_SCOPE
 from app.commands import commit_or_flush
 from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
 from app.models.model_card import ModelCard, ModelCardCatalogLink
@@ -47,7 +47,7 @@ from app.utils.time import utc_now
 
 TARGET_TYPE = "model_card"
 CARD_READ_SCOPES = ("planning:read", "team:read", "tasks:read")
-CARD_WRITE_SCOPE = "catalog:write"
+CARD_WRITE_SCOPE = CATALOG_WRITE_SCOPE
 _LISTS_OF_MODELS = ("benchmarks", "domain_strengths", "sources")
 _PLAIN_COLUMNS = (
     "name",
@@ -177,10 +177,12 @@ class ModelCardService:
         if for_update:
             if self.db.get_bind().dialect.name == "sqlite":
                 # SQLite has no row locks; a no-op write makes a concurrent writer wait.
-                with internal_authority(self.db.sync_session):
-                    await self.db.execute(
-                        text("UPDATE model_cards SET id = id WHERE key = :key"), {"key": name}
-                    )
+                await self.db.execute(
+                    update(ModelCard)
+                    .where(ModelCard.key == name)
+                    .values(id=ModelCard.id)
+                    .execution_options(synchronize_session=False)
+                )
             else:
                 query = query.with_for_update(of=ModelCard)
         # Refresh a row already in the session so its links are the stored ones.
@@ -409,21 +411,19 @@ class ModelCardService:
             )
             return await self._result(row, event)
 
-        # The scope was checked above; the cards are deployment-wide, not project data.
-        with internal_authority(self.db.sync_session):
-            return await self._commands._execute(
-                actor=actor,
-                operation=operation,
-                target_type=TARGET_TYPE,
-                idempotency_target_id=0,
-                command=command,
-                request_payload=self._commands._audited_request(data, command),
-                mutate=mutate,
-                required_scope=CARD_WRITE_SCOPE,
-                integrity_conflict=lambda: AgentModelConflictError(
-                    "model_card_exists", "A model card with this key was created concurrently", key=data.key
-                ),
-            )
+        return await self._commands._execute(
+            actor=actor,
+            operation=operation,
+            target_type=TARGET_TYPE,
+            idempotency_target_id=0,
+            command=command,
+            request_payload=self._commands._audited_request(data, command),
+            mutate=mutate,
+            required_scope=CARD_WRITE_SCOPE,
+            integrity_conflict=lambda: AgentModelConflictError(
+                "model_card_exists", "A model card with this key was created concurrently", key=data.key
+            ),
+        )
 
     @staticmethod
     def _typed(data: Any, names: set[str] | None = None) -> dict[str, Any]:
@@ -488,21 +488,19 @@ class ModelCardService:
             )
             return await self._result(row, event)
 
-        # The scope was checked above; the cards are deployment-wide, not project data.
-        with internal_authority(self.db.sync_session):
-            return await self._commands._execute(
-                actor=actor,
-                operation=operation,
-                target_type=TARGET_TYPE,
-                idempotency_target_id=target_id,
-                command=command,
-                request_payload=self._commands._audited_request(data, command),
-                mutate=mutate,
-                required_scope=CARD_WRITE_SCOPE,
-                integrity_conflict=lambda: AgentModelConflictError(
-                    "model_card_revision_conflict", "Model card was changed by a concurrent command", key=key
-                ),
-            )
+        return await self._commands._execute(
+            actor=actor,
+            operation=operation,
+            target_type=TARGET_TYPE,
+            idempotency_target_id=target_id,
+            command=command,
+            request_payload=self._commands._audited_request(data, command),
+            mutate=mutate,
+            required_scope=CARD_WRITE_SCOPE,
+            integrity_conflict=lambda: AgentModelConflictError(
+                "model_card_revision_conflict", "Model card was changed by a concurrent command", key=key
+            ),
+        )
 
     async def retire(
         self,
@@ -538,21 +536,19 @@ class ModelCardService:
             )
             return await self._result(row, event)
 
-        # The scope was checked above; the cards are deployment-wide, not project data.
-        with internal_authority(self.db.sync_session):
-            return await self._commands._execute(
-                actor=actor,
-                operation=operation,
-                target_type=TARGET_TYPE,
-                idempotency_target_id=target_id,
-                command=command,
-                request_payload=self._commands._audited_request(data, command),
-                mutate=mutate,
-                required_scope=CARD_WRITE_SCOPE,
-                integrity_conflict=lambda: AgentModelConflictError(
-                    "model_card_revision_conflict", "Model card was changed by a concurrent command", key=key
-                ),
-            )
+        return await self._commands._execute(
+            actor=actor,
+            operation=operation,
+            target_type=TARGET_TYPE,
+            idempotency_target_id=target_id,
+            command=command,
+            request_payload=self._commands._audited_request(data, command),
+            mutate=mutate,
+            required_scope=CARD_WRITE_SCOPE,
+            integrity_conflict=lambda: AgentModelConflictError(
+                "model_card_revision_conflict", "Model card was changed by a concurrent command", key=key
+            ),
+        )
 
     # -- batch import ----------------------------------------------------
 
@@ -585,105 +581,104 @@ class ModelCardService:
         changed: list[str] = []
         held_by: dict[str, str | None] = {}
         try:
-            with internal_authority(self.db.sync_session):
-                for index, raw in enumerate(request.cards):
-                    key_hint = raw.get("key") if isinstance(raw.get("key"), str) else None
-                    try:
-                        item = ModelCardImportItem.model_validate(raw)
-                    except ValidationError as exc:
-                        report.refused.append(
-                            ModelCardImportRefusal(
-                                index=index,
-                                key=key_hint,
-                                code="model_card_invalid",
-                                message="The card is not valid",
-                                errors=self._field_errors(exc),
-                            )
+            for index, raw in enumerate(request.cards):
+                key_hint = raw.get("key") if isinstance(raw.get("key"), str) else None
+                try:
+                    item = ModelCardImportItem.model_validate(raw)
+                except ValidationError as exc:
+                    report.refused.append(
+                        ModelCardImportRefusal(
+                            index=index,
+                            key=key_hint,
+                            code="model_card_invalid",
+                            message="The card is not valid",
+                            errors=self._field_errors(exc),
                         )
-                        continue
+                    )
+                    continue
 
-                    def refuse(code: str, message: str, *, field: str | None = None) -> None:
-                        report.refused.append(
-                            ModelCardImportRefusal(
-                                index=index,
-                                key=item.key,
-                                code=code,
-                                message=message,
-                                errors=[ModelCardFieldError(field=field, message=message)] if field else [],
-                            )
+                def refuse(code: str, message: str, *, field: str | None = None) -> None:
+                    report.refused.append(
+                        ModelCardImportRefusal(
+                            index=index,
+                            key=item.key,
+                            code=code,
+                            message=message,
+                            errors=[ModelCardFieldError(field=field, message=message)] if field else [],
                         )
+                    )
 
-                    if item.key in seen:
-                        refuse("model_card_duplicate_in_batch", "The batch names this key more than once", field="key")
-                        continue
-                    seen.add(item.key)
-                    row = await self._card(item.key, for_update=not dry)
-                    try:
-                        entries = await self._entries(
-                            item.catalog_keys,
-                            own_card_id=row.id if row is not None else None,
-                            held_by=held_by,
-                            card_key=item.key,
-                        )
-                    except ModelCardRefusedError as exc:
-                        refuse("model_card_unknown_catalog_key", exc.message, field=exc.field)
-                        continue
-                    except AgentModelConflictError as exc:
-                        refuse(exc.code, exc.message, field="catalog_keys")
-                        continue
-                    if row is None:
-                        if item.expected_revision is not None:
-                            refuse(
-                                "model_card_not_found",
-                                "expected_revision was given but no card has this key",
-                                field="expected_revision",
-                            )
-                            continue
-                        report.created.append(item.key)
-                        held_by.update({key: item.key for key in item.catalog_keys})
-                        if not dry:
-                            row = ModelCard(key=item.key, state="active", revision=1)
-                            self._apply_fields(row, self._typed(item))
-                            self.db.add(row)
-                            self._apply_links(row, entries, item.catalog_keys)
-                            changed.append(item.key)
-                        continue
-                    if row.state != "active":
-                        refuse("model_card_retired", "A retired model card cannot be replaced", field="key")
-                        continue
-                    if item.expected_revision is not None and item.expected_revision != row.revision:
+                if item.key in seen:
+                    refuse("model_card_duplicate_in_batch", "The batch names this key more than once", field="key")
+                    continue
+                seen.add(item.key)
+                row = await self._card(item.key, for_update=not dry)
+                try:
+                    entries = await self._entries(
+                        item.catalog_keys,
+                        own_card_id=row.id if row is not None else None,
+                        held_by=held_by,
+                        card_key=item.key,
+                    )
+                except ModelCardRefusedError as exc:
+                    refuse("model_card_unknown_catalog_key", exc.message, field=exc.field)
+                    continue
+                except AgentModelConflictError as exc:
+                    refuse(exc.code, exc.message, field="catalog_keys")
+                    continue
+                if row is None:
+                    if item.expected_revision is not None:
                         refuse(
-                            "model_card_revision_conflict",
-                            f"expected_revision {item.expected_revision} is stale; current revision is {row.revision}",
+                            "model_card_not_found",
+                            "expected_revision was given but no card has this key",
                             field="expected_revision",
                         )
                         continue
-                    incoming = item.model_dump(exclude={"expected_revision"})
-                    if incoming == self._comparable(row):
-                        report.unchanged.append(item.key)
-                        continue
-                    held_before = {link.catalog_entry.key for link in row.catalog_links}
-                    report.updated.append(item.key)
-                    held_by.update({key: None for key in held_before - set(item.catalog_keys)})
+                    report.created.append(item.key)
                     held_by.update({key: item.key for key in item.catalog_keys})
                     if not dry:
+                        row = ModelCard(key=item.key, state="active", revision=1)
                         self._apply_fields(row, self._typed(item))
+                        self.db.add(row)
                         self._apply_links(row, entries, item.catalog_keys)
-                        row.revision += 1
                         changed.append(item.key)
-                if not dry and changed:
-                    await self.db.flush()
-                    event = self._audit(
-                        actor,
-                        command,
-                        operation="model_card.import",
-                        payload={"keys": sorted(changed), "created": sorted(report.created), "updated": sorted(report.updated)},
+                    continue
+                if row.state != "active":
+                    refuse("model_card_retired", "A retired model card cannot be replaced", field="key")
+                    continue
+                if item.expected_revision is not None and item.expected_revision != row.revision:
+                    refuse(
+                        "model_card_revision_conflict",
+                        f"expected_revision {item.expected_revision} is stale; current revision is {row.revision}",
+                        field="expected_revision",
                     )
-                    await self.db.flush()
-                    report.audit_event_ids = [event.id]
-                    await commit_or_flush(self.db)
-                elif not dry:
-                    await commit_or_flush(self.db)
+                    continue
+                incoming = item.model_dump(exclude={"expected_revision"})
+                if incoming == self._comparable(row):
+                    report.unchanged.append(item.key)
+                    continue
+                held_before = {link.catalog_entry.key for link in row.catalog_links}
+                report.updated.append(item.key)
+                held_by.update({key: None for key in held_before - set(item.catalog_keys)})
+                held_by.update({key: item.key for key in item.catalog_keys})
+                if not dry:
+                    self._apply_fields(row, self._typed(item))
+                    self._apply_links(row, entries, item.catalog_keys)
+                    row.revision += 1
+                    changed.append(item.key)
+            if not dry and changed:
+                await self.db.flush()
+                event = self._audit(
+                    actor,
+                    command,
+                    operation="model_card.import",
+                    payload={"keys": sorted(changed), "created": sorted(report.created), "updated": sorted(report.updated)},
+                )
+                await self.db.flush()
+                report.audit_event_ids = [event.id]
+                await commit_or_flush(self.db)
+            elif not dry:
+                await commit_or_flush(self.db)
         except Exception:
             await self.db.rollback()
             raise

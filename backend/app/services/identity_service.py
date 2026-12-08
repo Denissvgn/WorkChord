@@ -78,7 +78,7 @@ async def acting_principal_id(db, *, create=True):
     authority = db.info.get("authority")
     if authority is None or authority.principal_id is not None:
         return getattr(authority, "principal_id", None)
-    if not authority.local or authority.read_only or authority.profile_id is None:
+    if not authority.is_local_person or authority.read_only or authority.profile_id is None:
         return None
     profile = await local_work_profile(db, authority.profile_id)
     if profile is None:

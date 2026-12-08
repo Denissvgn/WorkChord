@@ -77,7 +77,7 @@ def require_owner_decision(db):
             return None
         raise AuthorityError("authentication_required", "Sign in to continue.", 401)
     if (authority.read_only or authority.kind in {"agent", "system"}
-            or not (authority.workspace_role == "owner" or authority.local)):
+            or not (authority.workspace_role == "owner" or authority.is_local_person)):
         raise AuthorityError("owner_decision_required", "Only the workspace owner can record an owner decision.")
     return authority
 
