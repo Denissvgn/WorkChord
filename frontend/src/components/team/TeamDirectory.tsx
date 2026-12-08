@@ -90,7 +90,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
     const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
     const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
-    const teamPending = hasAdminAccess && teamStatusQuery.isPending;
+    // Only the first read is waited for. After it failed, a read under way leaves the rows on last contact instead of putting them back to waiting.
+    const teamPending = hasAdminAccess && teamStatusQuery.isPending && teamStatusQuery.errorUpdateCount === 0;
     // One clock for every connection age, in the rows and the drawer: it moves on each tick and with each roster read.
     const now = Math.max(tick, rosterQuery.dataUpdatedAt);
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.

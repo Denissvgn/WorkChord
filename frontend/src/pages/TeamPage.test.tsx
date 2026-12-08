@@ -699,6 +699,22 @@ describe('Team page', () => {
             await waitFor(() => expect(within(rowFor('Builder')).getByText('Acknowledged, runtime not seen recently')).toBeVisible());
         });
 
+        it('keeps the rows on last contact when a second observer mounts on a failed team status read', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Unavailable' } } });
+            // A read that never settles: a second observer that starts one must not put the directory back to waiting.
+            services.agent.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
+            const { user } = renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+            const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+
+            expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible();
+            expect(within(rowFor('Builder')).queryByText('Unknown')).not.toBeInTheDocument();
+            expect(drawer.getAllByText(RECENT).length).toBeGreaterThan(0);
+        });
+
         it('stops reading the team status once the key is refused', async () => {
             vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
             services.agent.getActorRoster.mockResolvedValue([actor({})]);
