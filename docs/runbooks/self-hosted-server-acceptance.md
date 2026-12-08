@@ -194,30 +194,71 @@ record that names every service's image.
 Scheduling rules are stored in the database from this version on. The file
 `backend/app/config/scheduling_rules.yaml` only holds the shipped defaults and
 the server never writes it. Earlier versions rewrote that file whenever an
-administrator pressed Save under Settings, scheduling rules, so a deployment
-that ever saved rules has an edited file that an upgrade does not carry over.
+administrator pressed Save under Settings, Scheduling, so a deployment
+that ever saved rules has an edited file that the upgrade does not carry over.
 There is no automatic import: in the container image the upgrade replaces the
 file, so there is nothing left to read afterwards.
 
-1. Find out whether the rules were edited. Compare the running file with the
-   one shipped in the new release: `sha256sum` of
-   `app/config/scheduling_rules.yaml` inside the backend container (under the
-   installed package directory) against `sha256sum backend/app/config/scheduling_rules.yaml`
-   in a checkout of the release tag. In a source checkout,
-   `git diff --stat -- backend/app/config/scheduling_rules.yaml` shows the edit.
-   If the files are identical, nothing needs to be done.
-2. Before upgrading, note the current rules: open Settings, scheduling rules and
-   write the values down, or save the response of `GET /api/scheduling-rules`
-   to a file. A source checkout may also copy the edited file aside.
+Follow these steps in order. "Container" means the backend runs from the
+Compose project above; "source checkout" means the backend runs straight from
+a Git checkout.
+
+1. Before upgrading, find out whether the rules were edited.
+   - Container: copy the running file out and compare it with the one in the
+     checkout of the revision you are running (still checked out at this point):
+
+     ```bash
+     docker compose \
+       --project-name workchord-server \
+       --env-file .runtime/autonomy/server.env \
+       -f docker-compose.yml \
+       -f docker-compose.server.yml \
+       --profile autonomy \
+       exec -T backend python -c "import importlib.resources as r; print(r.files('app').joinpath('config/scheduling_rules.yaml').read_text(), end='')" \
+       > ../scheduling-rules-running.yaml
+     git show HEAD:backend/app/config/scheduling_rules.yaml | diff -u - ../scheduling-rules-running.yaml
+     ```
+
+   - Source checkout: `git diff --stat -- backend/app/config/scheduling_rules.yaml`.
+
+   No difference means the rules were never edited: upgrade as usual and stop
+   here.
+2. Still before upgrading, save the current rules outside the checkout. Read
+   them with an operator credential, for example the admin key, with
+   `WORKCHORD_URL` set to the server's address:
+
+   ```bash
+   curl -sS -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" \
+     "$WORKCHORD_URL/api/scheduling-rules" > ../scheduling-rules-before-upgrade.json
+   ```
+
+   In a container deployment, the file copied in step 1 is a second record.
+   In a source checkout, also
+   copy the edited file aside (`cp backend/app/config/scheduling_rules.yaml
+   ../scheduling-rules-edited.yaml`) and then restore the shipped file with
+   `git checkout -- backend/app/config/scheduling_rules.yaml`. Without the
+   restore, the edited file would stay in place after the upgrade and load as
+   the defaults, so the page would already show the old values, Save would
+   stay disabled, and a later restore would lose the rules. The restore also
+   gives the clean checkout that the upgrade and `accept_self_hosted.sh` expect.
 3. Upgrade as usual.
-4. Open Settings, scheduling rules, enter the noted values again and press
-   Save. The page then shows the source "Database" and the rules survive later
-   upgrades. A source checkout can then restore the file with
-   `git checkout -- backend/app/config/scheduling_rules.yaml`, which also
-   clears the dirty-checkout refusal.
+4. Open Settings and choose Scheduling. The source reads "Defaults" and the
+   page shows the shipped rules. Enter the saved values; the first change
+   enables Save. Press Save. Instead of retyping, a workspace admin can replay
+   the saved rules:
+
+   ```bash
+   jq '.rules' ../scheduling-rules-before-upgrade.json \
+     | curl -sS -X PUT -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" \
+         -H "Content-Type: application/json" --data-binary @- \
+         "$WORKCHORD_URL/api/scheduling-rules"
+   ```
+
+   Either way the page then shows the source "Database", and the rules survive
+   later upgrades. Delete the saved copies only after that.
 5. Reset on the same page returns to the shipped defaults at any time. If the
-   page shows "Stored rules unusable, defaults active", the stored value failed
-   validation; Save valid rules or Reset to clear it.
+   source reads "Stored rules unusable, defaults active", the stored value
+   failed validation; Save valid rules or Reset to clear it.
 
 ## Recording the deployment on its release
 

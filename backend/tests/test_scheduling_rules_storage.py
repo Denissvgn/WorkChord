@@ -123,3 +123,45 @@ async def test_a_stored_override_that_cannot_be_used_is_reported(delivery_store)
     async with factory() as db:
         await service.reset_to_defaults(db)
     assert service.source == "defaults"
+
+
+async def another_worker_stores_one_pass(factory):
+    other = SchedulingRulesService(YAML_PATH)
+    rules = other.get_rules_as_dict()
+    rules["scheduling_passes"] = rules["scheduling_passes"][:1]
+    async with factory() as db:
+        await other.save_override(db, rules)
+    return other.get_rules_as_dict()
+
+
+async def test_scheduling_uses_the_rules_another_worker_stored(delivery_store):
+    from app.commands import command_transaction
+    from app.services.scheduler_service import SchedulerService
+
+    factory, scenario, _ = delivery_store
+    local = SchedulingRulesService.get_instance()
+    assert local.source == "defaults"
+    stored = await another_worker_stores_one_pass(factory)
+    assert local.source == "defaults"
+
+    async with factory() as db:
+        async with command_transaction(db):
+            await SchedulerService(db).schedule_iteration(scenario.iterations[0], commit=False)
+    assert local.source == "database"
+    assert local.get_rules_as_dict() == stored
+
+
+async def test_the_planning_snapshot_uses_the_rules_another_worker_stored(delivery_store):
+    from app.services.agent_planning_service import AgentPlanningService
+
+    factory, scenario, _ = delivery_store
+    local = SchedulingRulesService.get_instance()
+    async with factory() as db:
+        before = await AgentPlanningService(db)._schedule_input_digest(scenario.iterations[0])
+    stored = await another_worker_stores_one_pass(factory)
+
+    async with factory() as db:
+        after = await AgentPlanningService(db)._schedule_input_digest(scenario.iterations[0])
+    assert local.source == "database"
+    assert local.get_rules_as_dict() == stored
+    assert after != before
