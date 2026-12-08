@@ -130,12 +130,18 @@ class CapacityService:
         # The supplier quota view of the iteration last checked by ``schedule_issues``.
         self.quota_plan = None
 
-    def require_owner(self, profile_id):
+    def require_owner(self, profile_id, *, write=True):
+        """This person or an operator manages a person's availability.
+
+        On a trusted-local workspace the local person stands in for every person;
+        an agent credential there still reads availability, but does not manage it.
+        """
         authority = self.db.info.get("authority")
         from app.config import get_settings
         if authority is None and get_settings().workchord_auth_mode != "trusted_local":
             raise AuthorityError("authentication_required", "Sign in to continue.", 401)
-        if authority is not None and not (authority.operator or authority.local or
+        local = authority is not None and (authority.is_local_person or not write and authority.local)
+        if authority is not None and not (authority.operator or local or
                 authority.kind == "human" and authority.profile_id == profile_id):
             raise AuthorityError("profile_owner_required", "Only this person or an operator can manage their availability.")
 
@@ -251,7 +257,7 @@ class CapacityService:
                 await TaskService(self.db).reserve_task_version(task, task.version)
 
     async def detail(self, profile_id):
-        self.require_owner(profile_id)
+        self.require_owner(profile_id, write=False)
         await self.require_visible(profile_id)
         with internal_authority(self.db):
             settings = await self.db.get(ProfileAvailability, profile_id)

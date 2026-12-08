@@ -204,7 +204,7 @@ async def me(request: Request, response: Response, db: Database):
         if authority.session_id:
             session = await db.get(UserSession, authority.session_id)
             result["csrf_token"] = session.csrf_token
-    elif authority is not None and authority.local:
+    elif authority is not None and authority.is_local_person:
         profile = await local_work_profile(db, authority.profile_id)
         result["profile"] = {"id": profile.id, "display_name": profile.display_name, "verified": False} if profile else None
     return result
@@ -596,7 +596,7 @@ def _session_row(row, authority):
 
 def _local_observers(authority):
     """A trusted-local browser manages the observers paired without a signed-in person."""
-    return (authority.principal_id is None and authority.local and not authority.read_only
+    return (authority.principal_id is None and authority.is_local_person and not authority.read_only
             and get_settings().workchord_auth_mode == "trusted_local")
 
 

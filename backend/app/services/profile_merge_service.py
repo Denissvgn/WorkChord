@@ -117,7 +117,7 @@ class ProfileMergeService:
         authority = self.db.info.get("authority")
         if authority is None:
             return
-        if authority.kind == "agent" or write and authority.read_only or not (authority.operator or authority.local):
+        if authority.kind == "agent" or write and authority.read_only or not (authority.operator or authority.is_local_person):
             raise AuthorityError("operator_required", "Workspace operator permission is required.")
 
     async def _profiles(self, survivor_id: int, source_id: int, *, lock: bool = False):

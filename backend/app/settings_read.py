@@ -19,7 +19,8 @@ READABLE_SETTINGS_PATHS = frozenset({
 
 
 def settings_reader(authority) -> bool:
-    """A person who may read settings without the admin key."""
+    """Who may read settings without the admin key: a workspace member, or any trusted-local
+    credential, an agent key included, as these are workspace-wide reads."""
     return authority is not None and (authority.local or authority.kind == "human" and authority.workspace_role is not None)
 
 

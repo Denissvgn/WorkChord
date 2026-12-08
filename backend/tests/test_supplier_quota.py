@@ -653,8 +653,19 @@ async def test_a_trusted_local_browser_writes_supplier_accounts_only_after_a_loc
         revision = (await browser.get(url)).json()["revision"]
         unsigned = await browser.patch(url, json={"expected_revision": revision, "name": "Renamed"})
         assert _code(unsigned) == (403, "request_integrity_required")
+        assert unsigned.json()["detail"]["reason"] == "csrf_missing"
         unsigned = await browser.put(f"{url}/allocations/{actor_id}", json={"amount": "10", "reason": "Build share"})
         assert _code(unsigned) == (403, "request_integrity_required")
+        assert unsigned.json()["detail"]["reason"] == "csrf_missing"
+        # With its token but from an origin the server does not allow, the refusal names that origin.
+        foreign = {**signed, "Origin": "https://elsewhere.example"}
+        for refused in (await browser.patch(url, headers=foreign, json={"expected_revision": revision, "name": "Renamed"}),
+                        await browser.put(f"{url}/allocations/{actor_id}", headers=foreign,
+                                          json={"amount": "10", "reason": "Build share"})):
+            assert _code(refused) == (403, "request_integrity_required")
+            detail = refused.json()["detail"]
+            assert (detail["reason"], detail["origin"]) == ("origin_not_allowed", "https://elsewhere.example")
+            assert signed["X-CSRF-Token"] not in refused.text
 
         renamed = await browser.patch(url, headers=signed, json={"expected_revision": revision, "name": "Renamed"})
         assert renamed.status_code == 200, renamed.text
