@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { grantTestAdmin, revokeTestAdmin } from '../../test/adminSession';
 import { AppTopNav } from './AppTopNav';
 import { AppSidebar } from './AppSidebar';
 import { Button } from '../common/Button';
@@ -114,6 +116,7 @@ describe('shell at fixed viewport widths', () => {
     afterEach(() => {
         window.matchMedia = originalMatchMedia;
         document.querySelectorAll('style[data-viewport]').forEach(node => node.remove());
+        revokeTestAdmin();
     });
 
     const renderShell = (path = '/plan') => renderWithProviders(
@@ -195,5 +198,49 @@ describe('shell at fixed viewport widths', () => {
         await user.click(await within(scope).findByRole('option', { name: /Backlog/ }));
         await waitFor(() => expect(iterationPicker()).toHaveValue('Backlog'));
         expect(isRendered(drawer)).toBe(true);
+    });
+
+    const russianScope = () => {
+        const project = 'Внедрение системы управления проектами и итерациями';
+        scopeServiceMocks.projects.getAll.mockResolvedValue([
+            { id: 1, name: project, sort_order: 1, initiative: null },
+        ]);
+        scopeServiceMocks.iterations.getAll.mockResolvedValue([
+            { id: 11, name: 'Итерация 20', calendar_id: 1, project_id: 1, start_date: '2026-12-01', end_date: '2026-12-31', working_days: 20, project: { id: 1, name: project, status: 'active', health: 'green' } },
+        ]);
+        return project;
+    };
+
+    it('keeps both pickers readable in Russian at 1280 px with admin view on', async () => {
+        await changeAppLanguage('ru');
+        const project = russianScope();
+        grantTestAdmin();
+        setViewport(1280);
+        renderShell('/plan?project=1&iteration=11');
+
+        const projectInput = await screen.findByRole('combobox', { name: 'Проект' });
+        await waitFor(() => expect(projectInput).toHaveValue(project));
+        expect(screen.getByRole('combobox', { name: 'Итерация' })).toHaveValue('Итерация 20');
+        expect(projectInput).toHaveAttribute('title', project);
+        expect(screen.getByTestId('admin-view-indicator')).toHaveAttribute('data-admin-view', 'on');
+
+        // The fields keep a minimum width, so the label and the value both fit beside the admin indicator.
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('16rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe('17rem');
+        // At this width the indicator keeps its icon; its words stay in the DOM for assistive technology.
+        const indicatorText = document.querySelector('.admin-view-indicator-text')!;
+        expect(window.getComputedStyle(indicatorText).position).toBe('absolute');
+        expect(indicatorText).toHaveTextContent('Режим администратора включён');
+    });
+
+    it('keeps the Russian pickers and the account controls to icons at 768 px', async () => {
+        await changeAppLanguage('ru');
+        russianScope();
+        setViewport(768);
+        renderShell('/plan?project=1&iteration=11');
+
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('12.5rem');
+        expect(window.getComputedStyle(document.querySelector('.command-menu-trigger span')!).position).toBe('absolute');
     });
 });
