@@ -412,7 +412,7 @@ calculation needs and calculate again.
    instead of recommending Auto-Schedule. Read
    `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
    when you need the hours for those days.
-4. When that 409 has the code `committed_capacity_exceeded`, the saved commitments
+4. When that 409 has the code `committed_capacity_exceeded`, the commitments
    that this publish would save exceed the person's productive capacity on the
    listed days. The publish either adds overflow on those days or adds to a day
    that was already over. The issue carries `profile_name`, `dates`,
@@ -420,11 +420,15 @@ calculation needs and calculate again.
    with `baseline_start_date`, `baseline_end_date`, `effort_hours` and
    `iteration_name`); `hidden_task_count` counts tasks in projects you cannot
    read. Before you change a row or a date, compare the iteration's start and end
-   dates with today in the project's time zone, which is the date the check uses.
-   For an iteration in progress, the check starts today, so a listed day before
-   today is no longer checked: wait for the date to change and preview again. For
-   an iteration that has ended or not started, every listed day is checked and
-   waiting does not help. Then choose a remedy and preview again:
+   dates with today in the project's time zone (or its calendar's, when the
+   iteration has no project time zone), which is the date the check uses.
+   For an iteration in progress, the check starts at today's date in the project's
+   time zone, which can differ from your own date (just after midnight UTC, for
+   example, the project may already be on the next day). A listed day that is
+   already past where you are may still be today for the server. Once the project's
+   date moves past it, the day is no longer checked, so wait for that and preview
+   again. For an iteration that has ended or not started, every day from its start
+   is checked and waiting does not help. Then choose a remedy and preview again:
    - Move the new work to other days, for example with an earliest start date.
    - Publish with `{"rebaseline_reason": "..."}` (at least 8 characters) so that
      already committed tasks take their new dates.

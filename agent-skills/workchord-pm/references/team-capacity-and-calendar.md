@@ -148,7 +148,7 @@ or move dates, before you add the row; when it is already refused, the refusal's
 `capacity_issues` names the profile, the days and the iterations (see [When a
 transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused)).
 
-A publish can also refuse with `committed_capacity_exceeded`. That code is about saved commitments, not rows: it means the tasks already committed to a person's days add up to more than that person's productive capacity on those days. Use the remedies in [When a transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused), step 4.
+A publish can also refuse with `committed_capacity_exceeded`. That code is about saved commitments, not rows: it means the commitments that this publish would save add overflow to a person's days, beyond that person's productive capacity on those days. Use the remedies in [When a transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused), step 4.
 
 ### Rows for agents
 
