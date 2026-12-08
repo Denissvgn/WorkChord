@@ -128,37 +128,18 @@ workspace. For shared deployments, use the
 
 ### Install the wiki tool
 
-The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.1.1: the
-`agent-wiki-cli` package and its `llm-wiki-engine` dependency, both at 6.1.1.
+The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.2.0: the
+`agent-wiki-cli` package and its `llm-wiki-engine` dependency, both at 6.2.0.
 Use that version for every command that writes the wiki. An older writer
 rewrites records it does not understand, and a newer reader then refuses the
 wiki and asks for a complete recovery.
 
-6.1.1 is not yet on PyPI. Until it is, install it from the upstream source at
-the commit that carries the 6.1.1 release:
-
 ```bash
-git clone https://github.com/Denissvgn/python-wiki-llm.git <llm-wiki source>
-git -C <llm-wiki source> checkout cbbf3ebbaf4e0b539fc7ceee8ec2d516280bf455
-.venv/bin/pip install "<llm-wiki source>/src" "<llm-wiki source>"
+.venv/bin/pip install "agent-wiki-cli==6.2.0" "llm-wiki-engine==6.2.0"
 .venv/bin/llm-wiki --version
 ```
 
-The first path installs `llm-wiki-engine` and the second `agent-wiki-cli`; the
-version check prints `llm-wiki 6.1.1`. Once
-`.venv/bin/pip index versions agent-wiki-cli` lists 6.1.1, switch to the
-published release:
-
-```bash
-.venv/bin/pip uninstall -y agent-wiki-cli llm-wiki-engine
-.venv/bin/pip install "agent-wiki-cli==6.1.1"
-```
-
-Uninstall first: pip treats the source install as the same version and would
-otherwise keep it. The published release carries the same code, so the wiki
-needs no further change.
-
-After installing or switching, refresh the managed agent instructions and
+After installing, refresh the managed agent instructions and
 references, and prepare the TypeScript extractor helper (it needs Node.js):
 
 ```bash
@@ -238,16 +219,10 @@ llm-wiki sync --rebuild-cache --rebuild-knowledge --jobs 1 --src-dir . --wiki-di
 - Run both commands from a normal checkout (see above). A fresh clone needs its
   own prepared extractor helper: run `llm-wiki prepare-extractors --src-dir .`
   once before the preview.
-- Compare previews only in a checkout at the same absolute path as the one
-  that ran the owning sync, with the same `origin` remote URL
-  (`https://github.com/Denissvgn/WorkChord.git`). In 6.1.1 the
-  `llm-wiki/sync-analysis-v2` commitment includes the absolute source root,
-  and the recorded repository identity comes from the `origin` URL. A clone
-  at another path, or one whose `origin` is a local path, reports a changed
-  knowledge index and manifest although every source, page and concept
-  matches. Fix a local-path origin with
-  `git remote set-url origin https://github.com/Denissvgn/WorkChord.git`.
-  `lint --strict` and `ci-check` pass in either case.
+- Keep `origin` set to `https://github.com/Denissvgn/WorkChord.git`. A
+  committed wiki no longer depends on the checkout's path, and a clone whose
+  `origin` is a local path keeps the recorded repository identity. A different
+  resolvable `origin`, such as a fork's, is still recorded.
 - A full run takes roughly ten minutes. Afterwards, run the same preview again
   and confirm it reports no changes, then run `llm-wiki lint --strict --jobs 1`
   and `llm-wiki ci-check --format json --jobs 1` with the same source and wiki
@@ -267,8 +242,8 @@ include:
 - Keep the wiki current in every pull request that changes a class, function,
   module or cross-module flow, rather than in one large refresh before a
   release. Small syncs stay fast because the caches stay warm.
-- Run wiki writes one at a time from a single normal checkout at a fixed path
-  with the canonical `origin`, for the cache reasons above.
+- Run wiki writes one at a time from a single normal checkout with the
+  canonical `origin`, so the caches stay warm and runs do not race.
 - When two pull requests both changed generated pages, merge one, update the
   other from `main`, and run `llm-wiki team resolve-conflicts --wiki-dir
   docs/llm_wiki` (add `--write` to apply). It resolves generated pages only;
