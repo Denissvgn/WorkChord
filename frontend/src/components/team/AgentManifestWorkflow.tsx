@@ -1317,6 +1317,12 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 {t('agentTeamSetup.planDeliveryWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
                                             </p>
                                         ))}
+                                        {/* Members whose actor already has a link to a person's profile: the link is kept, and routing gives the agent no work through it. */}
+                                        {(plan.warnings ?? []).filter(warning => warning.code === 'agent_profile_is_person').map(warning => (
+                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-person-profile-warning">
+                                                {t('agentTeamSetup.planPersonProfileWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
+                                            </p>
+                                        ))}
                                         {(plan.warnings ?? []).filter(warning => EXTRA_SCOPE_WARNING_KEYS[warning.code] && warning.scopes?.length).map(warning => (
                                             <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-extra-scopes-warning">
                                                 {t(EXTRA_SCOPE_WARNING_KEYS[warning.code], {

@@ -3024,6 +3024,7 @@ export const englishResources = {
                 planning: 'Creating plan…',
                 planTitle: 'Exact reconciliation actions',
                 planDeliveryWarning: 'The key delivery for {{name}} is still unconfirmed. This plan leaves {{name}} unchanged; to recover it, give it a new credential reference and review the plan again.',
+                planPersonProfileWarning: '{{name}} is linked to a person’s profile, so routing gives it no work through that profile. Link it to an agent or hybrid profile.',
                 planKeepExtraScopes: '{{name}} keeps the scopes an owner granted beyond its preset: {{scopes}}. Only the revoke extra scopes action removes them.',
                 planPrivilegedExtraScopes: '{{name}} holds privileged scopes beyond its preset: {{scopes}}. Applying a change to {{name}} drops them unless you also confirm its keep extra scopes action.',
                 noActions: 'No reconciliation actions are needed.',
