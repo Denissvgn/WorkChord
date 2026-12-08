@@ -25,6 +25,10 @@ def pytest_addoption(parser):
 
 
 def pytest_configure(config):
+    # The shard check compares every executed case with the plan, so it needs
+    # the whole shard in one process.
+    if getattr(config.option, "numprocesses", None):
+        raise pytest.UsageError("--database-shard runs in one process; drop -n")
     config.pluginmanager.register(DatabaseShard(config.option.database_shard, config.option.shard_manifest))
 
 

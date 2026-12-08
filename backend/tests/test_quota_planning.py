@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.commands import PlanningConflict, command_transaction
-from app.database import Base, get_db
+from app.database import get_db
 from app.main import app
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.calendar import Calendar
@@ -59,9 +59,7 @@ def clock(monkeypatch):
 async def factory(request, sqlite_engine):
     engine = sqlite_engine
     if request.param == "postgresql":
-        engine = create_async_engine(request.getfixturevalue("postgres_database").url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
+        engine = create_async_engine(request.getfixturevalue("postgres_schema_database").url)
     yield async_sessionmaker(engine, expire_on_commit=False)
     if engine is not sqlite_engine:
         await engine.dispose()

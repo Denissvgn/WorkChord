@@ -16,7 +16,8 @@ from typing import Any
 
 import pytest
 import pytest_asyncio
-from sqlalchemy import event
+from sqlalchemy import create_engine, event
+from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -383,15 +384,51 @@ def postgres_database() -> Iterator[PostgresTestDatabase]:
         manager.cleanup()
 
 
-_POSTGRESQL_ITEMS = pytest.StashKey[frozenset[str]]()
 
+@pytest.fixture(scope="session")
+def postgres_schema_template() -> Iterator[tuple[PostgresTestDatabaseManager, str]]:
+    """One database per test process holding the mapped schema, copied by each test.
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Remember which collected tests need a PostgreSQL server, for the summary."""
+    Under pytest-xdist every worker builds its own template, so workers never
+    copy from a database another worker is reading.
+    """
 
-    config.stash[_POSTGRESQL_ITEMS] = frozenset(
-        item.nodeid for item in items if item.get_closest_marker("postgresql") is not None
+    admin_url = os.environ.get("POSTGRES_ADMIN_URL")
+    if not admin_url:
+        pytest.skip("POSTGRES_ADMIN_URL is required for PostgreSQL integration tests")
+    manager = PostgresTestDatabaseManager(
+        admin_url,
+        deployment_environment=os.environ.get("DEPLOYMENT_ENVIRONMENT"),
     )
+    try:
+        template = manager.create()
+        engine = create_engine(template.url, poolclass=NullPool)
+        try:
+            Base.metadata.create_all(engine)
+        finally:
+            engine.dispose()
+        yield manager, template.name
+    finally:
+        manager.cleanup()
+
+
+@pytest.fixture
+def postgres_schema_database(
+    postgres_schema_template: tuple[PostgresTestDatabaseManager, str],
+) -> Iterator[PostgresTestDatabase]:
+    """A fresh PostgreSQL database that already has the ``Base.metadata`` schema.
+
+    It is copied from the process template, which is much faster than running
+    ``Base.metadata.create_all`` for every test. Use ``postgres_database`` for an
+    empty database, for example to run migrations.
+    """
+
+    manager, template = postgres_schema_template
+    database = manager.create(template=template)
+    try:
+        yield database
+    finally:
+        manager.drop(database)
 
 
 def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None:
@@ -399,11 +436,12 @@ def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pyte
 
     if os.environ.get("POSTGRES_ADMIN_URL"):
         return
-    postgresql_nodeids = config.stash.get(_POSTGRESQL_ITEMS, frozenset())
+    # Reports carry the item's keywords, markers included, also from
+    # pytest-xdist workers, whose collection the controller never sees.
     skipped = {
         report.nodeid
         for report in terminalreporter.stats.get("skipped", [])
-        if report.nodeid in postgresql_nodeids
+        if "postgresql" in getattr(report, "keywords", {})
     }
     terminalreporter.write_line(
         f"PostgreSQL variants skipped: {len(skipped)} (POSTGRES_ADMIN_URL is not set)"

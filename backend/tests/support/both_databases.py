@@ -15,9 +15,9 @@ Tests that are not decorated keep running on SQLite only.
 ``@both_databases`` expands a test into two variants. The ``sqlite`` variant
 carries the ``sqlite`` marker and uses the ordinary SQLite factory. The
 ``postgresql`` variant carries the ``postgresql`` and ``allow_network`` markers,
-asks for the ``postgres_database`` fixture (which skips the test when
-``POSTGRES_ADMIN_URL`` is not set), creates the schema through
-``Base.metadata.create_all`` in a fresh database and disposes the engine
+asks for the ``postgres_schema_database`` fixture (which skips the test when
+``POSTGRES_ADMIN_URL`` is not set): a fresh database copied from a per-process
+template that holds the ``Base.metadata`` schema. The engine is disposed
 afterwards. ``db_session_factory`` yields an ``async_sessionmaker`` with
 ``expire_on_commit=False`` in both variants.
 """
@@ -30,7 +30,6 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from app.database import Base
 
 both_databases = pytest.mark.parametrize(
     "db_session_factory",
@@ -52,11 +51,9 @@ async def both_databases_session_factory(
     if getattr(request, "param", "sqlite") == "sqlite":
         yield db_session_factory
         return
-    database_target = request.getfixturevalue("postgres_database")
+    database_target = request.getfixturevalue("postgres_schema_database")
     engine = create_async_engine(database_target.url)
     try:
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
         yield async_sessionmaker(engine, expire_on_commit=False)
     finally:
         await engine.dispose()

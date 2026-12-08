@@ -26,11 +26,9 @@ async def db_session_factory(request, db_session_factory):
     if getattr(request, "param", "sqlite") == "sqlite":
         yield db_session_factory
         return
-    database_target = request.getfixturevalue("postgres_database")
+    database_target = request.getfixturevalue("postgres_schema_database")
     engine = create_async_engine(database_target.url)
     try:
-        async with engine.begin() as connection:
-            await connection.run_sync(database.Base.metadata.create_all)
         yield async_sessionmaker(engine, expire_on_commit=False)
     finally:
         await engine.dispose()

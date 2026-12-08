@@ -9,7 +9,7 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.database import Base, get_db
+from app.database import get_db
 from app.main import app
 from app.models.task import Task
 from app.models.team_member import TeamMember
@@ -31,10 +31,8 @@ class KnownDeliveryDiscrepancy(AssertionError):
 async def delivery_store(request, sqlite_engine, tmp_path, monkeypatch):
     engine = sqlite_engine
     if request.param == "postgresql":
-        database = request.getfixturevalue("postgres_database")
+        database = request.getfixturevalue("postgres_schema_database")
         engine = create_async_engine(database.url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     snapshots = tmp_path / "snapshots"
     monkeypatch.setattr(snapshot_service, "SNAPSHOTS_DIR", snapshots)
