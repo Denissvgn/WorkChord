@@ -17,7 +17,7 @@ from app.models.agent import AgentActor, AgentRun, AgentRunEvent
 from app.models.identity import CommandAudit, Principal
 from app.models.outbound_webhook import OutboundWebhookTarget
 from app.schemas.agent import SUPPORTED_AGENT_SCOPES
-from app.services.agent_team_setup_service import preset_scopes_held
+from app.services.agent_team_setup_service import extra_scopes_held, preset_scopes_missing
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_managed_authority import managed_store  # noqa: F401  (fixture)
 
@@ -367,5 +367,8 @@ def test_url_user_information_keeps_the_host():
 
 
 def test_admin_read_is_not_preset_drift():
-    actor = AgentActor(scopes=json.dumps(["planning:read", "planning:write", ADMIN_READ_SCOPE]))
-    assert preset_scopes_held(actor) == {"planning:read", "planning:write"}
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    actor = AgentActor(scopes=json.dumps([*ROLE_SCOPE_PRESETS["pm-v1"], ADMIN_READ_SCOPE]))
+    assert preset_scopes_missing(actor, "pm-v1") is False
+    # It is an extra an apply keeps without confirmation: it only reads.
+    assert extra_scopes_held(actor, "pm-v1") == ((ADMIN_READ_SCOPE,), ())

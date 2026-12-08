@@ -21,6 +21,15 @@ It needs `npm ci --prefix frontend` once. Pass `--no-frontend` to run only the
 backend, `--backend-port` or `--frontend-port` to move a port, and
 `--data-dir DIRECTORY` to keep the data in a new, empty directory.
 
+If the backend or the frontend stops on its own, the command exits with status 1,
+keeps the data and prints its path; remove the folder when you are done. A stop you
+ask for with Ctrl-C removes the data as described.
+
+The data directory also holds a `credentials` folder (owner-only, mode 0700) that the
+demo server uses as its agent-team credential sink. Connect can deliver a one-time
+agent key there, so the sink shows as available. Nothing is put in it at start: the
+seed stores no credential, and the folder goes with the data.
+
 ## Turn the admin view on
 
 Once the backend is ready, the command issues a local admin code against the demo
@@ -70,7 +79,7 @@ or production server anywhere for this.
 - One agent team with a member in each connection state: connected, acknowledged
   but not yet seen, not seen lately, runtime replaced, identity refused, waiting
   for its first acknowledgement, and key delivery unconfirmed. Open Team, then
-  Members, to see them. The agents cannot be driven; their keys are not kept.
+  Members, to see them. The agents cannot be driven; the seed keeps none of their keys.
 
 ## How it stays away from a real server
 

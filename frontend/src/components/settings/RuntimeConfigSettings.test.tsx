@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import type { SystemSettings } from '../../types/systemSettings';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { RuntimeConfigSettings } from './RuntimeConfigSettings';
@@ -60,7 +61,7 @@ describe('RuntimeConfigSettings', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         const settings = settingsFixture();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
         systemSettingsServiceMock.updateApp.mockResolvedValue(settings.app);
         systemSettingsServiceMock.updateLLM.mockResolvedValue(settings.llm);

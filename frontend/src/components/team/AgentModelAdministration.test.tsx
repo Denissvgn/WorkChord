@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import type {
     AgentActor,
     AgentActorRosterItem,
@@ -178,7 +179,7 @@ describe('AgentModelAdministration', () => {
         setTestIdentity(localIdentity());
         vi.clearAllMocks();
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: true });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: false });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getCapabilities.mockResolvedValue(capabilitiesFixture(['admin']));
         agentServiceMock.getActorRoster.mockResolvedValue([rosterFixture()]);
         agentServiceMock.getModelCatalog.mockResolvedValue([catalogFixture()]);
@@ -529,7 +530,7 @@ describe('AgentModelAdministration', () => {
 
     it('loads catalog and bindings and creates a binding with only the saved admin key', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.createModelBinding.mockResolvedValue({});
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
@@ -553,7 +554,7 @@ describe('AgentModelAdministration', () => {
 
     it('tells actors with the same display name and role apart in the picker and the bindings table', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         const twin = (id: number, name: string) => rosterFixture({ id, name, display_name: 'Project Manager', role: 'pm' });
         agentServiceMock.getActorRoster.mockResolvedValue([twin(31, 'pm-one'), twin(32, 'pm-two'), rosterFixture({ id: 33, name: 'solo', display_name: 'Solo', role: 'worker' })]);
         agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ id: 91, actor_id: 32 })]);
@@ -870,7 +871,7 @@ describe('AgentModelAdministration', () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
         vi.spyOn(identityService, 'confirmLocalAdmin').mockResolvedValue({ local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' });
         // The hook follows the identity the server describes, as it does outside a test.
-        adminAccessMock.useAdminAccess.mockImplementation(() => ({ hasAdminAccess: isAdminIdentity(useIdentity()?.identity) }));
+        adminAccessMock.useAdminAccess.mockImplementation(() => adminAccess({ hasAdminAccess: isAdminIdentity(useIdentity()?.identity) }));
         const view = renderWithProviders(<TeamPage />, {
             initialEntries: ['/team?tab=models'], identity: () => localSession(),
             refreshIdentity: () => { setTestIdentity(confirmedLocalIdentity()); view.rerender(<TeamPage />); },
