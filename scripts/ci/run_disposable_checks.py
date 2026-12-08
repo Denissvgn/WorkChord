@@ -174,6 +174,7 @@ def main():
         run.run('python-version', [sys.executable, '--version'], cwd=scratch, env=env, timeout=30)
         if args.scope is None and not args.browser_only:
             run.run('contract', [sys.executable, str(ROOT / 'scripts/generate_client_contract.py'), '--check'], cwd=scratch, env=env, timeout=120)
+            run.run('admin-contract', [sys.executable, str(ROOT / 'scripts/generate_client_contract.py'), '--contract', 'admin', '--check'], cwd=scratch, env=env, timeout=120)
         if set(selected).intersection({'sqlite', 'postgresql'}):
             targets = [ROOT / 'backend/tests'] if args.full_backend or args.scope else [ROOT / 'backend/tests' / name for name in [
                 'test_delivery_scenarios.py', 'test_client_contract.py', 'test_managed_authority.py',
