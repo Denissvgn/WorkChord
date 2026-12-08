@@ -587,6 +587,7 @@ still matches and whose `not_before` time has arrived.
 | `409` version/claim/assignment/queue conflict | Refetch authoritative state, re-evaluate, and use a new logical action only if still valid. |
 | `409 stale_cursor` | Discard the cursor and restart that read at its first page. |
 | `409` duplicate conversion/idempotency replay | Confirm the existing result matches the intended action before treating it as success. |
+| `409 prerequisites_not_closed` | A prerequisite is still open. The refusal names the blocking task: accept that task first (bottom of the chain first), then read the dependent again. Never retry unchanged. |
 | `429/5xx` or timeout | Retry only supported idempotent operations with the same key and bounded backoff; otherwise read state first. |
 
 A refusal that carries `next_step` (`kind`, `authority`, `message`, `commands` with the REST route and MCP tool, and `ui_action`) names the one legal way forward: follow it instead of retrying, and hand the step to its named `authority` when that is not you. [verification-rework-and-recovery.md](verification-rework-and-recovery.md#follow-a-verification-refusals-next-step) lists the verification refusals.

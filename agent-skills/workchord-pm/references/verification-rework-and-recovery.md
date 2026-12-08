@@ -424,6 +424,11 @@ A dependent task cannot be accepted while a prerequisite is still open
 in one command, in either order: the closed-prerequisite check runs when the
 command finishes, against its final state.
 
+When you accept a batch of tasks separately, accept them in dependency order:
+the prerequisite at the bottom of the chain first, then each task that builds on
+it. A `409` with `prerequisites_not_closed` names the blocking task. Accept that
+task, then read the dependent again. Never retry the refused call unchanged.
+
 ### Record acceptance on closed work
 
 A task that was closed without an acceptance record (acceptance unknown) is not
