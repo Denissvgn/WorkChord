@@ -322,6 +322,10 @@ missing or untrustworthy, the delivery trace is missing or does not match the
 reviewed diff, or the work exceeded its scope. Never accept part of
 a task.
 
+Agent keys cannot post task comments (`human_identity_required`). Put the reason
+and evidence in the verdict itself, never in a comment; a refused comment is not
+a reason to retry or to look for another key.
+
 Write the `reason` and `evidence` with:
 
 - each failed criterion by `id`, the expected and the observed result;

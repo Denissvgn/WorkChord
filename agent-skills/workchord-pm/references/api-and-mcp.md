@@ -583,6 +583,7 @@ still matches and whose `not_before` time has arrived.
 | `200/201` | Re-read the affected state; do not rely solely on the mutation response for cross-object consequences. |
 | `400/422` | Correct the payload or planning invariant; do not retry unchanged. |
 | `401/403` | Stop and report the required scope or identity action; never search for another key. |
+| `403 human_identity_required` on a task comment | Agent keys cannot post task comments. Do not retry or search for another key. Record the decision, reason and evidence in the review reason and evidence, in the run events and final report, in a triage item, or in release notes. Ask a person to post any comment that must appear on the task. |
 | `404` | Refetch the parent/list context and verify scope; do not recreate automatically. |
 | `409` version/claim/assignment/queue conflict | Refetch authoritative state, re-evaluate, and use a new logical action only if still valid. |
 | `409 stale_cursor` | Discard the cursor and restart that read at its first page. |

@@ -123,6 +123,7 @@ Do not create replacement tasks or self-assign discovery work.
 | --- | --- |
 | `401` | Stop; obtain corrected credentials through the secret-management path |
 | `403` | Stop; request corrected least-privilege actor policy; do not seek a broader key |
+| `403 human_identity_required` on a task comment | Agent keys cannot post task comments. Do not retry or seek another key. Put the evidence in the submission, in the run events and final report, or in a triage item, and tell the PM which comment a person must post |
 | `404` | Refetch identity/work/context; stop if the authoritative object is gone |
 | assignment/claim/version/fence `409` | Refetch full work and context; re-evaluate; never blind-retry |
 | pagination `409 stale_cursor` | Discard the opaque cursor and restart the same read from its first page |
