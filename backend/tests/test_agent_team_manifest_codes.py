@@ -21,6 +21,7 @@ FIELD_NAMES = frozenset(
         "previous_scopes",
         "privileged_scopes",
         "resulting_scopes",
+        "runtime_instance_id",
         "topology_key",
     }
 )
