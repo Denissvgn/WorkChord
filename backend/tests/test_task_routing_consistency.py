@@ -699,3 +699,47 @@ async def test_mcp_tools_check_and_convert_routing(delivery_store):
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     assert tools["agent_get_task_routing_check"].annotations.readOnlyHint is True
     assert tools["agent_convert_task_routing"].annotations.readOnlyHint is False
+
+
+async def test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note(delivery_store):
+    from sqlalchemy.orm.attributes import flag_modified
+    from app import mcp_agent_tools
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "routing": {"first_rung": {"catalog_key": ""}, "unexpected": True}}
+            flag_modified(task, "brief")
+            await db.commit()
+
+        read = await client.get(f"/api/tasks/{created['id']}")
+        assert read.status_code == 200, read.text
+        body = read.json()
+        assert body["brief"]["goal"] == "Ship the change" and body["brief"].get("routing") is None
+        assert any("routing no longer passes validation" in note for note in body["brief_migration_notes"])
+        assert body["routing_check"]["issues"][0]["code"] == "stored_routing_invalid"
+        listed = await client.get(f"/api/iterations/{scenario.iterations[0]}/tasks")
+        assert listed.status_code == 200, listed.text
+
+        async with factory() as db:
+            actor = await db.get(AgentActor, scenario.actors[0])
+            via_mcp = await mcp_agent_tools.get_task(db, actor, created["id"])
+        assert via_mcp["brief"].get("routing") is None
+        assert any("routing no longer passes validation" in note for note in via_mcp["brief_migration_notes"])
+
+        # A brief that is invalid for another reason is shown as no brief, with its own note.
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "acceptance_criteria": "not a list"}
+            flag_modified(task, "brief")
+            await db.commit()
+        broken = await client.get(f"/api/tasks/{created['id']}")
+        assert broken.status_code == 200 and broken.json()["brief"] is None
+        assert any("brief no longer passes validation" in note for note in broken.json()["brief_migration_notes"])
+
+        # Writes stay strict.
+        refused = await client.put(f"/api/tasks/{created['id']}", json={"expected_version": body["version"],
+            "brief": brief({"first_rung": {"catalog_key": ""}, "unexpected": True})})
+        assert refused.status_code in (400, 422), refused.text

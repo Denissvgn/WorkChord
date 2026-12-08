@@ -1846,6 +1846,10 @@ class TaskService:
             effective_deferred=signals["effective_is_deferred"],
         )
 
+        from app.services.task_brief_service import tolerant_brief_for_read
+
+        brief_for_read, read_notes = tolerant_brief_for_read(task.brief)
+
         return TaskResponse(
             id=task.id,
             iteration_revision=iteration_revision,
@@ -1865,9 +1869,9 @@ class TaskService:
             ownership_provenance=task.ownership_provenance,
             agent_working=task.__dict__.get("_agent_working"),
             blocked_reason=task.blocked_reason, canceled_at=task.canceled_at, canceled_reason=task.canceled_reason,
-            execution_mode=task.execution_mode, brief=task.brief, brief_revision=task.brief_revision,
+            execution_mode=task.execution_mode, brief=brief_for_read, brief_revision=task.brief_revision,
             brief_provenance=task.brief_provenance, legacy_description=task.legacy_description,
-            brief_migration_notes=task.brief_migration_notes or [], artifact_revision=task.artifact_revision, progress=task.progress,
+            brief_migration_notes=[*(task.brief_migration_notes or []), *read_notes], artifact_revision=task.artifact_revision, progress=task.progress,
             project=project,
             milestone=milestone,
             assignee=assignee,

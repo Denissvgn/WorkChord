@@ -111,6 +111,30 @@ def render_brief(brief: TaskBrief | dict) -> str:
     return "\n\n".join(sections)
 
 
+def tolerant_brief_for_read(brief: dict | None) -> tuple[dict | None, list[str]]:
+    """The stored brief as a read may show it, with notes for what could not be shown.
+
+    A brief that no longer validates (the structured routing was valid when it was written and the schema has
+    moved on) is shown without its routing; one that is still invalid is shown as no brief. The stored row is
+    not changed, and writes stay strict.
+    """
+    if not isinstance(brief, dict):
+        return brief, []
+    try:
+        TaskBrief.model_validate(brief)
+        return brief, []
+    except ValueError:
+        pass
+    if brief.get("routing") is not None:
+        without_routing = {key: value for key, value in brief.items() if key != "routing"}
+        try:
+            TaskBrief.model_validate(without_routing)
+            return without_routing, ["The stored routing no longer passes validation and is not shown. Write the routing again."]
+        except ValueError:
+            pass
+    return None, ["The stored brief no longer passes validation and is not shown. Write the brief again."]
+
+
 def brief_definition_blockers(brief: dict) -> list[str]:
     """Shared structured definition requirements for every agent projection."""
     blockers = [f"brief_{field}" for field in ("goal", "scope") if not brief.get(field, "").strip()]
