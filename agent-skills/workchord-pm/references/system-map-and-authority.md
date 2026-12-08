@@ -10,6 +10,7 @@ Use this reference to choose the correct WorkChord object, establish authority, 
 - [Select an operating mode](#select-an-operating-mode)
 - [Enforce role ownership](#enforce-role-ownership)
 - [Admin access and admin reads](#admin-access-and-admin-reads)
+- [Agent keys, roles and scopes](#agent-keys-roles-and-scopes)
 - [Switch to managed sign-in](#switch-to-managed-sign-in)
 - [Stop and escalate](#stop-and-escalate)
 
@@ -107,6 +108,13 @@ Use the server's actor roster and assignment state as authority. Never recreate 
 
 ### Supervised v0
 
+"Supervised v0" names a server mode, chosen from the features the server
+advertises. It is not the same as a run that a coordinator supervises: a
+coordinator or a person may keep the WorkChord state, the pull request and the
+merge in either mode, and a workspace in assigned-work v1 may still run that way.
+Say "supervised v0" only for the server mode, and "coordinator run" for the
+other.
+
 Select supervised v0 when any required feature is absent. Apply all of these constraints:
 
 - Dispatch one explicit task ID to one unique actor.
@@ -138,8 +146,9 @@ may be planned only with an accountable security owner, explicit permitted test
 environment and rollback expectations, threat/risk evidence in the brief, and a
 human or separately scoped independent verifier. Never put credentials in the
 brief or let a capability profile substitute for security approval.
-Record the security owner's approval before dispatch in an attributable task
-event or project update with owner identity, decision, date, affected boundary,
+Record the security owner's approval before dispatch as an owner approval record
+(see [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval)),
+or in an attributable task event or project update with owner identity, decision, date, affected boundary,
 test/rollback conditions, source/correlation link, and reviewer identity. If the
 organization's authoritative security owner cannot be identified or the
 approval cannot be recorded durably, keep the task out of executable queues.
@@ -194,6 +203,67 @@ person to type it into a page for you.
   the member separately: a new `credential_ref` in Advanced, then approve and
   confirm its `replace_member` action.
 
+## Agent Keys, Roles and Scopes
+
+Read these rules before you change an actor, a profile or a project role.
+
+- **A trusted-local agent key is not the local person.** It reads every project
+  and writes as its scopes allow. Without the `admin` scope it cannot change a
+  person's availability calendar or absences (`profile_owner_required`), record an
+  owner's decision, act under the local browser's chosen profile or bind a
+  profile seed key. An agent key that holds `admin` acts as a workspace operator.
+  On a managed server `admin` is not enough; see [Switch to managed
+  sign-in](#switch-to-managed-sign-in).
+- **Never grant a project role to your own principal.** A role change is the
+  owner's. You grant project roles to other agents' principals only while you
+  prepare the owner's switch to managed sign-in, with the mapping in [Before the
+  switch](#before-the-switch). Any other role change is the owner's; name it for
+  the owner instead of making it.
+- **A PM agent is never routed execution, rework or recovery work, and may not
+  hold `work:execute`.** Creating or changing a PM actor so that it would hold
+  the scope is refused with `pm_work_execute_refused`. Give execution work to a
+  worker agent. When the actor roster shows `pm_holds_work_execute` on a PM, the
+  operator removes the scope: by confirming that member's `revoke_extra_scopes`
+  action in team setup, or by updating the actor's scopes without it. A team
+  setup never offers it for keeping.
+- **An agent actor is never linked to a person's profile.** Creating an actor on
+  one, moving an actor to one, or a team setup member whose `profile_key` names
+  one is refused with `agent_profile_is_person`; use an agent or hybrid profile.
+  A profile with a linked agent cannot be changed to person kind
+  (`profile_kind_person_agent_linked`); first link the agent to another agent or
+  hybrid profile. A link made before this rule is kept. The actor roster reports
+  it in `warnings` and a team setup plan names it in `warnings`; routing gives
+  that actor no work until it is relinked.
+- **A re-applied team setup plan can keep scopes beyond a member's preset.** Read
+  scopes, and privileged scopes an operator already confirmed keeping, are in a
+  `keep_extra_scopes` note, and every apply keeps them. Privileged scopes that
+  nobody confirmed (`admin`, and every write or execute scope) are in a
+  `privileged_extra_scopes` note. They make the member's action an update that
+  drops them, even for an unchanged manifest entry, and its status shows
+  `actor_scope_mismatch`. The operator keeps them only when the owner granted them
+  on purpose, by confirming and applying that member's `keep_extra_scopes` action
+  (alone or with the update); the confirmation is remembered. Extras are removed
+  only by the confirmed `revoke_extra_scopes` action, which also forgets the
+  confirmation. Keep and revoke for one member are never approved together.
+  Report the notes to the operator; the plan surfaces are operator-only.
+- **On a managed server an agent key needs the operator workspace role** to apply
+  a team setup or to settle a member's runtime identity change. Without it the
+  server refuses with `workspace_role_required` and names the `principal_id`.
+  Ask the workspace owner to give that principal the role, then repeat the
+  command.
+- **Per-model duplicate profiles of one agent are merged by a workspace
+  operator,** not by you. On the Team page, in the surviving profile's drawer, the
+  operator opens "Merge a duplicate into this profile". The routes are
+  `GET /api/team-member-profiles/{id}/merge-preview?source_profile_id=...` and
+  then `POST /api/team-member-profiles/{id}/merge` with `preview_digest`,
+  `expected_revisions` and a `reason`. Blocking conflicts come first: two rows of
+  the profiles in one iteration, different kinds, a sign-in on the duplicate, and
+  different default calendars. The duplicate stays as a tombstone
+  (`merged_into_profile_id`) and refuses new rows and links with
+  `profile_merged`. When both profiles had seed keys, the team manifest members
+  that used the duplicate's key change to the survivor's key before the next team
+  setup apply. Name duplicates for the operator.
+
 ## Switch to Managed Sign-In
 
 The owner switches a workspace from trusted-local to managed sign-in. You never
@@ -229,9 +299,11 @@ no agent loses its work at the switch.
    `PUT /api/auth/project-members/{project_id}/{principal_id}` with
    `{"role": "<project role>", "reason": "<why>"}`; the reason needs at least
    eight characters. Your own key makes this grant on a trusted-local workspace
-   when it holds `planning:write`. Include your own principal. Each grant is
-   audited. People have no accounts until they sign in after the switch, so
-   their roles wait for the owner.
+   when it holds `planning:write`. Grant roles only to other agents' principals.
+   Never grant one to your own principal: list it, with the role you need
+   (`manager`), for the owner to grant. Each grant is audited. People have no
+   accounts until they sign in after the switch, so their roles wait for the
+   owner.
 4. **Confirm the grants.** Each agent's `GET /api/auth/me` now lists the
    project and role in `projects`. On a trusted-local workspace the roster shows
    `project_access: true` for every agent, so it proves nothing yet.
@@ -241,8 +313,9 @@ no agent loses its work at the switch.
    `workspace_role_required`. Only an owner or the admin key grants that role,
    with `PUT /api/auth/workspace-members/{principal_id}`. Name these agents for
    the owner to decide; never request the role yourself.
-6. **Hand the owner the plan:** the approved grants, the agents above, the
-   observers to pair again and the people to link after the switch.
+6. **Hand the owner the plan:** the approved grants, your own principal with the
+   role you need, the agents above, the observers to pair again and the people
+   to link after the switch.
 
 ### After the switch
 
@@ -253,8 +326,8 @@ no agent loses its work at the switch.
    `Authorization: Bearer <key>`. The MCP `initialize` must succeed, and
    `agent_get_capabilities` must return `access_notice` as `null`.
 2. **Read the roster.** `project_access: false` marks an agent that reads no
-   project. Team shows a banner with their count. Give such an agent its role
-   before you dispatch to it.
+   project. Team shows a banner with their count. Ask the owner to give such
+   an agent its role, and do not dispatch to it before then.
 3. **Act on the codes.**
    - `access_notice` with code `no_project_membership`: the key's principal holds
      no project role. REST responses also carry the header
@@ -264,9 +337,9 @@ no agent loses its work at the switch.
      on `403` and `404` refusals. It names the `principal_id` and the next step,
      `PUT /api/auth/project-members/{project_id}/{principal_id}`. A workspace
      owner or operator, or the project's manager, grants the role with a reason;
-     the server never grants one itself. With your `manager` role you can grant
-     it in that project. Do not retry the empty read or report the work as
-     missing.
+     the server never grants one itself. After the switch you do not grant it
+     yourself: report the `principal_id` to the owner. Do not retry the empty
+     read or report the work as missing.
    - `identity_migration_required` (`503`): the database has no workspace
      operator yet. The deployment operator runs the repair step after the
      migration step: with `DATABASE_PROCESS_ROLE=repair`,

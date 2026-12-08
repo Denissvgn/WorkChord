@@ -198,6 +198,8 @@ For every prospective capacity owner:
 5. Compare task effort, constraints, dependencies, and iteration dates with the free capacity.
 6. Re-run scheduling and re-read workload after assignment or effort changes.
 
+A capacity row read (`GET /api/team-members/{id}` or `GET /api/iterations/{id}/team`) lists the row's active dated adjustments in `active_adjustments`. Each one replaces `availability_percent` on its dates only, so read it before you compare a row's base percentage with its hours. After an iteration closes, its closure (the close response, or `closure` in planning readiness) lists `released_hours_by_row`. Those rows are recomputed on every read from the current rows. When a row changed after the close, they can differ from `released_hours`, which is the value recorded at the close.
+
 Until the live capabilities contract states that aggregate iteration capacity and member vacation calculations are reconciled, use per-member capacity and workload detail for assignment decisions. Record any difference from the iteration summary rather than choosing the more convenient number.
 
 Do not hide overload by lowering effort, increasing professionalism, or removing vacations. Adjust scope, dates, allocation, assignee, or deferral explicitly.
