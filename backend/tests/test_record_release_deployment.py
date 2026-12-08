@@ -199,7 +199,7 @@ def test_the_acceptance_entrypoint_checks_before_deploying_and_records_after_acc
     preflight = script.index("record_release_deployment.py\" \"$@\" --preflight")
     first_compose = script.index("compose config --quiet")
     accepted = script.index('mv "$pending_host_path" "$report_dir/latest.json"')
-    recorded = script.index('--receipt "$report_dir/latest.json"')
+    recorded = script.index('record_release_deployment.py" \\\n        --receipt "$report_dir/latest.json"')
     assert preflight < first_compose < accepted < recorded
     # The key reaches the helper only through its environment.
     assert "$WORKCHORD_DEPLOYMENT_RECORD_API_KEY" not in script
@@ -227,5 +227,18 @@ def test_an_accepted_but_unrecorded_deployment_exits_with_its_own_status():
 
     script = (Path(recorder.__file__).parent / "accept_self_hosted.sh").read_text()
     assert "deployment_not_recorded_status=75" in script
-    recording_failure = script[script.index('--receipt "$report_dir/latest.json"'):]
+    recording_failure = script[script.index('record_release_deployment.py" \\\n        --receipt "$report_dir/latest.json"'):]
     assert 'exit "$deployment_not_recorded_status"' in recording_failure.split("\nfi\n", 1)[0]
+
+
+def test_a_failed_deployment_record_write_exits_with_the_same_status():
+    from pathlib import Path
+
+    script = (Path(recorder.__file__).parent / "accept_self_hosted.sh").read_text()
+    accepted = script.index('mv "$pending_host_path" "$report_dir/latest.json"')
+    written = script.index("write_deployment_record.py\" \\")
+    failed = script.index('deployment_record_failed=true')
+    final = script.index('if [ "$deployment_record_failed" = "true" ]')
+    assert accepted < written < failed < final
+    assert 'exit "$deployment_not_recorded_status"' in script[final:].split("\nfi\n", 1)[0]
+    assert '--receipt "$report_dir/latest.json"' in script[written:failed]

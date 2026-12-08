@@ -309,6 +309,36 @@ compose run --rm --no-deps autonomy-acceptance \
     --verify-receipt "$pending_container_path"
 mv "$pending_host_path" "$report_dir/latest.json"
 
+# Rewrite the deployment record of this instance now that the receipt is
+# verified and in place. The previous record is kept as the one it replaces.
+# A failure is reported like a deployment that could not be recorded on its
+# release: the deployment is running and accepted, only the record is missing.
+deployment_record_failed=false
+record_compose_files="--compose-file docker-compose.yml --compose-file docker-compose.server.yml"
+if [ -n "$sink_overlay" ]; then
+    record_compose_files="$record_compose_files --compose-file docker-compose.credential-sink.yml"
+fi
+if [ -n "$identity_overlay" ]; then
+    record_compose_files="$record_compose_files --compose-file docker-compose.dex.yml"
+fi
+if [ "$isolated" = "true" ] && [ -f "$runtime_dir/ownership.compose.json" ]; then
+    record_compose_files="$record_compose_files --compose-file $runtime_dir/ownership.compose.json"
+fi
+# shellcheck disable=SC2086
+if ! python3 "$script_dir/write_deployment_record.py" \
+    --folder "$repository_root" \
+    --project "$project_name" \
+    --env-file "$env_file" \
+    $record_compose_files \
+    --credential-sink "${WORKCHORD_CREDENTIAL_SINK_HOST_DIR:-$runtime_dir/credential-sink}" \
+    --output "$runtime_dir/deployment-record.json" \
+    --receipt "$report_dir/latest.json"; then
+    deployment_record_failed=true
+    echo "The deployment was accepted but its deployment record was not written." >&2
+    echo "Rerun scripts/server/write_deployment_record.py with --receipt $report_dir/latest.json," >&2
+    echo "--project $project_name, --env-file $env_file and --output $runtime_dir/deployment-record.json." >&2
+fi
+
 if [ "$record_deployment" = "true" ]; then
     set -- \
         --api-url "$WORKCHORD_DEPLOYMENT_RECORD_URL" \
@@ -331,6 +361,10 @@ if [ "$record_deployment" = "true" ]; then
         # record on the release is missing.
         exit "$deployment_not_recorded_status"
     fi
+fi
+
+if [ "$deployment_record_failed" = "true" ]; then
+    exit "$deployment_not_recorded_status"
 fi
 
 echo "WorkChord is running at http://${WORKCHORD_HTTP_BIND}:${WORKCHORD_HTTP_PORT}"
