@@ -22,19 +22,24 @@ anything.
 
 from __future__ import annotations
 
+import copy
+import dataclasses
+import logging
 from dataclasses import replace
 from typing import Any, Optional
 
 from sqlalchemy import select
 
 from app.authority import AuthorityError, internal_authority
-from app.commands import PlanningConflict
+from app.commands import PlanningConflict, current_command
 from app.models.task_merge_approval import TaskMergeApproval
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
 from app.services.delivery_merge_gate import current_submission, merge_hold
 from app.services.execution_planning_window import task_context
 from app.utils.github_links import parse_github_url, pull_request_key
 from app.utils.time import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 async def stale_reasons(db, task, approval: TaskMergeApproval) -> list[str]:
@@ -230,17 +235,41 @@ async def _approver_authority(db, approval: TaskMergeApproval):
     return replace(authority, review_override=operator, reason=approval.override_reason if operator else None)
 
 
-async def _refusal_event(db, task, approval, code: str, message: str) -> None:
+async def _refusal_event(db, task_id: int, task_version: int, approval: dict, code: str, message: str) -> None:
     from app.models.agent import TaskEvent
     from app.services.task_service import TaskService
-    key = f"held-acceptance-close-refused:{approval.id}:{task.version}:{code}"
+    key = f"held-acceptance-close-refused:{approval['approval_id']}:{task_version}:{code}"
     if await db.scalar(select(TaskEvent.id).where(TaskEvent.idempotency_key == key)) is not None:
         return
-    await TaskService(db).record_task_event(task.id, "held_acceptance_close_refused", {
+    await TaskService(db).record_task_event(task_id, "held_acceptance_close_refused", {
         "summary": "The delivery merge is verified, but the held acceptance could not close the task: " + message,
-        "approval_id": approval.id, "approver_kind": approval.approver_kind, "principal_id": approval.principal_id,
-        "code": code, "message": message,
+        **approval, "code": code, "message": message,
     }, actor_type="system", idempotency_key=key)
+
+
+class _CloseRefused(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def _command_snapshot(db):
+    """The command's reservations and deferred work, so a rolled-back close gives back what it took."""
+    state = current_command(db)
+    fields = {field.name: copy.copy(getattr(state, field.name)) for field in dataclasses.fields(state)} if state else {}
+    info = {key: copy.copy(value) if isinstance(value, (dict, list, set)) else value
+            for key, value in db.info.items() if key != "command"}
+    return fields, info
+
+
+def _restore_command(db, snapshot) -> None:
+    fields, info = snapshot
+    state = current_command(db)
+    for name, value in fields.items():
+        setattr(state, name, value)
+    for key in [key for key in db.info if key != "command" and key not in info]:
+        del db.info[key]
+    db.info.update(info)
 
 
 async def close_on_verified_merge(db, task_id: int) -> Optional[TaskMergeApproval]:
@@ -249,8 +278,9 @@ async def close_on_verified_merge(db, task_id: int) -> Optional[TaskMergeApprova
     The caller holds the task's context lock. Nothing happens unless the task's newest approval is a
     person's or operator's pending approval that still describes the work and the merge of exactly that
     delivery is verified. Acceptance is then checked again under the approver's own current authority,
-    with no deferral: a refusal (a lost role, a prerequisite still open, a policy now on, ...) leaves the
-    task Implemented and the approval pending, and is recorded on the task once.
+    with no deferral, and the close runs in a savepoint. A refusal (a lost role, a prerequisite still
+    open, a policy now on, ...) or an unexpected error leaves the task Implemented and the approval
+    pending with nothing written, and is recorded on the task once. It never fails the merge observation.
     """
     from app.models.task import Task
     from app.services.accepted_prerequisites import PrerequisitesNotClosed
@@ -265,38 +295,47 @@ async def close_on_verified_merge(db, task_id: int) -> Optional[TaskMergeApprova
         return None
     if await stale_reasons(db, task, approval) or await merge_hold(db, task) is not None:
         return None
-    authority = await _approver_authority(db, approval)
-    if authority is None:
-        await _refusal_event(db, task, approval, "approver_unavailable", "The approver's identity is missing or disabled.")
-        return None
-    previous = db.info.get("authority")
-    db.info["authority"] = authority
+    # A rolled-back savepoint expires what it changed; the refusal is recorded from these values.
+    task_version = task.version
+    approver = {"approval_id": approval.id, "approver_kind": approval.approver_kind,
+                "principal_id": approval.principal_id}
+    snapshot = _command_snapshot(db)
     refusal = None
     try:
-        try:
-            # The same checks the closing review runs, here without deferral so a refusal changes nothing.
-            await TaskBriefService(db).require_review(task, accepting=True)
-        except (AuthorityError, PlanningConflict, PrerequisitesNotClosed, ValueError) as exc:
-            refusal = (getattr(exc, "code", "review_refused"), str(exc))
-        if refusal is None:
-            evidence = approval.evidence.get(EVIDENCE_TEXT, "") if isinstance(approval.evidence, dict) else ""
-            closed, _, _ = await TaskService(db).change_status(
-                task.id, "closed", reason=approval.reason or "Accepted; the delivery merge is verified",
-                # The caller holds the task's context lock; the merge observation may have advanced its version.
-                review_evidence=evidence, expected_version=None, commit=False,
-            )
-            approval.state, approval.closed_task_version, approval.closed_at = "closed", closed.version, utc_now()
-            await TaskService(db).record_task_event(task.id, "held_acceptance_closed", {
-                "summary": "The delivery merge is verified; the task closed from the held acceptance",
-                "approval_id": approval.id, "approver_kind": approval.approver_kind,
-                "principal_id": approval.principal_id, "override_reason": approval.override_reason,
-                "merged_commit_sha": approval.commit_sha, "pr_url": approval.pr_url, "task_version": closed.version,
-            })
-            # The closure is written and audited under the approver's authority.
-            await db.flush()
-    finally:
-        db.info["authority"] = previous
+        async with db.begin_nested():
+            authority = await _approver_authority(db, approval)
+            if authority is None:
+                raise _CloseRefused("approver_unavailable", "The approver's identity is missing or disabled.")
+            previous = db.info.get("authority")
+            db.info["authority"] = authority
+            try:
+                # The same checks the closing review runs, here without deferral so a refusal changes nothing.
+                await TaskBriefService(db).require_review(task, accepting=True)
+                evidence = approval.evidence.get(EVIDENCE_TEXT, "") if isinstance(approval.evidence, dict) else ""
+                closed, _, _ = await TaskService(db).change_status(
+                    task.id, "closed", reason=approval.reason or "Accepted; the delivery merge is verified",
+                    # The caller holds the task's context lock; the merge observation may have advanced its version.
+                    review_evidence=evidence, expected_version=None, commit=False,
+                )
+                approval.state, approval.closed_task_version, approval.closed_at = "closed", closed.version, utc_now()
+                await TaskService(db).record_task_event(task.id, "held_acceptance_closed", {
+                    "summary": "The delivery merge is verified; the task closed from the held acceptance",
+                    **approver, "override_reason": approval.override_reason,
+                    "merged_commit_sha": approval.commit_sha, "pr_url": approval.pr_url, "task_version": closed.version,
+                })
+                # The closure is written and audited under the approver's authority.
+                await db.flush()
+            finally:
+                db.info["authority"] = previous
+    except (_CloseRefused, AuthorityError, PlanningConflict, PrerequisitesNotClosed, ValueError) as exc:
+        refusal = (getattr(exc, "code", None) or "review_refused", str(exc))
+    except Exception as exc:  # noqa: BLE001 - the merge observation must never fail on a held acceptance
+        logger.exception("Closing task %s from held acceptance %s failed", task_id, approver["approval_id"])
+        # Only the error's type: its text may carry internal detail.
+        refusal = ("held_acceptance_close_failed",
+                   f"Closing the task failed unexpectedly ({type(exc).__name__}); nothing was changed.")
     if refusal is not None:
-        await _refusal_event(db, task, approval, *refusal)
+        _restore_command(db, snapshot)
+        await _refusal_event(db, task_id, task_version, approver, *refusal)
         return None
     return approval

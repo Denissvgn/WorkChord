@@ -6,6 +6,7 @@ with a receipt for the exact delivery; the verified merge of that delivery close
 approver's own authority. Work that depends on it starts only once it closed.
 """
 
+import json
 from contextlib import asynccontextmanager
 
 import httpx
@@ -26,6 +27,7 @@ from app.models.team_member import TeamMemberProfile
 from app.schemas.task_brief import TaskReviewWrite
 from app.services.delivery_dependency_service import DeliveryDependencyService
 from app.services.task_brief_service import TaskBriefService
+from app.services.task_service import TaskService
 from tests.test_delivery_merge_gate import _counts, _merged, _reviewed_delivery
 from tests.test_github_reconciliation import REPO, SHA_A, SHA_B, _as, _deliver_webhook, _delivery_payload
 from tests.test_review_provenance_transports import databases
@@ -50,12 +52,13 @@ async def _reviewer(db, factory, monkeypatch, name="Independent reviewer"):
         yield browser
 
 
-async def _merge(db, project, *, head=SHA_A):
+async def _merge(db, project, *, head=SHA_A, delivery="merged"):
     await db.refresh(project)
     _as(db, project)
-    await _deliver_webhook(db, f"merged-{head[:4]}", _delivery_payload("closed", _merged(head=head)))
+    response = await _deliver_webhook(db, f"{delivery}-{head[:4]}", _delivery_payload("closed", _merged(head=head)))
     db.info.pop("authority", None)
     db.expire_all()
+    return response
 
 
 async def _event_types(db, task_id):
@@ -208,6 +211,93 @@ async def test_a_held_acceptance_that_no_longer_passes_review_stays_implemented(
     payload = (await db.scalars(select(TaskEvent.payload).where(
         TaskEvent.task_id == task_id, TaskEvent.event_type == "held_acceptance_close_refused"))).one()
     assert "verified_publisher_review_required" in payload
+
+
+async def _operator_hold(db, task):
+    """An operator who executed the work holds its acceptance with the override and a written reason."""
+    operator = Principal(kind="human", display_name="Release operator")
+    db.add(operator)
+    await db.flush()
+    db.add(WorkspaceMembership(principal_id=operator.id, role="operator"))
+    (await db.get(Task, task.id)).executed_by_principal_id = operator.id
+    await db.commit()
+    await db.refresh(task)
+    operator_id, task_id = operator.id, task.id
+    db.info["authority"] = Authority(operator_id, "human", workspace_role="operator", review_override=True,
+                                     reason="Holding the export for its release merge")
+    try:
+        _, approval = await TaskBriefService(db).review_or_hold(task_id, TaskReviewWrite(**_accept(task)))
+    finally:
+        db.info.pop("authority", None)
+    await db.commit()
+    return operator_id, approval.id
+
+
+async def _refusal(db, task_id):
+    return json.loads((await db.scalars(select(TaskEvent.payload).where(
+        TaskEvent.task_id == task_id, TaskEvent.event_type == "held_acceptance_close_refused"))).one())
+
+
+async def _still_held(db, task_id, approval_id):
+    """Nothing of the close was written: the task is Implemented and the approval still pending."""
+    stored = await db.get(Task, task_id)
+    assert stored.status == "resolved" and stored.accepted_at is None and stored.accepted_by_principal_id is None
+    assert (await db.get(TaskMergeApproval, approval_id)).state == "pending"
+    assert (await db.scalars(select(TaskReviewRecord.id).where(TaskReviewRecord.task_id == task_id))).all() == []
+    assert "held_acceptance_closed" not in await _event_types(db, task_id)
+
+
+@databases
+async def test_an_approver_who_lost_the_role_before_the_merge_cannot_close_it(
+    db_session, db_session_factory, task_factory, actor_factory, profile_factory,
+):
+    db = db_session
+    project, task, _, _, _, _ = await _reviewed_delivery(db, task_factory, actor_factory, profile_factory)
+    task_id = task.id
+    operator_id, approval_id = await _operator_hold(db, task)
+    # Between the hold and the merge the operator becomes a member, who cannot override a review.
+    (await db.get(WorkspaceMembership, operator_id)).role = "member"
+    await db.commit()
+
+    response = await _merge(db, project)
+    assert response.accepted
+    await _still_held(db, task_id, approval_id)
+    refusal = await _refusal(db, task_id)
+    assert (refusal["approval_id"], refusal["approver_kind"], refusal["principal_id"]) == (
+        approval_id, "operator", operator_id)
+    # A member cannot accept work it executed.
+    assert refusal["code"] == "independent_review_required"
+
+
+@databases
+async def test_an_unexpected_error_while_closing_writes_nothing_and_the_merge_still_succeeds(
+    db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch,
+):
+    db = db_session
+    project, task, _, _, _, _ = await _reviewed_delivery(db, task_factory, actor_factory, profile_factory)
+    task_id = task.id
+    _, approval_id = await _operator_hold(db, task)
+    change_status = TaskService.change_status
+
+    async def close_then_fail(self, *args, **kwargs):
+        # The status change is written first, so a rollback must take it back.
+        await change_status(self, *args, **kwargs)
+        await self.db.flush()
+        raise RuntimeError("connection to secret-host:5432 lost")
+
+    monkeypatch.setattr(TaskService, "change_status", close_then_fail)
+    response = await _merge(db, project)
+    assert response.accepted
+    await _still_held(db, task_id, approval_id)
+    refusal = await _refusal(db, task_id)
+    assert refusal["code"] == "held_acceptance_close_failed" and "RuntimeError" in refusal["message"]
+    assert "secret-host" not in json.dumps(refusal)
+
+    # The next merge observation tries again and closes it once the error is gone.
+    monkeypatch.setattr(TaskService, "change_status", change_status)
+    assert (await _merge(db, project, delivery="redelivered")).accepted
+    assert (await db.get(Task, task_id)).status == "closed"
+    assert (await db.get(TaskMergeApproval, approval_id)).state == "closed"
 
 
 @databases
