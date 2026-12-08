@@ -123,8 +123,9 @@ def require_workspace_admin_authority(authority, *, write=True):
     """Refuse a credential that is not a workspace admin for this read or write."""
     if not is_workspace_admin(authority, write=write):
         if authority is not None and authority.local_admin_confirmed and not authority.read_only:
-            # A confirmed trusted-local session sent an admin write without its CSRF token.
-            raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
+            # A confirmed trusted-local session sent an admin write that failed the
+            # request-integrity check: a disallowed origin or no CSRF token.
+            raise local_integrity_refusal(authority)
         raise AuthorityError("operator_required", "Workspace operator permission is required.")
     return authority
 
@@ -193,7 +194,7 @@ def require_step_up(request, authority, relative):
         return
     if authority.kind == "local" and authority.principal_id is None:
         if authority.local_admin_confirmed and not authority.local_admin:
-            raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
+            raise local_integrity_refusal(authority)
         if not admin_elevation.step_up_enabled():
             if not authority.local_admin:
                 raise AuthorityError("operator_required", "Workspace operator permission is required.")
@@ -228,19 +229,63 @@ def public_capability(path, method):
     return False
 
 
-def local_request_integrity(request, session):
-    """Whether a write from a confirmed trusted-local session carries its CSRF token.
+ORIGIN_NOT_ALLOWED = "origin_not_allowed"
+CSRF_MISSING = "csrf_missing"
+# The received Origin is echoed in a refusal; a longer header is cut to this length.
+ECHOED_ORIGIN_LIMIT = 200
 
-    Admin access of such a session applies to a write only with the token, sent
-    from an allowed or the server's own origin; without it the write is an
-    ordinary local write.
+
+def request_integrity_reason(request, session, *, own_origin=False):
+    """Why a cookie-session write fails the request-integrity check, or None when it passes.
+
+    ``origin_not_allowed``: the Origin header names an origin outside CORS_ORIGINS
+    (and, with ``own_origin``, not the server's own host). ``csrf_missing``: the
+    request does not carry the session's CSRF token (absent or not matching).
     """
     from urllib.parse import urlsplit
-    supplied = request.headers.get("X-CSRF-Token", "")
     origin = request.headers.get("Origin")
-    allowed_origin = (not origin or origin in get_settings().cors_origins
-                      or urlsplit(origin).netloc == request.headers.get("Host"))
-    return bool(allowed_origin and session.csrf_token and same_secret(supplied, session.csrf_token))
+    if origin and origin not in get_settings().cors_origins and not (
+            own_origin and urlsplit(origin).netloc == request.headers.get("Host")):
+        return ORIGIN_NOT_ALLOWED
+    if not session.csrf_token or not same_secret(request.headers.get("X-CSRF-Token", ""), session.csrf_token):
+        return CSRF_MISSING
+    return None
+
+
+def request_integrity_refusal(reason, origin, *, own_origin=False):
+    """The request_integrity_required refusal, naming which half of the check failed.
+
+    The code stays the same for every cause, so clients that read it keep working;
+    ``reason`` names the cause and, for a disallowed origin, ``origin`` the Origin
+    header received. The session's CSRF token is never echoed.
+    """
+    if reason == ORIGIN_NOT_ALLOWED:
+        shown = (origin or "")[:ECHOED_ORIGIN_LIMIT]
+        allowed = "an origin listed in the server's CORS_ORIGINS setting" + (" or its own address" if own_origin else "")
+        return AuthorityError(
+            "request_integrity_required",
+            f"This change came from {shown}, which the server does not allow. Open WorkChord from {allowed} and reload"
+            " your session; if this is how you reach WorkChord, add it to CORS_ORIGINS and restart the server.",
+            extra={"reason": ORIGIN_NOT_ALLOWED, "origin": shown})
+    return AuthorityError("request_integrity_required",
+                          "This change did not carry your session's request token. Reload your session before submitting it.",
+                          extra={"reason": CSRF_MISSING})
+
+
+def local_integrity_refusal(authority):
+    """The refusal for a confirmed trusted-local admin write that failed the integrity check."""
+    reason, origin = authority.local_integrity or (CSRF_MISSING, None)
+    return request_integrity_refusal(reason, origin, own_origin=True)
+
+
+def local_request_integrity(request, session):
+    """Why a write from a confirmed trusted-local session is not an admin write, or None.
+
+    Admin access of such a session applies to a write only with its CSRF token,
+    sent from an allowed or the server's own origin; without it the write is an
+    ordinary local write, and an admin write is refused with the returned reason.
+    """
+    return request_integrity_reason(request, session, own_origin=True)
 
 
 async def resolve_http_identity(request, db):
@@ -324,19 +369,22 @@ async def resolve_http_identity(request, db):
         raise AuthorityError("conflicting_credentials", "Use one account or agent credential per request.", 401)
     authority = contexts[0] if contexts else None
     if cookie_session is not None and cookie_session.principal_id is not None and request.method not in {"GET", "HEAD", "OPTIONS"}:
-        supplied = request.headers.get("X-CSRF-Token", "")
-        origin = request.headers.get("Origin")
-        if origin and origin not in settings.cors_origins or not cookie_session.csrf_token or not same_secret(supplied, cookie_session.csrf_token):
-            raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
+        failure = request_integrity_reason(request, cookie_session)
+        if failure is not None:
+            raise request_integrity_refusal(failure, request.headers.get("Origin"))
     if authority is None and settings.workchord_auth_mode == "trusted_local":
         confirmed = (cookie_session is not None and cookie_session.principal_id is None and not cookie_session.read_only
                      and cookie_session.local_admin_confirmed_at is not None)
+        integrity = None
+        if confirmed and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            failure = local_request_integrity(request, cookie_session)
+            integrity = (failure, request.headers.get("Origin")) if failure is not None else None
         authority = Authority(None, "local", session_id=cookie_session.id if cookie_session else None, local=True,
                               profile_id=cookie_session.local_profile_id if cookie_session else None,
                               read_only=cookie_session is not None and cookie_session.read_only,
                               local_admin_confirmed=confirmed,
-                              local_admin=confirmed and (request.method in {"GET", "HEAD", "OPTIONS"}
-                                                         or local_request_integrity(request, cookie_session)),
+                              local_admin=confirmed and integrity is None,
+                              local_integrity=integrity,
                               elevated_until=cookie_session.elevated_until if confirmed else None)
     if authority is not None:
         reason = request.headers.get("X-Command-Reason")

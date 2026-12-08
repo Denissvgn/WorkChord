@@ -386,11 +386,21 @@ async def test_a_trusted_local_browser_is_not_admin_before_a_local_code(local_st
         assert (await browser.get("/api/auth/principals")).status_code == 200
 
         # An admin write must carry the session's CSRF token (and come from an allowed origin).
-        for headers in ({}, {"X-CSRF-Token": "wrong"}, {"X-CSRF-Token": csrf, "Origin": "https://attacker.example"}):
-            result = await browser.post("/api/auth/sessions/cleanup", headers=headers)
-            assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required", headers
-            result = await browser.put(principal_write[0], json=principal_write[1], headers=headers)
-            assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required", headers
+        # The refusal keeps its code and names the cause; a disallowed origin is echoed, the token never.
+        for headers, reason in (({}, "csrf_missing"), ({"X-CSRF-Token": "wrong"}, "csrf_missing"),
+                                ({"X-CSRF-Token": csrf, "Origin": "https://attacker.example"}, "origin_not_allowed"),
+                                ({"Origin": "https://attacker.example"}, "origin_not_allowed")):
+            for result in (await browser.post("/api/auth/sessions/cleanup", headers=headers),
+                           await browser.put(principal_write[0], json=principal_write[1], headers=headers)):
+                detail = result.json()["detail"]
+                assert result.status_code == 403 and detail["code"] == "request_integrity_required", headers
+                assert detail["reason"] == reason, (headers, detail)
+                assert csrf not in result.text
+                if reason == "origin_not_allowed":
+                    assert detail["origin"] == "https://attacker.example"
+                    assert "https://attacker.example" in detail["message"] and "CORS_ORIGINS" in detail["message"]
+                else:
+                    assert "origin" not in detail
         signed = {"X-CSRF-Token": csrf, "Origin": "https://test"}
         assert (await browser.post("/api/auth/sessions/cleanup", headers=signed)).status_code == 200
         assert (await browser.put(principal_write[0], json=principal_write[1], headers=signed)).status_code == 200
@@ -471,6 +481,7 @@ async def test_a_non_ascii_csrf_token_or_key_is_an_ordinary_refusal(managed_stor
     async with client(tokens[0], **{"X-CSRF-Token": NON_ASCII, "Origin": "https://test"}) as admin:
         result = await admin.post("/api/auth/sessions/cleanup")
         assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required"
+        assert result.json()["detail"]["reason"] == "csrf_missing"
     async with client(**{"X-Admin-API-Key": NON_ASCII}) as key:
         assert (await key.get("/api/auth/principals")).status_code == 401
 
@@ -481,6 +492,7 @@ async def test_a_non_ascii_csrf_token_from_a_local_admin_is_an_ordinary_refusal(
         assert (await browser.post("/api/auth/local-admin/confirm", json={"code": await mint(factory)})).status_code == 200
         result = await browser.post("/api/auth/sessions/cleanup", headers={"X-CSRF-Token": NON_ASCII})
         assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required"
+        assert result.json()["detail"]["reason"] == "csrf_missing"
 
 
 async def test_a_local_code_expires_and_wrong_codes_are_rate_limited(local_store, clock):

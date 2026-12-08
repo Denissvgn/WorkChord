@@ -61,6 +61,9 @@ class Authority:
     # Whether that confirmed admin access applies to this request: a write must
     # also carry the session's CSRF token.
     local_admin: bool = False
+    # Why a confirmed trusted-local write is not admin: the request-integrity
+    # reason (origin_not_allowed or csrf_missing) and the Origin header it came with.
+    local_integrity: tuple[str, str | None] | None = None
     # An agent's admin:read on one of the listed admin reads, for this request
     # only: it reads like an admin and changes nothing (app.admin_read).
     admin_read: bool = False
