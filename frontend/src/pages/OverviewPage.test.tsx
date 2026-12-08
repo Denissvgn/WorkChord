@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../test/adminAccessMock';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -26,7 +27,7 @@ const api = vi.hoisted(() => ({
 }));
 const access = vi.hoisted(() => ({ hasAdminAccess: true }));
 
-vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.hasAdminAccess }) }));
+vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess(access), useKeylessReader: () => keylessReader({ workViews: access.hasAdminAccess }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
 vi.mock('../services/iterationService', () => ({

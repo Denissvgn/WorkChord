@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../../test/adminAccessMock';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { localIdentity } from '../../test/identityFixtures';
@@ -27,7 +28,7 @@ vi.mock('../../services/agentService', () => ({
 }));
 vi.mock('../../hooks/useAdminAccess', () => ({
     useAdminAccess: useAdminAccessMock,
-    useKeylessReader: () => ({ settings: false, workViews: false }),
+    useKeylessReader: () => keylessReader({ settings: false, workViews: false }),
 }));
 
 const statusFixture: AgentTeamStatus = {
@@ -130,7 +131,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('does not invent setup completion before status is confirmed', () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
 
         renderWithProviders(<AgentManifestWorkflow />);
@@ -150,7 +151,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('separates configured topology, read-only authority, and blocked runtime for a PM', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
 
         renderWithProviders(<AgentManifestWorkflow />, { identity: localIdentity() });
 
@@ -199,7 +200,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     it('keeps last-confirmed evidence visible while status refreshes', async () => {
         const user = userEvent.setup();
         let resolveRefresh: ((value: AgentTeamStatus) => void) | undefined;
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
 
         renderWithProviders(<AgentManifestWorkflow />);
 
@@ -223,7 +224,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('explains runtime blockers with localized recovery labels and secondary codes', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         const codes = ['actor_not_active', 'role_package_not_acknowledged', 'runtime_unobserved', 'stored_contract_outdated'];
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, blocker_codes: codes });
         renderWithProviders(<AgentManifestWorkflow />);
@@ -245,7 +246,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('keeps the current blocker and runtime recovery reachable outside desktop rails', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
 
         renderWithProviders(<AgentManifestWorkflow />);
 
@@ -295,7 +296,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('announces complete setup without leaving a false current check', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             topology_state: 'active',
@@ -344,7 +345,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('shows the labeled secret-free editor and exact planning actions to an operator', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -373,7 +374,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('keeps shell landmarks page-owned and every exposed role uniquely named', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -430,7 +431,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     it('freezes the validated snapshot while validation is pending', async () => {
         const user = userEvent.setup();
         let resolveValidation: ((value: unknown) => void) | undefined;
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -480,7 +481,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('clears a corrected local editor error immediately', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -512,7 +513,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('keeps member configuration, lifecycle, observation, and runtime facts separate', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             members: [{
@@ -637,7 +638,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('keeps runtime disclosures unique when display names collide', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             members: [
@@ -663,7 +664,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('names a member the plan leaves unchanged although its key delivery is unconfirmed', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
             schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
@@ -692,7 +693,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('requires the current server action and explicit confirmation before apply', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -910,7 +911,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     it('renders a late plan without stealing focus from a newer operator action', async () => {
         const user = userEvent.setup();
         let resolvePlan: ((value: unknown) => void) | undefined;
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -974,7 +975,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('keeps focus on the initiating control when plan creation fails', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({
             ...statusFixture,
             can_mutate: true,
@@ -1026,7 +1027,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     it('keeps status retry mounted and focuses the recovered workflow', async () => {
         const user = userEvent.setup();
         let resolveStatus: ((value: AgentTeamStatus) => void) | undefined;
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         agentServiceMock.getAgentTeamStatus
             .mockRejectedValueOnce(new Error('status unavailable'))
             .mockReturnValueOnce(new Promise(resolve => {
@@ -1058,7 +1059,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 
     it('renders stale and blocked server failures as an accessible alert', async () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockRejectedValue(
             new Error('agent_team_topology_revision_conflict'),
         );
@@ -1082,7 +1083,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
 describe('AgentManifestWorkflow applied team versus draft', () => {
     beforeEach(() => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: null });
     });
@@ -1191,7 +1192,7 @@ describe('AgentManifestWorkflow guided start', () => {
         workers: [{ actor_key: 'backend-worker', display_name: 'Backend Implementation Runtime', role: 'worker' }], verifiers: [] };
 
     beforeEach(() => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template });
     });

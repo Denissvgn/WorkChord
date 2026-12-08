@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import type {
     OutboundWebhookDelivery,
     OutboundWebhookTarget,
@@ -76,7 +77,7 @@ const deliveryFixture = (
 describe('OutboundWebhooksPanel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         outboundWebhookServiceMock.getTargets.mockResolvedValue([
             targetFixture(1),
             targetFixture(2),
