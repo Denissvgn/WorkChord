@@ -189,6 +189,36 @@ names the verified recovery point that an existing database needs before its
 migration. After a run, `scripts/server/write_deployment_record.py` writes a
 record that names every service's image.
 
+## Upgrading a deployment that edited its scheduling rules
+
+Scheduling rules are stored in the database from this version on. The file
+`backend/app/config/scheduling_rules.yaml` only holds the shipped defaults and
+the server never writes it. Earlier versions rewrote that file whenever an
+administrator pressed Save under Settings, scheduling rules, so a deployment
+that ever saved rules has an edited file that an upgrade does not carry over.
+There is no automatic import: in the container image the upgrade replaces the
+file, so there is nothing left to read afterwards.
+
+1. Find out whether the rules were edited. Compare the running file with the
+   one shipped in the new release: `sha256sum` of
+   `app/config/scheduling_rules.yaml` inside the backend container (under the
+   installed package directory) against `sha256sum backend/app/config/scheduling_rules.yaml`
+   in a checkout of the release tag. In a source checkout,
+   `git diff --stat -- backend/app/config/scheduling_rules.yaml` shows the edit.
+   If the files are identical, nothing needs to be done.
+2. Before upgrading, note the current rules: open Settings, scheduling rules and
+   write the values down, or save the response of `GET /api/scheduling-rules`
+   to a file. A source checkout may also copy the edited file aside.
+3. Upgrade as usual.
+4. Open Settings, scheduling rules, enter the noted values again and press
+   Save. The page then shows the source "Database" and the rules survive later
+   upgrades. A source checkout can then restore the file with
+   `git checkout -- backend/app/config/scheduling_rules.yaml`, which also
+   clears the dirty-checkout refusal.
+5. Reset on the same page returns to the shipped defaults at any time. If the
+   page shows "Stored rules unusable, defaults active", the stored value failed
+   validation; Save valid rules or Reset to clear it.
+
 ## Recording the deployment on its release
 
 The script can record an accepted deployment in the deployment history of a

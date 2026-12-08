@@ -3940,8 +3940,8 @@ export const englishResources = {
                 loadFailed: 'Failed to load scheduling rules.',
                 newPassDescription: 'New scheduling pass',
                 sourceValues: {
-                    yaml: 'YAML file',
                     database: 'Database',
+                    database_invalid: 'Stored rules unusable, defaults active',
                     defaults: 'Defaults',
                     unknown: 'unknown',
                 },

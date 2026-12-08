@@ -106,3 +106,20 @@ async def test_two_workers_see_the_same_rules_after_a_write_and_after_a_reset(de
     assert second.source == "defaults"
     assert second.get_rules_as_dict() == first.get_rules_as_dict()
     assert len(second.get_scheduling_passes()) > 1
+
+
+async def test_a_stored_override_that_cannot_be_used_is_reported(delivery_store):
+    factory, _, _ = delivery_store
+    service = SchedulingRulesService(YAML_PATH)
+    async with factory() as db:
+        rules = service.get_rules_as_dict()
+        rules["effort_modifiers"][0]["formula"] = "__import__('os').system('x')"
+        db.add(SystemSetting(key=SCHEDULING_RULES_SETTING_KEY, category="scheduling", is_secret=False, value_json=rules))
+        await db.commit()
+    async with factory() as db:
+        await service.refresh(db)
+    assert service.source == "database_invalid"
+    assert len(service.get_scheduling_passes()) > 1
+    async with factory() as db:
+        await service.reset_to_defaults(db)
+    assert service.source == "defaults"

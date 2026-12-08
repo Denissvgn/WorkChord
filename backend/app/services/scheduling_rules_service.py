@@ -117,6 +117,7 @@ class SchedulingRulesService:
         self._default_rules: Optional[SchedulingRules] = None
         self._override_fingerprint: Optional[str] = None
         self._using_override = False
+        self._override_invalid = False
         self._load_rules()
 
     @classmethod
@@ -431,7 +432,9 @@ class SchedulingRulesService:
         if stored is None:
             self._rules = self._default_rules
             self._using_override = False
+            self._override_invalid = False
         else:
+            self._override_invalid = False
             self._rules = self._parse_rules(stored)
             self._using_override = True
         self._override_fingerprint = self._fingerprint(stored)
@@ -445,7 +448,14 @@ class SchedulingRulesService:
 
     @property
     def source(self) -> str:
-        """Where the active rules come from: 'database' or 'defaults'."""
+        """Where the active rules come from.
+
+        'database' for a valid stored override, 'defaults' for the shipped file, and
+        'database_invalid' when a stored override exists but cannot be used (the
+        shipped defaults are active until it is saved again or reset).
+        """
+        if self._override_invalid:
+            return "database_invalid"
         return "database" if self._using_override else "defaults"
 
     @staticmethod
@@ -480,6 +490,7 @@ class SchedulingRulesService:
                 exc_info=True,
             )
             self._activate(None)
+            self._override_invalid = True
             self._override_fingerprint = self._fingerprint(stored)
 
     async def save_override(self, db: AsyncSession, data: dict) -> None:

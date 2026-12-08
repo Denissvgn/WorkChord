@@ -3222,8 +3222,8 @@ export const russianResources = {
                 loadFailed: 'Не удалось загрузить правила планирования.',
                 newPassDescription: 'Новый проход планирования',
                 sourceValues: {
-                    yaml: 'YAML-файл',
                     database: 'База данных',
+                    database_invalid: 'Сохранённые правила непригодны, действуют значения по умолчанию',
                     defaults: 'Значения по умолчанию',
                     unknown: 'неизвестно',
                 },
