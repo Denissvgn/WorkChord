@@ -18,6 +18,7 @@ from pydantic import (
 )
 
 from app.schemas.network_access import NetworkAccess
+from app.schemas.project_access import ProjectAccessNotice
 from app.autonomy.canonical import (
     StrictContractModel,
     canonical_json_bytes,
@@ -1174,6 +1175,8 @@ class AgentTeamStatusResponse(AgentTeamSetupModel):
     feature_advertised: bool = True
     caller_binding: Literal["operator", "bound", "unbound"] = "operator"
     roster_scope: Literal["team", "workspace", "none"] = "workspace"
+    # Set only when the caller is an agent whose principal holds no project role.
+    access_notice: ProjectAccessNotice | None = None
 
 
 class AgentTeamSetupReportCounts(AgentTeamSetupModel):

@@ -1149,6 +1149,9 @@ class AgentWorkService:
             running_counts = {
                 actor_id: int(count) for actor_id, count in running_rows
             }
+        from app.project_access import actor_project_access
+
+        project_access = await actor_project_access(self.db, actor_ids)
         roster: list[AgentActorRosterItem] = []
         model_catalog_service = AgentModelCatalogService(self.db)
         for item in actors:
@@ -1194,6 +1197,7 @@ class AgentWorkService:
                         if boundary is not None
                         else None
                     ),
+                    project_access=project_access[item.id],
                 )
             )
         return roster

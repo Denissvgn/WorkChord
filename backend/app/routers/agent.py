@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
+from app.project_access import project_access_notice, with_access_notice
 from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
 from app.http_authority import is_workspace_admin
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
@@ -553,6 +554,7 @@ async def get_agent_capabilities(
         skill_catalog_url=catalog_url,
         skill_discovery_url=discovery_url,
         model_aware_routing=rollout_status.as_dict(),
+        access_notice=project_access_notice(getattr(request.state, "authority", None)),
     )
 
 
@@ -662,6 +664,7 @@ async def get_agent_team_topology(
     response_model=AgentTeamStatusResponse,
 )
 async def get_agent_team_setup_status(
+    request: Request,
     response: Response,
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[
@@ -674,6 +677,7 @@ async def get_agent_team_setup_status(
         result = await service.status(actor, topology_key=topology_key)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
+    result = with_access_notice(result, getattr(request.state, "authority", None))
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Pragma"] = "no-cache"
     return result

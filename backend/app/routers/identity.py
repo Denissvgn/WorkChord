@@ -17,6 +17,7 @@ from app.admin_read import ADMIN_READ_SCOPE
 from app.http_authority import is_agent_admin_session, is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
 from app.models.identity import Principal, WorkspaceMembership, WorkspaceAuthorityState, ProjectMembership, PrincipalProfileLink, CommandAudit
 from app.models.user_session import UserSession
+from app.project_access import NO_PROJECT_MEMBERSHIP, NOTICE_HEADER, project_access_notice
 from app.security import admin_api_key_is_valid, require_admin_api_key
 from app.services.admin_key_usage import admin_key_client_kind, admin_key_usage, record_admin_key_use
 from app.server_features import SERVER_FEATURES
@@ -206,6 +207,10 @@ async def me(request: Request, response: Response, db: Database):
     elif authority is not None and authority.is_local_person:
         profile = await local_work_profile(db, authority.profile_id)
         result["profile"] = {"id": profile.id, "display_name": profile.display_name, "verified": False} if profile else None
+    # An agent whose principal holds no project role learns why it sees nothing, and what to ask for.
+    result["access_notice"] = project_access_notice(authority)
+    if result["access_notice"] is not None:
+        response.headers[NOTICE_HEADER] = NO_PROJECT_MEMBERSHIP
     return result
 
 

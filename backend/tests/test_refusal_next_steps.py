@@ -23,7 +23,7 @@ CODE_SHAPE = re.compile(
     r"""|(?:caller_not_[a-z_]+)|(?:verifier_(?:not|outside)_[a-z_]+)|(?:model_aware_routing_preview_unavailable)"""
     r"""|(?:manual_provenance_[a-z_]+)|(?:provenance_recorder_required)|(?:reviewer_profile_[a-z_]+)"""
     r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required)|(?:prerequisites_not_closed)"""
-    r"""|(?:identity_migration_required))["']""")
+    r"""|(?:identity_migration_required)|(?:no_project_membership))["']""")
 REQUIRED = {
     "verification_publisher_unverifiable", "verification_candidate_unverifiable", "verification_independence_unverifiable",
     "verified_publisher_review_required", "accountable_review_required", "independent_review_required",
@@ -33,7 +33,7 @@ REQUIRED = {
     "owner_acceptance_required", "override_reason_required", "owner_override_not_required", "provenance_recorder_required",
     "manual_provenance_execution_recorded", "manual_provenance_requires_resolved_work", "manual_provenance_pr_not_task_evidence",
     "manual_provenance_executor_unknown", "manual_provenance_executor_outside_project", "manual_provenance_executor_conflict",
-    "manual_provenance_human_recorder_required", "identity_migration_required",
+    "manual_provenance_human_recorder_required", "identity_migration_required", "no_project_membership",
 }
 
 

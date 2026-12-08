@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent_contract import agent_contract_features
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentIdempotencyRecord
+from app.project_access import db_project_access_notice, with_access_notice
 from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentDiscoveryTriageCreate,
@@ -1718,6 +1719,7 @@ async def get_agent_capabilities(
         skill_catalog_url=catalog_url,
         skill_discovery_url=discovery_url,
         model_aware_routing=rollout_status.as_dict(),
+        access_notice=db_project_access_notice(db),
     )
     return response.model_dump(mode="json")
 
@@ -1737,7 +1739,7 @@ async def get_agent_team_setup_status(
 ) -> dict[str, Any]:
     """MCP handler: return the caller's backend-derived topology status."""
     status = await AgentTeamSetupService(db).status(actor)
-    return status.model_dump(mode="json")
+    return with_access_notice(status, db.info.get("authority")).model_dump(mode="json")
 
 
 async def list_agent_actor_roster(

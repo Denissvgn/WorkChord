@@ -456,6 +456,8 @@ export interface AgentActorRosterItem extends AgentActor {
     queued_assignments: number;
     accepted_assignments: number;
     running_runs: number;
+    /** False on a managed server while the actor's principal holds no project role: it then sees nothing. */
+    project_access?: boolean;
 }
 
 export interface TaskDifficultyAxes {

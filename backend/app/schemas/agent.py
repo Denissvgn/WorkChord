@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validat
 
 from app.schemas.agent_routing import AgentModelBindingResponse
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
+from app.schemas.project_access import ProjectAccessNotice
 from app.schemas.request_source import RequestSourceLinkWithSourceResponse
 from app.schemas.task import TaskCreate, TaskResponse, TaskStatus, TaskUpdate
 from app.schemas.triage import TriageItemResponse
@@ -907,6 +908,8 @@ class AgentCapabilitiesResponse(BaseModel):
     skill_catalog_url: Optional[str] = None
     skill_discovery_url: Optional[str] = None
     model_aware_routing: AgentRoutingRolloutStatusResponse
+    # Set only for an agent whose principal holds no project role: why it sees nothing and what to ask for.
+    access_notice: Optional[ProjectAccessNotice] = None
     readiness_semantics: dict[str, str] = Field(default_factory=lambda: {
         "configuration": "actor_and_model_metadata",
         "acknowledgement": "exact_revision_bound_runtime_self_report",
@@ -962,6 +965,9 @@ class AgentActorRosterItem(AgentActorResponse):
     roster_scope: Literal["team", "workspace"] = "workspace"
     topology_key: Optional[str] = None
     topology_revision: Optional[int] = None
+    # Whether the actor's principal reads any project. False on a managed workspace
+    # until it is given a project role; it then sees nothing.
+    project_access: bool = True
 
 
 class AgentDependencyContext(BaseModel):

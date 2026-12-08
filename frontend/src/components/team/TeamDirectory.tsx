@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Bot, User } from 'lucide-react';
+import { AlertTriangle, Bot, User } from 'lucide-react';
 import { teamService } from '../../services/teamService';
 import { agentService } from '../../services/agentService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -102,6 +102,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
+    // On a managed server an agent sees only the projects its principal holds a role in; the server never grants one itself.
+    const withoutProjectRole = rosterState === 'loaded'
+        ? (rosterQuery.data ?? []).filter(actor => actor.project_access === false && actor.lifecycle_state !== 'disabled')
+        : [];
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
     useEffect(() => {
@@ -181,6 +185,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             ) : (
                 <AdminLockedSurface surface="members" headingLevel={2} compact returnFocusTo="team-tab-members" />
             ))}
+            {withoutProjectRole.length > 0 && (
+                <div
+                    className="space-y-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground"
+                    role="status"
+                    data-testid="no-project-role-banner"
+                >
+                    <p className="flex items-center gap-2 font-medium">
+                        <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                        {t('teamPage.noProjectRole.title', { count: withoutProjectRole.length })}
+                    </p>
+                    <p>{t('teamPage.noProjectRole.body')}</p>
+                    <p>{t('teamPage.noProjectRole.agents', { names: withoutProjectRole.map(actor => actor.display_name).join(', ') })}</p>
+                    <p>{t('teamPage.noProjectRole.step')}</p>
+                    <ButtonLink variant="secondary" to="/settings?tab=access">{t('teamPage.noProjectRole.openAccess')}</ButtonLink>
+                </div>
+            )}
             {rows.length === 0 ? (
                 <NextStepEmptyState
                     title={t('teamPage.emptyTitle')}

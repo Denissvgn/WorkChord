@@ -124,6 +124,33 @@ describe('Team page', () => {
         expect(idle.getByText('No model')).toBeVisible();
     });
 
+    it('counts the agents that have no project role and names the Settings, Access step', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({ project_access: false }),
+            actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, project_access: false }),
+            actor({ id: 11, name: 'member', display_name: 'Member Agent', profile_id: null, project_access: true }),
+            actor({ id: 12, name: 'old', display_name: 'Old Agent', profile_id: null, enabled: false, lifecycle_state: 'disabled', project_access: false }),
+        ]);
+        renderTeam();
+
+        const banner = await screen.findByTestId('no-project-role-banner');
+        expect(banner).toHaveTextContent('2 agents have no project role');
+        expect(banner).toHaveTextContent('Agents: Builder, Idle Agent');
+        expect(banner).toHaveTextContent('never grants a role by itself');
+        expect(banner).toHaveTextContent('PUT /api/auth/project-members/{project_id}/{principal_id}');
+        expect(within(banner).getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
+    });
+
+    it('shows no project role banner when every agent holds a role', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ project_access: true }), actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3 })]);
+        renderTeam();
+
+        await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+        expect(screen.queryByTestId('no-project-role-banner')).not.toBeInTheDocument();
+    });
+
     it('shows the bound default model of an agent waiting to be connected from the roster alone, in the row and the drawer', async () => {
         grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([actor({
