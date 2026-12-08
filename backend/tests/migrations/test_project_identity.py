@@ -240,6 +240,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column) == {"type": {"family": "text"}, "nullable": True}
         for column in ("runtime_identity_changed_at", "rejected_runtime_instance_at"):
             assert members.pop(column)["nullable"] is True
+        # A later revision remembers the privileged extra scopes an operator confirmed keeping.
+        assert members.pop("confirmed_privileged_scopes") == {"type": {"family": "text"}, "nullable": False}
         iterations = after_catalog["iterations"]["columns"]
         assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
         assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}

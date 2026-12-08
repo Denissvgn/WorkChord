@@ -772,7 +772,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             i18n.t('agentTeamSetup.planKeepExtraScopes', { name: 'Backend Worker (workchord-backend-worker)', scopes: 'tasks:read' }),
             i18n.t('agentTeamSetup.planPrivilegedExtraScopes', { name: 'Backend Worker (workchord-backend-worker)', scopes: 'tasks:write' }),
         ]);
-        expect(notes[1]).toHaveTextContent('drops them unless you also confirm its keep extra scopes action');
+        expect(notes[1]).toHaveTextContent('drops them; to keep them, confirm and apply its keep extra scopes action');
         // Both scope actions are explicit and each needs its own confirmation.
         for (const [operation, actionId] of [
             ['keepExtraScopes', 'keep-extra-scopes-backend-worker'],

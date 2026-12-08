@@ -551,6 +551,14 @@ class AgentTeamTopologyMember(Base):
         UTCDateTime(),
         nullable=True,
     )
+    # JSON list: the privileged scopes beyond the preset (admin, write or execute scopes) that the
+    # operator confirmed keeping for this member's actor. A re-apply keeps these without asking again.
+    confirmed_privileged_scopes: Mapped[str] = mapped_column(
+        Text,
+        default="[]",
+        server_default="[]",
+        nullable=False,
+    )
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime(),
         default=utc_now,

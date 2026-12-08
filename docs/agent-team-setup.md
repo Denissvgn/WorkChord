@@ -439,16 +439,21 @@ alone does not admit a person, because the team is workspace-wide. Pass
   potentially delivered one-time key whose outcome is uncertain.
 - Members omitted from desired state produce disable proposals. Historical
   actors, receipts, assignments, and runs remain intact.
-- Scopes an owner granted to a member's actor beyond its scope preset are not
-  drift. The plan names them in a `keep_extra_scopes` note (read scopes,
-  `admin:read` among them) or a `privileged_extra_scopes` note (`admin` and
-  every scope that writes or executes). An apply that updates or adopts the
-  member rewrites its preset scopes and keeps the read extras; it keeps the
-  privileged extras only when you approve and confirm the member's
-  `keep_extra_scopes` action in the same apply, and drops them otherwise.
-  Extras are removed only through the confirmed `revoke_extra_scopes` action.
-  Every extra scope an apply keeps or removes is recorded in the command audit
-  as `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
+- Read scopes an owner granted to a member's actor beyond its scope preset
+  (`admin:read` among them) are not drift: the plan names them in a
+  `keep_extra_scopes` note and every apply keeps them. Privileged extras
+  (`admin` and every scope that writes or executes) need your confirmation.
+  Until you confirm keeping them, the plan names them in a
+  `privileged_extra_scopes` note, the member's status reports
+  `actor_scope_mismatch`, and the member's action is an update (or adoption)
+  that drops them, even when its manifest entry is unchanged. Confirming the
+  member's `keep_extra_scopes` action, alone or in the same apply, keeps them
+  and is remembered for that member: later plans list them in the
+  `keep_extra_scopes` note and later applies keep them. Extras are removed only
+  through the confirmed `revoke_extra_scopes` action, which also forgets the
+  confirmation, so a scope granted again is asked about again. Every extra
+  scope an apply keeps or removes is recorded in the command audit as
+  `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
 - A PM agent is never routed execution, rework or recovery work, so it may not
   hold `work:execute`: creating a PM actor with it, or changing an actor's role
   or scopes so that a PM holds it, is refused with `pm_work_execute_refused`.

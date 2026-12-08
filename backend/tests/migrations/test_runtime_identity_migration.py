@@ -20,6 +20,8 @@ COLUMNS = {
     "rejected_runtime_instance_id",
     "rejected_runtime_instance_at",
 }
+# Added by later revisions, so the earlier schema has none of them either.
+LATER_COLUMNS = {"confirmed_privileged_scopes"}
 
 
 def filled(table, **values):
@@ -41,7 +43,7 @@ def written_before(table, **values):
             continue
         if column.default is not None:
             row[column.name] = column.default.arg(None) if callable(column.default.arg) else column.default.arg
-    return {name: value for name, value in row.items() if name not in COLUMNS}
+    return {name: value for name, value in row.items() if name not in COLUMNS | LATER_COLUMNS}
 
 
 @pytest.mark.parametrize(
