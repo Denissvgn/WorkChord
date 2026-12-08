@@ -83,8 +83,9 @@ SHARED_OVERCOMMIT = "supplier_quota_shared_overcommit"
 DRIFT = "supplier_quota_drift"
 UNKNOWN = "supplier_quota_unknown"
 QUOTA_ISSUE_CODES = (OVERCOMMITTED, SHARED_OVERCOMMIT, DRIFT, UNKNOWN)
-# Reported for the PM to act on; never a reason to refuse a schedule.
-ADVISORY_ISSUE_CODES = frozenset({DRIFT, UNKNOWN})
+# Reported for the PM to act on; never a reason to refuse a schedule. Saved commitments that already
+# exceeded productive capacity before a publish that adds nothing to them are reported the same way.
+ADVISORY_ISSUE_CODES = frozenset({DRIFT, UNKNOWN, "committed_capacity_preexisting"})
 # Work that is done, or holds no schedule, plans no quota.
 CLOSED_STATUSES = ("resolved", "closed", "postponed")
 HUNDRED = Decimal(100)

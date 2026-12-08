@@ -87,7 +87,9 @@ async def preview_iteration_schedule(
                     task_service, iteration_id, iteration.end_date, data.changes
                 )
 
-            schedule_result = await service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision)
+            # The preview reports the commitment check the publish (Apply) makes.
+            schedule_result = await service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision,
+                                                               check_publish=True)
 
             tasks = await task_service.get_by_iteration(iteration_id)
             gantt_tasks: list[GanttTask] = []

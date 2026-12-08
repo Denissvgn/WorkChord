@@ -163,6 +163,18 @@ export interface CapacityIssueIteration {
     can_close?: boolean;
 }
 
+/** A task whose saved commitment holds hours on the days a commitment issue names. */
+export interface CapacityIssueTask {
+    task_id: number;
+    title: string;
+    status: string;
+    effort_hours: number;
+    iteration_id: number;
+    iteration_name: string;
+    baseline_start_date: string;
+    baseline_end_date: string;
+}
+
 export interface CapacityIssue {
     profile_id: number | null;
     code: string;
@@ -173,6 +185,9 @@ export interface CapacityIssue {
     date_ranges?: { start_date: string; end_date: string }[];
     iterations?: CapacityIssueIteration[];
     hidden_iteration_count?: number;
+    /** Present on saved-commitment issues: the tasks committed on the named days, and how many are in unreadable projects. */
+    tasks?: CapacityIssueTask[];
+    hidden_task_count?: number;
     /** Present on schedule_outside_allocation: the tasks the forecast places beyond the iteration's dates. */
     task_ids?: number[];
     missing_calendar_years?: number[];
