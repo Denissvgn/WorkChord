@@ -299,11 +299,11 @@ no agent loses its work at the switch.
    `PUT /api/auth/project-members/{project_id}/{principal_id}` with
    `{"role": "<project role>", "reason": "<why>"}`; the reason needs at least
    eight characters. Your own key makes this grant on a trusted-local workspace
-   when it holds `planning:write`. Grant roles only to other agents' principals.
-   Never grant one to your own principal: list it, with the role you need
-   (`manager`), for the owner to grant. Each grant is audited. People have no
-   accounts until they sign in after the switch, so their roles wait for the
-   owner.
+   when it holds `planning:write` or `admin`. Grant roles only to other agents'
+   principals. Never grant one to your own principal: list it, with the role
+   you need (`manager`), for the owner to grant. Each grant is audited. People
+   have no accounts until they sign in after the switch, so their roles wait
+   for the owner.
 4. **Confirm the grants.** Each agent's `GET /api/auth/me` now lists the
    project and role in `projects`. On a trusted-local workspace the roster shows
    `project_access: true` for every agent, so it proves nothing yet.
@@ -342,9 +342,8 @@ no agent loses its work at the switch.
      read or report the work as missing.
    - `identity_migration_required` (`503`): the database has no workspace
      operator yet. The deployment operator runs the repair step after the
-     migration step: with `DATABASE_PROCESS_ROLE=repair`,
-     `./scripts/upgrade_database.sh --repairs-only` (Compose runs it as the
-     repair service). Report it to the owner, then repeat the request.
+     migration step; the refusal names it. You do not run it: report the
+     refusal to the owner, then repeat the request once the repair is done.
    - `workspace_role_required`: an agent with the `admin` scope but without the
      `operator` workspace role tried to apply team setup or settle a runtime
      identity change. The refusal names the `principal_id`. Report it to the
