@@ -4,14 +4,18 @@
 Checks relative links only (external URLs, mail links and same-page anchors are
 skipped) in the Markdown files changed between ``BASE_SHA`` and ``HEAD_SHA``.
 Generated wiki pages under ``docs/llm_wiki/`` are left to the wiki tooling.
-Paths can also be passed as arguments, which is how the tests call it.
+Use ``--base`` and ``--head`` (refs or commits, diffed from their merge base) to check
+a committed branch locally; positional paths check exactly those files. Unknown
+options, unresolvable refs and missing paths exit non-zero.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 from classify_change_scope import changed_paths
@@ -41,12 +45,50 @@ def broken_links(root: Path, relative_paths: list[str]) -> list[str]:
     return problems
 
 
+def _commit_exists(ref: str, root: Path) -> bool:
+    try:
+        result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                                cwd=root, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"Could not run git to resolve {ref!r}: {exc}", file=sys.stderr)
+        return False
+    return result.returncode == 0
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Check relative links in the Markdown files changed between two commits.")
+    parser.add_argument("--base", default=None,
+                        help="base commit or ref; the diff is taken from the merge base with --head (default: BASE_SHA)")
+    parser.add_argument("--head", default=None,
+                        help="head commit or ref (default: HEAD_SHA, else HEAD)")
+    parser.add_argument("paths", nargs="*", help="Markdown paths to check instead of a commit range")
+    return parser.parse_args(argv)
+
+
 def main(argv: list[str]) -> int:
+    args = parse_args(argv)
     root = Path.cwd()
-    if argv:
-        paths = argv
+    if args.paths:
+        if args.base is not None or args.head is not None:
+            print("Pass either paths or --base/--head, not both", file=sys.stderr)
+            return 1
+        missing = [p for p in args.paths if not (root / p).exists()]
+        for path in missing:
+            print(f"Path does not exist: {path}", file=sys.stderr)
+        if missing:
+            return 1
+        paths = args.paths
     else:
-        paths = changed_paths(os.environ.get("BASE_SHA", ""), os.environ.get("HEAD_SHA", ""))
+        base = args.base if args.base is not None else os.environ.get("BASE_SHA", "")
+        head = args.head if args.head is not None else (os.environ.get("HEAD_SHA") or "HEAD")
+        if not base:
+            print("No base commit: pass --base or set BASE_SHA", file=sys.stderr)
+            return 1
+        for label, ref in (("base", base), ("head", head)):
+            if not _commit_exists(ref, root):
+                print(f"Cannot resolve {label} {ref!r} to a commit; fetch it first", file=sys.stderr)
+                return 1
+        paths = changed_paths(base, head)
         if paths is None:
             print("Could not determine the changed files", file=sys.stderr)
             return 1
