@@ -255,6 +255,21 @@ async def test_managed_mode_rejects_missing_forged_and_conflicting_identity(mana
         assert response.json()["detail"]["code"] == "conflicting_credentials"
 
 
+async def test_admin_call_before_the_identity_repair_names_the_repairs_only_step(managed_store):
+    factory, _, _, _ = managed_store
+    async with factory() as db:
+        state = await db.get(WorkspaceAuthorityState, 1)
+        state.operator_principal_id = None
+        await db.commit()
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator:
+        response = await operator.get("/api/projects")
+    assert response.status_code == 503
+    detail = response.json()["detail"]
+    assert detail["code"] == "identity_migration_required"
+    assert detail["next_step"]["kind"] == "run_repairs_only"
+    assert "--repairs-only" in detail["next_step"]["message"]
+
+
 async def test_project_reads_hide_unrelated_ids_counts_and_people(managed_store):
     _, scenario, tokens, _ = managed_store
     async with client(tokens[0]) as first:

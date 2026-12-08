@@ -22,7 +22,8 @@ CODE_SHAPE = re.compile(
     r"""["']((?:verification_[a-z_]+)|(?:[a-z_]+_review_required)|(?:[a-z_]+_unverifiable)|(?:[a-z_]*outside_topology)"""
     r"""|(?:caller_not_[a-z_]+)|(?:verifier_(?:not|outside)_[a-z_]+)|(?:model_aware_routing_preview_unavailable)"""
     r"""|(?:manual_provenance_[a-z_]+)|(?:provenance_recorder_required)|(?:reviewer_profile_[a-z_]+)"""
-    r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required)|(?:prerequisites_not_closed))["']""")
+    r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required)|(?:prerequisites_not_closed)"""
+    r"""|(?:identity_migration_required))["']""")
 REQUIRED = {
     "verification_publisher_unverifiable", "verification_candidate_unverifiable", "verification_independence_unverifiable",
     "verified_publisher_review_required", "accountable_review_required", "independent_review_required",
@@ -32,7 +33,7 @@ REQUIRED = {
     "owner_acceptance_required", "override_reason_required", "owner_override_not_required", "provenance_recorder_required",
     "manual_provenance_execution_recorded", "manual_provenance_requires_resolved_work", "manual_provenance_pr_not_task_evidence",
     "manual_provenance_executor_unknown", "manual_provenance_executor_outside_project", "manual_provenance_executor_conflict",
-    "manual_provenance_human_recorder_required",
+    "manual_provenance_human_recorder_required", "identity_migration_required",
 }
 
 
@@ -153,3 +154,9 @@ def test_the_rollout_refusal_keeps_its_readiness_detail_and_gains_the_next_step(
                                       effective_mode=status.effective_mode.value, blocker_codes=list(status.blocker_codes))
     detail = error.detail()
     assert detail["effective_mode"] == "off" and detail["next_step"]["kind"] == "ready_routing_topology"
+
+
+def test_identity_migration_refusal_names_the_repairs_only_step():
+    step = AuthorityError("identity_migration_required", "Apply the identity migration first.", 503).detail()["next_step"]
+    assert (step["kind"], step["authority"]) == ("run_repairs_only", "deployment_operator")
+    assert "./scripts/upgrade_database.sh --repairs-only" in step["message"]
