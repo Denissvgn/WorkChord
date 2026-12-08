@@ -1369,6 +1369,7 @@ async def test_unrelated_unconfirmed_delivery_warns_without_blocking(
             "actor_key": stuck_key,
             "actor_name": stuck["actor_name"],
             "display_name": stuck["display_name"],
+            "scopes": None,
         }
     ]
     # The warning is covered by the plan digest.
@@ -1594,10 +1595,269 @@ async def test_an_existing_link_to_a_persons_profile_is_kept_and_named_in_a_plan
     assert all(action.blocker_code != "agent_profile_is_person" for action in plan.actions)
     assert [warning.model_dump() for warning in plan.warnings] == [{
         "code": "agent_profile_is_person", "actor_key": worker.actor_key,
-        "actor_name": worker.actor_name, "display_name": worker.display_name,
+        "actor_name": worker.actor_name, "display_name": worker.display_name, "scopes": None,
     }]
     # The actor that already has the link keeps it; any other actor would be a new link.
     assert (await service._resolve_profile(worker, linked_actor=actor)).id == profile.id
     with pytest.raises(AgentTeamSetupConflictError) as refused:
         await service._resolve_profile(worker)
     assert refused.value.code == "agent_profile_is_person"
+
+
+async def _worker_actor(db_session: AsyncSession, manifest: AgentTeamMaster) -> AgentActor:
+    worker = manifest.workers[0]
+    return (await db_session.execute(select(AgentActor).where(AgentActor.name == worker.actor_name))).scalar_one()
+
+
+async def _grant_extras(db_session: AsyncSession, actor: AgentActor, *extras: str) -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    # An owner granted these on top of the preset after the team was applied.
+    actor.scopes = json.dumps([*ROLE_SCOPE_PRESETS["worker-v1"], *extras])
+    actor.queue_revision += 1
+    await db_session.commit()
+
+
+def _renamed_worker(manifest: AgentTeamMaster, name: str) -> AgentTeamMaster:
+    payload = manifest.model_dump(mode="json")
+    payload["workers"][0]["display_name"] = name
+    return AgentTeamMaster.model_validate(payload)
+
+
+async def _apply_plan(
+    service: AgentTeamSetupService, manifest: AgentTeamMaster, revision: int, key: str,
+    approve: tuple[str, ...], confirm: tuple[str, ...] = (),
+):
+    plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=revision))
+    return await service.apply(
+        operator(),
+        AgentTeamApplyRequest(
+            manifest=manifest, expected_topology_revision=revision, plan_digest=plan.plan_digest,
+            approved_action_ids=approve, confirmed_action_ids=confirm,
+        ),
+        command=AgentPlanningCommandContext(idempotency_key=key, rationale="Re-apply the team setup", correlation_id=key),
+    )
+
+
+async def _extra_scope_audits(db_session: AsyncSession) -> list[tuple[str, list[str], str]]:
+    from app.models.identity import CommandAudit
+    rows = (await db_session.scalars(select(CommandAudit).where(CommandAudit.action.in_(
+        ["agent_extra_scopes_kept", "agent_extra_scopes_revoked"])).order_by(CommandAudit.id))).all()
+    return [(row.action, row.details["scopes"], row.details["reason"]) for row in rows]
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_reapply_keeps_non_privileged_extras_and_reports_them_in_the_plan(
+    db_session: AsyncSession,
+) -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "extra-scopes-non-privileged")
+    worker = manifest.workers[0]
+    actor = await _worker_actor(db_session, manifest)
+    await _grant_extras(db_session, actor, "tasks:read", "admin:read")
+
+    # Unchanged team: the extras are not drift; a note names them and only an explicit action revokes them.
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert "actor_scope_mismatch" not in plan.blocker_codes
+    by_id = {action.action_id: action for action in plan.actions}
+    assert by_id[f"no-change-{worker.actor_key}"].operation == "no_change"
+    assert f"keep-extra-scopes-{worker.actor_key}" not in by_id
+    revoke = by_id[f"revoke-extra-scopes-{worker.actor_key}"]
+    assert (revoke.operation, revoke.before, revoke.after) == (
+        "revoke_extra_scopes", {"scopes": ["admin:read", "tasks:read"]}, {"scopes": []})
+    assert revoke.requires_explicit_confirmation and revoke.authority_change
+    assert [(warning.code, warning.actor_key, warning.scopes) for warning in plan.warnings] == [
+        ("keep_extra_scopes", worker.actor_key, ("admin:read", "tasks:read"))]
+    status = await service.status(admin, topology_key=manifest.topology_key)
+    member = next(item for item in status.members if item.actor_key == worker.actor_key)
+    assert "actor_scope_mismatch" not in member.blocker_codes
+
+    # A changed member is rewritten from its preset and keeps the extras without a confirmation.
+    renamed = _renamed_worker(manifest, "Renamed worker")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=renamed, expected_topology_revision=1))
+    update = next(action for action in plan.actions if action.actor_key == worker.actor_key)
+    assert update.operation == "update_member"
+    assert not update.requires_explicit_confirmation
+    assert {action.operation for action in plan.actions if action.actor_key == worker.actor_key} == {
+        "update_member", "revoke_extra_scopes"}
+    applied = await _apply_plan(service, renamed, 1, "extra-scopes-non-privileged-update", (update.action_id,))
+    # Leaving the optional revoke unapproved is not unfinished work.
+    assert applied.status == "completed"
+    assert applied.pending_action_ids == ()
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == [*ROLE_SCOPE_PRESETS["worker-v1"], "admin:read", "tasks:read"]
+    assert actor.display_name == "Renamed worker"
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_kept", ["admin:read", "tasks:read"], "update_member")]
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_privileged_extras_are_dropped_and_audited_unless_the_plan_confirms_keeping_them(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.agent import TaskEvent
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "extra-scopes-privileged")
+    worker = manifest.workers[0]
+    preset = list(ROLE_SCOPE_PRESETS["worker-v1"])
+    actor = await _worker_actor(db_session, manifest)
+    await _grant_extras(db_session, actor, "tasks:read", "tasks:write", "admin")
+    keep_id = f"keep-extra-scopes-{worker.actor_key}"
+    update_id = f"safe-update-{worker.actor_key}"
+
+    renamed = _renamed_worker(manifest, "Renamed worker")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=renamed, expected_topology_revision=1))
+    by_id = {action.action_id: action for action in plan.actions}
+    assert by_id[update_id].operation == "update_member"
+    keep = by_id[keep_id]
+    assert (keep.operation, keep.before, keep.after) == (
+        "keep_extra_scopes", {"scopes": ["admin", "tasks:write"]}, {"scopes": ["admin", "tasks:write"]})
+    assert keep.requires_explicit_confirmation and keep.authority_change
+    assert by_id[f"revoke-extra-scopes-{worker.actor_key}"].before == {"scopes": ["admin", "tasks:read", "tasks:write"]}
+    assert [(warning.code, warning.scopes) for warning in plan.warnings] == [
+        ("keep_extra_scopes", ("tasks:read",)), ("privileged_extra_scopes", ("admin", "tasks:write"))]
+
+    # Applied without the keep action: the privileged extras drop and are reported.
+    applied = await _apply_plan(service, renamed, 1, "extra-scopes-privileged-dropped", (update_id,))
+    assert applied.status == "completed"
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == [*preset, "tasks:read"]
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_kept", ["tasks:read"], "update_member"),
+        ("agent_extra_scopes_revoked", ["admin", "tasks:write"], "privileged_keep_not_confirmed"),
+    ]
+    events = [json.loads(event.payload) for event in (await db_session.scalars(select(TaskEvent).where(
+        TaskEvent.event_type == "agent.team_setup_action"))).all()]
+    update_event = next(event for event in events if event["action_id"] == update_id)
+    assert update_event["kept_extra_scopes"] == ["tasks:read"]
+    assert update_event["dropped_extra_scopes"] == ["admin", "tasks:write"]
+
+    # Approved but not confirmed: the keep is refused and the extras still drop.
+    await _grant_extras(db_session, actor, "tasks:read", "tasks:write", "admin")
+    renamed_again = _renamed_worker(manifest, "Renamed worker again")
+    unconfirmed = await _apply_plan(
+        service, renamed_again, 2, "extra-scopes-privileged-unconfirmed", (update_id, keep_id))
+    receipts = {receipt.action_id: receipt for receipt in unconfirmed.receipts}
+    assert receipts[keep_id].status == "blocked"
+    assert receipts[keep_id].blocker_code == "explicit_confirmation_required"
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == [*preset, "tasks:read"]
+
+    # Confirmed in the plan: the privileged extras are kept, and that is audited too.
+    await _grant_extras(db_session, actor, "tasks:read", "tasks:write", "admin")
+    renamed_third = _renamed_worker(manifest, "Renamed worker third")
+    confirmed = await _apply_plan(
+        service, renamed_third, 3, "extra-scopes-privileged-confirmed", (update_id, keep_id), (keep_id,))
+    assert confirmed.status == "completed"
+    assert {receipt.action_id: receipt.status for receipt in confirmed.receipts} == {
+        update_id: "applied", keep_id: "applied"}
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == [*preset, "admin", "tasks:read", "tasks:write"]
+    assert (await _extra_scope_audits(db_session))[-1] == (
+        "agent_extra_scopes_kept", ["admin", "tasks:read", "tasks:write"], "update_member")
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_extras_are_removed_only_by_the_confirmed_revoke_action(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.identity import CommandAudit
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "extra-scopes-revoke")
+    worker = manifest.workers[0]
+    actor = await _worker_actor(db_session, manifest)
+    await _grant_extras(db_session, actor, "admin:read", "tasks:write")
+    revoke_id = f"revoke-extra-scopes-{worker.actor_key}"
+
+    unconfirmed = await _apply_plan(service, manifest, 1, "extra-scopes-revoke-unconfirmed", (revoke_id,))
+    assert unconfirmed.status == "blocked"
+    assert unconfirmed.receipts[0].blocker_code == "explicit_confirmation_required"
+    await db_session.refresh(actor)
+    assert "tasks:write" in actor_scopes(actor) and "admin:read" in actor_scopes(actor)
+
+    revoked = await _apply_plan(service, manifest, 1, "extra-scopes-revoke-confirmed", (revoke_id,), (revoke_id,))
+    assert revoked.status == "completed"
+    assert [(receipt.action_id, receipt.status) for receipt in revoked.receipts] == [(revoke_id, "applied")]
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == list(ROLE_SCOPE_PRESETS["worker-v1"])
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_revoked", ["admin:read", "tasks:write"], "revoke_extra_scopes")]
+    # Losing admin:read is audited the way any revocation of it is.
+    assert (await db_session.scalars(select(CommandAudit.action).where(
+        CommandAudit.action == "agent_admin_read_revoked"))).all() == ["agent_admin_read_revoked"]
+    # Nothing is left to report or revoke.
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=2))
+    assert plan.warnings == ()
+    assert {action.operation for action in plan.actions} == {"no_change"}
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_keeping_and_revoking_the_same_extras_together_is_refused(
+    db_session: AsyncSession,
+) -> None:
+    manifest, service, _ = await _apply_example(db_session, example_payload(), "extra-scopes-contradiction")
+    worker = manifest.workers[0]
+    actor = await _worker_actor(db_session, manifest)
+    await _grant_extras(db_session, actor, "tasks:write")
+    renamed = _renamed_worker(manifest, "Renamed worker")
+    both = (f"keep-extra-scopes-{worker.actor_key}", f"revoke-extra-scopes-{worker.actor_key}")
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await _apply_plan(service, renamed, 1, "extra-scopes-contradiction-apply", (f"safe-update-{worker.actor_key}", *both), both)
+    assert refused.value.code == "agent_team_extra_scopes_conflict"
+    await db_session.refresh(actor)
+    assert "tasks:write" in json.loads(actor.scopes)
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones(
+    db_session: AsyncSession,
+) -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest = AgentTeamMaster.model_validate(example_payload())
+    await _catalog_for(db_session, manifest)
+    worker = manifest.workers[0]
+    preset = list(ROLE_SCOPE_PRESETS["worker-v1"])
+    existing = AgentActor(
+        name=worker.actor_name, display_name="Existing worker", api_key_hash=hash_api_key("existing-worker-key"),
+        scopes=json.dumps([*preset, "admin", "planning:read"]), enabled=True, lifecycle_state="active",
+        role="worker", queue_revision=1,
+    )
+    db_session.add(existing)
+    await db_session.commit()
+    service = AgentTeamSetupService(db_session, credential_sink=CapturingCredentialSink())
+
+    plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=0))
+    assert [action.operation for action in plan.actions if action.actor_key == worker.actor_key] == [
+        "adopt_member", "keep_extra_scopes", "revoke_extra_scopes"]
+    member_actions = [action for action in plan.actions if action.operation not in {"keep_extra_scopes", "revoke_extra_scopes"}]
+    applied = await service.apply(
+        operator(),
+        AgentTeamApplyRequest(
+            manifest=manifest, expected_topology_revision=0, plan_digest=plan.plan_digest,
+            approved_action_ids=tuple(action.action_id for action in member_actions),
+            confirmed_action_ids=tuple(
+                action.action_id for action in member_actions if action.requires_explicit_confirmation),
+        ),
+        command=AgentPlanningCommandContext(
+            idempotency_key="extra-scopes-adoption", rationale="Adopt the existing worker",
+            correlation_id="extra-scopes-adoption"),
+    )
+    assert applied.status == "completed"
+    await db_session.refresh(existing)
+    assert actor_scopes(existing) == [*preset, "planning:read"]
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_kept", ["planning:read"], "adopt_member"),
+        ("agent_extra_scopes_revoked", ["admin"], "privileged_keep_not_confirmed"),
+    ]

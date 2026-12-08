@@ -144,6 +144,14 @@ const AGENT_TEAM_OPERATION_KEYS: Record<string, string> = {
     replace_member: 'agentTeamSetup.operations.replaceMember',
     blocked: 'agentTeamSetup.operations.blocked',
     unmanaged: 'agentTeamSetup.operations.unmanaged',
+    keep_extra_scopes: 'agentTeamSetup.operations.keepExtraScopes',
+    revoke_extra_scopes: 'agentTeamSetup.operations.revokeExtraScopes',
+};
+
+// Plan notes naming scopes an owner granted beyond a member's preset.
+const EXTRA_SCOPE_WARNING_KEYS: Record<string, string> = {
+    keep_extra_scopes: 'agentTeamSetup.planKeepExtraScopes',
+    privileged_extra_scopes: 'agentTeamSetup.planPrivilegedExtraScopes',
 };
 
 const AGENT_TEAM_RECONCILIATION_KEYS: Record<
@@ -1307,6 +1315,14 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         {(plan.warnings ?? []).filter(warning => warning.code === 'credential_delivery_uncertain').map(warning => (
                                             <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-delivery-warning">
                                                 {t('agentTeamSetup.planDeliveryWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
+                                            </p>
+                                        ))}
+                                        {(plan.warnings ?? []).filter(warning => EXTRA_SCOPE_WARNING_KEYS[warning.code] && warning.scopes?.length).map(warning => (
+                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-extra-scopes-warning">
+                                                {t(EXTRA_SCOPE_WARNING_KEYS[warning.code], {
+                                                    name: `${warning.display_name} (${warning.actor_name})`,
+                                                    scopes: (warning.scopes ?? []).join(', '),
+                                                })}
                                             </p>
                                         ))}
                                         {planNeedsRationale && (

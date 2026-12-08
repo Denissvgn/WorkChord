@@ -439,6 +439,16 @@ alone does not admit a person, because the team is workspace-wide. Pass
   potentially delivered one-time key whose outcome is uncertain.
 - Members omitted from desired state produce disable proposals. Historical
   actors, receipts, assignments, and runs remain intact.
+- Scopes an owner granted to a member's actor beyond its scope preset are not
+  drift. The plan names them in a `keep_extra_scopes` note (read scopes,
+  `admin:read` among them) or a `privileged_extra_scopes` note (`admin` and
+  every scope that writes or executes). An apply that updates or adopts the
+  member rewrites its preset scopes and keeps the read extras; it keeps the
+  privileged extras only when you approve and confirm the member's
+  `keep_extra_scopes` action in the same apply, and drops them otherwise.
+  Extras are removed only through the confirmed `revoke_extra_scopes` action.
+  Every extra scope an apply keeps or removes is recorded in the command audit
+  as `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
 - Package, profile, binding, credential-delivery, acknowledgement, and
   connection drift remain separate status evidence.
 

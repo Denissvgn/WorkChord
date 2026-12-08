@@ -3024,6 +3024,8 @@ export const englishResources = {
                 planning: 'Creating plan…',
                 planTitle: 'Exact reconciliation actions',
                 planDeliveryWarning: 'The key delivery for {{name}} is still unconfirmed. This plan leaves {{name}} unchanged; to recover it, give it a new credential reference and review the plan again.',
+                planKeepExtraScopes: '{{name}} keeps the scopes an owner granted beyond its preset: {{scopes}}. Only the revoke extra scopes action removes them.',
+                planPrivilegedExtraScopes: '{{name}} holds privileged scopes beyond its preset: {{scopes}}. Applying a change to {{name}} drops them unless you also confirm its keep extra scopes action.',
                 noActions: 'No reconciliation actions are needed.',
                 nothingToApply_one: 'Nothing needs applying: {{count}} member already matches the manifest.',
                 nothingToApply_other: 'Nothing needs applying: all {{count}} members already match the manifest.',
@@ -3210,6 +3212,8 @@ export const englishResources = {
                     replaceMember: 'Replace member',
                     blocked: 'Blocked action',
                     unmanaged: 'Unmanaged member',
+                    keepExtraScopes: 'Keep extra scopes',
+                    revokeExtraScopes: 'Revoke extra scopes',
                 },
                 reconciliationClasses: {
                     create: 'Create',

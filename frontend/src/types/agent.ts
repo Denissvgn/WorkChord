@@ -961,6 +961,8 @@ export interface AgentTeamPlanWarning {
     actor_key: string;
     actor_name: string;
     display_name: string;
+    /** For keep_extra_scopes and privileged_extra_scopes: the scopes beyond the member's preset. */
+    scopes?: string[] | null;
 }
 
 export interface AgentTeamActionReceipt {
