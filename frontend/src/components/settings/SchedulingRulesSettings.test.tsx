@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import type { SchedulingRules, SchedulingRulesResponse } from '../../types/schedulingRules';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { SchedulingRulesSettings } from './SchedulingRulesSettings';
@@ -61,7 +62,7 @@ const responseFixture = (rules = rulesFixture()): SchedulingRulesResponse => ({
 describe('SchedulingRulesSettings', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         schedulingRulesServiceMock.getRules.mockResolvedValue(responseFixture());
         schedulingRulesServiceMock.updateRules.mockImplementation(
             async (rules: SchedulingRules) => responseFixture(rules),

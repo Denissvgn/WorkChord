@@ -15,7 +15,7 @@ from app.models.task_approval import TaskApproval
 from app.services.upgrade_service import alembic_config
 from app.utils.time import utc_now
 
-MIGRATION = importlib.import_module("app.migrations.versions.20261209_0058_task_approvals")
+MIGRATION = importlib.import_module("app.migrations.versions.20261209_0060_task_approvals")
 PREVIOUS, CURRENT = MIGRATION.down_revision, MIGRATION.revision
 
 

@@ -4,73 +4,6 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
-// Reviewed FE-08 inventory. Any count change requires reviewing the file's
-// loading/error/retry/empty or pending/failure policy and updating this record.
-export const REVIEWED_HOOK_COUNTS = {
-    'src/features/timeEntries/useTimeEntries.ts': [1, 0],
-    'src/components/tasks/TimeEntriesPanel.tsx': [3, 2],
-    'src/components/projects/TimeEntriesReport.tsx': [1, 1],
-    'src/components/tasks/PagedTaskBrowser.tsx': [1, 0],
-    'src/pages/MyWorkPage.tsx': [4, 2],
-    'src/components/tasks/TaskDiscussion.tsx': [4, 2],
-    'src/components/tasks/PersonCapacity.tsx': [3, 2],
-    'src/components/tasks/DeliveryDependencies.tsx': [4, 2],
-    'src/components/tasks/BacklogPanel.tsx': [2, 0],
-    'src/components/layout/CommandMenu.tsx': [4, 0],
-    'src/components/gantt/TaskEditDrawer.tsx': [1, 0],
-    'src/components/iteration/IterationForm.tsx': [2, 3],
-    'src/components/iteration/IterationList.tsx': [1, 1],
-    'src/components/labels/LabelSelector.tsx': [2, 0],
-    'src/components/notifications/NotificationsPanel.tsx': [2, 0],
-    'src/components/projects/InitiativeForm.tsx': [1, 2],
-    'src/components/projects/ProjectForm.tsx': [3, 2],
-    'src/components/projects/ProjectIterationsSection.tsx': [1, 2],
-    'src/components/releases/ReleaseForm.tsx': [1, 2],
-    'src/components/requestSources/RequestSourceLinksPanel.tsx': [2, 3],
-    'src/components/settings/EmailSettingsPanel.tsx': [1, 2],
-    'src/components/settings/GitHubSettingsPanel.tsx': [2, 4],
-    'src/components/settings/InterfaceLanguageSettings.tsx': [1, 1],
-    'src/components/settings/OutboundWebhooksPanel.tsx': [2, 6],
-    'src/components/settings/RuntimeConfigSettings.tsx': [1, 4],
-    'src/components/settings/SchedulingRulesSettings.tsx': [1, 2],
-    'src/components/settings/SystemHealthPanel.tsx': [1, 0],
-    'src/components/settings/TemplateLabelSettings.tsx': [2, 9],
-    'src/components/tasks/ImportTasksModal.tsx': [1, 1],
-    'src/components/tasks/KanbanBoard/KanbanBoard.tsx': [3, 1],
-    'src/components/tasks/useSavedViewManager.tsx': [2, 4],
-    'src/components/tasks/StatusChangeControl.tsx': [0, 1],
-    'src/components/tasks/TaskBulkOperationsPanel.tsx': [5, 1],
-    'src/components/tasks/TaskDependencySelector.tsx': [1, 0],
-    'src/components/tasks/TaskFiltersBar.tsx': [4, 0],
-    'src/components/tasks/TaskForm.tsx': [6, 4],
-    'src/components/tasks/TaskList.tsx': [3, 3],
-    'src/components/tasks/TaskTextEditorModal.tsx': [1, 1],
-    'src/components/tasks/TaskTimelinePanel.tsx': [2, 3],
-    'src/components/team/AssigneeRecommendationsPanel.tsx': [1, 0],
-    'src/components/team/ImportTeamModal.tsx': [0, 1],
-    'src/components/capacity/TeamForm.tsx': [1, 2],
-    'src/components/capacity/TeamList.tsx': [4, 1],
-    'src/components/team/TeamDirectory.tsx': [2, 0],
-    'src/components/team/TeamProfileManager.tsx': [0, 7],
-    'src/components/capacity/VacationManager.tsx': [0, 2],
-    'src/i18n/SystemLanguageProvider.tsx': [1, 0],
-    'src/components/layout/AppSidebar.tsx': [1, 0],
-    'src/features/planningMasters/usePlanningNavigationSummary.ts': [2, 0],
-    'src/features/planningMasters/usePlanningReadiness.ts': [6, 0],
-    'src/components/tasks/usePipeline.ts': [1, 0],
-    'src/components/tasks/PipelineTaskEvidence.tsx': [2, 0],
-    'src/pages/AnalyticsPage.tsx': [1, 0],
-    'src/components/settings/WorkCalendarSettings.tsx': [1, 5],
-    'src/pages/GanttPage.tsx': [4, 3],
-    'src/pages/OverviewPage.tsx': [4, 0],
-    'src/pages/PlanSharePage.tsx': [1, 0],
-    'src/pages/ProjectDetailPage.tsx': [7, 6],
-    'src/pages/ProjectReleaseDetailPage.tsx': [3, 1],
-    'src/pages/ProjectsPage.tsx': [4, 1],
-    'src/pages/TasksPage.tsx': [4, 0],
-    'src/pages/TriagePage.tsx': [5, 3],
-};
-
 const HOOK_KINDS = new Map([
     ['useQuery', 'query'],
     ['useQueries', 'query'],
@@ -78,74 +11,6 @@ const HOOK_KINDS = new Map([
     ['useLiveWindow', 'query'],
     ['useMutation', 'mutation'],
 ]);
-
-// Full normalized hook-call fingerprints complement the counts above. This
-// prevents an unreviewed hook from replacing a reviewed hook in the same file
-// while leaving Q/M totals unchanged.
-export const REVIEWED_HOOK_FINGERPRINTS = {
-    'src/features/timeEntries/useTimeEntries.ts': 'b689ed77e0980dbd',
-    'src/components/tasks/TimeEntriesPanel.tsx': 'ec418c8617746822',
-    'src/components/projects/TimeEntriesReport.tsx': 'e713a6d28f0867fa',
-    'src/components/tasks/PagedTaskBrowser.tsx': '5e20eeaf74bec28f',
-    'src/pages/MyWorkPage.tsx': 'f86cbb529ce840e6',
-    'src/components/tasks/TaskDiscussion.tsx': '3eef4282f9fcb368',
-    'src/components/tasks/PersonCapacity.tsx': 'f73547c880d046e2',
-    'src/components/tasks/DeliveryDependencies.tsx': '3c8655faae8b9e52',
-    'src/components/tasks/BacklogPanel.tsx': 'b9aed1daacb99f0a',
-    'src/components/layout/CommandMenu.tsx': '10199ff85ea7e8df',
-    'src/components/gantt/TaskEditDrawer.tsx': '756c8142815e0aad',
-    'src/components/iteration/IterationForm.tsx': 'cd4cd9cbfd648d71',
-    'src/components/iteration/IterationList.tsx': '2c9af61095e84d2b',
-    'src/components/labels/LabelSelector.tsx': 'b27bfa83465539dd',
-    'src/components/notifications/NotificationsPanel.tsx': '6d48fbf5a238b163',
-    'src/components/projects/InitiativeForm.tsx': '247661179bf6c949',
-    'src/components/projects/ProjectForm.tsx': 'af87c769ef9a559f',
-    'src/components/projects/ProjectIterationsSection.tsx': 'd7d5bffa05a82217',
-    'src/components/releases/ReleaseForm.tsx': '91c6487c6874dc84',
-    'src/components/requestSources/RequestSourceLinksPanel.tsx': '8808b501891c1768',
-    'src/components/settings/EmailSettingsPanel.tsx': '5e708d82e35b68d2',
-    'src/components/settings/GitHubSettingsPanel.tsx': 'b2f3e1586849907e',
-    'src/components/settings/InterfaceLanguageSettings.tsx': '37833eab286e1764',
-    'src/components/settings/OutboundWebhooksPanel.tsx': 'a8744630d0d6a843',
-    'src/components/settings/RuntimeConfigSettings.tsx': '0285c40ff1b8d02e',
-    'src/components/settings/SchedulingRulesSettings.tsx': '6f982b278246407d',
-    'src/components/settings/SystemHealthPanel.tsx': 'e843e84c8c183f6d',
-    'src/components/settings/TemplateLabelSettings.tsx': '9e2ebb450efd2f78',
-    'src/components/tasks/ImportTasksModal.tsx': 'eaa4e0db79bcf81a',
-    'src/components/tasks/KanbanBoard/KanbanBoard.tsx': 'aaf1756ea0e0c4d0',
-    'src/components/tasks/useSavedViewManager.tsx': '1bbeb39ebaf10ee3',
-    'src/components/tasks/StatusChangeControl.tsx': '9999ffd7f79d6c9e',
-    'src/components/tasks/TaskBulkOperationsPanel.tsx': 'dc9185f9c2916880',
-    'src/components/tasks/TaskDependencySelector.tsx': 'a95773dee19beda4',
-    'src/components/tasks/TaskFiltersBar.tsx': '137fc349161949ce',
-    'src/components/tasks/TaskForm.tsx': '7787640db6daab9f',
-    'src/components/tasks/TaskList.tsx': '9a72cf5b61f1d183',
-    'src/components/tasks/TaskTextEditorModal.tsx': '1a455f699d3e28df',
-    'src/components/tasks/TaskTimelinePanel.tsx': '7872f24ecad9c45c',
-    'src/components/team/AssigneeRecommendationsPanel.tsx': '8450676dbd07de86',
-    'src/components/team/ImportTeamModal.tsx': 'b0663a95bdbc701e',
-    'src/components/capacity/TeamForm.tsx': '52d7886942492305',
-    'src/components/capacity/TeamList.tsx': '3729e8c0dcce00b3',
-    'src/components/team/TeamDirectory.tsx': 'a7e98c622e688db4',
-    'src/components/team/TeamProfileManager.tsx': '0e987835e0dacd09',
-    'src/components/capacity/VacationManager.tsx': 'f8414b0f137392f9',
-    'src/i18n/SystemLanguageProvider.tsx': '9a0ed9e5f3e0b582',
-    'src/components/layout/AppSidebar.tsx': '78ebdb449b4d7743',
-    'src/features/planningMasters/usePlanningNavigationSummary.ts': 'a3c7904176ba9f46',
-    'src/features/planningMasters/usePlanningReadiness.ts': '2b782515dca8677c',
-    'src/components/tasks/usePipeline.ts': '521455e7005036e2',
-    'src/components/tasks/PipelineTaskEvidence.tsx': '28a0a153997c2cac',
-    'src/pages/AnalyticsPage.tsx': '3670fe84a9253869',
-    'src/components/settings/WorkCalendarSettings.tsx': '792583c5752638ee',
-    'src/pages/GanttPage.tsx': '64b5230667168749',
-    'src/pages/OverviewPage.tsx': '9651876dd0ff9df8',
-    'src/pages/PlanSharePage.tsx': '9e333df62efb5575',
-    'src/pages/ProjectDetailPage.tsx': 'b5affff9731daec0',
-    'src/pages/ProjectReleaseDetailPage.tsx': 'f1c7231c62d3d593',
-    'src/pages/ProjectsPage.tsx': '3dc607312f108bd3',
-    'src/pages/TasksPage.tsx': '826f718625e7f291',
-    'src/pages/TriagePage.tsx': 'b626b02c7e45d11b',
-};
 
 const walkAst = (node, visit) => {
     visit(node);
@@ -253,24 +118,24 @@ export const findHookCalls = (source, fileName = 'source.tsx') => {
             .update(`${kind}:${normalizedSource}`)
             .digest('hex')
             .slice(0, 16);
-        calls.push({ kind, line: line + 1, signature });
+        calls.push({ kind, line: line + 1, signature, text: normalizedSource });
     });
     return calls;
 };
 
-const hookCounts = (source, fileName) => {
-    const calls = findHookCalls(source, fileName);
-    return [
-        calls.filter(call => call.kind === 'query').length,
-        calls.filter(call => call.kind === 'mutation').length,
-    ];
-};
+const defaultBaselinePath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'query-feedback-baseline.json');
 
-export const hookInventoryFingerprint = (source, fileName = 'source.tsx') => crypto
-    .createHash('sha256')
-    .update(findHookCalls(source, fileName).map(call => call.signature).join('|'))
-    .digest('hex')
-    .slice(0, 16);
+/**
+ * The reviewed baseline lives in query-feedback-baseline.json. Each file entry
+ * holds the query/mutation counts, the inventory fingerprint, and the per-call
+ * signatures that let --update show which calls changed.
+ */
+export const loadBaseline = (baselinePath = defaultBaselinePath) => JSON.parse(fs.readFileSync(baselinePath, 'utf8')).files;
+
+export const saveBaseline = (files, baselinePath = defaultBaselinePath) => {
+    const sorted = Object.fromEntries(Object.keys(files).sort().map(key => [key, files[key]]));
+    fs.writeFileSync(baselinePath, `${JSON.stringify({ files: sorted }, null, 2)}\n`);
+};
 
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const target = path.join(directory, entry.name);
@@ -291,46 +156,161 @@ export const validateNewHookAnnotations = source => {
     return errors;
 };
 
-export const checkQueryFeedback = root => {
+const scanSources = root => {
     const sourceRoot = path.join(root, 'src');
-    const errors = [];
-    const seen = new Set();
+    const found = [];
     for (const absolutePath of walk(sourceRoot).filter(file => /\.(ts|tsx)$/.test(file) && !/\.test\./.test(file))) {
         const relativePath = path.relative(root, absolutePath).replaceAll(path.sep, '/');
         const source = fs.readFileSync(absolutePath, 'utf8');
-        const actual = hookCounts(source, relativePath);
-        if (actual[0] + actual[1] === 0) continue;
+        const calls = findHookCalls(source, relativePath);
+        if (calls.length > 0) found.push({ relativePath, source, calls });
+    }
+    return found;
+};
+
+const countsOf = calls => [
+    calls.filter(call => call.kind === 'query').length,
+    calls.filter(call => call.kind === 'mutation').length,
+];
+
+const fingerprintOf = calls => crypto
+    .createHash('sha256')
+    .update(calls.map(call => call.signature).join('|'))
+    .digest('hex')
+    .slice(0, 16);
+
+export const baselineEntry = calls => ({
+    counts: countsOf(calls),
+    fingerprint: fingerprintOf(calls),
+    calls: calls.map(({ kind, signature }) => ({ kind, signature })),
+});
+
+export const checkQueryFeedback = (root, baseline = loadBaseline()) => {
+    const errors = [];
+    const seen = new Set();
+    for (const { relativePath, source, calls } of scanSources(root)) {
         seen.add(relativePath);
-        const reviewed = REVIEWED_HOOK_COUNTS[relativePath];
+        const actual = countsOf(calls);
+        const reviewed = baseline[relativePath];
         if (!reviewed) {
             errors.push(...validateNewHookAnnotations(source).map(error => `${relativePath}:${error}`));
             continue;
         }
-        if (actual[0] !== reviewed[0] || actual[1] !== reviewed[1]) {
-            errors.push(`${relativePath}: hook inventory changed from Q${reviewed[0]}/M${reviewed[1]} to Q${actual[0]}/M${actual[1]}; review feedback policy and update baseline`);
+        if (actual[0] !== reviewed.counts[0] || actual[1] !== reviewed.counts[1]) {
+            errors.push(`${relativePath}: hook inventory changed from Q${reviewed.counts[0]}/M${reviewed.counts[1]} to Q${actual[0]}/M${actual[1]}; review feedback policy and update baseline`);
         }
-        const actualFingerprint = hookInventoryFingerprint(source, relativePath);
-        const reviewedFingerprint = REVIEWED_HOOK_FINGERPRINTS[relativePath];
-        if (!reviewedFingerprint) {
+        if (!reviewed.fingerprint) {
             errors.push(`${relativePath}: reviewed hook fingerprint is missing`);
-        } else if (actualFingerprint !== reviewedFingerprint) {
-            errors.push(`${relativePath}: hook implementation fingerprint changed; review loading/error/retry/empty and pending/failure policy before updating the baseline`);
+        } else if (fingerprintOf(calls) !== reviewed.fingerprint) {
+            errors.push(`${relativePath}: hook implementation fingerprint changed; review loading/error/retry/empty and pending/failure policy, then run npm run lint:query-feedback:update`);
         }
     }
-    for (const reviewedPath of Object.keys(REVIEWED_HOOK_COUNTS)) {
+    for (const reviewedPath of Object.keys(baseline)) {
         if (!seen.has(reviewedPath)) errors.push(`${reviewedPath}: reviewed hook file is missing or no longer contains hooks`);
     }
     return errors;
 };
 
+const MAX_CALL_TEXT = 240;
+const clip = text => (text.length > MAX_CALL_TEXT ? `${text.slice(0, MAX_CALL_TEXT)}...` : text);
+
+/**
+ * Recompute the baseline entries of reviewed files whose hooks changed and
+ * return the new baseline plus a per-file before/after description. Hook files
+ * that are not in the baseline are never added: they must carry feedback-policy
+ * annotations, and a missing annotation stays an error.
+ */
+export const updateBaseline = (root, baseline = loadBaseline()) => {
+    const next = { ...baseline };
+    const changes = [];
+    const errors = [];
+    const seen = new Set();
+    for (const { relativePath, source, calls } of scanSources(root)) {
+        seen.add(relativePath);
+        const reviewed = baseline[relativePath];
+        if (!reviewed) {
+            errors.push(...validateNewHookAnnotations(source).map(error => `${relativePath}:${error}`));
+            continue;
+        }
+        const counts = countsOf(calls);
+        const fingerprint = fingerprintOf(calls);
+        const unchanged = fingerprint === reviewed.fingerprint
+            && counts[0] === reviewed.counts[0]
+            && counts[1] === reviewed.counts[1];
+        if (unchanged) continue;
+        const remaining = new Map();
+        for (const call of reviewed.calls ?? []) {
+            remaining.set(call.signature, (remaining.get(call.signature) ?? 0) + 1);
+        }
+        const added = [];
+        for (const call of calls) {
+            const left = remaining.get(call.signature) ?? 0;
+            if (left > 0) remaining.set(call.signature, left - 1);
+            else added.push(call);
+        }
+        const removed = (reviewed.calls ?? []).filter(call => {
+            const left = remaining.get(call.signature) ?? 0;
+            if (left > 0) remaining.set(call.signature, left - 1);
+            return left > 0;
+        });
+        changes.push({
+            file: relativePath,
+            before: { counts: reviewed.counts, fingerprint: reviewed.fingerprint },
+            after: { counts, fingerprint },
+            removed,
+            added: added.map(({ kind, signature, line, text }) => ({ kind, signature, line, text: clip(text) })),
+        });
+        next[relativePath] = baselineEntry(calls);
+    }
+    for (const reviewedPath of Object.keys(baseline)) {
+        if (seen.has(reviewedPath)) continue;
+        changes.push({
+            file: reviewedPath,
+            before: { counts: baseline[reviewedPath].counts, fingerprint: baseline[reviewedPath].fingerprint },
+            after: null,
+            removed: baseline[reviewedPath].calls ?? [],
+            added: [],
+        });
+        delete next[reviewedPath];
+    }
+    return { baseline: next, changes, errors };
+};
+
+export const formatChanges = changes => changes.flatMap(change => {
+    const before = `Q${change.before.counts[0]}/M${change.before.counts[1]} ${change.before.fingerprint}`;
+    const after = change.after
+        ? `Q${change.after.counts[0]}/M${change.after.counts[1]} ${change.after.fingerprint}`
+        : 'removed from baseline (file missing or no hooks)';
+    return [
+        `${change.file}: ${before} -> ${after}`,
+        ...change.removed.map(call => `  - ${call.kind} ${call.signature}`),
+        ...change.added.map(call => `  + ${call.kind} ${call.signature} line ${call.line}: ${call.text}`),
+    ];
+}).join('\n');
+
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-    const errors = checkQueryFeedback(root);
+    const update = process.argv.slice(2).includes('--update');
+    const baseline = loadBaseline();
+    let errors;
+    if (update) {
+        const result = updateBaseline(root, baseline);
+        errors = result.errors;
+        if (result.changes.length === 0) {
+            console.log('Query feedback baseline already up to date.');
+        } else {
+            console.log(formatChanges(result.changes));
+            saveBaseline(result.baseline);
+            console.log(`Updated ${result.changes.length} baseline entr${result.changes.length === 1 ? 'y' : 'ies'}; review the loading, error, empty and pending policy of each file above.`);
+        }
+    } else {
+        errors = checkQueryFeedback(root, baseline);
+    }
     if (errors.length > 0) {
         console.error(errors.join('\n'));
         process.exitCode = 1;
-    } else {
-        console.log(`Query feedback guard passed (${Object.keys(REVIEWED_HOOK_COUNTS).length} reviewed files).`);
+    } else if (!update) {
+        console.log(`Query feedback guard passed (${Object.keys(baseline).length} reviewed files).`);
     }
 }

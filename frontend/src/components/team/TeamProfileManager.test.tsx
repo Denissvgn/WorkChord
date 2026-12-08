@@ -22,6 +22,9 @@ import { localIdentity } from '../../test/identityFixtures';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 
 const teamServiceMock = vi.hoisted(() => ({
+    getProfiles: vi.fn(),
+    getProfileMergePreview: vi.fn(),
+    mergeProfile: vi.fn(),
     createProfile: vi.fn(),
     updateProfile: vi.fn(),
     deleteProfile: vi.fn(),
@@ -660,8 +663,8 @@ describe('agent without a profile', () => {
         const pmActor = (): AgentActorRosterItem => ({ ...profilelessActor(), id: 13, name: 'planner-bot', display_name: 'Planner Bot', role: 'pm' });
         const renderPm = () => {
             const rows = buildDirectory([
-                profileFixture({ id: 51, seed_key: null, display_name: 'Owner Only', assignment_modes: ['ownership'] }),
-                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership', 'execution'] }),
+                profileFixture({ id: 51, seed_key: null, display_name: 'Executor Desk', assignment_modes: ['execution'] }),
+                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership'] }),
             ], [pmActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'));
             const row = rows.find(entry => entry.key === 'actor-13')!;
             return renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={vi.fn()} onCreated={vi.fn()} />);
@@ -677,7 +680,8 @@ describe('agent without a profile', () => {
             const { user } = renderPm();
 
             expect(screen.getByRole('radio', { name: /^Planner Desk/ })).toBeVisible();
-            expect(screen.queryByRole('radio', { name: /^Owner Only/ })).not.toBeInTheDocument();
+            // Routing gives a PM no execution work, so a profile that can only execute is not offered for one.
+            expect(screen.queryByRole('radio', { name: /^Executor Desk/ })).not.toBeInTheDocument();
             await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
             await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
 
@@ -1229,5 +1233,51 @@ describe('agent without a profile', () => {
             await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
             expect(screen.queryByRole('heading', { name: /^Resume connection/ })).not.toBeInTheDocument();
         });
+    });
+});
+
+describe('merging a duplicate profile from the drawer', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        planningMock.readInitial.mockImplementation(async (_kind: string, id: number) => ({
+            resource_id: id, resource: profileFixture({ id }), expected_revisions: { 1: 7 }, complete: true,
+        }));
+        teamServiceMock.getProfiles.mockResolvedValue([profileFixture(), profileFixture({ id: 43, display_name: 'Frontend Worker (Sonnet)', seed_key: null })]);
+    });
+    afterEach(() => { revokeTestAdmin(); });
+
+    it('opens the merge for this profile and reports the merge once applied', async () => {
+        grantTestAdmin();
+        const preview = {
+            survivor_profile_id: 42, survivor_name: 'Frontend Worker', source_profile_id: 43, source_name: 'Frontend Worker (Sonnet)',
+            can_apply: true, conflicts: [], rows: [], actors: [], tasks: [], tasks_total: 0, tasks_truncated: false,
+            owned_project_ids: [], owned_initiative_ids: [], absences: 0, skills_added: [], skills_kept_on_merged_profile: [],
+            assignment_modes_added: [], models_after: [], models_added: [], seed_key_moves: null, merged_profiles_repointed: [],
+            expected_revisions: {}, preview_digest: 'b'.repeat(64),
+        };
+        teamServiceMock.getProfileMergePreview.mockResolvedValue(preview);
+        teamServiceMock.mergeProfile.mockResolvedValue({ survivor: profileFixture(), merged_profile_id: 43, audit_id: 1, preview });
+        const { user } = renderDrawer(rowFor(profileFixture()));
+
+        await user.click(await screen.findByRole('button', { name: 'Merge a duplicate into this profile' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Merge a duplicate into Frontend Worker' });
+        await user.selectOptions(within(dialog).getByLabelText('Duplicate profile'), '43');
+        await within(dialog).findByRole('region', { name: 'Merge preview' });
+        expect(teamServiceMock.getProfileMergePreview).toHaveBeenCalledWith(42, 43);
+        await user.type(within(dialog).getByLabelText(/Reason/), 'Same agent');
+        await user.click(within(dialog).getByRole('button', { name: 'Merge profiles' }));
+
+        expect(await screen.findByText('Frontend Worker (Sonnet) was merged into this profile.')).toBeVisible();
+        expect(screen.queryByRole('dialog', { name: 'Merge a duplicate into Frontend Worker' })).not.toBeInTheDocument();
+        expect(teamServiceMock.mergeProfile).toHaveBeenCalledWith(42, preview, 'Same agent');
+    });
+
+    it('says only an operator can merge when the admin view is off', async () => {
+        revokeTestAdmin();
+        renderDrawer(rowFor(profileFixture()));
+
+        expect(await screen.findByText('Only a workspace operator can merge profiles.')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Merge a duplicate into this profile' })).not.toBeInTheDocument();
+        expect(teamServiceMock.getProfiles).not.toHaveBeenCalled();
     });
 });

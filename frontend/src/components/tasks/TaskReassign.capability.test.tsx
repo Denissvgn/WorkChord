@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import { screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { changeAppLanguage } from '../../i18n/i18n';
@@ -12,7 +13,7 @@ const agents = vi.hoisted(() => ({ getModelCards: vi.fn(), getModelBindings: vi.
 vi.mock('../../services/taskService', () => ({ taskService: tasks }));
 vi.mock('../../services/agentService', () => ({ agentService: agents }));
 vi.mock('../../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: true }) }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: false }) }));
 vi.mock('../../hooks/useAdminView', () => ({ useAgentAdminSession: () => null }));
 vi.mock('../../services/teamService', () => ({
     teamService: { getByIteration: vi.fn().mockResolvedValue([

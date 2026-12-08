@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../test/adminAccessMock';
 import i18n from '../i18n/i18n';
 import type {
     AgentRun,
@@ -23,7 +24,7 @@ vi.mock('../services/agentService', () => ({
     agentService: agentServiceMock,
 }));
 
-const useKeylessReaderMock = vi.hoisted(() => vi.fn(() => ({ settings: false, workViews: false })));
+const useKeylessReaderMock = vi.hoisted(() => vi.fn(() => keylessReader()));
 
 vi.mock('../hooks/useAdminAccess', () => ({
     useAdminAccess: useAdminAccessMock,
@@ -178,7 +179,7 @@ describe('Pipeline task bounded run evidence', () => {
     beforeEach(() => {
         useAdminAccessMock.mockReset();
         useAgentAccessMock.mockReset();
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         useAgentAccessMock.mockReturnValue({ hasAgentKey: true });
 
         agentServiceMock.getPipeline.mockReset();
@@ -252,7 +253,7 @@ describe('Pipeline task bounded run evidence', () => {
     });
 
     it('keeps run evidence behind the key for a keyless reader', () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
         useAgentAccessMock.mockReturnValue({ hasAgentKey: false });
         renderWithProviders(<PipelineTaskEvidence task={taskFixture} />, { identity: localIdentity() });
         expect(screen.queryByText(i18n.t('agentPipeline.consoleTitle'))).not.toBeInTheDocument();

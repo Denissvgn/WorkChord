@@ -15,7 +15,7 @@ from app.models.task_merge_approval import TaskMergeApproval
 from app.services.upgrade_service import alembic_config
 from app.utils.time import utc_now
 
-MIGRATION = importlib.import_module("app.migrations.versions.20261209_0057_person_merge_approvals")
+MIGRATION = importlib.import_module("app.migrations.versions.20261209_0059_person_merge_approvals")
 PREVIOUS, CURRENT = MIGRATION.down_revision, MIGRATION.revision
 
 

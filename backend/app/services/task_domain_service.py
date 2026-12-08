@@ -80,6 +80,8 @@ async def require_owner(db, profile_id, project_id):
             .where(PrincipalProfileLink.profile_id == profile_id))
         role = await db.scalar(select(ProjectMembership.role).where(ProjectMembership.principal_id == principal.id, ProjectMembership.project_id == project_id)) if principal else None
         workspace_role = await db.scalar(select(WorkspaceMembership.role).where(WorkspaceMembership.principal_id == principal.id)) if principal else None
+    from app.services.profile_merge_service import refuse_merged_profile
+    refuse_merged_profile(profile)
     if profile is None or profile.profile_kind != "human":
         raise ValueError("Owner must be an existing human profile")
     authority = db.info.get("authority")
