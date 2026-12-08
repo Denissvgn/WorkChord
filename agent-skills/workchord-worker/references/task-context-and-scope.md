@@ -68,14 +68,23 @@ Require `start_ready` for normal autonomous work. Confirm that:
 - this actor has the queued execution assignment;
 - no foreign live claim/run exists.
 
-A prerequisite that is accepted and awaiting its merge (a reviewer's
+A prerequisite that is accepted and awaiting its merge (an agent reviewer's
 non-closing approval of its current candidate) satisfies a hard dependency for
 the start, including a delivery prerequisite without a target branch. Branch
-from the prerequisite's approved head. The start is recorded, and your task is
+from the prerequisite's approved head. A person's or an operator's approval
+(`merge_approval.approver_kind` is `person` or `operator`) does not: the task
+starts once the merge is verified and the prerequisite is closed. The start is recorded, and your task is
 accepted only after every prerequisite closed. When the board shows
 "Prerequisite acceptance changed", the approval you started on was withdrawn or
 replaced: rebase on the prerequisite's current candidate before you submit.
 Iterations that require merged prerequisites still wait for the merge.
+
+The readiness block names the stage of work that is past planning. `stage` is
+`planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or
+`postponed`. For `active`, `in_review`, `waiting_on_merge`, `done` and
+`canceled`, `stage_reason` says where the task is, `blocker_codes` is empty and
+`start_ready` stays `false`. An empty `blocker_codes` never permits a start; only
+`start_ready` and the work decision do.
 
 When the complete context reports `started: true`, your accepted assignment's run is already active. Its selection and claim gates were settled when you began, so `start_ready` is `false` and the blocker list shows only drift that stops the run (`task_deferred`, `assignment_task_version_stale`). Do not begin again. Continue the run: renew, record evidence, and submit. `started` changes only what the context displays; begin, renew, and submit gates are unchanged.
 
@@ -97,6 +106,7 @@ When the work decision is `wait`, read its blocker codes before you report:
 | `iteration_not_started` | The iteration has not begun. | Wait; report it when you have no other work. |
 | `dependency_<id>_unresolved` | A predecessor is not Implemented yet. | Wait; never start the predecessor yourself. |
 | `assignment_task_version_stale` | The task changed after it was assigned to you. | Start nothing. Report the code to the PM, who assigns it again. |
+| `owner_approval_required` | A prerequisite's brief waits for the owner's approval, and none is recorded. Only the PM or an operator records it. | Start nothing and do not work around it. Report the code and the task to the PM. |
 | `scheduled_start_future` | An older server holds the task until its calculated start date. | Start nothing. Wait; report it when you have no other work. |
 
 Never ask for dates to be written by hand and never write them.

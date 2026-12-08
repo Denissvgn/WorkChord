@@ -60,7 +60,10 @@ Assigned mode (`assigned-work v1`) requires every one of these live features; th
 <!-- END GENERATED: WORKCHORD-ROLE-FEATURES -->
 
 5. Otherwise use supervised mode (`supervised v0`) only with one task ID explicitly handed off by
-   a PM or human. Never select a task from the global ready list in v0.
+   a PM or human. Never select a task from the global ready list in v0. The name
+   belongs to the server mode only. A coordinator that keeps the WorkChord state
+   for you works in either mode; see
+   [Work Under A Supervising Coordinator](#work-under-a-supervising-coordinator).
 6. Stop on an incompatible contract, disabled identity, missing execution
    scope, ambiguous actor, or any concurrency policy other than
    `max_parallel_work=1`.
@@ -77,6 +80,15 @@ was selected or verified by WorkChord.
 Keep credentials in the client secret store. Never put a key, claim identifier,
 fence value, full prompt, or other secret in task prose, events, logs, or
 artifacts.
+
+A server may tell you that your key's principal holds no project role
+(`access_notice` with the code `no_project_membership` in the capability
+response or `GET /api/auth/me`). Empty lists and `404` are then expected. Do not
+retry, and do not report the work as missing: give the PM or the owner the
+`principal_id` from the notice and wait for a role. Never grant a project role
+yourself, least of all to your own principal; project roles are the owner's, and
+the PM grants those of other agents only while preparing the owner's switch to
+managed sign-in.
 
 After authentication, re-read capabilities and confirm the active actor ID and
 `agent-team-master-v1` feature match the acknowledged handoff. Retain the
@@ -152,8 +164,9 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   `supplier_cost_limit_reached`, `agent_cost_allocation_reached` or
   `agent_cost_allocation_missing`, stop and do not retry. Report the refusal
   detail to the PM; a weekly hold ends at the `resets_at` in the refusal.
-- A prerequisite that is accepted and awaiting its merge lets your work start.
-  Branch from the prerequisite's approved head. When the board shows
+- A prerequisite that is accepted and awaiting its merge on an agent reviewer's
+  approval lets your work start; on a person's or an operator's approval it
+  starts after the merge. Branch from the prerequisite's approved head. When the board shows
   "Prerequisite acceptance changed", rebase on the prerequisite's current
   candidate before you submit.
 - Name the branch `wc-<task-id>-<short-slug>` and record it at begin, as in
