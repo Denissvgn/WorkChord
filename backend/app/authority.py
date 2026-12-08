@@ -66,10 +66,21 @@ class Authority:
     admin_read: bool = False
 
     @property
+    def is_local_person(self):
+        """A person on a trusted-local workspace: the local browser or a signed-in person.
+
+        ``local`` alone also holds for agent credentials on such a workspace, which
+        keeps their workspace-wide reads; a check that stands in for the person at
+        the machine (their identity, profile or owner decisions) uses this instead.
+        """
+        return self.local and self.kind != "agent"
+
+    @property
     def operator(self):
+        # A trusted-local agent holding the admin scope acts as an operator.
         return (self.workspace_role in {"owner", "operator"} or self.kind == "system"
                 or self.local and self.kind == "agent" and "admin" in self.scopes
-                or self.local and self.local_admin)
+                or self.is_local_person and self.local_admin)
 
     def allows(self, project_id, action="read"):
         if self.read_only and action != "read":
@@ -513,7 +524,7 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 raise AuthorityError("time_entry_author_required", "Time records are private to their author.")
             owned_personal = True
         if table in {"task_comments", "task_comment_revisions"} and obj in session.new and (obj.principal_id != authority.principal_id
-                or obj.principal_id is None and (not authority.local or obj.author_profile_id is None or obj.author_profile_id != authority.profile_id)):
+                or obj.principal_id is None and (not authority.is_local_person or obj.author_profile_id is None or obj.author_profile_id != authority.profile_id)):
             raise AuthorityError("comment_authorship_required", "Discussion authorship must match the current account.")
         if protocol and table == "agent_idempotency_records" and obj.actor_id == authority.actor_id:
             owned_personal = True

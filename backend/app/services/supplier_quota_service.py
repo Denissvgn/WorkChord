@@ -170,9 +170,9 @@ def read_access(authority, *, worker_ok: bool = False) -> str:
                 return WORKER
             raise AuthorityError("agent_scope_required", "Reading supplier accounts needs planning:read or team:read.")
         return FULL if authority.operator else AGENT
-    if authority.operator or authority.local and not authority.read_only:
+    if authority.operator or authority.is_local_person and not authority.read_only:
         return FULL
-    if authority.local or authority.kind == "human" and (
+    if authority.is_local_person or authority.kind == "human" and (
             authority.workspace_role is not None
             or any(authority.allows(project_id, "read") for project_id in authority.projects)):
         # Planning readers: workspace members and people who can read at least one project.

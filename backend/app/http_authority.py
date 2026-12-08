@@ -448,6 +448,6 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     settings_read = request.method in {"GET", "HEAD"} and relative in READABLE_SETTINGS_PATHS and settings_reader(authority)
     if relative.startswith(OPERATOR_PREFIXES) and not settings_read:
         require_workspace_admin_authority(authority, write=request.method not in {"GET", "HEAD"})
-    if relative.startswith("/agent") and authority.kind not in {"agent", "system"} and not authority.operator and not authority.local:
+    if relative.startswith("/agent") and authority.kind not in {"agent", "system"} and not authority.operator and not authority.is_local_person:
         if request.method not in {"GET", "HEAD"} and not (authority.read_only and observer_may_send(request.method, relative)):
             raise AuthorityError()
