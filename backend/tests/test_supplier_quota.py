@@ -121,6 +121,7 @@ async def test_a_tasks_read_worker_is_refused_the_usage_report_over_rest_with_th
     assert detail["code"] == "agent_permission_denied"
     assert "work:execute" in detail["message"] and "planning:write" in detail["message"]
     assert detail["next_step"]["kind"] == "grant_quota_report_scope"
+    assert detail["next_step"]["authority"] == "workspace_operator"
     async with factory() as db:
         assert await db.scalar(select(func.count()).select_from(SupplierAccount)) == 0
 
