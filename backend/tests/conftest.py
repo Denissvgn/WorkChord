@@ -381,3 +381,30 @@ def postgres_database() -> Iterator[PostgresTestDatabase]:
             yield database
     finally:
         manager.cleanup()
+
+
+_POSTGRESQL_ITEMS = pytest.StashKey[frozenset[str]]()
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Remember which collected tests need a PostgreSQL server, for the summary."""
+
+    config.stash[_POSTGRESQL_ITEMS] = frozenset(
+        item.nodeid for item in items if item.get_closest_marker("postgresql") is not None
+    )
+
+
+def pytest_terminal_summary(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None:
+    """Say how many PostgreSQL variants skipped when no PostgreSQL server was configured."""
+
+    if os.environ.get("POSTGRES_ADMIN_URL"):
+        return
+    postgresql_nodeids = config.stash.get(_POSTGRESQL_ITEMS, frozenset())
+    skipped = {
+        report.nodeid
+        for report in terminalreporter.stats.get("skipped", [])
+        if report.nodeid in postgresql_nodeids
+    }
+    terminalreporter.write_line(
+        f"PostgreSQL variants skipped: {len(skipped)} (POSTGRES_ADMIN_URL is not set)"
+    )
