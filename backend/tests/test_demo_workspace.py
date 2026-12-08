@@ -373,8 +373,11 @@ def process_is_alive(pid: int) -> bool:
 def running_demo(tmp_path):
     """The start command running for real without the frontend, with the ids of what it started."""
     import os
+    import shutil
+    import signal
     import subprocess
     import sys
+    import threading
     import time
 
     process = subprocess.Popen(
@@ -383,8 +386,19 @@ def running_demo(tmp_path):
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True,
         env={**os.environ, "PYTHONUNBUFFERED": "1"},
     )
+
+    def kill_group() -> None:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    # A hard limit: a demo that never prints its ready line must not hang the run on a blocked read.
+    watchdog = threading.Timer(240, kill_group)
+    watchdog.daemon = True
+    watchdog.start()
+    data_dir = None
     try:
-        data_dir = None
         deadline = time.monotonic() + 180
         for line in process.stdout:
             if line.startswith("Data directory: "):
@@ -398,12 +412,13 @@ def running_demo(tmp_path):
         assert children, "the demo started no backend process"
         yield process, data_dir, children
     finally:
+        watchdog.cancel()
         if process.poll() is None:
-            import os
-            import signal
-
-            os.killpg(process.pid, signal.SIGKILL)
-            process.wait()
+            kill_group()
+        process.wait()
+        # A failed test can leave the data behind; always remove it.
+        if data_dir is not None:
+            shutil.rmtree(data_dir, ignore_errors=True)
 
 
 def wait_until_gone(pids: list[int], seconds: float = 15) -> None:
@@ -440,13 +455,12 @@ def test_a_demo_process_that_dies_on_its_own_makes_the_start_command_exit_with_s
 def test_the_stop_flag_decides_the_status_of_the_monitor():
     import subprocess
     import sys
-    import threading
 
     module = start_command_module()
     module.STOP_GRACE_SECONDS = 0.2
     child = subprocess.Popen([sys.executable, "-c", "pass"])
     child.wait()
-    assert module.monitor([child], threading.Event()) == 1
-    requested = threading.Event()
+    assert module.monitor([child], module.StopRequest()) == 1
+    requested = module.StopRequest()
     requested.set()
     assert module.monitor([child], requested) == 0

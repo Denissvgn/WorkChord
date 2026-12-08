@@ -23,7 +23,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from typing import Optional
 import urllib.error
@@ -132,7 +131,27 @@ def wait_ready(url: str, process: subprocess.Popen, seconds: float = 60) -> None
 STOP_GRACE_SECONDS = 2.0
 
 
-def monitor(children: list[subprocess.Popen], stop: threading.Event) -> int:
+class StopRequest:
+    """A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread."""
+
+    def __init__(self) -> None:
+        self.requested = False
+
+    def set(self) -> None:
+        self.requested = True
+
+    def is_set(self) -> bool:
+        return self.requested
+
+    def wait(self, seconds: float) -> bool:
+        """Sleep in short steps (a signal ends a sleep early) until the request is made or the time is over."""
+        deadline = time.monotonic() + seconds
+        while not self.requested and time.monotonic() < deadline:
+            time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
+        return self.requested
+
+
+def monitor(children: list[subprocess.Popen], stop: StopRequest) -> int:
     """Wait until a stop is requested (0) or a child exits on its own (1)."""
     while not stop.is_set():
         if any(child.poll() is not None for child in children):
@@ -160,7 +179,7 @@ def main() -> int:
     environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
     cwd = run_directory(data_dir)
     children: list[subprocess.Popen] = []
-    stop = threading.Event()
+    stop = StopRequest()
     monitoring = False
 
     def request_stop(signum: int, frame: object) -> None:
@@ -203,7 +222,8 @@ def main() -> int:
         print(admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd), flush=True)
         print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
               f"{DEMO_ADMIN_API_KEY}", flush=True)
-        print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.")
+        print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
+              flush=True)
         monitoring = True
         return monitor(children, stop)
     except KeyboardInterrupt:
