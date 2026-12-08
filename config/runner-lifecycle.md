@@ -25,7 +25,17 @@ same rules.
 4. Stop on an unreadable capability response, an `api_contract` other than
    `workchord-agent/v1`, a disabled actor, a role other than your own, or a missing
    scope. Treat `401` and `403` as stop conditions; never look for broader credentials.
-5. Read capabilities again at the start of each session and after a server
+5. When the capability response or `GET /api/auth/me` carries `access_notice`
+   with the code `no_project_membership` (REST responses also send the header
+   `X-WorkChord-Notice: no_project_membership`), the key's principal holds no
+   project role on this managed server. Empty lists and `403` or `404` on
+   project records are then expected. Stop: do not retry, and do not report the
+   work as missing. Give the PM or the owner the `principal_id` from the notice.
+   A workspace owner or operator, or the project's manager, gives the role. The
+   server never grants one itself, and you never grant a role to your own
+   principal. The PM grants the roles of other agents ahead of the owner's
+   switch to managed sign-in, so that this does not happen.
+6. Read capabilities again at the start of each session and after a server
    upgrade. Never copy one server's capability list to another.
 
 <!-- WORKCHORD-RUNNER-OPERATIONS -->
