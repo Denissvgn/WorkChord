@@ -443,3 +443,56 @@ async def test_iteration_with_open_or_no_work_is_never_offered_for_closing(
     assert not any(row["closable"] for row in issue["iterations"])
     assert all("revision" not in row and "can_close" not in row for row in issue["iterations"])
     assert issue["message"] == "Reduce overlapping allocations or change the plan dates before committing."
+
+
+async def iteration_read(api, iteration_id):
+    response = await api.get(f"/api/iterations/{iteration_id}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+@database_engines
+async def test_iteration_read_and_planning_readiness_report_the_same_released_hours(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (row, _) = await shared_person(db, profile_factory, team_member_factory)
+    db.add(Task(title="Accepted", status="closed", iteration_id=row.iteration_id, project_id=projects[0].id,
+                assignee_id=row.id, effort_hours=8))
+    await db.commit()
+    iteration_id = row.iteration_id
+    async with operator() as api:
+        open_read = await iteration_read(api, iteration_id)
+    assert (open_read["closed_on"], open_read["released_hours"]) == (None, None)
+
+    closure = await close_as_operator(iteration_id, closure=True)
+    async with operator() as api:
+        closed_read = await iteration_read(api, iteration_id)
+        ready = await readiness(api, iteration_id)
+    assert closed_read["closed_on"] is not None
+    assert closed_read["released_hours"] == closure["released_hours"] == ready["released_hours"] == 72.0
+
+
+@database_engines
+async def test_missing_released_hours_on_a_closed_iteration_reads_as_unknown_in_both_reads(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (row, _) = await shared_person(db, profile_factory, team_member_factory)
+    db.add(Task(title="Accepted", status="closed", iteration_id=row.iteration_id, project_id=projects[0].id,
+                assignee_id=row.id, effort_hours=8))
+    await db.commit()
+    iteration_id = row.iteration_id
+    await close_as_operator(iteration_id)
+    async with db_session_factory() as write:
+        (await write.get(Iteration, iteration_id)).released_hours = None
+        await write.commit()
+    async with operator() as api:
+        closed_read = await iteration_read(api, iteration_id)
+        ready = await readiness(api, iteration_id)
+    assert closed_read["closed_on"] is not None
+    assert closed_read["released_hours"] is None
+    assert ready["released_hours"] is None
+    assert ready["closed_on"] == closed_read["closed_on"]

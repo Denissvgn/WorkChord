@@ -2638,6 +2638,18 @@
               ],
               "title": "Project Id"
             },
+            "released_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Released hours recorded when the iteration closed, the same value the closure read reports. Null while the iteration is open; null on a closed iteration means the value is unknown, never 0.",
+              "title": "Released Hours"
+            },
             "require_merged_prerequisites": {
               "default": false,
               "title": "Require Merged Prerequisites",

@@ -114,6 +114,9 @@ class IterationResponse(BaseModel):
     prerequisite_repository: Optional[str] = None
     prerequisite_branch: Optional[str] = None
     working_days: int = 0  # Computed field
+    released_hours: float | None = Field(default=None, description=(
+        "Released hours recorded when the iteration closed, the same value the closure read reports. Null while "
+        "the iteration is open; null on a closed iteration means the value is unknown, never 0."))
 
     class Config:
         from_attributes = True

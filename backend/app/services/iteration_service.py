@@ -45,6 +45,14 @@ class IterationSeriesItem:
     end_date: date
 
 
+def stored_released_hours(iteration: Iteration) -> float | None:
+    """The one source of released hours for both iteration reads: the value recorded at the close.
+
+    Null while the iteration is open. On a closed iteration a null value is unknown, not zero.
+    """
+    return iteration.released_hours if iteration.closed_on is not None else None
+
+
 class IterationService:
     """Service for iteration operations."""
 
@@ -84,6 +92,7 @@ class IterationService:
             prerequisite_repository=iteration.prerequisite_repository,
             prerequisite_branch=iteration.prerequisite_branch,
             working_days=working_days_info.working_days,
+            released_hours=stored_released_hours(iteration),
         )
 
     async def _project_exists(self, project_id: int) -> bool:
@@ -445,7 +454,7 @@ class IterationService:
             # Computed on read from the rows as they are now; released_hours stays the value recorded at the close.
             _, rows = await self._released_hours(iteration, iteration.closed_on)
         return IterationClosure(revision=iteration.revision, can_manage=can_manage,
-            blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=iteration.released_hours,
+            blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=stored_released_hours(iteration),
             released_hours_by_row=rows)
 
     async def _released_hours(self, iteration: Iteration, effective: date) -> tuple[float | None, list[ReleasedHoursRow]]:

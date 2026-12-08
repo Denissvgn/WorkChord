@@ -15,7 +15,7 @@ from app.schemas.gantt import (
 from app.schemas.gantt import ScheduleApplyRequest
 from app.schemas.iteration import IterationProjectSummary, IterationResponse
 from app.services.scheduler_service import SchedulerService
-from app.services.iteration_service import IterationService
+from app.services.iteration_service import IterationService, stored_released_hours
 from app.services.task_service import TaskService
 from app.services.calendar_service import CalendarService
 from app.services.calendar_rules import AnnualCalendars
@@ -235,6 +235,7 @@ async def get_gantt_data(
             prerequisite_branch=iteration.prerequisite_branch,
             closed_on=iteration.closed_on,
             working_days=working_days_info.working_days,
+            released_hours=stored_released_hours(iteration),
         ),
         tasks=gantt_tasks,
         overdue_task_ids=overdue_ids,
