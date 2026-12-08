@@ -22,8 +22,9 @@ from uuid import uuid4
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.authority import SUPPLIER_MEASUREMENT_GRANT, AuthorityError, internal_authority
+from app.authority import AGENT_TASK_WRITE_SCOPES, SUPPLIER_MEASUREMENT_GRANT, AuthorityError, internal_authority
 from app.commands import atomic_command
+from app.refusal_next_steps import next_step_for
 from app.services.agent_service import actor_has_scope
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentRun
 from app.models.supplier_quota import (
@@ -58,6 +59,11 @@ ZERO = Decimal("0")
 SUBSCRIPTION_WINDOW = "weekly"
 API_WINDOW = "month"
 MEASUREMENT_AUTHORIZATION = SUPPLIER_MEASUREMENT_GRANT
+# Every agent reports the usage its own harness shows. Each role preset holds one of
+# these (worker: work:execute, verifier: verification:write, PM: planning:write), and
+# all are write scopes, so the report is fenced as a mutation in maintenance mode.
+# The REST measurement route and the MCP report tool both require one of them.
+QUOTA_REPORT_SCOPES = ("work:execute", "verification:write", *AGENT_TASK_WRITE_SCOPES)
 
 FULL, AGENT, PERCENT, WORKER = "full", "agent", "percent", "worker"
 
@@ -71,6 +77,17 @@ class SupplierQuotaError(RuntimeError):
 
     def detail(self) -> dict[str, Any]:
         return {"code": self.code, "message": str(self), **self.context}
+
+
+def require_quota_report_scope(actor: AgentActor) -> None:
+    """Refuse an agent that holds none of QUOTA_REPORT_SCOPES, with the same code over REST and MCP."""
+    if not any(actor_has_scope(actor, scope) for scope in QUOTA_REPORT_SCOPES):
+        raise SupplierQuotaError(
+            "agent_permission_denied",
+            f"Missing required scope; expected one of: {', '.join(QUOTA_REPORT_SCOPES)}",
+            403,
+            next_step=next_step_for("agent_permission_denied", variant="report_quota_scope"),
+        )
 
 
 def _slug(value: str) -> str:
@@ -527,6 +544,7 @@ class SupplierQuotaService:
     @atomic_command
     async def record_measurement(self, actor: AgentActor, data: SupplierQuotaMeasurement) -> dict[str, Any]:
         """Record what the agent's harness shows; create and link its subscription account on first use."""
+        require_quota_report_scope(actor)
         now = utc_now()
         observed_at = as_utc(data.observed_at)
         if observed_at > now + CLOCK_SKEW:

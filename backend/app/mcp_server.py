@@ -36,7 +36,7 @@ from app.services.agent_service import (
 )
 from app.services.agent_model_catalog_service import AgentModelConflictError
 from app.services.model_card_service import CARD_READ_SCOPES, ModelCardRefusedError
-from app.services.supplier_quota_service import SupplierQuotaError
+from app.services.supplier_quota_service import QUOTA_REPORT_SCOPES, SupplierQuotaError, require_quota_report_scope
 from app.services.agent_routing_service import AgentRoutingConflictError
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError
 from app.services.task_service import TaskVersionConflictError
@@ -276,10 +276,6 @@ TRIAGE_CREATE_PAYLOAD_SCHEMA: dict[str, Any] = {
 }
 
 QUOTA_READ_SCOPES = ("planning:read", "team:read", "admin")
-# Every agent reports the usage its own harness shows. Each role preset holds one of
-# these (worker: work:execute, verifier: verification:write, PM: planning:write), and
-# all are write scopes, so the report is fenced as a mutation in maintenance mode.
-QUOTA_REPORT_SCOPES = ("work:execute", "verification:write", *AGENT_TASK_WRITE_SCOPES)
 READ_ONLY_TOOL = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 # Creates or changes records; the change is attributed and nothing is removed.
 WRITE_TOOL = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
@@ -298,6 +294,10 @@ def _require_scope_requirement(actor: AgentActor, required: ScopeRequirement) ->
         return
     if isinstance(required, str):
         require_scope(actor, required)
+        return
+    if required is QUOTA_REPORT_SCOPES:
+        # The same refusal, code and next step as the REST measurement route.
+        require_quota_report_scope(actor)
         return
     if not any(actor_has_scope(actor, scope) for scope in required):
         raise AgentPermissionError(

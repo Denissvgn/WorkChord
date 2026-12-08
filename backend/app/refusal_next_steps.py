@@ -299,6 +299,12 @@ VARIANTS: dict[str, dict[str, Any]] = {
         " you); on a trusted-local workspace, confirm admin access with a local admin code under Settings, Access, Admin"
         " access. Then repeat the request.",
         {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+    # An agent without a usage-report scope cannot record its harness quota; the REST route and the MCP tool refuse alike.
+    "report_quota_scope": _step(
+        "grant_quota_report_scope", AUTHORITY_TEAM_MANAGER,
+        "Give this agent a role preset that holds one of the scopes the refusal names (work:execute, verification:write,"
+        " tasks:write, planning:write or admin), or have the project's PM change its scopes. Then report the usage again.",
+        _TEAM_STATUS_COMMANDS),
     "enable_routing_mode": _step(
         "enable_routing_mode", AUTHORITY_DEPLOYMENT_OPERATOR,
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"

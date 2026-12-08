@@ -15,6 +15,7 @@ from app.models.agent import AgentActor, AgentModelBinding
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
 from app.schemas.agent_team_setup import ROLE_SCOPE_PRESET_BY_ROLE, ROLE_SCOPE_PRESETS
 from app.services.agent_service import hash_api_key
+from app.services.supplier_quota_service import QUOTA_REPORT_SCOPES
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
     CATALOG_KEY,
@@ -179,6 +180,9 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
     _, pm_id, entry_id, _ = await _store(factory, scenario)
     worker_key, verifier_key = scenario.actor_keys
     # Without a write scope the report is refused and the refusal names what is needed.
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes='["tasks:read"]'))
+        await db.commit()
     message = await refusal("agent_report_supplier_quota", worker_key, payload=_measurement("5"))
     assert "work:execute" in message and "verification:write" in message and "planning:write" in message
 
@@ -201,6 +205,39 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
         monkeypatch.setenv("MAINTENANCE_MODE", "off")
         get_settings.cache_clear()
     assert "maintenance_mode" in fenced
+
+
+@pytest.mark.parametrize("scopes", [(), ("tasks:read",), ("planning:read", "team:read"), ("verification:read",)]
+                         + [(scope,) for scope in QUOTA_REPORT_SCOPES],
+                         ids=lambda scopes: "+".join(scopes) or "none")
+async def test_rest_and_mcp_make_the_same_usage_report_decision(mcp_store, clock, operator_key, scopes):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    key = scenario.actor_keys[0]
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes=json.dumps(list(scopes))))
+        await db.commit()
+    async with _client() as client:
+        http = await client.post("/api/agent/supplier-quota/measurements", headers={"X-Agent-API-Key": key},
+                                 json=_measurement("12"))
+    try:
+        mcp_reply = await call("agent_report_supplier_quota", key,
+                               payload=_measurement("13", observed=NOW + timedelta(minutes=1)))
+        mcp_refusal = None
+    except ToolError as caught:
+        mcp_reply, mcp_refusal = None, _detail(str(caught))
+
+    refused_over_rest = http.status_code == 403
+    assert refused_over_rest == (mcp_refusal is not None), (scopes, http.status_code, mcp_refusal)
+    if refused_over_rest:
+        # One refusal: the same code, message and next step on both transports.
+        assert http.json()["detail"] == mcp_refusal
+        assert mcp_refusal["code"] == "agent_permission_denied"
+        assert mcp_refusal["next_step"]["kind"] == "grant_quota_report_scope"
+        assert not set(scopes) & set(QUOTA_REPORT_SCOPES)
+    else:
+        assert http.status_code == 200 and mcp_reply["quota_recorded"] is True
+        assert set(scopes) & set(QUOTA_REPORT_SCOPES)
 
 
 async def test_quota_and_capacity_reads_name_the_missing_scope(mcp_store, clock, operator_key):
