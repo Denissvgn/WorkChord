@@ -304,6 +304,7 @@ def topology(tmp_path_factory: pytest.TempPathFactory):
             "-e", f"WORKCHORD_LAN_PUBLIC_HOST={SERVER_NAME}:8443",
             "-e", f"WORKCHORD_LAN_ALLOWED_NETWORK={subnet}",
             "-e", "WORKCHORD_LAN_UPSTREAM=frontend:80",
+            "-e", "WORKCHORD_LAN_DEX_UPSTREAM=",
             "-v", f"{LAN_TEMPLATE}:/etc/nginx/templates/default.conf.template:ro",
             "-v", f"{tls}:/etc/workchord/tls:ro", image,
         )

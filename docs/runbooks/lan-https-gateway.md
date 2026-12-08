@@ -90,7 +90,10 @@ content type (`application/json`, never `text/html`). Web deep links such as
 
 Keep the loopback entries as well if host-local tools use them, and keep
 `WORKCHORD_HTTP_BIND=127.0.0.1`. Signed-in users on the network need managed
-sign-in; see [identity and recovery](../identity-and-recovery.md). Changing
+sign-in; see [identity and recovery](../identity-and-recovery.md). With the
+local Dex provider, set `WORKCHORD_LAN_DEX_UPSTREAM` and the gateway also serves
+the issuer path `/dex/`; without it `/dex/` answers 404. See
+[managed sign-in on a private network](lan-managed-sign-in.md). Changing
 `server.env` needs a recreate of the application services, which is a separate,
 planned step: the gateway itself does not need it to start.
 

@@ -10,6 +10,11 @@
 #   WORKCHORD_LAN_PUBLIC_HOST      Host sent upstream: name:port as clients type it
 #   WORKCHORD_LAN_ALLOWED_NETWORK  client network in CIDR form
 #   WORKCHORD_LAN_UPSTREAM         loopback frontend as seen from this proxy
+#   WORKCHORD_LAN_DEX_UPSTREAM     optional Dex plain-HTTP listener (host:port) for
+#                                  managed sign-in; empty means /dex/ answers 404
+#
+# The access log records the path without its query string: sign-in requests
+# carry state and one-time codes in the query.
 #
 # No per-client rate limit: behind a desktop Docker engine every client
 # arrives from one engine address, so a per-address limit would cap the whole
@@ -71,6 +76,27 @@ server {
 
     location = /metrics {
         return 404;
+    }
+
+    # The issuer path of the optional Dex provider for managed sign-in
+    # (docs/runbooks/lan-managed-sign-in.md). Dex runs next to the server, not
+    # behind the loopback frontend, so the gateway forwards to it directly. The
+    # name is resolved per request through the Docker DNS, so the gateway starts
+    # while Dex is down. Without a Dex upstream the path does not exist.
+    location ^~ /dex/ {
+        set $workchord_lan_dex_upstream "${WORKCHORD_LAN_DEX_UPSTREAM}";
+        if ($workchord_lan_dex_upstream = "") {
+            return 404;
+        }
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        proxy_pass http://$workchord_lan_dex_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host ${WORKCHORD_LAN_PUBLIC_HOST};
+        proxy_set_header X-Forwarded-Host ${WORKCHORD_LAN_PUBLIC_HOST};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Correlation-ID $request_id;
     }
 
     location / {

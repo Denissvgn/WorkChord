@@ -23,6 +23,9 @@ services:
       WORKCHORD_LAN_PUBLIC_HOST: ${WORKCHORD_LAN_SERVER_NAME:?Set the canonical private name in the certificate}:${WORKCHORD_LAN_PORT:?Set the private HTTPS port}
       WORKCHORD_LAN_ALLOWED_NETWORK: ${WORKCHORD_LAN_ALLOWED_NETWORK:?Set the approved client network in CIDR form}
       WORKCHORD_LAN_UPSTREAM: ${WORKCHORD_LAN_UPSTREAM:?Set the loopback frontend address as seen from the gateway}
+      # Optional: Dex for managed sign-in. Always defined so the template renders;
+      # empty leaves /dex/ answering 404.
+      WORKCHORD_LAN_DEX_UPSTREAM: ${WORKCHORD_LAN_DEX_UPSTREAM:-}
     volumes:
       - ./deploy/nginx.lan-gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${WORKCHORD_LAN_TLS_CERT_DIR:?Set the host directory holding fullchain.pem and privkey.pem}:/etc/workchord/tls:ro
