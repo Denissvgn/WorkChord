@@ -1408,6 +1408,8 @@ export const englishResources = {
                 lastContactNote: 'Where the team status does not cover an agent or cannot be read, the agent shows its last contact within a 15-minute window. Recent contact does not show that an agent is connected or can take work.',
                 unknown: 'Unknown',
                 noModel: 'No model',
+                actorCount: '×{{count}}',
+                actorNames: 'Agents: {{names}}',
                 noCapabilities: 'None yet',
                 moreCapabilities: '+{{count}} more',
                 hiddenCapabilities: 'Hidden capabilities: {{names}}',

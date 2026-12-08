@@ -1457,6 +1457,8 @@ export const russianResources = {
                 lastContactNote: 'Если состояние команды не охватывает агента или его не удалось прочитать, показан последний контакт агента в пределах 15 минут. Недавний контакт не означает, что агент подключён или может взять работу.',
                 unknown: 'Неизвестно',
                 noModel: 'Нет модели',
+                actorCount: '×{{count}}',
+                actorNames: 'Агенты: {{names}}',
                 noCapabilities: 'Пока нет',
                 moreCapabilities: 'ещё {{count}}',
                 hiddenCapabilities: 'Скрытые компетенции: {{names}}',
