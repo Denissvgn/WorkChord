@@ -14,6 +14,7 @@ written by the script or allow-listed with a reason.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import json
 import os
@@ -425,11 +426,200 @@ def _docker_compose() -> str:
     return docker
 
 
+def _split_outside_interpolations(spec: str) -> list[str]:
+    """Split a short-syntax spec on the colons that are not inside a ``${...}`` expression.
+
+    ``${NAME:-default}`` and ``${NAME:?message}`` carry colons of their own, and
+    ``$$`` is an escaped dollar sign that opens no expression.
+    """
+    parts: list[str] = []
+    current: list[str] = []
+    depth = 0
+    index = 0
+    while index < len(spec):
+        character = spec[index]
+        if spec.startswith("$$", index):
+            current.append("$$")
+            index += 2
+            continue
+        if spec.startswith("${", index):
+            depth += 1
+            current.append("${")
+            index += 2
+            continue
+        if character == "}" and depth:
+            depth -= 1
+        elif character == ":" and not depth:
+            parts.append("".join(current))
+            current = []
+            index += 1
+            continue
+        current.append(character)
+        index += 1
+    if depth:
+        raise ValueError(f"unterminated ${{...}} expression in {spec!r}")
+    parts.append("".join(current))
+    return parts
+
+
+NAMED_VOLUME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+BIND_PROPAGATION = frozenset({"shared", "slave", "private", "rshared", "rslave", "rprivate"})
+
+
+def _long_volume(spec: str) -> dict[str, Any]:
+    """Write a short-syntax service volume in long syntax, keeping ``${...}`` expressions whole."""
+    parts = _split_outside_interpolations(spec)
+    if len(parts) == 1:
+        return {"type": "volume", "target": spec}
+    if len(parts) > 3 or not all(parts):
+        raise ValueError(f"not a short-syntax volume: {spec!r}")
+    source, target, *rest = parts
+    if NAMED_VOLUME.fullmatch(source):
+        volume: dict[str, Any] = {"type": "volume", "source": source, "target": target}
+    else:
+        # Short syntax creates a missing host directory; long syntax must ask for it.
+        volume = {"type": "bind", "source": source, "target": target, "bind": {"create_host_path": True}}
+    for option in rest[0].split(",") if rest else ():
+        if option in {"ro", "rw"}:
+            volume["read_only"] = option == "ro"
+        elif option in {"z", "Z"} and volume["type"] == "bind":
+            volume["bind"]["selinux"] = option
+        elif option in BIND_PROPAGATION and volume["type"] == "bind":
+            volume["bind"]["propagation"] = option
+        elif option == "nocopy" and volume["type"] == "volume":
+            volume["volume"] = {"nocopy": True}
+        else:
+            raise ValueError(f"unsupported volume option {option!r} in {spec!r}")
+    return volume
+
+
+def _colon_inside_interpolation(spec: str) -> bool:
+    return len(_split_outside_interpolations(spec)) != len(spec.split(":"))
+
+
+SHORT_SYNTAX_ITEM = re.compile(r"(?P<lead>\s*-\s+)(?P<quote>[\"']?)(?P<value>.*?)(?P=quote)\s*")
+
+
+def _compose_file_for_rendering(filename: str, directory: Path) -> str:
+    """Return a Compose file that every supported Compose version reads without interpolation.
+
+    Older Compose releases split a short-syntax volume on every colon when
+    ``--no-interpolate`` leaves ``${NAME:-default}`` in place, and refuse the
+    file. Such volumes are written in long syntax in a copy; every other byte,
+    the environment included, stays as it is. A file without them is used as is.
+    """
+    original = _load(filename)
+    expected = copy.deepcopy(original)
+    rewrites: dict[str, dict[str, Any]] = {}
+    for definition in (expected.get("services") or {}).values():
+        volumes = (definition or {}).get("volumes") or []
+        for index, entry in enumerate(volumes):
+            if isinstance(entry, str) and _colon_inside_interpolation(entry):
+                rewrites[entry] = volumes[index] = _long_volume(entry)
+    if not rewrites:
+        return filename
+    lines = []
+    for line in (ROOT / filename).read_text(encoding="utf-8").splitlines():
+        item = SHORT_SYNTAX_ITEM.fullmatch(line)
+        if item and item["value"] in rewrites:
+            line = item["lead"] + json.dumps(rewrites[item["value"]])
+        lines.append(line)
+    rendering_file = directory / Path(filename).name
+    rendering_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    rewritten = yaml.safe_load(rendering_file.read_text(encoding="utf-8"))
+    assert rewritten == expected, f"Rewriting the volumes of {filename} changed more than the volumes"
+    return str(rendering_file)
+
+
+@pytest.mark.parametrize(
+    ("spec", "parts"),
+    [
+        ("${WORKCHORD_TLS_CERT_DIR:-./certs}:/etc/workchord/tls:ro",
+         ["${WORKCHORD_TLS_CERT_DIR:-./certs}", "/etc/workchord/tls", "ro"]),
+        ("${DATABASE_TLS_CERT_DIR:?Mount database TLS certificates}:/etc/workchord/database-tls:ro",
+         ["${DATABASE_TLS_CERT_DIR:?Mount database TLS certificates}", "/etc/workchord/database-tls", "ro"]),
+        ("${DATABASE_BACKUP_DIR:-./backups}:/backups", ["${DATABASE_BACKUP_DIR:-./backups}", "/backups"]),
+        ("${OUTER:-${INNER:-/srv/data}}:/data", ["${OUTER:-${INNER:-/srv/data}}", "/data"]),
+        ("$HOME/certs:/certs:ro", ["$HOME/certs", "/certs", "ro"]),
+        ("./deploy/site.conf:/etc/nginx/site.conf:ro", ["./deploy/site.conf", "/etc/nginx/site.conf", "ro"]),
+        ("${WORKCHORD_HTTP_BIND:-127.0.0.1}:${WORKCHORD_HTTP_PORT:-80}:80",
+         ["${WORKCHORD_HTTP_BIND:-127.0.0.1}", "${WORKCHORD_HTTP_PORT:-80}", "80"]),
+        ("127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432", ["127.0.0.1", "${POSTGRES_HOST_PORT:-5432}", "5432"]),
+        ("/literal/$${NOT:SUBSTITUTED}:/t", ["/literal/$${NOT", "SUBSTITUTED}", "/t"]),
+        ("pgdata:/var/lib/postgresql/data", ["pgdata", "/var/lib/postgresql/data"]),
+    ],
+)
+def test_short_syntax_split_keeps_interpolations_whole(spec: str, parts: list[str]) -> None:
+    assert _split_outside_interpolations(spec) == parts
+
+
+def test_short_syntax_split_rejects_an_unterminated_interpolation() -> None:
+    with pytest.raises(ValueError, match="unterminated"):
+        _split_outside_interpolations("${WORKCHORD_TLS_CERT_DIR:-./certs:/etc/workchord/tls:ro")
+
+
+@pytest.mark.parametrize(
+    ("spec", "volume"),
+    [
+        ("${WORKCHORD_TLS_CERT_DIR:-./certs}:/etc/workchord/tls:ro",
+         {"type": "bind", "source": "${WORKCHORD_TLS_CERT_DIR:-./certs}", "target": "/etc/workchord/tls",
+          "read_only": True, "bind": {"create_host_path": True}}),
+        ("${DATABASE_TLS_CERT_DIR:?Mount database TLS certificates}:/etc/workchord/database-tls:ro",
+         {"type": "bind", "source": "${DATABASE_TLS_CERT_DIR:?Mount database TLS certificates}",
+          "target": "/etc/workchord/database-tls", "read_only": True, "bind": {"create_host_path": True}}),
+        ("${DATABASE_BACKUP_DIR:-./backups}:/backups",
+         {"type": "bind", "source": "${DATABASE_BACKUP_DIR:-./backups}", "target": "/backups",
+          "bind": {"create_host_path": True}}),
+        ("./certs:/etc/workchord/tls:rw,Z",
+         {"type": "bind", "source": "./certs", "target": "/etc/workchord/tls", "read_only": False,
+          "bind": {"create_host_path": True, "selinux": "Z"}}),
+        ("pgdata:/var/lib/postgresql/data:nocopy",
+         {"type": "volume", "source": "pgdata", "target": "/var/lib/postgresql/data", "volume": {"nocopy": True}}),
+        ("/var/cache", {"type": "volume", "target": "/var/cache"}),
+    ],
+)
+def test_short_syntax_volume_becomes_long_syntax(spec: str, volume: dict[str, Any]) -> None:
+    assert _long_volume(spec) == volume
+
+
+@pytest.mark.parametrize("spec", ["${A:-/a}:/b:ro:extra", "${A:-/a}::/b", "${A:-/a}:/b:delegated-ish"])
+def test_short_syntax_volume_rejects_what_it_cannot_express(spec: str) -> None:
+    with pytest.raises(ValueError):
+        _long_volume(spec)
+
+
 @pytest.mark.parametrize("combination", list(COMBINATIONS))
-def test_normalised_environment_matches_the_compose_rendering(combination: str) -> None:
+def test_rendering_copy_changes_only_volumes_with_colons_in_interpolations(
+    combination: str, tmp_path: Path
+) -> None:
+    def environments(services: dict[str, Any]) -> dict[str, dict[str, str | None]]:
+        return {name: _environment((definition or {}).get("environment")) for name, definition in services.items()}
+
+    for filename in COMBINATIONS[combination]:
+        rendered = _compose_file_for_rendering(filename, tmp_path)
+        services = yaml.safe_load(Path(ROOT, rendered).read_text(encoding="utf-8")).get("services") or {}
+        left = [entry for definition in services.values() for entry in (definition or {}).get("volumes") or []
+                if isinstance(entry, str) and _colon_inside_interpolation(entry)]
+        assert not left, f"{filename} still has short-syntax volumes older Compose cannot read: {left}"
+        assert environments(services) == environments(_load(filename).get("services") or {})
+
+
+def test_production_volumes_with_interpolated_defaults_are_rewritten(tmp_path: Path) -> None:
+    filename = COMBINATIONS[PRODUCTION][0]
+    rendered = yaml.safe_load(Path(_compose_file_for_rendering(filename, tmp_path)).read_text(encoding="utf-8"))
+    assert {"type": "bind", "source": "${WORKCHORD_TLS_CERT_DIR:-./certs}", "target": "/etc/workchord/tls",
+            "read_only": True, "bind": {"create_host_path": True}} in rendered["services"]["proxy"]["volumes"]
+    assert "./deploy/nginx.production.conf.template:/etc/nginx/templates/default.conf.template:ro" in (
+        rendered["services"]["proxy"]["volumes"]
+    )
+
+
+@pytest.mark.parametrize("combination", list(COMBINATIONS))
+def test_normalised_environment_matches_the_compose_rendering(combination: str, tmp_path: Path) -> None:
     """Compose's own merge must agree with the one these tests rely on."""
     docker = _docker_compose()
-    files = [argument for filename in COMBINATIONS[combination] for argument in ("-f", filename)]
+    files = [argument for filename in COMBINATIONS[combination]
+             for argument in ("-f", _compose_file_for_rendering(filename, tmp_path))]
     environment = {name: os.environ[name] for name in ("PATH", "HOME", "DOCKER_HOST", "DOCKER_CONFIG",
                                                         "DOCKER_CONTEXT") if name in os.environ}
     rendered = subprocess.run(
