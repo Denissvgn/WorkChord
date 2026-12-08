@@ -5,7 +5,14 @@ from fastapi import APIRouter, FastAPI
 
 from app.config import get_settings
 from app.main import app
-from tests.support.routes import API_ROUTE_FLOOR, RouteEnumerationError, api_operations, api_routes
+from tests.support.routes import (
+    API_ROUTE_FLOOR,
+    MUTATION_OPERATION_FLOOR,
+    RouteEnumerationError,
+    api_mutation_operations,
+    api_operations,
+    api_routes,
+)
 
 
 def test_helper_finds_a_route_of_an_included_router_with_its_prefix():
@@ -40,3 +47,42 @@ def test_a_thin_application_is_refused_by_the_default_floor():
     assert [path for path, _route in api_routes(tiny, minimum=1)] == ["/tiny/only"]
     with pytest.raises(RouteEnumerationError):
         api_routes(tiny)
+
+
+def test_helper_descends_into_a_router_included_in_another_router():
+    child = APIRouter()
+
+    @child.post("/leaf")
+    def leaf() -> dict[str, str]:
+        return {}
+
+    parent = APIRouter()
+
+    @parent.get("/top")
+    def top() -> dict[str, str]:
+        return {}
+
+    parent.include_router(child, prefix="/child")
+    nested = FastAPI()
+    nested.include_router(parent, prefix="/api")
+    paths = {(path, method) for path, route in api_routes(nested, minimum=1) for method in route.methods}
+    assert paths == {("/api/top", "GET"), ("/api/child/leaf", "POST")}
+
+
+def test_mutation_operations_keep_a_floor_of_non_read_operations():
+    mutations = api_mutation_operations(app)
+    assert len(mutations) >= MUTATION_OPERATION_FLOOR
+    assert all(method not in {"GET", "HEAD", "OPTIONS"} for _path, method, _route in mutations)
+    with pytest.raises(RouteEnumerationError, match="expected at least 10000"):
+        api_mutation_operations(app, minimum=10_000)
+
+
+def test_a_read_only_application_has_no_mutation_operations():
+    readonly = FastAPI()
+
+    @readonly.get("/only")
+    def only() -> dict[str, str]:
+        return {}
+
+    with pytest.raises(RouteEnumerationError, match="mutation operations"):
+        api_mutation_operations(readonly)

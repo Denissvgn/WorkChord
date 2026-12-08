@@ -25,7 +25,7 @@ from app.services.agent_service import AgentService, hash_api_key
 from app.services.email_settings_service import EmailSettings
 from app.services.notification_service import NotificationService
 from app.services.session_service import _token_digest, get_or_create_session
-from tests.support.routes import api_operations
+from tests.support.routes import api_mutation_operations
 
 
 @pytest.fixture(autouse=True)
@@ -192,12 +192,8 @@ def test_application_has_one_fail_closed_boundary_for_all_rest_mutations() -> No
     boundary_types = {middleware.cls for middleware in app.user_middleware}
     assert RuntimeBoundaryMiddleware in boundary_types
 
-    # api_operations() raises when the walk finds fewer operations than its floor.
-    mutation_routes = {
-        (path, method)
-        for path, method, _route in api_operations(app)
-        if method not in {"GET", "HEAD", "OPTIONS"}
-    }
+    # api_mutation_operations() raises when fewer than MUTATION_OPERATION_FLOOR non-read operations exist.
+    mutation_routes = {(path, method) for path, method, _route in api_mutation_operations(app)}
     assert ("/api/session/rotate", "POST") in mutation_routes
     assert any(path.endswith("/import") for path, _method in mutation_routes)
     assert any("agent" in path for path, _method in mutation_routes)
