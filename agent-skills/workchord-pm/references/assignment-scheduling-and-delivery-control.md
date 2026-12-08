@@ -133,13 +133,23 @@ reported before you assign or schedule agent work.
    work, raise its target, or move work to another model or iteration.
    `supplier_quota_drift` lists tasks at risk in the current window; nothing
    re-plans by itself, so decide what to move. `supplier_quota_unknown` means the
-   agent must report a measurement. For quota rows, ignore the availability
-   percentage and the shared-profile day overlap.
+   agent must report a measurement. Each quota finding carries `message` (in the
+   workspace language), `message_key` and `params`. Its `percent_base` names what
+   100% of `planned_units` and `available_units` stands for: `weekly_window`
+   means one weekly window of a subscription (250% is two and a half weekly
+   windows), and null means the amounts are money. `planned_percent` is the
+   planned amount as a percentage of `available_units`. Quote quantities with
+   their base. For quota rows, ignore the availability percentage and the
+   shared-profile day overlap.
 4. **Model choice.** Look the model up with `GET /api/agent/model-cards`
    (`domain`, price caps, `catalog_key`; MCP `agent_list_model_cards`, then
    `agent_get_model_card`) and read the verdict, domain strengths and price
    cliffs. Cards are reference only and never change routing. Writing a card needs
-   `catalog:write` (`agent_create_model_card`).
+   `catalog:write` (`agent_create_model_card`). A benchmark may omit `as_of` when
+   its source gives no date; read it as undated, and weigh it below dated scores.
+   A price may carry `effective_until` (its last day, for example a promotion);
+   check it before you rely on the price for a cost estimate. A domain strength
+   may carry a readable `title`; filter by the `domain` key, not the title.
 5. **Refusals and holds.** The dispatcher holds work with
    `supplier_quota_exhausted` when the model has no quota left, and begin refuses
    with `supplier_cost_limit_reached`, `agent_cost_allocation_reached` or
@@ -282,7 +292,7 @@ Read the preview's `unscheduled` list before you apply. Each entry names a task 
 
 Each `unscheduled` entry also carries two fields besides its reason. `dates_cleared: true` means the task held dates before this run and the run removed them, so its bar left the Gantt; correct the input its reason names and calculate again, and never restore them with a hand edit of its dates. `also` lists further reason codes that keep the task undated after its main reason is fixed. For example, `predecessor_unscheduled` with `also: ["no_assignee"]` means fix the predecessor and the task's own assignee. Clear every listed reason before you expect the task to be placed.
 
-A task the calculation cannot place keeps the dates it already had. The preview and the result list it in `kept_dates` with the same reason codes as `unscheduled`, plus the `start_date` and `end_date` it kept; correct the input its reason names and calculate again. When the kept dates break a rule, the entry carries `date_rule` (`dates_inverted`, `outside_iteration` or `before_min_start_date`); fix the dates by that rule. A task with only one of its two dates has none to keep: it is in `unscheduled` with `dates_cleared: true` and `date_rule: dates_incomplete`. Kept dates are not committed as a baseline and do not occupy the assignee's row.
+A task the calculation cannot place keeps the dates it already had. The preview and the result list it in `kept_dates` with the same reason codes as `unscheduled`, plus the `start_date` and `end_date` it kept; correct the input its reason names and calculate again. When the kept dates break a rule, the entry carries `date_rule` (`dates_inverted`, `outside_iteration` or `before_min_start_date`). No command sets a task's dates: change the input the rule names, such as the iteration's dates, the task's earliest start date or a dependency, and calculate again. A task with only one of its two dates has none to keep: it is in `unscheduled` with `dates_cleared: true` and `date_rule: dates_incomplete`. Kept dates are not committed as a baseline and do not occupy the assignee's row.
 
 The preview and apply results may carry `idle_days`. For each assignee it lists the working days still idle before that assignee's last task. Each gap names the task that starts after it and a `reason`: `waits_for_prerequisite` (with `waiting_on`), `earliest_start` (with `earliest_start`), `fixed_dates` or `uninterrupted_slot`. Days covered by a task that keeps its saved dates are not counted as idle. Ready lower-ranked work already fills such days when it fits completely, without moving any placed task. Do not change priorities to fill these days; to shorten them, look at the named prerequisite, the earliest start date, or the assignment.
 
@@ -350,6 +360,20 @@ you fix the task that is actually stuck.
    not retry the refused change unchanged. A closed prerequisite whose acceptance
    is stale is reopened with the command in its hold (see [Reopen a closed
    prerequisite whose acceptance is stale](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale)).
+
+### Task updates refuse dates
+
+A task update that names `start_date` or `end_date` is refused with `409
+dates_set_by_scheduler`, and the task stays unchanged. The scheduler owns both
+dates. This covers `PUT /api/tasks/{task_id}`, the iteration batch update, Gantt
+changes, the agent patches (`PATCH /api/agent/tasks/{task_id}` and
+`PATCH /api/agent/planning/tasks/{task_id}`) and the MCP tools `agent_patch_task`
+and `agent_patch_planning_task`. The refusal fires when the key is present, even
+when the value matches the saved date, so leave both keys out. Its next step is
+the schedule route: correct the input that keeps the task undated, then preview
+and apply the schedule (`POST /api/iterations/{iteration_id}/schedule`, MCP
+`agent_apply_schedule`). Use `min_start_date` and `max_end_date` for a real
+constraint.
 
 ### A task without execution dates
 
@@ -420,8 +444,9 @@ calculation needs and calculate again.
    refused for shared capacity. It recalculates every planned task of the
    iteration, so other tasks can move: say so in the rationale and re-read the
    plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and
-   `min_start_date`. `start_date` and `end_date` sent to it are ignored without an
-   error, and the scheduler places the task.
+   `min_start_date`. An item that names `start_date` or `end_date` is refused
+   (see [Task updates refuse dates](#task-updates-refuse-dates)); the scheduler
+   places the task.
 6. `start_manual` and `resolve_manual` skip the dates requirement, because
    they record work a person executes and never reschedule anything. They need a
    human identity (`human_execution_required` for an agent) and no live agent
@@ -488,7 +513,7 @@ For executing work:
 7. Page the complete verifier or recovery collection with its opaque cursor before choosing an intervention; restart on snapshot drift.
 8. Use explicit reassign, recovery, or rework actions when supported. To stop work that may resume, postpone the task (see [Stop Work by Postponing It](#stop-work-by-postponing-it)); cancel an assignment only to replace it, and cancel a task only when its work will never be done. Under supervised v0, stop additional dispatch and ask the human recovery owner to reconcile the separate claim, run, and task states.
 9. Re-read pipeline and affected task after intervention.
-10. After each merge, run GitHub catch-up, re-read the task and check its current verdict before reporting acceptance. A task whose reviewer holds a merge approval stays Implemented until the reviewer closes it; report it as waiting, and tell the reviewer when WorkChord records the merge. Follow up on a missing review or open prerequisite (see [Move Tasks Through Their Statuses](verification-rework-and-recovery.md#move-tasks-through-their-statuses) and [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
+10. After each merge, run GitHub catch-up, re-read the task and check its current verdict before reporting acceptance. A task whose reviewer holds a merge approval stays Implemented until the reviewer closes it; report it as waiting, and tell the reviewer when WorkChord records the merge. WorkChord closes a person's or operator's approval itself when it verifies the merge. Follow up on a missing review or open prerequisite (see [Move Tasks Through Their Statuses](verification-rework-and-recovery.md#move-tasks-through-their-statuses) and [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
 
 ### Dispatch dependents that need merged prerequisites
 
@@ -504,12 +529,19 @@ Never edit worker-produced artifacts, finish the worker run, or transition activ
 
 A prerequisite that is accepted and awaiting its merge (a reviewer's non-closing
 approval of its current candidate) lets dependent work start, including through a
-delivery prerequisite without a target branch. The worker branches from the
+delivery prerequisite without a target branch, but only when an agent verifier gave
+the approval (`merge_approval.approver_kind` is `agent`). On a person's or an
+operator's approval (`person` or `operator`), the dependent starts once the merge
+is verified and the prerequisite is closed. The worker branches from the
 prerequisite's approved head; the start is recorded, and the dependent is accepted
 only after every prerequisite closed. "Prerequisite acceptance changed" on the
 board means that approval was withdrawn or replaced: the worker rebases on the
 prerequisite's current candidate before submitting. Iterations that require merged
-prerequisites still wait for the merge.
+prerequisites still wait for the merge. When a person's or operator's approval
+cannot close after the merge, the task timeline shows `held_acceptance_close_refused`
+with the refusal code; the code is `held_acceptance_close_failed` when the close
+failed unexpectedly (nothing was changed, and a later merge observation retries).
+Hand a refused close to a person to review again.
 
 ## Restart Session-Limited Agents
 

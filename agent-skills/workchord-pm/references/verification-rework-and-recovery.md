@@ -231,15 +231,42 @@ merge never closes a task by itself.
   `agent_get_github_reconciliation`.
 - After the merge, run catch-up, then read the reconciliation. When `merge_hold`
   is `null`, tell the reviewer that WorkChord recorded the merge. The reviewer
-  closes the task from its approval with `agent_close_review_after_merge`. You do
+  closes the task from its approval with `agent_close_review_after_merge`. A
+  person's or operator's approval closes itself when the merge is verified. You do
   not close it, and you never record the verdict. When the approval is `stale`,
   the submission changed and the reviewer reviews the current submission again.
   When the queued verification is stale after the merge, see [Renew and read
   review through the iteration CLI](#renew-and-read-review-through-the-iteration-cli).
-- Every acceptance route is refused with `delivery_merge_pending` while the merge
-  is not verified: an agent verdict, a person's Accept (including a status close
-  that carries review evidence) and an owner acceptance. A rejection is never held for the merge. Work that has
-  no pull request in its newest submission is not held.
+- These routes close a task, so they are refused with `delivery_merge_pending`
+  while the merge is not verified: a merge-close from an agent's approval, a
+  status close that carries review evidence, and an owner acceptance. A person's
+  Accept is not refused. It is kept as accepted, awaiting merge, as the next
+  bullet describes. A rejection is never held for the merge. Work that has no pull
+  request in its newest submission is not held.
+- A person, the independent reviewer, can accept work whose delivery pull request
+  is not merged yet with `POST /api/tasks/{task_id}/review`. WorkChord runs every
+  acceptance check except the merge, then keeps the accept as a held acceptance.
+  The response carries `accepted_awaiting_merge: true`, `merge_hold` and
+  `merge_approval` with `approver_kind` `person`, and the task stays Implemented.
+  An operator holds the same way with `X-Review-Override: true` and a written
+  reason in `X-Command-Reason` (`approver_kind` `operator`). A contributing
+  operator without the override is refused with `independent_review_required`,
+  and the override without a reason or from an integration credential with
+  `accountable_review_required`. A caller with no attributable identity, such as
+  an anonymous trusted-local browser or an observer, is refused with
+  `attributable_reviewer_required`. A repeated accept of the same delivery by the
+  same approver returns the first approval. A changed candidate makes the approval
+  stale, as for an agent's. When WorkChord verifies the merge of exactly that
+  delivery, through the webhook or GitHub catch-up, it closes the task itself,
+  after it checks acceptance again under the approver's current authority. A
+  person's close is recorded as a review. An operator's close is an owner
+  override, so a release counts it as acceptance unknown. Nobody merge-closes a
+  person's or an operator's approval; merge-close is only for the reviewer
+  assignment's own approval. When the close is refused after the merge (the
+  approver lost a role, a policy changed, a prerequisite is still open), the task
+  stays Implemented, the approval stays pending and the timeline shows
+  `held_acceptance_close_refused` with the code. Hand it to a person to review
+  again.
 - Report acceptance only from the current review
   (`GET /api/tasks/{task_id}/reviews/current` with `kind=review` and
   `verdict=accept`) on a task that is closed. A task closed before plain status
@@ -702,8 +729,13 @@ A verification refusal carries `next_step` (`kind`, `authority`, `message`, `com
 | `verified_publisher_review_required` | Assign an agent verifier (record provenance first for work with no recorded runs), or ask a signed-in owner or operator to accept as owner with a reason. |
 | `accountable_review_required` | Repeat with `X-Review-Override: true` and a written reason in `X-Command-Reason`, or have a person review. |
 | `independent_review_required` | Another reviewer, one who did not execute or submit the work, reviews it; an agent reviewer needs the verifier role. |
-| `delivery_merge_pending` | The delivery pull request is not verified as merged. Read `merge_hold` (`reason`, `pull_request`, `next_step`): link, ready or merge the pull request as its reason says, run GitHub catch-up and read again. A reviewer's pass is kept as an approval meanwhile. Never route around it with a status closure or an owner acceptance; both are refused too. |
+| `delivery_merge_pending` | The delivery pull request is not verified as merged. Read `merge_hold` (`reason`, `pull_request`, `next_step`): link, ready or merge the pull request as its reason says, run GitHub catch-up and read again. A reviewer's pass is kept as an approval meanwhile, and a person's or operator's accept is kept as accepted, awaiting merge. Never route around it with a status closure or an owner acceptance; both are refused too. |
 | `merge_approval_not_found`, `merge_approval_closed`, `merge_approval_stale` | The reviewer's close from its approval was refused. Read `merge_approval` in the GitHub reconciliation: `closed` means the task already closed from it, and `stale` (with `stale_reasons`) means the submission or context changed, so the reviewer reviews the current submission again. |
+| `review_requires_resolved_leaf` | Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit it as resolved, or review the leaf tasks instead of a summary, then review again. |
+| `task_replaced` | A replaced original is kept for audit and is never accepted. Review the replacement task the refusal names. |
+| `brief_evidence_stale` | The recorded evidence belongs to an earlier brief revision. Have the executor record progress against the task's current brief, then review again. |
+| `criterion_evidence_missing` | Every current acceptance criterion needs completed progress with evidence. Have the executor record each missing or outdated criterion with its evidence, then review again. |
+| `delivery_prerequisites_not_accepted` | Accept each delivery prerequisite the task waits for first: `GET /api/tasks/{task_id}/delivery-dependencies` names them and why each holds. Then accept this work again. |
 | `manual_provenance_candidate_unverifiable` | Read `attribution_gap`. For `commit_attribution`, add `offending_sha` to `commit_urls`. For `coauthor_trailer`, the work cannot be attested; tell the owner. For `head_mismatch`, use the pull request's current head. |
 | `manual_provenance_pr_not_task_evidence` | Link the pull request to the task first. |
 | `manual_provenance_execution_recorded` | The task's runs or executing person already supply provenance; use execution reconciliation or a clean replacement. |
