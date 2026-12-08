@@ -18,6 +18,8 @@ from typing import Any
 
 # Who may use the next step. A person without the authority is told whom to ask.
 AUTHORITY_OWNER_OPERATOR = "workspace_owner_or_operator"
+# Grants or ends a workspace admin role: a signed-in owner or the admin key.
+AUTHORITY_WORKSPACE_OWNER = "workspace_owner"
 AUTHORITY_PROVENANCE_RECORDER = "owner_operator_project_manager_or_pm_agent"
 AUTHORITY_REVIEWER = "reviewer_without_contribution"
 AUTHORITY_VERIFIER = "assigned_agent_verifier"
@@ -189,6 +191,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "Repeat the request without the work:execute scope for this PM agent; to have work executed, give the scope to a"
         " worker agent. Read the actor roster for PM agents that still hold it and remove it from their scopes.",
         {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
+    # An agent key reaches other members' team rows only through a workspace role; the refusal never widens its reads.
+    "workspace_role_required": _step(
+        "grant_agent_workspace_role", AUTHORITY_WORKSPACE_OWNER,
+        "A workspace owner, or the admin key, gives this agent's principal (the principal_id in the refusal) the operator"
+        " workspace role. Then repeat the request with the same agent key.",
+        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
     "model_aware_routing_preview_unavailable": _step(
         "ready_routing_topology", AUTHORITY_TEAM_MANAGER,
         "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in"

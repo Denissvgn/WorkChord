@@ -257,6 +257,7 @@ export const englishResources = {
                     "ready_team_actor": "Read the team setup status: its non_ready_actors say which actors are not runtime-ready and its readiness_rule says why. Ready those actors, then repeat the request.",
                     "ready_caller_actor": "The calling actor is not runtime-ready in its team. Read the team setup status: its non_ready_actors and readiness_rule say what is missing for the caller; the project's PM can make it ready, then repeat the request.",
                     "bind_caller_to_topology": "The calling actor is not a member of any live team. A workspace operator can add it to the team in team setup; then repeat the request.",
+                    "grant_agent_workspace_role": "A workspace owner, or the admin key, gives this agent's principal (the principal_id in the refusal) the operator workspace role. Then repeat the request with the same agent key.",
                     "ready_routing_topology": "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in topology_readiness, then repeat the preview.",
                     "correct_provenance_candidate": "Correct the head commit, commit list, pull request or base commit named in this refusal so they are immutable GitHub URLs of one candidate, then record provenance again.",
                     "reconcile_recorded_execution": "The task already has recorded execution, which supplies its own provenance, so a record is refused. Reconcile that execution, or replace the task with a clean one.",

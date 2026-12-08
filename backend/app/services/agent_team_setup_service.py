@@ -257,12 +257,22 @@ class AgentTeamSetupConflictError(AgentConflictError):
 class AgentTeamSetupPermissionError(AgentPermissionError):
     """A refused setup command with a stable code of its own, reported as 403."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, **context: Any):
         self.code = code
+        self.message = message
+        self.context = context
         super().__init__(message)
+
+    def detail(self) -> dict[str, Any]:
+        from app.refusal_next_steps import with_next_step
+
+        return with_next_step({"code": self.code, "message": self.message, **self.context})
 
 
 CALLER_NOT_BOUND_BLOCKER = "caller_not_bound_to_topology"
+# An agent key reaches the other members' rows only through a workspace role, so a
+# team-setup write by an agent that is not a workspace operator is refused up front.
+WORKSPACE_ROLE_REQUIRED = "workspace_role_required"
 
 
 class AgentTeamCallerUnboundError(AgentPermissionError):
@@ -400,6 +410,33 @@ class AgentTeamSetupService:
             raise AgentPermissionError(
                 "The bootstrap provisioning identity cannot reconcile agent teams"
             )
+
+    def _require_workspace_operator_role(self) -> None:
+        """Refuse a team-setup write by an agent key that is not a workspace operator.
+
+        The write reads and changes other members' rows, and an agent sees those only
+        through a workspace role; without one a member it cannot see would be reported
+        as missing. The admin scope alone does not make an agent an operator in a
+        managed workspace, and the refusal never widens what the key may read. A
+        trusted-local admin agent, a person and the admin key are operators already.
+        """
+
+        authority = self.db.info.get("authority")
+        if authority is None or authority.kind != "agent" or authority.operator:
+            return
+        held = (
+            f"its workspace role is {authority.workspace_role}"
+            if authority.workspace_role is not None
+            else "it has no workspace role"
+        )
+        raise AgentTeamSetupPermissionError(
+            WORKSPACE_ROLE_REQUIRED,
+            "This agent key holds the admin scope, but "
+            + held
+            + ". Changing the agent team needs the workspace operator role.",
+            principal_id=authority.principal_id,
+            workspace_role=authority.workspace_role,
+        )
 
     @staticmethod
     def _principal_key(actor: AgentActor) -> str:
@@ -3325,6 +3362,7 @@ class AgentTeamSetupService:
         """Apply only exact approved action IDs and persist resumable receipts."""
 
         self._require_operator(actor)
+        self._require_workspace_operator_role()
         idempotency_key = validate_idempotency_key(
             command.idempotency_key,
             required=True,
@@ -4951,6 +4989,8 @@ class AgentTeamSetupService:
         """
 
         self._require_operator(actor)
+        # Before any lookup: without a workspace role the member would read as not found.
+        self._require_workspace_operator_role()
         idempotency_key = validate_idempotency_key(command.idempotency_key, required=True)
         assert idempotency_key is not None
         event_type = "agent.team_runtime_identity_change_acknowledged"
