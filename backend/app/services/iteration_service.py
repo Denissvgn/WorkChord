@@ -737,11 +737,14 @@ class IterationService:
 
         from app.services.plan_checkpoints import PLAN_CHECKPOINT_IDS, plan_checkpoints
         from app.models.team_member import TeamMember, TeamMemberProfile
-        agent_rows = int(await self.db.scalar(
-            select(func.count(TeamMember.id))
-            .join(TeamMemberProfile, TeamMemberProfile.id == TeamMember.profile_id)
-            .where(TeamMember.iteration_id == iteration_id, TeamMemberProfile.profile_kind == "agent")
-        ) or 0)
+        # A count only: a project-scoped reader may lack profile reads but sees the same number of rows.
+        from app.authority import internal_authority
+        with internal_authority(self.db):
+            agent_rows = int(await self.db.scalar(
+                select(func.count(TeamMember.id))
+                .join(TeamMemberProfile, TeamMemberProfile.id == TeamMember.profile_id)
+                .where(TeamMember.iteration_id == iteration_id, TeamMemberProfile.profile_kind == "agent")
+            ) or 0)
         from app.services.dependency_order import inverted_saved_dependencies
         inverted = await inverted_saved_dependencies(self.db, iteration_id)
         from app.services.agent_definition_gaps import agent_definition_gaps
