@@ -743,3 +743,52 @@ async def test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note
         refused = await client.put(f"/api/tasks/{created['id']}", json={"expected_version": body["version"],
             "brief": brief({"first_rung": {"catalog_key": ""}, "unexpected": True})})
         assert refused.status_code in (400, 422), refused.text
+
+
+async def test_a_proposed_routing_and_assignee_are_checked_together_without_writing(delivery_store):
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        path = f"/api/tasks/{created['id']}"
+        consistent = {"first_rung": {"catalog_key": "anthropic.claude-sonnet.high", "harness": "Claude Code"}, "escalation": [],
+                      "reviewer": {"catalog_key": "openai.gpt-astra.high", "profile_id": profiles["astra-review"]}}
+        ok = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"], "routing": consistent})
+        assert ok.status_code == 200, ok.text
+        assert ok.json()["consistent"] is True and ok.json()["issues"] == []
+        assert ok.json()["routing"]["first_rung"]["effort"] == "high"
+
+        # The reviewer shares the proposed assignee's publisher: a conflict, with a suggestion.
+        conflicting = {**consistent, "reviewer": {"catalog_key": "anthropic.claude-opus.medium", "profile_id": profiles["opus-review"]}}
+        bad = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"], "routing": conflicting})
+        assert bad.status_code == 200, bad.text
+        assert bad.json()["consistent"] is False
+        assert [issue["code"] for issue in bad.json()["issues"]] == ["reviewer_shares_assignee_publisher"]
+        assert bad.json()["suggested_reviewer"]["publisher_key"] != "anthropic"
+
+        # Without a routing the stored one is checked, like the GET; the current assignee applies without one.
+        stored = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"]})
+        assert stored.json() == (await client.get(f"{path}/routing/check", params={"assignee_id": members["sonnet"]})).json()
+        assert (await client.post(f"{path}/routing/check", json={})).json()["consistent"] is True
+
+        unknown = await client.post(f"{path}/routing/check", json={"routing": {**consistent, "reviewer": {"catalog_key": "unknown.model"}}})
+        assert unknown.status_code == 422 and "unknown model catalog entry unknown.model" in unknown.text
+
+        after = (await client.get(path)).json()
+        assert after["version"] == created["version"] and after["brief"]["routing"] == created["brief"]["routing"]
+        assert after["assignee"]["id"] == members["gpt"]
+
+
+async def test_the_check_of_an_invalid_stored_routing_names_the_issue(delivery_store):
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "routing": {"first_rung": {"catalog_key": ""}}}
+            await db.commit()
+        for response in (await client.get(f"/api/tasks/{created['id']}/routing/check"),
+                         await client.post(f"/api/tasks/{created['id']}/routing/check", json={})):
+            assert response.status_code == 200, response.text
+            assert [issue["code"] for issue in response.json()["issues"]] == ["stored_routing_invalid"]

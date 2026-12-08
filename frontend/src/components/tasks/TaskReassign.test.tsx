@@ -73,7 +73,7 @@ describe('reassigning a task with structured routing', () => {
         const { user } = renderReassign();
         await choose(user);
         const notice = await screen.findByRole('group', { name: 'Routing check' });
-        expect(service.routingCheck).toHaveBeenCalledWith(312, 9);
+        expect(service.routingCheck).toHaveBeenCalledWith(312, 9, null);
         expect(within(notice).getByText(/does not fit Vendor Agent/)).toBeVisible();
         expect(within(notice).getByText(/same publisher as the new assignee/)).toBeVisible();
         expect(within(notice).getByText('Reviewer: gamma-review at medium effort (gamma) → alpha-review at medium effort (alpha)')).toBeVisible();

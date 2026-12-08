@@ -359,17 +359,28 @@ class TaskBriefService:
                 task.brief_migration_notes = notes
         return {"brief": brief.model_dump(mode="json"), "notes": notes, "already_converted": False}
 
-    async def routing_check(self, task_id, assignee_id=None, *, use_current_assignee=True):
-        """Check the task's routing for its current or a proposed assignee without changing anything."""
-        from app.services.task_routing_service import check_routing
+    async def routing_check(self, task_id, assignee_id=None, *, use_current_assignee=True, routing=None):
+        """Check a routing for the task's current or a proposed assignee without changing anything.
+
+        ``routing`` is a proposed routing, resolved against the model catalog like a saved one; the stored routing
+        is checked when it is omitted. Nothing is written either way.
+        """
+        from app.services.task_routing_service import check_routing, resolve_routing, stored_routing_invalid_check
         task = await self.tasks.get_by_id(task_id)
         if task is None:
             raise LookupError("Task not found or inaccessible")
         if assignee_id is not None:
             await self.tasks.require_iteration_assignee(assignee_id, task.iteration_id)
-        return await check_routing(self.db, task=task, project_id=task.project_id,
-                                   assignee_id=task.assignee_id if use_current_assignee and assignee_id is None else assignee_id,
-                                   routing=(task.brief or {}).get("routing"), brief_text=task.description)
+        effective = task.assignee_id if use_current_assignee and assignee_id is None else assignee_id
+        if routing is not None:
+            proposed = await resolve_routing(self.db, routing)
+            return await check_routing(self.db, task=task, project_id=task.project_id, assignee_id=effective,
+                                       routing=proposed, brief_text=task.description)
+        try:
+            return await check_routing(self.db, task=task, project_id=task.project_id, assignee_id=effective,
+                                       routing=(task.brief or {}).get("routing"), brief_text=task.description)
+        except ValueError:
+            return stored_routing_invalid_check(task, effective)
 
     async def routing_conversion(self, task_id, data):
         """Preview or apply moving routing that a brief carries as text into its structured routing."""

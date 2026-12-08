@@ -104,17 +104,30 @@ describe('choosing a model and agent by capability from the routing section', ()
         expect(tasks.update.mock.calls[0][1].brief.routing.first_rung.harness).toBe('Claude Code');
     });
 
-    it('keeps Save available when the preview check, made against the old first rung, flags the new one', async () => {
-        tasks.routingCheck.mockResolvedValue({
-            task_id: 312, assignee_id: 9, assignee_publishers: [], assignee_catalog_keys: ['alpha-large.high'], different_publisher_required: false,
-            conflict_mode: 'refuse', structured: true, text_routing: false, consistent: false, applied: false,
-            issues: [{ code: 'first_rung_not_assignee_model', severity: 'conflict', field: 'first_rung', message: 'The first rung old.model is not a model the assignee runs.', catalog_key: 'old.model' }],
-        });
+    it('previews the staged first rung and the chosen assignee together, and saves nothing', async () => {
         const { user } = await open();
         await user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
         expect(await screen.findByRole('button', { name: 'Save first rung and assignee' })).toBeEnabled();
-        expect(screen.queryByRole('group', { name: 'Routing check' })).not.toBeInTheDocument();
-        expect(screen.getByText(/checked again when you save/)).toBeVisible();
+        expect(tasks.routingCheck).toHaveBeenCalledTimes(1);
+        const [id, assigneeId, proposed] = tasks.routingCheck.mock.calls[0];
+        expect([id, assigneeId]).toEqual([312, 9]);
+        expect(proposed.first_rung).toMatchObject({ catalog_key: 'alpha-large.high', effort: 'high', harness: 'Vendor Agent' });
+        expect(tasks.update).not.toHaveBeenCalled();
+    });
+
+    it('shows the server conflict of the staged pair and offers the suggestion before saving', async () => {
+        tasks.routingCheck.mockResolvedValue({
+            task_id: 312, assignee_id: 9, assignee_publishers: ['alpha'], assignee_catalog_keys: ['alpha-large.high'], different_publisher_required: true,
+            conflict_mode: 'refuse', structured: true, text_routing: false, consistent: false, applied: false,
+            issues: [{ code: 'reviewer_shares_assignee_publisher', severity: 'conflict', field: 'reviewer', message: 'The reviewer shares the publisher of the new assignee.', catalog_key: 'alpha-review.high' }],
+            suggestion: { ...routing, reviewer: { catalog_key: 'beta-review.high' } }, suggested_reviewer: { catalog_key: 'beta-review.high' },
+        });
+        const { user } = await open();
+        await user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
+        expect(await screen.findByRole('group', { name: 'Routing check' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Save first rung and assignee' })).not.toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Reassign and use the suggested routing' })).toBeEnabled();
+        expect(tasks.update).not.toHaveBeenCalled();
     });
 
     it('shows no staged first rung for a task without a brief', async () => {
