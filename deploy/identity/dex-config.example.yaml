@@ -32,6 +32,10 @@ signer:
 
 expiry:
   idTokens: 1h
+  # How long a sign-in page stays valid. It must match WorkChord's login attempt
+  # lifetime, which is fixed at 10 minutes in the server (LOGIN_ATTEMPT_LIFETIME).
+  # Keep both at 10m. A sign-in left open longer ends in WorkChord with "Sign-in
+  # expired"; the person starts again from Sign in.
   authRequests: 10m
 
 logger:

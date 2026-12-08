@@ -190,10 +190,10 @@ Record these outcomes, with cookies, codes and secrets omitted:
    docker compose ... restart frontend
    ```
 
-   Restart the frontend whenever the backend container is recreated: the
-   frontend gateway resolves the backend address when it starts, and answers
-   502 for `/api` until it is restarted. Recreate the gateway so it reads the
-   new setting:
+   No frontend restart is needed after a backend recreate. The frontend
+   gateway looks up the backend address at run time (a resolver, with the
+   upstream set to `resolve`), so it recovers within about 10 seconds. Recreate
+   the LAN gateway so it reads the new setting:
 
    ```bash
    docker compose --project-name workchord-lan-gateway --env-file lan-gateway.env \
@@ -237,6 +237,20 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | Observers (dashboards) paired from a local browser | Stop working (`authentication_required`). Pair them again from a signed-in person; they then read what that person can read. |
 | A browser confirmed as a workspace admin with a local admin code | Local admin codes apply only in `trusted_local`. Admins are now the signed-in owner and operators, who confirm sensitive changes by signing in again at Dex. |
 | Admin key | Unchanged, as the break-glass and automation credential. It works from any address that can reach the server, so it must never leave the host: send it only from the host itself, never from a browser or another machine. |
+
+## Sign-in window and recovery
+
+A sign-in must finish within 10 minutes of choosing **Sign in**. The Dex
+sign-in page stays valid for `authRequests: 10m` in
+`deploy/identity/dex-config.example.yaml`, and WorkChord's login attempt lasts
+the same 10 minutes (`LOGIN_ATTEMPT_LIFETIME`, fixed in the server, not a
+setting). If the page stays open longer, the return to WorkChord fails with
+"Sign-in expired or belongs to another browser. Start again." (`invalid_login_state`,
+401). Nothing on the server needs repair.
+
+To recover, return to the canonical origin (`https://workchord.home.arpa:8443`
+in these examples), choose **Sign in** again, and finish within 10 minutes. Do
+not reuse an old Dex tab or a callback URL: each sign-in attempt works once.
 
 ## Recovery
 
