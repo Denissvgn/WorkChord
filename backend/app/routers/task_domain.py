@@ -434,6 +434,29 @@ async def record_manual_provenance(task_id: int, data: ManualProvenanceWrite, db
     return await domain_result(ManualProvenanceService(db).record(task_id, data))
 
 
+from app.schemas.task_approval import TaskApprovalRecord, TaskApprovalsResponse, TaskApprovalWrite
+
+
+@router.get("/tasks/{task_id}/approvals", response_model=TaskApprovalsResponse)
+async def task_approvals(task_id: int, db: DB):
+    """Read the owner's approvals recorded on this task, newest first, and whether its brief makes one a start gate."""
+    from app.services.task_approval_service import TaskApprovalService
+    return await domain_result(TaskApprovalService(db).read(task_id))
+
+
+@router.post("/tasks/{task_id}/approvals", response_model=TaskApprovalRecord, status_code=201)
+async def record_task_approval(task_id: int, data: TaskApprovalWrite, db: DB):
+    """Record the owner's approval of this task, on the owner's instruction.
+
+    Only a workspace operator or the project's PM agent may record it, with a reason in the body or the
+    X-Command-Reason header. The approval is advisory: the task's status, progress and acceptance are
+    unchanged and it never counts as an independent review. When the task's brief sets
+    ``owner_approval_gate``, work that depends on the task starts only once an approval is recorded.
+    """
+    from app.services.task_approval_service import TaskApprovalService
+    return await domain_result(TaskApprovalService(db).record(task_id, data))
+
+
 @router.post("/tasks/{task_id}/replacement", response_model=TaskReplacementResponse, status_code=201)
 async def record_task_replacement(task_id: int, data: TaskReplacementCreate, db: DB):
     """Replace this unaccepted task with a fresh one; only the project's PM or an operator may decide."""

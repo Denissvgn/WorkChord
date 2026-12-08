@@ -78,18 +78,21 @@ def render_routing(routing: dict | None) -> str:
 def evidence_brief(brief: dict | None) -> dict | None:
     """The part of a stored brief that the brief revision and criterion evidence bind to.
 
-    Routing says who executes and reviews, not what is accepted, so it is left out.
+    Routing says who executes and reviews, and the owner-approval gate when dependants may start;
+    neither says what is accepted, so both are left out.
     """
     if brief is None:
         return None
-    return {key: value for key, value in brief.items() if key != "routing"}
+    return {key: value for key, value in brief.items() if key not in {"routing", "owner_approval_gate"}}
 
 
 def brief_payload(brief: TaskBrief) -> dict:
-    """The stored JSON form; a brief without routing keeps the shape it had before routing existed."""
+    """The stored JSON form; a brief without routing or a start gate keeps the shape it had before they existed."""
     payload = brief.model_dump(mode="json")
     if payload.get("routing") is None:
         payload.pop("routing", None)
+    if not payload.get("owner_approval_gate"):
+        payload.pop("owner_approval_gate", None)
     return payload
 
 
@@ -109,6 +112,8 @@ def render_brief(brief: TaskBrief | dict) -> str:
                 sections.append(f"## Routing\n{body}")
         elif data.get(field):
             sections.append(f"## {LABELS[field]}\n{data[field]}")
+    if data.get("owner_approval_gate"):
+        sections.append("## Start gate\nWork that depends on this task starts only after the owner's approval of it is recorded.")
     return "\n\n".join(sections)
 
 
@@ -232,6 +237,9 @@ class TaskBriefService:
             # A writer that does not send routing keeps it; an explicit null clears it.
             from app.schemas.task_routing import TaskRouting
             brief = brief.model_copy(update={"routing": TaskRouting.model_validate(previous["routing"])})
+        if "owner_approval_gate" not in brief.model_fields_set and previous.get("owner_approval_gate"):
+            # A writer that does not send the start gate keeps it; an explicit false clears it.
+            brief = brief.model_copy(update={"owner_approval_gate": True})
         if brief.routing is not None and brief.routing.first_rung is None and not brief.routing.escalation and brief.routing.reviewer is None:
             # A routing that names no rung and no reviewer is stored as no routing.
             brief = brief.model_copy(update={"routing": None})
@@ -253,9 +261,11 @@ class TaskBriefService:
                 raise ValueError("A new criterion starts at revision 1")
         if payload == task.brief:
             return False
+        gate_changed = bool(payload.get("owner_approval_gate")) != bool(previous.get("owner_approval_gate"))
         if task.brief is not None and evidence_brief(payload) == evidence_brief(task.brief):
-            # Only the routing changed. It names who executes and reviews, not what is accepted, so the
-            # brief revision, criterion progress and every record bound to them stay valid. Acceptance
+            # Only the routing or the owner-approval start gate changed. Routing names who executes and
+            # reviews and the gate when dependants may start, not what is accepted, so the brief
+            # revision, criterion progress and every record bound to them stay valid. Acceptance
             # is cleared, as for an assignee change, because the version it was given at moves on.
             # The description is rendered again and the timeline keeps both routings.
             previous_routing = task.brief.get("routing")
@@ -263,9 +273,12 @@ class TaskBriefService:
             task.brief = payload
             task.description = render_brief(payload)
             clear_acceptance(task)
-            await self.tasks.record_task_event(task.id, "brief_routing_changed", {
-                "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
-                "previous_routing": previous_routing, "routing": payload.get("routing")})
+            if payload.get("routing") != previous_routing:
+                await self.tasks.record_task_event(task.id, "brief_routing_changed", {
+                    "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
+                    "previous_routing": previous_routing, "routing": payload.get("routing")})
+            if gate_changed:
+                await self._record_gate_change(task, payload, provenance)
             if routing_changed and enforce:
                 from app.services.task_routing_service import enforce_routing
                 await enforce_routing(self.db, task, changed=True)
@@ -287,10 +300,20 @@ class TaskBriefService:
         self.db.add(TaskBriefRevision(task_id=task.id, original_task_id=task.id, revision=task.brief_revision, task_version=task.version,
             principal_id=getattr(self.db.info.get("authority"), "principal_id", None), payload=payload, provenance=provenance))
         await self.tasks.record_task_event(task.id, "brief_changed", {"brief_revision": task.brief_revision, "version": task.version, "provenance": provenance})
+        if gate_changed:
+            await self._record_gate_change(task, payload, provenance)
         if routing_changed and enforce:
             from app.services.task_routing_service import enforce_routing
             await enforce_routing(self.db, task, changed=True)
         return True
+
+    async def _record_gate_change(self, task, payload, provenance):
+        gate = bool(payload.get("owner_approval_gate"))
+        await self.tasks.record_task_event(task.id, "brief_approval_gate_changed", {
+            "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
+            "owner_approval_gate": gate,
+            "summary": ("Work that depends on this task now starts only after the owner's approval of it is recorded."
+                        if gate else "Work that depends on this task no longer waits for the owner's approval of it.")})
 
     async def restore_brief(self, task, snapshot):
         """Keep restored legacy images inside an already adopted canonical boundary."""

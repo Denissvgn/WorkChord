@@ -65,5 +65,10 @@ export const TaskBriefEditor = ({ value, onChange, disabled = false, hideContext
             <textarea id={`${id}-${field}`} className="input min-h-20 w-full" value={value[field]} maxLength={12000}
                 onChange={event => onChange({ ...value, [field]: event.target.value })} />
         </div>)}
+        {showDetails && <label className="flex items-start gap-2 text-sm text-content-primary">
+            <input type="checkbox" className="mt-1" checked={Boolean(value.owner_approval_gate)}
+                onChange={event => onChange({ ...value, owner_approval_gate: event.target.checked })} />
+            <span>{t('domain.ownerApprovalGate')}</span>
+        </label>}
     </fieldset>;
 };

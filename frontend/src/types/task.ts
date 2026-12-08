@@ -519,6 +519,8 @@ export interface TaskBrief {
     artifact_expectations: string;
     /** First rung, escalation ladder and reviewer; the server keeps it when a brief write leaves it out. */
     routing?: TaskRouting | null;
+    /** Work that depends on this task starts only after the owner's approval of it is recorded; kept when a write leaves it out. */
+    owner_approval_gate?: boolean;
 }
 
 /** One model catalog entry that may execute a task or review its result. */
@@ -611,6 +613,32 @@ export interface TaskDetail {
     reviewer_name?: string | null;
     /** The open postponement of postponed work. */
     postponement?: TaskPostponementRecord | null;
+    /** The owner's approvals recorded on this task, and the approvals it waits on. */
+    approvals?: TaskApprovals | null;
+}
+/** Who recorded an owner's approval: a signed-in owner or operator, the operator key, a trusted-local admin, or the PM agent. */
+export type TaskApprovalRecorderKind = 'person' | 'operator_key' | 'local_operator' | 'pm_agent';
+/** An owner's approval, recorded on the owner's instruction. Advisory: it never accepts work. */
+export interface TaskApprovalRecord {
+    id: number; task_id: number; approver_name: string; approver_principal_id?: number | null; approved_on: string;
+    task_version: number; brief_revision: number; artifact_revision: number; note?: string | null; reason: string;
+    recorded_by_kind: TaskApprovalRecorderKind; recorded_by_principal_id?: number | null; recorded_by_actor_id?: number | null;
+    recorded_by_name?: string | null; created_at: string;
+    /** Recorded at the task's current brief and artifact revisions. */
+    current: boolean;
+}
+export interface TaskApprovals {
+    task_id: number;
+    /** The brief makes the owner's approval a start gate for the work that depends on this task. */
+    approval_gate: boolean;
+    approvals: TaskApprovalRecord[];
+    /** Prerequisites of this task whose owner-approval gate is not met yet. */
+    waiting_on: { task_id: number; title?: string | null }[];
+    advisory: true;
+}
+export interface TaskApprovalWrite {
+    approver_name?: string; approver_principal_id?: number; approved_on?: string; brief_revision: number; artifact_revision: number;
+    note?: string; reason: string;
 }
 export type ReactivationRequirementKind = 'predecessor_accepted' | 'date' | 'owner_decision' | 'linked_resolved';
 export interface ReactivationRequirementInput {

@@ -127,7 +127,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_rows.pop("task_replacements") == []
         assert after_rows.pop("release_history_entries") == []
         assert after_rows.pop("project_github_repositories") == []
-        for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals"):
+        for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals", "task_approvals"):
             assert after_rows.pop(table) == []
         for table in ("model_cards", "model_card_catalog_links"):
             assert after_rows.pop(table) == []
@@ -229,6 +229,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog.pop("task_reactivation_requirements")["checks"] == [
             "ck_task_reactivation_requirements_date", "ck_task_reactivation_requirements_decision",
             "ck_task_reactivation_requirements_kind", "ck_task_reactivation_requirements_target"]
+        # A later revision records owner approvals, each with its recorder.
+        assert after_catalog.pop("task_approvals")["checks"] == [
+            "ck_task_approvals_agent_recorder", "ck_task_approvals_person_recorder", "ck_task_approvals_recorded_by_kind"]
         # A later revision records which runtime instance acknowledged each team member's handoff.
         members = after_catalog["agent_team_topology_members"]["columns"]
         for column in (

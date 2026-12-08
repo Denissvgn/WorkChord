@@ -167,6 +167,7 @@ __all__ = [
 
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.models.task_merge_approval import TaskMergeApproval
+from app.models.task_approval import TaskApproval
 
 from app.models import task_acceptance  # Register the derived verdict projection on Task.
 

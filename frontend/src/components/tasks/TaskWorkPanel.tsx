@@ -25,6 +25,7 @@ import { TaskEvidenceHistory } from './TaskEvidenceHistory';
 import { TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
 import { TaskPostponeForm } from './TaskPostponeForm';
 import { TaskPostponementPanel } from './TaskPostponementPanel';
+import { TaskApprovalsPanel } from './TaskApprovalsPanel';
 import { TaskSupersedeForm } from './TaskSupersedeForm';
 import { useProjectManageAccess } from '../../features/identity/useProjectEditAccess';
 import { stateOf } from '../../utils/taskState';
@@ -366,9 +367,11 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             const finished = (latest: Task) => { if (!isActive()) return; if (key) { try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ } } onDirty(false); onUpdated(latest); };
             return <TaskSupersedeForm task={task} disabled={outside.length > 0} disabledReasons={outside} onPending={onPending} onUpdated={finished} />;
         })()}
+        {!task.is_composite && <TaskApprovalsPanel task={task} disabled={disabled || pending} onPending={onPending}
+            canRecord={Boolean(actions.data?.actions.find(item => item.action === 'record_approval')?.allowed)} />}
         <details className="text-sm text-content-secondary">
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
-            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance').map(item => <li key={item.action}>
+            <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance' && item.action !== 'record_approval').map(item => <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
                 {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
                     {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>

@@ -7146,6 +7146,203 @@
           "title": "TaskAgentReadinessCriterion",
           "type": "object"
         },
+        "TaskApprovalGateWait": {
+          "description": "A prerequisite whose brief names the owner's approval as a start gate and that has none recorded.",
+          "properties": {
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Left out when the caller cannot read the prerequisite.",
+              "title": "Title"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "title": "TaskApprovalGateWait",
+          "type": "object"
+        },
+        "TaskApprovalRecord": {
+          "properties": {
+            "approved_on": {
+              "format": "date",
+              "title": "Approved On",
+              "type": "string"
+            },
+            "approver_name": {
+              "title": "Approver Name",
+              "type": "string"
+            },
+            "approver_principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Approver Principal Id"
+            },
+            "artifact_revision": {
+              "title": "Artifact Revision",
+              "type": "integer"
+            },
+            "brief_revision": {
+              "title": "Brief Revision",
+              "type": "integer"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "current": {
+              "description": "Recorded at the task's current brief and artifact revisions.",
+              "title": "Current",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Note"
+            },
+            "reason": {
+              "description": "Why the recorder recorded the approval.",
+              "title": "Reason",
+              "type": "string"
+            },
+            "recorded_by_actor_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Actor Id"
+            },
+            "recorded_by_kind": {
+              "description": "person: a signed-in workspace owner or operator; operator_key: the operator API key; local_operator: a trusted-local browser with confirmed admin access; pm_agent: the project's PM agent. Each records the approval on the owner's instruction.",
+              "enum": [
+                "person",
+                "operator_key",
+                "local_operator",
+                "pm_agent"
+              ],
+              "title": "Recorded By Kind",
+              "type": "string"
+            },
+            "recorded_by_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Name"
+            },
+            "recorded_by_principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Principal Id"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "task_version": {
+              "title": "Task Version",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "task_id",
+            "approver_name",
+            "approved_on",
+            "task_version",
+            "brief_revision",
+            "artifact_revision",
+            "reason",
+            "recorded_by_kind",
+            "created_at",
+            "current"
+          ],
+          "title": "TaskApprovalRecord",
+          "type": "object"
+        },
+        "TaskApprovalsResponse": {
+          "properties": {
+            "advisory": {
+              "const": true,
+              "default": true,
+              "description": "An approval never resolves, closes or accepts work and never counts as an independent review.",
+              "title": "Advisory",
+              "type": "boolean"
+            },
+            "approval_gate": {
+              "description": "The task's brief names the owner's approval as a start gate: work that depends on it starts only once an approval is recorded. Without the gate an approval is advisory.",
+              "title": "Approval Gate",
+              "type": "boolean"
+            },
+            "approvals": {
+              "description": "Newest first.",
+              "items": {
+                "$ref": "#/components/schemas/TaskApprovalRecord"
+              },
+              "title": "Approvals",
+              "type": "array"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "waiting_on": {
+              "description": "Prerequisites of this task that gate its start on an owner's approval not recorded yet.",
+              "items": {
+                "$ref": "#/components/schemas/TaskApprovalGateWait"
+              },
+              "title": "Waiting On",
+              "type": "array"
+            }
+          },
+          "required": [
+            "task_id",
+            "approval_gate"
+          ],
+          "title": "TaskApprovalsResponse",
+          "type": "object"
+        },
         "TaskAssignee": {
           "description": "Brief assignee info for task.",
           "properties": {
@@ -7216,6 +7413,12 @@
               "maxLength": 8000,
               "title": "Goal",
               "type": "string"
+            },
+            "owner_approval_gate": {
+              "default": false,
+              "description": "Work that depends on this task starts only after the owner's approval of it is recorded (POST /api/tasks/{task_id}/approvals). A writer that leaves it out keeps it. Like routing, it does not change what is accepted, so it leaves the brief revision and criterion evidence as they are.",
+              "title": "Owner Approval Gate",
+              "type": "boolean"
             },
             "routing": {
               "anyOf": [
@@ -7528,6 +7731,17 @@
             "ancestors_complete": {
               "title": "Ancestors Complete",
               "type": "boolean"
+            },
+            "approvals": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TaskApprovalsResponse"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes one a start gate for its dependants, and which of its own prerequisites it waits on for an approval."
             },
             "children": {
               "$ref": "#/components/schemas/TaskReferencePage"
@@ -16852,6 +17066,7 @@
         "context": "Coordinate with the team",
         "exclusions": "Publishing",
         "goal": "Deliver a reviewed outline",
+        "owner_approval_gate": false,
         "routing": null,
         "schema_version": 1,
         "scope": "Write the outline",
@@ -16978,6 +17193,7 @@
             "context": "Coordinate with the team",
             "exclusions": "Publishing",
             "goal": "Deliver a reviewed outline",
+            "owner_approval_gate": false,
             "routing": null,
             "schema_version": 1,
             "scope": "Write the outline",
@@ -17092,6 +17308,7 @@
         }
       ],
       "ancestors_complete": true,
+      "approvals": null,
       "children": {
         "consistency": "live",
         "has_more": false,
@@ -17165,6 +17382,7 @@
           "context": "Coordinate with the team",
           "exclusions": "Publishing",
           "goal": "Deliver a reviewed outline",
+          "owner_approval_gate": false,
           "routing": null,
           "schema_version": 1,
           "scope": "Write the outline",
@@ -17404,6 +17622,7 @@
             "context": "Coordinate with the team",
             "exclusions": "Publishing",
             "goal": "Deliver a reviewed outline",
+            "owner_approval_gate": false,
             "routing": null,
             "schema_version": 1,
             "scope": "Write the outline",
@@ -17615,6 +17834,7 @@
           "context": "Coordinate with the team",
           "exclusions": "Publishing",
           "goal": "Deliver a reviewed outline",
+          "owner_approval_gate": false,
           "routing": null,
           "schema_version": 1,
           "scope": "Write the outline",

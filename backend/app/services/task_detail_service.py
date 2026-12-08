@@ -164,7 +164,7 @@ class TaskDetailService:
                 continue
             actions = await TaskDomainService(self.db).allowed_actions(item.id)
             blocked = item.status == "closed" or bool(item.blocked_reason) or any(
-                blocker.code in {"dependencies_incomplete", "dependency_incomplete"}
+                blocker.code in {"dependencies_incomplete", "dependency_incomplete", "owner_approval_required"}
                 for action in actions.actions if action.action == "start_manual" for blocker in action.blockers)
             from app.services.delivery_dependency_service import DeliveryDependencyService
             blocked = blocked or not await DeliveryDependencyService(self.db).ready(item.id)
@@ -221,5 +221,7 @@ class TaskDetailService:
             from app.services.task_postponement_service import open_postponement, postponement_record
             open_row = await open_postponement(self.db, task.id)
             postponement = await postponement_record(self.db, open_row) if open_row is not None else None
+        from app.services.task_approval_service import TaskApprovalService
+        approvals = await TaskApprovalService(self.db).read(task.id)
         return TaskDetailResponse(task=response, ancestors=list(reversed(ancestors)), ancestors_complete=parent_id is None, children=children, dependencies=dependencies,
-                                  reviewer_name=reviewer_name, postponement=postponement)
+                                  reviewer_name=reviewer_name, postponement=postponement, approvals=approvals)

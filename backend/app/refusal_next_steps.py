@@ -26,6 +26,7 @@ AUTHORITY_TEAM_MANAGER = "project_manager_or_pm_agent"
 AUTHORITY_OPERATOR = "workspace_operator"
 AUTHORITY_DEPLOYMENT_OPERATOR = "deployment_operator"
 AUTHORITY_ANY = "any_signed_in_member"
+AUTHORITY_APPROVAL_RECORDER = "workspace_operator_or_pm_agent"
 
 # The task page offers these two as forms; every other next step is text and a command.
 UI_ACTION_RECORD_PROVENANCE = "record_provenance"
@@ -63,6 +64,8 @@ _READY_TEAM_ACTOR = _step(
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
 _PROGRESS_COMMANDS = {"rest": "POST /api/tasks/{task_id}/progress", "mcp": "agent_submit_my_work"}
+_APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": "agent_get_task_approvals"}
+_APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
     # A review needs resolved leaf work that is not replaced.
@@ -249,6 +252,31 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "ask_provenance_recorder", AUTHORITY_ANY,
         "Only a signed-in workspace owner, operator or project manager, or the project's PM agent, can record provenance. Ask"
         " one of them."),
+    # An owner's approval, recorded by an operator or the project's PM agent on the owner's instruction.
+    "owner_approval_required": _step(
+        "record_owner_approval", AUTHORITY_APPROVAL_RECORDER,
+        "Read this task's approvals: waiting_on names each prerequisite whose brief makes the owner's approval a start gate."
+        " Once the owner approves it, a workspace operator or the project's PM agent records that approval on the"
+        " prerequisite; then start this work again.", _APPROVAL_READ_COMMANDS),
+    "approval_recorder_required": _step(
+        "ask_approval_recorder", AUTHORITY_ANY,
+        "Only a workspace operator or the project's PM agent can record an owner's approval. Ask one of them to record it on"
+        " the owner's instruction."),
+    "approval_reason_required": _step(
+        "give_approval_reason", AUTHORITY_APPROVAL_RECORDER,
+        "Repeat the request with a written reason, in the body or the X-Command-Reason header, that says why the approval is"
+        " recorded.", _APPROVAL_RECORD_COMMANDS),
+    "approval_revision_stale": _step(
+        "confirm_approved_revision", AUTHORITY_APPROVAL_RECORDER,
+        "Read the task again and confirm that the owner approved its current brief and artifact revisions, then record the"
+        " approval with those revisions.", {"rest": "GET /api/tasks/{task_id}"}),
+    "approval_requires_leaf_work": _step(
+        "approve_leaf_work", AUTHORITY_APPROVAL_RECORDER,
+        "Record the owner's approval on the leaf task that holds the approved work, not on its summary."),
+    "approval_record_limit": _step(
+        "read_recorded_approvals", AUTHORITY_ANY,
+        "This task already holds the most approvals a read returns. Read the recorded approvals instead of adding another one.",
+        _APPROVAL_READ_COMMANDS),
     "observation_actor_unverifiable": _step(
         "name_actor_through_run", AUTHORITY_ANY,
         "Name an actor through a run or an assignment of a task you can read, then record the observation again."),

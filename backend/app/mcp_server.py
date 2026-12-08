@@ -2000,6 +2000,22 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_task_approvals(task_id: int) -> dict[str, Any]:
+        """Read the owner's approvals recorded on a task, whether its brief makes one a start gate, and the approvals it waits on."""
+        return await _tool_call(
+            AGENT_TASK_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_task_approvals(db, actor, task_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_record_owner_approval(task_id: int, payload: dict[str, Any], reason: str) -> dict[str, Any]:
+        """Record the owner's approval of a task on the owner's instruction (the project's PM agent only); payload names the approver, approved_on, the current brief_revision and artifact_revision and a note. Advisory: it never accepts work."""
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.record_owner_approval(db, actor, task_id, payload, reason),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_get_task_postponement(task_id: int) -> dict[str, Any]:
         """Read a task's open or most recent postponement: reason, who decided, and each reactivation requirement with whether it is met."""
         return await _tool_call(

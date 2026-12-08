@@ -241,6 +241,13 @@ class TaskDomainService:
         from app.services.delivery_dependency_service import DeliveryDependencyService
         dependencies_complete = not bool(await self.db.scalar(select(unavailable))) and await DeliveryDependencyService(self.db).ready(task.id)
         actions = action_projection(task, self.db.info.get("authority"), dependencies_complete=dependencies_complete, live_assignment=bool(assignments or runs))
+        if task.status == "planned":
+            from app.services.task_approval_service import gate_message, unmet_approval_gates
+            approval_waits = await unmet_approval_gates(self.db, task.id)
+            if approval_waits:
+                start = next(item for item in actions if item["action"] == "start_manual")
+                start["allowed"] = False
+                start["blockers"].append({"code": "owner_approval_required", "message": gate_message(approval_waits)})
         if root_blocker and not dependencies_complete:
             from app.services.task_root_blocker_service import TaskRootBlockerService
             root = await TaskRootBlockerService(self.db).root_blocker(task.id)
@@ -327,6 +334,9 @@ class TaskDomainService:
         from app.services.manual_provenance_service import provenance_blockers
         provenance = await provenance_blockers(self.db, task)
         actions.append({"action": "record_provenance", "allowed": not provenance, "blockers": provenance})
+        from app.services.task_approval_service import recorder_blockers
+        approval = recorder_blockers(self.db, task)
+        actions.append({"action": "record_approval", "allowed": not approval, "blockers": approval})
         from app.refusal_next_steps import next_step_for
         for item in actions:
             for blocker in item.get("blockers", ()):

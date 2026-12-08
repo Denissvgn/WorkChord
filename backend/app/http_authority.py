@@ -429,7 +429,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
                 action = "execute"
             elif relative.endswith(("/review", "/owner-acceptance", "/acceptance")):
                 action = "review"
-            elif relative.endswith("/manual-provenance"):
+            elif relative.endswith(("/manual-provenance", "/approvals")):
                 action = "manage"
             elif relative.endswith("/commands"):
                 payload = await request.json()
