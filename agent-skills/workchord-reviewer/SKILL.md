@@ -175,6 +175,10 @@ in the receipt before reporting the verdict to the PM.
   When the harness stops you at a short session limit, send
   `session_limited_until` with the reset time, stop, and say so to the PM, who
   restarts you then.
+- For a diff that adds or changes MCP tools, confirm that each new or changed
+  write or removal tool requires a mutating scope, and run the project's runtime
+  boundary test on the candidate yourself. A passing CI log alone is not
+  enough; a tool without a mutating scope is a change request.
 - To file a finding as Triage when you hold `triage:write`, send
   `project_hint_id`, at least one `labels` entry from the existing vocabulary
   (`workspace_list_labels`), `priority_hint` (1 to 10) and `source` (the review

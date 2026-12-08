@@ -230,6 +230,11 @@ reads and tools in
 Follow
 [Check Interface Changes](references/task-context-and-scope.md#check-interface-changes).
 
+When a change adds or changes an MCP tool that writes or removes data, every
+such tool must require a mutating scope; a tool with no scope, or only a read
+scope, lets a read-only key change data. Run the project's runtime boundary
+test before you submit, and report its result in the evidence.
+
 ## Submit Or Stop
 
 1. Re-fetch the work decision and complete context.
