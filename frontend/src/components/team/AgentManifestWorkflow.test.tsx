@@ -1547,3 +1547,50 @@ describe('AgentManifestWorkflow guided start', () => {
     });
 });
 
+
+describe('AgentManifestWorkflow key-delivery recovery for one member', () => {
+    const member = (key: string, role: 'pm' | 'worker') => ({
+        actor_key: key, actor_name: `workchord-${key}`, display_name: key, role,
+        runtime_ref: `runtime://codex/${key}`, credential_ref: `credentials://sink/${key}`,
+    });
+    const stored = {
+        schema_version: 'agent-team-master-v1', topology_key: 'delivery-team', credential_sink_ref: 'credentials://sink',
+        controller: member('pm-1', 'pm'), workers: [member('codex-worker-1', 'worker'), member('codex-worker-2', 'worker')], verifiers: [],
+    };
+
+    beforeEach(() => {
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [], actions: [],
+        });
+    });
+
+    it('opens plan review with only that member\'s credential reference changed', async () => {
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(stored), template: stored });
+        renderWithProviders(<AgentManifestWorkflow embedded recoverMember="codex-worker-1" />);
+        await waitFor(() => expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledTimes(1));
+        const sent = agentServiceMock.planAgentTeamMaster.mock.calls[0][0];
+        expect(sent.workers[0].credential_ref).toBe('credentials://sink/codex-worker-1-2');
+        expect({ ...sent, workers: [{ ...sent.workers[0], credential_ref: stored.workers[0].credential_ref }, sent.workers[1]] }).toEqual(stored);
+        expect(await screen.findByRole('heading', { name: i18n.t('agentTeamSetup.planTitle') })).toBeInTheDocument();
+        expect(screen.queryByTestId('recovery-unavailable')).not.toBeInTheDocument();
+    });
+
+    it('shows the message and the empty view when the stored team cannot be read', async () => {
+        agentServiceMock.getAgentTeamStartingPoints.mockRejectedValue(new Error('down'));
+        renderWithProviders(<AgentManifestWorkflow embedded recoverMember="codex-worker-1" />);
+        expect(await screen.findByTestId('recovery-unavailable')).toHaveTextContent(i18n.t('agentTeamSetup.start.recoveryUnavailable'));
+        expect((await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') }) as HTMLTextAreaElement).value)
+            .toBe('{\n  "schema_version": "agent-team-master-v1"\n}\n');
+        expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
+    });
+
+    it('shows the same message when the stored team does not list that member', async () => {
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(stored), template: stored });
+        renderWithProviders(<AgentManifestWorkflow embedded recoverMember="missing-worker" />);
+        expect(await screen.findByTestId('recovery-unavailable')).toBeInTheDocument();
+        expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
+    });
+});

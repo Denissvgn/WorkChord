@@ -2891,7 +2891,7 @@ export const englishResources = {
                     pendingPmNote: 'This replaces {{name}}, a PM the team declares but never connected.',
                     openAdvanced: 'Open advanced setup',
                     deliveryWarning: 'The key delivery for {{name}} is still unconfirmed. Connecting this agent leaves {{name}} as it is, disabled until an operator recovers that delivery in Advanced setup.',
-                    recoverMember: 'Recover {{name}} in Advanced setup',
+                    recoverMember: 'Start recovery for {{name}}',
                     templateNote: 'This team has no topology yet, so the change also declares the members the server template needs. They stay pending until you apply them in Advanced.',
                     preserved: 'Existing members stay unchanged. The server writes the new key to its credential folder; this page never receives it.',
                     connectIntro: 'Create {{name}}. The server writes its key to the credential folder and does not send it here.',
@@ -3147,6 +3147,7 @@ export const englishResources = {
                     noCurrent: 'No team is applied yet; start from a template.',
                     unavailable: 'Starting points could not be loaded; you can still import or edit the JSON.',
                     replaced: 'Manifest replaced.',
+                    recoveryUnavailable: 'The recovery could not be prepared because the current team could not be read or does not list that agent. The manifest below is empty; open it from the current team or edit the JSON.',
                 },
                 planConflict: {
                     identityTitle: 'This draft is for a different team',

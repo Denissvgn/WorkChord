@@ -19,6 +19,7 @@ import {
     AGENT_TEAM_STEP_DEFINITIONS,
     stateTone,
 } from '../../features/agentTeamSetup/masters';
+import { buildRecoveryManifest } from '../../features/agentTeamSetup/connectAgent';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
 import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
 import type { EditorIssue } from '../../features/agentTeamSetup/manifestLocations';
@@ -224,7 +225,12 @@ const newCommandId = (prefix: string): string => (
 
 const STARTER_MANIFEST = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
 
-const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => {
+/**
+ * `recoverMember` is the actor key of one member whose key delivery is to be recovered: the stored manifest is loaded,
+ * only that member gets a new credential reference, and the dry run opens for review. When the stored team cannot be
+ * read, or has no such member, the view stays empty and says so.
+ */
+const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?: boolean; recoverMember?: string }) => {
     const { i18n, t } = useTranslation();
     const codeText = useManifestCodeText();
     const queryClient = useQueryClient();
@@ -436,6 +442,27 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
             commandInFlight.current = false;
         },
     });
+    // A recovery for one named member starts from the stored team and goes straight to plan review.
+    const recoveryStarted = useRef(false);
+    const [recoveryUnavailable, setRecoveryUnavailable] = useState(false);
+    useEffect(() => {
+        if (!recoverMember || recoveryStarted.current || readiness.status?.can_mutate !== true) return;
+        recoveryStarted.current = true;
+        // A fresh read, so the new reference is built on the team as it is now.
+        void agentService.getAgentTeamStartingPoints().then(points => {
+            const recovery = points.current ? buildRecoveryManifest(points.current, recoverMember) : null;
+            if (!recovery) {
+                setRecoveryUnavailable(true);
+                return;
+            }
+            const text = `${JSON.stringify(recovery.manifest, null, 2)}\n`;
+            setEditor(text);
+            commandInFlight.current = true;
+            const focusToken = beginWorkflowFocus('plan', captureFocusOrigin());
+            planMutation.mutate({ manifest: recovery.manifest, focusToken, editor: text });
+        }, () => setRecoveryUnavailable(true));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once per recovery, when the setup can be changed
+    }, [recoverMember, readiness.status?.can_mutate]);
     const busy = validateMutation.isPending
         || planMutation.isPending
         || applyMutation.isPending
@@ -1187,6 +1214,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     </div>
                                 </div>
                                 {startingPoints.isError && <p className="muted" role="status" style={{ marginTop: 8 }}>{t('agentTeamSetup.start.unavailable')}</p>}
+                                {recoveryUnavailable && <p className="muted" role="status" style={{ marginTop: 8 }} data-testid="recovery-unavailable">{t('agentTeamSetup.start.recoveryUnavailable')}</p>}
                                 <div className="agent-team-master-editor-grid" style={{ marginTop: 14 }}>
                                 <div className="field">
                                     <label className="field-lbl" htmlFor="agent-team-master-editor">
