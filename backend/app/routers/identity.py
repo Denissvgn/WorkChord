@@ -21,6 +21,7 @@ from app.project_access import NO_PROJECT_MEMBERSHIP, NOTICE_HEADER, project_acc
 from app.security import admin_api_key_is_valid, require_admin_api_key
 from app.services.admin_key_usage import admin_key_client_kind, admin_key_usage, record_admin_key_use
 from app.server_features import SERVER_FEATURES
+from app.services.language_service import resolve_runtime_ui_language
 from app.services.identity_service import IdentityService, local_work_profile, renewable_until, require_identity_writes, session_grant
 from app.services.session_service import _cookie_options, _get_session_by_token, get_client_ip, get_current_session
 from app.utils.time import utc_now
@@ -174,7 +175,9 @@ async def me(request: Request, response: Response, db: Database):
               "configured": bool(settings.oidc_issuer_url and settings.oidc_client_id and settings.oidc_redirect_uri),
               "principal": None, "profile": None, "csrf_token": None, "workspace_role": None, "projects": {}, "authentication_error": authentication_error,
               "access": None, "observer": None, "admin": is_workspace_admin(authority), "agent_admin_session": None,
-              "features": list(SERVER_FEATURES), "elevated_until": None, "local_admin_confirmed": False}
+              "features": list(SERVER_FEATURES), "elevated_until": None, "local_admin_confirmed": False,
+              # The workspace language, for every session and for the sign-in screen before anyone is signed in.
+              "ui_language": await resolve_runtime_ui_language(db)}
     if authority is not None and authority.session_id is not None:
         from app.services.admin_elevation import current_elevation
         current = await db.get(UserSession, authority.session_id)

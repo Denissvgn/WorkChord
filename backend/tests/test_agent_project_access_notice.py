@@ -207,3 +207,24 @@ def test_a_refusal_unrelated_to_reading_keeps_its_envelope():
     denied = AuthorityError("resource_unavailable", "Task not found or inaccessible.", 404)
     assert json.loads(mcp_server._structured_tool_error(denied, access_notice=notice))["access_notice"] == notice
     assert "access_notice" not in json.loads(mcp_server._structured_tool_error(denied))
+
+
+async def set_workspace_language(factory, language):
+    from app.services.system_settings_service import RuntimeSettingsService
+
+    async with factory() as db:
+        await RuntimeSettingsService(db).set_value("app.ui_language", language)
+        await db.commit()
+
+
+async def test_me_reports_the_workspace_language_to_every_session_and_to_nobody_signed_in(managed_store):
+    factory, scenario, tokens, _ = managed_store
+    async with client() as anonymous:
+        assert (await anonymous.get("/api/auth/me")).json()["ui_language"] == "en"
+    await set_workspace_language(factory, "ru")
+    async with client() as anonymous, client(tokens[1]) as member, client(**{"X-Agent-API-Key": keys(scenario)["with_role"]}) as agent:
+        anonymous_me, member_me, agent_me = [await c.get("/api/auth/me") for c in (anonymous, member, agent)]
+    assert member_me.json()["authenticated"] and not member_me.json()["admin"]
+    assert anonymous_me.json()["ui_language"] == member_me.json()["ui_language"] == agent_me.json()["ui_language"] == "ru"
+    async with client(**{"X-Admin-API-Key": ADMIN_KEY}) as admin:
+        assert (await admin.get("/api/auth/me")).json()["ui_language"] == "ru"

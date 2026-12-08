@@ -11,6 +11,7 @@ import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
 import { setAgentAdminSessionMode } from '../../utils/sessionMode';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
@@ -30,7 +31,7 @@ const clearDrafts = (scope?: string) => {
 
 export const IdentityProvider = ({ children, navigateAfterSignOut = target => window.location.assign(target) }:
     { children: ReactNode; navigateAfterSignOut?: (target: string) => void }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const location = useLocation();
     const queryClient = useQueryClient();
     const [expired, setExpired] = useState(false);
@@ -64,6 +65,13 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
             if (previous.current) clearDrafts(previous.current);
         }
     }, [verified.resolved]);
+    // Every session, including the locked sign-in screen, uses the workspace language.
+    const workspaceLanguage = verified.resolved?.ui_language;
+    useEffect(() => {
+        if (workspaceLanguage && (i18n.resolvedLanguage || i18n.language).split('-')[0] !== workspaceLanguage) {
+            void changeAppLanguage(workspaceLanguage);
+        }
+    }, [workspaceLanguage, i18n]);
     useEffect(() => {
         return installWorkspaceQueryPolicy(workClient);
     }, [workClient]);
