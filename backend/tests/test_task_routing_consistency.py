@@ -738,6 +738,25 @@ async def test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note
         broken = await client.get(f"/api/tasks/{created['id']}")
         assert broken.status_code == 200 and broken.json()["brief"] is None
         assert any("brief no longer passes validation" in note for note in broken.json()["brief_migration_notes"])
+        # A brief the read cannot show is a definition blocker, so the task is not offered or dispatched to an agent that
+        # would see no brief.
+        readiness = broken.json()["agent_readiness"]
+        assert readiness["start_ready"] is False
+        assert any("brief_unreadable" in blocker for blocker in readiness["blockers"])
+        from app.services.task_brief_service import brief_definition_blockers
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            assert brief_definition_blockers(task.brief) == ["brief_unreadable"]
+
+        # Empty verification with string criteria used to fail the read; it reads and is not ready.
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "verification": "", "acceptance_criteria": "not a list"}
+            flag_modified(task, "brief")
+            await db.commit()
+        stringy = await client.get(f"/api/tasks/{created['id']}")
+        assert stringy.status_code == 200, stringy.text
+        assert stringy.json()["brief"] is None and stringy.json()["agent_readiness"]["start_ready"] is False
 
         # Writes stay strict.
         refused = await client.put(f"/api/tasks/{created['id']}", json={"expected_version": body["version"],

@@ -136,7 +136,14 @@ def tolerant_brief_for_read(brief: dict | None) -> tuple[dict | None, list[str]]
 
 
 def brief_definition_blockers(brief: dict) -> list[str]:
-    """Shared structured definition requirements for every agent projection."""
+    """Shared structured definition requirements for every agent projection.
+
+    A brief that a read cannot show (it no longer validates) is one blocker, so a task whose agents would see no brief is
+    never offered, claimed or dispatched; the task read itself stays tolerant.
+    """
+    brief, _ = tolerant_brief_for_read(brief)
+    if brief is None:
+        return ["brief_unreadable"]
     blockers = [f"brief_{field}" for field in ("goal", "scope") if not brief.get(field, "").strip()]
     if not brief.get("acceptance_criteria"):
         blockers.append("brief_acceptance_criteria")

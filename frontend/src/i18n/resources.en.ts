@@ -234,6 +234,7 @@ export const englishResources = {
                 "nextStepKinds": {
                     "refresh_verifier_binding": "Refresh the review assignment after any change to the reviewer's binding or profile, then submit the verdict again with the reviewer's own observed model, which must match its selected binding.",
                     "resubmit_artifact": "Link exactly one pull request to the task, or have the executor resubmit the artifact with a pull request or a GitHub compare URL, then ask for the review again.",
+                    "rewrite_brief": "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes validation and agents would see no brief.",
                     "submit_own_verdict": "The verdict must come from the assigned reviewer itself, submitted with its own observed model. If you are not the assigned reviewer, ask the project manager to assign you.",
                     "fix_candidate_commits": "Every commit of the candidate must be attributed to this task's executor and carry no Co-authored-by trailer. Have the executor resubmit the artifact with a pull request that holds only such commits, or retry once GitHub is reachable.",
                     "refresh_review_assignment": "Refresh the review assignment so it names the task's current candidate, then review that exact candidate.",

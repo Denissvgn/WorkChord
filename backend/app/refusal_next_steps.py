@@ -63,6 +63,11 @@ _READY_TEAM_ACTOR = _step(
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
+    "brief_unreadable": _step(
+        "rewrite_brief", AUTHORITY_ANY,
+        "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes"
+        " validation and agents would see no brief.", {"rest": "PUT /api/tasks/{task_id}"}),
     # Acceptance waits for the work's prerequisites.
     "prerequisites_not_closed": _step(
         "close_prerequisites", AUTHORITY_REVIEWER,
