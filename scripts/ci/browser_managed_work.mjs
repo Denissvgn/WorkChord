@@ -480,12 +480,18 @@ try {
   await page.evaluate(async () => { const theme = await import('/src/store/themeStore.ts'); theme.useThemeStore.getState().setTheme('light'); });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(async () => { const locale = await import('/src/i18n/i18n.ts'); await locale.changeAppLanguage('ru'); });
+  // Every session follows the workspace language, so a Russian workspace is simulated through the identity response.
+  const russianWorkspace = async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), ui_language: 'ru' } });
+  };
+  await page.route('**/api/auth/me', russianWorkspace);
+  await page.reload();
   await page.getByRole('heading', { name: 'Моя работа', exact: true }).waitFor();
   await page.screenshot({ path: join(artifacts, 'teamwork-my-work-ru-mobile.png'), fullPage: true });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
-  await page.evaluate(async () => { const locale = await import('/src/i18n/i18n.ts'); await locale.changeAppLanguage('en'); });
+  await page.unroute('**/api/auth/me', russianWorkspace);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/projects/${projects[0].id}?tab=tasks`);
   check('Task ID search, independent discussion version, mentions, inbox read state, recipient revocation, and responsive My Work');
