@@ -588,6 +588,7 @@ still matches and whose `not_before` time has arrived.
 | `409` version/claim/assignment/queue conflict | Refetch authoritative state, re-evaluate, and use a new logical action only if still valid. |
 | `409 stale_cursor` | Discard the cursor and restart that read at its first page. |
 | `409` duplicate conversion/idempotency replay | Confirm the existing result matches the intended action before treating it as success. |
+| `409 committed_capacity_exceeded` (schedule publish, `POST /api/iterations/{iteration_id}/schedule`) | The publish would save commitments that exceed a person's productive capacity on the listed days. Read `profile_name`, `dates`, `iterations` and `tasks`, then move the new work, publish with `rebaseline_reason`, accept resolved work, or raise availability, and preview again. Overflow that predates the publish is advisory (`committed_capacity_preexisting`) and does not refuse. See [When a transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused). |
 | `409 prerequisites_not_closed` | A prerequisite is still open. The refusal names the blocking task: accept that task first (bottom of the chain first), then read the dependent again. Never retry unchanged. |
 | `429/5xx` or timeout | Retry only supported idempotent operations with the same key and bounded backoff; otherwise read state first. |
 

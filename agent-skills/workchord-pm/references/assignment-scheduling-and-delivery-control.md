@@ -388,7 +388,32 @@ calculation needs and calculate again.
    instead of recommending Auto-Schedule. Read
    `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
    when you need the hours for those days.
-4. A person can change a scheduling input of the task through the iteration batch
+4. When that 409 has the code `committed_capacity_exceeded`, the saved commitments
+   that this publish would save exceed the person's productive capacity on the
+   listed days. The publish either adds overflow on those days or adds to a day
+   that was already over. The issue carries `profile_name`, `dates`,
+   `date_ranges`, `iterations`, and `tasks` (the tasks committed on those days,
+   with `baseline_start_date`, `baseline_end_date`, `effort_hours` and
+   `iteration_name`); `hidden_task_count` counts tasks in projects you cannot
+   read. Before you change a row or a date, compare the iteration's start and end
+   dates with today in the project's time zone, which is the date the check uses.
+   For an iteration in progress, the check starts today, so a listed day before
+   today is no longer checked: wait for the date to change and preview again. For
+   an iteration that has ended or not started, every listed day is checked and
+   waiting does not help. Then choose a remedy and preview again:
+   - Move the new work to other days, for example with an earliest start date.
+   - Publish with `{"rebaseline_reason": "..."}` (at least 8 characters) so that
+     already committed tasks take their new dates.
+   - Accept (close) resolved work that still holds those days.
+   - Raise the person's availability on those days.
+
+   Closing a finished iteration does not help here, because its rows add capacity
+   and its closed tasks already count nothing. Overflow that predates the publish
+   and is not increased by it does not refuse. It is listed as the advisory
+   `committed_capacity_preexisting`. The REST schedule preview
+   (`/api/iterations/{id}/schedule/preview`) reports the same outcome as the
+   publish.
+5. A person can change a scheduling input of the task through the iteration batch
    update (`POST /api/iterations/{iteration_id}/tasks/batch-update`; send
    `expected_revision`; it has no agent tool). It calculates the schedule again
    without committing a baseline, so it can place the task while Auto-Schedule is
@@ -397,7 +422,7 @@ calculation needs and calculate again.
    plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and
    `min_start_date`. `start_date` and `end_date` sent to it are ignored without an
    error, and the scheduler places the task.
-5. `start_manual` and `resolve_manual` skip the dates requirement, because
+6. `start_manual` and `resolve_manual` skip the dates requirement, because
    they record work a person executes and never reschedule anything. They need a
    human identity (`human_execution_required` for an agent) and no live agent
    assignment, so use them only to record work a person does or did; they are
