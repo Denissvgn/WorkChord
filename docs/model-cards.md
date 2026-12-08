@@ -65,13 +65,13 @@ Body `{"dry_run": true, "cards": [ ... ]}` with 1 to 100 cards, each shaped like
 | `key`, `name`, `provider`, `tier_label` | Identity. `provider` and `name` are required. |
 | `api_model_ids` | Identifiers used to call the model. |
 | `weights`, `license` | `open` or `closed`; a licence is required for open weights. |
-| `pricing` | `currency`, `input_per_million`, `output_per_million`, `cached_input_per_million`, `effective_date` and `cliffs`. |
+| `pricing` | `currency`, `input_per_million`, `output_per_million`, `cached_input_per_million`, `effective_date`, `effective_until` and `cliffs`. `effective_until` is the last day the prices apply, such as the end of a promotion; it must not fall before `effective_date`. A card holds one price; record a new price by replacing it. |
 | `pricing.cliffs[]` | `threshold_tokens` and the repriced `input_per_million`, `output_per_million`, `cached_input_per_million` above it. |
 | `context_window`, `max_output_tokens`, `knowledge_cutoff` | Limits and date. |
 | `modalities` | Lowercase tags such as `text`, `image`. |
 | `speed` | `output_tokens_per_second` and `typical_task_seconds`. |
-| `benchmarks[]` | `name`, `score`, `unit`, `rank`, `source_kind` (`independent` or `vendor`), `as_of`. |
-| `domain_strengths[]` | `domain`, `role` (`ceiling`, `default`, `subagent`, `open_weights`) and `note`. |
+| `benchmarks[]` | `name`, `score`, `unit`, `rank`, `source_kind` (`independent` or `vendor`), `as_of`. `as_of` may be null when the source states no date; the card then shows the score as undated. A card lists one score per name, source kind and date, and one undated score per name and source kind. |
+| `domain_strengths[]` | `domain`, `title`, `role` (`ceiling`, `default`, `subagent`, `open_weights`) and `note`. `title` is an optional readable name shown in place of the domain key; filters still match the key. |
 | `highlights`, `verdict` | Short notes. |
 | `sources[]`, `verified_on` | Where the facts came from and when they were checked. |
 | `catalog_keys` | Routing catalog keys the card describes. |
