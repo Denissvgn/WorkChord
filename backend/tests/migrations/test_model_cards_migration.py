@@ -61,7 +61,7 @@ def test_upgrade_adds_empty_card_tables_and_downgrade_refuses_to_lose_cards(
         engine.dispose()
 
 
-PRICE_END = "20261210_0057"
+PRICE_END = "20261210_0061"
 
 
 @pytest.mark.parametrize(

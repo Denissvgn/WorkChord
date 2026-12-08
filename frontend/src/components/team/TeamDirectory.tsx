@@ -21,6 +21,8 @@ import {
 } from './directoryModel';
 
 const MAX_CHIPS = 3;
+// The roster warning on a PM actor that still holds work:execute.
+const PM_HOLDS_WORK_EXECUTE = 'pm_holds_work_execute';
 /** How often connection ages are recomputed and the roster and team status are read again while the page is open. */
 const CLOCK_TICK_MS = 30_000;
 const connectionTone = (connection: DirectoryConnection): PillTone => {
@@ -135,9 +137,19 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                         {held.map(({ key, entry }) => (
                             <li key={key} data-controller={entry.controller ?? undefined}>
                                 {entry.controller ? t(`teamPage.controller.${entry.controller}`) : t(`teamPage.roles.${entry.role}`)}
+                                {/* A PM actor that still holds work:execute, which the role may no longer hold, and how to recover. */}
+                                {entry.role === 'pm' && entry.actor.warnings?.some(warning => warning.code === PM_HOLDS_WORK_EXECUTE) && (
+                                    <span className="block text-xs text-feedback-warning-foreground" role="status" data-testid="pm-work-execute-warning">
+                                        {t('teamPage.pmHoldsWorkExecute', { name: rosterActorLabel(entry.actor) })}
+                                    </span>
+                                )}
                             </li>
                         ))}
                     </ul>
+                )}
+                {/* The routing rule for PM agents, wherever one holds the role. */}
+                {held.some(({ entry }) => entry.role === 'pm') && (
+                    <p className="text-xs text-content-secondary" data-testid="pm-execution-rule">{t('teamPage.pmExecutionRule')}</p>
                 )}
                 {allowed.length > 0 && (
                     <p className="text-xs text-content-secondary" data-testid="allowed-roles">

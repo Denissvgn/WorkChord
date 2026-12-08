@@ -80,6 +80,8 @@ async def require_owner(db, profile_id, project_id):
             .where(PrincipalProfileLink.profile_id == profile_id))
         role = await db.scalar(select(ProjectMembership.role).where(ProjectMembership.principal_id == principal.id, ProjectMembership.project_id == project_id)) if principal else None
         workspace_role = await db.scalar(select(WorkspaceMembership.role).where(WorkspaceMembership.principal_id == principal.id)) if principal else None
+    from app.services.profile_merge_service import refuse_merged_profile
+    refuse_merged_profile(profile)
     if profile is None or profile.profile_kind != "human":
         raise ValueError("Owner must be an existing human profile")
     authority = db.info.get("authority")
@@ -241,6 +243,13 @@ class TaskDomainService:
         from app.services.delivery_dependency_service import DeliveryDependencyService
         dependencies_complete = not bool(await self.db.scalar(select(unavailable))) and await DeliveryDependencyService(self.db).ready(task.id)
         actions = action_projection(task, self.db.info.get("authority"), dependencies_complete=dependencies_complete, live_assignment=bool(assignments or runs))
+        if task.status == "planned":
+            from app.services.task_approval_service import gate_message, unmet_approval_gates
+            approval_waits = await unmet_approval_gates(self.db, task.id)
+            if approval_waits:
+                start = next(item for item in actions if item["action"] == "start_manual")
+                start["allowed"] = False
+                start["blockers"].append({"code": "owner_approval_required", "message": gate_message(approval_waits)})
         if root_blocker and not dependencies_complete:
             from app.services.task_root_blocker_service import TaskRootBlockerService
             root = await TaskRootBlockerService(self.db).root_blocker(task.id)
@@ -273,13 +282,21 @@ class TaskDomainService:
             if availability["allowed"]:
                 from app.services.task_brief_service import TaskBriefService
                 try:
-                    await TaskBriefService(self.db).require_review(task, accepting=accepting)
+                    try:
+                        await TaskBriefService(self.db).require_review(task, accepting=accepting)
+                    except DeliveryMergePending as exc:
+                        if not accepting or authority is None or authority.kind == "agent":
+                            raise
+                        # A person's or operator's accept on a merge hold records accepted, awaiting merge.
+                        await TaskBriefService(self.db).require_held_acceptance(task)
+                        availability["holds_for_merge"] = True
+                        availability["merge_hold"] = exc.hold
                 except DeliveryMergePending as exc:
                     availability["allowed"] = False
                     availability["blockers"] = [{"code": exc.code, "message": str(exc), "next_step": exc.hold["next_step"]}]
                 except (AuthorityError, ValueError) as exc:
                     availability["allowed"] = False
-                    availability["blockers"] = [{"code": getattr(exc, "code", "current_evidence_required"), "message": str(exc)}]
+                    availability["blockers"] = [{"code": getattr(exc, "code", "review_refused"), "message": str(exc)}]
         actions.append(accept_action)
         actions.append(await self._hold_for_merge_availability(task, authority))
         progress_blockers = []
@@ -313,12 +330,15 @@ class TaskDomainService:
                     # A pass while the delivery merge is pending records a non-closing approval.
                     await TaskBriefService(self.db).require_review(task, accepting=True, merge_gate=False)
                 except (AuthorityError, ValueError) as exc:
-                    review_codes.append(getattr(exc, "code", "current_evidence_required"))
+                    review_codes.append(getattr(exc, "code", "review_refused"))
             for action_name, codes in (("begin_assigned_work", start_codes), ("submit_assigned_work", [] if live and authority.allows(task.project_id, "execute") and not task.canceled_at and not task.blocked_reason else ["live_execution_fence_required"]), ("review_assigned_work", review_codes)):
                 actions.append({"action": action_name, "allowed": not codes, "blockers": [{"code": code, "message": code.replace("_", " ")} for code in sorted(set(codes))]})
         from app.services.manual_provenance_service import provenance_blockers
         provenance = await provenance_blockers(self.db, task)
         actions.append({"action": "record_provenance", "allowed": not provenance, "blockers": provenance})
+        from app.services.task_approval_service import recorder_blockers
+        approval = recorder_blockers(self.db, task)
+        actions.append({"action": "record_approval", "allowed": not approval, "blockers": approval})
         from app.refusal_next_steps import next_step_for
         for item in actions:
             for blocker in item.get("blockers", ()):

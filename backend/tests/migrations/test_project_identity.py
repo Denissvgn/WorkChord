@@ -88,6 +88,7 @@ LATER_COLUMNS = {
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
     "tasks": {"execution_planning_window": None},
+    "team_member_profiles": {"merged_into_profile_id": None, "merged_at": None},
     "iterations": {
         "require_merged_prerequisites": 0,
         "prerequisite_repository": None,
@@ -127,7 +128,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_rows.pop("task_replacements") == []
         assert after_rows.pop("release_history_entries") == []
         assert after_rows.pop("project_github_repositories") == []
-        for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals"):
+        for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals", "task_approvals"):
             assert after_rows.pop(table) == []
         for table in ("model_cards", "model_card_catalog_links"):
             assert after_rows.pop(table) == []
@@ -153,6 +154,11 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         profiles = after_catalog["team_member_profiles"]
         assert profiles["columns"].pop("profile_token") == {"type": {"family": "text"}, "nullable": False}
         profiles["unique_constraints"].remove(("profile_token",))
+        # A later revision lets a merged profile stay as a tombstone pointing to the profile it was merged into.
+        assert profiles["columns"].pop("merged_into_profile_id") == {"type": {"family": "integer"}, "nullable": True}
+        assert profiles["columns"].pop("merged_at")["nullable"] is True
+        profiles["foreign_keys"].remove((("merged_into_profile_id",), "team_member_profiles", ("id",), None))
+        profiles["indexes"].remove(("ix_team_member_profiles_merged_into_profile_id", ("merged_into_profile_id",), False))
         # Later revisions: the profile a trusted-local session works as, and comments it writes.
         assert after_catalog["user_sessions"]["columns"].pop("local_profile_id") == {"type": {"family": "integer"}, "nullable": True}
         for table in ("task_comments", "task_comment_revisions"):
@@ -229,6 +235,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog.pop("task_reactivation_requirements")["checks"] == [
             "ck_task_reactivation_requirements_date", "ck_task_reactivation_requirements_decision",
             "ck_task_reactivation_requirements_kind", "ck_task_reactivation_requirements_target"]
+        # A later revision records owner approvals, each with its recorder.
+        assert after_catalog.pop("task_approvals")["checks"] == [
+            "ck_task_approvals_agent_recorder", "ck_task_approvals_person_recorder", "ck_task_approvals_recorded_by_kind"]
         # A later revision records which runtime instance acknowledged each team member's handoff.
         members = after_catalog["agent_team_topology_members"]["columns"]
         for column in (
@@ -240,6 +249,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column) == {"type": {"family": "text"}, "nullable": True}
         for column in ("runtime_identity_changed_at", "rejected_runtime_instance_at"):
             assert members.pop(column)["nullable"] is True
+        # A later revision remembers the privileged extra scopes an operator confirmed keeping.
+        assert members.pop("confirmed_privileged_scopes") == {"type": {"family": "text"}, "nullable": False}
         iterations = after_catalog["iterations"]["columns"]
         assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
         assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}

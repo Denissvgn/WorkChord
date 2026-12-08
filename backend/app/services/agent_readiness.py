@@ -19,6 +19,20 @@ DESCRIPTION_SIGNAL_PATTERN = re.compile(
     r"\b(acceptance|criteria|checklist|scope|verify|verification|test|tests|expected|output|done)\b",
     re.IGNORECASE,
 )
+# Stages whose work is already past (or outside) the start step: they are described, not blocked.
+DESCRIBED_STAGES = {
+    "active": "Work is in progress; start rules apply only to planned tasks.",
+    "in_review": "Work is resolved and under review; start rules apply only to planned tasks.",
+    "done": "Work is closed; start rules apply only to planned tasks.",
+    "canceled": "Task is canceled; start rules apply only to planned tasks.",
+}
+STAGE_LABELS = {
+    TaskStatus.PLANNED.value: "planned",
+    TaskStatus.ACTIVE.value: "active",
+    TaskStatus.RESOLVED.value: "in_review",
+    TaskStatus.CLOSED.value: "done",
+    TaskStatus.POSTPONED.value: "postponed",
+}
 BULLET_PATTERN = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+\S+")
 
 
@@ -56,8 +70,9 @@ def _add_criterion(
     label: str,
     passed: bool,
     reason: str,
+    blocking: bool = True,
 ) -> None:
-    """Append one criterion and record failed reasons as blockers."""
+    """Append one criterion and record failed reasons as blockers (unless it only describes the stage)."""
     criteria.append(
         TaskAgentReadinessCriterion(
             key=key,
@@ -66,7 +81,7 @@ def _add_criterion(
             reason=reason,
         )
     )
-    if not passed:
+    if not passed and blocking:
         blockers.append(reason)
 
 
@@ -111,7 +126,14 @@ def evaluate_agent_readiness(
     if task.status == TaskStatus.POSTPONED.value:
         # Postponed work is stopped by a recorded decision: it is never ready until it is reactivated.
         status_reason = "Task is postponed. Reactivate it when its reactivation requirements are met before handoff."
-    if not ancestry_known:
+    stage = "canceled" if task.canceled_at else STAGE_LABELS.get(task.status)
+    stage_described = stage in DESCRIBED_STAGES
+    stage_reason = DESCRIBED_STAGES.get(stage) if stage_described else None
+    if stage_described:
+        status_reason = stage_reason
+    elif stage == "planned" and planned_and_available:
+        stage_reason = "Task is planned."
+    if not ancestry_known and not stage_described:
         status_reason = "Task ancestry is unavailable; repair or reload it before handoff."
     _add_criterion(
         criteria,
@@ -120,6 +142,7 @@ def evaluate_agent_readiness(
         label="Planned and available",
         passed=planned_and_available,
         reason=status_reason,
+        blocking=not stage_described,
     )
 
     is_leaf = len(children) == 0
@@ -264,12 +287,16 @@ def evaluate_agent_readiness(
 
     failed_keys = [criterion.key for criterion in criteria if not criterion.passed]
     definition_ready = not any(key in DEFINITION_CRITERION_KEYS for key in failed_keys)
-    start_ready = not blockers
+    start_ready = not blockers and planned_and_available
+    # A stage described as its own state is not a blocker code either.
+    blocker_codes = [key for key in failed_keys if not (stage_described and key == "status")]
     return TaskAgentReadiness(
         is_ready=start_ready,
         definition_ready=definition_ready,
         start_ready=start_ready,
-        blocker_codes=failed_keys,
+        blocker_codes=blocker_codes,
+        stage=stage,
+        stage_reason=stage_reason,
         blockers=blockers,
         warnings=warnings,
         criteria=criteria,

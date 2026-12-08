@@ -691,6 +691,149 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         expect(warning).toHaveTextContent('give it a new credential reference');
     });
 
+    it('names a member whose agent is already linked to a person\'s profile, in English and Russian', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [{
+                action_id: 'no-change-backend-worker', action_digest: 'd'.repeat(64), reconciliation_class: 'no_change', operation: 'no_change',
+                actor_key: 'backend-worker', target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: null,
+                before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: false,
+            }],
+            warnings: [{ code: 'agent_profile_is_person', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker' }],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const warning = await screen.findByTestId('plan-person-profile-warning');
+        expect(warning).toHaveAttribute('role', 'status');
+        expect(warning).toHaveTextContent('Backend Worker (workchord-backend-worker) is linked to a person’s profile');
+        expect(warning).toHaveTextContent('Link it to an agent or hybrid profile.');
+        // The other plan notes are not used for it.
+        expect(screen.queryByTestId('plan-delivery-warning')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('plan-extra-scopes-warning')).not.toBeInTheDocument();
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            expect(screen.getByTestId('plan-person-profile-warning')).toHaveTextContent(
+                '«Backend Worker (workchord-backend-worker)» привязан к профилю человека',
+            );
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
+    it('names the scopes a member keeps beyond its preset and offers keeping or revoking them', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        const scopeAction = (operation: string, before: string[], after: string[]) => ({
+            action_id: `${operation.replace(/_/g, '-')}-backend-worker`, action_digest: 'e'.repeat(64), reconciliation_class: 'safe_update', operation,
+            actor_key: 'backend-worker', target_actor_id: 9, expected_object_revision: null, expected_actor_revision: null,
+            before: { scopes: before }, after: { scopes: after }, preconditions: {}, blocker_code: null,
+            requires_explicit_confirmation: true, authority_change: true,
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [
+                {
+                    action_id: 'safe-update-backend-worker', action_digest: 'd'.repeat(64), reconciliation_class: 'safe_update', operation: 'update_member',
+                    actor_key: 'backend-worker', target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: 3,
+                    before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: false,
+                },
+                scopeAction('keep_extra_scopes', ['tasks:write'], ['tasks:write']),
+                scopeAction('revoke_extra_scopes', ['tasks:read', 'tasks:write'], []),
+            ],
+            warnings: [
+                { code: 'keep_extra_scopes', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker', scopes: ['tasks:read'] },
+                { code: 'privileged_extra_scopes', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker', scopes: ['tasks:write'] },
+            ],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const notes = await screen.findAllByTestId('plan-extra-scopes-warning');
+        expect(notes.map(note => note.textContent)).toEqual([
+            i18n.t('agentTeamSetup.planKeepExtraScopes', { name: 'Backend Worker (workchord-backend-worker)', scopes: 'tasks:read' }),
+            i18n.t('agentTeamSetup.planPrivilegedExtraScopes', { name: 'Backend Worker (workchord-backend-worker)', scopes: 'tasks:write' }),
+        ]);
+        expect(notes[1]).toHaveTextContent('drops them; to keep them, confirm and apply its keep extra scopes action');
+        // Both scope actions are explicit and each needs its own confirmation.
+        for (const [operation, actionId] of [
+            ['keepExtraScopes', 'keep-extra-scopes-backend-worker'],
+            ['revokeExtraScopes', 'revoke-extra-scopes-backend-worker'],
+        ]) {
+            const action = i18n.t(`agentTeamSetup.operations.${operation}`);
+            expect(screen.getByRole('checkbox', {
+                name: i18n.t('agentTeamSetup.confirmActionFor', { action, actionId, actor: 'backend-worker' }),
+            })).not.toBeChecked();
+            expect(screen.getByRole('button', {
+                name: i18n.t('agentTeamSetup.applyActionFor', { action, actionId, actor: 'backend-worker' }),
+            })).toBeDisabled();
+        }
+    });
+
+    it('says a PM member\'s work:execute is never kept and how to remove it', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [
+                {
+                    action_id: 'no-change-primary-pm', action_digest: 'd'.repeat(64), reconciliation_class: 'no_change', operation: 'no_change',
+                    actor_key: 'primary-pm', target_actor_id: 7, expected_object_revision: 2, expected_actor_revision: null,
+                    before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: false,
+                },
+                {
+                    action_id: 'revoke-extra-scopes-primary-pm', action_digest: 'e'.repeat(64), reconciliation_class: 'safe_update',
+                    operation: 'revoke_extra_scopes', actor_key: 'primary-pm', target_actor_id: 7, expected_object_revision: null,
+                    expected_actor_revision: null, before: { scopes: ['work:execute'] }, after: { scopes: [] }, preconditions: {},
+                    blocker_code: null, requires_explicit_confirmation: true, authority_change: true,
+                },
+            ],
+            warnings: [{ code: 'pm_holds_work_execute', actor_key: 'primary-pm', actor_name: 'workchord-primary-pm', display_name: 'Primary PM', scopes: ['work:execute'] }],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const note = await screen.findByTestId('plan-extra-scopes-warning');
+        expect(note).toHaveTextContent('Primary PM (workchord-primary-pm) is a PM member and holds work:execute, which a PM agent may no longer hold, so no apply keeps it.');
+        expect(note).toHaveTextContent('confirm its revoke extra scopes action.');
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            expect(screen.getByTestId('plan-extra-scopes-warning')).toHaveTextContent(
+                '«Primary PM (workchord-primary-pm)» — менеджер проекта и имеет work:execute',
+            );
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
     it('requires the current server action and explicit confirmation before apply', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
