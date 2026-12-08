@@ -280,6 +280,10 @@ class NativeChecks(unittest.TestCase):
                         if str(value).startswith('--junitxml='):
                             Path(str(value).partition('=')[2]).write_text('<testsuite tests="3" failures="0" errors="0" skipped="0"/>')
                     if label == 'frontend-tests':
+                        scratch = Path(kwargs['cwd']).parent
+                        self.frontend_inputs = {name: (scratch / name).is_file() for name in (
+                            'config/workflow-vocabulary.json', 'config/role-profile-assignment-modes.json',
+                            'config/agent-team-manifest-codes.json', 'backend/app/services/template_service.py')}
                         (output / 'frontend.xml').write_text('<testsuite tests="3" failures="0" errors="0" skipped="0"/>')
                     if label == 'browser':
                         (output / 'browser.json').write_text(json.dumps({'status': 'passed', 'reloadVerified': True, 'writeStatus': 201, 'independentReadStatus': 200}))
@@ -326,6 +330,10 @@ class NativeChecks(unittest.TestCase):
         self.assertEqual(set(receipt['junit']), {'frontend.xml'})
         self.assertTrue(any('test:run' in argv and '--maxWorkers=2' in argv for argv in calls))
         self.assertFalse(any('pytest' in argv for argv in calls))
+
+    def test_frontend_scratch_copy_holds_the_files_frontend_tests_read(self):
+        self.run_backend(write_results=True, remote=True, scope='frontend')
+        self.assertTrue(self.frontend_inputs and all(self.frontend_inputs.values()), self.frontend_inputs)
 
     def test_browser_scope_does_not_repeat_unit_suites(self):
         code, receipt, calls = self.run_backend(write_results=True, remote=True, scope='browser')

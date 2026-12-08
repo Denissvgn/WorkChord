@@ -196,11 +196,17 @@ def main():
             frontend = scratch / 'frontend'
             shutil.copytree(ROOT / 'frontend', frontend, ignore=shutil.ignore_patterns(
                 'node_modules', 'dist', 'coverage', 'test-results', '.env', '.env.*', '*.tsbuildinfo', '.DS_Store'))
-            # Frontend tests compare interface labels with the shared workflow vocabulary, and
-            # the Team page's role assignment modes with the mapping routing is checked against.
+            # Frontend tests compare interface labels with the shared workflow vocabulary, the Team
+            # page's role assignment modes with the mapping routing is checked against, and the
+            # setup page's manifest code translations with the codes the backend can return.
             (scratch / 'config').mkdir(exist_ok=True)
-            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json'):
+            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json',
+                                  'agent-team-manifest-codes.json'):
                 shutil.copyfile(ROOT / 'config' / shared_config, scratch / 'config' / shared_config)
+            # The seeded template translations are compared with the backend seed source itself.
+            seed_source = scratch / 'backend/app/services/template_service.py'
+            seed_source.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / 'backend/app/services/template_service.py', seed_source)
             run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:
