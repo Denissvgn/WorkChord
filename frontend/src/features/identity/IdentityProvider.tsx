@@ -134,10 +134,12 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
                 {identityQuery.isPending ? <p role="status">{t('common.loading')}</p> : <>
                     <p className="text-content-secondary">{t(identity?.configured ? 'identity.signInBody' : 'identity.setupRequired')}</p>
                     {identityQuery.isError && <p role="alert">{getApiErrorMessage(identityQuery.error, t('identity.unavailable'))}</p>}
-                    {identity?.configured && <a className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-4 py-2 font-medium text-content-inverse" href={login}>
-                        <LogIn aria-hidden="true" className="h-4 w-4" />{t('identity.signIn')}
-                    </a>}
-                    <Button variant="secondary" onClick={() => { void identityQuery.refetch(); }}>{t('taskEditor.retry')}</Button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        {identity?.configured && <a className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-4 py-2 font-medium text-content-inverse" href={login}>
+                            <LogIn aria-hidden="true" className="h-4 w-4" />{t('identity.signIn')}
+                        </a>}
+                        <Button variant="secondary" onClick={() => { void identityQuery.refetch(); }}>{t('taskEditor.retry')}</Button>
+                    </div>
                 </>}
             </section>
         </main>;
