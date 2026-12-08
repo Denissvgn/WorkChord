@@ -64,6 +64,12 @@ describe('account menu', () => {
         vi.restoreAllMocks();
     });
 
+    it('gives the account control its full name as a title, so a name cut by the bar can be read on hover', async () => {
+        renderLocalMenu();
+
+        expect(await screen.findByRole('button', { name: 'Account and access' })).toHaveAttribute('title', expect.stringContaining('Ada'));
+    });
+
     it('shows the working profile, the sign-in state and the editing state from one menu', async () => {
         const { user } = renderLocalMenu();
         const menu = await openMenu(user);

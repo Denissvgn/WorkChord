@@ -4059,7 +4059,8 @@
   color: var(--wc-shell-ink);
   font-size: var(--wc-type-label);
 }
-.wc .session-badge strong { font-weight: 600; }
+/* A long account name is cut with an ellipsis; the account control's title carries the full name. */
+.wc .session-badge strong { min-width: 0; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .wc .session-badge-loading { color: var(--wc-shell-muted); }
 .wc .admin-view-indicator {
   display: inline-flex;
@@ -4208,13 +4209,10 @@
 @media (min-width: 1024px) and (max-width: 1180px) {
   .wc .workspace { grid-template-columns: 188px 1fr; }
 }
-@media (max-width: 1023px) {
-  .wc .workspace { grid-template-columns: 1fr; }
-  .wc .sidebar { display: none; }
-  .wc .mobile-nav-trigger { display: inline-flex; }
-  /* Between 721px and 1023px the bar's room goes to the scope: the menu and account controls keep only their icons. */
-  .wc .command-menu-trigger { width: 44px; min-width: 44px; justify-content: center; padding: 0; }
-  .wc .command-menu-trigger > span {
+/* Between 721px and 1023px the Help control keeps only its icon; its accessible name stays. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .wc .context-help-trigger { width: 44px; min-width: 44px; justify-content: center; padding: 0; }
+  .wc .context-help-trigger-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4222,6 +4220,12 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+}
+@media (max-width: 1023px) {
+  .wc .workspace { grid-template-columns: 1fr; }
+  .wc .sidebar { display: none; }
+  .wc .mobile-nav-trigger { display: inline-flex; }
+  /* Between 721px and 1023px the bar's room goes to the scope: the account control keeps only its icon. */
   .wc .session-badge { width: 44px; min-width: 44px; justify-content: center; padding-inline: 0; }
   .wc .session-badge > strong,
   .wc .session-badge > span {
@@ -4266,8 +4270,23 @@
     min-height: 44px;
   }
 }
-/* Up to 1440px the admin indicator keeps its icon and state colour, and its words move to the tooltip and assistive technology, so the scope pickers keep their room. */
-@media (max-width: 1440px) {
+/* Between 768px and 900px the bar has the least room for the scope: the minimums shrink so both fields fit beside the icon controls. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .wc .scope-picker-project { min-width: 10rem; }
+  .wc .scope-picker-iteration { min-width: 11rem; }
+}
+/* Up to 1600px the right-hand controls give their room to the scope bar: the command menu and the admin indicator keep only their icons (the words stay for assistive technology; the admin tooltip describes the state). */
+@media (max-width: 1600px) {
+  .wc .command-menu-trigger { width: 44px; min-width: 44px; justify-content: center; padding: 0; }
+  .wc .command-menu-trigger > span,
+  .wc .command-menu-trigger > kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .wc .admin-view-indicator { padding-inline: 8px; }
   .wc .admin-view-indicator-text {
     position: absolute;
