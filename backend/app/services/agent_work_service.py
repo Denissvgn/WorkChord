@@ -93,11 +93,15 @@ from app.services.agent_service import (
     AGENT_PROFILE_IS_PERSON,
     AGENT_PROFILE_IS_PERSON_WARNING,
     PERSON_PROFILE_KIND,
+    PM_HOLDS_WORK_EXECUTE,
+    PM_HOLDS_WORK_EXECUTE_WARNING,
     AgentConflictError,
     AgentPermissionError,
     actor_has_scope,
     actor_scopes,
+    holds_refused_execution_scope,
     refuse_person_profile_link,
+    refuse_pm_work_execute,
     validate_idempotency_key,
 )
 from app.services.agent_routing_policy import (
@@ -1199,11 +1203,18 @@ class AgentWorkService:
                         if boundary is not None
                         else None
                     ),
-                    warnings=(
-                        [AgentActorWarning(code=AGENT_PROFILE_IS_PERSON, message=AGENT_PROFILE_IS_PERSON_WARNING)]
-                        if item.profile is not None and item.profile.profile_kind == PERSON_PROFILE_KIND
-                        else []
-                    ),
+                    warnings=[
+                        *(
+                            [AgentActorWarning(code=AGENT_PROFILE_IS_PERSON, message=AGENT_PROFILE_IS_PERSON_WARNING)]
+                            if item.profile is not None and item.profile.profile_kind == PERSON_PROFILE_KIND
+                            else []
+                        ),
+                        *(
+                            [AgentActorWarning(code=PM_HOLDS_WORK_EXECUTE, message=PM_HOLDS_WORK_EXECUTE_WARNING)]
+                            if holds_refused_execution_scope(item.role, actor_scopes(item))
+                            else []
+                        ),
+                    ],
                 )
             )
         return roster
@@ -5235,6 +5246,13 @@ class AgentWorkService:
             # Only a new link is refused: one the actor already has is kept and reported on read.
             if actor.profile_id != profile.id:
                 refuse_person_profile_link(profile)
+        if data.model_fields_set & {"role", "scopes"}:
+            # A change to the role or the scopes must not leave a PM actor holding work:execute. A
+            # PM actor that already holds it may still change anything else, and is reported on read.
+            refuse_pm_work_execute(
+                data.role if "role" in data.model_fields_set else actor.role,
+                data.scopes if "scopes" in data.model_fields_set else actor_scopes(actor),
+            )
         disabling = "enabled" in data.model_fields_set and data.enabled is False
         stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
         if disabling or (drain_held_work and stays_disabled):

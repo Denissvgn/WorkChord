@@ -183,6 +183,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "relink_agent_before_person_kind", AUTHORITY_OPERATOR,
         "Keep this profile an agent or hybrid profile, or first link each agent that uses it to another agent or hybrid"
         " profile, then change its kind to person.", {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
+    # A PM agent is never routed execution, rework or recovery work.
+    "pm_work_execute_refused": _step(
+        "remove_work_execute_from_pm", AUTHORITY_OPERATOR,
+        "Repeat the request without the work:execute scope for this PM agent; to have work executed, give the scope to a"
+        " worker agent. Read the actor roster for PM agents that still hold it and remove it from their scopes.",
+        {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
     "model_aware_routing_preview_unavailable": _step(
         "ready_routing_topology", AUTHORITY_TEAM_MANAGER,
         "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in"

@@ -660,8 +660,8 @@ describe('agent without a profile', () => {
         const pmActor = (): AgentActorRosterItem => ({ ...profilelessActor(), id: 13, name: 'planner-bot', display_name: 'Planner Bot', role: 'pm' });
         const renderPm = () => {
             const rows = buildDirectory([
-                profileFixture({ id: 51, seed_key: null, display_name: 'Owner Only', assignment_modes: ['ownership'] }),
-                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership', 'execution'] }),
+                profileFixture({ id: 51, seed_key: null, display_name: 'Executor Desk', assignment_modes: ['execution'] }),
+                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership'] }),
             ], [pmActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'));
             const row = rows.find(entry => entry.key === 'actor-13')!;
             return renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={vi.fn()} onCreated={vi.fn()} />);
@@ -677,7 +677,8 @@ describe('agent without a profile', () => {
             const { user } = renderPm();
 
             expect(screen.getByRole('radio', { name: /^Planner Desk/ })).toBeVisible();
-            expect(screen.queryByRole('radio', { name: /^Owner Only/ })).not.toBeInTheDocument();
+            // Routing gives a PM no execution work, so a profile that can only execute is not offered for one.
+            expect(screen.queryByRole('radio', { name: /^Executor Desk/ })).not.toBeInTheDocument();
             await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
             await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
 

@@ -10,6 +10,7 @@ import { CONTACT_WINDOW_MS } from '../components/team/directoryModel';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
 import TeamPage from './TeamPage';
+import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
 const services = vi.hoisted(() => ({
     team: { getProfiles: vi.fn() },
@@ -610,6 +611,45 @@ describe('Team page', () => {
             expect(person.queryByTestId('configured-roles')).not.toBeInTheDocument();
             expect(person.getByTestId('allowed-roles')).toHaveTextContent('Can own work');
             expect(screen.queryByText(/^PM$/)).not.toBeInTheDocument();
+        });
+
+        it('states the PM execution rule and names a PM agent that still holds work:execute, in English and Russian', async () => {
+            services.agent.getActorRoster.mockResolvedValue([
+                actor({ id: 31, name: 'lead', display_name: 'Lead', role: 'pm', profile_id: 4, warnings: [
+                    { code: 'pm_holds_work_execute', message: 'This PM agent holds the work:execute scope.' },
+                ] }),
+                actor({ id: 32, name: 'spare-pm', display_name: 'Spare PM', role: 'pm', profile_id: null, warnings: [] }),
+            ]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([
+                memberStatus({ actor_key: 'lead', actor_id: 31, actor_name: 'lead', display_name: 'Lead', role: 'pm' }),
+            ]));
+            services.team.getProfiles.mockResolvedValue([
+                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+            ]);
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            const lead = within(rowFor('Lead (lead)'));
+            expect(lead.getByTestId('pm-execution-rule')).toHaveTextContent(
+                'A PM agent plans and owns work. Routing never gives it execution, rework or recovery work, and it cannot hold the work:execute scope.');
+            const warning = lead.getByTestId('pm-work-execute-warning');
+            expect(warning).toHaveAttribute('role', 'status');
+            expect(warning).toHaveTextContent('Lead (lead) still holds work:execute, which a PM agent may no longer hold.');
+            expect(warning).toHaveTextContent('confirm its revoke extra scopes action in Advanced setup, or update the agent without it.');
+            // Every PM row states the rule; only the PM that holds the scope is warned. No other role carries either.
+            const spare = within(rowFor('Spare PM (spare-pm)'));
+            expect(spare.getByTestId('pm-execution-rule')).toBeVisible();
+            expect(spare.queryByTestId('pm-work-execute-warning')).not.toBeInTheDocument();
+            expect(within(rowFor('Ada Lovelace')).queryByTestId('pm-execution-rule')).not.toBeInTheDocument();
+
+            await ensureLanguageResources('ru');
+            await act(async () => { await i18n.changeLanguage('ru'); });
+            try {
+                expect(lead.getByTestId('pm-execution-rule')).toHaveTextContent('Маршрутизация никогда не даёт ему работу на выполнение, доработку или восстановление');
+                expect(lead.getByTestId('pm-work-execute-warning')).toHaveTextContent('У «Lead (lead)» всё ещё есть область доступа work:execute');
+            } finally {
+                await act(async () => { await i18n.changeLanguage('en'); });
+            }
         });
 
         it('says an agent\'s current role is unknown while the roster cannot be read', async () => {

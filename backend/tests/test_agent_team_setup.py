@@ -1861,3 +1861,124 @@ async def test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones(
         ("agent_extra_scopes_kept", ["planning:read"], "adopt_member"),
         ("agent_extra_scopes_revoked", ["admin"], "privileged_keep_not_confirmed"),
     ]
+
+
+async def _controller_with_extras(db_session: AsyncSession, manifest: AgentTeamMaster, *extras: str) -> AgentActor:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    actor = (await db_session.execute(
+        select(AgentActor).where(AgentActor.name == manifest.controller.actor_name))).scalar_one()
+    # Granted on top of the PM preset, work:execute among them, before a PM was refused it.
+    actor.scopes = json.dumps([*ROLE_SCOPE_PRESETS["pm-v1"], *extras])
+    actor.queue_revision += 1
+    await db_session.commit()
+    return actor
+
+
+def _renamed_controller(manifest: AgentTeamMaster, name: str) -> AgentTeamMaster:
+    payload = manifest.model_dump(mode="json")
+    payload["controller"]["display_name"] = name
+    return AgentTeamMaster.model_validate(payload)
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_a_pm_members_work_execute_is_reported_never_offered_for_keeping_and_dropped(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.agent import TaskEvent
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "pm-work-execute-update")
+    controller = manifest.controller
+    actor = await _controller_with_extras(db_session, manifest, "work:execute", "runs:write", "verification:read")
+    keep_id = f"keep-extra-scopes-{controller.actor_key}"
+    update_id = f"safe-update-{controller.actor_key}"
+
+    renamed = _renamed_controller(manifest, "Renamed controller")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=renamed, expected_topology_revision=1))
+    by_id = {action.action_id: action for action in plan.actions}
+    assert by_id[update_id].operation == "update_member"
+    # work:execute is never offered for keeping; the other privileged extra is.
+    assert by_id[keep_id].before == {"scopes": ["runs:write"]}
+    assert by_id[f"revoke-extra-scopes-{controller.actor_key}"].before == {
+        "scopes": ["runs:write", "verification:read", "work:execute"]}
+    assert [(warning.code, warning.actor_key, warning.scopes) for warning in plan.warnings] == [
+        ("keep_extra_scopes", controller.actor_key, ("verification:read",)),
+        ("privileged_extra_scopes", controller.actor_key, ("runs:write",)),
+        ("pm_holds_work_execute", controller.actor_key, ("work:execute",)),
+    ]
+
+    # Keeping the privileged extras confirmed: runs:write stays, work:execute drops and is audited as refused.
+    applied = await _apply_plan(service, renamed, 1, "pm-work-execute-update-apply", (update_id, keep_id), (keep_id,))
+    assert applied.status == "completed"
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == [*ROLE_SCOPE_PRESETS["pm-v1"], "runs:write", "verification:read"]
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_kept", ["runs:write", "verification:read"], "update_member"),
+        ("agent_extra_scopes_revoked", ["work:execute"], "pm_work_execute_refused"),
+    ]
+    events = [json.loads(event.payload) for event in (await db_session.scalars(select(TaskEvent).where(
+        TaskEvent.event_type == "agent.team_setup_action"))).all()]
+    update_event = next(event for event in events if event["action_id"] == update_id)
+    assert update_event["dropped_extra_scopes"] == ["work:execute"]
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "pm-work-execute-keep")
+    controller = manifest.controller
+    actor = await _controller_with_extras(db_session, manifest, "work:execute")
+    keep_id = f"keep-extra-scopes-{controller.actor_key}"
+    update_id = f"safe-update-{controller.actor_key}"
+    # A plan that offered keeping work:execute, as one computed by a release without the refusal did.
+    original = AgentTeamSetupService._extra_scope_plan_items
+
+    def offering_keep(*, manifest, member, member_action, actor):
+        return original(manifest=manifest, member=member.model_copy(update={"role": "worker"}),
+                        member_action=member_action, actor=actor)
+
+    monkeypatch.setattr(AgentTeamSetupService, "_extra_scope_plan_items", staticmethod(offering_keep))
+    renamed = _renamed_controller(manifest, "Renamed controller")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=renamed, expected_topology_revision=1))
+    assert {action.action_id: action.before for action in plan.actions}[keep_id] == {"scopes": ["work:execute"]}
+
+    applied = await _apply_plan(service, renamed, 1, "pm-work-execute-keep-apply", (update_id, keep_id), (keep_id,))
+    assert applied.status == "completed"
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == list(ROLE_SCOPE_PRESETS["pm-v1"])
+    assert await _extra_scope_audits(db_session) == [
+        ("agent_extra_scopes_revoked", ["work:execute"], "pm_work_execute_refused")]
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_an_unchanged_pm_member_holding_work_execute_is_reported_and_recovered_by_revoke(
+    db_session: AsyncSession,
+) -> None:
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+    from app.services.agent_service import actor_scopes
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "pm-work-execute-revoke")
+    controller = manifest.controller
+    actor = await _controller_with_extras(db_session, manifest, "work:execute")
+    revoke_id = f"revoke-extra-scopes-{controller.actor_key}"
+
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert [(warning.code, warning.scopes) for warning in plan.warnings] == [("pm_holds_work_execute", ("work:execute",))]
+    assert {action.operation for action in plan.actions if action.actor_key == controller.actor_key} == {
+        "no_change", "revoke_extra_scopes"}
+
+    revoked = await _apply_plan(service, manifest, 1, "pm-work-execute-revoke-apply", (revoke_id,), (revoke_id,))
+    assert revoked.status == "completed"
+    await db_session.refresh(actor)
+    assert actor_scopes(actor) == list(ROLE_SCOPE_PRESETS["pm-v1"])
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=2))
+    assert plan.warnings == ()

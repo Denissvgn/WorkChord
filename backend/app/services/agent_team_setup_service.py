@@ -101,11 +101,14 @@ from app.services.agent_service import (
     AGENT_PROFILE_IS_PERSON,
     AGENT_PROFILE_IS_PERSON_MESSAGE,
     PERSON_PROFILE_KIND,
+    PM_HOLDS_WORK_EXECUTE,
+    PM_WORK_EXECUTE_REFUSED,
     AgentConflictError,
     AgentPermissionError,
     AgentService,
     actor_scopes,
     hash_api_key,
+    holds_refused_execution_scope,
     is_admin_reader,
     require_scope,
     validate_idempotency_key,
@@ -143,6 +146,16 @@ def extra_scopes_held(
         tuple(sorted(scope for scope in extras if not is_privileged_scope(scope))),
         tuple(sorted(scope for scope in extras if is_privileged_scope(scope))),
     )
+
+
+def refused_extra_scopes(role: str, scopes: tuple[str, ...]) -> tuple[str, ...]:
+    """The scopes among these that an actor of this role may not hold at all.
+
+    No confirmation keeps them: a PM member's work:execute is never kept by an
+    apply, and only the revoke_extra_scopes action removes it from a member the
+    apply leaves unchanged.
+    """
+    return tuple(scope for scope in scopes if holds_refused_execution_scope(role, (scope,)))
 
 
 def preset_scopes_missing(actor: AgentActor, scope_preset: str) -> bool:
@@ -660,9 +673,14 @@ class AgentTeamSetupService:
         privileged_extra_scopes note; when the member's action rewrites its
         scopes they survive only through a confirmed keep_extra_scopes action.
         Either kind is removed only through the revoke_extra_scopes action.
+        A privileged extra the member's role may not hold at all (work:execute
+        for a PM member) is named in a pm_holds_work_execute note instead and
+        is never offered for keeping: an update or adoption drops it.
         """
 
-        kept, privileged = extra_scopes_held(actor, member.scope_preset)
+        kept, held_privileged = extra_scopes_held(actor, member.scope_preset)
+        refused = refused_extra_scopes(member.role, held_privileged)
+        privileged = tuple(scope for scope in held_privileged if scope not in refused)
         warnings = [
             AgentTeamPlanWarning(
                 code=code,
@@ -674,6 +692,7 @@ class AgentTeamSetupService:
             for code, scopes in (
                 ("keep_extra_scopes", kept),
                 ("privileged_extra_scopes", privileged),
+                (PM_HOLDS_WORK_EXECUTE, refused),
             )
             if scopes
         ]
@@ -704,11 +723,11 @@ class AgentTeamSetupService:
         actions: list[AgentTeamPlanAction] = []
         if privileged and member_action.operation in {"update_member", "adopt_member"}:
             actions.append(scope_action("keep_extra_scopes", privileged, privileged))
-        if kept or privileged:
+        if kept or held_privileged:
             actions.append(
                 scope_action(
                     "revoke_extra_scopes",
-                    tuple(sorted((*kept, *privileged))),
+                    tuple(sorted((*kept, *held_privileged))),
                     (),
                 )
             )
@@ -2021,10 +2040,16 @@ class AgentTeamSetupService:
             actor.role = member.role
             # Scopes the owner granted beyond the preset survive the rewrite:
             # every non-privileged one, and the privileged ones the operator
-            # confirmed keeping in this plan. The other privileged ones drop.
+            # confirmed keeping in this plan. The other privileged ones drop,
+            # and so does a scope the member's role may not hold at all, even
+            # when a keep of it was confirmed.
             previous_scopes = actor_scopes(actor)
-            non_privileged, privileged = extra_scopes_held(
+            non_privileged, held_privileged = extra_scopes_held(
                 actor, member.scope_preset
+            )
+            refused_extras = refused_extra_scopes(member.role, held_privileged)
+            privileged = tuple(
+                scope for scope in held_privileged if scope not in refused_extras
             )
             kept_extras = tuple(
                 sorted(
@@ -2038,11 +2063,12 @@ class AgentTeamSetupService:
                     )
                 )
             )
-            dropped_extras = tuple(
+            unconfirmed_extras = tuple(
                 scope
                 for scope in privileged
                 if scope not in kept_privileged_scopes
             )
+            dropped_extras = tuple(sorted((*unconfirmed_extras, *refused_extras)))
             actor.scopes = _canonical_json(
                 list(ROLE_SCOPE_PRESETS[member.scope_preset]) + list(kept_extras)
             )
@@ -2050,9 +2076,10 @@ class AgentTeamSetupService:
                 (EXTRA_SCOPES_KEPT_ACTION, kept_extras, action.operation),
                 (
                     EXTRA_SCOPES_REVOKED_ACTION,
-                    dropped_extras,
+                    unconfirmed_extras,
                     "privileged_keep_not_confirmed",
                 ),
+                (EXTRA_SCOPES_REVOKED_ACTION, refused_extras, PM_WORK_EXECUTE_REFUSED),
             ):
                 if scopes:
                     record_extra_scopes_change(

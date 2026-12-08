@@ -148,10 +148,11 @@ const AGENT_TEAM_OPERATION_KEYS: Record<string, string> = {
     revoke_extra_scopes: 'agentTeamSetup.operations.revokeExtraScopes',
 };
 
-// Plan notes naming scopes an owner granted beyond a member's preset.
+// Plan notes naming scopes an owner granted beyond a member's preset, and work:execute on a PM member, which no apply keeps.
 const EXTRA_SCOPE_WARNING_KEYS: Record<string, string> = {
     keep_extra_scopes: 'agentTeamSetup.planKeepExtraScopes',
     privileged_extra_scopes: 'agentTeamSetup.planPrivilegedExtraScopes',
+    pm_holds_work_execute: 'agentTeamSetup.planPmHoldsWorkExecute',
 };
 
 const AGENT_TEAM_RECONCILIATION_KEYS: Record<

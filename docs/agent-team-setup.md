@@ -449,6 +449,13 @@ alone does not admit a person, because the team is workspace-wide. Pass
   Extras are removed only through the confirmed `revoke_extra_scopes` action.
   Every extra scope an apply keeps or removes is recorded in the command audit
   as `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
+- A PM agent is never routed execution, rework or recovery work, so it may not
+  hold `work:execute`: creating a PM actor with it, or changing an actor's role
+  or scopes so that a PM holds it, is refused with `pm_work_execute_refused`.
+  A PM member whose actor still holds it gets a `pm_holds_work_execute` plan
+  note instead of a keep offer; an update or adoption drops it even when a keep
+  is confirmed, and the `revoke_extra_scopes` action removes it without other
+  changes. The actor roster reports such an actor with the same warning code.
 - Package, profile, binding, credential-delivery, acknowledgement, and
   connection drift remain separate status evidence.
 

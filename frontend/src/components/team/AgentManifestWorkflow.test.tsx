@@ -788,6 +788,51 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         }
     });
 
+    it('says a PM member\'s work:execute is never kept and how to remove it', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [
+                {
+                    action_id: 'no-change-primary-pm', action_digest: 'd'.repeat(64), reconciliation_class: 'no_change', operation: 'no_change',
+                    actor_key: 'primary-pm', target_actor_id: 7, expected_object_revision: 2, expected_actor_revision: null,
+                    before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: false,
+                },
+                {
+                    action_id: 'revoke-extra-scopes-primary-pm', action_digest: 'e'.repeat(64), reconciliation_class: 'safe_update',
+                    operation: 'revoke_extra_scopes', actor_key: 'primary-pm', target_actor_id: 7, expected_object_revision: null,
+                    expected_actor_revision: null, before: { scopes: ['work:execute'] }, after: { scopes: [] }, preconditions: {},
+                    blocker_code: null, requires_explicit_confirmation: true, authority_change: true,
+                },
+            ],
+            warnings: [{ code: 'pm_holds_work_execute', actor_key: 'primary-pm', actor_name: 'workchord-primary-pm', display_name: 'Primary PM', scopes: ['work:execute'] }],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const note = await screen.findByTestId('plan-extra-scopes-warning');
+        expect(note).toHaveTextContent('Primary PM (workchord-primary-pm) is a PM member and holds work:execute, which a PM agent may no longer hold, so no apply keeps it.');
+        expect(note).toHaveTextContent('confirm its revoke extra scopes action.');
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            expect(screen.getByTestId('plan-extra-scopes-warning')).toHaveTextContent(
+                '«Primary PM (workchord-primary-pm)» — менеджер проекта и имеет work:execute',
+            );
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
     it('requires the current server action and explicit confirmation before apply', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });

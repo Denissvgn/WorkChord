@@ -970,7 +970,8 @@ class AgentActorRosterItem(AgentActorResponse):
     topology_key: Optional[str] = None
     topology_revision: Optional[int] = None
     # Conditions kept as they are and reported: an agent_profile_is_person link
-    # made before such links were refused stays, and routing gives it no work.
+    # made before such links were refused stays, and routing gives it no work;
+    # pm_holds_work_execute names a PM actor that still holds work:execute.
     warnings: list[AgentActorWarning] = Field(default_factory=list)
 
 

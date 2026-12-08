@@ -1393,6 +1393,8 @@ export const englishResources = {
                 controller: { current: 'Current PM of the team', not_current: 'PM actor, not the current PM', unknown: 'PM actor, current PM unknown' },
                 allowedRoles: { pm: 'Can own work', worker: 'Can execute work', reviewer: 'Can review work' },
                 allowedLabel: 'Allowed by profile',
+                pmExecutionRule: 'A PM agent plans and owns work. Routing never gives it execution, rework or recovery work, and it cannot hold the work:execute scope.',
+                pmHoldsWorkExecute: '{{name}} still holds work:execute, which a PM agent may no longer hold. Remove the scope: confirm its revoke extra scopes action in Advanced setup, or update the agent without it.',
                 connection: {
                     recent_contact: 'Seen in the last 15 min',
                     no_recent_contact: 'Not seen in the last 15 min',
@@ -3027,6 +3029,7 @@ export const englishResources = {
                 planPersonProfileWarning: '{{name}} is linked to a person’s profile, so routing gives it no work through that profile. Link it to an agent or hybrid profile.',
                 planKeepExtraScopes: '{{name}} keeps the scopes an owner granted beyond its preset: {{scopes}}. Only the revoke extra scopes action removes them.',
                 planPrivilegedExtraScopes: '{{name}} holds privileged scopes beyond its preset: {{scopes}}. Applying a change to {{name}} drops them unless you also confirm its keep extra scopes action.',
+                planPmHoldsWorkExecute: '{{name}} is a PM member and holds {{scopes}}, which a PM agent may no longer hold, so no apply keeps it. Applying a change to {{name}} drops it; to remove it without other changes, confirm its revoke extra scopes action.',
                 noActions: 'No reconciliation actions are needed.',
                 nothingToApply_one: 'Nothing needs applying: {{count}} member already matches the manifest.',
                 nothingToApply_other: 'Nothing needs applying: all {{count}} members already match the manifest.',

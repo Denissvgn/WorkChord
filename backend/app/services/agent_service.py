@@ -47,6 +47,7 @@ from app.schemas.agent import (
 )
 from app.schemas.task import TaskCreate, TaskUpdate, TaskResponse
 from app.services.agent_readiness import evaluate_agent_readiness
+from app.services.agent_routing_policy import EXECUTION_REFUSED_ROLE, EXECUTION_SCOPE
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
 from app.services.task_service import TaskService
 from app.utils.time import as_utc, utc_now
@@ -100,6 +101,33 @@ def refuse_person_profile_link(profile: TeamMemberProfile) -> None:
     """Refuse a new link between an agent actor and a person's profile."""
     if profile.profile_kind == PERSON_PROFILE_KIND:
         raise PlanningConflict(AGENT_PROFILE_IS_PERSON, AGENT_PROFILE_IS_PERSON_MESSAGE)
+
+
+# Routing never gives a PM agent execution, rework or recovery work, so the scope
+# that executes work is refused for the role where an actor is created or changed. A
+# PM actor that held it before the refusal keeps it and is reported with a warning
+# where the actor is read, until an operator removes the scope.
+PM_WORK_EXECUTE_REFUSED = "pm_work_execute_refused"
+PM_WORK_EXECUTE_REFUSED_MESSAGE = (
+    "A PM agent cannot hold the work:execute scope: routing gives it no execution, rework or recovery work."
+    " Leave work:execute out of its scopes, and give execution work to a worker agent."
+)
+PM_HOLDS_WORK_EXECUTE = "pm_holds_work_execute"
+PM_HOLDS_WORK_EXECUTE_WARNING = (
+    "This PM agent holds the work:execute scope, which a PM agent may no longer hold; routing gives it no"
+    " execution, rework or recovery work. Remove work:execute from its scopes."
+)
+
+
+def holds_refused_execution_scope(role: str | None, scopes: Sequence[str]) -> bool:
+    """Whether an actor of this role with these scopes holds the scope its role may not hold."""
+    return role == EXECUTION_REFUSED_ROLE and EXECUTION_SCOPE in scopes
+
+
+def refuse_pm_work_execute(role: str | None, scopes: Sequence[str]) -> None:
+    """Refuse a PM actor that would hold work:execute."""
+    if holds_refused_execution_scope(role, scopes):
+        raise PlanningConflict(PM_WORK_EXECUTE_REFUSED, PM_WORK_EXECUTE_REFUSED_MESSAGE)
 
 
 def hash_api_key(api_key: str) -> str:
@@ -300,6 +328,7 @@ class AgentService:
         principal: AgentActor | None = None,
     ) -> tuple[AgentActor, str, AgentModelBinding | None]:
         """Create an actor and optional secret-free model binding atomically."""
+        refuse_pm_work_execute(data.role, data.scopes)
         if data.profile_id is not None:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
