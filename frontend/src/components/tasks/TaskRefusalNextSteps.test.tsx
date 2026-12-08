@@ -9,7 +9,7 @@ import { getApiNextStep } from '../../utils/apiError';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskWorkPanel } from './TaskWorkPanel';
 
-const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), ownerAccept: vi.fn(), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn(), recordProvenance: vi.fn() }));
+const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), ownerAccept: vi.fn(), approvals: vi.fn().mockResolvedValue({ task_id: 42, approval_gate: false, approvals: [], waiting_on: [], advisory: true }), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn(), recordProvenance: vi.fn() }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 

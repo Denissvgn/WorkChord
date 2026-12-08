@@ -5,6 +5,7 @@ from datetime import datetime
 from app.schemas.task import TaskResponse
 from app.schemas.task_domain import TaskActionAvailability
 from app.schemas.task_postponement import TaskPostponementRecord
+from app.schemas.task_approval import TaskApprovalsResponse
 
 
 class TaskReference(BaseModel):
@@ -46,6 +47,9 @@ class TaskDetailResponse(BaseModel):
     reviewer_name: str | None = None
     postponement: TaskPostponementRecord | None = Field(
         default=None, description="The open postponement of postponed work, with each reactivation requirement and whether it is met.")
+    approvals: TaskApprovalsResponse | None = Field(default=None, description=(
+        "The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes "
+        "one a start gate for its dependants, and which of its own prerequisites it waits on for an approval."))
 
 
 class HumanWorkReference(TaskReference):
