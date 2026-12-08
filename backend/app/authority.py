@@ -540,6 +540,9 @@ def authorize_domain_writes(session, _flush_context, _instances):
         action = "edit"
         if table == "projects" and obj in session.deleted and not authority.allows(project_id, "manage"):
             raise AuthorityError()
+        if table == "task_approvals":
+            # An owner's approval is a planning record: an operator or the project's PM agent writes it.
+            action = "manage"
         if table == "execution_usage_records":
             approved = (obj.run_identity, obj.report_id, obj.sequence, obj.digest)
             if obj not in session.new or approved not in session.info.get("usage_report_authorizations", set()):

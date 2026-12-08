@@ -566,7 +566,7 @@ class AgentService:
         )
         if not readiness.start_ready:
             raise AgentConflictError(
-                "Task is not ready to claim: " + ", ".join(readiness.blocker_codes)
+                "Task is not ready to claim: " + (", ".join(readiness.blocker_codes) or readiness.stage_reason or "not planned")
             )
         assignment_result = await self.db.execute(
             select(AgentTaskAssignment).where(

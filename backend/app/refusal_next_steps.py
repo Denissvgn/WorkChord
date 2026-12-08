@@ -28,6 +28,7 @@ AUTHORITY_TEAM_MANAGER = "project_manager_or_pm_agent"
 AUTHORITY_OPERATOR = "workspace_operator"
 AUTHORITY_DEPLOYMENT_OPERATOR = "deployment_operator"
 AUTHORITY_ANY = "any_signed_in_member"
+AUTHORITY_APPROVAL_RECORDER = "workspace_operator_or_pm_agent"
 
 # The task page offers these two as forms; every other next step is text and a command.
 UI_ACTION_RECORD_PROVENANCE = "record_provenance"
@@ -64,8 +65,34 @@ _READY_TEAM_ACTOR = _step(
     "Read the team setup status: its non_ready_actors say which actors are not runtime-ready and its readiness_rule says why."
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
+_PROGRESS_COMMANDS = {"rest": "POST /api/tasks/{task_id}/progress", "mcp": "agent_submit_my_work"}
+_APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": "agent_get_task_approvals"}
+_APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
+
 NEXT_STEPS: dict[str, dict[str, Any]] = {
-    # Acceptance waits for the work's prerequisites.
+    # A review needs resolved leaf work that is not replaced.
+    "review_requires_resolved_leaf": _step(
+        "resolve_work_first", AUTHORITY_ANY,
+        "Review applies to uncanceled leaf work its executor resolved. Read the task's status: wait for the executor to submit"
+        " the work as resolved, or review the leaf tasks instead of a summary, then review again.",
+        {"rest": "GET /api/tasks/{task_id}"}),
+    "task_replaced": _step(
+        "review_replacement", AUTHORITY_ANY,
+        "A replaced original is kept for audit and is never accepted. Review the replacement task the refusal names instead.",
+        {"rest": "GET /api/tasks/{task_id}"}),
+    # Acceptance waits for the work's evidence and prerequisites.
+    "brief_evidence_stale": _step(
+        "record_current_evidence", AUTHORITY_ANY,
+        "The recorded evidence belongs to an earlier brief revision. Have the executor record progress against the task's"
+        " current brief, then review again.", _PROGRESS_COMMANDS),
+    "criterion_evidence_missing": _step(
+        "record_criterion_evidence", AUTHORITY_ANY,
+        "Every current acceptance criterion needs completed progress with evidence. Have the executor record each missing or"
+        " outdated criterion with its evidence, then review again.", _PROGRESS_COMMANDS),
+    "delivery_prerequisites_not_accepted": _step(
+        "accept_delivery_prerequisites", AUTHORITY_REVIEWER,
+        "Accept each delivery prerequisite this task waits for first: the task's delivery dependencies name them and why each"
+        " one holds. Then accept this work again.", {"rest": "GET /api/tasks/{task_id}/delivery-dependencies"}),
     "prerequisites_not_closed": _step(
         "close_prerequisites", AUTHORITY_REVIEWER,
         "Close each prerequisite the refusal names first: it is accepted once its own delivery merge is verified."
@@ -248,6 +275,31 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "ask_provenance_recorder", AUTHORITY_ANY,
         "Only a signed-in workspace owner, operator or project manager, or the project's PM agent, can record provenance. Ask"
         " one of them."),
+    # An owner's approval, recorded by an operator or the project's PM agent on the owner's instruction.
+    "owner_approval_required": _step(
+        "record_owner_approval", AUTHORITY_APPROVAL_RECORDER,
+        "Read this task's approvals: waiting_on names each prerequisite whose brief makes the owner's approval a start gate."
+        " Once the owner approves it, a workspace operator or the project's PM agent records that approval on the"
+        " prerequisite; then start this work again.", _APPROVAL_READ_COMMANDS),
+    "approval_recorder_required": _step(
+        "ask_approval_recorder", AUTHORITY_ANY,
+        "Only a workspace operator or the project's PM agent can record an owner's approval. Ask one of them to record it on"
+        " the owner's instruction."),
+    "approval_reason_required": _step(
+        "give_approval_reason", AUTHORITY_APPROVAL_RECORDER,
+        "Repeat the request with a written reason, in the body or the X-Command-Reason header, that says why the approval is"
+        " recorded.", _APPROVAL_RECORD_COMMANDS),
+    "approval_revision_stale": _step(
+        "confirm_approved_revision", AUTHORITY_APPROVAL_RECORDER,
+        "Read the task again and confirm that the owner approved its current brief and artifact revisions, then record the"
+        " approval with those revisions.", {"rest": "GET /api/tasks/{task_id}"}),
+    "approval_requires_leaf_work": _step(
+        "approve_leaf_work", AUTHORITY_APPROVAL_RECORDER,
+        "Record the owner's approval on the leaf task that holds the approved work, not on its summary."),
+    "approval_record_limit": _step(
+        "read_recorded_approvals", AUTHORITY_ANY,
+        "This task already holds the most approvals a read returns. Read the recorded approvals instead of adding another one.",
+        _APPROVAL_READ_COMMANDS),
     "observation_actor_unverifiable": _step(
         "name_actor_through_run", AUTHORITY_ANY,
         "Name an actor through a run or an assignment of a task you can read, then record the observation again."),
@@ -302,6 +354,21 @@ NOT_REFUSAL_CODES = frozenset({
     # refusal's routing_check), each with its own message and a suggested routing.
     "reviewer_profile_is_assignee_profile", "reviewer_profile_lacks_model",
 })
+
+
+class ReviewRefused(ValueError):
+    """A review or acceptance refused for one specific cause.
+
+    It is a ``ValueError`` with the same message as before, so callers that only know
+    value errors keep working; the code and the catalogue's next step travel with it.
+    """
+
+    def __init__(self, code: str, message: str, *, task_id: int | None = None):
+        self.code, self.task_id = code, task_id
+        super().__init__(message)
+
+    def detail(self) -> dict[str, Any]:
+        return with_next_step({"code": self.code, "message": str(self)}, task_id=self.task_id)
 
 
 def _fill(step: dict[str, Any], task_id: int | None) -> dict[str, Any]:

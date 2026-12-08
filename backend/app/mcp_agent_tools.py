@@ -1331,6 +1331,24 @@ async def record_manual_provenance(
     return receipt.model_dump(mode="json")
 
 
+async def get_task_approvals(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]:
+    """MCP handler: GET /api/tasks/{task_id}/approvals."""
+    from app.schemas.task_approval import TaskApprovalsResponse
+    from app.services.task_approval_service import TaskApprovalService
+
+    return TaskApprovalsResponse.model_validate(await TaskApprovalService(db).read(task_id)).model_dump(mode="json")
+
+
+async def record_owner_approval(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any],
+                                reason: str) -> dict[str, Any]:
+    """MCP handler: POST /api/tasks/{task_id}/approvals; ``reason`` is the command reason when the payload has none."""
+    from app.schemas.task_approval import TaskApprovalRecord, TaskApprovalWrite
+    from app.services.task_approval_service import TaskApprovalService
+
+    data = TaskApprovalWrite.model_validate({**payload, "reason": payload.get("reason") or reason})
+    return TaskApprovalRecord.model_validate(await TaskApprovalService(db).record(task_id, data)).model_dump(mode="json")
+
+
 async def get_task_postponement(
     db: AsyncSession,
     actor: AgentActor,
