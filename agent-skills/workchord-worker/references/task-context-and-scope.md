@@ -82,8 +82,8 @@ Iterations that require merged prerequisites still wait for the merge.
 The readiness block names the stage of work that is past planning. `stage` is
 `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or
 `postponed`. For `active`, `in_review`, `waiting_on_merge`, `done` and
-`canceled`, `stage_reason` says where the task is, `blocker_codes` is empty and
-`start_ready` stays `false`. An empty `blocker_codes` never permits a start; only
+`canceled`, `stage_reason` says where the task is, the `status` criterion adds no blocker and
+`start_ready` stays `false`. A short or empty `blocker_codes` never permits a start; only
 `start_ready` and the work decision do.
 
 When the complete context reports `started: true`, your accepted assignment's run is already active. Its selection and claim gates were settled when you began, so `start_ready` is `false` and the blocker list shows only drift that stops the run (`task_deferred`, `assignment_task_version_stale`). Do not begin again. Continue the run: renew, record evidence, and submit. `started` changes only what the context displays; begin, renew, and submit gates are unchanged.

@@ -36,7 +36,7 @@ find them all, list with `needs_details=true`
 accepted and snoozed) that lack a project, a non-blank label or a priority.
 The filter applies before `limit` and `offset`, so page with `offset` until a
 page comes back empty. Add `active=false` to include snoozed items that are not
-due yet. `needs_details=false` returns every other item, closed ones included.
+due yet. With the default `active=true` the list keeps only new, accepted and due snoozed items; `needs_details=false` returns every other item of that list, and with `active=false` closed ones too.
 Each item's `missing_details` names what to complete before a disposition.
 
 Do not invent a `clarify` status. Use an update plus `new`, or use `snoozed` with a follow-up time and reason.
@@ -299,7 +299,7 @@ Require definition readiness to remain true, then require:
 
 Re-read `agent_readiness.criteria`, blockers, warnings, task version, schedule, dependencies, claim, and assignment immediately before dispatch.
 
-Readiness also names the stage of work that is past planning. `agent_readiness.stage` is `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or `postponed`; it reads `waiting_on_merge` for accepted work that only awaits its merge. For `active`, `in_review`, `waiting_on_merge`, `done` and `canceled`, `stage_reason` says where the task is. The `status` criterion is still listed as not met, but it adds no blocker, so `blocker_codes` is empty and `start_ready` and `is_ready` stay `false`. Never read an empty `blocker_codes` as permission to start; only `start_ready` allows that. Planned and postponed tasks keep their blockers as before.
+Readiness also names the stage of work that is past planning. `agent_readiness.stage` is `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or `postponed`; it reads `waiting_on_merge` for accepted work that only awaits its merge. For `active`, `in_review`, `waiting_on_merge`, `done` and `canceled`, `stage_reason` says where the task is. The `status` criterion is still listed as not met, but it adds no blocker (other failed criteria, such as `claim`, are still listed), and `start_ready` and `is_ready` stay `false`. Never read a short or empty `blocker_codes` as permission to start; only `start_ready` allows that. Planned and postponed tasks keep their blockers as before.
 
 ## Record an Owner's Approval
 

@@ -28,7 +28,7 @@ changes, and hand rework to an explicit owner.
 3. Confirm the task is Implemented (`resolved`) and the assignment's task
    version equals the task version. A stale assignment is the PM's to refresh.
    A task in review reads `agent_readiness.stage` `in_review` with a
-   `stage_reason`, no blocker and `start_ready` false; that is the expected state
+   `stage_reason`, no status blocker and `start_ready` false; that is the expected state
    of work waiting for you, not a fault. Accepted work that only awaits its merge
    reads `waiting_on_merge`.
 4. Confirm you did not do this work: you are not the actor that ran it or

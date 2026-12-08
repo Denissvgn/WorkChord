@@ -209,9 +209,11 @@ Read these rules before you change an actor, a profile or a project role.
 
 - **A trusted-local agent key is not the local person.** It reads every project
   and writes as its scopes allow. Without the `admin` scope it cannot change a
-  person's availability calendar or absences (`profile_owner_required`), record an
-  owner's decision, act under the local browser's chosen profile or bind a
-  profile seed key. An agent key that holds `admin` acts as a workspace operator.
+  person's availability calendar or absences (`profile_owner_required`); with
+  `admin` it acts as a workspace operator there, and for the full quota view.
+  No agent key, whatever its scopes, records an owner's decision, acts under the
+  local browser's chosen profile or binds a profile seed key: the server refuses
+  agents for those, so ask the owner or an operator.
   On a managed server `admin` is not enough; see [Switch to managed
   sign-in](#switch-to-managed-sign-in).
 - **Never grant a project role to your own principal.** A role change is the
@@ -255,14 +257,15 @@ Read these rules before you change an actor, a profile or a project role.
   operator,** not by you. On the Team page, in the surviving profile's drawer, the
   operator opens "Merge a duplicate into this profile". The routes are
   `GET /api/team-member-profiles/{id}/merge-preview?source_profile_id=...` and
-  then `POST /api/team-member-profiles/{id}/merge` with `preview_digest`,
-  `expected_revisions` and a `reason`. Blocking conflicts come first: two rows of
+  then `POST /api/team-member-profiles/{id}/merge` with `source_profile_id`,
+  `preview_digest`, `expected_revisions` and a `reason`. Blocking conflicts come first: two rows of
   the profiles in one iteration, different kinds, a sign-in on the duplicate, and
   different default calendars. The duplicate stays as a tombstone
   (`merged_into_profile_id`) and refuses new rows and links with
-  `profile_merged`. When both profiles had seed keys, the team manifest members
-  that used the duplicate's key change to the survivor's key before the next team
-  setup apply. Name duplicates for the operator.
+  `profile_merged`. When both profiles had seed keys, the server only warns
+  (`seed_key_kept_on_merged_profile`): someone must change the team manifest
+  members that used the duplicate's key to the survivor's key before the next
+  team setup apply. Name duplicates for the operator.
 
 ## Switch to Managed Sign-In
 

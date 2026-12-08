@@ -31,7 +31,7 @@ same rules.
    project role on this managed server. Empty lists and `403` or `404` on
    project records are then expected. Stop: do not retry, and do not report the
    work as missing. Give the PM or the owner the `principal_id` from the notice.
-   A workspace owner or operator, or the project's manager, gives the role. The
+   A workspace owner or operator gives the role. The
    server never grants one itself, and you never grant a role to your own
    principal. The PM grants the roles of other agents ahead of the owner's
    switch to managed sign-in, so that this does not happen.
