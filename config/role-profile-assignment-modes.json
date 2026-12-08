@@ -1,7 +1,7 @@
 {
   "description": "The assignment modes a profile linked to an agent of each role holds, so that routing accepts it for the work that agent can be given. The backend routing policy and the Team page both check their mapping against this file.",
   "roles": {
-    "pm": ["execution", "ownership"],
+    "pm": ["ownership"],
     "verifier": ["verification"],
     "worker": ["execution"]
   }

@@ -36,6 +36,7 @@ import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { MemberConnectionSummary } from './ConnectionState';
 import { IdentityChangeRemedy } from './IdentityChangeRemedy';
 import type { AgentActorRosterItem, AgentTeamMemberSpec } from '../../types/agent';
+import { ProfileMergeDialog } from './ProfileMergeDialog';
 
 import { Select } from '../../components/common/Select';
 const PROFILE_KINDS: TeamMemberProfileKind[] = ['human', 'agent', 'hybrid'];
@@ -548,6 +549,9 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
     const skills: TeamMemberProfileSkill[] = current?.resource.skills ?? [];
     const agent = row ? row.kind !== 'person' : false;
+    const { hasAdminAccess } = useAdminAccess();
+    const [mergeOpen, setMergeOpen] = useState(false);
+    const [mergedNotice, setMergedNotice] = useState<string | null>(null);
     const saving = context.loading;
 
     // Only what no save has stored counts: the profile fields against what was observed, and a capability
@@ -969,6 +973,24 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <p className="text-xs text-content-tertiary">{t('teamProfiles.calendarSavesImmediately')}</p>
                         <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={row?.kind === 'agent' ? 'agent' : 'person'} />
                     </div>
+                )}
+                {profileId !== null && current && (
+                    <section aria-labelledby="team-drawer-merge" className="space-y-2 border-t border-border pt-4">
+                        <h3 id="team-drawer-merge" className="text-sm font-semibold text-content-primary">{t('teamProfiles.merge.sectionHeading')}</h3>
+                        <p className="text-xs text-content-tertiary">{t('teamProfiles.merge.sectionHelp')}</p>
+                        {mergedNotice && <p role="status" className="text-sm text-content-secondary">{mergedNotice}</p>}
+                        {hasAdminAccess
+                            ? <Button type="button" size="sm" variant="secondary" onClick={() => { setMergedNotice(null); setMergeOpen(true); }}>{t('teamProfiles.merge.open')}</Button>
+                            : <p className="text-sm text-content-secondary">{t('teamProfiles.merge.operatorOnly')}</p>}
+                        <ProfileMergeDialog open={mergeOpen} survivor={{ id: profileId, name: current.resource.display_name }}
+                            onClose={() => setMergeOpen(false)}
+                            onMerged={result => {
+                                setMergeOpen(false);
+                                setMergedNotice(t('teamProfiles.merge.merged', { source: result.preview.source_name }));
+                                void invalidate();
+                                void refresh(profileId, 'capability');
+                            }} />
+                    </section>
                 )}
                 {confirmationDialog}
             </div>

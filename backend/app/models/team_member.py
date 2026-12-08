@@ -92,6 +92,19 @@ class TeamMemberProfile(Base):
     automation_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     profile_kind: Mapped[str] = mapped_column(String(30), default="human", nullable=False)
     assignment_modes: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
+    # Set when an operator merged this profile into another. The profile then stays as a
+    # tombstone, so every reference to it still resolves, and takes no new work or links.
+    merged_into_profile_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        # No ON DELETE action: the profile it points to cannot be deleted while the tombstone exists.
+        ForeignKey(
+            "team_member_profiles.id",
+            name="fk_team_member_profiles_merged_into_profile_id",
+        ),
+        nullable=True,
+        index=True,
+    )
+    merged_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False

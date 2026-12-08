@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import type { EmailSettings } from '../../types/emailSettings';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { EmailSettingsPanel } from './EmailSettingsPanel';
@@ -42,7 +43,7 @@ const settingsFixture = (overrides: Partial<EmailSettings> = {}): EmailSettings 
 describe('EmailSettingsPanel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         emailSettingsServiceMock.getSettings.mockResolvedValue(settingsFixture());
         emailSettingsServiceMock.updateSettings.mockResolvedValue(settingsFixture());
         emailSettingsServiceMock.testConnection.mockResolvedValue({

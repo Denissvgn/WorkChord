@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess } from '../../test/adminAccessMock';
 import { useEffect } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -28,7 +29,7 @@ import { useFirstRunProgress } from './useFirstRunProgress';
 import { GetStartedPanel } from './GetStartedPanel';
 
 vi.mock('../../services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: false }) }));
 type Row = { id: number; name?: string; title?: string; [key: string]: unknown };
 let rows: Map<string, Row>;
 let nextId: number;

@@ -18,6 +18,8 @@ from typing import Any
 
 # Who may use the next step. A person without the authority is told whom to ask.
 AUTHORITY_OWNER_OPERATOR = "workspace_owner_or_operator"
+# Grants or ends a workspace admin role: a signed-in owner or the admin key.
+AUTHORITY_WORKSPACE_OWNER = "workspace_owner"
 AUTHORITY_PROVENANCE_RECORDER = "owner_operator_project_manager_or_pm_agent"
 AUTHORITY_REVIEWER = "reviewer_without_contribution"
 AUTHORITY_VERIFIER = "assigned_agent_verifier"
@@ -180,6 +182,27 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "bind_caller_to_topology", AUTHORITY_OPERATOR,
         "The calling actor is not a member of any live team. A workspace operator can add it to the team in team setup; then"
         " repeat the request.", _TEAM_STATUS_COMMANDS),
+    # Agent actors and profiles: routing gives an agent no work through a person's profile.
+    "agent_profile_is_person": _step(
+        "use_agent_or_hybrid_profile", AUTHORITY_OPERATOR,
+        "Choose an agent or hybrid profile for this agent, or create one, then repeat the request; a person's profile"
+        " cannot carry an agent's work.", {"rest": "GET /api/team-member-profiles", "mcp": "workspace_list_team_member_profiles"}),
+    "profile_kind_person_agent_linked": _step(
+        "relink_agent_before_person_kind", AUTHORITY_OPERATOR,
+        "Keep this profile an agent or hybrid profile, or first link each agent that uses it to another agent or hybrid"
+        " profile, then change its kind to person.", {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
+    # A PM agent is never routed execution, rework or recovery work.
+    "pm_work_execute_refused": _step(
+        "remove_work_execute_from_pm", AUTHORITY_OPERATOR,
+        "Repeat the request without the work:execute scope for this PM agent; to have work executed, give the scope to a"
+        " worker agent. Read the actor roster for PM agents that still hold it and remove it from their scopes.",
+        {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
+    # An agent key reaches other members' team rows only through a workspace role; the refusal never widens its reads.
+    "workspace_role_required": _step(
+        "grant_agent_workspace_role", AUTHORITY_WORKSPACE_OWNER,
+        "A workspace owner, or the admin key, gives this agent's principal (the principal_id in the refusal) the operator"
+        " workspace role. Then repeat the request with the same agent key.",
+        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
     "model_aware_routing_preview_unavailable": _step(
         "ready_routing_topology", AUTHORITY_TEAM_MANAGER,
         "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in"
@@ -234,6 +257,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
     "observation_actor_unverifiable": _step(
         "name_actor_through_run", AUTHORITY_ANY,
         "Name an actor through a run or an assignment of a task you can read, then record the observation again."),
+    # Every raise site (managed authority, identity bootstrap and integrations) refuses with the same cause: the workspace
+    # authority row has no operator yet, which only the repair step sets up on a fresh or unrepaired database.
+    "identity_migration_required": _step(
+        "run_repairs_only", AUTHORITY_DEPLOYMENT_OPERATOR,
+        "The deployment operator runs the repair step once the migration step has finished: with DATABASE_PROCESS_ROLE=repair,"
+        " run ./scripts/upgrade_database.sh --repairs-only (Compose runs it as the repair service). Then repeat the request."),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already

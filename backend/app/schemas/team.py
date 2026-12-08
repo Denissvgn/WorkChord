@@ -276,8 +276,106 @@ class TeamMemberProfileResponse(BaseModel):
     profile_kind: str = "human"
     assignment_modes: list[str] = Field(default_factory=list)
     skills: list[TeamMemberProfileSkillResponse] = Field(default_factory=list)
+    merged_into_profile_id: Optional[int] = Field(
+        default=None,
+        description="Set on a merged profile: the profile it was merged into. A merged profile takes no new work or links.",
+    )
+    merged_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
+
+
+class TeamMemberProfileMergeConflict(BaseModel):
+    """One finding of a merge preview. A blocking finding must be resolved before the merge applies."""
+    code: str
+    blocking: bool
+    message: str
+    iteration_id: Optional[int] = None
+    iteration_name: Optional[str] = None
+    row_ids: list[int] = Field(default_factory=list)
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class TeamMemberProfileMergeRow(BaseModel):
+    """A capacity row of the merged profile; it moves to the surviving profile with its vacations and adjustments."""
+    id: int
+    iteration_id: Optional[int] = None
+    iteration_name: Optional[str] = None
+    name: str
+    availability_percent: float
+    vacations: int = 0
+    adjustments: int = 0
+
+
+class TeamMemberProfileMergeActor(BaseModel):
+    """An agent actor of the merged profile; it moves with its model bindings, quota account and assignments."""
+    id: int
+    name: str
+    display_name: str
+    role: str
+    enabled: bool
+    models: list[str] = Field(default_factory=list)
+    supplier_account_id: Optional[int] = None
+    live_assignments: int = 0
+
+
+class TeamMemberProfileMergeTask(BaseModel):
+    """A task that refers to the merged profile: as its owner, or through a moving capacity row."""
+    id: int
+    title: str
+    status: str
+    iteration_id: Optional[int] = None
+    references: list[Literal["owner", "assignee", "reviewer"]] = Field(default_factory=list)
+
+
+class TeamMemberProfileMergePreview(BaseModel):
+    """Everything a merge would move, every conflict it finds, and the revisions to apply it at."""
+    survivor_profile_id: int
+    survivor_name: str
+    source_profile_id: int
+    source_name: str
+    can_apply: bool
+    conflicts: list[TeamMemberProfileMergeConflict] = Field(default_factory=list)
+    rows: list[TeamMemberProfileMergeRow] = Field(default_factory=list)
+    actors: list[TeamMemberProfileMergeActor] = Field(default_factory=list)
+    tasks: list[TeamMemberProfileMergeTask] = Field(default_factory=list)
+    tasks_total: int = 0
+    tasks_truncated: bool = False
+    owned_project_ids: list[int] = Field(default_factory=list)
+    owned_initiative_ids: list[int] = Field(default_factory=list)
+    absences: int = 0
+    skills_added: list[str] = Field(default_factory=list)
+    skills_kept_on_merged_profile: list[str] = Field(default_factory=list)
+    assignment_modes_added: list[str] = Field(default_factory=list)
+    models_after: list[str] = Field(default_factory=list)
+    models_added: list[str] = Field(default_factory=list)
+    seed_key_moves: Optional[str] = None
+    merged_profiles_repointed: list[int] = Field(default_factory=list)
+    expected_revisions: dict[int, int] = Field(default_factory=dict)
+    preview_digest: str
+
+
+class TeamMemberProfileMerge(PlanningInputRevisions):
+    """Operator request that merges a duplicate profile into this one, as previewed."""
+    source_profile_id: int = Field(..., gt=0)
+    preview_digest: str = Field(..., min_length=16, max_length=128)
+    reason: str = Field(..., min_length=1, max_length=500)
+
+    @field_validator("reason", mode="after")
+    @classmethod
+    def trim_reason(cls, value: str) -> str:
+        text = value.strip()
+        if not text:
+            raise ValueError("reason cannot be blank")
+        return text
+
+
+class TeamMemberProfileMergeResult(BaseModel):
+    """The surviving profile after a merge, the tombstone left behind and the audit record."""
+    survivor: TeamMemberProfileResponse
+    merged_profile_id: int
+    audit_id: int
+    preview: TeamMemberProfileMergePreview
 
 
 class TeamMemberProfileCompact(BaseModel):

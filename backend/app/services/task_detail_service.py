@@ -125,7 +125,7 @@ class TaskDetailService:
             from app.services.identity_service import local_work_profile
             if await local_work_profile(self.db, authority.profile_id) is None:
                 return unlinked
-        if not authority.operator and not authority.local and not authority.projects and not authority.workspace_role:
+        if not authority.operator and not authority.is_local_person and not authority.projects and not authority.workspace_role:
             return {"state": "membership_required", "queues": queues, "stopped": stopped, "has_more": False, "next_after_id": None}
         from app.models.team_member import TeamMember
         # The person's work: tasks they own, and tasks assigned to a capacity row of their profile.

@@ -439,8 +439,46 @@ alone does not admit a person, because the team is workspace-wide. Pass
   potentially delivered one-time key whose outcome is uncertain.
 - Members omitted from desired state produce disable proposals. Historical
   actors, receipts, assignments, and runs remain intact.
+- Read scopes an owner granted to a member's actor beyond its scope preset
+  (`admin:read` among them) are not drift: the plan names them in a
+  `keep_extra_scopes` note and every apply keeps them. Privileged extras
+  (`admin` and every scope that writes or executes) need your confirmation.
+  Until you confirm keeping them, the plan names them in a
+  `privileged_extra_scopes` note, the member's status reports
+  `actor_scope_mismatch`, and the member's action is an update (or adoption)
+  that drops them, even when its manifest entry is unchanged. Confirming the
+  member's `keep_extra_scopes` action, alone or in the same apply, keeps them
+  and is remembered for that member: later plans list them in the
+  `keep_extra_scopes` note and later applies keep them. Extras are removed only
+  through the confirmed `revoke_extra_scopes` action, which also forgets the
+  confirmation, so a scope granted again is asked about again. A confirmation
+  is also forgotten by the next plan or apply once the actor no longer holds
+  the scope, even when it was removed outside team setup. Every extra
+  scope an apply keeps or removes is recorded in the command audit as
+  `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
+- A PM agent is never routed execution, rework or recovery work, so it may not
+  hold `work:execute`: creating a PM actor with it, or changing an actor's role
+  or scopes so that a PM holds it, is refused with `pm_work_execute_refused`.
+  A PM member whose actor still holds it gets a `pm_holds_work_execute` plan
+  note instead of a keep offer; an update or adoption drops it even when a keep
+  is confirmed, and the `revoke_extra_scopes` action removes it without other
+  changes. The actor roster reports such an actor with the same warning code.
 - Package, profile, binding, credential-delivery, acknowledgement, and
   connection drift remain separate status evidence.
+- Duplicate per-model profiles of one agent can be merged by an operator in
+  the profile drawer on the Team page (`GET
+  /api/team-member-profiles/{id}/merge-preview?source_profile_id=...`, then
+  `POST /api/team-member-profiles/{id}/merge` with the preview's digest,
+  revisions and a reason). The preview lists every conflict, and the capacity
+  rows, agents and tasks that move; a blocking conflict, such as two rows of
+  the profiles in one iteration, must be resolved first. The merged profile
+  stays as a tombstone that points to the survivor and takes no new work or
+  links. Naming it as the profile of a capacity row or agent, as the owner of a
+  project, initiative or task, as a reviewer, or in a sign-in link, and
+  editing it or its availability, are refused with `profile_merged`, which
+  names the survivor. When both profiles have a seed key, the merged profile
+  keeps its key: point the manifest members that used it at the survivor's key
+  before the next apply, or the moved actors report `actor_profile_mismatch`.
 
 #### Move reviewers to the reviewer package
 

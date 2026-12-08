@@ -201,12 +201,15 @@ async def test_read_only_admin_session_reads_but_never_writes(managed_store):
 async def test_admin_session_write_without_a_valid_csrf_token_is_refused(managed_store):
     factory, _, tokens, ids = managed_store
     await set_role(factory, ids[0], "operator")
-    for headers in ({}, {"X-CSRF-Token": "wrong", "Origin": "https://test"},
-                    {"X-CSRF-Token": "csrf-0", "Origin": "https://attacker.example"}):
+    for headers, reason in (({}, "csrf_missing"), ({"X-CSRF-Token": "wrong", "Origin": "https://test"}, "csrf_missing"),
+                            ({"X-CSRF-Token": "csrf-0", "Origin": "https://attacker.example"}, "origin_not_allowed")):
         async with client(tokens[0], **headers) as admin:
             result = await admin.post("/api/auth/sessions/cleanup")
             assert result.status_code == 403, result.text
-            assert result.json()["detail"]["code"] == "request_integrity_required"
+            detail = result.json()["detail"]
+            assert detail["code"] == "request_integrity_required" and detail["reason"] == reason
+            assert detail.get("origin") == (headers["Origin"] if reason == "origin_not_allowed" else None)
+            assert "csrf-0" not in result.text
 
 
 async def test_revoking_admin_ends_access_on_the_next_request_of_an_open_session(managed_store):

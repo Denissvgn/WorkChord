@@ -1,7 +1,7 @@
 """Team API router."""
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -17,8 +17,11 @@ from app.schemas.team import (
     CapacityAdjustmentCommand, CapacityAdjustmentResponse, CapacityAdjustmentResult,
     CapacityTransferCommand, CapacityTransferRecord, CapacityTransferResult, CapacityTransferWithdrawal,
     TeamMemberProfileSeedKeyBind,
+    TeamMemberProfileMerge, TeamMemberProfileMergePreview, TeamMemberProfileMergeResult,
 )
 from app.schemas.common import MessageResponse
+from app.http_authority import require_workspace_admin
+from app.services.profile_merge_service import ProfileMergeService
 from app.services.team_service import TeamService
 
 router = APIRouter()
@@ -125,6 +128,44 @@ async def bind_team_member_profile_seed_key(
             detail=f"Team member profile with id {profile_id} not found",
         )
     return profile
+
+
+@router.get(
+    "/team-member-profiles/{profile_id}/merge-preview",
+    response_model=TeamMemberProfileMergePreview,
+    dependencies=[Depends(require_workspace_admin)],
+)
+async def preview_team_member_profile_merge(
+    profile_id: int,
+    source_profile_id: Annotated[int, Query(gt=0)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """Operator-only: everything merging the source profile into this one would move, and every conflict."""
+    try:
+        return await ProfileMergeService(db).preview(profile_id, source_profile_id)
+    except LookupError as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+
+
+@router.post(
+    "/team-member-profiles/{profile_id}/merge",
+    response_model=TeamMemberProfileMergeResult,
+    dependencies=[Depends(require_workspace_admin)],
+)
+async def merge_team_member_profile(
+    profile_id: int,
+    data: TeamMemberProfileMerge,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """Operator-only: merge the source profile into this one, as previewed; the source stays as a tombstone."""
+    try:
+        result = await ProfileMergeService(db).merge(profile_id, data)
+    except LookupError as error:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+    survivor = await TeamService(db).get_profile(result["survivor_id"])
+    return TeamMemberProfileMergeResult(
+        survivor=survivor, merged_profile_id=result["merged_profile_id"], audit_id=result["audit_id"],
+        preview=result["preview"])
 
 
 @router.delete("/team-member-profiles/{profile_id}", response_model=MessageResponse)
