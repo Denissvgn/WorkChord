@@ -202,6 +202,10 @@ def main():
             (scratch / 'config').mkdir(exist_ok=True)
             for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json'):
                 shutil.copyfile(ROOT / 'config' / shared_config, scratch / 'config' / shared_config)
+            # The API contract tests read the recorded client contracts from the backend fixtures.
+            (scratch / 'backend/tests/fixtures').mkdir(parents=True, exist_ok=True)
+            for contract in ('client-contract-v1.json', 'admin-client-contract-v1.json'):
+                shutil.copyfile(ROOT / 'backend/tests/fixtures' / contract, scratch / 'backend/tests/fixtures' / contract)
             run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:

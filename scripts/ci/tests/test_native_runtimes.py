@@ -23,6 +23,11 @@ import postgres_runtime
 import run_android_checks as android
 import run_disposable_checks as checks
 
+# Files outside frontend/ that the frontend tests read, relative to the disposable workspace.
+SHARED_FRONTEND_FILES = (
+    'config/workflow-vocabulary.json', 'config/role-profile-assignment-modes.json',
+    'backend/tests/fixtures/client-contract-v1.json', 'backend/tests/fixtures/admin-client-contract-v1.json')
+
 
 class WorkflowContracts(unittest.TestCase):
     def test_package_installers_prepare_bounded_signed_apt_sources_first(self):
@@ -280,6 +285,8 @@ class NativeChecks(unittest.TestCase):
                         if str(value).startswith('--junitxml='):
                             Path(str(value).partition('=')[2]).write_text('<testsuite tests="3" failures="0" errors="0" skipped="0"/>')
                     if label == 'frontend-tests':
+                        self.frontend_workspace = {
+                            path: (Path(kwargs['cwd']).parent / path).is_file() for path in SHARED_FRONTEND_FILES}
                         (output / 'frontend.xml').write_text('<testsuite tests="3" failures="0" errors="0" skipped="0"/>')
                     if label == 'browser':
                         (output / 'browser.json').write_text(json.dumps({'status': 'passed', 'reloadVerified': True, 'writeStatus': 201, 'independentReadStatus': 200}))
@@ -326,6 +333,11 @@ class NativeChecks(unittest.TestCase):
         self.assertEqual(set(receipt['junit']), {'frontend.xml'})
         self.assertTrue(any('test:run' in argv and '--maxWorkers=2' in argv for argv in calls))
         self.assertFalse(any('pytest' in argv for argv in calls))
+
+    def test_frontend_workspace_holds_the_shared_files_tests_read(self):
+        code, _, _ = self.run_backend(write_results=True, remote=True, scope='frontend')
+        self.assertEqual(code, 0)
+        self.assertEqual({path for path, present in self.frontend_workspace.items() if not present}, set())
 
     def test_browser_scope_does_not_repeat_unit_suites(self):
         code, receipt, calls = self.run_backend(write_results=True, remote=True, scope='browser')
