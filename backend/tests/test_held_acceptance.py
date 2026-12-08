@@ -60,7 +60,7 @@ async def _merge(db, project, *, head=SHA_A):
 
 async def _event_types(db, task_id):
     return (await db.scalars(select(TaskEvent.event_type).where(TaskEvent.task_id == task_id, TaskEvent.event_type.like(
-        "merge_approval%")).order_by(TaskEvent.id))).all()
+        "held_acceptance%")).order_by(TaskEvent.id))).all()
 
 
 @databases
@@ -102,7 +102,7 @@ async def test_a_person_accept_on_a_merge_hold_returns_a_receipt_and_closes_when
          "Ran the export and read the diff")]
     approval = await db.get(TaskMergeApproval, receipt["id"])
     assert (approval.state, approval.closed_task_version) == ("closed", closed.version)
-    assert await _event_types(db, task_id) == ["merge_approval_recorded", "merge_approval_closed"]
+    assert await _event_types(db, task_id) == ["held_acceptance_recorded", "held_acceptance_closed"]
     assert await _counts(db, release_id) == (1, 1, 0)
 
 
@@ -173,7 +173,7 @@ async def test_an_operator_holds_only_with_the_override_and_a_written_reason(
     assert (approval.approver_kind, approval.override_reason, approval.principal_id) == ("operator", reason, operator_id)
     approval_id = approval.id
     recorded = (await db.scalars(select(TaskEvent.payload).where(
-        TaskEvent.task_id == task_id, TaskEvent.event_type == "merge_approval_recorded"))).one()
+        TaskEvent.task_id == task_id, TaskEvent.event_type == "held_acceptance_recorded"))).one()
     assert reason in recorded and '"approver_kind": "operator"' in recorded
 
     await _merge(db, project)
@@ -206,7 +206,7 @@ async def test_a_held_acceptance_that_no_longer_passes_review_stays_implemented(
     approval = await db.get(TaskMergeApproval, reviewed.json()["merge_approval"]["id"])
     assert approval.state == "pending"
     payload = (await db.scalars(select(TaskEvent.payload).where(
-        TaskEvent.task_id == task_id, TaskEvent.event_type == "merge_approval_close_refused"))).one()
+        TaskEvent.task_id == task_id, TaskEvent.event_type == "held_acceptance_close_refused"))).one()
     assert "verified_publisher_review_required" in payload
 
 

@@ -233,10 +233,10 @@ async def _approver_authority(db, approval: TaskMergeApproval):
 async def _refusal_event(db, task, approval, code: str, message: str) -> None:
     from app.models.agent import TaskEvent
     from app.services.task_service import TaskService
-    key = f"merge-approval-close-refused:{approval.id}:{task.version}:{code}"
+    key = f"held-acceptance-close-refused:{approval.id}:{task.version}:{code}"
     if await db.scalar(select(TaskEvent.id).where(TaskEvent.idempotency_key == key)) is not None:
         return
-    await TaskService(db).record_task_event(task.id, "merge_approval_close_refused", {
+    await TaskService(db).record_task_event(task.id, "held_acceptance_close_refused", {
         "summary": "The delivery merge is verified, but the held acceptance could not close the task: " + message,
         "approval_id": approval.id, "approver_kind": approval.approver_kind, "principal_id": approval.principal_id,
         "code": code, "message": message,
@@ -286,7 +286,7 @@ async def close_on_verified_merge(db, task_id: int) -> Optional[TaskMergeApprova
                 review_evidence=evidence, expected_version=None, commit=False,
             )
             approval.state, approval.closed_task_version, approval.closed_at = "closed", closed.version, utc_now()
-            await TaskService(db).record_task_event(task.id, "merge_approval_closed", {
+            await TaskService(db).record_task_event(task.id, "held_acceptance_closed", {
                 "summary": "The delivery merge is verified; the task closed from the held acceptance",
                 "approval_id": approval.id, "approver_kind": approval.approver_kind,
                 "principal_id": approval.principal_id, "override_reason": approval.override_reason,

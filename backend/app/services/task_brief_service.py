@@ -581,7 +581,7 @@ class TaskBriefService:
             approval, created = await approvals.record_held_acceptance(
                 self.db, task=task, data=data, hold=hold, approver_kind=kind, override_reason=override_reason)
             if created:
-                await self.tasks.record_task_event(task.id, "merge_approval_recorded", {
+                await self.tasks.record_task_event(task.id, "held_acceptance_recorded", {
                     **approvals.approval_event(approval, hold, task_version=task.version, rationale=data.reason),
                     "summary": "Accepted, awaiting merge: the task stays Implemented and closes when its delivery merge is verified",
                 })
