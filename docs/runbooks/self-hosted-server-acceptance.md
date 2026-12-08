@@ -115,6 +115,14 @@ atomically only after the pending receipt passes offline verification. Preserve
 while the database volume remains, the launcher refuses to invent replacements
 and explains the recovery boundary.
 
+The launcher rewrites `server.env` on every run. Besides the values it
+generates, it keeps the operator settings named in `carried_setting_names` in
+`scripts/server/accept_self_hosted.sh`: sign-in, origins and proxies, session
+lifetimes, retention, delivery tuning, `TIME_ENTRIES_ENABLED`, and the evidence
+retention and acceptance timeout. A maintenance window (`MAINTENANCE_*`) and
+`WORKCHORD_ADMIN_STEP_UP_ENABLED` apply only to the run whose shell exports
+them, and e-mail settings belong under Settings.
+
 ## Evidence store
 
 The signed evidence lives in the `workchord-server-acceptance` bucket of a
