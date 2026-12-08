@@ -22,7 +22,7 @@ from uuid import uuid4
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.authority import AuthorityError, internal_authority
+from app.authority import SUPPLIER_MEASUREMENT_GRANT, AuthorityError, internal_authority
 from app.commands import atomic_command
 from app.services.agent_service import actor_has_scope
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentRun
@@ -57,7 +57,7 @@ HUNDRED = Decimal("100")
 ZERO = Decimal("0")
 SUBSCRIPTION_WINDOW = "weekly"
 API_WINDOW = "month"
-MEASUREMENT_AUTHORIZATION = "supplier_measurement_actor"
+MEASUREMENT_AUTHORIZATION = SUPPLIER_MEASUREMENT_GRANT
 
 FULL, AGENT, PERCENT, WORKER = "full", "agent", "percent", "worker"
 
