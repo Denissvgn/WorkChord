@@ -395,7 +395,7 @@
         1,
         1
       ],
-      "fingerprint": "37833eab286e1764",
+      "fingerprint": "1bbe450aaacc7a0d",
       "calls": [
         {
           "kind": "query",
@@ -403,7 +403,7 @@
         },
         {
           "kind": "mutation",
-          "signature": "a5a16af63c0a2e30"
+          "signature": "84054c69358ac79f"
         }
       ]
     },
@@ -1208,19 +1208,6 @@
         {
           "kind": "query",
           "signature": "2300067d4719cb48"
-        }
-      ]
-    },
-    "src/i18n/SystemLanguageProvider.tsx": {
-      "counts": [
-        1,
-        0
-      ],
-      "fingerprint": "9a0ed9e5f3e0b582",
-      "calls": [
-        {
-          "kind": "query",
-          "signature": "3c1f17f97c3d0b2c"
         }
       ]
     },
