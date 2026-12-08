@@ -1687,6 +1687,15 @@ class AgentService:
                 MAX_BOUNDED_LIST_ITEMS,
             )
 
+        # Inherited deferral follows every ancestor, so a subtask of a deferred parent is effectively
+        # deferred and leaves the pipeline here, before run and assignment lookups use the task ids.
+        from app.services.agent_work_service import AgentWorkService
+        from app.services.work_metrics import effective_work_flags
+
+        work_service = AgentWorkService(self.db)
+        ancestry = await work_service.policy_ancestry(tasks, collection="agent pipeline task ancestry")
+        tasks = [task for task in tasks if not effective_work_flags(task, by_id=ancestry)["effective_is_deferred"]]
+
         needs_definition = []
         ready_to_assign = []
         assigned_waiting = []
@@ -1721,10 +1730,8 @@ class AgentService:
             for assignment in all_assignments
             if assignment.state in ("queued", "accepted")
         }
-        from app.services.agent_work_service import AgentWorkService
         from app.services.review_provenance import ReworkReadCache
 
-        work_service = AgentWorkService(self.db)
         rework_read = ReworkReadCache()
         recovery_events = await work_service.latest_recovery_events([
             task.id for task in tasks
@@ -1746,10 +1753,6 @@ class AgentService:
                 .join(Iteration, Iteration.id == Task.iteration_id)
                 .where(TaskDependency.task_id.in_(task_ids), Iteration.require_merged_prerequisites.is_(True)))).all())
 
-        # Inherited deferral and optional policy needs every ancestor, including parents that are
-        # not in the pipeline (summaries, deferred or closed work); the query loads one level only.
-        from app.services.work_metrics import effective_work_flags
-        ancestry = await work_service.policy_ancestry(tasks, collection="agent pipeline task ancestry")
         for task in tasks:
             task_resp = self.task_service.task_to_response(
                 task, effective_flags=effective_work_flags(task, by_id=ancestry))

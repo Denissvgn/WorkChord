@@ -199,6 +199,5 @@ async def test_pipeline_lists_subtasks_with_their_inherited_policy(delivery_stor
         for child in (*children.values(), listed[ids["planned_child"]], listed[ids["active_child"]]):
             assert child["effective_is_optional"] is True
             assert child["effective_is_deferred"] is False
-        nested = listed[ids["nested_child"]]
-        assert nested["effective_is_deferred"] is True
-        assert stage_of(pipeline, ids["nested_child"]) == "needs_definition"
+        # Inherited deferral from the root removes the nested subtask from the pipeline.
+        assert ids["nested_child"] not in listed
