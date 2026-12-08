@@ -320,6 +320,55 @@ def test_every_mcp_tool_uses_scope_classification_and_mutators_are_write_only() 
     assert tools_checked >= 80
 
 
+def test_every_write_annotated_mcp_tool_requires_a_mutating_scope() -> None:
+    from app import authority, mcp_server
+
+    source_path = Path(__file__).resolve().parents[1] / "app/mcp_server.py"
+    module = ast.parse(source_path.read_text(encoding="utf-8"))
+    write_annotations = {"WRITE_TOOL", "REMOVAL_TOOL"}
+    failures: list[str] = []
+    checked = 0
+    for node in ast.walk(module):
+        if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
+            continue
+        annotations = [
+            ast.unparse(keyword.value)
+            for decorator in node.decorator_list
+            if isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Attribute)
+            and decorator.func.attr == "tool"
+            for keyword in decorator.keywords
+            if keyword.arg == "annotations"
+        ]
+        if not write_annotations.intersection(annotations):
+            continue
+        checked += 1
+        calls = [
+            call
+            for call in ast.walk(node)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and call.func.id == "_tool_call"
+        ]
+        if len(calls) != 1 or not calls[0].args:
+            failures.append(f"{node.name}: a write tool must pass its scope to exactly one _tool_call")
+            continue
+        scope_node = calls[0].args[0]
+        if isinstance(scope_node, ast.Name):
+            scope = getattr(mcp_server, scope_node.id, None) or getattr(authority, scope_node.id, None)
+        elif isinstance(scope_node, ast.Call):
+            scope = None  # A dynamic requirement can be empty, so it cannot guard a write.
+        else:
+            scope = ast.literal_eval(scope_node)
+        if not scope_requirement_is_mutating(scope):
+            failures.append(
+                f"{node.name}: a write tool needs a scope classified as mutating, got {ast.unparse(scope_node)}"
+            )
+
+    assert checked >= 50
+    assert not failures, "\n".join(failures)
+
+
 @pytest.mark.asyncio
 async def test_active_browser_reads_skip_session_commits(
     monkeypatch: pytest.MonkeyPatch,

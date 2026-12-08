@@ -53,6 +53,7 @@ workaround; continue safely and mention the report at handoff.
 - Backend tests, from `backend/` (the root `.venv` holds tooling only, so use a throwaway environment):
   `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups --with greenlet python -m pytest <files>`.
   If `greenlet` goes missing: `../.venv/bin/uv pip install --python <scratch>/backend-venv/bin/python greenlet`.
+- MCP tool changes (`backend/app/mcp_server.py`): run `tests/test_runtime_boundaries.py` with the same `uv run` prefix, from `backend/`. It fails CI when a tool annotated `WRITE_TOOL` or `REMOVAL_TOOL` has no scope or only a read scope (`scope_requirement_is_mutating`), and when a mutating-named tool lacks a write scope.
 - PostgreSQL tests skip without `POSTGRES_ADMIN_URL`. Start your own container, stop it when done, and never touch containers you did not start:
   `docker run -d --rm --name <name> -e POSTGRES_PASSWORD=pw -p 127.0.0.1:<free port>:5432 postgres:18.4-bookworm`,
   then add `DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL=postgresql+psycopg://postgres:pw@127.0.0.1:<port>/postgres` to the pytest command.
