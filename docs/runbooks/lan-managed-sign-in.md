@@ -243,9 +243,17 @@ A sign-in must finish within 10 minutes of choosing **Sign in**. The Dex
 sign-in page stays valid for `authRequests: 10m` in
 `deploy/identity/dex-config.example.yaml`, and WorkChord's login attempt lasts
 the same 10 minutes (`LOGIN_ATTEMPT_LIFETIME`, fixed in the server, not a
-setting). If the page stays open longer, the return to WorkChord fails with
-"Sign-in expired or belongs to another browser. Start again." (`invalid_login_state`,
-401). Nothing on the server needs repair.
+setting). If the page stays open longer, one of two things happens, depending on
+when the password or submit step is finally used:
+
+- **Dex shows its own error page** without returning to WorkChord, such as
+  "User session error." or "User session has expired.". Dex drops the expired
+  sign-in request, so it has nowhere to send the browser back.
+- **WorkChord shows "Sign-in expired or belongs to another browser. Start
+  again."** (`invalid_login_state`, 401), when Dex still returns the browser to
+  WorkChord.
+
+Both outcomes have the same recovery. Nothing on the server needs repair.
 
 To recover, return to the canonical origin (`https://workchord.home.arpa:8443`
 in these examples), choose **Sign in** again, and finish within 10 minutes. Do

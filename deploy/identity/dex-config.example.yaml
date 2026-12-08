@@ -34,8 +34,9 @@ expiry:
   idTokens: 1h
   # How long a sign-in page stays valid. It must match WorkChord's login attempt
   # lifetime, which is fixed at 10 minutes in the server (LOGIN_ATTEMPT_LIFETIME).
-  # Keep both at 10m. A sign-in left open longer ends in WorkChord with "Sign-in
-  # expired"; the person starts again from Sign in.
+  # Keep both at 10m. A sign-in left open longer ends either on a Dex error page
+  # ("User session error." or "User session has expired.") or back in WorkChord
+  # with "Sign-in expired"; either way the person starts again from Sign in.
   authRequests: 10m
 
 logger:
