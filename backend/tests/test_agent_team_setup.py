@@ -2007,6 +2007,58 @@ async def test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_rem
     assert [(warning.code, warning.scopes) for warning in plan.warnings] == [("privileged_extra_scopes", ("admin",))]
 
 
+@both_databases
+@pytest.mark.asyncio
+async def test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.agent import AgentTeamTopologyMember
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "extra-scopes-outside-removal")
+    worker = manifest.workers[0]
+    actor = await _worker_actor(db_session, manifest)
+    await _grant_extras(db_session, actor, "admin", "tasks:write")
+    keep_id = f"keep-extra-scopes-{worker.actor_key}"
+    kept = await _apply_plan(service, manifest, 1, "extra-scopes-outside-keep", (keep_id,), (keep_id,))
+    assert [(receipt.action_id, receipt.status) for receipt in kept.receipts] == [(keep_id, "applied")]
+    record = (await db_session.execute(select(AgentTeamTopologyMember).where(
+        AgentTeamTopologyMember.actor_key == worker.actor_key))).scalar_one()
+
+    async def stored() -> list[str]:
+        await db_session.commit()
+        await db_session.refresh(record)
+        return json.loads(record.confirmed_privileged_scopes)
+
+    assert await stored() == ["admin", "tasks:write"]
+
+    # An owner removes admin outside team setup. The next plan forgets its confirmation.
+    await _grant_extras(db_session, actor, "tasks:write")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert by_operation(plan, worker.actor_key) == {"no_change", "revoke_extra_scopes"}
+    assert [(warning.code, warning.scopes) for warning in plan.warnings] == [("keep_extra_scopes", ("tasks:write",))]
+    assert await stored() == ["tasks:write"]
+
+    # Granted again later, admin is asked about again; the confirmed tasks:write is not.
+    await _grant_extras(db_session, actor, "admin", "tasks:write")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    by_id = {action.action_id: action for action in plan.actions}
+    assert by_id[f"no-change-{worker.actor_key}"].operation == "update_member"
+    assert by_id[keep_id].before == {"scopes": ["admin"]}
+    assert [(warning.code, warning.scopes) for warning in plan.warnings] == [
+        ("keep_extra_scopes", ("tasks:write",)), ("privileged_extra_scopes", ("admin",))]
+    assert "actor_scope_mismatch" in await _member_status_blockers(service, admin, manifest, worker.actor_key)
+
+    # An apply forgets them too: tasks:write removed outside team setup, then an unrelated apply.
+    await _grant_extras(db_session, actor, "admin")
+    controller_id = f"no-change-{manifest.controller.actor_key}"
+    await _apply_plan(service, manifest, 1, "extra-scopes-outside-apply", (controller_id,))
+    assert await stored() == []
+    await _grant_extras(db_session, actor, "tasks:write")
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert [(warning.code, warning.scopes) for warning in plan.warnings] == [
+        ("privileged_extra_scopes", ("tasks:write",))]
+
+
 async def _controller_with_extras(db_session: AsyncSession, manifest: AgentTeamMaster, *extras: str) -> AgentActor:
     from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
     actor = (await db_session.execute(

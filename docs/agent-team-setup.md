@@ -451,7 +451,9 @@ alone does not admit a person, because the team is workspace-wide. Pass
   and is remembered for that member: later plans list them in the
   `keep_extra_scopes` note and later applies keep them. Extras are removed only
   through the confirmed `revoke_extra_scopes` action, which also forgets the
-  confirmation, so a scope granted again is asked about again. Every extra
+  confirmation, so a scope granted again is asked about again. A confirmation
+  is also forgotten by the next plan or apply once the actor no longer holds
+  the scope, even when it was removed outside team setup. Every extra
   scope an apply keeps or removes is recorded in the command audit as
   `agent_extra_scopes_kept` or `agent_extra_scopes_revoked`.
 - A PM agent is never routed execution, rework or recovery work, so it may not

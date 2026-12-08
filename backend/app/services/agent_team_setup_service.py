@@ -870,7 +870,11 @@ class AgentTeamSetupService:
         actor: AgentActor,
         request: AgentTeamPlanRequest,
     ) -> AgentTeamReconciliationPlan:
-        """Return the exact current redacted plan without mutating any object."""
+        """Return the exact current redacted plan without mutating any object.
+
+        The one write is housekeeping that changes no plan: stored keep
+        confirmations of scopes the actors no longer hold are forgotten.
+        """
 
         self._require_operator(actor)
         manifest = parse_agent_team_master(request.manifest)
@@ -895,6 +899,7 @@ class AgentTeamSetupService:
                 expected_topology_revision=request.expected_topology_revision,
                 current_topology_revision=snapshot.revision,
             )
+        await self._forget_confirmations_not_held(manifest.topology_key)
         baseline = reconcile_agent_team_master(manifest, snapshot)
         compatibility = set(await self._compatibility_blockers(manifest))
         person_profile_links = await self._person_profile_links(manifest)
@@ -1729,6 +1734,34 @@ class AgentTeamSetupService:
         )
         record.runtime_ref = member.runtime_ref
         record.credential_ref = member.credential_ref
+
+    async def _forget_confirmations_not_held(self, topology_key: str) -> None:
+        """Drop stored privileged-scope confirmations the member's actor no longer holds.
+
+        A confirmation covers one grant. Once the scope is gone, whoever removed
+        it and wherever, granting it again is asked about again; so every plan
+        and apply forgets confirmations of scopes the actor does not hold now.
+        """
+
+        rows = (
+            await self.db.execute(
+                select(AgentTeamTopologyMember, AgentActor.scopes)
+                .join(
+                    AgentTeamTopology,
+                    AgentTeamTopology.id == AgentTeamTopologyMember.topology_id,
+                )
+                .join(AgentActor, AgentActor.id == AgentTeamTopologyMember.actor_id)
+                .where(AgentTeamTopology.topology_key == topology_key)
+            )
+        ).all()
+        for record, scopes in rows:
+            stored = stored_privileged_confirmations(record)
+            held = _json_loads(scopes, [])
+            still_held = stored.intersection(held if isinstance(held, list) else ())
+            if still_held != stored:
+                record.confirmed_privileged_scopes = _canonical_json(
+                    sorted(still_held)
+                )
 
     async def _member_record(
         self,
@@ -3311,6 +3344,9 @@ class AgentTeamSetupService:
             )
             if replay is not None:
                 return replay
+            # A resumed apply reuses its stored plan; forget stale
+            # confirmations here as a fresh plan would.
+            await self._forget_confirmations_not_held(manifest.topology_key)
             run = existing_run
             plan = AgentTeamReconciliationPlan.model_validate_json(
                 run.plan_payload
