@@ -6,23 +6,22 @@ from pathlib import Path
 import re
 import shutil
 
-import pytest
 from alembic.script import ScriptDirectory
 
 from app.services.upgrade_service import alembic_config
 
 _FILE_NUMBER = re.compile(r"^\d{8}_(\d{4})_")
 
-# Revisions already deployed with a file number lower than the revision before them in the chain.
+# Revisions already deployed with a file number at or below their down_revision's number.
 # Their revision ids are recorded in deployed databases, so they are frozen: never rename them and
-# never add to this set. A new out-of-order file fails the test and must be renumbered instead.
+# never add to this set. A new file that breaks the rule fails the test and must be renumbered instead.
 LEGACY_OUT_OF_ORDER = frozenset(
     {
-        # Follows 20261202_0046 (task merge approvals) in the chain.
+        # Numbered below its down_revision 20261202_0046 (task merge approvals).
         "20261202_0036",
-        # Follows 20261202_0047 (iteration merge policy) in the chain.
+        # Numbered below its down_revision 20261202_0047 (iteration merge policy).
         "20261202_0040",
-        # Follows 20261202_0045 (project github repositories) in the chain.
+        # Numbered below its down_revision 20261202_0045 (project github repositories).
         "20261202_0041",
     }
 )
@@ -38,8 +37,49 @@ def _file_number(path: Path) -> int:
     return int(match.group(1))
 
 
+def _parents(down_revision: str | tuple[str, ...] | None) -> tuple[str, ...]:
+    if down_revision is None:
+        return ()
+    if isinstance(down_revision, str):
+        return (down_revision,)
+    return tuple(down_revision)
+
+
+def _parent_numbers(script: ScriptDirectory, revision) -> tuple[int, Path] | None:
+    """Return the number and path of the highest-numbered parent of a revision, or None for a base."""
+
+    parents = _parents(revision.down_revision)
+    if not parents:
+        return None
+    parent = max(
+        (script.get_revision(parent_id) for parent_id in parents),
+        key=lambda parent_rev: _file_number(Path(parent_rev.path)),
+    )
+    parent_path = Path(parent.path)
+    return _file_number(parent_path), parent_path
+
+
+def _out_of_order(script: ScriptDirectory) -> dict[str, tuple[Path, int, Path]]:
+    """Map each revision numbered at or below its own parent to (path, parent number, parent path)."""
+
+    found: dict[str, tuple[Path, int, Path]] = {}
+    for revision in script.walk_revisions():
+        parent = _parent_numbers(script, revision)
+        if parent is None:
+            continue
+        path = Path(revision.path)
+        parent_number, parent_path = parent
+        if _file_number(path) <= parent_number:
+            found[revision.revision] = (path, parent_number, parent_path)
+    return found
+
+
 def chain_problems(script: ScriptDirectory) -> list[str]:
-    """Return human-readable problems naming the offending migration files; empty means healthy."""
+    """Return human-readable problems naming the offending migration files; empty means healthy.
+
+    Rules: every revision's file number is greater than the number of its own down_revision,
+    there is exactly one head, and the head carries the highest number on disk.
+    """
 
     problems: list[str] = []
     heads = sorted(script.get_heads())
@@ -47,24 +87,15 @@ def chain_problems(script: ScriptDirectory) -> list[str]:
         names = ", ".join(_file_name(script, head) for head in heads)
         problems.append(f"expected one Alembic head, found {len(heads)}: {names}")
 
-    chain = list(reversed(list(script.walk_revisions())))
-    out_of_order: set[str] = set()
-    previous_number: int | None = None
-    previous_name = ""
-    for revision in chain:
-        path = Path(revision.path)
-        number = _file_number(path)
-        if previous_number is not None and number <= previous_number:
-            out_of_order.add(revision.revision)
-            if revision.revision not in LEGACY_OUT_OF_ORDER:
-                problems.append(
-                    f"{path.name} (number {number:04d}) follows {previous_name} "
-                    f"(number {previous_number:04d}) in the chain; renumber it to continue the chain"
-                )
-        previous_number = number
-        previous_name = path.name
+    out_of_order = _out_of_order(script)
+    for revision_id, (path, parent_number, parent_path) in sorted(out_of_order.items()):
+        if revision_id not in LEGACY_OUT_OF_ORDER:
+            problems.append(
+                f"{path.name} (number {_file_number(path):04d}) follows {parent_path.name} "
+                f"(number {parent_number:04d}) in the chain; renumber it to continue the chain"
+            )
 
-    unknown_exceptions = sorted(LEGACY_OUT_OF_ORDER - out_of_order)
+    unknown_exceptions = sorted(LEGACY_OUT_OF_ORDER - set(out_of_order))
     if unknown_exceptions:
         problems.append(
             "LEGACY_OUT_OF_ORDER lists revisions that are no longer out of order or not in the chain: "
@@ -92,12 +123,8 @@ def chain_problems(script: ScriptDirectory) -> list[str]:
     return problems
 
 
-def test_migration_chain_numbers_follow_the_head() -> None:
-    script = ScriptDirectory.from_config(alembic_config())
-
-    problems = chain_problems(script)
-
-    assert not problems, "\n".join(problems)
+def _live_script() -> ScriptDirectory:
+    return ScriptDirectory.from_config(alembic_config())
 
 
 def _copy_versions(tmp_path: Path) -> None:
@@ -105,7 +132,7 @@ def _copy_versions(tmp_path: Path) -> None:
     shutil.copytree(source / "versions", tmp_path / "versions")
 
 
-_NEW_MIGRATION = '''"""Probe migration used only by the chain-order negative test."""
+_PROBE_MIGRATION = '''"""Probe migration used only by the chain-order tests."""
 
 revision = "{revision}"
 down_revision = "{down_revision}"
@@ -122,36 +149,62 @@ def downgrade() -> None:
 '''
 
 
-@pytest.mark.parametrize(
-    ("file_name", "revision", "down_revision", "expected"),
-    [
-        pytest.param(
-            "20261207_0030_probe_below_head.py",
-            "20261207_0030",
-            "20261206_0056",
-            ["20261207_0030_probe_below_head.py", "number 0030", "does not carry the highest"],
-            id="new-file-numbered-below-head",
-        ),
-        pytest.param(
-            "20261207_0057_probe_branch.py",
-            "20261207_0057",
-            "20261206_0055",
-            ["expected one Alembic head", "20261206_0056_iteration_model_targets.py",
-             "20261207_0057_probe_branch.py"],
-            id="second-head",
-        ),
-    ],
-)
-def test_bad_migration_files_fail_with_their_names(
-    tmp_path: Path, file_name: str, revision: str, down_revision: str, expected: list[str]
-) -> None:
-    _copy_versions(tmp_path)
-    (tmp_path / "versions" / file_name).write_text(
-        _NEW_MIGRATION.format(revision=revision, down_revision=down_revision), encoding="utf-8"
+def _write_probe(directory: Path, number: int, down_revision: str, label: str) -> str:
+    """Write a probe migration with the given number and parent; return its file name."""
+
+    revision = f"20991231_{number:04d}_{label}"
+    file_name = f"{revision}.py"
+    (directory / "versions" / file_name).write_text(
+        _PROBE_MIGRATION.format(revision=revision, down_revision=down_revision), encoding="utf-8"
     )
+    return file_name
 
-    problems = chain_problems(ScriptDirectory(str(tmp_path)))
 
-    report = "\n".join(problems)
-    for fragment in expected:
-        assert fragment in report, report
+def test_migration_chain_numbers_follow_the_head() -> None:
+    problems = chain_problems(_live_script())
+
+    assert not problems, "\n".join(problems)
+
+
+def test_valid_next_migration_passes(tmp_path: Path) -> None:
+    _copy_versions(tmp_path)
+    script = _live_script()
+    head = script.get_current_head()
+    head_number = _file_number(Path(script.get_revision(head).path))
+    _write_probe(tmp_path, head_number + 1, head, "probe_valid_next")
+
+    assert chain_problems(ScriptDirectory(str(tmp_path))) == []
+
+
+def test_new_file_numbered_below_head_fails_with_its_name(tmp_path: Path) -> None:
+    _copy_versions(tmp_path)
+    script = _live_script()
+    head = script.get_current_head()
+    head_path = Path(script.get_revision(head).path)
+    head_number = _file_number(head_path)
+    below = max(head_number - 1, 1)
+    probe = _write_probe(tmp_path, below, head, "probe_below_head")
+
+    report = "\n".join(chain_problems(ScriptDirectory(str(tmp_path))))
+
+    assert probe in report, report
+    assert f"number {below:04d}" in report, report
+    assert head_path.name in report, report
+    assert "does not carry the highest" in report, report
+
+
+def test_second_head_fails_with_both_file_names(tmp_path: Path) -> None:
+    _copy_versions(tmp_path)
+    script = _live_script()
+    head = script.get_current_head()
+    head_path = Path(script.get_revision(head).path)
+    head_number = _file_number(head_path)
+    sibling_parent = script.get_revision(head).down_revision
+    probe = _write_probe(tmp_path, head_number + 1, sibling_parent, "probe_branch")
+
+    report = "\n".join(chain_problems(ScriptDirectory(str(tmp_path))))
+
+    assert "expected one Alembic head" in report, report
+    assert head_path.name in report, report
+    assert probe in report, report
+    assert "follows" not in report, report
