@@ -84,6 +84,6 @@ def test_stale_catalog_fails_both_modes(
 def test_branch_policy() -> None:
     assert tool.branch_requires_strict_validation("main")
     assert tool.branch_requires_strict_validation("release/2.0")
-    assert not tool.branch_requires_strict_validation("claude/wc-1-batch")
+    assert not tool.branch_requires_strict_validation("feature/skill-text")
     assert not tool.branch_requires_strict_validation("mainline")
     assert not tool.branch_requires_strict_validation(None)
