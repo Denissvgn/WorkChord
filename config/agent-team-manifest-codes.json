@@ -45,6 +45,7 @@
     "runtime_instance_not_issued",
     "runtime_stale",
     "runtime_unobserved",
+    "stable_identity_drift",
     "stored_contract_outdated",
     "topology_not_configured",
     "topology_not_runtime_ready",

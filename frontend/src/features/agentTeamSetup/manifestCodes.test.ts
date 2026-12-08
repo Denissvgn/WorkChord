@@ -9,8 +9,8 @@ import { russianResources } from '../../i18n/resources.ru';
 type CodeText = { label?: unknown; recovery?: unknown };
 type Catalogue = Record<string, CodeText>;
 
-// Generated from the backend: backend/tests/test_agent_team_manifest_codes.py fails when this
-// list and the codes the setup service emits differ, so a new backend code lands here first.
+// Hand-maintained list: backend/tests/test_agent_team_manifest_codes.py fails when it and the
+// codes the setup modules emit differ, so a new backend code lands here first.
 const backendCodes = (JSON.parse(
     readFileSync(resolve(process.cwd(), '../config/agent-team-manifest-codes.json'), 'utf8'),
 ) as { codes: string[] }).codes;

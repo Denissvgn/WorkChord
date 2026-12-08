@@ -803,6 +803,36 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         }
     });
 
+    it('shows a plan action blocker as translated text with a recovery line and the raw code', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: ['stable_identity_drift'],
+            actions: [{
+                action_id: 'replace-member-backend-worker', action_digest: 'd'.repeat(64), reconciliation_class: 'replacement', operation: 'replace_member',
+                actor_key: 'backend-worker', target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: 3,
+                before: null, after: null, preconditions: {}, blocker_code: 'stable_identity_drift',
+                requires_explicit_confirmation: true, authority_change: false,
+            }],
+            warnings: [],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const code = await screen.findByTestId('plan-action-code');
+        expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.label'))).toBeVisible();
+        expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.recovery'))).toBeVisible();
+        expect(within(code).getByText('stable_identity_drift').tagName).toBe('SMALL');
+    });
+
     it('says a PM member\'s work:execute is never kept and how to remove it', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
