@@ -314,29 +314,30 @@ mv "$pending_host_path" "$report_dir/latest.json"
 # A failure is reported like a deployment that could not be recorded on its
 # release: the deployment is running and accepted, only the record is missing.
 deployment_record_failed=false
-record_compose_files="--compose-file docker-compose.yml --compose-file docker-compose.server.yml"
-if [ -n "$sink_overlay" ]; then
-    record_compose_files="$record_compose_files --compose-file docker-compose.credential-sink.yml"
-fi
-if [ -n "$identity_overlay" ]; then
-    record_compose_files="$record_compose_files --compose-file docker-compose.dex.yml"
-fi
-if [ "$isolated" = "true" ] && [ -f "$runtime_dir/ownership.compose.json" ]; then
-    record_compose_files="$record_compose_files --compose-file $runtime_dir/ownership.compose.json"
-fi
-# shellcheck disable=SC2086
-if ! python3 "$script_dir/write_deployment_record.py" \
+set -- \
     --folder "$repository_root" \
     --project "$project_name" \
     --env-file "$env_file" \
-    $record_compose_files \
+    --compose-file docker-compose.yml \
+    --compose-file docker-compose.server.yml
+if [ -n "$sink_overlay" ]; then
+    set -- "$@" --compose-file docker-compose.credential-sink.yml
+fi
+if [ -n "$identity_overlay" ]; then
+    set -- "$@" --compose-file docker-compose.dex.yml
+fi
+if [ "$isolated" = "true" ] && [ -f "$runtime_dir/ownership.compose.json" ]; then
+    set -- "$@" --compose-file "$runtime_dir/ownership.compose.json"
+fi
+set -- "$@" \
     --credential-sink "${WORKCHORD_CREDENTIAL_SINK_HOST_DIR:-$runtime_dir/credential-sink}" \
     --output "$runtime_dir/deployment-record.json" \
-    --receipt "$report_dir/latest.json"; then
+    --receipt "$report_dir/latest.json"
+if ! python3 "$script_dir/write_deployment_record.py" "$@"; then
     deployment_record_failed=true
     echo "The deployment was accepted but its deployment record was not written." >&2
-    echo "Rerun scripts/server/write_deployment_record.py with --receipt $report_dir/latest.json," >&2
-    echo "--project $project_name, --env-file $env_file and --output $runtime_dir/deployment-record.json." >&2
+    echo "Rerun scripts/server/write_deployment_record.py with:" >&2
+    echo "  $*" >&2
 fi
 
 if [ "$record_deployment" = "true" ]; then

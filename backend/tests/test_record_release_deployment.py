@@ -236,9 +236,19 @@ def test_a_failed_deployment_record_write_exits_with_the_same_status():
 
     script = (Path(recorder.__file__).parent / "accept_self_hosted.sh").read_text()
     accepted = script.index('mv "$pending_host_path" "$report_dir/latest.json"')
-    written = script.index("write_deployment_record.py\" \\")
+    written = script.index('write_deployment_record.py" "$@"')
     failed = script.index('deployment_record_failed=true')
     final = script.index('if [ "$deployment_record_failed" = "true" ]')
     assert accepted < written < failed < final
     assert 'exit "$deployment_not_recorded_status"' in script[final:].split("\nfi\n", 1)[0]
-    assert '--receipt "$report_dir/latest.json"' in script[written:failed]
+    assert '--receipt "$report_dir/latest.json"' in script[:written]
+    # The rerun hint prints every argument the writer was given.
+    assert 'echo "  $*" >&2' in script[failed:final]
+
+
+def test_the_record_writer_arguments_keep_paths_with_spaces_whole():
+    from pathlib import Path
+
+    script = (Path(recorder.__file__).parent / "accept_self_hosted.sh").read_text()
+    assert "record_compose_files" not in script
+    assert '--compose-file "$runtime_dir/ownership.compose.json"' in script

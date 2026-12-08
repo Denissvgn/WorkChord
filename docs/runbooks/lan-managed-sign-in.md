@@ -187,7 +187,6 @@ Record these outcomes, with cookies, codes and secrets omitted:
      -f docker-compose.yml -f docker-compose.server.yml [-f docker-compose.credential-sink.yml] \
      -f docker-compose.dex.yml --profile autonomy \
      up -d --wait --no-deps dex backend delivery-worker
-   docker compose ... restart frontend
    ```
 
    No frontend restart is needed after a backend recreate. The frontend
@@ -291,7 +290,8 @@ The switch changes no schema; identity tables only gain rows.
    recreate the gateway (`up -d --force-recreate`); `/dex/` answers 404 again.
 2. Restore the saved `server.env` copy (it has no `WORKCHORD_DEX_CONFIG_FILE`,
    so the overlay is no longer layered), recreate `backend` and
-   `delivery-worker` without the overlay, and restart `frontend`.
+   `delivery-worker` without the overlay. No frontend restart is needed; it
+   recovers within about 10 seconds.
 3. Confirm `GET /api/auth/me` reports `trusted_local`. Agent keys, observers
    paired before the switch and each browser's chosen profile work again. A
    browser that should administer the workspace confirms itself with a new

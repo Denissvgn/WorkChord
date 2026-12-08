@@ -450,6 +450,7 @@ python3 scripts/server/write_deployment_record.py \
   --replaces-project "$OLD_PROJECT" \
   --compose-file docker-compose.yml --compose-file docker-compose.server.yml \
   --compose-file docker-compose.credential-sink.yml \
+  --credential-sink "$NEW_SINK" \
   --replaces-revision "$OLD_REVISION" --replaces-version "$OLD_VERSION" \
   --receipt .runtime/autonomy/reports/latest.json
 cat .runtime/autonomy/deployment-record.json
