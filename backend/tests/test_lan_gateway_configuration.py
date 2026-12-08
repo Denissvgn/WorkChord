@@ -235,7 +235,7 @@ def test_stock_frontend_gateway_routes_discovery_before_the_app_shell() -> None:
         "location = /.well-known/workchord-agent-skills.json {",
     ):
         block = config[config.index(location):].split("}", 1)[0]
-        assert "proxy_pass http://backend:8001;" in block
+        assert "proxy_pass http://workchord_backend;" in block
         assert "try_files" not in block
         assert "X-Forwarded-Proto $workchord_forwarded_proto" in block
     # MCP keeps the client's port in Host so the allowlist matches name:port.
