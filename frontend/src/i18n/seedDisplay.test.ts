@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { changeAppLanguage } from './i18n';
-import { labelDisplay, labelGroupDisplay, templateDisplay } from './seedDisplay';
+import { labelDisplay, labelGroupDisplay, templateBaselines, templateDisplay } from './seedDisplay';
 import { englishResources } from './resources.en';
 import { russianResources } from './resources.ru';
 import type { LabelGroupBrief } from '../types/label';
@@ -12,6 +14,30 @@ const LATIN_WORD_ALLOW_LIST = new Set(['API', 'PR']);
 const latinWordsIn = (text: string): string[] => (
     (text.match(/[A-Za-z]+/g) ?? []).filter(word => !LATIN_WORD_ALLOW_LIST.has(word))
 );
+
+type SeedTemplateText = Pick<WorkTemplate, 'name' | 'description' | 'default_title' | 'default_description' | 'default_checklist'>;
+
+// Reads the built-in template seed from the backend source, without running the backend. Each seed entry
+// has plain string fields and a default_description that is either a triple-quoted or a plain string literal.
+const backendTemplateSeeds = (): Record<string, SeedTemplateText> => {
+    const source = readFileSync(resolve(process.cwd(), '../backend/app/services/template_service.py'), 'utf8');
+    const seeds: Record<string, SeedTemplateText> = {};
+    for (const chunk of source.split('"seed_key": "').slice(1)) {
+        const key = chunk.match(/^([^"]+)"/)?.[1];
+        if (!key) continue;
+        const plain = (field: string) => chunk.match(new RegExp(`"${field}": "([^"]*)"`))?.[1] ?? '';
+        const description = chunk.match(/"default_description": (?:"""([\s\S]*?)"""|"([^"]*)")/);
+        const checklist = chunk.match(/"default_checklist": \[([\s\S]*?)\]/)?.[1] ?? '';
+        seeds[key] = {
+            name: plain('name'),
+            description: plain('description'),
+            default_title: plain('default_title'),
+            default_description: description?.[1] ?? description?.[2] ?? '',
+            default_checklist: [...checklist.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(match => match[1]),
+        };
+    }
+    return seeds;
+};
 
 const russianTemplateStrings = (): Array<[string, string]> => (
     Object.entries(russianResources.translation.seedDisplay.templates).flatMap(([key, template]) => (
@@ -68,11 +94,47 @@ describe('seeded task template text', () => {
         await changeAppLanguage('en');
     });
 
-    it('has a Russian entry for every seeded template in English', () => {
-        const englishKeys = Object.keys(englishResources.translation.seedDisplay.templates).sort();
+    it('has a Russian entry for every seeded template', () => {
+        const seededKeys = Object.keys(templateBaselines).sort();
         const russianKeys = Object.keys(russianResources.translation.seedDisplay.templates).sort();
 
-        expect(russianKeys).toEqual(englishKeys);
+        expect(seededKeys).toHaveLength(7);
+        expect(russianKeys).toEqual(seededKeys);
+    });
+
+    it('keeps each seeded template baseline equal to the backend seed', () => {
+        const seeds = backendTemplateSeeds();
+
+        expect(Object.keys(templateBaselines).sort()).toEqual(Object.keys(seeds).sort());
+        for (const [key, baseline] of Object.entries(templateBaselines)) {
+            expect(baseline, key).toEqual(seeds[key]);
+        }
+    });
+
+    it('keeps the English resource equal to the backend seed', () => {
+        const seeds = backendTemplateSeeds();
+        const englishTemplates = englishResources.translation.seedDisplay.templates;
+
+        for (const [key, seed] of Object.entries(seeds)) {
+            const english = englishTemplates[key as keyof typeof englishTemplates];
+            expect({ ...english, default_checklist: [...english.default_checklist] }, key).toEqual(seed);
+        }
+    });
+
+    it('shows Russian text for the current agent-ready seed', async () => {
+        await changeAppLanguage('ru');
+        const seed = backendTemplateSeeds().task_agent_ready;
+
+        const display = templateDisplay({ seed_key: 'task_agent_ready', ...seed } as WorkTemplate);
+
+        expect(display.name).toBe('Задача для агента');
+        expect(display.default_description?.startsWith('## Цель\n')).toBe(true);
+        expect(display.default_description ?? '').not.toMatch(/Goal|Scope|Verification/);
+        expect(display.default_checklist).toEqual([
+            'Заполнить все обязательные разделы постановки задачи',
+            'Подтвердить готовность описания до назначения',
+            'Указать проверяющего и подтверждения проверки',
+        ]);
     });
 
     it('uses no Latin words in Russian template text outside the allow-list', () => {
