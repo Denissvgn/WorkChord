@@ -10,6 +10,7 @@ Use this reference to choose the correct WorkChord object, establish authority, 
 - [Select an operating mode](#select-an-operating-mode)
 - [Enforce role ownership](#enforce-role-ownership)
 - [Admin access and admin reads](#admin-access-and-admin-reads)
+- [Switch to managed sign-in](#switch-to-managed-sign-in)
 - [Stop and escalate](#stop-and-escalate)
 
 ## Map Decisions to Objects
@@ -192,6 +193,98 @@ person to type it into a page for you.
   carries a `warnings` entry naming the member and proceeds. The operator recovers
   the member separately: a new `credential_ref` in Advanced, then approve and
   confirm its `replace_member` action.
+
+## Switch to Managed Sign-In
+
+The owner switches a workspace from trusted-local to managed sign-in. You never
+drive the switch. You prepare the team before it and check the team after it.
+
+On a managed server an agent key reads only the projects its principal holds a
+project role in. The key keeps working, but without a role it sees empty lists
+and gets `403` or `404` on project records. The `admin` scope no longer makes an agent an
+operator either. Grant the roles while the workspace is still trusted-local, so
+no agent loses its work at the switch.
+
+### Before the switch
+
+1. **List the agents.** Read the agent roster for every actor the team needs.
+   With `admin:read`, read `GET /api/auth/principals` and match each agent
+   principal's `agent_actor_id` to the roster `id`; the principal's `id` is its
+   `principal_id`. Without that scope, ask each agent's runtime to read
+   `GET /api/auth/me` with its own key: `principal.id` is its `principal_id`
+   and `projects` maps each project id to its current project role. A key that
+   was never used may have no principal yet; its first request creates one.
+2. **Map each agent to a project role** in every project it works in. Its
+   scopes still apply; the role only opens the project.
+
+   | Agent role | Project role | Opens |
+   | --- | --- | --- |
+   | `pm` | `manager` | Reads, task create and edit, iterations, schedule, releases, postponement, replacement, and project role grants |
+   | `worker` | `executor` | Reads, then begin, renew and submit of its assigned work |
+   | `verifier` | `reviewer` | Reads and review verdicts |
+
+   `viewer` only reads. `editor` creates, edits and executes, but neither
+   reviews nor manages.
+3. **Grant the roles after the owner approves the list.** Send
+   `PUT /api/auth/project-members/{project_id}/{principal_id}` with
+   `{"role": "<project role>", "reason": "<why>"}`; the reason needs at least
+   eight characters. Your own key makes this grant on a trusted-local workspace
+   when it holds `planning:write`. Include your own principal. Each grant is
+   audited. People have no accounts until they sign in after the switch, so
+   their roles wait for the owner.
+4. **Confirm the grants.** Each agent's `GET /api/auth/me` now lists the
+   project and role in `projects`. On a trusted-local workspace the roster shows
+   `project_access: true` for every agent, so it proves nothing yet.
+5. **List what only the owner can give.** An agent that applies team setup or
+   settles runtime identity changes needs the `operator` workspace role on a
+   managed server. With the `admin` scope alone it is refused with
+   `workspace_role_required`. Only an owner or the admin key grants that role,
+   with `PUT /api/auth/workspace-members/{principal_id}`. Name these agents for
+   the owner to decide; never request the role yourself.
+6. **Hand the owner the plan:** the approved grants, the agents above, the
+   observers to pair again and the people to link after the switch.
+
+### After the switch
+
+1. **Check one key per role.** Read `GET /api/auth/me` with your own key:
+   `mode` is `managed`, `projects` lists your roles, and `access_notice` is
+   `null`. Ask one worker runtime and one reviewer runtime to do the same with
+   their keys, and to connect over MCP at `/api/mcp` with
+   `Authorization: Bearer <key>`. The MCP `initialize` must succeed, and
+   `agent_get_capabilities` must return `access_notice` as `null`.
+2. **Read the roster.** `project_access: false` marks an agent that reads no
+   project. Team shows a banner with their count. Give such an agent its role
+   before you dispatch to it.
+3. **Act on the codes.**
+   - `access_notice` with code `no_project_membership`: the key's principal holds
+     no project role. REST responses also carry the header
+     `X-WorkChord-Notice: no_project_membership`. The notice appears on
+     `GET /api/auth/me`, the capability response, team setup status
+     (`GET /api/agent/team-setup/status`, MCP `agent_get_team_setup_status`) and
+     on `403` and `404` refusals. It names the `principal_id` and the next step,
+     `PUT /api/auth/project-members/{project_id}/{principal_id}`. A workspace
+     owner or operator, or the project's manager, grants the role with a reason;
+     the server never grants one itself. With your `manager` role you can grant
+     it in that project. Do not retry the empty read or report the work as
+     missing.
+   - `identity_migration_required` (`503`): the database has no workspace
+     operator yet. The deployment operator runs the repair step after the
+     migration step: with `DATABASE_PROCESS_ROLE=repair`,
+     `./scripts/upgrade_database.sh --repairs-only` (Compose runs it as the
+     repair service). Report it to the owner, then repeat the request.
+   - `workspace_role_required`: an agent with the `admin` scope but without the
+     `operator` workspace role tried to apply team setup or settle a runtime
+     identity change. The refusal names the `principal_id`. Report it to the
+     owner, who decides on `PUT /api/auth/workspace-members/{principal_id}`.
+4. **Leave people to the owner.** Observers paired from a local browser stop
+   with `authentication_required`; a signed-in person pairs them again. Each
+   person signs in once. The owner then grants their project roles and links
+   each account to the person's existing work profile with
+   `PUT /api/auth/principals/{principal_id}/profile`, which keeps their My Work
+   queue and history. Local admin codes no longer apply; admins confirm
+   sensitive changes by signing in again (`step_up_required`).
+5. **Record the result** in a project update: the keys checked, the codes seen,
+   the roles granted, and what still waits for the owner.
 
 ## Stop and Escalate
 

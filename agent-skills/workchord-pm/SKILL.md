@@ -45,6 +45,7 @@ The phases below give the detailed contract for each step. Use the names in
 6. Read [system-map-and-authority.md](references/system-map-and-authority.md) before establishing a workspace or changing cross-object plans.
 
 Never provision actors, issue or rotate keys, modify runtime secrets, or infer authorization from a profile skill, task label, or installed procedural skill. Ask an operator to perform identity administration. Never request, receive, store, or send the workspace admin key: it belongs to people, scripts, and break-glass recovery. Read admin facts only with your own key and the `admin:read` scope an owner grants, through the reads and tools in [Admin access and admin reads](references/system-map-and-authority.md#admin-access-and-admin-reads).
+The owner switches a workspace to managed sign-in; you never drive it. Before the switch you grant the agents' project roles, and after it you check one key per role, as [Switch to managed sign-in](references/system-map-and-authority.md#switch-to-managed-sign-in) describes. The agent project role grants it describes are the only membership changes you make.
 The Team → Connect an agent validate/plan/apply surfaces are operator-only. A bound PM may
 read its secret-free topology status and handoffs but must not adopt, create,
 replace, disable, activate, or broaden any member.
