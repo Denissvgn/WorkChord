@@ -48,6 +48,9 @@ EVIDENCE = {
     "merge-approval-receipt-v1": lambda: {("GET", "/api/agent/me/reviews/{assignment_id}/merge-approval"),
                                           ("POST", "/api/agent/me/reviews/merge-close")} <= routes()
     and {"agent_get_merge_approval", "agent_close_review_after_merge"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "recorded-owner-approvals-v1": lambda: {("GET", "/api/tasks/{task_id}/approvals"), ("POST", "/api/tasks/{task_id}/approvals")} <= routes()
+    and {"agent_get_task_approvals", "agent_record_owner_approval"} <= {tool.name for tool in asyncio.run(mcp.list_tools())}
+    and "owner_approval_gate" in __import__("app.schemas.task_brief", fromlist=["TaskBrief"]).TaskBrief.model_fields,
 }
 
 

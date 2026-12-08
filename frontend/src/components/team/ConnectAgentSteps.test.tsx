@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../../test/adminAccessMock';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
@@ -21,7 +22,7 @@ vi.mock('../../services/agentService', () => ({ agentService: {
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
 } }));
 vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn() } }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: true }), useKeylessReader: () => ({ settings: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: true }), useKeylessReader: () => keylessReader({ settings: false }) }));
 const service = vi.mocked(agentService);
 const teams = vi.mocked(teamService);
 

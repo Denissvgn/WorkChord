@@ -2,6 +2,7 @@ import i18n, { ensureLanguageResources } from '../i18n/i18n';
 import { SETTINGS_FIELD_LABEL_KEYS } from '../components/settings/settingsFieldLabels';
 import type { SettingsSectionId } from '../components/settings/settingsFieldLabels';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminAccess, keylessReader } from '../test/adminAccessMock';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -22,9 +23,9 @@ import SettingsPage from './SettingsPage';
 
 const adminAccessMock = vi.hoisted(() => ({ hasAdminAccess: true }));
 vi.mock('../hooks/useAdminAccess', () => ({
-    useAdminAccess: () => ({ hasAdminAccess: adminAccessMock.hasAdminAccess }),
+    useAdminAccess: () => adminAccess({ hasAdminAccess: adminAccessMock.hasAdminAccess }),
     useCanReadSettings: () => true,
-    useKeylessReader: () => ({ settings: true, workViews: true }),
+    useKeylessReader: () => keylessReader({ settings: true, workViews: true }),
 }));
 const emailMock = vi.hoisted(() => ({ getSettings: vi.fn(), updateSettings: vi.fn(), testConnection: vi.fn() }));
 vi.mock('../services/emailSettingsService', () => ({ emailSettingsService: emailMock }));

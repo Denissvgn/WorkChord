@@ -28,6 +28,7 @@ from app.models.system_settings import SystemSetting
 from app.models.task import Task
 from app.models.team_member import TeamMemberProfile
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid, require_admin_api_key
+from app.services.agent_team_credentials import FilesystemAgentTeamCredentialSink
 from app.services.agent_team_setup_service import AgentTeamSetupService
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -192,6 +193,22 @@ def test_the_start_command_fixes_the_settings_that_choose_data_and_keys(monkeypa
     assert environment["UNRELATED_SETTING"] == "kept"
 
 
+def test_the_demo_gets_an_owner_only_credential_folder_for_connect(monkeypatch, tmp_path):
+    import stat
+
+    monkeypatch.setenv("AGENT_TEAM_CREDENTIAL_SINK_DIR", "/somewhere/real")
+    module = start_command_module()
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    folder = module.credentials_directory(tmp_path)
+    assert environment["AGENT_TEAM_CREDENTIAL_SINK_DIR"] == str(folder) == str(tmp_path / "credentials")
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    sink = FilesystemAgentTeamCredentialSink(directory=environment["AGENT_TEAM_CREDENTIAL_SINK_DIR"], reference="demo")
+    assert sink.available
+    folder.chmod(0o755)
+    assert module.credentials_directory(tmp_path) == folder
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+
+
 def test_a_backend_env_file_does_not_reach_the_demo_server(tmp_path):
     import os
     import subprocess
@@ -347,3 +364,128 @@ async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkey
     finally:
         await engine.dispose()
         get_settings.cache_clear()
+
+
+def free_port() -> int:
+    import socket
+
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def process_is_alive(pid: int) -> bool:
+    import os
+
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.fixture
+def running_demo(tmp_path):
+    """The start command running for real without the frontend, with the ids of what it started."""
+    import os
+    import shutil
+    import signal
+    import subprocess
+    import sys
+    import threading
+    import time
+
+    process = subprocess.Popen(
+        [sys.executable, str(ROOT / "scripts/demo/start_demo_workspace.py"), "--no-frontend",
+         "--backend-port", str(free_port())],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+        env={**os.environ, "PYTHONUNBUFFERED": "1"},
+    )
+
+    def kill_group() -> None:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    # A hard limit: a demo that never prints its ready line must not hang the run on a blocked read.
+    watchdog = threading.Timer(240, kill_group)
+    watchdog.daemon = True
+    watchdog.start()
+    data_dir = None
+    try:
+        deadline = time.monotonic() + 180
+        for line in process.stdout:
+            if line.startswith("Data directory: "):
+                data_dir = Path(line.split(": ", 1)[1].strip())
+            if line.startswith("Press Ctrl-C"):
+                break
+            assert time.monotonic() < deadline, "the demo did not become ready in time"
+        assert data_dir is not None and data_dir.is_dir()
+        children = [int(pid) for pid in subprocess.run(
+            ["pgrep", "-P", str(process.pid)], capture_output=True, text=True).stdout.split()]
+        assert children, "the demo started no backend process"
+        yield process, data_dir, children
+    finally:
+        watchdog.cancel()
+        if process.poll() is None:
+            kill_group()
+        process.wait()
+        # A failed test can leave the data behind; always remove it.
+        if data_dir is not None:
+            shutil.rmtree(data_dir, ignore_errors=True)
+
+
+def wait_until_gone(pids: list[int], seconds: float = 15) -> None:
+    import time
+
+    deadline = time.monotonic() + seconds
+    while any(process_is_alive(pid) for pid in pids) and time.monotonic() < deadline:
+        time.sleep(0.2)
+    assert not any(process_is_alive(pid) for pid in pids)
+
+
+def test_the_running_demo_has_an_empty_owner_only_credential_folder(running_demo):
+    import stat
+
+    _, data_dir, _ = running_demo
+    folder = data_dir / "credentials"
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    assert list(folder.iterdir()) == []  # the seed delivers no key
+
+
+def test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup(running_demo):
+    import os
+    import signal
+
+    process, data_dir, children = running_demo
+    os.killpg(process.pid, signal.SIGINT)  # as the terminal does: the whole process group, children included
+    assert process.wait(timeout=60) == 0
+    assert not data_dir.exists()
+    wait_until_gone(children)
+
+
+def test_a_demo_process_that_dies_on_its_own_keeps_the_data_and_exits_with_status_one(running_demo):
+    import os
+    import signal
+
+    process, data_dir, children = running_demo
+    os.kill(children[0], signal.SIGKILL)
+    assert process.wait(timeout=60) == 1
+    assert data_dir.is_dir() and (data_dir / "workchord-demo.db").is_file()
+    assert str(data_dir) in process.stdout.read()
+    wait_until_gone(children)
+
+
+def test_the_stop_flag_decides_the_status_of_the_monitor():
+    import subprocess
+    import sys
+
+    module = start_command_module()
+    module.STOP_GRACE_SECONDS = 0.2
+    child = subprocess.Popen([sys.executable, "-c", "pass"])
+    child.wait()
+    assert module.monitor([child], module.StopRequest()) == 1
+    requested = module.StopRequest()
+    requested.set()
+    assert module.monitor([child], requested) == 0

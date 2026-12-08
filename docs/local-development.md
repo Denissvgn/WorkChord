@@ -39,6 +39,16 @@ Choose an access mode before starting:
 - **Isolated local workspace:** explicitly set `WORKCHORD_AUTH_MODE=trusted_local`
   in `backend/.env`. Settings are readable there; changing them still requires operator credentials.
 
+Changes from a signed-in browser, and admin changes from a trusted-local browser
+confirmed with a local admin code, must come from an origin listed in
+`CORS_ORIGINS` (a JSON list in `backend/.env`); the trusted-local browser may
+also use the server's own address. A change from any other origin is refused with
+`request_integrity_required`, `reason: origin_not_allowed` and the `origin` it
+came from; a change without the session's request token gives
+`reason: csrf_missing`. If you open WorkChord on another address, such as a LAN
+host name or another port, add that origin to `CORS_ORIGINS` and restart the
+backend.
+
 Personal time recording requires human sign-in and `TIME_ENTRIES_ENABLED=true`;
 see [recorded time](time-entries.md).
 

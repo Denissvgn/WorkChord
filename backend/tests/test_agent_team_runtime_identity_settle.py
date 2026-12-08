@@ -357,21 +357,29 @@ async def test_an_admin_session_confirms_admin_access_before_settling_a_change(m
         assert [event.idempotency_key for event in events] == ["settle-session"]
 
 
+async def admin_agent(db: AsyncSession, workspace_role: str | None) -> int:
+    """An agent holding the admin scope, with the given workspace role or none; returns its principal ID."""
+
+    agent = AgentActor(name="settle-identity-admin", display_name="Settle Identity Admin",
+                       api_key_hash=hash_api_key(ADMIN_AGENT_KEY), scopes='["admin"]', enabled=True, role="pm")
+    db.add(agent)
+    await db.flush()
+    principal = Principal(kind="agent", display_name=agent.display_name, agent_actor_id=agent.id)
+    db.add(principal)
+    await db.flush()
+    if workspace_role is not None:
+        db.add(WorkspaceMembership(principal_id=principal.id, role=workspace_role))
+    await db.commit()
+    return principal.id
+
+
 @pytest.mark.parametrize("credential", ["admin_key", "agent_key"])
 async def test_the_admin_key_and_an_admin_agent_key_settle_without_confirming(managed_store, credential) -> None:
     factory, _, _, _ = managed_store
     async with factory() as db:
         _, _, handoff, _ = await changed_team(db)
         # An admin agent that is also a workspace operator: the strongest agent key there is, and still not a session.
-        agent = AgentActor(name="settle-identity-admin", display_name="Settle Identity Admin",
-                           api_key_hash=hash_api_key(ADMIN_AGENT_KEY), scopes='["admin"]', enabled=True, role="pm")
-        db.add(agent)
-        await db.flush()
-        principal = Principal(kind="agent", display_name=agent.display_name, agent_actor_id=agent.id)
-        db.add(principal)
-        await db.flush()
-        db.add(WorkspaceMembership(principal_id=principal.id, role="operator"))
-        await db.commit()
+        await admin_agent(db, "operator")
     header = {"X-Admin-API-Key": MANAGED_ADMIN_KEY} if credential == "admin_key" else {"X-Agent-API-Key": ADMIN_AGENT_KEY}
     async with managed_client(**header) as caller:
         settled = await caller.post(
@@ -379,6 +387,57 @@ async def test_the_admin_key_and_an_admin_agent_key_settle_without_confirming(ma
         )
         assert settled.status_code == 200, settled.text
     assert await changed_member_state(factory) == "unknown"
+
+
+def assert_workspace_role_refusal(response: httpx.Response, principal_id: int, workspace_role: str | None) -> None:
+    assert response.status_code == 403, response.text
+    detail = response.json()["detail"]
+    assert detail["code"] == "workspace_role_required"
+    assert detail["principal_id"] == principal_id and detail["workspace_role"] == workspace_role
+    assert "operator role" in detail["message"]
+    step = detail["next_step"]
+    assert (step["kind"], step["authority"]) == ("grant_agent_workspace_role", "workspace_owner")
+    assert step["commands"] == {"rest": "PUT /api/auth/workspace-members/{principal_id}"}
+
+
+@pytest.mark.parametrize("workspace_role", [None, "member"])
+async def test_an_admin_agent_key_without_the_operator_role_is_told_to_get_it(managed_store, workspace_role) -> None:
+    factory, _, _, _ = managed_store
+    async with factory() as db:
+        _, _, handoff, _ = await changed_team(db)
+        principal_id = await admin_agent(db, workspace_role)
+    previous = handoff.runtime_instance_id
+    async with managed_client(**{"X-Agent-API-Key": ADMIN_AGENT_KEY}) as caller:
+        # Refused before the member lookup: a member the key cannot see and one that does not exist read the same.
+        for path in (SETTLE_PATH, SETTLE_PATH.replace(WORKER, "nobody")):
+            refused = await caller.post(path, headers=settle_headers("settle-no-role"), json=settle_body(previous))
+            assert_workspace_role_refusal(refused, principal_id, workspace_role)
+        assert await changed_member_state(factory) == "changed"
+        async with factory() as db:
+            assert not (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == EVENT))).all()
+            # The next step: the owner gives the agent the operator role, and the same command then settles.
+            membership = await db.get(WorkspaceMembership, principal_id)
+            if membership is None:
+                db.add(WorkspaceMembership(principal_id=principal_id, role="operator"))
+            else:
+                membership.role = "operator"
+            await db.commit()
+        settled = await caller.post(SETTLE_PATH, headers=settle_headers("settle-no-role"), json=settle_body(previous))
+        assert settled.status_code == 200, settled.text
+    assert await changed_member_state(factory) == "unknown"
+
+
+async def test_an_admin_agent_key_without_a_workspace_role_cannot_apply_a_team(managed_store) -> None:
+    from tests.test_agent_team_setup import example_payload
+
+    factory, _, _, _ = managed_store
+    async with factory() as db:
+        principal_id = await admin_agent(db, None)
+    body = {"manifest": example_payload(), "expected_topology_revision": 0, "plan_digest": "0" * 64,
+            "approved_action_ids": ["create-member"]}
+    async with managed_client(**{"X-Agent-API-Key": ADMIN_AGENT_KEY}) as caller:
+        refused = await caller.post("/api/agent/team-setup/apply", headers=settle_headers("apply-no-role"), json=body)
+    assert_workspace_role_refusal(refused, principal_id, None)
 
 
 @pytest.mark.postgresql

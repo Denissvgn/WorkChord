@@ -47,6 +47,7 @@ from app.schemas.agent import (
     AgentProjectUpdateCreate,
     AgentProjectUpdateResponse,
     AgentActorRosterItem,
+    AgentActorWarning,
     AgentCollectionPageMetadata,
     AgentDependencyContext,
     AgentPaginationMetadata,
@@ -89,10 +90,18 @@ from app.schemas.agent import (
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.admin_read import record_admin_read_grant
 from app.services.agent_service import (
+    AGENT_PROFILE_IS_PERSON,
+    AGENT_PROFILE_IS_PERSON_WARNING,
+    PERSON_PROFILE_KIND,
+    PM_HOLDS_WORK_EXECUTE,
+    PM_HOLDS_WORK_EXECUTE_WARNING,
     AgentConflictError,
     AgentPermissionError,
     actor_has_scope,
     actor_scopes,
+    holds_refused_execution_scope,
+    refuse_person_profile_link,
+    refuse_pm_work_execute,
     validate_idempotency_key,
 )
 from app.services.agent_routing_policy import (
@@ -118,6 +127,7 @@ from app.services.agent_routing_rollout import (
     AgentRoutingTopologyReadinessStatus,
 )
 from app.services.agent_model_catalog_service import AgentModelCatalogService
+from app.services.profile_merge_service import refuse_merged_profile
 from app.services.review_provenance import (
     ReworkReadCache, actor_provenance, different_publisher_required, require_independent_profile,
     require_verifiable_candidate, rework_binding_identity, select_reviewer, supervised_rework_evidence,
@@ -1194,6 +1204,18 @@ class AgentWorkService:
                         if boundary is not None
                         else None
                     ),
+                    warnings=[
+                        *(
+                            [AgentActorWarning(code=AGENT_PROFILE_IS_PERSON, message=AGENT_PROFILE_IS_PERSON_WARNING)]
+                            if item.profile is not None and item.profile.profile_kind == PERSON_PROFILE_KIND
+                            else []
+                        ),
+                        *(
+                            [AgentActorWarning(code=PM_HOLDS_WORK_EXECUTE, message=PM_HOLDS_WORK_EXECUTE_WARNING)]
+                            if holds_refused_execution_scope(item.role, actor_scopes(item))
+                            else []
+                        ),
+                    ],
                 )
             )
         return roster
@@ -1418,6 +1440,7 @@ class AgentWorkService:
             reviewer = await self.db.get(TeamMemberProfile, reviewer_profile_id)
             if reviewer is None:
                 raise ValueError("Reviewer profile not found")
+            refuse_merged_profile(reviewer)
 
     async def list_assignments(
         self,
@@ -5220,8 +5243,20 @@ class AgentWorkService:
         self._require_any_scope(principal, "admin")
         actor, tasks = await self._lock_actor_holdings(actor_id)
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
-            if await self.db.get(TeamMemberProfile, data.profile_id) is None:
+            profile = await self.db.get(TeamMemberProfile, data.profile_id)
+            if profile is None:
                 raise ValueError("Team member profile not found")
+            # Only a new link is refused: one the actor already has is kept and reported on read.
+            if actor.profile_id != profile.id:
+                refuse_merged_profile(profile)
+                refuse_person_profile_link(profile)
+        if data.model_fields_set & {"role", "scopes"}:
+            # A change to the role or the scopes must not leave a PM actor holding work:execute. A
+            # PM actor that already holds it may still change anything else, and is reported on read.
+            refuse_pm_work_execute(
+                data.role if "role" in data.model_fields_set else actor.role,
+                data.scopes if "scopes" in data.model_fields_set else actor_scopes(actor),
+            )
         disabling = "enabled" in data.model_fields_set and data.enabled is False
         stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
         if disabling or (drain_held_work and stays_disabled):
@@ -5656,6 +5691,11 @@ class AgentWorkService:
             blockers.append("delivery_prerequisite_unavailable")
             if any(hold["reason"] == "prerequisite_merge_not_observed" for hold in delivery_holds):
                 blockers.append("delivery_merge_not_observed")
+        if task.status == TaskStatus.PLANNED.value:
+            from app.services.task_approval_service import unmet_approval_gates
+            if await unmet_approval_gates(self.db, task.id):
+                # A prerequisite's brief names the owner's approval as a start gate.
+                blockers.append("owner_approval_required")
         for edge in task.dependencies:
             dependency = edge.depends_on
             if dependency.canceled_at or dependency.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:

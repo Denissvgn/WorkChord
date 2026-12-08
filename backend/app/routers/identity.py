@@ -21,6 +21,7 @@ from app.security import admin_api_key_is_valid, require_admin_api_key
 from app.services.admin_key_usage import admin_key_client_kind, admin_key_usage, record_admin_key_use
 from app.server_features import SERVER_FEATURES
 from app.services.identity_service import IdentityService, local_work_profile, renewable_until, require_identity_writes, session_grant
+from app.services.profile_merge_service import refuse_merged_profile
 from app.services.session_service import _cookie_options, _get_session_by_token, get_client_ip, get_current_session
 from app.utils.time import utc_now
 
@@ -203,7 +204,7 @@ async def me(request: Request, response: Response, db: Database):
         if authority.session_id:
             session = await db.get(UserSession, authority.session_id)
             result["csrf_token"] = session.csrf_token
-    elif authority is not None and authority.local:
+    elif authority is not None and authority.is_local_person:
         profile = await local_work_profile(db, authority.profile_id)
         result["profile"] = {"id": profile.id, "display_name": profile.display_name, "verified": False} if profile else None
     return result
@@ -219,6 +220,7 @@ async def choose_local_profile(data: LocalProfileChoice, response: Response, db:
     profile = await local_work_profile(db, data.profile_id)
     if data.profile_id is not None and profile is None:
         raise AuthorityError("profile_not_found", "Choose an existing person profile.", 404)
+    refuse_merged_profile(profile)
     session.local_profile_id = profile.id if profile else None
     await commit_or_flush(db)
     return {"profile": {"id": profile.id, "display_name": profile.display_name, "verified": False} if profile else None}
@@ -512,6 +514,7 @@ async def link_profile(principal_id: int, data: ProfileLinkRequest, db: Database
         profile = await db.get(TeamMemberProfile, data.profile_id)
         if principal is None or profile is None:
             raise AuthorityError("resource_not_found", "Principal or profile not found.", 404)
+        refuse_merged_profile(profile)
         other = await db.scalar(select(PrincipalProfileLink).where(PrincipalProfileLink.profile_id == profile.id))
         if other is not None and other.principal_id != principal_id:
             raise AuthorityError("profile_already_linked", "This profile already belongs to another principal.", 409)
@@ -593,7 +596,7 @@ def _session_row(row, authority):
 
 def _local_observers(authority):
     """A trusted-local browser manages the observers paired without a signed-in person."""
-    return (authority.principal_id is None and authority.local and not authority.read_only
+    return (authority.principal_id is None and authority.is_local_person and not authority.read_only
             and get_settings().workchord_auth_mode == "trusted_local")
 
 

@@ -6,6 +6,7 @@ from typing import Annotated, Any, NoReturn, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.refusal_next_steps import ReviewRefused
 from app.agent_contract import agent_contract_features
 from app.config import get_settings
 from app.database import get_db
@@ -123,6 +124,7 @@ from app.services.agent_skill_bundle_service import (
 )
 from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
+    AgentTeamSetupPermissionError,
     AgentTeamSetupService,
 )
 from app.routers.agent_skill_bundles import get_agent_skill_bundle_service
@@ -341,7 +343,7 @@ async def require_agent_read_access(
 def _reads_work_as_person(authority) -> bool:
     """A person, a trusted-local browser or a paired observer that can read some work."""
     return authority is not None and authority.kind in {"human", "local"} and (
-        authority.local or authority.workspace_role is not None or bool(authority.projects))
+        authority.is_local_person or authority.workspace_role is not None or bool(authority.projects))
 
 
 async def require_pipeline_read_access(
@@ -392,7 +394,7 @@ async def get_topology_reader(
         return await get_agent_admin_actor(service, agent_api_key, None)
     authority = service.db.info.get("authority")
     if authority is not None and (authority.operator or authority.kind in {"human", "local"} and (
-            authority.local or authority.workspace_role is not None)):
+            authority.is_local_person or authority.workspace_role is not None)):
         return None
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -403,11 +405,14 @@ async def get_topology_reader(
 def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn:
     """Convert service errors to HTTP errors."""
     if isinstance(exc, AgentPermissionError):
-        detail: Any = (
-            {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
-            if structured
-            else str(exc)
-        )
+        detail: Any
+        if structured and isinstance(exc, AgentTeamSetupPermissionError):
+            # A setup refusal carries its own context and the code's next step.
+            detail = exc.detail()
+        elif structured:
+            detail = {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
+        else:
+            detail = str(exc)
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     if isinstance(exc, AgentRoutingConflictError):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail())
@@ -429,6 +434,8 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
             else str(exc)
         )
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    if isinstance(exc, ReviewRefused):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=exc.detail() if structured else str(exc))
     if isinstance(exc, ValueError):
         detail = (
             {"code": "agent_validation_error", "message": str(exc)}

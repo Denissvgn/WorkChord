@@ -397,7 +397,7 @@ async def test_a_rejection_while_the_pull_request_is_open_returns_the_work(
 
 
 @databases
-async def test_people_cannot_close_or_accept_before_the_merge(
+async def test_people_cannot_close_before_the_merge_and_their_accept_waits_for_it(
     db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch,
 ):
     from app.models.team_member import TeamMemberProfile
@@ -407,7 +407,7 @@ async def test_people_cannot_close_or_accept_before_the_merge(
     db.add(coordinator)
     await db.commit()
     monkeypatch.setattr(database, "async_session_maker", db_session_factory)
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as browser:
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as browser:
         assert (await browser.put("/api/auth/local-profile", json={"profile_id": coordinator.id})).is_success
         plain = await browser.put(f"/api/tasks/{task.id}/status", json={"status": "closed", "expected_version": task.version})
         assert plain.status_code == 400 and "/review" in plain.json()["detail"], plain.text
@@ -418,18 +418,19 @@ async def test_people_cannot_close_or_accept_before_the_merge(
         detail = closed.json()["detail"]
         assert detail["code"] == "delivery_merge_pending" and detail["merge_hold"]["reason"] == "open"
         assert detail["next_step"]["kind"] == "wait_for_delivery_merge"
+        # A review accept is offered on the hold and records accepted, awaiting merge instead of closing.
+        actions = (await browser.get(f"/api/tasks/{task.id}/actions")).json()["actions"]
+        accept = next(item for item in actions if item["action"] == "accept_review")
+        assert accept["allowed"] and accept["holds_for_merge"] and accept["merge_hold"]["reason"] == "open"
         reviewed = await browser.post(f"/api/tasks/{task.id}/review", json={
             "expected_version": task.version, "brief_revision": task.brief_revision,
             "artifact_revision": task.artifact_revision, "verdict": "accept", "reason": "Looks right"})
-        assert reviewed.status_code == 409 and reviewed.json()["detail"]["code"] == "delivery_merge_pending", reviewed.text
-        actions = (await browser.get(f"/api/tasks/{task.id}/actions")).json()["actions"]
-        accept = next(item for item in actions if item["action"] == "accept_review")
-        assert not accept["allowed"] and accept["blockers"][0]["code"] == "delivery_merge_pending"
-        assert accept["blockers"][0]["next_step"]["kind"] == "wait_for_delivery_merge"
+        assert reviewed.status_code == 200, reviewed.text
+        assert reviewed.json()["status"] == "resolved" and reviewed.json()["merge_approval"]["approver_kind"] == "person"
         detail = (await browser.get(f"/api/tasks/{task.id}/detail")).json()["task"]
         assert detail["status"] == "resolved" and detail["merge_hold"]["reason"] == "open"
         view = (await browser.get(f"/api/tasks/{task.id}/github-reconciliation")).json()
-        assert view["merge_hold"]["reason"] == "open" and view["merge_approval"] is None
+        assert view["merge_hold"]["reason"] == "open" and view["merge_approval"]["state"] == "pending"
     assert await _counts(db, release_id) == (1, 0, 0)
 
 

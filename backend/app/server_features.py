@@ -48,4 +48,8 @@ SERVER_FEATURES = (
     # as a non-closing approval: GET /api/agent/me/reviews/{assignment_id}/merge-approval
     # reads it and POST /api/agent/me/reviews/merge-close closes the task after the merge.
     "merge-approval-receipt-v1",
+    # GET and POST /api/tasks/{task_id}/approvals and the MCP tools agent_get_task_approvals and
+    # agent_record_owner_approval: an operator or the project's PM agent records the owner's approval;
+    # a brief's owner_approval_gate holds dependants until one is recorded.
+    "recorded-owner-approvals-v1",
 )
