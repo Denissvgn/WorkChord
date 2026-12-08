@@ -48,6 +48,11 @@ describe('an agent read-only admin session in the browser', () => {
         expect(banner).toHaveTextContent(/It ends at .*UTC and is not renewed\./);
     });
 
+    it('keeps its full height inside the full-height app shell', () => {
+        renderWithProviders(<AgentAdminSessionBanner />);
+        expect(screen.getByRole('status')).toHaveClass('shrink-0');
+    });
+
     it('is worded in Russian', async () => {
         await changeAppLanguage('ru');
         renderWithProviders(<><AdminViewIndicator /><AgentAdminSessionBanner /></>);
