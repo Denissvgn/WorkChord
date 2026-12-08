@@ -1388,7 +1388,7 @@ export const englishResources = {
                 capacityNote: 'Capacity is set per iteration in Plan.',
                 columns: { name: 'Name', kind: 'Kind', role: 'Role', capabilities: 'Capabilities', model: 'Model', connection: 'Connection' },
                 kinds: { person: 'Person', agent: 'Agent', hybrid: 'Hybrid' },
-                personActorNote: 'Routing gives no work to this agent through a person’s profile.',
+                personActorNote: 'Routing gives no work to this agent through a person’s profile. Link the agent to an agent or hybrid profile.',
                 roles: { pm: 'PM', worker: 'Worker', reviewer: 'Reviewer' },
                 controller: { current: 'Current PM of the team', not_current: 'PM actor, not the current PM', unknown: 'PM actor, current PM unknown' },
                 allowedRoles: { pm: 'Can own work', worker: 'Can execute work', reviewer: 'Can review work' },
@@ -1487,6 +1487,8 @@ export const englishResources = {
             },
             teamProfiles: {
                 failedSaveProfile: 'Failed to save profile',
+                agentProfileIsPerson: 'An agent cannot be linked to a person’s profile. Choose an agent or hybrid profile for it, or create one.',
+                profileKindPersonAgentLinked: 'An agent is linked to this profile, so it cannot become a person’s profile. Keep it an agent or hybrid profile, or first link the agent to another agent or hybrid profile.',
                 failedDeleteProfile: 'Failed to delete profile',
                 failedSaveSkill: 'Failed to save skill',
                 failedDeleteSkill: 'Failed to delete skill',

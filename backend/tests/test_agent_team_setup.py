@@ -1518,3 +1518,86 @@ async def test_plan_depending_on_unconfirmed_member_reference_is_blocked(
     )
     assert dependent.operation == "blocked"
     assert dependent.blocker_code == "credential_delivery_uncertain"
+
+
+async def _catalog_for(db_session: AsyncSession, manifest: AgentTeamMaster) -> None:
+    for binding_key in {k for member in manifest.all_members for k in member.model_binding_keys}:
+        db_session.add(AgentModelCatalogEntry(
+            key=binding_key, provider="configured-provider", configured_model_alias=binding_key,
+            reasoning_tier=2, context_tier="medium", modality_tags=["text"], cost_tier="medium",
+            latency_tier="balanced", enabled=True, revision=1,
+        ))
+    await db_session.commit()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.team_member import TeamMemberProfile
+
+    payload = example_payload()
+    payload["workers"][0]["profile_key"] = "human-backend-engineer"
+    manifest = AgentTeamMaster.model_validate(payload)
+    await _catalog_for(db_session, manifest)
+    service = AgentTeamSetupService(db_session, credential_sink=CapturingCredentialSink())
+    person_member = manifest.workers[0]
+
+    validation = await service.validate(operator(), AgentTeamManifestRequest(manifest=manifest))
+    assert validation.valid is False
+    assert "agent_profile_is_person" in validation.blocker_codes
+
+    plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=0))
+    assert "agent_profile_is_person" in plan.blocker_codes
+    actions = {action.actor_key: action for action in plan.actions}
+    assert actions[person_member.actor_key].operation == "blocked"
+    assert actions[person_member.actor_key].blocker_code == "agent_profile_is_person"
+    # Only that member is held back; the rest of the team can still be created.
+    assert {key: action.operation for key, action in actions.items() if key != person_member.actor_key} == {
+        key: "create_member" for key in actions if key != person_member.actor_key
+    }
+    assert plan.warnings == ()
+
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await service._resolve_profile(person_member)
+    detail = refused.value.detail()
+    assert detail["code"] == "agent_profile_is_person"
+    assert detail["profile_key"] == "human-backend-engineer"
+    assert detail["next_step"]["kind"] == "use_agent_or_hybrid_profile"
+    # The person's preset is not created on the way to the refusal.
+    assert (await db_session.execute(select(TeamMemberProfile).where(
+        TeamMemberProfile.seed_key == "human-backend-engineer"))).scalar_one_or_none() is None
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_an_existing_link_to_a_persons_profile_is_kept_and_named_in_a_plan_warning(
+    db_session: AsyncSession,
+) -> None:
+    from app.models.team_member import TeamMemberProfile
+
+    manifest, service, admin = await _apply_example(db_session, example_payload(), "person-profile-existing-link")
+    worker = manifest.workers[0]
+    # The worker's profile became a person's before such changes were refused.
+    profile = (await db_session.execute(select(TeamMemberProfile).where(
+        TeamMemberProfile.seed_key == worker.profile_key))).scalar_one()
+    profile.profile_kind = "human"
+    await db_session.commit()
+    actor = (await db_session.execute(select(AgentActor).where(AgentActor.name == worker.actor_name))).scalar_one()
+    assert actor.profile_id == profile.id
+
+    validation = await service.validate(admin, AgentTeamManifestRequest(manifest=manifest))
+    assert "agent_profile_is_person" not in validation.blocker_codes
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert "agent_profile_is_person" not in plan.blocker_codes
+    assert all(action.blocker_code != "agent_profile_is_person" for action in plan.actions)
+    assert [warning.model_dump() for warning in plan.warnings] == [{
+        "code": "agent_profile_is_person", "actor_key": worker.actor_key,
+        "actor_name": worker.actor_name, "display_name": worker.display_name,
+    }]
+    # The actor that already has the link keeps it; any other actor would be a new link.
+    assert (await service._resolve_profile(worker, linked_actor=actor)).id == profile.id
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await service._resolve_profile(worker)
+    assert refused.value.code == "agent_profile_is_person"

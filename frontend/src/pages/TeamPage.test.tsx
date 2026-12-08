@@ -491,7 +491,7 @@ describe('Team page', () => {
         await screen.findByRole('button', { name: 'Open Ada Lovelace' });
         const ada = within(rowFor('Ada Lovelace'));
         expect(ada.getByText('Person')).toBeVisible();
-        expect(await ada.findByTestId('person-actor-note')).toHaveTextContent('Routing gives no work to this agent through a person’s profile.');
+        expect(await ada.findByTestId('person-actor-note')).toHaveTextContent('Routing gives no work to this agent through a person’s profile. Link the agent to an agent or hybrid profile.');
         expect(screen.getAllByTestId('team-row')).toHaveLength(3);
     });
 

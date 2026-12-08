@@ -217,6 +217,20 @@ class TeamService:
         await self.db.refresh(profile)
         return await self._get_profile_by_id(profile.id) or profile
 
+    async def _refuse_person_kind_with_linked_agent(self, profile_id: int) -> None:
+        """Refuse making a profile a person's while an agent actor, enabled or not, is linked to it."""
+        from app.models.agent import AgentActor
+
+        # The caller may not read agent actors; whether one is linked is read inside the server boundary.
+        with self.db.no_autoflush, internal_authority(self.db):
+            linked = await self.db.scalar(select(AgentActor.id).where(AgentActor.profile_id == profile_id).limit(1))
+        if linked is not None:
+            raise PlanningConflict(
+                "profile_kind_person_agent_linked",
+                "An agent is linked to this profile, so it cannot become a person's profile."
+                " Keep it an agent or hybrid profile, or link the agent to another agent or hybrid profile first.",
+            )
+
     @schedule_input_command("profile")
     async def update_profile(
         self,
@@ -229,6 +243,8 @@ class TeamService:
         profile = await self._get_profile_by_id(profile_id)
         if not profile:
             return None
+        if data.profile_kind == "human" and profile.profile_kind != "human":
+            await self._refuse_person_kind_with_linked_agent(profile.id)
 
         for field, value in data.model_dump(exclude_unset=True, exclude={"expected_revisions"}).items():
             setattr(profile, field, value)

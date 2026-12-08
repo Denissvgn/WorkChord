@@ -1,6 +1,6 @@
 """Agent integration services."""
 
-from app.commands import atomic_command, commit_or_flush, current_command
+from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 import hashlib
 import json
 import secrets
@@ -80,6 +80,26 @@ class AgentConflictError(Exception):
 
 class AgentPermissionError(Exception):
     """Raised when an agent lacks a required scope."""
+
+
+# A person's profile has this kind. Routing never gives an agent work through it, so a
+# new link between an agent actor and such a profile is refused; a link made before the
+# refusal existed is kept and reported as a warning where the actor is read.
+PERSON_PROFILE_KIND = "human"
+AGENT_PROFILE_IS_PERSON = "agent_profile_is_person"
+AGENT_PROFILE_IS_PERSON_MESSAGE = (
+    "An agent cannot be linked to a person's profile. Use an agent or hybrid profile for it."
+)
+AGENT_PROFILE_IS_PERSON_WARNING = (
+    "This agent is linked to a person's profile, so routing gives it no work through that profile."
+    " Link it to an agent or hybrid profile."
+)
+
+
+def refuse_person_profile_link(profile: TeamMemberProfile) -> None:
+    """Refuse a new link between an agent actor and a person's profile."""
+    if profile.profile_kind == PERSON_PROFILE_KIND:
+        raise PlanningConflict(AGENT_PROFILE_IS_PERSON, AGENT_PROFILE_IS_PERSON_MESSAGE)
 
 
 def hash_api_key(api_key: str) -> str:
@@ -284,6 +304,7 @@ class AgentService:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
                 raise ValueError("Team member profile not found")
+            refuse_person_profile_link(profile)
         catalog: AgentModelCatalogEntry | None = None
         if data.model_binding is not None:
             result = await self.db.execute(

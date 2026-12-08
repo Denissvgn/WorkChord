@@ -942,6 +942,13 @@ class AgentActorRosterProfile(BaseModel):
     updated_at: datetime
 
 
+class AgentActorWarning(BaseModel):
+    """A condition of the actor that is kept as it is and reported, such as a link to a person's profile."""
+
+    code: str
+    message: str
+
+
 class AgentActorRosterItem(AgentActorResponse):
     """Secret-free actor dispatch roster item."""
 
@@ -962,6 +969,9 @@ class AgentActorRosterItem(AgentActorResponse):
     roster_scope: Literal["team", "workspace"] = "workspace"
     topology_key: Optional[str] = None
     topology_revision: Optional[int] = None
+    # Conditions kept as they are and reported: an agent_profile_is_person link
+    # made before such links were refused stays, and routing gives it no work.
+    warnings: list[AgentActorWarning] = Field(default_factory=list)
 
 
 class AgentDependencyContext(BaseModel):

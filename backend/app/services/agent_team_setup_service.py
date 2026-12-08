@@ -96,6 +96,9 @@ from app.services.agent_profile_catalog_service import (
 from app.services.agent_routing_rollout import AgentRoutingTopologyReadiness
 from app.services.network_access import build_network_access
 from app.services.agent_service import (
+    AGENT_PROFILE_IS_PERSON,
+    AGENT_PROFILE_IS_PERSON_MESSAGE,
+    PERSON_PROFILE_KIND,
     AgentConflictError,
     AgentPermissionError,
     AgentService,
@@ -410,7 +413,49 @@ class AgentTeamSetupService:
             or self.credential_sink.reference != manifest.credential_sink_ref
         ):
             blockers.add("credential_sink_unavailable")
+        if not all((await self._person_profile_links(manifest)).values()):
+            blockers.add(AGENT_PROFILE_IS_PERSON)
         return tuple(sorted(blockers))
+
+    async def _person_profile_links(
+        self,
+        manifest: AgentTeamMaster,
+    ) -> dict[str, bool]:
+        """Members whose profile is a person's, by actor key: True when their actor already has that link.
+
+        A new link is refused; a link the actor already had is kept and reported as a warning.
+        """
+        keys = {member.profile_key for member in manifest.all_members}
+        rows = {
+            seed_key: (profile_id, kind)
+            for seed_key, profile_id, kind in (
+                await self.db.execute(
+                    select(
+                        TeamMemberProfile.seed_key,
+                        TeamMemberProfile.id,
+                        TeamMemberProfile.profile_kind,
+                    ).where(TeamMemberProfile.seed_key.in_(keys))
+                )
+            ).all()
+        }
+        preset_kinds = {
+            item["key"]: item["profile_kind"] for item in ALL_PROFILE_PRESETS
+        }
+        links: dict[str, bool] = {}
+        for member in manifest.all_members:
+            profile_id, kind = rows.get(
+                member.profile_key,
+                (None, preset_kinds.get(member.profile_key)),
+            )
+            if kind != PERSON_PROFILE_KIND:
+                continue
+            actor = await self._actor_by_name(member.actor_name)
+            links[member.actor_key] = (
+                profile_id is not None
+                and actor is not None
+                and actor.profile_id == profile_id
+            )
+        return links
 
     async def validate(
         self,
@@ -654,6 +699,7 @@ class AgentTeamSetupService:
             )
         baseline = reconcile_agent_team_master(manifest, snapshot)
         compatibility = set(await self._compatibility_blockers(manifest))
+        person_profile_links = await self._person_profile_links(manifest)
         desired_by_key = {
             member.actor_key: member for member in manifest.all_members
         }
@@ -842,6 +888,29 @@ class AgentTeamSetupService:
                 )
                 actions.append(adjusted)
                 continue
+            if desired is not None and desired.actor_key in person_profile_links:
+                if not person_profile_links[desired.actor_key]:
+                    # The action would newly link this agent to a person's profile.
+                    actions.append(
+                        self._action_with(
+                            action,
+                            reconciliation_class=(
+                                AgentTeamReconciliationClass.BLOCKED_CONFLICT.value
+                            ),
+                            operation="blocked",
+                            blocker_code=AGENT_PROFILE_IS_PERSON,
+                        )
+                    )
+                    continue
+                # A link the actor already had is kept and named in a warning.
+                warnings.append(
+                    AgentTeamPlanWarning(
+                        code=AGENT_PROFILE_IS_PERSON,
+                        actor_key=desired.actor_key,
+                        actor_name=desired.actor_name,
+                        display_name=desired.display_name,
+                    )
+                )
 
             if action.reconciliation_class == AgentTeamReconciliationClass.CREATE:
                 assert desired is not None
@@ -1196,22 +1265,41 @@ class AgentTeamSetupService:
     async def _resolve_profile(
         self,
         member: AgentTeamMemberSpec,
+        *,
+        linked_actor: AgentActor | None = None,
     ) -> TeamMemberProfile:
+        """The member's profile; a person's profile only for an actor that is already linked to it."""
         result = await self.db.execute(
             select(TeamMemberProfile)
             .options(selectinload(TeamMemberProfile.skills))
             .where(TeamMemberProfile.seed_key == member.profile_key)
         )
         profile = result.scalar_one_or_none()
+        preset = next(
+            (item for item in ALL_PROFILE_PRESETS if item["key"] == member.profile_key),
+            None,
+        )
+        if profile is not None:
+            kind = profile.profile_kind
+        elif preset is not None:
+            kind = preset["profile_kind"]
+        else:
+            raise AgentTeamSetupConflictError(
+                "agent_team_profile_missing",
+                "Referenced profile is not available",
+                profile_key=member.profile_key,
+            )
+        if kind == PERSON_PROFILE_KIND and (
+            profile is None
+            or linked_actor is None
+            or linked_actor.profile_id != profile.id
+        ):
+            raise AgentTeamSetupConflictError(
+                AGENT_PROFILE_IS_PERSON,
+                AGENT_PROFILE_IS_PERSON_MESSAGE,
+                profile_key=member.profile_key,
+            )
         if profile is None:
-            if member.profile_key not in {
-                item["key"] for item in ALL_PROFILE_PRESETS
-            }:
-                raise AgentTeamSetupConflictError(
-                    "agent_team_profile_missing",
-                    "Referenced profile is not available",
-                    profile_key=member.profile_key,
-                )
             profile = await AgentProfileCatalogService(self.db).apply_preset(
                 member.profile_key,
                 commit=False,
@@ -1700,7 +1788,7 @@ class AgentTeamSetupService:
                     expected_actor_revision=action.expected_actor_revision,
                     current_actor_revision=actor.queue_revision,
                 )
-            profile = await self._resolve_profile(member)
+            profile = await self._resolve_profile(member, linked_actor=actor)
             entries = await self._catalog_entries(member)
             if record is None:
                 record = AgentTeamTopologyMember(

@@ -174,6 +174,15 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "bind_caller_to_topology", AUTHORITY_OPERATOR,
         "The calling actor is not a member of any live team. A workspace operator can add it to the team in team setup; then"
         " repeat the request.", _TEAM_STATUS_COMMANDS),
+    # Agent actors and profiles: routing gives an agent no work through a person's profile.
+    "agent_profile_is_person": _step(
+        "use_agent_or_hybrid_profile", AUTHORITY_OPERATOR,
+        "Choose an agent or hybrid profile for this agent, or create one, then repeat the request; a person's profile"
+        " cannot carry an agent's work.", {"rest": "GET /api/team-member-profiles", "mcp": "workspace_list_team_member_profiles"}),
+    "profile_kind_person_agent_linked": _step(
+        "relink_agent_before_person_kind", AUTHORITY_OPERATOR,
+        "Keep this profile an agent or hybrid profile, or first link each agent that uses it to another agent or hybrid"
+        " profile, then change its kind to person.", {"rest": "GET /api/agent/actors", "mcp": "agent_list_actor_roster"}),
     "model_aware_routing_preview_unavailable": _step(
         "ready_routing_topology", AUTHORITY_TEAM_MANAGER,
         "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in"

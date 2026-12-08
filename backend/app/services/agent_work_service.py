@@ -47,6 +47,7 @@ from app.schemas.agent import (
     AgentProjectUpdateCreate,
     AgentProjectUpdateResponse,
     AgentActorRosterItem,
+    AgentActorWarning,
     AgentCollectionPageMetadata,
     AgentDependencyContext,
     AgentPaginationMetadata,
@@ -89,10 +90,14 @@ from app.schemas.agent import (
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.admin_read import record_admin_read_grant
 from app.services.agent_service import (
+    AGENT_PROFILE_IS_PERSON,
+    AGENT_PROFILE_IS_PERSON_WARNING,
+    PERSON_PROFILE_KIND,
     AgentConflictError,
     AgentPermissionError,
     actor_has_scope,
     actor_scopes,
+    refuse_person_profile_link,
     validate_idempotency_key,
 )
 from app.services.agent_routing_policy import (
@@ -1193,6 +1198,11 @@ class AgentWorkService:
                         boundary.topology_revision
                         if boundary is not None
                         else None
+                    ),
+                    warnings=(
+                        [AgentActorWarning(code=AGENT_PROFILE_IS_PERSON, message=AGENT_PROFILE_IS_PERSON_WARNING)]
+                        if item.profile is not None and item.profile.profile_kind == PERSON_PROFILE_KIND
+                        else []
                     ),
                 )
             )
@@ -5219,8 +5229,12 @@ class AgentWorkService:
         self._require_any_scope(principal, "admin")
         actor, tasks = await self._lock_actor_holdings(actor_id)
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
-            if await self.db.get(TeamMemberProfile, data.profile_id) is None:
+            profile = await self.db.get(TeamMemberProfile, data.profile_id)
+            if profile is None:
                 raise ValueError("Team member profile not found")
+            # Only a new link is refused: one the actor already has is kept and reported on read.
+            if actor.profile_id != profile.id:
+                refuse_person_profile_link(profile)
         disabling = "enabled" in data.model_fields_set and data.enabled is False
         stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
         if disabling or (drain_held_work and stays_disabled):
