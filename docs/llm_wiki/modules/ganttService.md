@@ -33,31 +33,34 @@ flowchart LR
     n2["frontend/src/features/planningMasters/usePlanningReadiness.ts"]
     n3["frontend/src/pages/GanttPage.tsx"]
     n4["frontend/src/services/api.ts"]
-    n5["frontend/src/services/ganttService.ts"]
-    n6["frontend/src/types/gantt.ts"]
-    n7["frontend/src/types/task.ts"]
-    n0 --> n5
+    n5["frontend/src/services/ganttService.test.ts"]
+    n6["frontend/src/services/ganttService.ts"]
+    n7["frontend/src/types/gantt.ts"]
+    n8["frontend/src/types/task.ts"]
     n0 --> n6
     n0 --> n7
-    n1 --> n5
-    n2 --> n5
+    n0 --> n8
+    n1 --> n6
     n2 --> n6
     n2 --> n7
-    n3 --> n5
+    n2 --> n8
     n3 --> n6
     n3 --> n7
-    n5 --> n4
+    n3 --> n8
     n5 --> n6
-    n5 --> n7
+    n6 --> n4
     n6 --> n7
+    n6 --> n8
+    n7 --> n8
     click n0 "../modules/PlanScheduleSection.md"
     click n1 "../modules/sampleProject.md"
     click n2 "../modules/usePlanningReadiness.md"
     click n3 "../modules/GanttPage.md"
     click n4 "../modules/api.md"
-    click n5 "../modules/ganttService.md"
-    click n6 "../modules/types_gantt.md"
-    click n7 "../modules/types_task.md"
+    click n5 "../modules/ganttService.test.md"
+    click n6 "../modules/ganttService.md"
+    click n7 "../modules/types_gantt.md"
+    click n8 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -68,6 +71,7 @@ flowchart LR
 | Inbound | [sampleProject](../modules/sampleProject.md) |
 | Inbound | [usePlanningReadiness](../modules/usePlanningReadiness.md) |
 | Inbound | [GanttPage](../modules/GanttPage.md) |
+| Inbound | [ganttService.test](../modules/ganttService.test.md) |
 | Outbound | [api](../modules/api.md) |
 | Outbound | [types_gantt](../modules/types_gantt.md) |
 | Outbound | [types_task](../modules/types_task.md) |

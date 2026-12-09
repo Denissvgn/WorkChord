@@ -11,6 +11,10 @@ release version, the Compose project, the folder, the database volumes, the
 time, the operator, and the deployment it replaces. It holds no secrets: paths
 and identities only. A later scratch twin of the instance starts from it.
 
+`--snapshot FILE` instead records the images the project runs now, before an
+upgrade replaces them; `--replaces-snapshot FILE` names that snapshot as the
+replaced deployment in the record written after the upgrade.
+
 ## Imports
 
 | Source | Symbols |
@@ -24,6 +28,7 @@ and identities only. A later scratch twin of the instance starts from it.
 | `pathlib` | `Path` |
 | `record_release_deployment` | `release_recorder` |
 | `subprocess` | `subprocess` |
+| `sys` | `sys` |
 | `tempfile` | `tempfile` |
 | `tomllib` | `tomllib` |
 
@@ -66,9 +71,16 @@ flowchart LR
 | `database_volumes` | `(project, names)` | — | — |
 | `release_version` | `(folder)` | — | — |
 | `source_identity` | `(folder)` | — | — |
-| `replaced_deployment` | `(args, destination)` | — | Describe what this record replaces: an explicit project or file, else the prior record. |
+| `service_images` | `(services)` | — | The (service, image id) pairs that identify what a project runs. |
+| `read_record` | `(path)` | — | — |
+| `warn` | `(message)` | — | — |
+| `with_overrides` | `(value, args)` | — | --replaces-revision and --replaces-version name the replaced deployment whatever its source. |
+| `replaced_by_record` | `(previous, current_services)` | — | The deployment a previous record describes, unless it describes the stack running now. |
+| `replaced_deployment` | `(args, destination, current_services)` | — | Describe what this record replaces: an explicit project, a snapshot or record file, else the prior record. |
+| `take_snapshot` | `(args, destination)` | — | Record the images a project runs now, before an upgrade replaces them. |
 | `acceptance_receipt_identity` | `(path)` | — | Name the accepted receipt a record belongs to, after checking its digest. |
 | `build_record` | `(args, destination)` | — | — |
+| `write_json` | `(value, destination)` | — | Write a JSON file atomically, readable by others (it holds no secrets). |
 | `write_record` | `(record, destination)` | — | Write atomically and archive a record that already exists. |
 | `parser` | `()` | — | — |
 | `main` | `(argv = None)` | — | — |

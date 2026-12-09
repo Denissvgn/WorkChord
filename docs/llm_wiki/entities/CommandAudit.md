@@ -104,4 +104,4 @@ flowchart LR
 | `_record_authoring_call` | call | [routers_llm](../modules/routers_llm.md) | 1 |
 | `record` | call | [admin_elevation](../modules/admin_elevation.md) | 1 |
 
-> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.
+> References: showing 12 of 56 logical references; 44 omitted by the 12-row generated summary limit.

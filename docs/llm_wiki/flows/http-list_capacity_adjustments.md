@@ -147,7 +147,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_capacity_adjustments | CapacityAdjustmentService.list_adjustments | 331 | `CapacityAdjustmentService(db).list_adjustments(member_id, include_withdrawn=include_withdrawn)` |
+| list_capacity_adjustments | CapacityAdjustmentService.list_adjustments | 336 | `CapacityAdjustmentService(db).list_adjustments(member_id, include_withdrawn=include_withdrawn)` |
 | CapacityAdjustmentService.list_adjustments | CapacityAdjustmentService._member | 186 | `self._member(member_id)` |
 | CapacityAdjustmentService._member | (…).scalar_one_or_none | 176 | `(await self.db.execute(select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(TeamMember.id == member_id))).scalar_one_or_none(data not statically known)` |
 | CapacityAdjustmentService._member | self.db.execute | 176 | `self.db.execute(...)` |

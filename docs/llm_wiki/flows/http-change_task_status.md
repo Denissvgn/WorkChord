@@ -2,7 +2,7 @@
 
 **Entry point:** `change_task_status` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [autonomy_canonical](../modules/autonomy_canonical.md), [commands](../modules/commands.md), and 24 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [autonomy_canonical](../modules/autonomy_canonical.md), [commands](../modules/commands.md), and 25 more
 
 **Complete modules touched:**
 
@@ -22,6 +22,7 @@
 - [language_service](../modules/language_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [models_identity](../modules/models_identity.md)
+- [not_found](../modules/not_found.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_task](../modules/schemas_task.md)
@@ -107,7 +108,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 360 interactions; 330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 152 (151 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 152 (151 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/tasks.py:_close_as_review` | 3 | - | unresolved | 3 |
 | `backend/app/routers/tasks.py:_close_as_review` | 3 | - | external | 7 |
 | `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | - | unresolved | 4 |
-| `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | - | external | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | [backend/app/services/snapshot_service.py](../modules/snapshot_service.md) | internal | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | unresolved | 5 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
@@ -134,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 123; effect analysis evaluated: 93, partial: 1, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 124; effect analysis evaluated: 93, partial: 1, unavailable: 30. Counts include steps omitted from the displayed trace.
 
 Collector observations for 94 source steps with known totals: observed: 508, emitted: 482, omitted: 26. Unavailable totals are excluded.
 
@@ -217,10 +218,10 @@ flowchart LR
 | _close_as_review | ', '.join (backend/app/routers/tasks.py:_close_as_review) | 937 | `', '.join(missing)` |
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |
 | _close_as_review | TaskBriefService.review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
-| TaskBriefService.review | TaskBriefService.review_or_hold | 596 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
-| TaskBriefService.review_or_hold | TaskBriefService._locked | 632 | `self._locked(task_id, data.expected_version)` |
-| TaskBriefService._locked | self.tasks._lock_task_scope | 433 | `self.tasks._lock_task_scope(task_id)` |
-| TaskBriefService._locked | self.tasks.get_by_id | 434 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.review | TaskBriefService.review_or_hold | 597 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
+| TaskBriefService.review_or_hold | TaskBriefService._locked | 633 | `self._locked(task_id, data.expected_version)` |
+| TaskBriefService._locked | self.tasks._lock_task_scope | 434 | `self.tasks._lock_task_scope(task_id)` |
+| TaskBriefService._locked | self.tasks.get_by_id | 435 | `self.tasks.get_by_id(task_id)` |
 
 ### Boundary effects
 
@@ -235,8 +236,8 @@ flowchart LR
 | external_call | `_close_as_review` | `getattr` | 934 |
 | unresolved_call | `_close_as_review` | `', '.join` | 937 |
 | external_call | `_close_as_review` | `HTTPException` | 938 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 433 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 434 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 434 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 435 |
 | step_limit | `change_task_status` | `first 12 steps` | 0 |
 | truncated_flow | `change_task_status` | `depth limit` | 0 |
 

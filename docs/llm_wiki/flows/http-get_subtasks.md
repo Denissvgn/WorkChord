@@ -129,13 +129,13 @@ flowchart LR
 | get_subtasks | HTTPException | 625 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | get_subtasks | IterationService | 630 | `IterationService(db)` |
 | get_subtasks | IterationService.get_by_id | 631 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select | 354 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 356 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | self.db.execute | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select | 355 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 358 | `selectinload(Iteration.project)` |
 
 ### Boundary effects
 
@@ -147,13 +147,13 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `get_subtasks` | `service.get_by_id` | 623 |
 | external_call | `get_subtasks` | `HTTPException` | 625 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
-| external_call | `IterationService.get_by_id` | `select` | 354 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
+| external_call | `IterationService.get_by_id` | `select` | 355 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 357 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
 | step_limit | `get_subtasks` | `first 12 steps` | 0 |
 
 ## Behavior

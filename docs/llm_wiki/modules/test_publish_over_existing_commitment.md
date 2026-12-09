@@ -15,16 +15,22 @@ same outcome, and "today" is the iteration's working date in its project's timez
 | Source | Symbols |
 |--------|---------|
 | `app.config` | `get_settings` |
+| `app.main` | `app` |
+| `app.models.identity` | `ProjectMembership`, `WorkspaceMembership` |
 | `app.models.task` | `Task` |
 | `app.services` | `work_metrics` |
-| `app.services.capacity_service` | `CapacityService` |
-| `app.services.iteration_service` | `IterationService` |
+| `app.services.agent_service` | `hash_api_key` |
+| `app.services.capacity_service` | `CapacityService`, `CapacityService` |
+| `app.services.identity_service` | `IdentityService` |
+| `app.services.iteration_service` | `IterationService`, `IterationService` |
 | `app.services.task_status_service` | `auto_schedule_blockers` |
-| `app.services.team_service` | `TeamService` |
+| `app.services.team_service` | `TeamService`, `TeamService` |
 | `datetime` | `UTC`, `datetime` |
+| `httpx` | `httpx` |
+| `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
-| `tests.test_capacity_adjustments` | `FIRST`, `SECOND`, `shared_person` |
+| `tests.test_capacity_adjustments` | `FIRST`, `SECOND`, `THIRD`, `shared_person` |
 | `tests.test_iteration_date_move` | `managed`, `operator` |
 | `tests.test_review_provenance` | `database_engines` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
@@ -34,94 +40,27 @@ same outcome, and "today" is the iteration's working date in its project's timez
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/config.py"]
-    n1["backend/app/models/task.py"]
-    n2["backend/app/services/capacity_service.py"]
-    n3["backend/app/services/iteration_service.py"]
-    n4["backend/app/services/task_status_service.py"]
-    n5["backend/app/services/team_service.py"]
-    n6["backend/app/services/work_metrics.py"]
-    n7["backend/tests/test_capacity_adjustments.py"]
-    n8["backend/tests/test_iteration_date_move.py"]
-    n9["backend/tests/test_publish_over_existing_commitment.py"]
-    n10["backend/tests/test_review_provenance.py"]
-    n11["backend/tests/test_team_pm_dispatch.py"]
-    n2 --> n0
-    n2 --> n1
-    n2 --> n6
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n5
-    n3 --> n6
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n4 --> n5
-    n4 --> n6
-    n5 --> n1
-    n5 --> n2
-    n5 --> n6
-    n6 --> n1
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n7 --> n5
-    n7 --> n8
-    n7 --> n10
-    n7 --> n11
-    n8 --> n0
-    n8 --> n1
-    n8 --> n10
-    n8 --> n11
-    n9 --> n0
-    n9 --> n1
-    n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
-    n9 --> n6
-    n9 --> n7
-    n9 --> n8
-    n9 --> n10
-    n9 --> n11
-    n10 --> n11
-    n11 --> n0
-    click n0 "../modules/config.md"
-    click n1 "../modules/models_task.md"
-    click n2 "../modules/capacity_service.md"
-    click n3 "../modules/iteration_service.md"
-    click n4 "../modules/task_status_service.md"
-    click n5 "../modules/team_service.md"
-    click n6 "../modules/services_work_metrics.md"
-    click n7 "../modules/test_capacity_adjustments.md"
-    click n8 "../modules/test_iteration_date_move.md"
-    click n9 "../modules/test_publish_over_existing_commitment.md"
-    click n10 "../modules/test_review_provenance.md"
-    click n11 "../modules/test_team_pm_dispatch.md"
+    n0["backend"]
+    n1["backend/tests/test_publish_over_existing_commitment.py"]
+    n1 --> n0
+    click n1 "../modules/test_publish_over_existing_commitment.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [config](../modules/config.md) |
-| Outbound | [models_task](../modules/models_task.md) |
-| Outbound | [capacity_service](../modules/capacity_service.md) |
-| Outbound | [iteration_service](../modules/iteration_service.md) |
-| Outbound | [task_status_service](../modules/task_status_service.md) |
-| Outbound | [team_service](../modules/team_service.md) |
-| Outbound | [services_work_metrics](../modules/services_work_metrics.md) |
-| Outbound | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) |
-| Outbound | [test_iteration_date_move](../modules/test_iteration_date_move.md) |
-| Outbound | [test_review_provenance](../modules/test_review_provenance.md) |
-| Outbound | [test_team_pm_dispatch](../modules/test_team_pm_dispatch.md) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 2 | 1 |
+| python | 3 | 1 |
+
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -137,3 +76,7 @@ flowchart LR
 | `test_publish_proceeds_over_todays_overflow_it_does_not_add_to` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
 | `test_overflow_the_publish_adds_is_refused_with_its_cause_and_previewed_alike` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, timezone, other_hours, refused)` | `@database_engines`, `@pytest.mark.parametrize('timezone, other_hours, refused', [('UTC', 10, False), ('Asia/Tokyo', 10, True), ('Asia/Tokyo', 6, True)])` | — |
 | `test_reading_the_overflow_names_its_cause_without_refusing_status_changes` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
+| `test_agent_schedule_preview_reports_the_commitment_check_the_person_preview_does` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch, timezone, other_hours, code)` | `@database_engines`, `@pytest.mark.parametrize('timezone, other_hours, code', [('UTC', 10, 'committed_capacity_preexisting'), ('Asia/Tokyo', 10, 'committed_capacity_exceeded')])` | — |
+| `checked_commitment_issues` | *(async)* `(db_session_factory, iteration_id)` | — | — |
+| `test_an_ended_iteration_never_rechecks_its_past_days` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
+| `test_running_and_future_iterations_check_from_today_or_their_start` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, now, expected)` | `@database_engines`, `@pytest.mark.parametrize('now, expected', [(datetime(2027, 1, 5, 12, tzinfo=UTC), [THIRD]), (datetime(2026, 12, 30, 12, tzinfo=UTC), [FIRST, THIRD])])` | — |

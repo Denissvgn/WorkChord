@@ -102,9 +102,9 @@ sequenceDiagram
     p4-->>p30: value.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 371 interactions; 341 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 369 interactions; 339 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 102 (101 omitted); unresolved 1 of 165 (164 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 99 (98 omitted); unresolved 1 of 165 (164 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 100 groups; 92 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 101 groups; 93 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 105; effect analysis evaluated: 74, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 106; effect analysis evaluated: 75, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
 
-Collector observations for 77 source steps with known totals: observed: 389, emitted: 370, omitted: 19. Unavailable totals are excluded.
+Collector observations for 78 source steps with known totals: observed: 389, emitted: 370, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -209,9 +209,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_model_catalog_resource | _json_resource | 3154 | `_json_resource((...), ...)` |
-| _json_resource | _tool_call | 471 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
+| agent_model_catalog_resource | _json_resource | 3167 | `_json_resource((...), ...)` |
+| _json_resource | _tool_call | 473 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

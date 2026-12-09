@@ -81,6 +81,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.triage_service` | `TriageService` |
 | `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags`, `working_today`, `effective_work_flags`, `effective_work_flags`, `effective_work_flags` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `base64` | `base64` |
 | `binascii` | `binascii` |
@@ -113,7 +114,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (45) |
-| Outbound | `backend` (51) |
+| Outbound | `backend` (52) |
 
 ### External packages
 
@@ -121,14 +122,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 91 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 92 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 186 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 246 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 187 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 247 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

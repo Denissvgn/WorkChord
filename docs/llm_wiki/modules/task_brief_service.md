@@ -36,6 +36,7 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.services.task_review_projection` | `acting_reviewer_contributed` |
 | `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `resolve_routing`, `stored_routing_invalid_check`, `convert_text_routing` |
 | `app.services.task_service` | `TaskService` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `copy` |
 | `dataclasses` | `replace` |
@@ -61,8 +62,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (41) |
-| Outbound | `backend` (21) |
+| Inbound | `backend` (42) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -70,13 +71,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 58 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 249 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 250 | — | — |
 
 ## Functions
 

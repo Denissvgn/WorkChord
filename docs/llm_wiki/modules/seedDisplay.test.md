@@ -15,7 +15,7 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 | `./i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `./resources.en` | `englishResources` | — | compiler-dependent |
 | `./resources.ru` | `russianResources` | — | compiler-dependent |
-| `./seedDisplay` | `labelDisplay`, `labelGroupDisplay`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
+| `./seedDisplay` | `githubRuleBaselines`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `savedViewBaselines`, `templateBaselines`, `templateDisplay` | — | compiler-dependent |
 | `node:fs` | `readFileSync` | — | compiler-dependent |
 | `node:path` | `resolve` | — | compiler-dependent |
 | `vitest` | `afterEach`, `describe`, `expect`, `it` | — | compiler-dependent |
@@ -24,8 +24,8 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.test.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `LATIN_WORD_ALLOW_LIST` |
-| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe` |
+| Constants | `LATIN_WORD_ALLOW_LIST`, `english`, `russian` |
+| Module calls | `LATIN_WORD_ALLOW_LIST = Set`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -81,4 +81,4 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SeedTemplateText](../entities/SeedTemplateText.md) | Type alias | 18 | `Pick<WorkTemplate, 'name' \| 'description' \| 'default_title' \| 'default_description' \| 'default_checklist'>` | — |
+| [SeedTemplateText](../entities/SeedTemplateText.md) | Type alias | 21 | `Pick<WorkTemplate, 'name' \| 'description' \| 'default_title' \| 'default_description' \| 'default_checklist'>` | — |

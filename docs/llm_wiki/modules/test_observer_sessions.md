@@ -75,3 +75,7 @@ flowchart LR
 | `test_trusted_local_pairs_observers_from_its_browser_and_can_revoke_them` | *(async)* `(local_store)` | — | — |
 | `test_a_local_observer_stops_working_when_the_workspace_becomes_managed` | *(async)* `(local_store, monkeypatch)` | — | — |
 | `test_renewal_caps_cannot_be_shorter_than_one_session` | `()` | — | — |
+| `assert_conflicting` | `(response)` | — | — |
+| `assert_observer_and_agent_key_conflict` | *(async)* `(observer_headers, observer_cookies, agent_key)` | — | The observer credential with the agent key is refused on a read and on a write. |
+| `test_a_managed_observer_never_travels_with_an_agent_key` | *(async)* `(managed_store)` | — | — |
+| `test_a_trusted_local_observer_never_travels_with_an_agent_key` | *(async)* `(local_store)` | — | — |

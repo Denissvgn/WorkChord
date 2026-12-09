@@ -2,7 +2,7 @@
 
 **Entry point:** `readiness_check` (`http`)
 **Source:** [app_main](../modules/app_main.md)
-**Modules touched:** [app_database](../modules/app_database.md), [app_main](../modules/app_main.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), and 4 more
+**Modules touched:** [app_database](../modules/app_database.md), [app_main](../modules/app_main.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), and 5 more
 
 **Complete modules touched:**
 
@@ -12,6 +12,7 @@
 - [config](../modules/config.md)
 - [database_config](../modules/database_config.md)
 - [observability](../modules/observability.md)
+- [session_service](../modules/session_service.md)
 - [time](../modules/time.md)
 - [upgrade_service](../modules/upgrade_service.md)
 
@@ -26,68 +27,68 @@ sequenceDiagram
     participant p1 as readiness_snapshot
     participant p2 as get_settings
     participant p3 as _readiness_detail_authorized
-    participant p4 as head_revision
-    participant p5 as _queue_snapshot
-    participant p6 as maintenance_state
-    participant p7 as alembic_config
-    participant p8 as maintenance_configuration_fingerprint
-    participant p9 as database_configuration
-    participant p10 as parse_database_configuration
-    participant p11 as _postgresql_snapshot
-    participant p12 as database_runtime_summary
-    participant p13 as _resident_set_size_bytes
-    participant p14 as Settings
-    participant p15 as utc_now
-    participant p16 as UpgradeError
-    participant p17 as as_utc
-    participant p18 as migrations_dir
-    participant p19 as alembic_safe_url
-    participant p20 as _settings_value
-    participant p21 as DatabaseConfigurationError
-    participant p22 as DatabaseConfiguration
-    participant p23 as redact_database_url
-    participant p24 as _certificate_path
-    participant p25 as JSONResponse
-    participant p26 as request.headers.get
-    participant p27 as hmac.compare_digest
-    participant p28 as asyncio.timeout
-    participant p29 as presented.encode
-    participant p30 as async_session_maker
+    participant p4 as untrusted_proxy_warnings
+    participant p5 as head_revision
+    participant p6 as _queue_snapshot
+    participant p7 as maintenance_state
+    participant p8 as alembic_config
+    participant p9 as maintenance_configuration_fingerprint
+    participant p10 as database_configuration
+    participant p11 as parse_database_configuration
+    participant p12 as _postgresql_snapshot
+    participant p13 as database_runtime_summary
+    participant p14 as _resident_set_size_bytes
+    participant p15 as Settings
+    participant p16 as utc_now
+    participant p17 as UpgradeError
+    participant p18 as as_utc
+    participant p19 as migrations_dir
+    participant p20 as alembic_safe_url
+    participant p21 as _settings_value
+    participant p22 as DatabaseConfigurationError
+    participant p23 as DatabaseConfiguration
+    participant p24 as redact_database_url
+    participant p25 as _certificate_path
+    participant p26 as JSONResponse
+    participant p27 as request.headers.get
+    participant p28 as _untrusted_proxy_seen.is_set
+    participant p29 as hmac.compare_digest
+    participant p30 as asyncio.timeout
     p0->>p1: readiness_snapshot
     p0->>p2: get_settings
     p0->>p3: _readiness_detail_authorized
-    p1->>p4: head_revision
-    p1->>p5: _queue_snapshot
-    p1->>p6: maintenance_state
-    p4->>p7: alembic_config
-    p6->>p8: maintenance_configuration_fingerprint
-    p7->>p9: database_configuration
-    p9->>p10: parse_database_configuration
-    p1->>p11: _postgresql_snapshot
-    p1->>p12: database_runtime_summary
-    p1->>p13: _resident_set_size_bytes
-    p2->>p14: Settings
-    p5->>p15: utc_now
-    p4->>p16: UpgradeError
-    p5->>p17: as_utc
-    p7->>p18: migrations_dir
-    p7->>p19: alembic_safe_url
-    p10->>p20: _settings_value
-    p10->>p21: DatabaseConfigurationError
-    p10->>p22: DatabaseConfiguration
-    p10->>p23: redact_database_url
-    p10->>p24: _certificate_path
-    p0-->>p25: JSONResponse(status_code=..., content=payload)
-    p3-->>p26: request.headers.get('x-readiness-detail-token', '')
-    p3-->>p27: hmac.compare_digest(presented.encode(...), expected.encode(...))
-    p1-->>p28: asyncio.timeout(settings.database_readiness_timeout_seconds)
-    p3-->>p29: presented.encode('utf-8')
-    p1-->>p30: async_session_maker
+    p0->>p4: untrusted_proxy_warnings
+    p1->>p5: head_revision
+    p1->>p6: _queue_snapshot
+    p1->>p7: maintenance_state
+    p5->>p8: alembic_config
+    p7->>p9: maintenance_configuration_fingerprint
+    p8->>p10: database_configuration
+    p10->>p11: parse_database_configuration
+    p1->>p12: _postgresql_snapshot
+    p1->>p13: database_runtime_summary
+    p1->>p14: _resident_set_size_bytes
+    p2->>p15: Settings
+    p6->>p16: utc_now
+    p5->>p17: UpgradeError
+    p6->>p18: as_utc
+    p8->>p19: migrations_dir
+    p8->>p20: alembic_safe_url
+    p11->>p21: _settings_value
+    p11->>p22: DatabaseConfigurationError
+    p11->>p23: DatabaseConfiguration
+    p11->>p24: redact_database_url
+    p11->>p25: _certificate_path
+    p0-->>p26: JSONResponse(status_code=..., content=payload)
+    p3-->>p27: request.headers.get('x-readiness-detail-token', '')
+    p4-->>p28: _untrusted_proxy_seen.is_set
+    p3-->>p29: hmac.compare_digest(presented.encode(...), expected.encode(...))
+    p1-->>p30: asyncio.timeout(settings.database_readiness_timeout_seconds)
 ```
 
-> Call sequence diagram shows 30 of 210 interactions; 180 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 212 interactions; 182 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 75 (72 omitted); unresolved 3 of 65 (62 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 75 (72 omitted); unresolved 2 of 66 (64 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -114,9 +115,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 71; effect analysis evaluated: 47, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 72; effect analysis evaluated: 48, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 47 source steps with known totals: observed: 133, emitted: 133, omitted: 0. Unavailable totals are excluded.
+Collector observations for 48 source steps with known totals: observed: 137, emitted: 137, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -191,7 +192,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| readiness_check | readiness_snapshot | 297 | `readiness_snapshot(data not statically known)` |
+| readiness_check | readiness_snapshot | 308 | `readiness_snapshot(data not statically known)` |
 | readiness_snapshot | get_settings | 252 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | readiness_snapshot | head_revision | 253 | `head_revision(data not statically known)` |

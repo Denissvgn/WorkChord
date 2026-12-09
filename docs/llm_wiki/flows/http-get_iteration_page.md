@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_iteration_page | service.id_page | 39 | `service.id_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
-| get_iteration_page | service.to_response | 40 | `service.to_response(item)` |
+| get_iteration_page | service.id_page | 40 | `service.id_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
+| get_iteration_page | service.to_response | 41 | `service.to_response(item)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_iteration_page` | `service.id_page` | 39 |
-| unresolved_call | `get_iteration_page` | `service.to_response` | 40 |
+| unresolved_call | `get_iteration_page` | `service.id_page` | 40 |
+| unresolved_call | `get_iteration_page` | `service.to_response` | 41 |
 
 ## Behavior
 

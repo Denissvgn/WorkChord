@@ -1,7 +1,7 @@
 # AgentWorkService_release_recovery
 
 **Entry point:** `agent_work_service.AgentWorkService.release_recovery`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 > End stale execution ownership and leave the task active and unowned.
 
@@ -14,25 +14,27 @@ team, whether it is ready, stale or disabled.
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `agent_service.validate_idempotency_key`
-2. `agent_service.AgentConflictError`
+2. `not_found.NotFoundError`
 3. `agent_service.AgentConflictError`
-4. `task_service.TaskVersionConflictError`
-5. `agent_service.AgentConflictError`
+4. `agent_service.AgentConflictError`
+5. `task_service.TaskVersionConflictError`
 6. `agent_service.AgentConflictError`
 7. `agent_service.AgentConflictError`
 8. `agent_service.AgentConflictError`
 9. `agent_service.AgentConflictError`
 10. `agent_service.AgentConflictError`
-11. `time.utc_now`
-12. `agent_service.AgentConflictError`
-13. `schemas_agent.AgentRecoveryReleaseResponse`
-14. `commands.commit_or_flush`
+11. `agent_service.AgentConflictError`
+12. `time.utc_now`
+13. `agent_service.AgentConflictError`
+14. `schemas_agent.AgentRecoveryReleaseResponse`
+15. `commands.commit_or_flush`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
+- [not_found](../modules/not_found.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)

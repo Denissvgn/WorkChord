@@ -94,6 +94,7 @@ flowchart LR
 | `approve_stack` | `(host, task_id, pred, version, provider, scenario)` | — | — |
 | `test_stack_revision_and_stale_assignment_reconciliation` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_cross_project_commitments_and_shared_runtime_rank` | *(async)* `(dispatch_fixture)` | — | — |
+| `test_shared_allocation_overflow_without_commitments_keeps_allocation_hold` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_host_begins_reserved_stack_and_reconciles_paused_checkout` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_overlapping_coordinators_share_a_host_slot` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_host_slot_taken_during_provider_read` | *(async)* `(dispatch_fixture, monkeypatch)` | — | — |

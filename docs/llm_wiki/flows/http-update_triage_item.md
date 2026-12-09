@@ -190,8 +190,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_triage_item | service.update | 275 | `service.update(triage_item_id, data)` |
-| update_triage_item | _bad_request | 277 | `_bad_request(service, e)` |
+| update_triage_item | service.update | 283 | `service.update(triage_item_id, data)` |
+| update_triage_item | _bad_request | 285 | `_bad_request(service, e)` |
 | _bad_request | isinstance (backend/app/routers/triage.py:_bad_request) | 67 | `isinstance(error, SourceLinkRefused)` |
 | _bad_request | HTTPException (backend/app/routers/triage.py:_bad_request) | 68 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))` |
 | _bad_request | error.detail | 68 | `error.detail(data not statically known)` |
@@ -206,7 +206,7 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_triage_item` | 275 |
+| mutation | `service.update` | `update_triage_item` | 283 |
 
 ### Static analysis gaps
 

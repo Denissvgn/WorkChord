@@ -2,13 +2,14 @@
 
 **Entry point:** `task_comment_history` (`http`)
 **Source:** [routers_discussion](../modules/routers_discussion.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [discussion_service](../modules/discussion_service.md), [routers_discussion](../modules/routers_discussion.md), and 1 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [discussion_service](../modules/discussion_service.md), [not_found](../modules/not_found.md), and 2 more
 
 **Complete modules touched:**
 
 - [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [discussion_service](../modules/discussion_service.md)
+- [not_found](../modules/not_found.md)
 - [routers_discussion](../modules/routers_discussion.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 
@@ -26,68 +27,71 @@ sequenceDiagram
     participant p4 as DiscussionService.task
     participant p5 as require_project
     participant p6 as get_settings
-    participant p7 as AuthorityError
-    participant p8 as internal_authority
-    participant p9 as Settings
-    participant p10 as HTTPException
-    participant p11 as exc.detail
-    participant p12 as self.db.scalar (backend/app/services/disc…:DiscussionService.history)
-    participant p13 as select(…).where (backend/app/services/disc…:DiscussionService.history)
-    participant p14 as select (backend/app/services/disc…:DiscussionService.history)
-    participant p15 as ValueError (backend/app/services/disc…:DiscussionService.history)
-    participant p16 as (…).all
-    participant p17 as str
-    participant p18 as self.db.scalars
-    participant p19 as select(…).where(…).order_by(…).limit
-    participant p20 as select(…).where(…).order_by
-    participant p21 as select(…).where (backend/app/services/disc…scussionService.history, 1)
+    participant p7 as NotFoundError
+    participant p8 as AuthorityError
+    participant p9 as internal_authority
+    participant p10 as Settings
+    participant p11 as HTTPException
+    participant p12 as exc.detail
+    participant p13 as self.db.scalar (backend/app/services/disc…:DiscussionService.history)
+    participant p14 as select(…).where (backend/app/services/disc…:DiscussionService.history)
+    participant p15 as select (backend/app/services/disc…:DiscussionService.history)
+    participant p16 as ValueError
+    participant p17 as (…).all
+    participant p18 as str
+    participant p19 as self.db.scalars
+    participant p20 as select(…).where(…).order_by(…).limit
+    participant p21 as select(…).where(…).order_by
+    participant p22 as select(…).where (backend/app/services/disc…scussionService.history, 1)
     p0->>p1: DiscussionService.history
     p0->>p2: domain_result
     p0->>p3: DiscussionService
     p1->>p4: DiscussionService.task
     p4->>p5: require_project
     p5->>p6: get_settings
-    p4->>p7: AuthorityError
-    p4->>p8: internal_authority
-    p6->>p9: Settings
-    p2-->>p10: HTTPException(409, detail=exc.detail(...))
-    p2-->>p11: exc.detail
-    p1-->>p12: self.db.scalar (backend/app/services/disc…:DiscussionService.history)(...)
-    p2-->>p10: HTTPException(409, detail=exc.detail(...))
-    p1-->>p13: select(…).where (backend/app/services/disc…:DiscussionService.history)(..., ...)
-    p2-->>p11: exc.detail
-    p1-->>p14: select (backend/app/services/disc…:DiscussionService.history)(TaskComment)
-    p2-->>p10: HTTPException(422, detail=exc.detail(...))
-    p1-->>p15: ValueError (backend/app/services/disc…:DiscussionService.history)('Comment not found or inaccessible')
-    p2-->>p11: exc.detail
-    p1-->>p15: ValueError (backend/app/services/disc…:DiscussionService.history)('Use a bounded history cursor')
-    p2-->>p10: HTTPException(404, detail=str(...))
-    p1-->>p16: (…).all
-    p2-->>p17: str(exc)
-    p1-->>p18: self.db.scalars(...)
-    p2-->>p10: HTTPException(422, detail=[...])
-    p1-->>p19: select(…).where(…).order_by(…).limit(...)
-    p2-->>p17: str(exc)
-    p1-->>p20: select(…).where(…).order_by(TaskCommentRevision.version)
-    p2-->>p10: HTTPException(404, detail='Task not found or inaccessible')
-    p1-->>p21: select(…).where (backend/app/services/disc…scussionService.history, 1)(..., ...)
+    p1->>p7: NotFoundError
+    p4->>p8: AuthorityError
+    p4->>p9: internal_authority
+    p6->>p10: Settings
+    p2-->>p11: HTTPException(409, detail=exc.detail(...))
+    p2-->>p12: exc.detail
+    p1-->>p13: self.db.scalar (backend/app/services/disc…:DiscussionService.history)(...)
+    p2-->>p11: HTTPException(409, detail=exc.detail(...))
+    p1-->>p14: select(…).where (backend/app/services/disc…:DiscussionService.history)(..., ...)
+    p2-->>p12: exc.detail
+    p1-->>p15: select (backend/app/services/disc…:DiscussionService.history)(TaskComment)
+    p2-->>p11: HTTPException(422, detail=exc.detail(...))
+    p2-->>p12: exc.detail
+    p1-->>p16: ValueError('Use a bounded history cursor')
+    p2-->>p11: HTTPException(422, detail=[...])
+    p1-->>p17: (…).all
+    p2-->>p18: str(exc)
+    p1-->>p19: self.db.scalars(...)
+    p2-->>p11: HTTPException(404, detail=str(...))
+    p1-->>p20: select(…).where(…).order_by(…).limit(...)
+    p2-->>p18: str(exc)
+    p1-->>p21: select(…).where(…).order_by(TaskCommentRevision.version)
+    p2-->>p11: HTTPException(422, detail=[...])
+    p1-->>p22: select(…).where (backend/app/services/disc…scussionService.history, 1)(..., ...)
 ```
 
-> Call sequence diagram shows 30 of 52 interactions; 22 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 54 interactions; 24 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 18 (7 omitted); unresolved 10 of 22 (12 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 18 (8 omitted); unresolved 10 of 22 (12 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 15 | - | unresolved | 9 |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 15 | - | external | 4 |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/authority.py:internal_authority` | 32 | - | unresolved | 1 |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 15 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
-| `backend/app/services/discussion_service.py:DiscussionService.history` | 14 | - | external | 3 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 2 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | - | unresolved | 9 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | - | external | 3 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/authority.py:internal_authority` | 34 | - | unresolved | 1 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
+> Omission summary shows 8 of 9 groups; 1 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -98,9 +102,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 13; effect analysis evaluated: 8, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 15; effect analysis evaluated: 8, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 39, emitted: 39, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 40, emitted: 40, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -108,7 +112,7 @@ Collector observations for 8 source steps with known totals: observed: 39, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `task_comment_history` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -141,9 +145,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_discussion.md"
     click s2 "../modules/routers_task_domain.md"
@@ -154,7 +158,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `task_comment_history` | `task_id: int`, `comment_id: int`, `db: DiscussionDatabase`, `after_version: int`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -171,16 +175,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | task_comment_history | domain_result | 60 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 69 | `str(exc)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -190,14 +194,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `task_comment_history` | `first 12 steps` | 0 |
 
 ## Behavior

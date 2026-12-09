@@ -28,7 +28,7 @@ Each agent run changes its supplier account's quota once: estimates, measurement
 | `app.services.upgrade_service` | `alembic_config` |
 | `app.utils.time` | `as_utc` |
 | `asyncio` | `asyncio` |
-| `datetime` | `datetime`, `timedelta` |
+| `datetime` | `date`, `datetime`, `timedelta` |
 | `decimal` | `Decimal` |
 | `httpx` | `httpx` |
 | `importlib` | `importlib` |
@@ -91,6 +91,8 @@ flowchart LR
 | `test_card_estimates_use_the_single_active_card_and_snapshot_its_prices` | *(async)* `(delivery_store, clock, monkeypatch)` | — | — |
 | `test_card_estimates_read_the_linked_model_card_row` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_card_estimate_rules` | `()` | — | — |
+| `test_card_estimate_honours_the_price_end_date` | `()` | — | — |
+| `test_a_run_after_the_card_price_ends_is_not_charged_at_it` | *(async)* `(delivery_store, clock, monkeypatch, until, with_basis, expected)` | `@pytest.mark.parametrize('until, with_basis, expected', [(NOW.date() - timedelta(days=1), False, ('provisional', 'unconvertible', Decimal('10.000000'))), (NOW.date() - timedelta(days=1), True, ('pricing_basis', 'none', Decimal('2.000000'))), (NOW.date(), False, ('card_estimate', 'none', Decimal('4.000000')))])` | — |
 | `test_parallel_reports_from_several_agents_of_one_supplier` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_parallel_subscription_runs_and_measurements_count_each_run_once` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_person_observation_overrides_the_calculated_api_total` | *(async)* `(delivery_store, clock)` | — | — |

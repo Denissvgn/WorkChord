@@ -187,14 +187,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_review_queue | db.info.get (backend/app/routers/task_…main.py:task_review_queue) | 211 | `db.info.get('authority')` |
-| task_review_queue | TaskDetailService | 212 | `TaskDetailService(db)` |
-| task_review_queue | service.references().where | 213 | `service.references().where(..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
-| task_review_queue | service.references | 213 | `service.references(data not statically known)` |
-| task_review_queue | Task.canceled_at.is_ | 213 | `Task.canceled_at.is_(None)` |
-| task_review_queue | Task.is_summary.is_ | 213 | `Task.is_summary.is_(False)` |
-| task_review_queue | HTTPException | 215 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
-| task_review_queue | require_project | 218 | `require_project(db, project_id)` |
+| task_review_queue | db.info.get (backend/app/routers/task_…main.py:task_review_queue) | 225 | `db.info.get('authority')` |
+| task_review_queue | TaskDetailService | 226 | `TaskDetailService(db)` |
+| task_review_queue | service.references().where | 227 | `service.references().where(..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
+| task_review_queue | service.references | 227 | `service.references(data not statically known)` |
+| task_review_queue | Task.canceled_at.is_ | 227 | `Task.canceled_at.is_(None)` |
+| task_review_queue | Task.is_summary.is_ | 227 | `Task.is_summary.is_(False)` |
+| task_review_queue | HTTPException | 229 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
+| task_review_queue | require_project | 232 | `require_project(db, project_id)` |
 | require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
 | require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
@@ -207,12 +207,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `task_review_queue` | `db.info.get` | 211 |
-| unresolved_call | `task_review_queue` | `service.references().where` | 213 |
-| unresolved_call | `task_review_queue` | `service.references` | 213 |
-| unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 213 |
-| unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 213 |
-| external_call | `task_review_queue` | `HTTPException` | 215 |
+| unresolved_call | `task_review_queue` | `db.info.get` | 225 |
+| unresolved_call | `task_review_queue` | `service.references().where` | 227 |
+| unresolved_call | `task_review_queue` | `service.references` | 227 |
+| unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 227 |
+| unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 227 |
+| external_call | `task_review_queue` | `HTTPException` | 229 |
 | unresolved_call | `require_project` | `db.info.get` | 124 |
 | step_limit | `task_review_queue` | `first 12 steps` | 0 |
 

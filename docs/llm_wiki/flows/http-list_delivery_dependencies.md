@@ -2,7 +2,7 @@
 
 **Entry point:** `list_delivery_dependencies` (`http`)
 **Source:** [delivery_dependencies](../modules/delivery_dependencies.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_dependencies](../modules/delivery_dependencies.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_dependencies](../modules/delivery_dependencies.md), and 16 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
+- [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [task_acceptance](../modules/task_acceptance.md)
@@ -61,7 +62,7 @@ sequenceDiagram
     participant p25 as current_submission
     participant p26 as qualifying_acceptance
     participant p27 as pull_request_key
-    participant p28 as DeliveryDependency
+    participant p28 as NotFoundError
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/deli…endencyService.projection)
     p0->>p1: DeliveryDependencyService.projection
@@ -91,28 +92,28 @@ sequenceDiagram
     p19->>p25: current_submission
     p21->>p26: qualifying_acceptance
     p20->>p27: pull_request_key
-    p1->>p28: DeliveryDependency
+    p1->>p28: NotFoundError
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/deli…endencyService.projection)(...)
 ```
 
-> Call sequence diagram shows 30 of 358 interactions; 328 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 360 interactions; 330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 14 | - | unresolved | 23 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 14 | - | external | 7 |
-| `backend/app/authority.py:require_project` | 19 | - | unresolved | 2 |
-| `backend/app/config.py:get_settings` | 21 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/services/task_review_projection.py:has_current_acceptance` | 48 | - | external | 2 |
-> Omission summary shows 8 of 79 groups; 71 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | unresolved | 23 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | external | 6 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
+| `backend/app/config.py:get_settings` | 23 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | [backend/app/models/delivery_dependency.py](../modules/models_delivery_dependency.md) | internal | 1 |
+> Omission summary shows 8 of 80 groups; 72 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 81; effect analysis evaluated: 61, partial: 1, unavailable: 19. Counts include steps omitted from the displayed trace.
+Source steps: 82; effect analysis evaluated: 61, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
 
-Collector observations for 62 source steps with known totals: observed: 338, emitted: 332, omitted: 6. Unavailable totals are excluded.
+Collector observations for 62 source steps with known totals: observed: 339, emitted: 333, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -136,7 +137,7 @@ Collector observations for 62 source steps with known totals: observed: 338, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `list_delivery_dependencies` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -169,9 +170,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str(exc)" .-> s12
     click s1 "../modules/delivery_dependencies.md"
     click s2 "../modules/routers_task_domain.md"
@@ -182,7 +183,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `list_delivery_dependencies` | `task_id: int`, `db: DeliveryDatabase` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -199,16 +200,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_delivery_dependencies | domain_result | 19 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 69 | `str(exc)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -218,14 +219,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `list_delivery_dependencies` | `first 12 steps` | 0 |
 | truncated_flow | `list_delivery_dependencies` | `depth limit` | 0 |
 

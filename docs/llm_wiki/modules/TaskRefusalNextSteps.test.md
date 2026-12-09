@@ -20,13 +20,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskRefusalNextSteps.test.ts
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 12; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `resolved`, `provenanceStep`, `ownerStep`, `candidateBlocker`, `publisherBlocker`, `recordable` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `describe`, `describe` |
+| Module calls | `mock`, `mock`, `describe`, `describe` |
 
 ## Local dependency map
 

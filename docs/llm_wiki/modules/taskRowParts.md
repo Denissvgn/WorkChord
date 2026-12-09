@@ -32,37 +32,41 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/tasks/DefinitionReasonsChip.test.tsx"]
-    n1["frontend/src/components/tasks/DefinitionReasonsChip.tsx"]
-    n2["frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx"]
-    n3["frontend/src/components/tasks/TaskRow.tsx"]
-    n4["frontend/src/components/tasks/taskRowParts.tsx"]
-    n5["frontend/src/components/tasks/taskStateChip.ts"]
-    n6["frontend/src/features/agentDispatch.ts"]
-    n0 --> n4
+    n0["frontend/src/components/settings/TemplateLabelSettings.test.tsx"]
+    n1["frontend/src/components/tasks/DefinitionReasonsChip.test.tsx"]
+    n2["frontend/src/components/tasks/DefinitionReasonsChip.tsx"]
+    n3["frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx"]
+    n4["frontend/src/components/tasks/TaskRow.tsx"]
+    n5["frontend/src/components/tasks/taskRowParts.tsx"]
+    n6["frontend/src/components/tasks/taskStateChip.ts"]
+    n7["frontend/src/features/agentDispatch.ts"]
     n0 --> n5
     n1 --> n5
-    n2 --> n4
-    n2 --> n5
-    n3 --> n4
+    n1 --> n6
+    n2 --> n6
     n3 --> n5
     n3 --> n6
-    n4 --> n1
     n4 --> n5
     n4 --> n6
-    click n0 "../modules/DefinitionReasonsChip.test.md"
-    click n1 "../modules/DefinitionReasonsChip.md"
-    click n2 "../modules/KanbanCard.md"
-    click n3 "../modules/TaskRow.md"
-    click n4 "../modules/taskRowParts.md"
-    click n5 "../modules/taskStateChip.md"
-    click n6 "../modules/agentDispatch.md"
+    n4 --> n7
+    n5 --> n2
+    n5 --> n6
+    n5 --> n7
+    click n0 "../modules/TemplateLabelSettings.test.md"
+    click n1 "../modules/DefinitionReasonsChip.test.md"
+    click n2 "../modules/DefinitionReasonsChip.md"
+    click n3 "../modules/KanbanCard.md"
+    click n4 "../modules/TaskRow.md"
+    click n5 "../modules/taskRowParts.md"
+    click n6 "../modules/taskStateChip.md"
+    click n7 "../modules/agentDispatch.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [TemplateLabelSettings.test](../modules/TemplateLabelSettings.test.md) |
 | Inbound | [DefinitionReasonsChip.test](../modules/DefinitionReasonsChip.test.md) |
 | Inbound | [KanbanCard](../modules/KanbanCard.md) |
 | Inbound | [TaskRow](../modules/TaskRow.md) |

@@ -46,8 +46,8 @@ the same audited command and read-model paths.
 | `app.schemas.task_domain` | `TaskActionRequest` |
 | `app.schemas.task_postponement` | `TaskPostponementResponse`, `TaskPostponeRequest`, `TaskReactivateRequest` |
 | `app.schemas.task_replacement` | `TaskReplacementResponse`, `TaskReplacementCreate` |
-| `app.schemas.task_routing` | `RoutingConvert` |
-| `app.schemas.team` | `MemberCapacity`, `MemberWorkload`, `TeamMemberProfileResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileUpdate`, `TeamMemberCreate`, `TeamMemberResponse`, `TeamMemberUpdate`, `VacationCreate`, `VacationResponse`, `VacationUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResult`, `CapacityAdjustmentCommand`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `CapacityTransferWithdrawal` |
+| `app.schemas.task_routing` | `TaskRouting`, `RoutingConvert` |
+| `app.schemas.team` | `MemberCapacity`, `MemberWorkload`, `TeamMemberProfileResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileUpdate`, `TeamMemberCreate`, `TeamMemberDetailResponse`, `TeamMemberUpdate`, `VacationCreate`, `VacationResponse`, `VacationUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResult`, `CapacityAdjustmentCommand`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferCommand`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `CapacityTransferWithdrawal` |
 | `app.schemas.template` | `TemplateType`, `WorkTemplateResponse` |
 | `app.schemas.triage` | `TriageActionRequest`, `TriageClassificationSuggestionResponse`, `TriageConvertToTaskRequest`, `TriageConvertToTaskResponse`, `TriageDuplicateRequest`, `TriageItemCreate`, `TriageItemResponse`, `TriageItemStatus`, `TriageItemUpdate`, `TriageSnoozeRequest`, `TriageSourceLinkOutcome`, `TriageTaskDraftRequest`, `TriageConvertToBacklogRequest` |
 | `app.services.agent_model_catalog_service` | `AgentModelCatalogService` |
@@ -130,7 +130,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
+| Inbound | `backend` (30) |
 | Outbound | `backend` (82) |
 
 ### External packages
@@ -139,7 +139,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 111 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 112 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -173,7 +173,7 @@ flowchart LR
 | `get_iteration_gantt` | *(async)* `(db: AsyncSession, iteration_id: int) -> dict[str, Any]` | — | MCP handler: return the existing read-only Gantt projection. |
 | `list_team_member_profiles` | *(async)* `(db: AsyncSession) -> list[dict[str, Any]]` | — | MCP handler: list reusable profiles with their advisory skills. |
 | `get_team_member_profile` | *(async)* `(db: AsyncSession, profile_id: int) -> dict[str, Any] \| None` | — | MCP handler: return one reusable profile with its skills. |
-| `list_iteration_team` | *(async)* `(db: AsyncSession, iteration_id: int) -> list[dict[str, Any]]` | — | MCP handler: list iteration capacity owners, profiles, and vacations. |
+| `list_iteration_team` | *(async)* `(db: AsyncSession, iteration_id: int) -> list[dict[str, Any]]` | — | MCP handler: list iteration capacity owners, profiles, vacations, and active dated adjustments. |
 | `get_team_member_capacity` | *(async)* `(db: AsyncSession, member_id: int) -> dict[str, Any] \| None` | — | MCP handler: return vacation-aware capacity for one iteration member. |
 | `get_team_member_workload` | *(async)* `(db: AsyncSession, member_id: int) -> dict[str, Any] \| None` | — | MCP handler: return allocated and free capacity for one member. |
 | `list_team_member_vacations` | *(async)* `(db: AsyncSession, member_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: return vacation periods for one iteration member. |
@@ -295,7 +295,7 @@ flowchart LR
 | `list_project_updates` | *(async)* `(db: AsyncSession, project_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list append-only project status updates. |
 | `create_agent_project_update` | *(async)* `(db: AsyncSession, actor: AgentActor, project_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: append an attributed, evidence-backed project update. |
 | `list_project_tasks` | *(async)* `(db: AsyncSession, project_id: int, status: Optional[str] = None) -> list[dict[str, Any]] \| None` | — | MCP handler: list tasks linked to a project, or those shown in one state. |
-| `list_triage_items` | *(async)* `(db: AsyncSession, active: Optional[bool] = True, statuses: Optional[list[str]] = None, q: Optional[str] = None, source: Optional[str] = None, limit: int = 50, offset: int = 0, needs_details: Optional[bool] = None) -> list[dict[str, Any]]` | — | MCP handler: list triage items, with the same filters as GET /triage. |
+| `list_triage_items` | *(async)* `(db: AsyncSession, active: Optional[bool] = True, statuses: Optional[list[str]] = None, q: Optional[str] = None, source: Optional[str] = None, limit: int = 50, offset: int = 0, needs_details: Optional[bool] = None, labels: Optional[list[str]] = None) -> list[dict[str, Any]]` | — | MCP handler: list triage items, with the same filters as GET /triage. |
 | `get_triage_item` | *(async)* `(db: AsyncSession, triage_item_id: int) -> dict[str, Any] \| None` | — | MCP handler: get a triage item. |
 | `create_triage_item` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: idempotently create a PM-controlled triage item. |
 | `classify_triage_item` | *(async)* `(db: AsyncSession, actor: AgentActor, triage_item_id: int, *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: idempotently persist one advisory classification receipt. |
@@ -340,6 +340,6 @@ flowchart LR
 | `apply_task_command` | *(async)* `(db, actor, task_id, payload)` | — | Apply the same guarded domain command exposed over REST. |
 | `create_project_backlog_task` | *(async)* `(db, actor, project_id, payload)` | — | Capture durable project work without scheduling or capacity fabrication. |
 | `write_task_brief` | *(async)* `(db, actor, task_id, payload)` | — | Write canonical fields using the shared task context version. |
-| `check_task_routing` | *(async)* `(db, actor, task_id, assignee_id = None)` | — | Check a brief's structured routing against the current or a proposed assignee. |
+| `check_task_routing` | *(async)* `(db, actor, task_id, assignee_id = None, routing = None)` | — | Check a brief's routing, or a proposed one, against the current or a proposed assignee. Nothing is written. |
 | `convert_task_routing` | *(async)* `(db, actor, task_id, payload)` | — | Preview or apply moving a brief's free-text routing into structured routing. |
 | `convert_triage_to_backlog` | *(async)* `(db, actor, triage_item_id, payload)` | — | Use an explicit project backlog destination while preserving legacy conversion. |

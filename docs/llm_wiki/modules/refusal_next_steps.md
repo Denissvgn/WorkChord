@@ -41,15 +41,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (19) |
+| Inbound | `backend` (20) |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReviewRefused](../entities/ReviewRefused.md) | 397 | `ValueError` | A review or acceptance refused for one specific cause. |
+| [ReviewRefused](../entities/ReviewRefused.md) | 425 | `ValueError` | A review or acceptance refused for one specific cause. |
 
 ## Functions
 

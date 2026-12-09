@@ -2,7 +2,7 @@
 
 **Entry point:** `mark_planning_triage_item_duplicate` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [routers_agent_planning](../modules/routers_agent_planning.md)
+**Modules touched:** [agent_service](../modules/agent_service.md), [not_found](../modules/not_found.md), [routers_agent_planning](../modules/routers_agent_planning.md)
 
 ## Call sequence
 
@@ -17,49 +17,50 @@ sequenceDiagram
     participant p3 as require_scope
     participant p4 as actor_has_scope
     participant p5 as _require_triage_result
-    participant p6 as AgentPermissionError
-    participant p7 as actor_scopes
-    participant p8 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
-    participant p9 as adapter
-    participant p10 as HTTPException
-    participant p11 as data.model_dump
-    participant p12 as str
-    participant p13 as exc.detail
+    participant p6 as is_plain_lookup_error
+    participant p7 as AgentPermissionError
+    participant p8 as actor_scopes
+    participant p9 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p10 as adapter
+    participant p11 as HTTPException
+    participant p12 as data.model_dump
+    participant p13 as str
+    participant p14 as exc.detail
     p0->>p1: _run_triage_action
     p0->>p2: _handle_agent_error
     p1->>p3: require_scope
     p3->>p4: actor_has_scope
     p1->>p5: _require_triage_result
-    p3->>p6: AgentPermissionError
-    p4->>p7: actor_scopes
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
-    p1-->>p9: adapter(…)
-    p2-->>p10: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
-    p1-->>p11: data.model_dump(mode='json', exclude_unset=True)
-    p2-->>p12: str(exc)
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p2-->>p10: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p13: exc.detail
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p2-->>p10: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p13: exc.detail
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
-    p2-->>p10: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
-    p2-->>p12: str(exc)
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TriageConflictError)
-    p2-->>p10: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
-    p2-->>p12: str(exc)
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, LookupError)
-    p2-->>p10: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))
-    p2-->>p12: str(exc)
-    p2-->>p8: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, SourceLinkRefused)
-    p2-->>p10: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=exc.detail(...))
-    p2-->>p13: exc.detail
+    p2->>p6: is_plain_lookup_error
+    p3->>p7: AgentPermissionError
+    p4->>p8: actor_scopes
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
+    p1-->>p10: adapter(…)
+    p2-->>p11: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
+    p1-->>p12: data.model_dump(mode='json', exclude_unset=True)
+    p2-->>p13: str(exc)
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p14: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p14: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
+    p2-->>p13: str(exc)
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TriageConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
+    p2-->>p13: str(exc)
+    p2-->>p11: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))
+    p2-->>p13: str(exc)
+    p2-->>p9: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, SourceLinkRefused)
+    p2-->>p11: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=exc.detail(...))
+    p2-->>p14: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 39 interactions; 9 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 41 interactions; 11 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 18 of 27 (9 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 17 of 28 (11 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -67,6 +68,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/agent_service.py:actor_scopes` | 5 | - | external | 2 |
 | `backend/app/routers/agent_planning.py:_require_triage_result` | 11 | - | external | 1 |
+| `backend/app/utils/not_found.py:is_plain_lookup_error` | 29 | - | external | 2 |
 | `backend/app/routers/agent_planning.py:_handle_agent_error` | 13 | - | external | 6 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -78,9 +80,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 6, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 9; effect analysis evaluated: 7, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 42, emitted: 34, omitted: 8. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 45, emitted: 37, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -156,17 +158,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| mark_planning_triage_item_duplicate | _run_triage_action | 922 | `_run_triage_action(mcp_agent_tools.mark_triage_item_duplicate, db=db, actor=actor, triage_item_id=triage_item_id, data=data, command=command)` |
-| _run_triage_action | require_scope | 817 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
-| _run_triage_action | adapter | 818 | `adapter(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| _run_triage_action | data.model_dump | 822 | `data.model_dump(mode='json', exclude_unset=True)` |
-| _run_triage_action | _require_triage_result | 827 | `_require_triage_result(result, triage_item_id)` |
-| _require_triage_result | LookupError | 719 | `LookupError(...)` |
+| mark_planning_triage_item_duplicate | _run_triage_action | 923 | `_run_triage_action(mcp_agent_tools.mark_triage_item_duplicate, db=db, actor=actor, triage_item_id=triage_item_id, data=data, command=command)` |
+| _run_triage_action | require_scope | 818 | `require_scope(actor, 'planning:write')` |
+| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| _run_triage_action | adapter | 819 | `adapter(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
+| _run_triage_action | data.model_dump | 823 | `data.model_dump(mode='json', exclude_unset=True)` |
+| _run_triage_action | _require_triage_result | 828 | `_require_triage_result(result, triage_item_id)` |
+| _require_triage_result | LookupError | 720 | `LookupError(...)` |
 
 ### Boundary effects
 
@@ -176,11 +178,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
-| unresolved_call | `_run_triage_action` | `adapter` | 818 |
-| unresolved_call | `_run_triage_action` | `data.model_dump` | 822 |
-| external_call | `_require_triage_result` | `LookupError` | 719 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
+| unresolved_call | `_run_triage_action` | `adapter` | 819 |
+| unresolved_call | `_run_triage_action` | `data.model_dump` | 823 |
+| external_call | `_require_triage_result` | `LookupError` | 720 |
 | step_limit | `mark_planning_triage_item_duplicate` | `first 12 steps` | 0 |
 
 ## Behavior

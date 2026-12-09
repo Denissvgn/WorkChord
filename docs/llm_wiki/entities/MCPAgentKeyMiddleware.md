@@ -1,6 +1,6 @@
 # MCPAgentKeyMiddleware
 
-**Location:** `backend/app/mcp_server.py:116`
+**Location:** `backend/app/mcp_server.py:117`
 **Kind:** Class
 **Bases:** —
 **Module:** [mcp_server](../modules/mcp_server.md)
@@ -28,16 +28,16 @@ flowchart LR
     n0["MCPAgentKeyMiddleware (backend/app/mcp_server.py)"]
     n1["create_mcp_http_app (backend/app/mcp_server.py)"]
     n2["calendar_edit (backend/tests/test_annual_calendar_work_control.py)"]
-    n3["test_mcp_planning_tools_preview_and_apply_one_receipt (backend/tests/test_capacity_adjustments.py)"]
-    n4["test_mcp_tools_preview_apply_and_withdraw_a_transfer (backend/tests/test_capacity_transfers.py)"]
-    n5["test_submitted_evidence_matches_rest_mcp_and_ui_fixture (backend/tests/test_criterion_evidence_contract.py)"]
-    n6["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
-    n7["agent_api (backend/tests/test_delivery_merge_gate.py)"]
-    n8["transport_api (backend/tests/test_delivery_prerequisite_tools.py)"]
-    n9["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
-    n10["operator_call (backend/tests/test_execution_planning_window.py)"]
-    n11["worker_attest (backend/tests/test_execution_planning_window.py)"]
-    n12["test_reconciliation_uses_operator_and_archived_catalog (backend/tests/test_execution_reconciliation.py)"]
+    n3["test_agent_team_reads_and_results_carry_active_adjustments_like_the_rest_list (backend/tests/test_capacity_adjustments.py)"]
+    n4["test_mcp_planning_tools_preview_and_apply_one_receipt (backend/tests/test_capacity_adjustments.py)"]
+    n5["test_mcp_tools_preview_apply_and_withdraw_a_transfer (backend/tests/test_capacity_transfers.py)"]
+    n6["test_submitted_evidence_matches_rest_mcp_and_ui_fixture (backend/tests/test_criterion_evidence_contract.py)"]
+    n7["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
+    n8["agent_api (backend/tests/test_delivery_merge_gate.py)"]
+    n9["transport_api (backend/tests/test_delivery_prerequisite_tools.py)"]
+    n10["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
+    n11["operator_call (backend/tests/test_execution_planning_window.py)"]
+    n12["worker_attest (backend/tests/test_execution_planning_window.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -54,15 +54,15 @@ flowchart LR
     click n1 "../modules/mcp_server.md"
     click n2 "../modules/test_annual_calendar_work_control.md"
     click n3 "../modules/test_capacity_adjustments.md"
-    click n4 "../modules/test_capacity_transfers.md"
-    click n5 "../modules/test_criterion_evidence_contract.md"
-    click n6 "../modules/test_current_workload_transport.md"
-    click n7 "../modules/test_delivery_merge_gate.md"
-    click n8 "../modules/test_delivery_prerequisite_tools.md"
-    click n9 "../modules/test_execution_planning_window.md"
+    click n4 "../modules/test_capacity_adjustments.md"
+    click n5 "../modules/test_capacity_transfers.md"
+    click n6 "../modules/test_criterion_evidence_contract.md"
+    click n7 "../modules/test_current_workload_transport.md"
+    click n8 "../modules/test_delivery_merge_gate.md"
+    click n9 "../modules/test_delivery_prerequisite_tools.md"
     click n10 "../modules/test_execution_planning_window.md"
     click n11 "../modules/test_execution_planning_window.md"
-    click n12 "../modules/test_execution_reconciliation.md"
+    click n12 "../modules/test_execution_planning_window.md"
 ```
 
 ### Summary
@@ -77,6 +77,7 @@ flowchart LR
 |---|---|---|---:|
 | `create_mcp_http_app` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `calendar_edit` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
+| `test_agent_team_reads_and_results_carry_active_adjustments_like_the_rest_list` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 1 |
 | `test_mcp_planning_tools_preview_and_apply_one_receipt` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 1 |
 | `test_mcp_tools_preview_apply_and_withdraw_a_transfer` | call | [test_capacity_transfers](../modules/test_capacity_transfers.md) | 1 |
 | `test_submitted_evidence_matches_rest_mcp_and_ui_fixture` | call | [test_criterion_evidence_contract](../modules/test_criterion_evidence_contract.md) | 1 |
@@ -86,6 +87,5 @@ flowchart LR
 | `cancel_unconfirmable` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `operator_call` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `worker_attest` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
-| `test_reconciliation_uses_operator_and_archived_catalog` | call | [test_execution_reconciliation](../modules/test_execution_reconciliation.md) | 2 |
 
-> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

@@ -15,55 +15,57 @@ sequenceDiagram
     participant p1 as get_client_ip
     participant p2 as get_settings
     participant p3 as _parse_address
-    participant p4 as Settings
-    participant p5 as HTTPException
-    participant p6 as WebIntakeRequest.model_validate
-    participant p7 as service.create_triage_item
-    participant p8 as request.headers.get (backend/app/routers/intake.py:create_web_intake_item)
-    participant p9 as str (backend/app/routers/intake.py:create_web_intake_item)
-    participant p10 as e.detail
-    participant p11 as ip_network
-    participant p12 as trusted
-    participant p13 as request.headers.getlist
-    participant p14 as header.split
+    participant p4 as _note_untrusted_proxy
+    participant p5 as Settings
+    participant p6 as HTTPException
+    participant p7 as WebIntakeRequest.model_validate
+    participant p8 as service.create_triage_item
+    participant p9 as request.headers.get (backend/app/routers/intake.py:create_web_intake_item)
+    participant p10 as str (backend/app/routers/intake.py:create_web_intake_item)
+    participant p11 as e.detail
+    participant p12 as ip_network
+    participant p13 as trusted
+    participant p14 as request.headers.get(…).strip
     participant p15 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p16 as str (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p17 as reversed
+    participant p16 as request.headers.getlist
+    participant p17 as header.split
+    participant p18 as str (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p19 as reversed
     p0->>p1: get_client_ip
     p1->>p2: get_settings
     p1->>p3: _parse_address
-    p2->>p4: Settings
-    p0-->>p5: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p6: WebIntakeRequest.model_validate(raw_data)
-    p0-->>p7: service.create_triage_item(data, authorization_header=authorization, client_ip=client_ip, user_agent=request.headers.get(...))
-    p0-->>p8: request.headers.get (backend/app/routers/intake.py:create_web_intake_item)('User-Agent')
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e)
-    p0-->>p5: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(...))
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e)
-    p0-->>p5: HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(...))
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e)
-    p0-->>p5: HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(...), headers={...})
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e)
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e.retry_after_seconds)
-    p0-->>p5: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.detail(...))
-    p0-->>p10: e.detail
-    p0-->>p5: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p9: str (backend/app/routers/intake.py:create_web_intake_item)(e)
-    p1-->>p11: ip_network(network, strict=False)
-    p1-->>p12: trusted(peer)
-    p1-->>p13: request.headers.getlist('X-Forwarded-For')
-    p1-->>p14: header.split(',')
+    p1->>p4: _note_untrusted_proxy
+    p2->>p5: Settings
+    p0-->>p6: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p7: WebIntakeRequest.model_validate(raw_data)
+    p0-->>p8: service.create_triage_item(data, authorization_header=authorization, client_ip=client_ip, user_agent=request.headers.get(...))
+    p0-->>p9: request.headers.get (backend/app/routers/intake.py:create_web_intake_item)('User-Agent')
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e)
+    p0-->>p6: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(...))
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e)
+    p0-->>p6: HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(...))
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e)
+    p0-->>p6: HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(...), headers={...})
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e)
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e.retry_after_seconds)
+    p0-->>p6: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.detail(...))
+    p0-->>p11: e.detail
+    p0-->>p6: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p10: str (backend/app/routers/intake.py:create_web_intake_item)(e)
+    p1-->>p12: ip_network(network, strict=False)
+    p1-->>p13: trusted(peer)
+    p1-->>p14: request.headers.get(…).strip
+    p1-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For', '')
+    p1-->>p16: request.headers.getlist('X-Forwarded-For')
+    p1-->>p17: header.split(',')
     p1-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
-    p1-->>p16: str (backend/app/services/sess…n_service.py:get_client_ip)(real_ip)
-    p1-->>p17: reversed(entries)
-    p1-->>p12: trusted(address)
-    p1-->>p16: str (backend/app/services/sess…n_service.py:get_client_ip)(address)
-    p1-->>p16: str (backend/app/services/sess…n_service.py:get_client_ip)(address)
+    p1-->>p18: str (backend/app/services/sess…n_service.py:get_client_ip)(real_ip)
+    p1-->>p19: reversed(entries)
 ```
 
-> Call sequence diagram shows 30 of 35 interactions; 5 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 42 interactions; 12 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 17 of 19 (2 omitted); unresolved 9 of 10 (1 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 15 of 19 (4 omitted); unresolved 10 of 16 (6 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -71,7 +73,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/session_service.py:_parse_address` | 7 | - | external | 2 |
 | `backend/app/services/session_service.py:_parse_address` | 7 | - | unresolved | 1 |
+| `backend/app/services/session_service.py:_note_untrusted_proxy` | 14 | - | unresolved | 4 |
 | `backend/app/services/session_service.py:get_client_ip` | 3 | [backend/app/services/session_service.py](../modules/session_service.md) | internal | 2 |
+| `backend/app/services/session_service.py:get_client_ip` | 3 | - | unresolved | 1 |
+| `backend/app/services/session_service.py:get_client_ip` | 3 | - | external | 2 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -82,9 +87,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 7; effect analysis evaluated: 5, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 8; effect analysis evaluated: 6, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 38, emitted: 35, omitted: 3. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 42, emitted: 39, omitted: 3. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -103,7 +108,7 @@ Collector observations for 6 source steps with known totals: observed: 38, emitt
 | `value.strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `trusted` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `request.headers.getlist` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `request.headers.get(…).strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -118,7 +123,7 @@ flowchart LR
     s9["9. value.strip"]
     s10["10. isinstance"]
     s11["11. trusted"]
-    s12["12. request.headers.getlist"]
+    s12["12. request.headers.get(…).strip"]
     s1 -. "WebIntakeRequest.model_validate(raw_data)" .-> s2
     s1 -->|"get_client_ip(request)"| s3
     s3 -. "ip_network(network, strict=False)" .-> s4
@@ -129,7 +134,7 @@ flowchart LR
     s7 -. "value.strip(data not statically known)" .-> s9
     s7 -. "isinstance(address, IPv6Address)" .-> s10
     s3 -. "trusted(peer)" .-> s11
-    s3 -. "request.headers.getlist('X-Forwarded-For')" .-> s12
+    s3 -. "request.headers.get(…).strip(data not statically known)" .-> s12
     click s1 "../modules/routers_intake.md"
     click s3 "../modules/session_service.md"
     click s5 "../modules/config.md"
@@ -152,7 +157,7 @@ flowchart LR
 | `value.strip` | - | - | - | - |
 | `isinstance` | - | - | - | - |
 | `trusted` | - | - | - | - |
-| `request.headers.getlist` | - | - | - | - |
+| `request.headers.get(…).strip` | - | - | - | - |
 
 ### Call data
 
@@ -160,15 +165,15 @@ flowchart LR
 |---|---|---:|---|
 | create_web_intake_item | WebIntakeRequest.model_validate | 49 | `WebIntakeRequest.model_validate(raw_data)` |
 | create_web_intake_item | get_client_ip | 50 | `get_client_ip(request)` |
-| get_client_ip | ip_network | 68 | `ip_network(network, strict=False)` |
-| get_client_ip | get_settings | 68 | `get_settings(data not statically known)` |
+| get_client_ip | ip_network | 106 | `ip_network(network, strict=False)` |
+| get_client_ip | get_settings | 106 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| get_client_ip | _parse_address | 73 | `_parse_address(direct_ip)` |
-| _parse_address | ip_address | 50 | `ip_address(value.strip(...))` |
-| _parse_address | value.strip | 50 | `value.strip(data not statically known)` |
-| _parse_address | isinstance | 53 | `isinstance(address, IPv6Address)` |
-| get_client_ip | trusted | 74 | `trusted(peer)` |
-| get_client_ip | request.headers.getlist | 79 | `request.headers.getlist('X-Forwarded-For')` |
+| get_client_ip | _parse_address | 111 | `_parse_address(direct_ip)` |
+| _parse_address | ip_address | 64 | `ip_address(value.strip(...))` |
+| _parse_address | value.strip | 64 | `value.strip(data not statically known)` |
+| _parse_address | isinstance | 67 | `isinstance(address, IPv6Address)` |
+| get_client_ip | trusted | 112 | `trusted(peer)` |
+| get_client_ip | request.headers.get(…).strip | 113 | `request.headers.get('X-Forwarded-For', '').strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -179,12 +184,12 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `create_web_intake_item` | `WebIntakeRequest.model_validate` | 49 |
-| external_call | `get_client_ip` | `ip_network` | 68 |
-| external_call | `_parse_address` | `ip_address` | 50 |
-| unresolved_call | `_parse_address` | `value.strip` | 50 |
-| external_call | `_parse_address` | `isinstance` | 53 |
-| unresolved_call | `get_client_ip` | `trusted` | 74 |
-| unresolved_call | `get_client_ip` | `request.headers.getlist` | 79 |
+| external_call | `get_client_ip` | `ip_network` | 106 |
+| external_call | `_parse_address` | `ip_address` | 64 |
+| unresolved_call | `_parse_address` | `value.strip` | 64 |
+| external_call | `_parse_address` | `isinstance` | 67 |
+| unresolved_call | `get_client_ip` | `trusted` | 112 |
+| unresolved_call | `get_client_ip` | `request.headers.get('X-Forwarded-For', '').strip` | 113 |
 | step_limit | `create_web_intake_item` | `first 12 steps` | 0 |
 
 ## Behavior

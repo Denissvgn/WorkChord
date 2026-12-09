@@ -20,6 +20,7 @@ Event-based scoped delivery metrics; status dates never supply missing instants.
 | `app.models.task` | `Task` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_PROJECT_TREE_TASKS` |
 | `app.schemas.delivery_metrics` | `DeliveryMetricsResponse`, `DeliveryQueueItem`, `DurationSamples` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `collections` | `defaultdict` |
 | `datetime` | `timedelta` |
@@ -48,7 +49,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (8) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (9) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -56,13 +57,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryMetricsService](../entities/DeliveryMetricsService.md) | 120 | — | — |
+| [DeliveryMetricsService](../entities/DeliveryMetricsService.md) | 121 | — | — |
 
 ## Functions
 

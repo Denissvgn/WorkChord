@@ -1,6 +1,6 @@
 # SupplierRunService
 
-**Location:** `backend/app/services/supplier_run_service.py:155`
+**Location:** `backend/app/services/supplier_run_service.py:165`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_run_service](../modules/supplier_run_service.md)
@@ -28,7 +28,7 @@ _Auto-generated from `SupplierRunService` in `backend/app/services/supplier_run_
 | `refresh_estimates` | *(async)* `(account: SupplierAccount, *, at: datetime, cause: str, actor_id: Optional[int] = None, mark_estimated: bool = False) -> None` | — | Make every window's ``estimated`` equal the open estimates that apply to it; book each change. |
 | `_state_at` | *(async)* `(account: SupplierAccount, window: SupplierQuotaWindow, at: datetime) -> Optional[SupplierQuotaWindowState]` | — | The window instance containing ``at``; a charge never reduces a later instance. |
 | `_book` | *(async)* `(account: SupplierAccount, charge: SupplierRunCharge, *, target: Decimal, kind: str, source_ref: str, at: datetime, basis: Optional[str], estimate: bool, flag: str, state_name: str, snapshot: Optional[dict] = None, details: Optional[dict] = None) -> None` | — | Book ``target`` as the run's total: one ledger entry of the difference to what was booked before. |
-| `convert` | *(async)* `(account: SupplierAccount, report, catalog_entry_id: Optional[int]) -> Conversion` | — | D5 order: reported cost in the account currency, the linked card's list prices, the report's pricing basis. |
+| `convert` | *(async)* `(account: SupplierAccount, report, catalog_entry_id: Optional[int], started_on: Optional[date] = None) -> Conversion` | — | Reported cost in the account currency, then the linked card's list prices, then the report's pricing basis. |
 | `_bounded` | `(conversion: Conversion) -> Conversion` | `@staticmethod` | — |
 | `_actor_account` | *(async)* `(actor_id: int) -> Optional[int]` | — | — |
 | `on_run_started` | *(async)* `(run: AgentRun) -> None` | — | Start the run's charge: its estimate (subscription) or reservation (API) counts from now. |

@@ -1,6 +1,6 @@
 # TriageDuplicateRequest
 
-**Location:** `frontend/src/types/triage.ts:68`
+**Location:** `frontend/src/types/triage.ts:70`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

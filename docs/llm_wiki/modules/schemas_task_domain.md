@@ -32,7 +32,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (21) |
+| Inbound | `backend` (22) |
 | Inbound | `scripts` (1) |
 
 ### External packages
@@ -41,7 +41,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -50,8 +50,10 @@ flowchart LR
 | [TaskAction](../entities/TaskAction.md) | Type alias | 7 | `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit', 'hold_for_merge']` | — |
 | [TaskActionRequest](../entities/TaskActionRequest.md) | Pydantic model | 10 | `BaseModel` | — |
 | [RefusalNextStep](../entities/schemas_task_domain_RefusalNextStep.md) | Pydantic model | 30 | `BaseModel` | What a person or agent may do about a refusal, from the shared refusal catalogue. |
-| [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 40 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
-| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 50 | `BaseModel` | — |
-| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 57 | `BaseModel` | — |
-| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 68 | `BaseModel` | — |
-| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 77 | `BaseModel` | — |
+| [CodedRefusal](../entities/CodedRefusal.md) | Pydantic model | 40 | `BaseModel` | A review or acceptance refused for one specific cause, with the catalogue's next step when it has one. |
+| [CodedRefusalResponse](../entities/CodedRefusalResponse.md) | Pydantic model | 48 | `BaseModel` | The error body of a coded refusal. |
+| [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 54 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
+| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 64 | `BaseModel` | — |
+| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 71 | `BaseModel` | — |
+| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 82 | `BaseModel` | — |
+| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 91 | `BaseModel` | — |

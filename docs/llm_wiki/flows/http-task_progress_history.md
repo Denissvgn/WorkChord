@@ -158,17 +158,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_progress_history | brief_history_page | 384 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
-| brief_history_page | db.get | 358 | `db.get(Task, task_id)` |
-| brief_history_page | HTTPException | 360 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| brief_history_page | require_project | 361 | `require_project(db, task.project_id)` |
+| task_progress_history | brief_history_page | 398 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
+| brief_history_page | db.get | 372 | `db.get(Task, task_id)` |
+| brief_history_page | HTTPException | 374 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| brief_history_page | require_project | 375 | `require_project(db, task.project_id)` |
 | require_project | db.info.get | 124 | `db.info.get('authority')` |
 | require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
 | require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
-| brief_history_page | list | 362 | `list(...)` |
+| brief_history_page | list | 376 | `list(...)` |
 
 ### Boundary effects
 
@@ -178,8 +178,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `brief_history_page` | `db.get` | 358 |
-| external_call | `brief_history_page` | `HTTPException` | 360 |
+| unresolved_call | `brief_history_page` | `db.get` | 372 |
+| external_call | `brief_history_page` | `HTTPException` | 374 |
 | unresolved_call | `require_project` | `db.info.get` | 124 |
 | unresolved_call | `require_project` | `authority.allows` | 129 |
 | step_limit | `task_progress_history` | `first 12 steps` | 0 |

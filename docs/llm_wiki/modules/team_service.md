@@ -34,6 +34,7 @@ Removing a proven unused allocation preserves unrelated task versions. The optio
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids` |
 | `app.sql_semantics` | `portable_case_insensitive_equal` |
 | `app.utils.import_parser` | `parse_team_members_text` |
+| `app.utils.not_found` | `NotFoundError` |
 | `csv` | `csv` |
 | `datetime` | `date` |
 | `io` | `StringIO` |
@@ -64,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (18) |
+| Outbound | `backend` (19) |
 
 ### External packages
 
@@ -72,10 +73,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TeamService](../entities/TeamService.md) | 46 | — | Service for team member operations. |
+| [TeamService](../entities/TeamService.md) | 47 | — | Service for team member operations. |

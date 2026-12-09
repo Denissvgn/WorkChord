@@ -1,6 +1,6 @@
 # LLMService
 
-**Location:** `backend/app/services/llm_service.py:54`
+**Location:** `backend/app/services/llm_service.py:120`
 **Kind:** Class
 **Bases:** —
 **Module:** [llm_service](../modules/llm_service.md)
@@ -61,6 +61,7 @@ Service for LLM-powered features.
 | `_schedule_recommendations` | `(scheduled: list[SchedulingDecision], delayed: list[SchedulingDecision], overdue: list[SchedulingDecision], reordered: list[SchedulingDecision], workload_issues: list[WorkloadIssue], language: LanguageCode) -> list[str]` | — | Derive stable recommendations from scheduler output. |
 | `_enhance_explanation` | *(async)* `(decisions: list[SchedulingDecision], workload_issues: list[WorkloadIssue], language: LanguageCode) -> Optional[LLMCallResult]` | — | Use LLM to enhance schedule explanation. |
 | `_call_llm` | *(async)* `(prompt: str) -> str` | — | Call LLM API. |
+| `request_body` | `(prompt: str, *, with_temperature: bool = True) -> dict[str, Any]` | — | Build the chat completion request body from the service settings. |
 | `_call_llm_result` | *(async)* `(prompt: str) -> LLMCallResult` | — | Call LLM API and preserve OpenAI-compatible finish metadata. |
 
 ## Relationships
@@ -112,7 +113,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [llm_service](../modules/llm_service.md) | 45 | — |
+| [llm_service](../modules/llm_service.md) | 46 | — |
 
 ### References
 
@@ -131,4 +132,4 @@ flowchart LR
 | `get_llm_service` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 | `LLMService.from_runtime` | call | [llm_service](../modules/llm_service.md) | 1 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # TaskBriefService
 
-**Location:** `backend/app/services/task_brief_service.py:249`
+**Location:** `backend/app/services/task_brief_service.py:250`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_brief_service](../modules/task_brief_service.md)

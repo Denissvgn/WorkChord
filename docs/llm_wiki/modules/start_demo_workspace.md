@@ -27,6 +27,7 @@ kept and its path is printed.
 | `app.demo_mode` | `DEMO_ADMIN_API_KEY` |
 | `argparse` | `argparse` |
 | `datetime` | `datetime` |
+| `importlib.util` | `importlib.util` |
 | `os` | `os` |
 | `pathlib` | `Path` |
 | `shlex` | `shlex` |
@@ -68,12 +69,15 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [StopRequest](../entities/StopRequest.md) | 149 | — | A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread. |
+| [StopRequest](../entities/StopRequest.md) | 192 | — | A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `find_uv` | `() -> Optional[str]` | — | The uv executable on PATH or beside this interpreter, or None. |
+| `backend_command` | `(script: str, arguments: list[str]) -> list[str]` | — | The command that runs this script in the backend project's environment. |
+| `reexec_in_backend_environment` | `(arguments: list[str], environ: Optional[dict] = None, execv = os.execv, dependencies_present: Optional[bool] = None) -> None` | — | Run again through uv in the backend environment when the backend dependencies are missing. |
 | `demo_environment` | `(data_dir: Path, backend_port: int, frontend_port: int, skills_dir: Path) -> dict` | — | The process environment of every demo command: fixed values, and nothing inherited that selects data or keys. |
 | `local_admin_code_command` | `(environment: dict) -> list[str]` | — | The command that issues a local admin code for this demo database, with nothing inherited from the caller's shell. |
 | `local_admin_code_shell_command` | `(environment: dict, cwd: Path) -> str` | — | The same command as one line to copy into a terminal. |

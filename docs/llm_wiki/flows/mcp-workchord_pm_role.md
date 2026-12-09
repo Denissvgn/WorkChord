@@ -2,7 +2,7 @@
 
 **Entry point:** `workchord_pm_role` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 15 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [not_found](../modules/not_found.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -97,7 +98,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 266 interactions; 236 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 126 (125 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 53 (52 omitted); unresolved 1 of 126 (125 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | external | 4 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 87; effect analysis evaluated: 61, partial: 0, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 88; effect analysis evaluated: 61, partial: 0, unavailable: 27. Counts include steps omitted from the displayed trace.
 
 Collector observations for 61 source steps with known totals: observed: 236, emitted: 236, omitted: 0. Unavailable totals are excluded.
 
@@ -218,34 +219,34 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_pm_role | _skill_bundle_prompt | 3295 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
-| _skill_bundle_prompt | _agent_context | 477 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 313 | `_current_agent_key(data not statically known)` |
-| _current_agent_key | _http_agent_key.get | 211 | `_http_agent_key.get(data not statically known)` |
-| _current_agent_key | os.getenv | 211 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 315 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 316 | `_open_db_session(data not statically known)` |
-| _open_db_session | _session_factory | 192 | `_session_factory(data not statically known)` |
-| _open_db_session | hasattr | 193 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 317 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 112 | `current_command(db)` |
+| workchord_pm_role | _skill_bundle_prompt | 3308 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
+| _skill_bundle_prompt | _agent_context | 479 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 314 | `_current_agent_key(data not statically known)` |
+| _current_agent_key | _http_agent_key.get | 212 | `_http_agent_key.get(data not statically known)` |
+| _current_agent_key | os.getenv | 212 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _agent_context | MCPAuthError | 316 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 317 | `_open_db_session(data not statically known)` |
+| _open_db_session | _session_factory | 193 | `_session_factory(data not statically known)` |
+| _open_db_session | hasattr | 194 | `hasattr(session_context, '__aenter__')` |
+| _agent_context | command_transaction | 318 | `command_transaction(db, mode=...)` |
+| command_transaction | current_command | 117 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.getenv` | `_current_agent_key` | 211 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 153 |
-| mutation | `db.info.pop` | `command_transaction` | 154 |
-| mutation | `db.info.pop` | `command_transaction` | 156 |
+| environment_read | `os.getenv` | `_current_agent_key` | 212 |
+| mutation | `db.info.pop` | `command_transaction` | 145 |
+| mutation | `db.info.pop` | `command_transaction` | 158 |
+| mutation | `db.info.pop` | `command_transaction` | 159 |
+| mutation | `db.info.pop` | `command_transaction` | 161 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_open_db_session` | `_session_factory` | 192 |
-| external_call | `_open_db_session` | `hasattr` | 193 |
+| unresolved_call | `_open_db_session` | `_session_factory` | 193 |
+| external_call | `_open_db_session` | `hasattr` | 194 |
 | step_limit | `workchord_pm_role` | `first 12 steps` | 0 |
 | truncated_flow | `workchord_pm_role` | `depth limit` | 0 |
 

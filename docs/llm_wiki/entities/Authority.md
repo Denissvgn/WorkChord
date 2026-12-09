@@ -96,7 +96,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `resolve_http_identity` | call | [http_authority](../modules/http_authority.md) | 4 |
+| `resolve_http_identity` | call | [http_authority](../modules/http_authority.md) | 5 |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
 | `bind_verified_system` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `IdentityService.context` | call | [identity_service](../modules/identity_service.md) | 1 |
@@ -109,4 +109,4 @@ flowchart LR
 | `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
 | `as_authority` | type_reference | [support_authority](../modules/support_authority.md) | — |
 
-> References: showing 12 of 128 logical references; 116 omitted by the 12-row generated summary limit.
+> References: showing 12 of 131 logical references; 119 omitted by the 12-row generated summary limit.

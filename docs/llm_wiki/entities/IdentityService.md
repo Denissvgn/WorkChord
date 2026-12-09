@@ -39,18 +39,18 @@ OIDC authorization-code sign-in verifies PKCE, browser-bound state, nonce, RS256
 ```mermaid
 flowchart LR
     n0["IdentityService (backend/app/services/identity_service.py)"]
-    n1["resolve_http_identity (backend/app/http_authority.py)"]
-    n2["_admin_read_context (backend/app/mcp_server.py)"]
-    n3["_agent_context (backend/app/mcp_server.py)"]
-    n4["require_agent_skill_bundle_access (backend/app/routers/agent_skill_bundles.py)"]
-    n5["agent_admin_session (backend/app/routers/identity.py)"]
-    n6["callback (backend/app/routers/identity.py)"]
-    n7["cleanup (backend/app/routers/identity.py)"]
-    n8["elevate (backend/app/routers/identity.py)"]
-    n9["login (backend/app/routers/identity.py)"]
-    n10["native_token (backend/app/routers/identity.py)"]
-    n11["transfer_guest (backend/app/routers/identity.py)"]
-    n12["AgentWorkService._rework_worker_blocker (backend/app/services/agent_work_service.py)"]
+    n1["_seed_delivery (backend/app/cli/demo_workspace.py)"]
+    n2["resolve_http_identity (backend/app/http_authority.py)"]
+    n3["_admin_read_context (backend/app/mcp_server.py)"]
+    n4["_agent_context (backend/app/mcp_server.py)"]
+    n5["require_agent_skill_bundle_access (backend/app/routers/agent_skill_bundles.py)"]
+    n6["agent_admin_session (backend/app/routers/identity.py)"]
+    n7["callback (backend/app/routers/identity.py)"]
+    n8["cleanup (backend/app/routers/identity.py)"]
+    n9["elevate (backend/app/routers/identity.py)"]
+    n10["login (backend/app/routers/identity.py)"]
+    n11["native_token (backend/app/routers/identity.py)"]
+    n12["transfer_guest (backend/app/routers/identity.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -64,18 +64,18 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/identity_service.md"
-    click n1 "../modules/http_authority.md"
-    click n2 "../modules/mcp_server.md"
+    click n1 "../modules/demo_workspace.md"
+    click n2 "../modules/http_authority.md"
     click n3 "../modules/mcp_server.md"
-    click n4 "../modules/agent_skill_bundles.md"
-    click n5 "../modules/routers_identity.md"
+    click n4 "../modules/mcp_server.md"
+    click n5 "../modules/agent_skill_bundles.md"
     click n6 "../modules/routers_identity.md"
     click n7 "../modules/routers_identity.md"
     click n8 "../modules/routers_identity.md"
     click n9 "../modules/routers_identity.md"
     click n10 "../modules/routers_identity.md"
     click n11 "../modules/routers_identity.md"
-    click n12 "../modules/agent_work_service.md"
+    click n12 "../modules/routers_identity.md"
 ```
 
 ### Summary
@@ -88,6 +88,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_delivery` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `resolve_http_identity` | call | [http_authority](../modules/http_authority.md) | 1 |
 | `_admin_read_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_agent_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
@@ -99,6 +100,5 @@ flowchart LR
 | `login` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `native_token` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
-| `AgentWorkService._rework_worker_blocker` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.
+> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.

@@ -26,6 +26,7 @@ flowchart LR
     n3["backend/app/schemas/saved_view.py"]
     n4["backend/app/services/saved_view_service.py"]
     n5["backend/tests/test_saved_view_service.py"]
+    n6["backend/tests/test_triage_label_filter.py"]
     n0 --> n3
     n0 --> n4
     n1 --> n3
@@ -34,12 +35,16 @@ flowchart LR
     n4 --> n3
     n5 --> n3
     n5 --> n4
+    n6 --> n0
+    n6 --> n3
+    n6 --> n4
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/saved_views.md"
     click n2 "../modules/schemas___init__.md"
     click n3 "../modules/schemas_saved_view.md"
     click n4 "../modules/saved_view_service.md"
     click n5 "../modules/test_saved_view_service.md"
+    click n6 "../modules/test_triage_label_filter.md"
 ```
 
 ### Internal neighbors
@@ -51,6 +56,7 @@ flowchart LR
 | Inbound | [schemas___init__](../modules/schemas___init__.md) |
 | Inbound | [saved_view_service](../modules/saved_view_service.md) |
 | Inbound | [test_saved_view_service](../modules/test_saved_view_service.md) |
+| Inbound | [test_triage_label_filter](../modules/test_triage_label_filter.md) |
 
 ### External packages
 

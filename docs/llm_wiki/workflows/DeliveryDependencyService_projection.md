@@ -1,7 +1,7 @@
 # DeliveryDependencyService_projection
 
 **Entry point:** `delivery_dependency_service.DeliveryDependencyService.projection`
-**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_delivery_dependency](../modules/models_delivery_dependency.md)
+**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_delivery_dependency](../modules/models_delivery_dependency.md), [not_found](../modules/not_found.md)
 
 > Each delivery prerequisite of a task, whether it is ready, and why not.
 
@@ -16,9 +16,10 @@ iteration that requires merged prerequisites, needs its merge either way.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `app_authority.require_project`
-2. `models_delivery_dependency.DeliveryDependency`
-3. `accepted_prerequisites.awaiting_merge_approval`
+1. `not_found.NotFoundError`
+2. `app_authority.require_project`
+3. `models_delivery_dependency.DeliveryDependency`
+4. `accepted_prerequisites.awaiting_merge_approval`
 
 ## Touches
 
@@ -26,6 +27,7 @@ iteration that requires merged prerequisites, needs its merge either way.
 - [app_authority](../modules/app_authority.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
+- [not_found](../modules/not_found.md)
 
 ## Behavior
 

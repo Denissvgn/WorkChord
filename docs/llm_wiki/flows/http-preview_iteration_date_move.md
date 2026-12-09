@@ -79,10 +79,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_iteration_date_move | IterationDateMoveService(…).preview | 171 | `IterationDateMoveService(db).preview(iteration_id, data)` |
-| preview_iteration_date_move | IterationDateMoveService | 171 | `IterationDateMoveService(db)` |
-| preview_iteration_date_move | HTTPException | 173 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| preview_iteration_date_move | str | 173 | `str(e)` |
+| preview_iteration_date_move | IterationDateMoveService(…).preview | 172 | `IterationDateMoveService(db).preview(iteration_id, data)` |
+| preview_iteration_date_move | IterationDateMoveService | 172 | `IterationDateMoveService(db)` |
+| preview_iteration_date_move | HTTPException | 174 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| preview_iteration_date_move | str | 174 | `str(e)` |
 
 ### Boundary effects
 
@@ -92,8 +92,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `preview_iteration_date_move` | `IterationDateMoveService(db).preview` | 171 |
-| external_call | `preview_iteration_date_move` | `HTTPException` | 173 |
+| unresolved_call | `preview_iteration_date_move` | `IterationDateMoveService(db).preview` | 172 |
+| external_call | `preview_iteration_date_move` | `HTTPException` | 174 |
 
 ## Behavior
 

@@ -52,6 +52,7 @@ Generic task events reserve the review evidence issue and revocation names for t
 | `app.services.task_routing_service` | `enforce_routing` |
 | `app.services.task_status_service` | `TaskStatusService` |
 | `app.services.work_metrics` | `task_signals`, `task_signals` |
+| `app.utils.not_found` | `NotFoundError` |
 | `datetime` | `date` |
 | `json` | `json`, `json`, `json` |
 | `sqlalchemy` | `and_`, `or_`, `select`, `update`, `delete`, `update` |
@@ -81,7 +82,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (89) |
 | Inbound | `scripts` (2) |
-| Outbound | `backend` (32) |
+| Outbound | `backend` (33) |
 
 ### External packages
 
@@ -89,11 +90,11 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 113 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 114 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskVersionConflictError](../entities/TaskVersionConflictError.md) | 50 | `RuntimeError` | Raised when an optimistic task write no longer matches the stored version. |
-| [TaskService](../entities/TaskService.md) | 71 | — | Service for task operations. |
+| [TaskVersionConflictError](../entities/TaskVersionConflictError.md) | 51 | `RuntimeError` | Raised when an optimistic task write no longer matches the stored version. |
+| [TaskService](../entities/TaskService.md) | 72 | — | Service for task operations. |

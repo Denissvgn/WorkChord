@@ -1,6 +1,6 @@
 # AuthorityClient
 
-**Location:** `backend/tests/support/authority.py:108`
+**Location:** `backend/tests/support/authority.py:128`
 **Kind:** Class
 **Bases:** —
 **Module:** [support_authority](../modules/support_authority.md)
@@ -17,7 +17,7 @@ A client wrapper that sends every request as one registered authority.
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(client: httpx.AsyncClient, authority: Authority, key: str)` | — | — |
+| `__init__` | `(client: httpx.AsyncClient, authority: Authority, key: str, agent_key: str \| None = None)` | — | — |
 | `request` | *(async)* `(method: str, url: str, *, headers: Mapping[str, str] \| None = None, **kwargs: Any) -> httpx.Response` | — | — |
 | `get` | *(async)* `(url: str, **kwargs: Any) -> httpx.Response` | — | — |
 | `head` | *(async)* `(url: str, **kwargs: Any) -> httpx.Response` | — | — |

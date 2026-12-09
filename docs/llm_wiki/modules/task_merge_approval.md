@@ -43,8 +43,9 @@ flowchart LR
     n6["backend/app/utils/time.py"]
     n7["backend/tests/migrations/test_person_merge_approval_migration.py"]
     n8["backend/tests/test_delivery_merge_gate.py"]
-    n9["backend/tests/test_held_acceptance.py"]
-    n10["backend/tests/test_start_on_accepted_prerequisite.py"]
+    n9["backend/tests/test_demo_workspace.py"]
+    n10["backend/tests/test_held_acceptance.py"]
+    n11["backend/tests/test_start_on_accepted_prerequisite.py"]
     n1 --> n2
     n2 --> n0
     n2 --> n6
@@ -63,10 +64,13 @@ flowchart LR
     n8 --> n6
     n9 --> n0
     n9 --> n2
-    n9 --> n8
+    n9 --> n6
+    n10 --> n0
     n10 --> n2
-    n10 --> n3
-    n10 --> n6
+    n10 --> n8
+    n11 --> n2
+    n11 --> n3
+    n11 --> n6
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/task_merge_approval.md"
@@ -76,8 +80,9 @@ flowchart LR
     click n6 "../modules/time.md"
     click n7 "../modules/test_person_merge_approval_migration.md"
     click n8 "../modules/test_delivery_merge_gate.md"
-    click n9 "../modules/test_held_acceptance.md"
-    click n10 "../modules/test_start_on_accepted_prerequisite.md"
+    click n9 "../modules/test_demo_workspace.md"
+    click n10 "../modules/test_held_acceptance.md"
+    click n11 "../modules/test_start_on_accepted_prerequisite.md"
 ```
 
 ### Internal neighbors
@@ -90,6 +95,7 @@ flowchart LR
 | Inbound | [merge_approval_service](../modules/merge_approval_service.md) |
 | Inbound | [test_person_merge_approval_migration](../modules/test_person_merge_approval_migration.md) |
 | Inbound | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) |
+| Inbound | [test_demo_workspace](../modules/test_demo_workspace.md) |
 | Inbound | [test_held_acceptance](../modules/test_held_acceptance.md) |
 | Inbound | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) |
 | Outbound | [app_database](../modules/app_database.md) |

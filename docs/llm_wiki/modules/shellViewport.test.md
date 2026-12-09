@@ -26,7 +26,7 @@ _Auto-generated from `frontend/src/components/layout/shellViewport.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `planningSummaryMock`, `scopeServiceMocks`, `css` |
-| Module calls | `planningSummaryMock = hoisted`, `scopeServiceMocks = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `css = readFileSync`, `describe` |
+| Module calls | `planningSummaryMock = hoisted`, `scopeServiceMocks = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `css = readFileSync`, `describe`, `describe` |
 
 ## Local dependency map
 

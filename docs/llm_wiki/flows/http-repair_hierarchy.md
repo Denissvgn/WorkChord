@@ -208,16 +208,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| repair_hierarchy | HierarchyRepairService | 264 | `HierarchyRepairService(db)` |
-| repair_hierarchy | HierarchyRepairService.audit | 266 | `service.audit(iteration_id, after_id=data.after_id, limit=data.limit)` |
+| repair_hierarchy | HierarchyRepairService | 268 | `HierarchyRepairService(db)` |
+| repair_hierarchy | HierarchyRepairService.audit | 270 | `service.audit(iteration_id, after_id=data.after_id, limit=data.limit)` |
 | HierarchyRepairService.audit | require_operator | 19 | `require_operator(self.db)` |
 | require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
-| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | require_operator | db.info.get | 140 | `db.info.get('authority')` |
 
 ### Boundary effects

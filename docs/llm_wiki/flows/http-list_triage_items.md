@@ -13,7 +13,7 @@
 sequenceDiagram
     participant p0 as list_triage_items
     participant p1 as service.list_items
-    p0-->>p1: service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)
+    p0-->>p1: service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, labels=labels, limit=limit, offset=offset)
 ```
 
 > Call sequence diagram shows 1 of 1 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
@@ -27,17 +27,24 @@ sequenceDiagram
 
 ### Analysis coverage
 
-**Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
+**Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 1; effect analysis evaluated: 1, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 1; effect analysis evaluated: 0, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
+Collector observations for 1 source steps with known totals: observed: 10, emitted: 9, omitted: 1. Unavailable totals are excluded.
+
+- Effect collector omitted observations before flow assembly; displayed effects are partial.
+
+| Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
+|---|---|---|---|---:|---:|---:|
+| `list_triage_items` | `available` | `partial` | `available` | `10` | `9` | `1` |
+| `service.list_items` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. list_triage_items"]
     s2["2. service.list_items"]
-    s1 -. "service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)" .-> s2
+    s1 -. "service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, labels=labels, limit=limit, offset=offset)" .-> s2
     click s1 "../modules/routers_triage.md"
 ```
 
@@ -45,14 +52,14 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `list_triage_items` | `service: Annotated[TriageService, Depends(get_triage_service)]`, `active: Annotated[Optional[bool], Query()]`, `statuses: Annotated[Optional[list[TriageItemStatus]], Query(alias='status')]`, `q: Optional[str]`, `source: Optional[str]`, `needs_details: Optional[bool]`, `limit: int`, `offset: int` | - | - | `...` |
+| `list_triage_items` | `service: Annotated[TriageService, Depends(get_triage_service)]`, `active: Annotated[Optional[bool], Query()]`, `statuses: Annotated[Optional[list[TriageItemStatus]], Query(alias='status')]`, `q: Optional[str]`, `source: Optional[str]`, `needs_details: Optional[bool]`, `labels: Annotated[Optional[list[str]], Query(alias='label', description='Only items holding this label, compared exactly; repeat for several, and an item must hold all of them. Combines with the other filters before limit and offset.')]`, `limit: int` | - | - | `...` |
 | `service.list_items` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_triage_items | service.list_items | 99 | `service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)` |
+| list_triage_items | service.list_items | 106 | `service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, labels=labels, limit=limit, offset=offset)` |
 
 ### Boundary effects
 
@@ -62,7 +69,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_triage_items` | `service.list_items` | 99 |
+| unresolved_call | `list_triage_items` | `service.list_items` | 106 |
 
 ## Behavior
 

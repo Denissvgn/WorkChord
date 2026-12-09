@@ -2,7 +2,7 @@
 
 **Entry point:** `preview_prerequisite_policy` (`http`)
 **Source:** [iterations](../modules/iterations.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), and 17 more
 
 **Complete modules touched:**
 
@@ -19,6 +19,7 @@
 - [iterations](../modules/iterations.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
+- [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
@@ -98,7 +99,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 367 interactions; 337 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 30 | - | unresolved | 24 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 83; effect analysis evaluated: 62, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 84; effect analysis evaluated: 62, partial: 1, unavailable: 21. Counts include steps omitted from the displayed trace.
 
 Collector observations for 63 source steps with known totals: observed: 341, emitted: 335, omitted: 6. Unavailable totals are excluded.
 
@@ -199,17 +200,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_prerequisite_policy | IterationService.get_by_id | 189 | `IterationService(db).get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 356 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 362 | `result.scalar_one_or_none(data not statically known)` |
-| preview_prerequisite_policy | IterationService | 189 | `IterationService(db)` |
-| preview_prerequisite_policy | HTTPException | 191 | `HTTPException(status_code=404, detail='Iteration not found')` |
+| preview_prerequisite_policy | IterationService.get_by_id | 190 | `IterationService(db).get_by_id(iteration_id)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 355 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 358 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 363 | `result.scalar_one_or_none(data not statically known)` |
+| preview_prerequisite_policy | IterationService | 190 | `IterationService(db)` |
+| preview_prerequisite_policy | HTTPException | 192 | `HTTPException(status_code=404, detail='Iteration not found')` |
 
 ### Boundary effects
 
@@ -219,15 +220,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
-| external_call | `IterationService.get_by_id` | `select` | 354 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
+| external_call | `IterationService.get_by_id` | `select` | 355 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 357 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 362 |
-| external_call | `preview_prerequisite_policy` | `HTTPException` | 191 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 363 |
+| external_call | `preview_prerequisite_policy` | `HTTPException` | 192 |
 | step_limit | `preview_prerequisite_policy` | `first 12 steps` | 0 |
 | truncated_flow | `preview_prerequisite_policy` | `depth limit` | 0 |
 

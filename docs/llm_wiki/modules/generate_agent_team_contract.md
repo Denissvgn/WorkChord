@@ -4,7 +4,10 @@
 
 ## Description
 
-Generate the published JSON Schema for the portable agent-team master.
+Generate the JSON Schema for the portable agent-team master on demand.
+
+The schema is not committed to the repository: pass --output to write it where it is
+needed, such as a temporary folder.
 
 ## Imports
 
@@ -45,6 +48,6 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `parse_args` | `() -> argparse.Namespace` | — | — |
+| `parse_args` | `(argv: list[str] \| None = None) -> argparse.Namespace` | — | — |
 | `rendered_schema` | `() -> bytes` | — | — |
-| `main` | `() -> int` | — | — |
+| `main` | `(argv: list[str] \| None = None) -> int` | — | — |

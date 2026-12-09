@@ -51,6 +51,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService`, `TeamService`, `TeamService` |
 | `app.services.work_metrics` | `included_work_ids`, `working_today`, `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES` |
+| `app.utils.not_found` | `NotFoundError` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `re` | `re` |
@@ -79,7 +80,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (35) |
-| Outbound | `backend` (31) |
+| Outbound | `backend` (32) |
 
 ### External packages
 
@@ -87,14 +88,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 64 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 41 | — | Computed iteration row for a series create request. |
-| [IterationService](../entities/IterationService.md) | 56 | — | Service for iteration operations. |
+| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 42 | — | Computed iteration row for a series create request. |
+| [IterationService](../entities/IterationService.md) | 57 | — | Service for iteration operations. |
 
 ## Functions
 

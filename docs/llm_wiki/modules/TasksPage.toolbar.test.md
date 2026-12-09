@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.toolbar.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `workScopeMock`, `iterationServiceMock`, `taskServiceMock`, `savedViewServiceMock`, `css`, `ana`, `TASKS`, `anaPlannedView`, `LAYOUT_PROPERTIES`, `SIDES` |
-| Module calls | `workScopeMock = hoisted`, `iterationServiceMock = hoisted`, `taskServiceMock = hoisted`, `savedViewServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `css = readFileSync`, `describe`, `passStyles = Map`, `describe` |
+| Module calls | `workScopeMock = hoisted`, `iterationServiceMock = hoisted`, `taskServiceMock = hoisted`, `savedViewServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `css = readFileSync`, `describe`, `passStyles = Map`, `describe`, `describe` |
 
 ## Local dependency map
 

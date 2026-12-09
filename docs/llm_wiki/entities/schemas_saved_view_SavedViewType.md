@@ -37,6 +37,7 @@ flowchart LR
     n8["SavedViewService.normalize_filters (backend/app/services/saved_view_service.py)"]
     n9["SavedViewService.normalize_sort (backend/app/services/saved_view_service.py)"]
     n10["backend/tests/test_saved_view_service.py"]
+    n11["backend/tests/test_triage_label_filter.py"]
     n0 --> n1
     n0 --> n2
     n3 --> n0
@@ -47,6 +48,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_saved_view.md"
     click n3 "../modules/mcp_agent_tools.md"
     click n4 "../modules/saved_views.md"
@@ -56,6 +58,7 @@ flowchart LR
     click n8 "../modules/saved_view_service.md"
     click n9 "../modules/saved_view_service.md"
     click n10 "../modules/test_saved_view_service.md"
+    click n11 "../modules/test_triage_label_filter.md"
 ```
 
 ### Summary
@@ -83,3 +86,4 @@ flowchart LR
 | `SavedViewService.normalize_filters` | type_reference | [saved_view_service](../modules/saved_view_service.md) | — |
 | `SavedViewService.normalize_sort` | type_reference | [saved_view_service](../modules/saved_view_service.md) | — |
 | `test_saved_view_service` | import | [test_saved_view_service](../modules/test_saved_view_service.md) | — |
+| `test_triage_label_filter` | import | [test_triage_label_filter](../modules/test_triage_label_filter.md) | — |

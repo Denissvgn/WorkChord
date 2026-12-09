@@ -1,6 +1,6 @@
 # CommandState
 
-**Location:** `backend/app/commands.py:13`
+**Location:** `backend/app/commands.py:15`
 **Kind:** Class
 **Bases:** —
 **Module:** [commands](../modules/commands.md)
@@ -30,6 +30,7 @@ _Auto-generated from `CommandState` in `backend/app/commands.py`._
 | `owner_acceptance_tasks` | `set[int]` | `field(default_factory=set)` | — |
 | `evidence_returns` | `set[tuple[int, int]]` | `field(default_factory=set)` | — |
 | `postponement_transitions` | `set[int]` | `field(default_factory=set)` | — |
+| `reopened_tasks` | `set[int]` | `field(default_factory=set)` | — |
 | `routing_checks` | `dict[int, Any]` | `field(default_factory=dict)` | — |
 | `planning_revision` | `int \| None` | `None` | — |
 
@@ -56,7 +57,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [commands](../modules/commands.md) | 0 | `backlog_projects`, `dispatch_queue_revisions`, `evidence_returns`, `failed`, `iterations`, `missing_revision_observations`, `mode`, `owner_acceptance_overrides`, `owner_acceptance_tasks`, `planning_revision`, `postponement_transitions`, `routing_checks` |
+| [commands](../modules/commands.md) | 0 | `backlog_projects`, `dispatch_queue_revisions`, `evidence_returns`, `failed`, `iterations`, `missing_revision_observations`, `mode`, `owner_acceptance_overrides`, `owner_acceptance_tasks`, `planning_revision`, `postponement_transitions`, `reopened_tasks` |
 
 ### References
 

@@ -96,4 +96,4 @@ flowchart LR
 | `refuse_agent_session_writes` | call | [http_authority](../modules/http_authority.md) | 1 |
 | `request_integrity_refusal` | call | [http_authority](../modules/http_authority.md) | 2 |
 
-> References: showing 12 of 156 logical references; 144 omitted by the 12-row generated summary limit.
+> References: showing 12 of 159 logical references; 147 omitted by the 12-row generated summary limit.

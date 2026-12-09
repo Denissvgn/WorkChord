@@ -125,7 +125,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FakeProvider](../entities/FakeProvider.md) | 30 | — | — |
+| [FakeProvider](../entities/test_iteration_publish_FakeProvider.md) | 30 | — | — |
 | [FakeWorkChord](../entities/FakeWorkChord.md) | 61 | — | — |
 
 ## Functions

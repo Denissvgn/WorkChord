@@ -52,17 +52,17 @@ flowchart LR
     n0["AgentTaskAssignment (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/authority.py"]
-    n3["backend/app/models/__init__.py"]
-    n4["backend/app/models/task.py"]
-    n5["backend/app/models/task_acceptance.py"]
-    n6["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
-    n7["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
-    n10["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
-    n11["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
-    n12["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService.validate_assignment_selection (backend/app/services/agent_routing_service.py)"]
+    n3["_seed_delivery (backend/app/cli/demo_workspace.py)"]
+    n4["backend/app/models/__init__.py"]
+    n5["backend/app/models/task.py"]
+    n6["backend/app/models/task_acceptance.py"]
+    n7["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
+    n8["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
+    n11["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
+    n12["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
+    n13["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,13 +79,13 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_authority.md"
-    click n3 "../modules/models___init__.md"
-    click n4 "../modules/models_task.md"
-    click n5 "../modules/task_acceptance.md"
-    click n6 "../modules/agent_model_catalog_service.md"
+    click n3 "../modules/demo_workspace.md"
+    click n4 "../modules/models___init__.md"
+    click n5 "../modules/models_task.md"
+    click n6 "../modules/task_acceptance.md"
     click n7 "../modules/agent_model_catalog_service.md"
     click n8 "../modules/agent_model_catalog_service.md"
-    click n9 "../modules/agent_routing_service.md"
+    click n9 "../modules/agent_model_catalog_service.md"
     click n10 "../modules/agent_routing_service.md"
     click n11 "../modules/agent_routing_service.md"
     click n12 "../modules/agent_routing_service.md"
@@ -109,6 +109,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `authority` | import | [app_authority](../modules/app_authority.md) | — |
+| `_seed_delivery` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
@@ -119,6 +120,5 @@ flowchart LR
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._task_global_blockers` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentRoutingService.validate_assignment_selection` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 159 logical references; 147 omitted by the 12-row generated summary limit.
+> References: showing 12 of 160 logical references; 148 omitted by the 12-row generated summary limit.

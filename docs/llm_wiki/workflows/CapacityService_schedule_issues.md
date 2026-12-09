@@ -12,6 +12,10 @@ advisory ``committed_capacity_preexisting``. Overflow the publish adds still ref
 ``baseline_overrides`` maps task ids to the baseline dates a publish would save, so that
 a preview checks the commitments the publish will check.
 
+Days before today are never re-checked for committed overflow: a running iteration is
+checked from today, an iteration that has not started from its start, and an ended
+iteration on no day, so a late publish or correction is not refused for past days.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->

@@ -26,6 +26,7 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../common/Textarea` | `Textarea` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../gantt/unscheduledReason` | `unscheduledReasonText` | — | compiler-dependent |
 | `./CapacityIssueList` | `CapacityIssueList` | — | compiler-dependent |
@@ -39,6 +40,8 @@ _Auto-generated from `frontend/src/components/planning/PlanScheduleSection.tsx`.
 | Signal | Values |
 |--------|--------|
 | Exports | `PlanScheduleSection` |
+| Constants | `ADVISORY_CAPACITY_ISSUE_CODES`, `COMMITTED_OVERFLOW`, `REBASELINE_REASON_MIN_LENGTH` |
+| Module calls | `ADVISORY_CAPACITY_ISSUE_CODES = Set` |
 
 ## Local dependency map
 
@@ -61,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -69,13 +72,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 26 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
+| [ListedTask](../entities/PlanScheduleSection_ListedTask.md) | Type alias | 43 | `Pick<Task, 'id' \| 'start_date' \| 'end_date' \| 'is_deferred' \| 'effective_is_deferred'> & { children?: ListedTask[] }` | — |
 
 ## Functions
 

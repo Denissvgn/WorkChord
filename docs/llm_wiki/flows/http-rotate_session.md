@@ -191,15 +191,15 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | rotate_session (backend/app/routers/session.py) | rotate_session (backend/app/services/session_service.py) | 33 | `session_service.rotate_session(db, current_session, response)` |
-| rotate_session (backend/app/services/session_service.py) | require_identity_writes | 231 | `require_identity_writes(data not statically known)` |
+| rotate_session (backend/app/services/session_service.py) | require_identity_writes | 271 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| rotate_session (backend/app/services/session_service.py) | as_utc | 232 | `as_utc(session.expires_at)` |
+| rotate_session (backend/app/services/session_service.py) | as_utc | 272 | `as_utc(session.expires_at)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| rotate_session (backend/app/services/session_service.py) | utc_now | 232 | `utc_now(data not statically known)` |
+| rotate_session (backend/app/services/session_service.py) | utc_now | 272 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
 
 ### Boundary effects

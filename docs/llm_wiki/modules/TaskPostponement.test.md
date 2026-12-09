@@ -19,13 +19,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskPostponement.test.tsx`._
 | `./TaskWorkPanel` | `TaskWorkPanel` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 11; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `base`, `postponed` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `beforeEach`, `describe`, `describe`, `describe` |
+| Module calls | `mock`, `mock`, `beforeEach`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

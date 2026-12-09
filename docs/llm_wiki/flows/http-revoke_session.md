@@ -143,16 +143,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | revoke_session (backend/app/routers/session.py) | revoke_session (backend/app/services/session_service.py) | 43 | `session_service.revoke_session(db, current_session, response)` |
-| revoke_session (backend/app/services/session_service.py) | utc_now | 264 | `utc_now(data not statically known)` |
+| revoke_session (backend/app/services/session_service.py) | utc_now | 304 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| revoke_session (backend/app/services/session_service.py) | commit_or_flush | 265 | `commit_or_flush(db)` |
-| commit_or_flush | current_command | 104 | `current_command(db)` |
-| current_command | getattr | 98 | `getattr(db, 'info', None)` |
-| current_command | isinstance | 99 | `isinstance(info, dict)` |
-| current_command | info.get | 99 | `info.get('command')` |
-| commit_or_flush | db.flush | 105 | `db.flush(data not statically known)` |
-| commit_or_flush | db.commit | 107 | `db.commit(data not statically known)` |
-| revoke_session (backend/app/services/session_service.py) | _cookie_options | 266 | `_cookie_options(data not statically known)` |
+| revoke_session (backend/app/services/session_service.py) | commit_or_flush | 305 | `commit_or_flush(db)` |
+| commit_or_flush | current_command | 109 | `current_command(db)` |
+| current_command | getattr | 103 | `getattr(db, 'info', None)` |
+| current_command | isinstance | 104 | `isinstance(info, dict)` |
+| current_command | info.get | 104 | `info.get('command')` |
+| commit_or_flush | db.flush | 110 | `db.flush(data not statically known)` |
+| commit_or_flush | db.commit | 112 | `db.commit(data not statically known)` |
+| revoke_session (backend/app/services/session_service.py) | _cookie_options | 306 | `_cookie_options(data not statically known)` |
 
 ### Boundary effects
 
@@ -163,11 +163,11 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `utc_now` | `datetime.now` | 13 |
-| external_call | `current_command` | `getattr` | 98 |
-| external_call | `current_command` | `isinstance` | 99 |
-| unresolved_call | `current_command` | `info.get` | 99 |
-| unresolved_call | `commit_or_flush` | `db.flush` | 105 |
-| unresolved_call | `commit_or_flush` | `db.commit` | 107 |
+| external_call | `current_command` | `getattr` | 103 |
+| external_call | `current_command` | `isinstance` | 104 |
+| unresolved_call | `current_command` | `info.get` | 104 |
+| unresolved_call | `commit_or_flush` | `db.flush` | 110 |
+| unresolved_call | `commit_or_flush` | `db.commit` | 112 |
 | step_limit | `revoke_session` | `first 12 steps` | 0 |
 
 ## Behavior

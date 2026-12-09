@@ -22,6 +22,7 @@ Release service for project-scoped shipping records.
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `scoped_metric_tasks`, `aggregate_metrics`, `scoped_metric_tasks` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `datetime` |
@@ -49,7 +50,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (16) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -57,15 +58,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReleasePublicationResult](../entities/ReleasePublicationResult.md) | 34 | — | What recording a published GitHub release did to one WorkChord release. |
-| [ReleaseRefusal](../entities/ReleaseRefusal.md) | 42 | `PlanningConflict` | An explicit, machine-readable refusal of a release move, archive or lookup. |
-| [ReleaseService](../entities/ReleaseService.md) | 63 | — | Service for release CRUD and task link validation. |
+| [ReleasePublicationResult](../entities/ReleasePublicationResult.md) | 35 | — | What recording a published GitHub release did to one WorkChord release. |
+| [ReleaseRefusal](../entities/ReleaseRefusal.md) | 43 | `PlanningConflict` | An explicit, machine-readable refusal of a release move, archive or lookup. |
+| [ReleaseService](../entities/ReleaseService.md) | 64 | — | Service for release CRUD and task link validation. |
 
 ## Functions
 

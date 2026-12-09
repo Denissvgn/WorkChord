@@ -46,7 +46,7 @@ under the account lock and inside the caller's transaction.
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `SUBSCRIPTION_WINDOW`, `ZERO`, `SupplierQuotaService`, `_amount`, `_json`, `lock_actors`, `lock_supplier_account` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass`, `field` |
-| `datetime` | `datetime`, `timedelta` |
+| `datetime` | `date`, `datetime`, `timedelta` |
 | `decimal` | `Decimal`, `localcontext` |
 | `sqlalchemy` | `func`, `or_`, `select` |
 | `sqlalchemy.exc` | `DBAPIError` |
@@ -86,12 +86,12 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Conversion](../entities/Conversion.md) | 80 | — | — |
-| [SupplierRunService](../entities/SupplierRunService.md) | 155 | — | — |
+| [SupplierRunService](../entities/SupplierRunService.md) | 165 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `linked_model_card` | *(async)* `(db, catalog_entry_id: Optional[int]) -> tuple[Optional[Any], Optional[str]]` | — | The single active model card linked to a catalog entry, or why there is none. |
-| `card_estimate` | `(card, quantities: dict[str, Optional[Decimal]], currency: str) -> tuple[Optional[Decimal], Optional[dict], Optional[str]]` | — | Σ canonical token quantities × the card's list price per million, in the card's currency. |
+| `card_estimate` | `(card, quantities: dict[str, Optional[Decimal]], currency: str, started_on: Optional[date] = None) -> tuple[Optional[Decimal], Optional[dict], Optional[str]]` | — | Σ canonical token quantities × the card's list price per million, in the card's currency. |
 | `_observed_at` | `(entry: SupplierQuotaLedgerEntry) -> datetime` | — | — |

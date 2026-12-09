@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/manifestLocations.tes
 | Signal | Values |
 |--------|--------|
 | Constants | `text` |
-| Module calls | `describe`, `describe` |
+| Module calls | `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

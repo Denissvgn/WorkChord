@@ -20,6 +20,7 @@ Owns bounded human discussion, validated mentions, subscriptions and personal in
 | `app.services.identity_service` | `local_work_profile`, `IdentityService` |
 | `app.services.outbound_webhook_service` | `OutboundDeliveryAttemptError` |
 | `app.sql_semantics` | `portable_contains` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `hashlib` | `sha256` |
 | `sqlalchemy` | `or_`, `select`, `update` |
@@ -43,7 +44,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (4) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -51,10 +52,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DiscussionService](../entities/DiscussionService.md) | 19 | — | — |
+| [DiscussionService](../entities/DiscussionService.md) | 20 | — | — |

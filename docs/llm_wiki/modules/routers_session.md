@@ -34,6 +34,7 @@ flowchart LR
     n7["backend/app/services/session_service.py"]
     n1 --> n0
     n1 --> n4
+    n1 --> n7
     n2 --> n0
     n3 --> n4
     n4 --> n0

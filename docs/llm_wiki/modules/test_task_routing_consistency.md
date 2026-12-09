@@ -10,10 +10,10 @@ A task's first rung, escalation and reviewer stay consistent with its assignee a
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `mcp_agent_tools`, `mcp_agent_tools` |
+| `app` | `mcp_agent_tools`, `mcp_agent_tools`, `mcp_agent_tools` |
 | `app.authority` | `Authority`, `AuthorityError` |
 | `app.main` | `app` |
-| `app.mcp_server` | `mcp` |
+| `app.mcp_server` | `mcp`, `mcp` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `TaskEvent`, `TaskEvent` |
 | `app.models.identity` | `Principal` |
 | `app.models.project` | `Project` |
@@ -24,6 +24,7 @@ A task's first rung, escalation and reviewer stay consistent with its assignee a
 | `app.services.task_routing_service` | `parse_text_routing` |
 | `httpx` | `httpx` |
 | `json` | `json` |
+| `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select`, `update` |
 | `sqlalchemy.orm.attributes` | `flag_modified` |
@@ -53,7 +54,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 1 |
 
 > All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
@@ -94,4 +95,5 @@ flowchart LR
 | `test_mcp_tools_check_and_convert_routing` | *(async)* `(delivery_store)` | — | — |
 | `test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note` | *(async)* `(delivery_store)` | — | — |
 | `test_a_proposed_routing_and_assignee_are_checked_together_without_writing` | *(async)* `(delivery_store)` | — | — |
+| `test_the_mcp_routing_check_accepts_a_proposed_routing_like_the_http_post` | *(async)* `(delivery_store)` | — | — |
 | `test_the_check_of_an_invalid_stored_routing_names_the_issue` | *(async)* `(delivery_store)` | — | — |
