@@ -18,6 +18,7 @@ from app.services.identity_service import IdentityService
 from app.services.session_service import _get_session_by_token
 from app.security import admin_api_key_is_valid, same_secret
 from app.settings_read import READABLE_SETTINGS_PATHS, settings_reader
+from app.utils.command_reason import MalformedCommandReason, decode_command_reason
 
 
 PUBLIC_PATHS = {"/health", "/health/live", "/health/ready", "/.well-known/workchord-build.json", "/openapi.json", "/docs", "/redoc", "/docs/oauth2-redirect"}
@@ -390,6 +391,13 @@ async def resolve_http_identity(request, db):
                               elevated_until=cookie_session.elevated_until if confirmed else None)
     if authority is not None:
         reason = request.headers.get("X-Command-Reason")
+        if reason:
+            try:
+                reason = decode_command_reason(reason)
+            except MalformedCommandReason as exc:
+                raise AuthorityError(
+                    "command_reason_malformed",
+                    f"X-Command-Reason starts with utf-8'' but is not valid percent-encoded UTF-8: {exc}.", 400) from exc
         authority = replace(authority, reason=reason[:2000] if reason else None,
             review_override=request.headers.get("X-Review-Override") == "true",
             correlation_id=request.headers.get("X-Correlation-ID", authority.correlation_id)[:128])

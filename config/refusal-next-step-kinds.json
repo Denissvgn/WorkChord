@@ -23,6 +23,7 @@
     "confirm_approved_revision",
     "correct_provenance_candidate",
     "enable_routing_mode",
+    "encode_command_reason",
     "fix_candidate_commits",
     "fix_executor_agent",
     "fix_recorder_agent",

@@ -172,8 +172,13 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         " which needs no provenance; the project policy stays on.", _OWNER_ACCEPT_COMMANDS, UI_ACTION_ACCEPT_AS_OWNER),
     "accountable_review_required": _step(
         "repeat_with_override", AUTHORITY_OPERATOR,
-        "Repeat the request with the X-Review-Override: true header and a written reason in X-Command-Reason, or have a person"
-        " review the work instead.", {"rest": "POST /api/tasks/{task_id}/review"}),
+        "Repeat the request with the X-Review-Override: true header and a written reason in X-Command-Reason (a reason that is"
+        " not plain ASCII as utf-8'' followed by its percent-encoded UTF-8), or have a person review the work instead.",
+        {"rest": "POST /api/tasks/{task_id}/review"}),
+    "command_reason_malformed": _step(
+        "encode_command_reason", AUTHORITY_ANY,
+        "Send the reason as plain text, or write utf-8'' followed by the reason's UTF-8 bytes percent-encoded, for example"
+        " utf-8''%D0%9F%D1%80%D0%B8%D1%87%D0%B8%D0%BD%D0%B0, and repeat the request."),
     "independent_review_required": _step(
         "use_another_reviewer", AUTHORITY_REVIEWER,
         "Ask a reviewer who did not execute or submit this work to review it; an agent reviewer must hold the verifier role."
@@ -298,8 +303,8 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         " the owner's instruction."),
     "approval_reason_required": _step(
         "give_approval_reason", AUTHORITY_APPROVAL_RECORDER,
-        "Repeat the request with a written reason, in the body or the X-Command-Reason header, that says why the approval is"
-        " recorded.", _APPROVAL_RECORD_COMMANDS),
+        "Repeat the request with a written reason, in the body or the X-Command-Reason header (a reason that is not plain ASCII"
+        " as utf-8'' followed by its percent-encoded UTF-8), that says why the approval is recorded.", _APPROVAL_RECORD_COMMANDS),
     "approval_revision_stale": _step(
         "confirm_approved_revision", AUTHORITY_APPROVAL_RECORDER,
         "Read the task again and confirm that the owner approved its current brief and artifact revisions, then record the"
