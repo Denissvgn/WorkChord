@@ -286,8 +286,14 @@ describe('seeded saved view text', () => {
         expect(savedViewBaselines).toEqual(backendSavedViewSeeds());
     });
 
-    it('keeps the English resource equal to the backend seed', () => {
-        expect(english.savedViews).toEqual(backendSavedViewSeeds());
+    // The baseline decides whether a stored value is translated, so it must equal the seed; the English display text
+    // may use the product vocabulary instead of the seed wording, but every seeded view needs it.
+    it('has English display text with a name and a description for every seeded view', () => {
+        for (const key of Object.keys(backendSavedViewSeeds())) {
+            const entry = (english.savedViews as Record<string, { name?: string; description?: string } | undefined>)[key];
+            expect(entry?.name, key).toBeTruthy();
+            expect(entry?.description, key).toBeTruthy();
+        }
     });
 
     it('has a Russian entry with a name and a description for every seeded view', () => {
