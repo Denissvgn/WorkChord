@@ -959,7 +959,7 @@ describe('schedule and review inside Plan', () => {
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
     });
 
-    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. Give a rebaseline reason of at least 8 characters in the field below, or resolve the capacity issues and calculate again.';
+    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. A rebaseline reason of at least 8 characters in the field below lets this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.';
 
     it('offers a rebaseline reason under a saved-commitment overflow and sends it with the apply', async () => {
         const { preview } = scheduleWorkspace();
@@ -987,6 +987,22 @@ describe('schedule and review inside Plan', () => {
         await user.click(enabled);
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19, 'Customer moved the launch');
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
+    });
+
+    it('says in Russian that a rebaseline reason moves this iteration’s committed tasks and does not promise the apply', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
+            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderPlan();
+            await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
+            const apply = await screen.findByRole('button', { name: 'Применить расписание' });
+            expect(apply).toBeDisabled();
+            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока это расписание увеличивает сохранённые обязательства. Причина пересмотра базового плана не короче 8 символов в поле ниже позволяет зафиксированным задачам этой итерации получить новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('keeps Apply disabled for another blocking issue when a rebaseline reason is given', async () => {
