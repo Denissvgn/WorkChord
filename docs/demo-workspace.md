@@ -14,6 +14,13 @@ From the repository root, after the [source install](local-development.md#instal
 .venv/bin/python scripts/demo/start_demo_workspace.py
 ```
 
+The command needs the backend dependencies. The root `.venv` holds tooling only,
+so when they are missing the command runs itself again through
+`uv run --project backend --frozen python`, in the backend environment. That needs
+[uv](https://docs.astral.sh/uv/) and, the first time, network access to install the
+dependencies. If uv cannot be found, the command stops and prints the `uv run`
+command to use. Nothing is installed into the root `.venv`.
+
 The command builds the role skill release, creates a new SQLite database in a
 temporary directory, upgrades and seeds it, then starts the backend on port 8001
 and the frontend on port 5173. Press Ctrl-C to stop both and remove the data.
@@ -55,6 +62,24 @@ same demo database, with the demo settings and nothing from your shell. Sensitiv
 changes ask for a code again after 15 minutes; the same command gives you one.
 The command only works while the demo runs, because stopping it removes the
 data unless you passed `--data-dir`.
+
+## Open a read-only browser session
+
+The admin code gives the browser an admin session. To look at the admin screens
+without any way to change them, give the browser a read-only session that belongs
+to an agent instead:
+
+1. Create an agent in the demo workspace (Team, then Connect), or use one you
+   created there. The seeded team members have no keys.
+2. Grant the agent the `admin:read` scope beside its other scopes, with the demo
+   admin key from the next section in the `X-Admin-API-Key` header, as in
+   [Check admin screens as an agent](agent-team-setup.md#check-admin-screens-as-an-agent-read-only).
+3. Call `POST /api/auth/agent-admin-session` with the agent's own key in the
+   `X-Agent-API-Key` header. An agent key without `admin:read` is refused with
+   `agent_scope_required`. The answer gives the expiry; the session is not renewed.
+4. Put the returned `workchord_session` cookie (path `/api`) into the browser. The
+   page then shows the banner **Read-only admin view (agent)**, and editing
+   controls are disabled.
 
 ## The demo admin key
 

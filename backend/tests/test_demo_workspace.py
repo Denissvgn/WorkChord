@@ -489,3 +489,36 @@ def test_the_stop_flag_decides_the_status_of_the_monitor():
     requested = module.StopRequest()
     requested.set()
     assert module.monitor([child], requested) == 0
+
+
+def test_the_start_command_reruns_in_the_backend_environment_only_when_it_must(monkeypatch):
+    module = start_command_module()
+    calls = []
+    monkeypatch.setattr(module, "find_uv", lambda: "/tools/uv")
+
+    def execv(path, arguments):
+        calls.append((path, arguments))
+
+    environ: dict = {}
+    module.reexec_in_backend_environment(["--no-frontend"], environ, execv, dependencies_present=True)
+    assert calls == [] and environ == {}
+
+    module.reexec_in_backend_environment(["--no-frontend"], environ, execv, dependencies_present=False)
+    assert environ[module.REEXEC_GUARD] == "1"
+    (path, arguments), = calls
+    assert path == "/tools/uv"
+    assert arguments[:6] == ["/tools/uv", "run", "--project", str(ROOT / "backend"), "--frozen", "python"]
+    assert arguments[-2:] == [str(ROOT / "scripts/demo/start_demo_workspace.py"), "--no-frontend"]
+
+    module.reexec_in_backend_environment(["--no-frontend"], environ, execv, dependencies_present=False)
+    assert len(calls) == 1  # the guard stops a second re-execution
+
+
+def test_the_start_command_names_the_uv_command_when_uv_is_missing(monkeypatch):
+    module = start_command_module()
+    monkeypatch.setattr(module, "find_uv", lambda: None)
+    calls = []
+    with pytest.raises(SystemExit) as stop:
+        module.reexec_in_backend_environment([], {}, lambda *args: calls.append(args), dependencies_present=False)
+    assert calls == []
+    assert "uv run --project" in str(stop.value) and "start_demo_workspace.py" in str(stop.value)
