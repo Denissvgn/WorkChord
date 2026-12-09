@@ -610,3 +610,67 @@ async def test_at_most_one_active_card_describes_a_catalog_entry(db_session: Asy
     finally:
         main_app.dependency_overrides.pop(get_db, None)
         await client.aclose()
+
+
+@pytest.mark.sqlite
+@pytest.mark.asyncio
+async def test_undated_benchmarks_price_ends_and_domain_titles_save_and_read_back(db_session: AsyncSession) -> None:
+    await _setup(db_session)
+    client = await _client(main_app, db_session)
+    try:
+        undated = {"name": "Leaderboard snapshot", "score": 64.0, "unit": "percent", "source_kind": "vendor"}
+        body = _card(
+            benchmarks=[*_card()["benchmarks"], undated, {**undated, "source_kind": "independent", "as_of": None}],
+            domain_strengths=[
+                {"domain": "coding", "title": " Coding and refactoring ", "role": "ceiling"},
+                {"domain": "review", "role": "default"},
+            ],
+        )
+        body["pricing"] = {**body["pricing"], "effective_date": "2026-12-01", "effective_until": "2026-12-31"}
+        created = await _create(client, body, "dates-1")
+        assert created.status_code == 201, created.text
+        card = (await client.get(f"{CARDS}/example-large", headers=_headers(READER_KEY))).json()
+        assert [item["as_of"] for item in card["benchmarks"]] == ["2026-11-20", None, None]
+        assert card["pricing"]["effective_date"] == "2026-12-01"
+        assert card["pricing"]["effective_until"] == "2026-12-31"
+        assert [(item["domain"], item["title"]) for item in card["domain_strengths"]] == [
+            ("coding", "Coding and refactoring"),
+            ("review", None),
+        ]
+        # The domain key stays the filter value; the title is display text only.
+        by_key = await client.get(CARDS, params={"domain": "coding"}, headers=_headers(READER_KEY))
+        assert [item["key"] for item in by_key.json()] == ["example-large"]
+        by_title = await client.get(CARDS, params={"domain": "Coding and refactoring"}, headers=_headers(READER_KEY))
+        assert by_title.json() == []
+
+        # Two undated scores for one benchmark and source repeat an entry.
+        repeated = await _create(client, _card("repeated", benchmarks=[undated, {**undated, "as_of": None}]), "dates-2")
+        assert repeated.status_code == 422
+        assert "benchmarks must not repeat an entry" in repeated.text
+
+        # A price cannot end before it starts, on create or on update.
+        backwards = _card("backwards")
+        backwards["pricing"] = {**backwards["pricing"], "effective_date": "2026-12-10", "effective_until": "2026-12-09"}
+        refused = await _create(client, backwards, "dates-3")
+        assert refused.status_code == 422
+        assert "effective_until must not be before effective_date" in refused.text
+        patched = await client.patch(
+            f"{CARDS}/example-large",
+            headers=_headers(ADMIN_KEY, "dates-4"),
+            json={"expected_revision": 1, "pricing": {**card["pricing"], "effective_until": "2026-11-30"}},
+        )
+        assert patched.status_code == 422
+        assert "effective_until must not be before effective_date" in patched.text
+        same_day = await client.patch(
+            f"{CARDS}/example-large",
+            headers=_headers(ADMIN_KEY, "dates-5"),
+            json={"expected_revision": 1, "pricing": {**card["pricing"], "effective_until": "2026-12-01"}},
+        )
+        assert same_day.status_code == 200, same_day.text
+        assert same_day.json()["result"]["pricing"]["effective_until"] == "2026-12-01"
+        row = (await db_session.execute(select(ModelCard).where(ModelCard.key == "example-large"))).scalar_one()
+        await db_session.refresh(row)
+        assert str(row.price_effective_until) == "2026-12-01"
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        await client.aclose()

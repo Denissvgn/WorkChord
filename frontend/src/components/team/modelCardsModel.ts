@@ -35,6 +35,15 @@ export const distinctCardValues = (cards: ModelCard[], pick: (card: ModelCard) =
     [...new Set(cards.flatMap(pick))].sort((a, b) => a.localeCompare(b))
 );
 
+/** The readable name a card gives a domain key, else the key itself. */
+export const domainTitle = (cards: ModelCard[], domain: string): string => {
+    for (const card of cards) {
+        const titled = card.domain_strengths.find(strength => strength.domain === domain && strength.title);
+        if (titled?.title) return titled.title;
+    }
+    return domain;
+};
+
 const CAPABILITY_DOMAINS: Record<string, string> = { code: 'coding', review: 'review', docs: 'writing', research: 'research', data: 'extraction' };
 
 /** The domain a task asks for: an explicit `domain:` label, else the one its capability label implies. */

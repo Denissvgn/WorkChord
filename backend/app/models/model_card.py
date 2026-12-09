@@ -26,6 +26,10 @@ from app.models.agent import AgentModelCatalogEntry
 from app.utils.time import UTCDateTime, utc_now
 
 MODEL_CARD_STATES = ("active", "retired")
+PRICE_WINDOW_CHECK = (
+    "price_effective_until IS NULL OR price_effective_date IS NULL"
+    " OR price_effective_until >= price_effective_date"
+)
 
 
 class ModelCard(Base):
@@ -46,6 +50,7 @@ class ModelCard(Base):
         CheckConstraint("length(trim(name)) > 0", name="ck_model_cards_name_not_blank"),
         CheckConstraint("length(trim(provider)) > 0", name="ck_model_cards_provider_not_blank"),
         CheckConstraint("weights IN ('open', 'closed')", name="ck_model_cards_weights"),
+        CheckConstraint(PRICE_WINDOW_CHECK, name="ck_model_cards_price_window"),
         Index("ix_model_cards_provider", "provider"),
         Index("ix_model_cards_state", "state"),
         {"sqlite_autoincrement": True},
@@ -64,6 +69,7 @@ class ModelCard(Base):
     price_output_per_million: Mapped[Optional[Decimal]] = mapped_column(Numeric(24, 12))
     price_cached_input_per_million: Mapped[Optional[Decimal]] = mapped_column(Numeric(24, 12))
     price_effective_date: Mapped[Optional[date]] = mapped_column(Date)
+    price_effective_until: Mapped[Optional[date]] = mapped_column(Date)
     price_cliffs: Mapped[list[Any]] = mapped_column(JSON, default=list, nullable=False)
     context_window: Mapped[Optional[int]] = mapped_column(Integer)
     max_output_tokens: Mapped[Optional[int]] = mapped_column(Integer)

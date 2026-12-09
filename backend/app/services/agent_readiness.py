@@ -256,7 +256,10 @@ def evaluate_agent_readiness(
         from app.services.task_brief_service import brief_definition_blockers
         definition_blockers = brief_definition_blockers(task.brief)
         description_ready = not definition_blockers
-        description_reason = "Structured brief contains goal, scope, criteria and verification." if description_ready else "Complete the structured brief: " + ", ".join(definition_blockers)
+        if "brief_unreadable" in definition_blockers:
+            description_reason = "The stored brief no longer passes validation: write the brief again (brief_unreadable)."
+        else:
+            description_reason = "Structured brief contains goal, scope, criteria and verification." if description_ready else "Complete the structured brief: " + ", ".join(definition_blockers)
     else:
         description_ready, description_reason = _description_is_actionable(task.description)
     _add_criterion(

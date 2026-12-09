@@ -64,4 +64,4 @@ class SchedulingRulesSchema(BaseModel):
 class SchedulingRulesResponse(BaseModel):
     """Response wrapper for scheduling rules."""
     rules: SchedulingRulesSchema
-    source: str = Field(..., description="Source of rules: 'yaml', 'database', or 'defaults'")
+    source: str = Field(..., description="Source of rules: 'database' for the stored workspace override, 'defaults', or 'database_invalid' when a stored override cannot be used and the defaults are active")

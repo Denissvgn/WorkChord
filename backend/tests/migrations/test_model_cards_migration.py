@@ -59,3 +59,68 @@ def test_upgrade_adds_empty_card_tables_and_downgrade_refuses_to_lose_cards(
             assert not {"model_cards", "model_card_catalog_links"} & set(inspect(db).get_table_names())
     finally:
         engine.dispose()
+
+
+PRICE_END = "20261210_0061"
+
+
+@pytest.mark.parametrize(
+    "dialect",
+    [
+        pytest.param("sqlite", marks=pytest.mark.sqlite),
+        pytest.param(
+            "postgresql", marks=[pytest.mark.postgresql, pytest.mark.integration, pytest.mark.allow_network]
+        ),
+    ],
+)
+def test_price_end_upgrade_checks_the_window_and_downgrade_keeps_what_cards_say(
+    dialect, request, tmp_path, configure_database
+):
+    if dialect == "postgresql":
+        url = request.getfixturevalue("postgres_database").url
+        configure_database(url)
+    else:
+        path = tmp_path / "workchord_test_model_card_price_end.db"
+        configure_database(f"sqlite+aiosqlite:///{path}")
+        url = f"sqlite:///{path}"
+    engine = create_engine(url)
+    try:
+        with engine.connect() as db:
+            config = alembic_config(connection=db)
+            previous = ScriptDirectory.from_config(config).get_revision(PRICE_END).down_revision
+            command.upgrade(config, previous)
+            db.execute(_CARD)
+            db.commit()
+            command.upgrade(config, PRICE_END)
+            assert "price_effective_until" in {column["name"] for column in inspect(db).get_columns("model_cards")}
+            # The existing card keeps an open-ended price.
+            assert db.execute(text("SELECT price_effective_until FROM model_cards")).scalar_one() is None
+
+            with pytest.raises(Exception, match="ck_model_cards_price_window|CHECK constraint failed"):
+                db.execute(text(
+                    "UPDATE model_cards SET price_effective_date = '2026-12-10', price_effective_until = '2026-12-01'"
+                ))
+            db.rollback()
+            db.execute(text(
+                "UPDATE model_cards SET price_effective_date = '2026-12-01', price_effective_until = '2026-12-31'"
+            ))
+            db.commit()
+            with pytest.raises(RuntimeError, match="export them before downgrading"):
+                command.downgrade(config, previous)
+            db.rollback()
+
+            undated = '[{"name": "Suite", "score": 1, "unit": "percent", "source_kind": "vendor", "as_of": null}]'
+            db.execute(text("UPDATE model_cards SET price_effective_until = NULL, benchmarks = :value"), {"value": undated})
+            db.commit()
+            with pytest.raises(RuntimeError, match="export them before downgrading"):
+                command.downgrade(config, previous)
+            db.rollback()
+
+            dated = '[{"name": "Suite", "score": 1, "unit": "percent", "source_kind": "vendor", "as_of": "2026-12-01"}]'
+            db.execute(text("UPDATE model_cards SET benchmarks = :value"), {"value": dated})
+            db.commit()
+            command.downgrade(config, previous)
+            assert "price_effective_until" not in {column["name"] for column in inspect(db).get_columns("model_cards")}
+            assert db.execute(text("SELECT count(*) FROM model_cards")).scalar_one() == 1
+    finally:
+        engine.dispose()

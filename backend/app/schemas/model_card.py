@@ -72,6 +72,10 @@ class ModelPricing(_CardModel):
     output_per_million: _CardPrice
     cached_input_per_million: _CardPrice | None = None
     effective_date: date | None = None
+    effective_until: date | None = Field(
+        default=None,
+        description="Last day these prices apply, such as the end of a promotion; null when no end is known.",
+    )
     cliffs: list[ModelPriceCliff] = Field(default_factory=list, max_length=10)
 
     @field_validator("cliffs")
@@ -81,6 +85,16 @@ class ModelPricing(_CardModel):
         if len(thresholds) != len(set(thresholds)):
             raise ValueError("cliffs must not repeat a threshold")
         return sorted(value, key=lambda cliff: cliff.threshold_tokens)
+
+    @model_validator(mode="after")
+    def check_window(self) -> Self:
+        if (
+            self.effective_date is not None
+            and self.effective_until is not None
+            and self.effective_until < self.effective_date
+        ):
+            raise ValueError("effective_until must not be before effective_date")
+        return self
 
 
 class ModelSpeed(_CardModel):
@@ -102,11 +116,14 @@ class ModelBenchmark(_CardModel):
     unit: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
     rank: int | None = Field(default=None, ge=1)
     source_kind: BenchmarkSource
-    as_of: date
+    as_of: date | None = Field(default=None, description="When the score was measured; null when the source states no date.")
 
 
 class ModelDomainStrength(_CardModel):
     domain: _Domain
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] | None = Field(
+        default=None, description="A readable name for the domain; the domain key stays the filter value."
+    )
     role: DomainRole
     note: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1_000)] | None = None
 
@@ -159,7 +176,14 @@ class _CardFields(_CardModel):
     def validate_benchmarks(cls, value: list[ModelBenchmark] | None) -> list[ModelBenchmark] | None:
         if value is None:
             return None
-        _unique([(item.name.lower(), item.source_kind, item.as_of.isoformat()) for item in value], "benchmarks")
+        # An undated benchmark counts as its own date, so one undated score per name and source.
+        _unique(
+            [
+                (item.name.lower(), item.source_kind, item.as_of.isoformat() if item.as_of else None)
+                for item in value
+            ],
+            "benchmarks",
+        )
         return value
 
     @field_validator("domain_strengths", check_fields=False)

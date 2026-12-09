@@ -52,7 +52,7 @@ export interface SchedulingRules {
 
 export interface SchedulingRulesResponse {
     rules: SchedulingRules;
-    source: 'yaml' | 'database' | 'defaults';
+    source: 'database' | 'database_invalid' | 'defaults';
 }
 
 // Available fields for form dropdowns

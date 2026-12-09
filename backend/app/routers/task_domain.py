@@ -15,7 +15,7 @@ from app.models.task import Task
 from app.schemas.manual_provenance import ManualProvenanceResponse, ManualProvenanceWrite
 from app.schemas.task import TaskCreate, TaskResponse
 from app.schemas.task_brief import BriefWrite, BriefConvert, ClosedAcceptanceWrite, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
-from app.schemas.task_routing import RoutingCheck, RoutingConvert, RoutingConvertResponse
+from app.schemas.task_routing import RoutingCheck, RoutingCheckRequest, RoutingConvert, RoutingConvertResponse
 from app.schemas.task_domain import BacklogRestoreRequest, TaskActionRequest, TaskActionsResponse
 from app.schemas.task_detail import TaskDetailResponse, TaskReferencePage, HumanWorkResponse
 from app.services.manual_provenance_service import ManualProvenanceService
@@ -273,6 +273,12 @@ async def check_task_routing(task_id: int, db: DB, assignee_id: int | None = Que
         description="A proposed assignee row; the current assignee when omitted.")):
     """Check the brief's structured routing against an assignee and the project's review policy."""
     return await domain_result(TaskBriefService(db).routing_check(task_id, assignee_id))
+
+
+@router.post("/tasks/{task_id}/routing/check", response_model=RoutingCheck)
+async def check_proposed_task_routing(task_id: int, data: RoutingCheckRequest, db: DB):
+    """Check a proposed routing together with a proposed assignee. Nothing is written and the task version stays."""
+    return await domain_result(TaskBriefService(db).routing_check(task_id, data.assignee_id, routing=data.routing))
 
 
 @router.post("/tasks/{task_id}/routing/convert", response_model=RoutingConvertResponse)

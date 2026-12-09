@@ -407,6 +407,10 @@ class SchedulerService:
         self.team_service = TeamService(db)
         self.rules_service = SchedulingRulesService.get_instance()
 
+    async def refresh_rules(self) -> None:
+        """Pick up the stored scheduling rules override before planning."""
+        await self.rules_service.refresh(self.db)
+
     # What leaves a planned task without dates, and what would change that.
     UNSCHEDULED_MESSAGES = {
         "no_assignee": "Assign this task to a capacity row in this iteration (a person or an agent profile), then schedule again.",
@@ -460,6 +464,7 @@ class SchedulerService:
         from app.services.iteration_service import IterationService
 
         planning_revision = await lock_planning(self.db, expected=expected_planning_revision)
+        await self.refresh_rules()
         iteration_service = IterationService(self.db)
         await lock_iterations(self.db, [iteration_id], expected={iteration_id: expected_revision} if expected_revision is not None else None, require_expected=True, revision_field="expected_revision")
         # The caller may hold this iteration from before the lock; a close committed meanwhile must be seen.

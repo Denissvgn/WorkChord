@@ -393,7 +393,9 @@ export const SchedulingRulesSettings = () => {
             <div className="text-sm text-content-secondary">
                 {t('settingsScheduling.sourceLabel')}{' '}
                 <span className="font-medium">
-                    {t(`settingsScheduling.sourceValues.${data?.source || 'unknown'}`)}
+                    {t(`settingsScheduling.sourceValues.${data?.source || 'unknown'}`, {
+                        defaultValue: t('settingsScheduling.sourceValues.unknown'),
+                    })}
                 </span>
             </div>
 

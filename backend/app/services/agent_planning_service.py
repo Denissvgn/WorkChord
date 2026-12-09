@@ -1284,6 +1284,7 @@ class AgentPlanningService:
         )
         vacations = list(vacation_result.scalars().all())
 
+        await self.scheduler.refresh_rules()
         rules = self.scheduler.rules_service.get_rules_as_dict()
         command = current_command(self.db)
         revision = iteration.revision
@@ -1547,6 +1548,7 @@ class AgentPlanningService:
                 from app.commands import PlanningConflict
                 issue = schedule.capacity_issues[0]
                 raise PlanningConflict(issue["code"], issue["message"])
+            await self.scheduler.refresh_rules()
             if not secrets.compare_digest(
                 rules_digest,
                 self._scheduling_rules_digest(),

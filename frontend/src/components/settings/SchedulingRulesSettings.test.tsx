@@ -147,6 +147,55 @@ describe('SchedulingRulesSettings', () => {
         expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
     });
 
+    it('enables Save once a value differs from the shipped defaults and stores it', async () => {
+        schedulingRulesServiceMock.getRules.mockResolvedValue({
+            rules: rulesFixture(),
+            source: 'defaults',
+        });
+
+        const { user } = renderWithProviders(<SchedulingRulesSettings />);
+        const overload = await screen.findByRole('spinbutton', {
+            name: 'Max allowable overload:',
+        });
+        expect(screen.getByText('Defaults')).toBeInTheDocument();
+        const save = screen.getByRole('button', { name: 'Save changes' });
+        expect(save).toBeDisabled();
+
+        fireEvent.change(overload, { target: { value: '30' } });
+        expect(save).toBeEnabled();
+        await user.click(save);
+
+        await waitFor(() => {
+            expect(schedulingRulesServiceMock.updateRules).toHaveBeenCalledOnce();
+        });
+        const savedRules = schedulingRulesServiceMock.updateRules.mock.calls[0]?.[0] as SchedulingRules;
+        expect(savedRules.constraints.balance_workload?.max_overload_percent).toBe(30);
+        expect(await screen.findByText('Database')).toBeInTheDocument();
+    });
+
+    it('labels stored rules that cannot be used', async () => {
+        schedulingRulesServiceMock.getRules.mockResolvedValue({
+            rules: rulesFixture(),
+            source: 'database_invalid',
+        });
+
+        renderWithProviders(<SchedulingRulesSettings />);
+
+        expect(await screen.findByText('Stored rules unusable, defaults active')).toBeInTheDocument();
+    });
+
+    it('shows a readable label for a source this page does not know', async () => {
+        schedulingRulesServiceMock.getRules.mockResolvedValue({
+            rules: rulesFixture(),
+            source: 'yaml',
+        } as unknown as SchedulingRulesResponse);
+
+        renderWithProviders(<SchedulingRulesSettings />);
+
+        expect(await screen.findByText('unknown')).toBeInTheDocument();
+        expect(screen.queryByText(/sourceValues/)).toBeNull();
+    });
+
     it('keeps cards mounted while editable persisted IDs change', async () => {
         const { user } = renderWithProviders(<SchedulingRulesSettings />);
 
