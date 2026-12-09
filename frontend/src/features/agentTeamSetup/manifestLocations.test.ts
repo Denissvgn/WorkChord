@@ -80,3 +80,12 @@ describe('section shortcuts', () => {
         expect(addManifestSection('[]', 'workers')).toBeNull();
     });
 });
+
+describe('schema error paths', () => {
+    it('keeps the path the server names for a rule over the item location', () => {
+        const t = ((_keys: string | string[], options?: Record<string, unknown>) => `at ${String(options?.path)}`) as unknown as import('i18next').TFunction;
+        const [issue] = fieldIssues('{}', [{ type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, x',
+            code: 'secret_field_forbidden', params: { path: 'workers[0].environment.token' } }], t);
+        expect(issue.message).toBe('at workers[0].environment.token');
+    });
+});

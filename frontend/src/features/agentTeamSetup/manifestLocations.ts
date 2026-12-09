@@ -174,7 +174,7 @@ const schemaErrorText = (t: TFunction, item: { message: string; type: unknown; c
     }
     if (typeof item.type === 'string' && KEY_SHAPE.test(item.type)) keys.push(`agentTeamSetup.schemaErrors.types.${item.type}`);
     if (keys.length === 0) return item.message;
-    return t(keys, { ...params, path: item.path || '/', defaultValue: item.message });
+    return t(keys, { path: item.path || '/', ...params, defaultValue: item.message });
 };
 
 /** Character offsets of a 1-based line, to select it in a textarea. */
