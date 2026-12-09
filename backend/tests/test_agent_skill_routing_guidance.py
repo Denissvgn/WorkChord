@@ -377,10 +377,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.0"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.1"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.1"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.1"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.1"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -496,6 +496,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-worker", "1.23.0") in releases
     assert ("workchord-reviewer", "1.11.0") in releases
     assert "1.26.0" in catalogs
+    assert ("workchord-pm", "1.24.1") in releases
+    assert ("workchord-worker", "1.23.1") in releases
+    assert ("workchord-reviewer", "1.11.1") in releases
+    assert "1.26.1" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 
@@ -591,6 +595,7 @@ NOT_TOOL_NAMES = {
     "agent_resource_not_found", "agent_team_ack_runtime_instance_mismatch",
     "agent_team_ack_runtime_instance_missing", "agent_team_actor_outside_topology", "agent_working_no_capacity",
     "agent_cost_allocation_missing", "agent_cost_allocation_reached", "agent_rows_not_dispatchable",
+    "agent_profile_is_person", "agent_permission_denied", "agent_actor_id", "workspace_role_required",
 }
 
 
@@ -719,7 +724,7 @@ async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
     # The batch update takes an iteration revision and cannot write dates, as the guidance says.
     assert "expected_revision" in TaskBatchUpdateRequest.model_fields
     assert not {"start_date", "end_date"} & set(TaskUpdate.model_fields)
-    assert "`start_date` and `end_date` sent to it are ignored without an error" in pm
+    assert "is refused with `409 dates_set_by_scheduler`, and the task stays unchanged" in pm
 
     # The capacity refusal carries the fields the guidance lists, and the routes it names exist.
     source = (REPOSITORY_ROOT / "backend" / "app" / "services" / "capacity_service.py").read_text(encoding="utf-8")

@@ -27,6 +27,10 @@ changes, and hand rework to an explicit owner.
    `not_before` time has passed.
 3. Confirm the task is Implemented (`resolved`) and the assignment's task
    version equals the task version. A stale assignment is the PM's to refresh.
+   A task in review reads `agent_readiness.stage` `in_review` with a
+   `stage_reason`, no status blocker and `start_ready` false; that is the expected state
+   of work waiting for you, not a fault. Accepted work that only awaits its merge
+   reads `waiting_on_merge`.
 4. Confirm you did not do this work: you are not the actor that ran it or
    reported its progress. The server rejects a non-independent review with
    `independent_review_required`; never work around it.
@@ -283,6 +287,28 @@ remains. What the pass does depends on the delivery:
 Re-read the task from the response and report which of the two happened. Never
 describe an approval as an acceptance.
 
+When a batch of dependent tasks is accepted one at a time, accept them in
+dependency order. A `409 prerequisites_not_closed` names the prerequisite to
+accept first; accept it, then read the dependent again. Never retry unchanged.
+
+A refused accept names its own cause as a code, with a `next_step`. Follow it and
+never retry unchanged:
+
+- `review_requires_resolved_leaf`: review applies to uncanceled leaf work that its
+  executor resolved. Wait for the submission, or review the leaf tasks instead of
+  a summary.
+- `task_replaced`: a replaced original is never accepted. Review the replacement
+  the refusal names.
+- `brief_evidence_stale`: the recorded evidence belongs to an earlier brief
+  revision. The executor records progress against the current brief.
+- `criterion_evidence_missing`: a current criterion lacks completed progress with
+  evidence. The executor records it.
+- `delivery_prerequisites_not_accepted`: accept the delivery prerequisites first;
+  the task's delivery dependencies name them and why each holds.
+
+Report the code and the next step to the PM; they are not a reason to change your
+verdict.
+
 On a server that does not list `merge-approval-receipt-v1`, send no pass for a
 pull request that is not verified as merged. Keep the assessment, wait until the
 PM or the runner reports that WorkChord recorded the merge, then send one
@@ -310,7 +336,10 @@ Use this only after a verdict response carried `merge_approval`.
    `merge_approval_stale` or `delivery_merge_pending`), re-read the approval and
    report its `stale_reasons` or `merge_hold` to the PM. Do not retry the same
    request unchanged.
-5. Report a merge that has not happened as a wait on the PM or the runner, not as
+5. A person's or an operator's approval of the same kind (`approver_kind` `person`
+   or `operator`) is not yours. WorkChord closes it when it verifies the merge;
+   never merge-close it.
+6. Report a merge that has not happened as a wait on the PM or the runner, not as
    a failure of the work. A merge hold with the reason `stale_head` means the
    merged head is not the commit you reviewed: ask for a new submission and review
    it.
@@ -321,6 +350,10 @@ Request changes (`verdict: "reject"`) when any criterion fails, evidence is
 missing or untrustworthy, the delivery trace is missing or does not match the
 reviewed diff, or the work exceeded its scope. Never accept part of
 a task.
+
+Agent keys cannot post task comments (`human_identity_required`). Put the reason
+and evidence in the verdict itself, never in a comment; a refused comment is not
+a reason to retry or to look for another key.
 
 Write the `reason` and `evidence` with:
 
