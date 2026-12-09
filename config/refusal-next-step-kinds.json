@@ -7,9 +7,12 @@
     "add_override_reason",
     "approve_leaf_work",
     "ask_approval_recorder",
+    "ask_for_project_or_workspace_role",
     "ask_for_project_role",
     "ask_for_workspace_admin",
     "ask_for_workspace_role",
+    "ask_owner_for_own_project_role",
+    "ask_owner_for_project_role_change",
     "ask_provenance_recorder",
     "assign_independent_verifier",
     "assign_matching_reviewer",
@@ -69,6 +72,7 @@
     "unrecorded_publisher",
     "use_agent_or_hybrid_profile",
     "use_another_reviewer",
+    "use_atomic_begin",
     "use_ordinary_review",
     "use_schedule_route"
   ]
