@@ -4,7 +4,7 @@ from app.commands import commit_or_flush
 
 from datetime import timedelta
 import hashlib
-from ipaddress import ip_address, ip_network
+from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 import re
 import secrets
 from typing import Annotated, Optional
@@ -45,25 +45,55 @@ def _cookie_options() -> dict:
     }
 
 
-async def get_client_ip(request: Request) -> str:
-    """Read proxy client metadata only from explicitly trusted immediate peers."""
-    direct_ip = request.client.host if request.client else "unknown"
+def _parse_address(value: str) -> IPv4Address | IPv6Address | None:
     try:
-        peer = ip_address(direct_ip)
-        trusted = any(
-            peer in ip_network(network, strict=False)
-            for network in get_settings().trusted_proxy_ips
-        )
+        address = ip_address(value.strip())
     except ValueError:
-        trusted = False
-    if trusted:
-        forwarded_for = request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            return forwarded_for.split(",")[0].strip()
-        real_ip = request.headers.get("X-Real-IP")
-        if real_ip:
-            return real_ip.strip()
-    return direct_ip
+        return None
+    if isinstance(address, IPv6Address) and address.ipv4_mapped is not None:
+        return address.ipv4_mapped
+    return address
+
+
+async def get_client_ip(request: Request) -> str:
+    """Return the client address, reading forwarding headers only from trusted proxies.
+
+    Each proxy appends the address it received the request from to
+    X-Forwarded-For, so the header is read from the right: entries in
+    TRUSTED_PROXY_IPS are proxies and are skipped, and the first other entry is
+    the client. No trusted proxy vouches for entries further left (a client can
+    write them), so they never decide the recorded address.
+    """
+    direct_ip = request.client.host if request.client else "unknown"
+    networks = [ip_network(network, strict=False) for network in get_settings().trusted_proxy_ips]
+
+    def trusted(address: IPv4Address | IPv6Address) -> bool:
+        return any(address in network for network in networks)
+
+    peer = _parse_address(direct_ip)
+    if peer is None or not trusted(peer):
+        return direct_ip
+
+    entries = [
+        entry
+        for header in request.headers.getlist("X-Forwarded-For")
+        for entry in header.split(",")
+    ]
+    if not entries:
+        real_ip = _parse_address(request.headers.get("X-Real-IP", ""))
+        return str(real_ip) if real_ip is not None else direct_ip
+
+    # The nearest address a trusted hop vouched for; it stands in when the next
+    # entry is malformed or every entry is a trusted proxy.
+    nearest = direct_ip
+    for entry in reversed(entries):
+        address = _parse_address(entry)
+        if address is None:
+            return nearest
+        if not trusted(address):
+            return str(address)
+        nearest = str(address)
+    return nearest
 
 
 async def _get_session_by_token(

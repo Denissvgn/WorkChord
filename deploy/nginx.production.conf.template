@@ -4,6 +4,11 @@ log_format workchord_attempt escape=json
     '"upstream_status":"$upstream_status","request_seconds":$request_time,'
     '"upstream_seconds":"$upstream_response_time","bytes":$body_bytes_sent}';
 
+# This proxy is the first hop, so every location replaces a client-sent
+# X-Forwarded-For with the address it received the request from: a client
+# cannot choose the address the server records. TRUSTED_PROXY_IPS must name
+# this proxy and the frontend container (both reach the backend).
+
 limit_req_zone $binary_remote_addr zone=workchord_api_rate:10m rate=30r/s;
 limit_conn_zone $binary_remote_addr zone=workchord_api_connections:10m;
 
@@ -63,7 +68,7 @@ server {
         proxy_set_header X-Forwarded-Host ${WORKCHORD_SERVER_NAME};
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Correlation-ID $request_id;
         proxy_next_upstream error timeout http_502 http_503 http_504;
         proxy_next_upstream_tries 2;
@@ -76,7 +81,7 @@ server {
         proxy_set_header X-Forwarded-Host ${WORKCHORD_SERVER_NAME};
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Correlation-ID $request_id;
         proxy_next_upstream error timeout http_502 http_503 http_504;
         proxy_next_upstream_tries 2;
@@ -89,7 +94,7 @@ server {
         proxy_set_header X-Forwarded-Host ${WORKCHORD_SERVER_NAME};
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Correlation-ID $request_id;
         proxy_next_upstream error timeout http_502 http_503 http_504;
         proxy_next_upstream_tries 2;
@@ -116,7 +121,7 @@ server {
         proxy_set_header X-Forwarded-Host ${WORKCHORD_SERVER_NAME};
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Correlation-ID $request_id;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -131,6 +136,6 @@ server {
         proxy_set_header X-Forwarded-Host ${WORKCHORD_SERVER_NAME};
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
     }
 }

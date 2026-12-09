@@ -4,8 +4,9 @@
 # WORKCHORD_DEX_CONFIG_FILE is set). See docs/runbooks/lan-managed-sign-in.md.
 #
 # Dex serves the same issuer URL on two listeners:
-# - plain HTTP on 127.0.0.1:${WORKCHORD_DEX_HTTP_PORT}, for the host TLS proxy
-#   that publishes the issuer path (for example /dex/) on the canonical origin;
+# - plain HTTP on 127.0.0.1:${WORKCHORD_DEX_HTTP_PORT}, for the TLS gateway that
+#   publishes the issuer path /dex/ on the canonical origin (the LAN gateway
+#   does this when WORKCHORD_LAN_DEX_UPSTREAM is set);
 # - HTTPS inside the "identity" network, where the canonical host name is an
 #   alias of this container, so the backend reaches the exact issuer URL with
 #   the same certificate a browser sees.
