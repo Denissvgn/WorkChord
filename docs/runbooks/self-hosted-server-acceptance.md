@@ -34,7 +34,10 @@ The command:
 4. builds backend and frontend artifacts with the clean Git revision and
    deterministic artifact digests baked into fixed image files;
 5. creates separate PostgreSQL migrator, runtime, and backup identities;
-6. starts PostgreSQL, migrations, repair, backend, worker, and frontend;
+6. starts PostgreSQL, migrations, repair, backend, worker, and frontend, and
+   starts the `wal-archive-retention` service that prunes the WAL archive; after
+   the application is up it verifies that service is running and stops with an
+   error naming it when it is not;
 7. configures an OpenBao Transit Ed25519 key and a short-lived restricted token;
 8. starts the Versity S3 Gateway evidence store on a persistent volume, creates
    a bucket with object lock, versioning, and default `COMPLIANCE` retention,

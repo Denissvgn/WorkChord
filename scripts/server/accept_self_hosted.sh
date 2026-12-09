@@ -118,8 +118,8 @@ fi
 
 # Optional operator settings that survive every rewrite of the environment file.
 carried_setting_names="WORKCHORD_AUTH_MODE MODEL_AWARE_ROUTING_MODE AGENT_TEAM_CREDENTIAL_SINK_REF AGENT_SKILL_BUNDLES_PUBLIC AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256 CORS_ORIGINS PUBLIC_BASE_URL PUBLIC_TLS_CERTIFICATE_PATH PUBLIC_TLS_FINGERPRINT_SHA256 AGENT_LAST_SEEN_INTERVAL_SECONDS TRUSTED_PROXY_IPS OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI WORKCHORD_DEX_CONFIG_FILE WORKCHORD_DEX_TLS_DIR WORKCHORD_DEX_CA_BUNDLE_FILE WORKCHORD_DEX_ISSUER_HOST WORKCHORD_DEX_HTTP_PORT"
-# Session, retention, delivery and acceptance tuning, kept the same way.
-carried_setting_names="$carried_setting_names AUTH_SESSION_MAX_AGE_SECONDS AUTH_SESSION_ABSOLUTE_MAX_AGE_SECONDS AUTH_OBSERVER_SESSION_MAX_AGE_SECONDS AUTH_OBSERVER_ABSOLUTE_MAX_AGE_SECONDS AUTH_STEP_UP_SECONDS AUTH_AGENT_ADMIN_SESSION_SECONDS SESSION_MAX_AGE_SECONDS SESSION_TOUCH_INTERVAL_SECONDS SESSION_METADATA_RETENTION_DAYS SNAPSHOT_RETENTION_COUNT SNAPSHOT_MAX_BYTES AGENT_OBSERVATION_RETENTION_DAYS AGENT_OBSERVATION_HOURLY_LIMIT ALLOW_PRIVATE_EGRESS_URLS TIME_ENTRIES_ENABLED OUTBOUND_DELIVERY_POLL_SECONDS OUTBOUND_DELIVERY_BATCH_SIZE AUTONOMY_EVIDENCE_RETENTION_DAYS AUTONOMY_ACCEPTANCE_TIMEOUT_SECONDS"
+# Session, retention, delivery, acceptance and WAL archive pruning tuning, kept the same way.
+carried_setting_names="$carried_setting_names AUTH_SESSION_MAX_AGE_SECONDS AUTH_SESSION_ABSOLUTE_MAX_AGE_SECONDS AUTH_OBSERVER_SESSION_MAX_AGE_SECONDS AUTH_OBSERVER_ABSOLUTE_MAX_AGE_SECONDS AUTH_STEP_UP_SECONDS AUTH_AGENT_ADMIN_SESSION_SECONDS SESSION_MAX_AGE_SECONDS SESSION_TOUCH_INTERVAL_SECONDS SESSION_METADATA_RETENTION_DAYS SNAPSHOT_RETENTION_COUNT SNAPSHOT_MAX_BYTES AGENT_OBSERVATION_RETENTION_DAYS AGENT_OBSERVATION_HOURLY_LIMIT ALLOW_PRIVATE_EGRESS_URLS TIME_ENTRIES_ENABLED OUTBOUND_DELIVERY_POLL_SECONDS OUTBOUND_DELIVERY_BATCH_SIZE AUTONOMY_EVIDENCE_RETENTION_DAYS AUTONOMY_ACCEPTANCE_TIMEOUT_SECONDS WAL_PRUNE_KEEP_BACKUPS WAL_PRUNE_INTERVAL_SECONDS"
 # Not kept on purpose: a maintenance window (MAINTENANCE_*) and the step-up
 # recovery switch (WORKCHORD_ADMIN_STEP_UP_ENABLED) apply to one run from the
 # shell, and e-mail is set under Settings. backend/tests/test_compose_settings_coverage.py
@@ -277,7 +277,9 @@ if [ "$isolated" = "true" ]; then
     compose config --images >"$runtime_dir/images.txt"
     python3 "$script_dir/isolated_rehearsal.py" images --runtime-root "$runtime_dir" <"$runtime_dir/images.txt"
 fi
-compose up --detach --wait --wait-timeout 180 postgres openbao evidence-store valkey $identity_services
+# wal-archive-retention prunes the WAL archive that postgres fills; without it
+# the archive grows until the disk is full.
+compose up --detach --wait --wait-timeout 180 postgres wal-archive-retention openbao evidence-store valkey $identity_services
 downtime_started_at="$(date -u +%s)"
 compose stop frontend delivery-worker backend
 compose run --rm --no-deps database-bootstrap
@@ -296,6 +298,11 @@ compose run --rm --no-deps evidence-store-accounts
 compose run --rm --no-deps evidence-store-bootstrap
 compose up --detach --wait --wait-timeout 240 --no-deps \
     backend delivery-worker frontend
+if ! compose ps --status running --services | grep -qx 'wal-archive-retention'; then
+    echo "The wal-archive-retention service is not running, so the WAL archive is never pruned." >&2
+    echo "Read its logs in Compose project $project_name before rerunning acceptance." >&2
+    exit 1
+fi
 service_restored_at="$(date -u +%s)"
 deployed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 pending_name="pending-${WORKCHORD_SOURCE_REVISION}-$$.json"
