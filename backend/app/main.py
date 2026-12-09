@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="WorkChord API",
     description="API для планирования работ команды разработки",
-    version="1.14.1",
+    version="1.14.2",
     lifespan=lifespan,
     dependencies=[Depends(enforce_http_authority)],
 )
