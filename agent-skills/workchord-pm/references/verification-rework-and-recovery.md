@@ -488,6 +488,48 @@ Record each deployment on the release with `workspace_record_release_deployment`
 and read them with `workspace_list_release_deployments`. See
 [api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments).
 
+### Close a release
+
+Close a release in this order. The steps hold whether you run them by hand or
+through the iteration CLI above.
+
+1. **Check each batch rendered before its merge.** Run the rendered check of an
+   interface change on the batch, before its pull request merges, with the
+   evidence named in the brief. A defect found then is fixed in that batch.
+2. **Refresh generated documentation after each merge.** When the project keeps
+   generated documentation, refresh it the project's own way after every merge
+   into the base, not once at the end, so the final state needs no large
+   refresh.
+3. **Keep the final check a short confirmation.** After the last merge, confirm
+   on the base that the release works as a whole: the main flows and the
+   changes of this release. Plan it early enough that a fix still fits before
+   the target date. It confirms; it does not replace the per-batch checks.
+4. **Apply the blocking rule.** A regression that this release introduced
+   blocks the cut: fix it, merge the fix on the gate, and confirm again. A
+   defect that existed before this release does not block the cut: file it as
+   a Triage item with its evidence, as in [Report a system
+   defect](intake-planning-and-task-briefs.md#report-a-system-defect), and name
+   it in the final project update.
+5. **Cut from a green base.** Cut, tag and publish only from a base commit that
+   has a completed, successful CI run for that exact SHA, as in [Gate every
+   merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run).
+6. **Record the deployment and ship the release.** Record each deployment with
+   `workspace_record_release_deployment`, and make sure the release reads as
+   shipped: publishing the full GitHub release for its tag ships it when the
+   repository is mapped to the project (see
+   [api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments)).
+   Read it back with `workspace_get_release`, and link the release to its tag
+   or merge pull request with `workspace_create_release_github_link`.
+7. **List what stays open.** Publish a final project update that lists what
+   stays open with its owner: unaccepted tasks, filed defects, held approvals,
+   follow-up tasks, and residuals from evidence records.
+
+Closing tasks depend on each other only where one needs the other's result: the
+cut needs the final confirmation and a green base, the tag needs the cut, a
+deployment needs the tag, and the final update needs the deployment record.
+Filing older defects, refreshing documentation and drafting the update need
+none of these, so run them in parallel.
+
 ## Move Tasks Through Their Statuses
 
 A task moves `planned`, `active`, `resolved`, `closed`, and an agent never
