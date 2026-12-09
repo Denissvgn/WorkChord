@@ -316,7 +316,7 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
             setLocalError(null);
         },
         onError: error => {
-            const issues = axios.isAxiosError(error) ? fieldIssues(editor, error.response?.data?.detail) : [];
+            const issues = axios.isAxiosError(error) ? fieldIssues(editor, error.response?.data?.detail, t) : [];
             setEditorIssues(issues);
             setLocalError(issues.length > 0 ? null : errorMessage(error));
         },

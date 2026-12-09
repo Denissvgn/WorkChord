@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next';
+
 /**
  * Where things are in the manifest editor: the line of each JSON path, so a
  * problem can say "line 12" and the editor can jump there.
@@ -142,15 +144,37 @@ export const pathIssue = (text: string, message: string): EditorIssue => {
     return { line: path ? lineForPath(text, path) : null, path, message };
 };
 
-/** FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. */
-export const fieldIssues = (text: string, detail: unknown): EditorIssue[] => {
+/**
+ * FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. With `t`, an item is worded in the
+ * interface language from its stable `code` (a manifest rule) or its Pydantic `type`; an item with neither known
+ * keeps the server's `msg`.
+ */
+export const fieldIssues = (text: string, detail: unknown, t?: TFunction): EditorIssue[] => {
     if (!Array.isArray(detail)) return [];
     return detail.flatMap(item => {
         if (!item || typeof item !== 'object' || !Array.isArray((item as { loc?: unknown }).loc)) return [];
         const loc = ((item as { loc: Array<string | number> }).loc).filter(part => part !== 'body' && part !== 'manifest');
         const path = loc.reduce<string>((value, part) => typeof part === 'number' ? `${value}[${part}]` : value ? `${value}.${part}` : String(part), '');
-        return [{ line: path ? lineForPath(text, path) : null, path: path || null, message: String((item as { msg?: unknown }).msg ?? '') }];
+        const { msg, type, code, params } = item as { msg?: unknown; type?: unknown; code?: unknown; params?: unknown };
+        const message = String(msg ?? '');
+        return [{ line: path ? lineForPath(text, path) : null, path: path || null, message: t ? schemaErrorText(t, { message, type, code, params, path }) : message }];
     });
+};
+
+const KEY_SHAPE = /^[a-z][a-z0-9_]*$/;
+
+/** The sentence for one schema error item, or the server's message when this page has no text for it. */
+const schemaErrorText = (t: TFunction, item: { message: string; type: unknown; code: unknown; params: unknown; path: string }): string => {
+    const params = item.params && typeof item.params === 'object' ? item.params as Record<string, unknown> : {};
+    const keys: string[] = [];
+    if (typeof item.code === 'string' && KEY_SHAPE.test(item.code)) {
+        const rule = typeof params.rule === 'string' && KEY_SHAPE.test(params.rule) ? params.rule : null;
+        if (rule) keys.push(`agentTeamSetup.schemaErrors.rules.${item.code}_${rule}`);
+        keys.push(`agentTeamSetup.schemaErrors.rules.${item.code}`);
+    }
+    if (typeof item.type === 'string' && KEY_SHAPE.test(item.type)) keys.push(`agentTeamSetup.schemaErrors.types.${item.type}`);
+    if (keys.length === 0) return item.message;
+    return t(keys, { ...params, path: item.path || '/', defaultValue: item.message });
 };
 
 /** Character offsets of a 1-based line, to select it in a textarea. */

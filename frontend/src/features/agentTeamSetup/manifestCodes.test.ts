@@ -43,3 +43,34 @@ describe('team-setup code text', () => {
         expect(untranslated).toEqual([]);
     });
 });
+
+// The manifest rules that carry a stable code in a 422 detail; backend/tests/test_agent_team_manifest_codes.py keeps
+// this list equal to the codes the schema raises, so a new rule lands there first and needs a sentence here.
+const schemaErrorCodes = (JSON.parse(
+    readFileSync(resolve(process.cwd(), '../config/agent-team-schema-error-codes.json'), 'utf8'),
+) as { codes: string[] }).codes;
+
+describe('team-setup schema error text', () => {
+    const rules: Array<[string, Record<string, unknown>]> = [
+        ['en', (englishResources.translation.agentTeamSetup as unknown as { schemaErrors: { rules: Record<string, unknown> } }).schemaErrors.rules],
+        ['ru', (russianResources.translation.agentTeamSetup as unknown as { schemaErrors: { rules: Record<string, unknown> } }).schemaErrors.rules],
+    ];
+
+    it.each(rules)('has a sentence in %s for every manifest rule code', (_locale, catalogue) => {
+        const missing = schemaErrorCodes.filter(code => typeof catalogue[code] !== 'string' || !(catalogue[code] as string).trim());
+        expect(missing).toEqual([]);
+    });
+
+    it.each(rules)('words each role rule in %s', (_locale, catalogue) => {
+        for (const rule of ['scope_preset', 'assignment_mode', 'skill_package']) {
+            expect(typeof catalogue[`role_rule_violated_${rule}`], rule).toBe('string');
+        }
+    });
+
+    it('writes the Russian rule sentences in Russian', () => {
+        const [, russian] = rules[1];
+        const english = rules[0][1];
+        const untranslated = schemaErrorCodes.filter(code => russian[code] === english[code] || !/[А-Яа-яЁё]/.test(String(russian[code])));
+        expect(untranslated).toEqual([]);
+    });
+});
