@@ -28,6 +28,28 @@ describe('manifest locations', () => {
         expect(pathIssue(text, 'Secret-bearing field is not allowed at $.workers[0].actor_key').line).toBe(12);
     });
 
+    it('words an item by its stable code or its Pydantic type and keeps the server text for what it does not know', () => {
+        const t = ((keys: string | string[], options?: Record<string, unknown>) => {
+            const found = (Array.isArray(keys) ? keys : [keys]).find(key => key in table);
+            return found ? table[found].replace('{{path}}', String(options?.path)).replace('{{field}}', String(options?.field)) : String(options?.defaultValue);
+        }) as unknown as import('i18next').TFunction;
+        const table: Record<string, string> = {
+            'agentTeamSetup.schemaErrors.types.extra_forbidden': '{{path}} is not allowed.',
+            'agentTeamSetup.schemaErrors.rules.team_values_not_unique': 'Repeated {{field}}.',
+            'agentTeamSetup.schemaErrors.rules.role_rule_violated_scope_preset': 'Wrong preset.',
+        };
+        const issues = fieldIssues(text, [
+            { type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'role'], msg: 'Extra inputs are not permitted' },
+            { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, x', code: 'team_values_not_unique', params: { field: 'credential_ref' } },
+            { type: 'value_error', loc: ['body', 'manifest', 'workers', 0], msg: 'Value error, y', code: 'role_rule_violated', params: { rule: 'scope_preset' } },
+            { type: 'value_error', loc: ['body', 'manifest', 'workers', 1], msg: 'Value error, z', code: 'unknown_rule' },
+            { type: 'unknown_type', loc: ['body', 'manifest', 'workers', 1, 'role'], msg: 'Server words it' },
+        ], t);
+        expect(issues.map(issue => issue.message)).toEqual(['workers[0].role is not allowed.', 'Repeated credential_ref.', 'Wrong preset.', 'Value error, z', 'Server words it']);
+        // Without a translator the server text is kept as before.
+        expect(fieldIssues(text, [{ type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'role'], msg: 'Extra inputs are not permitted' }])[0].message).toBe('Extra inputs are not permitted');
+    });
+
     it('gives syntax errors a line and selects a line by offsets', () => {
         const broken = '{\n  "a": 1,\n  "b": \n}';
         let error: unknown;
@@ -56,5 +78,14 @@ describe('section shortcuts', () => {
     it('refuses text that is not a JSON object', () => {
         expect(addManifestSection('{ "workers": ', 'workers')).toBeNull();
         expect(addManifestSection('[]', 'workers')).toBeNull();
+    });
+});
+
+describe('schema error paths', () => {
+    it('keeps the path the server names for a rule over the item location', () => {
+        const t = ((_keys: string | string[], options?: Record<string, unknown>) => `at ${String(options?.path)}`) as unknown as import('i18next').TFunction;
+        const [issue] = fieldIssues('{}', [{ type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, x',
+            code: 'secret_field_forbidden', params: { path: 'workers[0].environment.token' } }], t);
+        expect(issue.message).toBe('at workers[0].environment.token');
     });
 });

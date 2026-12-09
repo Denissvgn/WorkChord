@@ -165,4 +165,44 @@ describe('CapacityIssueList', () => {
         renderWithProviders(<CapacityIssueList issues={issues} />);
         expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь: первая дата без календаря/)).toBeInTheDocument();
     });
+
+    // Each code the server words in English only, with the fields it carries; the sentence must come from the page's own text.
+    const wordedByTheServer: Array<[string, CapacityIssue, RegExp, RegExp]> = [
+        ['calendar_outside_year', { profile_id: null, code: 'calendar_outside_year', missing_calendar_years: [2027, 2028], message: 'Server sentence for the calendar.' },
+            /Select an annual calendar for every year of this iteration\.\s*No calendar is selected for 2027, 2028\./,
+            /Выберите годовой календарь для каждого года этой итерации\.\s*Календарь не выбран на годы: 2027, 2028\./],
+        ['capacity_profile_required', { profile_id: null, code: 'capacity_profile_required', message: 'Server sentence for the profile.' },
+            /Link every allocation to a durable profile before committing shared capacity\./,
+            /Привяжите каждое распределение к постоянному профилю, прежде чем фиксировать общую мощность\./],
+        ['calendar_reconciliation_required', { profile_id: 4, profile_name: 'Sam Rivera', code: 'calendar_reconciliation_required', missing_calendar_years: [2027], message: 'Server sentence for the person calendar.' },
+            /Select a person calendar for Sam Rivera that covers this plan before committing\.\s*No calendar is selected for 2027\./,
+            /Выберите календарь человека \(Sam Rivera\), который охватывает этот план, прежде чем фиксировать его\.\s*Календарь не выбран на годы: 2027\./],
+        ['commitment_calendar_coverage_missing', { profile_id: 4, code: 'commitment_calendar_coverage_missing', message: 'Server sentence for the coverage.' },
+            /Profile 4’s saved commitment has an unknown distribution\. Ask the capacity owner to reconcile its annual rules before publishing a baseline\./,
+            /У сохранённого обязательства \(Профиль 4\) неизвестно распределение по дням\. Попросите владельца мощности согласовать его годовые правила/],
+        ['schedule_outside_allocation', { profile_id: null, code: 'schedule_outside_allocation', task_ids: [7, 8], message: 'Server sentence for the allocation.' },
+            /The forecast exceeds its allocation dates\. Extend the iteration or move the work before committing\.\s*Tasks placed beyond the dates: #7, #8\./,
+            /Прогноз выходит за даты распределения\. Продлите итерацию или перенесите работу, прежде чем фиксировать расписание\.\s*Задачи за пределами дат: #7, #8\./],
+    ];
+
+    it.each(wordedByTheServer)('words %s in English from its fields', (_code, issue, english) => {
+        renderWithProviders(<CapacityIssueList issues={[issue]} />);
+        const section = screen.getByRole('region', { name: 'Capacity needs attention' });
+        expect(section).toHaveTextContent(english);
+        expect(section).not.toHaveTextContent('Server sentence');
+    });
+
+    it.each(wordedByTheServer)('words %s in Russian from its fields', async (_code, issue, _english, russian) => {
+        await changeAppLanguage('ru');
+        renderWithProviders(<CapacityIssueList issues={[issue]} />);
+        const section = screen.getByRole('region', { name: 'Мощность требует внимания' });
+        expect(section).toHaveTextContent(russian);
+        expect(section).not.toHaveTextContent('Server sentence');
+    });
+
+    it('still shows the server sentence for a code it does not know', async () => {
+        await changeAppLanguage('ru');
+        renderWithProviders(<CapacityIssueList issues={[{ profile_id: null, code: 'new_capacity_rule', message: 'The server words a new rule.' }]} />);
+        expect(screen.getByRole('region', { name: 'Мощность требует внимания' })).toHaveTextContent('The server words a new rule.');
+    });
 });

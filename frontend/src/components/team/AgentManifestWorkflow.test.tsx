@@ -746,6 +746,64 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         }
     });
 
+    describe('schema errors in the manifest editor', () => {
+        const rejected = (detail: unknown[]) => new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined,
+            { status: 422, statusText: 'Unprocessable', data: { detail }, headers: {}, config: {} as never });
+
+        const validateWith = async (detail: unknown[], language: 'en' | 'ru') => {
+            const user = userEvent.setup();
+            useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+            agentServiceMock.validateAgentTeamMaster.mockRejectedValue(rejected(detail));
+            await ensureLanguageResources('ru');
+            await act(async () => { await i18n.changeLanguage(language); });
+            renderWithProviders(<AgentManifestWorkflow />);
+            const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+            fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team', workers: [{ actor_key: 'a', credential_ref: 'x', surprise: 1 }] }) } });
+            await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+            return await screen.findByRole('alert');
+        };
+
+        it('words an extra field and a duplicate credential reference in Russian, not with the server sentences', async () => {
+            try {
+                const issues = await validateWith([
+                    { type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'surprise'], msg: 'Extra inputs are not permitted' },
+                    { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, Agent-team credential_ref values must be unique',
+                        code: 'team_values_not_unique', params: { field: 'credential_ref' } },
+                ], 'ru');
+                expect(issues).toHaveTextContent('Поля workers[0].surprise нет в манифесте. Удалите это поле.');
+                expect(issues).toHaveTextContent('У двух участников совпадает значение поля credential_ref. У каждого участника оно должно быть своим.');
+                expect(issues).not.toHaveTextContent('Extra inputs are not permitted');
+                expect(issues).not.toHaveTextContent('Value error');
+            } finally {
+                await act(async () => { await i18n.changeLanguage('en'); });
+            }
+        });
+
+        it('words the same errors in English', async () => {
+            const issues = await validateWith([
+                { type: 'extra_forbidden', loc: ['body', 'manifest', 'workers', 0, 'surprise'], msg: 'Extra inputs are not permitted' },
+                { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, Agent-team credential_ref values must be unique',
+                    code: 'team_values_not_unique', params: { field: 'credential_ref' } },
+            ], 'en');
+            expect(issues).toHaveTextContent('workers[0].surprise is not part of the manifest. Remove this field.');
+            expect(issues).toHaveTextContent('Two members share the same value of credential_ref. Each member needs its own.');
+        });
+
+        it('shows the server text for an error type and a code the page does not know', async () => {
+            try {
+                const issues = await validateWith([
+                    { type: 'brand_new_type', loc: ['body', 'manifest', 'topology_key'], msg: 'The server words this one' },
+                    { type: 'value_error', loc: ['body', 'manifest'], msg: 'Value error, A rule from a newer server', code: 'rule_from_a_newer_server', params: {} },
+                ], 'ru');
+                expect(issues).toHaveTextContent('The server words this one');
+                expect(issues).toHaveTextContent('Value error, A rule from a newer server');
+            } finally {
+                await act(async () => { await i18n.changeLanguage('en'); });
+            }
+        });
+    });
+
     it('names the scopes a member keeps beyond its preset and offers keeping or revoking them', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue({ hasAdminKey: true });

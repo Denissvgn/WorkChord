@@ -298,3 +298,12 @@ def test_identity_migration_refusal_names_the_repairs_only_step():
     step = AuthorityError("identity_migration_required", "Apply the identity migration first.", 503).detail()["next_step"]
     assert (step["kind"], step["authority"]) == ("run_repairs_only", "deployment_operator")
     assert "./scripts/upgrade_database.sh --repairs-only" in step["message"]
+
+
+def test_the_shared_kind_list_matches_the_kinds_the_catalogue_returns():
+    """The interface tests read config/refusal-next-step-kinds.json, so it must hold exactly the catalogue's kinds."""
+    listed = json.loads((Path(__file__).resolve().parents[2] / "config" / "refusal-next-step-kinds.json").read_text(encoding="utf-8"))["kinds"]
+    served = sorted({step["kind"] for step in [*NEXT_STEPS.values(), *catalogue.VARIANTS.values()]})
+    assert listed == served, (
+        f"config/refusal-next-step-kinds.json and the catalogue differ; missing from the file: {sorted(set(served) - set(listed))},"
+        f" not served any more: {sorted(set(listed) - set(served))}")

@@ -1261,7 +1261,8 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path):
     source = Path(__file__).resolve().parents[2]
     repo = tmp_path / "project"
     bundle = tmp_path / "ci-store/acme/demo/database-run"
-    for relative in (".gitignore", "scripts/ci/run_disposable_checks.py", "scripts/ci/ci_runtime.py"):
+    for relative in (".gitignore", "scripts/ci/run_disposable_checks.py", "scripts/ci/ci_runtime.py",
+                     "scripts/ci/shared_frontend_files.json"):
         target = repo / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / relative, target)
