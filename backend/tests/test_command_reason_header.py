@@ -32,6 +32,13 @@ UNPRINTABLE = ["utf-8''ab%00cd", "utf-8''line1%0AFAKE%20audit%20line", "utf-8''a
                "utf-8''a%C2%85b", "utf-8''a%E2%80%AEb", "utf-8''a%7Fb", "utf-8''a%E2%80%A8b", "utf-8''a%E2%81%A6b"]
 
 
+def test_a_plain_reason_must_be_one_line_of_printable_text():
+    assert decode_command_reason("Café décidé") == "Café décidé"
+    for value in ("a\x85b", "a\nb", "a\tb", "a\x00b", "a\u202eb"):
+        with pytest.raises(MalformedCommandReason):
+            decode_command_reason(value)
+
+
 @pytest.mark.parametrize("value", ["utf-8''%D0", "utf-8''%ZZ", "utf-8''has space", "utf-8''%C3%28", "utf-8''тест", *UNPRINTABLE])
 def test_a_malformed_encoded_value_is_refused(value):
     with pytest.raises(MalformedCommandReason):
@@ -117,6 +124,35 @@ async def test_a_reason_with_a_control_character_is_refused_on_the_review_overri
         assert (await db.get(Task, task_id)).status == "resolved"
         assert await db.scalar(select(TaskReviewRecord.id).where(TaskReviewRecord.original_task_id == task_id)) is None
     assert await _audit_reasons(factory, correlation) == set()
+
+
+@pytest.mark.parametrize("raw", [b"Owner checked\x85FAKE line", b"Owner checked\x9b31m", b"Owner\x7fchecked"])
+async def test_a_plain_reason_with_a_control_byte_is_refused_on_the_review_override_route(managed_store, raw):
+    factory, _, _, _ = managed_store
+    _, _, task_id = await policy_scope(managed_store)
+    correlation = f"plain-control-{raw[-6:].hex()}"
+    # Raw header bytes: the server reads them as Latin-1, so 0x85 arrives as U+0085.
+    headers = {"X-Review-Override": "true", "X-Command-Reason": raw, "X-Correlation-ID": correlation}
+    async with owner_client(managed_store, **headers) as owner:
+        body = await acceptance_body(factory, task_id)
+        refused = await owner.post(f"/api/tasks/{task_id}/review", json={**body, "verdict": "accept"})
+    assert refused.status_code == 400, refused.text
+    assert refused.json()["detail"]["code"] == "command_reason_malformed"
+    async with factory() as db:
+        assert (await db.get(Task, task_id)).status == "resolved"
+    assert await _audit_reasons(factory, correlation) == set()
+
+
+async def test_a_plain_printable_latin1_reason_is_kept_unchanged(managed_store):
+    factory, _, _, _ = managed_store
+    _, _, task_id = await policy_scope(managed_store)
+    reason = "Café décidé par le propriétaire"
+    headers = {"X-Review-Override": "true", "X-Command-Reason": reason.encode("latin-1"), "X-Correlation-ID": "plain-latin1"}
+    async with owner_client(managed_store, **headers) as owner:
+        body = await acceptance_body(factory, task_id)
+        accepted = await owner.post(f"/api/tasks/{task_id}/review", json={**body, "verdict": "accept"})
+        assert accepted.is_success, accepted.text
+    assert await _audit_reasons(factory, "plain-latin1") == {reason}
 
 
 def test_the_release_client_sends_an_encoded_latin1_safe_reason():

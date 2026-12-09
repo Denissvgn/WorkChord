@@ -397,7 +397,7 @@ async def resolve_http_identity(request, db):
             except MalformedCommandReason as exc:
                 raise AuthorityError(
                     "command_reason_malformed",
-                    f"X-Command-Reason starts with utf-8'' but cannot be used: {exc}.", 400) from exc
+                    f"X-Command-Reason cannot be used: {exc}.", 400) from exc
         authority = replace(authority, reason=reason[:2000] if reason else None,
             review_override=request.headers.get("X-Review-Override") == "true",
             correlation_id=request.headers.get("X-Correlation-ID", authority.correlation_id)[:128])

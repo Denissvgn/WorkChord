@@ -566,10 +566,10 @@ or trusted-local workspace and on a managed one.
    `X-Command-Reason` takes plain text in Latin-1 only, because that is all a
    header value can carry. Send a reason in another script, for example
    Russian, as `utf-8''` followed by its UTF-8 bytes percent-encoded; the
-   server decodes it and stores the reason as written. The decoded reason must
-   be a single line of printable text: a broken encoding, or one that decodes
-   to a control character, a line break or a bidirectional control, is refused
-   with `command_reason_malformed`:
+   server decodes it and stores the reason as written. A reason, plain or
+   decoded, must be a single line of printable text: a broken encoding, or a
+   reason with a control character, a line break or a bidirectional control,
+   is refused with `command_reason_malformed`:
 
    ```bash
    REASON=$(python3 -c "import sys, urllib.parse; print(\"utf-8''\" + urllib.parse.quote(sys.argv[1], safe=\"!#\$&+^\`|\"))" \

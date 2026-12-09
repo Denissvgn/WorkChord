@@ -30,9 +30,12 @@ def encode_command_reason(reason: str) -> str:
 
 
 def decode_command_reason(value: str) -> str:
-    """The reason a header value carries; raises MalformedCommandReason for a broken encoded value."""
+    """The reason a header value carries, plain or encoded.
+
+    Raises MalformedCommandReason for a broken encoded value, and for any reason that is not one line of printable text.
+    """
     if value[:len(ENCODED_PREFIX)].lower() != ENCODED_PREFIX:
-        return value
+        return _printable(value)
     encoded = value[len(ENCODED_PREFIX):]
     if not _ENCODED_VALUE.fullmatch(encoded):
         raise MalformedCommandReason("only letters, digits, !#$&+-.^_`|~ and %XX escapes may follow the utf-8'' prefix")
@@ -40,7 +43,11 @@ def decode_command_reason(value: str) -> str:
         reason = unquote_to_bytes(encoded).decode("utf-8")
     except UnicodeDecodeError as exc:
         raise MalformedCommandReason("the escaped bytes are not valid UTF-8") from exc
+    return _printable(reason)
+
+
+def _printable(reason: str) -> str:
     if _UNPRINTABLE.search(reason):
-        raise MalformedCommandReason("the decoded reason must be a single line of printable text, without control,"
+        raise MalformedCommandReason("the reason must be a single line of printable text, without control,"
                                      " line or paragraph separator, or bidirectional control characters")
     return reason
