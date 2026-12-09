@@ -18,6 +18,7 @@ kept and its path is printed.
 
 import argparse
 from datetime import datetime
+import importlib.util
 import os
 from pathlib import Path
 import shlex
@@ -39,6 +40,45 @@ from app.demo_mode import DEMO_ADMIN_API_KEY  # noqa: E402
 
 
 CREDENTIALS_DIRECTORY = "credentials"
+REEXEC_GUARD = "WORKCHORD_DEMO_REEXEC"
+DEMO_GITHUB_API_URL = "https://github-api.demo.invalid"  # a reserved name that never resolves
+
+
+def find_uv() -> Optional[str]:
+    """The uv executable on PATH or beside this interpreter, or None."""
+    found = shutil.which("uv")
+    if found:
+        return found
+    beside = Path(sys.executable).parent / "uv"
+    return str(beside) if beside.is_file() and os.access(beside, os.X_OK) else None
+
+
+def backend_command(script: str, arguments: list[str]) -> list[str]:
+    """The command that runs this script in the backend project's environment."""
+    return ["uv", "run", "--project", str(BACKEND), "--frozen", "python", script, *arguments]
+
+
+def reexec_in_backend_environment(
+    arguments: list[str], environ: Optional[dict] = None, execv=os.execv, dependencies_present: Optional[bool] = None,
+) -> None:
+    """Run again through uv in the backend environment when the backend dependencies are missing.
+
+    Does nothing when pydantic can be imported or the guard is set, so the script never re-executes twice.
+    """
+    environ = os.environ if environ is None else environ
+    if dependencies_present is None:
+        dependencies_present = importlib.util.find_spec("pydantic") is not None
+    if dependencies_present or environ.get(REEXEC_GUARD):
+        return
+    command = backend_command(str(Path(__file__).resolve()), arguments)
+    uv = find_uv()
+    if uv is None:
+        raise SystemExit(
+            "The backend dependencies are not installed in this Python and uv was not found. "
+            f"Install uv, then run: {shlex.join(command)}"
+        )
+    environ[REEXEC_GUARD] = "1"
+    execv(uv, [uv, *command[1:]])
 
 
 def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skills_dir: Path) -> dict:
@@ -56,6 +96,9 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "WORKCHORD_AUTH_MODE": "trusted_local",
         "WORKCHORD_AGENT_SKILL_ARTIFACTS_DIR": str(skills_dir),
         "AGENT_TEAM_CREDENTIAL_SINK_DIR": str(data_dir / CREDENTIALS_DIRECTORY),
+        # The seed holds a placeholder pull request; GitHub catch-up must not reach a real host or send a token.
+        "GITHUB_API_URL": DEMO_GITHUB_API_URL,
+        "GITHUB_TOKEN": "",
         "CORS_ORIGINS": f'["http://localhost:{frontend_port}","http://127.0.0.1:{frontend_port}"]',
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
@@ -176,6 +219,7 @@ def monitor(children: list[subprocess.Popen], stop: StopRequest) -> int:
 
 
 def main() -> int:
+    reexec_in_backend_environment(sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--backend-port", type=int, default=8001)
     parser.add_argument("--frontend-port", type=int, default=5173)

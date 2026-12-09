@@ -9,12 +9,20 @@ import pytest
 from starlette.requests import Request
 
 from app import main
+from app.services import session_service
 
 DETAIL = {
     "status": "ready",
     "database": {"connected": True, "schema_current": True},
     "migration_gate": {"clear": True},
 }
+
+
+@pytest.fixture(autouse=True)
+def _no_untrusted_proxy_warning():
+    session_service.reset_untrusted_proxy_warning()
+    yield
+    session_service.reset_untrusted_proxy_warning()
 
 
 def _request(headers: dict[str, str]) -> Request:
@@ -95,3 +103,22 @@ async def test_trusted_local_readiness_keeps_its_details(
         monkeypatch, auth_mode="trusted_local", token="", headers={}
     )
     assert payload == DETAIL
+
+
+async def test_untrusted_proxy_warning_appears_only_in_the_detailed_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    session_service._note_untrusted_proxy()
+    detailed = await _readiness(
+        monkeypatch,
+        auth_mode="managed",
+        token="detail-secret",
+        headers={"X-Readiness-Detail-Token": "detail-secret"},
+    )
+    assert {key: value for key, value in detailed.items() if key != "warnings"} == DETAIL
+    assert [warning["code"] for warning in detailed["warnings"]] == ["untrusted_forwarding_proxy"]
+    assert "TRUSTED_PROXY_IPS" in detailed["warnings"][0]["message"]
+    public = await _readiness(monkeypatch, auth_mode="managed", token="detail-secret", headers={})
+    assert public == {"status": "ready"}
+    local = await _readiness(monkeypatch, auth_mode="trusted_local", token="", headers={})
+    assert "TRUSTED_PROXY_IPS" in local["warnings"][0]["message"]

@@ -73,3 +73,27 @@ it('turns off and says why when a reason is given, such as a read-only session',
     expect(screen.getByText('This session is read-only.')).toBeVisible();
     expect(services.task.create).not.toHaveBeenCalled();
 });
+
+it('wraps a narrow read-only row so the field keeps a readable width, and stays on one line from the small breakpoint', () => {
+    renderWithProviders(<QuickCapture target={{ kind: 'task', iterationId: 3 }} onExpand={vi.fn()} disabledReason="This session is read-only." listRow />);
+    const input = screen.getByRole('textbox', { name: 'Quick add a task' });
+    const row = input.parentElement!;
+    const reason = screen.getByText('This session is read-only.');
+
+    expect(row).toHaveClass('flex-wrap', 'sm:flex-nowrap');
+    // Below the small breakpoint the field takes the line beside the icon and never narrows past 8rem.
+    expect(input).toHaveClass('min-w-32', 'basis-[calc(100%-1.5rem)]', 'sm:basis-0');
+    // The reason wraps below the field; only from the small breakpoint does it keep its one-line width.
+    expect(reason).not.toHaveClass('shrink-0');
+    expect(reason).toHaveClass('min-w-0', 'sm:flex-none');
+});
+
+it('keeps the editable row on one line with the field taking the free width', () => {
+    renderWithProviders(<QuickCapture target={{ kind: 'task', iterationId: 3 }} onExpand={vi.fn()} listRow />);
+    const input = screen.getByRole('textbox', { name: 'Quick add a task' });
+    const row = input.parentElement!;
+
+    expect(row).not.toHaveClass('flex-wrap');
+    expect(input).toHaveClass('min-w-0', 'flex-1');
+    expect(input).not.toHaveClass('min-w-32');
+});

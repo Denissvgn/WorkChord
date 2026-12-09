@@ -37,7 +37,11 @@ Choose an access mode before starting:
   described in [identity setup](identity-and-recovery.md). For the frontend
   below, use the callback `http://localhost:5173/api/auth/callback`.
 - **Isolated local workspace:** explicitly set `WORKCHORD_AUTH_MODE=trusted_local`
-  in `backend/.env`. Settings are readable there; changing them still requires operator credentials.
+  in `backend/.env`. Settings are readable there. Changing them takes either
+  operator credentials or a browser confirmed with a one-time local admin code
+  (from `python -m app.cli.local_admin_code`, entered under Settings, Access,
+  Admin access); see
+  [the admin view](identity-and-recovery.md#account-menu-and-the-admin-view).
 
 Changes from a signed-in browser, and admin changes from a trusted-local browser
 confirmed with a local admin code, must come from an origin listed in
@@ -275,13 +279,21 @@ The team policy gives the generated wiki one writer. Only `main` and
   .venv/bin/llm-wiki knowledge git-check --wiki-dir docs/llm_wiki --base origin/main
   ```
 
-- Refresh the wiki after merges, from a single normal checkout with the
-  canonical `origin`. One refresh covers everything merged since the last one:
+- Refresh the wiki after each merge to `main`, from a single normal checkout
+  with the canonical `origin`. A refresh covers everything merged since the
+  last one, so refreshing after every merge usually keeps it under llm-wiki's
+  safety limit:
 
   ```bash
   git switch -C llm-wiki/refresh origin/main
   .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
   ```
+
+  The tool refuses a sync that affects more than 50 source files (it counts new,
+  changed, removed and moved files) and reports the file counts. llm-wiki 6.2.0
+  has no option to change this limit.
+  Do not add `--force` yourself: show the owner the reported file counts and run
+  a forced sync only after the owner approves it, each time.
 
   Review the written pages, then stage the wiki directory, run
   `knowledge git-check --staged`, and deliver it as its own pull request.

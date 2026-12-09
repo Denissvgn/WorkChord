@@ -14,6 +14,13 @@ From the repository root, after the [source install](local-development.md#instal
 .venv/bin/python scripts/demo/start_demo_workspace.py
 ```
 
+The command needs the backend dependencies. The root `.venv` holds tooling only,
+so when they are missing the command runs itself again through
+`uv run --project backend --frozen python`, in the backend environment. That needs
+[uv](https://docs.astral.sh/uv/) and, the first time, network access to install the
+dependencies. If uv cannot be found, the command stops and prints the `uv run`
+command to use. Nothing is installed into the root `.venv`.
+
 The command builds the role skill release, creates a new SQLite database in a
 temporary directory, upgrades and seeds it, then starts the backend on port 8001
 and the frontend on port 5173. Press Ctrl-C to stop both and remove the data.
@@ -56,6 +63,24 @@ changes ask for a code again after 15 minutes; the same command gives you one.
 The command only works while the demo runs, because stopping it removes the
 data unless you passed `--data-dir`.
 
+## Open a read-only browser session
+
+The admin code gives the browser an admin session. To look at the admin screens
+without any way to change them, give the browser a read-only session that belongs
+to an agent instead:
+
+1. Create an agent in the demo workspace (Team, then Connect), or use one you
+   created there. The seeded team members have no keys.
+2. Grant the agent the `admin:read` scope beside its other scopes, with the demo
+   admin key from the next section in the `X-Admin-API-Key` header, as in
+   [Check admin screens as an agent](agent-team-setup.md#check-admin-screens-as-an-agent-read-only).
+3. Call `POST /api/auth/agent-admin-session` with the agent's own key in the
+   `X-Agent-API-Key` header. An agent key without `admin:read` is refused with
+   `agent_scope_required`. The answer gives the expiry; the session is not renewed.
+4. Put the returned `workchord_session` cookie (path `/api`) into the browser. The
+   page then shows the banner **Read-only admin view (agent)**, and editing
+   controls are disabled.
+
 ## The demo admin key
 
 Scripts and API calls can use the published demo admin key in the
@@ -76,6 +101,14 @@ or production server anywhere for this.
 - Two human profiles and a hybrid profile that also takes assigned work.
 - A model catalog with enabled, local-first and disabled entries, and the
   bindings of each team member.
+- A task that is Implemented, with a brief and recorded evidence, whose pull
+  request is still open. An independent verifier's approval is waiting for the
+  merge, so the task detail shows the merge hold and a pending approval that is
+  not stale. The pull request is a recorded observation only: the demo never
+  calls GitHub, and its GitHub API address points at a name that does not
+  resolve, so catch-up cannot reach GitHub in the demo.
+- Two open triage items that need details: one without a project, and one without
+  a priority and a label. Filter the triage list by needs details to find them.
 - One agent team with a member in each connection state: connected, acknowledged
   but not yet seen, not seen lately, runtime replaced, identity refused, waiting
   for its first acknowledgement, and key delivery unconfirmed. Open Team, then

@@ -22,6 +22,7 @@ import {
     domainTitle,
     filterCards,
     formatPrice,
+    isPriceExpired,
     type CardAgent,
     type ModelCardFilters,
 } from './modelCardsModel';
@@ -65,7 +66,10 @@ const PriceBlock = ({ card }: { card: ModelCard }) => {
         <div className="space-y-1">
             <div>{t('modelCards.priceLine', { input: formatPrice(pricing.input_per_million, pricing, i18n.language), output: formatPrice(pricing.output_per_million, pricing, i18n.language) })}</div>
             {pricing.cached_input_per_million && <div className="text-xs text-content-secondary">{t('modelCards.cachedLine', { price: formatPrice(pricing.cached_input_per_million, pricing, i18n.language) })}</div>}
-            <div className="text-xs text-content-secondary">{priceWindow(pricing, t, i18n.language)}</div>
+            <div className="text-xs text-content-secondary">
+                {priceWindow(pricing, t, i18n.language)}
+                {isPriceExpired(pricing) && <span className="ml-2 font-medium text-feedback-warning-foreground">{t('modelCards.priceExpired')}</span>}
+            </div>
             {pricing.cliffs.map(cliff => (
                 <div key={cliff.threshold_tokens} className="text-xs text-content-secondary">
                     {t('modelCards.cliffLine', {

@@ -34,7 +34,10 @@ The command:
 4. builds backend and frontend artifacts with the clean Git revision and
    deterministic artifact digests baked into fixed image files;
 5. creates separate PostgreSQL migrator, runtime, and backup identities;
-6. starts PostgreSQL, migrations, repair, backend, worker, and frontend;
+6. starts PostgreSQL, migrations, repair, backend, worker, and frontend, and
+   starts the `wal-archive-retention` service that prunes the WAL archive; after
+   the application is up it verifies that service is running and stops with an
+   error naming it when it is not;
 7. configures an OpenBao Transit Ed25519 key and a short-lived restricted token;
 8. starts the Versity S3 Gateway evidence store on a persistent volume, creates
    a bucket with object lock, versioning, and default `COMPLIANCE` retention,
@@ -197,8 +200,20 @@ names the verified recovery point that an existing database needs before its
 migration. Every accepted run rewrites `.runtime/autonomy/deployment-record.json`
 with `scripts/server/write_deployment_record.py`: it names every service's
 image, the source revision, the accepted receipt (its path and digest), and
-the previous record it replaces, which is archived under
-`.runtime/autonomy/deployments/`. If the record cannot be written, the script
+the deployment it replaces. Before the build and before it stops any service,
+the script records the images the project runs in
+`.runtime/autonomy/pre-upgrade-snapshot.json` (`write_deployment_record.py
+--snapshot`), and the new record names that snapshot as the replaced
+deployment (`replaces.kind` is `snapshot`), with the revision and version of
+the previous record when that record matches the running images. The previous
+record is archived under `.runtime/autonomy/deployments/`. When no snapshot
+could be taken, the previous record is named instead; if its images differ
+from the running containers, the writer prints a warning and marks the
+replaced block `"stale": true`, and the run continues. A record whose images
+are the ones running now (a rerun) is never named as the replaced deployment,
+and a rerun without `--receipt` keeps that record's acceptance receipt.
+`--replaces-revision` and `--replaces-version` override those two fields of
+the replaced block whatever its source. If the record cannot be written, the script
 exits with status 75, like a deployment that could not be recorded on its
 release: the deployment is running and accepted, and the message names the
 arguments to rerun the writer with.

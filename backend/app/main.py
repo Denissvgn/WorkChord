@@ -61,6 +61,7 @@ app = FastAPI(
 
 
 from app.services.planning_input_context import PlanningInputUnavailable
+from app.services.session_service import untrusted_proxy_warnings
 
 
 @app.exception_handler(PlanningInputUnavailable)
@@ -310,6 +311,10 @@ async def readiness_check(request: Request):
         request, settings.readiness_detail_token
     ):
         payload = {"status": "ready" if ready else "not_ready"}
+    else:
+        warnings = untrusted_proxy_warnings()
+        if warnings:
+            payload = {**payload, "warnings": warnings}
     return JSONResponse(status_code=200 if ready else 503, content=payload)
 
 

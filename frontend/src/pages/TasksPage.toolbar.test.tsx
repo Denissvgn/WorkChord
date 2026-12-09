@@ -599,3 +599,45 @@ describe('Selecting tasks keeps the list still', () => {
         }
     }, 30000);
 });
+
+describe('Tasks on a narrow screen', () => {
+    /** The body of the first @media block with this condition that holds the selector, or ''. */
+    const narrowBlock = (condition: string, selector: string) => {
+        let from = 0;
+        for (;;) {
+            const at = css.indexOf(`@media (${condition})`, from);
+            if (at === -1) return '';
+            const open = css.indexOf('{', at);
+            let depth = 1;
+            let cursor = open + 1;
+            while (depth > 0 && cursor < css.length) {
+                if (css[cursor] === '{') depth += 1;
+                if (css[cursor] === '}') depth -= 1;
+                cursor += 1;
+            }
+            const body = css.slice(open + 1, cursor - 1);
+            if (body.includes(selector)) return body;
+            from = cursor;
+        }
+    };
+    const ruleIn = (text: string, selector: string) => new RegExp(`${selector.replace(/[.>()*:]/g, '\\$&')} \\{([^}]*)\\}`).exec(text)?.[1] ?? '';
+
+    it('lets the header and toolbar scroll away below 640px, so the list region keeps the page height', () => {
+        const block = narrowBlock('max-width: 639px', '.tasks-workbench-shell');
+        expect(block).not.toBe('');
+        expect(ruleIn(block, '.wc .tasks-workbench-shell')).toContain('overflow-y: auto');
+        const content = ruleIn(block, '.wc .tasks-workbench-shell > .tasks-workbench-content');
+        expect(content).toContain('flex: 0 0 100%');
+        expect(Number(/min-height: (\d+)px/.exec(content)?.[1])).toBeGreaterThanOrEqual(240);
+        // The bulk bar stays in reach at the top while the toolbar has scrolled away.
+        expect(ruleIn(block, '.wc .tasks-toolbar-wrap:has(.tasks-selection-slot > *)')).toMatch(/position: sticky; top: 0/);
+    });
+
+    it('keeps the wide layout: outside the narrow block the shell does not scroll and the list takes the free height', () => {
+        const block = narrowBlock('max-width: 639px', '.tasks-workbench-shell');
+        const wide = css.replace(block, '');
+        expect(ruleIn(wide, '.wc .tasks-workbench-shell')).not.toContain('overflow');
+        expect(wide).not.toContain('.tasks-workbench-shell > .tasks-workbench-content');
+        expect(ruleIn(wide, '.wc .tasks-selection-slot')).toContain('position: absolute');
+    });
+});

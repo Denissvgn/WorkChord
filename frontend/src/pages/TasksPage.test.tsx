@@ -222,6 +222,41 @@ describe('TasksPage', () => {
         expect(screen.queryByText('This session is read-only.', { selector: 'p' })).not.toBeInTheDocument();
     });
 
+    it('opens the named task from a link that also asks to create, and drops the create request', async () => {
+        const { user } = renderWithProviders(
+            <>
+                <TasksPage />
+                <LocationProbe />
+            </>,
+            { initialEntries: ['/tasks?create=1&task=42&iterationId=1'], identity: memberIdentity({ access: 'full' }) },
+        );
+
+        const drawer = await screen.findByRole('dialog', { name: 'Resolve launch blocker' });
+        await waitFor(() => expect(screen.getByTestId('location-search')).not.toHaveTextContent('create='));
+        expect(screen.getByTestId('location-search')).toHaveTextContent('task=42');
+        expect(screen.queryByRole('dialog', { name: 'Create new task' })).not.toBeInTheDocument();
+
+        await user.click(within(drawer).getByRole('button', { name: 'Close task editor' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Resolve launch blocker' })).not.toBeInTheDocument());
+        expect(screen.queryByRole('dialog', { name: 'Create new task' })).not.toBeInTheDocument();
+        expect(screen.getByTestId('location-search')).not.toHaveTextContent('create=');
+        expect(screen.getByTestId('location-search')).not.toHaveTextContent('task=');
+    });
+
+    it('still opens the create form from a link that names no task, and keeps the request until it closes', async () => {
+        renderWithProviders(
+            <>
+                <TasksPage />
+                <LocationProbe />
+            </>,
+            { initialEntries: ['/tasks?create=1'], identity: memberIdentity({ access: 'full' }) },
+        );
+
+        expect(await screen.findByRole('dialog', { name: 'Create new task' })).toBeInTheDocument();
+        expect(screen.getByTestId('location-search')).toHaveTextContent('create=1');
+    });
+
     it('moves focus to New task when a drawer opened from another page closes', async () => {
         const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'] });
 
