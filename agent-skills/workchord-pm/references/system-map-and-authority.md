@@ -132,8 +132,9 @@ In a coordinator run, the coordinator keeps the WorkChord state for workers and
 reviewers that it starts as subagents. When those subagents hold no agent keys,
 the server records nothing about them by itself, so the coordinator records the
 facts below for every task. It records status changes and reviews with the
-operator's credential, used in the coordinator's own process; a PM agent never
-holds that credential and hands these writes to the operator.
+operator's credential: the workspace admin key, or an operator's signed-in
+session, used in the coordinator's own process. A PM agent holds neither and
+hands these writes to the operator.
 
 Record these five facts for each task:
 
@@ -148,8 +149,10 @@ Record these five facts for each task:
 Follow these rules when you record them:
 
 - **Write the reviewer's verdict and both models into the review reason.** The
-  review call made with the operator's credential carries no model field and
-  needs `X-Review-Override: true` and `X-Command-Reason`. Write in `reason` the
+  review call carries no model field. Made with the admin key, it needs
+  `X-Review-Override: true` and `X-Command-Reason`; a signed-in operator or
+  owner who did not contribute to the work reviews without the override.
+  Write in `reason` the
   reviewer's verdict, the reviewer's model and the implementer's model, so the
   task history shows who reviewed what.
 - **Do not count an override as an independent verdict.** Release acceptance
