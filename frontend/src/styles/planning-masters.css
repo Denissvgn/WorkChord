@@ -3564,7 +3564,7 @@
   text-decoration: none;
 }
 .wc .brand:hover { color: var(--wc-shell-thread); }
-/* The middle of the bar: the current page name below 768px, and the slot reserved for the scope bar. */
+/* The middle of the bar: the slot reserved for the scope bar (below 768px the scope and the page name live in the drawer). */
 .wc .topnav-center { display: flex; min-width: 0; align-items: center; gap: 12px; }
 .wc .topnav-scope { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; }
 /* The scope bar: two comboboxes on the shell, or plain text where the scope is only shown. */
@@ -4294,7 +4294,7 @@
 }
 @media (max-width: 1180px) {
   .wc .topnav { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* The scope bar stays in the bar down to 768px; the page name takes its place only below that. */
+  /* The scope bar stays in the bar down to 768px; below that it moves into the drawer, whose header names the page. */
   .wc .scope-picker-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wc .scope-picker-project { flex-basis: 220px; min-width: 12.5rem; }
   .wc .scope-picker-iteration { flex-basis: 240px; min-width: 13.75rem; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { adminIdentity, confirmedLocalIdentity, localIdentity, memberIdentity } from '../../test/identityFixtures';
 import { changeAppLanguage } from '../../i18n/i18n';
@@ -91,6 +91,17 @@ describe('admin view indicator without hover', () => {
         expect(panel()).toBeVisible();
         fireEvent.pointerDown(screen.getByText('Elsewhere'));
         expect(panel()).not.toBeVisible();
+    });
+
+    it('speaks the state once when the panel opens: its copy of the state is hidden from assistive technology', async () => {
+        const { user } = renderWithProviders(<AdminViewIndicator />, { identity: memberIdentity() });
+        await user.click(screen.getByRole('button', { name: 'Admin view off' }));
+        const status = screen.getByRole('status');
+        const spoken = [...status.querySelectorAll('*')]
+            .filter(element => element.children.length === 0 && element.textContent === 'Admin view off')
+            .filter(element => !element.closest('[aria-hidden="true"]'));
+        expect(spoken).toHaveLength(1);
+        expect(within(status).getByText('Admin-only parts of this workspace are hidden or read-only.')).not.toHaveAttribute('aria-hidden');
     });
 
     it('keeps the panel inside one live region with the state, so opening it is announced', () => {

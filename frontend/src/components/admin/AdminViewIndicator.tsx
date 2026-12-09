@@ -61,8 +61,10 @@ export const AdminViewIndicator = () => {
                 <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span className="admin-view-indicator-text">{t(text)}</span>
             </Button>
+            {/* The panel sits in the live region, so opening it announces the detail; the state is already the
+                control's own words there, so the panel's copy of it is shown, not spoken again. */}
             <span id={panelId} className="admin-view-indicator-panel" hidden={!shown}>
-                <strong>{t(text)}</strong>
+                <strong aria-hidden="true">{t(text)}</strong>
                 <span>{t(detail)}</span>
             </span>
         </span>
