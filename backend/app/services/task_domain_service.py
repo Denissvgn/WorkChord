@@ -401,6 +401,10 @@ class TaskDomainService:
                     await self.tasks.record_task_event(task.id, "task_reopen", payload)
                     await self.db.flush()
                     return await self.tasks.get_by_id(task.id)
+                command_state = self.db.info.get("command")
+                if command_state is not None:
+                    # The projection above allowed reopen, which needs manage on the task's project.
+                    command_state.reopened_tasks.add(task.id)
                 task.status = "active" if old_status in {"active", "resolved", "closed"} else "planned"
                 task.execution_mode = "manual" if getattr(self.db.info.get("authority"), "kind", "local") in {"human", "local"} else "scheduled"
                 clear_acceptance(task)

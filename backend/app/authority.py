@@ -646,6 +646,11 @@ def authorize_domain_writes(session, _flush_context, _instances):
                     if not authority.operator or not authority.review_override or not authority.reason:
                         raise AuthorityError("independent_review_required", "Use another reviewer or an explicit accountable operator override.")
             command = session.info.get("command")
+            if (history.has_changes() and not rollup and command is not None and obj.id in command.reopened_tasks
+                    and obj.status in {"active", "planned"}):
+                # Reopening returns closed or canceled work to work: the reopen command checked manage for exactly
+                # this task, so its status change needs manage, not execute. No other command or task is covered.
+                action = "manage"
             if (history.has_changes() and not rollup and command is not None
                     and obj.id in command.postponement_transitions):
                 # Postponing and reactivating are planning decisions, authorized as manage

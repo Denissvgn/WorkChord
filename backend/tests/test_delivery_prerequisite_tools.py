@@ -988,8 +988,8 @@ async def accepted_unlinked(managed_store):
     factory, scenario, _, _ = managed_store
     prerequisite, dependent = scenario.tasks["planned"], scenario.tasks["other_project"]
     async with factory() as db:
-        # Reopening returns the task to work, so an agent credential also needs work:execute.
-        scopes = ["planning:read", "planning:write", "tasks:read", "tasks:write", "work:execute"]
+        # A PM agent reopens with planning:write and the manager role; it holds no work:execute.
+        scopes = ["planning:read", "planning:write", "tasks:read", "tasks:write"]
         await _agent(db, REPAIR_KEY, "Repair PM", scopes=scopes,
                      memberships={project: "manager" for project in scenario.projects})
         with internal_authority(db):
