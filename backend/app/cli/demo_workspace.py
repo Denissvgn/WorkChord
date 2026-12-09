@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
 from datetime import date, timedelta
+from types import SimpleNamespace
 from typing import Any
 
 from sqlalchemy import func, select, update
@@ -34,13 +36,18 @@ from app.demo_mode import (
 from app.models.agent import (
     AgentActor,
     AgentModelCatalogEntry,
+    AgentRun,
+    AgentTaskAssignment,
     AgentTeamTopologyMember,
 )
 from app.models.calendar import Calendar
 from app.models.iteration import Iteration
+from app.models.external_link import ExternalLink
 from app.models.project import Project
 from app.models.system_settings import SystemSetting
 from app.models.task import Task
+from app.models.task_brief import TaskBriefRevision, TaskProgressRecord
+from app.models.triage import TriageItem
 from app.models.team_member import TeamMember, TeamMemberProfile, TeamMemberProfileSkill
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import (
@@ -50,7 +57,12 @@ from app.schemas.agent_team_setup import (
     AgentTeamRuntimeAcknowledgement,
 )
 from app.services.agent_team_setup_service import AgentTeamSetupService
+from app.schemas.task_brief import TaskBrief
+from app.services import merge_approval_service
+from app.services.delivery_merge_gate import merge_hold
 from app.services.identity_service import initialize_control_plane
+from app.services.task_brief_service import render_brief
+from app.utils.github_links import parse_github_url
 from app.utils.time import utc_now
 
 TOPOLOGY_KEY = "demo-agent-team"
@@ -68,6 +80,7 @@ USER_DATA_MODELS = (
     AgentModelCatalogEntry,
     AgentTeamTopologyMember,
     SystemSetting,
+    TriageItem,
 )
 
 # One catalog entry per kind of model a team uses, plus one that is switched off. The keys are
@@ -323,6 +336,91 @@ async def _seed_planning(db: AsyncSession) -> None:
     await db.commit()
 
 
+DELIVERY_TASK_TITLE = "Draft the new step order"
+DELIVERY_REPOSITORY = "https://github.com/demo-org/harbor-booking"
+DELIVERY_PULL_REQUEST = f"{DELIVERY_REPOSITORY}/pull/12"
+DELIVERY_COMMIT = f"{DELIVERY_REPOSITORY}/commit/" + "d3m0" * 10
+DELIVERY_APPROVER_KEY = "reviewer-waiting"
+DELIVERY_AUTHOR_KEY = "builder-ready"
+
+
+async def _seed_delivery(db: AsyncSession) -> None:
+    """Make the resolved task a delivery that was independently approved while its pull request is still open.
+
+    Everything is written directly, with no call to GitHub: the run names the pull request and the commit, the
+    link holds an observation of the open pull request, and the approval comes from the seeded verifier
+    through the merge approval service, so its context digest is the one the task detail route checks.
+    """
+    task = await db.scalar(select(Task).where(Task.title == DELIVERY_TASK_TITLE))
+    verifier = await db.scalar(select(AgentActor).where(AgentActor.name == f"demo-{DELIVERY_APPROVER_KEY}"))
+    author = await db.scalar(select(AgentActor).where(AgentActor.name == f"demo-{DELIVERY_AUTHOR_KEY}"))
+    brief = TaskBrief.model_validate({
+        "goal": "Settle the order of the booking steps so the date picker can follow it.",
+        "context": "Support reported that guests leave before they reach the payment step.",
+        "scope": "Write the step order and the reason for each move.",
+        "exclusions": "No screen changes in this task.",
+        "acceptance_criteria": [
+            {"id": "order-written", "text": "The new step order is written down with a reason for each move.",
+             "verification": "Read the linked pull request."},
+            {"id": "support-read", "text": "Support has read the order and agrees with it.",
+             "verification": "Find the support note in the pull request."},
+        ],
+        "verification": "Open the pull request and read the step order document.",
+        "artifact_expectations": "A pull request that adds the step order document.",
+    }).model_dump(mode="json")
+    task.brief, task.brief_revision, task.brief_provenance = brief, 1, "structured"
+    task.description = render_brief(brief)
+    task.artifact_revision = 1
+    task.progress = {
+        "criteria": [{"criterion_id": item["id"], "criterion_revision": item["revision"], "state": "completed",
+                      "evidence": "Covered by the step order document in the pull request."}
+                      for item in brief["acceptance_criteria"]],
+        "artifacts": [DELIVERY_PULL_REQUEST, DELIVERY_COMMIT], "brief_revision": 1, "artifact_revision": 1,
+    }
+    db.add_all([
+        TaskBriefRevision(task_id=task.id, original_task_id=task.id, revision=1, task_version=task.version,
+                          payload=brief, provenance="structured"),
+        TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=task.version, brief_revision=1,
+                           artifact_revision=1, payload=task.progress),
+    ])
+    run = AgentRun(task_id=task.id, actor_id=author.id, status="succeeded", pr_url=DELIVERY_PULL_REQUEST,
+                   commit_url=DELIVERY_COMMIT, summary="Wrote the new step order.", ended_at=utc_now())
+    link = parse_github_url(DELIVERY_PULL_REQUEST)
+    db.add_all([run, ExternalLink(
+        entity_type="task", entity_id=task.id, provider="github", external_key=link.external_key, url=link.url,
+        title="Write the new booking step order", status="open",
+        metadata_json={**link.metadata_json, "head_sha": DELIVERY_COMMIT.rsplit("/", 1)[1], "base_ref": "main"},
+    )])
+    assignment = AgentTaskAssignment(task_id=task.id, actor_id=verifier.id, purpose="verification", state="queued",
+                                     task_version=task.version)
+    db.add(assignment)
+    await db.flush()
+    hold = await merge_hold(db, task)
+    await merge_approval_service.record_approval(
+        db, task=task, assignment=assignment, actor=verifier,
+        data=SimpleNamespace(expected_task_version=task.version, reason="Both criteria hold for the open pull request.",
+                             evidence={"pull_request": DELIVERY_PULL_REQUEST}, observed_model=None,
+                             reviewed_packet_sha256=None),
+        candidate={"digest": hashlib.sha256(DELIVERY_COMMIT.encode()).hexdigest(), "run_id": run.id,
+                   "pr_url": DELIVERY_PULL_REQUEST},
+        submitted_run=run, hold=hold,
+    )
+    await db.commit()
+
+
+async def _seed_triage(db: AsyncSession) -> None:
+    """Two open items that need details: one with no project, one with no priority and no label."""
+    project = await db.scalar(select(Project).where(Project.name == "Harbor Redesign"))
+    db.add_all([
+        TriageItem(title="Guests cannot find the cancel button", source="demo",
+                   description="Reported by support. No project is named yet.", priority_hint=2, labels=["support"]),
+        TriageItem(title="Confirmation email repeats the price twice", source="demo",
+                   description="Reported by a guest. It has no priority and no label yet.", project_hint_id=project.id,
+                   labels=[]),
+    ])
+    await db.commit()
+
+
 async def _record_marker(db: AsyncSession) -> None:
     db.add(SystemSetting(key=DEMO_MARKER_KEY, category=DEMO_MARKER_CATEGORY,
                          value_json={"seeded_at": utc_now().isoformat()}, is_secret=False))
@@ -336,6 +434,8 @@ async def seed_demo_workspace(db: AsyncSession) -> None:
     await _seed_models(db)
     await _seed_planning(db)
     await _seed_team(db)
+    await _seed_delivery(db)
+    await _seed_triage(db)
 
 
 async def _main(argv: list[str]) -> int:

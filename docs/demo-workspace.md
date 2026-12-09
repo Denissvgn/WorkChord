@@ -101,6 +101,13 @@ or production server anywhere for this.
 - Two human profiles and a hybrid profile that also takes assigned work.
 - A model catalog with enabled, local-first and disabled entries, and the
   bindings of each team member.
+- A task that is Implemented, with a brief and recorded evidence, whose pull
+  request is still open. An independent verifier's approval is waiting for the
+  merge, so the task detail shows the merge hold and a pending approval that is
+  not stale. The pull request is a recorded observation only: the demo never
+  calls GitHub.
+- Two open triage items that need details: one without a project, and one without
+  a priority and a label. Filter the triage list by needs details to find them.
 - One agent team with a member in each connection state: connected, acknowledged
   but not yet seen, not seen lately, runtime replaced, identity refused, waiting
   for its first acknowledgement, and key delivery unconfirmed. Open Team, then

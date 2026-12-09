@@ -522,3 +522,31 @@ def test_the_start_command_names_the_uv_command_when_uv_is_missing(monkeypatch):
         module.reexec_in_backend_environment([], {}, lambda *args: calls.append(args), dependencies_present=False)
     assert calls == []
     assert "uv run --project" in str(stop.value) and "start_demo_workspace.py" in str(stop.value)
+
+
+async def test_the_seed_holds_a_task_awaiting_merge_and_triage_items_that_need_details(demo_session, monkeypatch):
+    from app import database
+    from app.main import app
+
+    await seed_demo_workspace(demo_session)
+    task_id = await demo_session.scalar(select(Task.id).where(Task.title == demo_workspace.DELIVERY_TASK_TITLE))
+    monkeypatch.setattr(database, "async_session_maker", async_sessionmaker(demo_session.bind, expire_on_commit=False))
+    headers = {ADMIN_API_KEY_HEADER: DEMO_ADMIN_API_KEY}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+        detail = await client.get(f"/api/tasks/{task_id}/detail", headers=headers)
+        assert detail.status_code == 200, detail.text
+        task = detail.json()["task"]
+        assert task["status"] == "resolved" and not task["is_accepted"]
+        approval = task["merge_approval"]
+        assert (approval["state"], approval["approver_kind"], approval["stale_reasons"]) == ("pending", "agent", [])
+        assert approval["pr_url"] == demo_workspace.DELIVERY_PULL_REQUEST
+        assert task["merge_hold"]["reason"] == "open"
+        assert task["merge_hold"]["pull_request"] == demo_workspace.DELIVERY_PULL_REQUEST
+
+        needing = await client.get("/api/triage", params={"needs_details": "true"}, headers=headers)
+        assert needing.status_code == 200, needing.text
+        titles = {item["title"] for item in needing.json()}
+        assert {"Guests cannot find the cancel button", "Confirmation email repeats the price twice"} <= titles
+        complete = await client.get("/api/triage", params={"needs_details": "false"}, headers=headers)
+        assert complete.status_code == 200, complete.text
+        assert not titles & {item["title"] for item in complete.json()}
