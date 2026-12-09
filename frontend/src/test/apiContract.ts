@@ -135,7 +135,7 @@ const objectViolations = (contract: ApiContract, schema: Schema, value: unknown,
     if (schema.properties && !schema.additionalProperties) {
         const accepted = Object.keys(properties);
         for (const field of sent.filter((key) => !(key in properties))) {
-            const revisions = accepted.filter((name) => name.includes('revision'));
+            const revisions = accepted.filter((name) => name.includes('revision') || name.includes('version'));
             problems.push(field.includes('revision') || field.includes('version')
                 ? `${where}: revision field \`${field}\` is not accepted; the route takes ${revisions.length ? revisions.map((name) => `\`${name}\``).join(', ') : 'no revision field'}`
                 : `${where}: field \`${field}\` is not accepted (accepted: ${accepted.join(', ')})`);

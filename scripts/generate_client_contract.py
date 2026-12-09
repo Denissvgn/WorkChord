@@ -63,6 +63,12 @@ ADMIN_PATHS = (
     "/api/agent/team-setup/status", "/api/agent/team-setup/starting-points", "/api/agent/team-setup/validate",
     "/api/agent/team-setup/plan", "/api/agent/team-setup/apply",
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
+    # Team member profiles: the profile, its merge, skills, availability, absences and capacity.
+    "/api/team-member-profiles", "/api/team-member-profiles/{profile_id}",
+    "/api/team-member-profiles/{profile_id}/merge-preview", "/api/team-member-profiles/{profile_id}/merge",
+    "/api/team-member-profiles/{profile_id}/skills", "/api/team-member-profiles/{profile_id}/skills/{skill_id}",
+    "/api/team-member-profiles/{profile_id}/availability", "/api/team-member-profiles/{profile_id}/absences",
+    "/api/team-member-profiles/{profile_id}/absences/{absence_id}", "/api/team-member-profiles/{profile_id}/capacity",
 )
 FIXTURES = Path(__file__).resolve().parents[1] / "backend/tests/fixtures"
 DEFAULT_OUTPUT = FIXTURES / "client-contract-v1.json"

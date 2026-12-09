@@ -2,6 +2,57 @@
   "api_version": "1.14.1",
   "components": {
     "schemas": {
+      "AbsenceInput": {
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "AbsenceInput",
+        "type": "object"
+      },
+      "AbsenceUpdate": {
+        "properties": {
+          "deleted": {
+            "default": false,
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "expected_version"
+        ],
+        "title": "AbsenceUpdate",
+        "type": "object"
+      },
       "AgentTeamActionReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -1687,6 +1738,41 @@
         "type": "object",
         "x-secret-free": true
       },
+      "CalendarSelection": {
+        "properties": {
+          "additional_calendar_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additional Calendar Ids"
+          },
+          "calendar_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Calendar Id",
+            "type": "integer"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "calendar_id",
+          "expected_version"
+        ],
+        "title": "CalendarSelection",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1915,6 +2001,25 @@
           "resets_at"
         ],
         "title": "MeasuredWindow",
+        "type": "object"
+      },
+      "MessageResponse": {
+        "description": "Simple message response.",
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "MessageResponse",
         "type": "object"
       },
       "NetworkAccess": {
@@ -5268,6 +5373,1085 @@
         "title": "SupplierWindowUpdate",
         "type": "object"
       },
+      "TeamMemberProfileCreate": {
+        "description": "Schema for creating a reusable team-member profile.",
+        "properties": {
+          "assignment_modes": {
+            "items": {
+              "enum": [
+                "ownership",
+                "execution",
+                "verification",
+                "design_handoff"
+              ],
+              "type": "string"
+            },
+            "title": "Assignment Modes",
+            "type": "array"
+          },
+          "automation_enabled": {
+            "default": true,
+            "title": "Automation Enabled",
+            "type": "boolean"
+          },
+          "display_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "profile_kind": {
+            "default": "human",
+            "enum": [
+              "human",
+              "agent",
+              "hybrid"
+            ],
+            "title": "Profile Kind",
+            "type": "string"
+          },
+          "seed_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Key"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "TeamMemberProfileCreate",
+        "type": "object"
+      },
+      "TeamMemberProfileMerge": {
+        "description": "Operator request that merges a duplicate profile into this one, as previewed.",
+        "properties": {
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "preview_digest": {
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "Preview Digest",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_profile_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Source Profile Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_profile_id",
+          "preview_digest",
+          "reason"
+        ],
+        "title": "TeamMemberProfileMerge",
+        "type": "object"
+      },
+      "TeamMemberProfileMergeActor": {
+        "description": "An agent actor of the merged profile; it moves with its model bindings, quota account and assignments.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "live_assignments": {
+            "default": 0,
+            "title": "Live Assignments",
+            "type": "integer"
+          },
+          "models": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "supplier_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Account Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "display_name",
+          "role",
+          "enabled"
+        ],
+        "title": "TeamMemberProfileMergeActor",
+        "type": "object"
+      },
+      "TeamMemberProfileMergeConflict": {
+        "description": "One finding of a merge preview. A blocking finding must be resolved before the merge applies.",
+        "properties": {
+          "blocking": {
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "iteration_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Name"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Row Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "blocking",
+          "message"
+        ],
+        "title": "TeamMemberProfileMergeConflict",
+        "type": "object"
+      },
+      "TeamMemberProfileMergePreview": {
+        "description": "Everything a merge would move, every conflict it finds, and the revisions to apply it at.",
+        "properties": {
+          "absences": {
+            "default": 0,
+            "title": "Absences",
+            "type": "integer"
+          },
+          "actors": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileMergeActor"
+            },
+            "title": "Actors",
+            "type": "array"
+          },
+          "assignment_modes_added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignment Modes Added",
+            "type": "array"
+          },
+          "can_apply": {
+            "title": "Can Apply",
+            "type": "boolean"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileMergeConflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "merged_profiles_repointed": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Merged Profiles Repointed",
+            "type": "array"
+          },
+          "models_added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models Added",
+            "type": "array"
+          },
+          "models_after": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models After",
+            "type": "array"
+          },
+          "owned_initiative_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Owned Initiative Ids",
+            "type": "array"
+          },
+          "owned_project_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Owned Project Ids",
+            "type": "array"
+          },
+          "preview_digest": {
+            "title": "Preview Digest",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileMergeRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "seed_key_moves": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Key Moves"
+          },
+          "skills_added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills Added",
+            "type": "array"
+          },
+          "skills_kept_on_merged_profile": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills Kept On Merged Profile",
+            "type": "array"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "source_profile_id": {
+            "title": "Source Profile Id",
+            "type": "integer"
+          },
+          "survivor_name": {
+            "title": "Survivor Name",
+            "type": "string"
+          },
+          "survivor_profile_id": {
+            "title": "Survivor Profile Id",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileMergeTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "tasks_total": {
+            "default": 0,
+            "title": "Tasks Total",
+            "type": "integer"
+          },
+          "tasks_truncated": {
+            "default": false,
+            "title": "Tasks Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "survivor_profile_id",
+          "survivor_name",
+          "source_profile_id",
+          "source_name",
+          "can_apply",
+          "preview_digest"
+        ],
+        "title": "TeamMemberProfileMergePreview",
+        "type": "object"
+      },
+      "TeamMemberProfileMergeResult": {
+        "description": "The surviving profile after a merge, the tombstone left behind and the audit record.",
+        "properties": {
+          "audit_id": {
+            "title": "Audit Id",
+            "type": "integer"
+          },
+          "merged_profile_id": {
+            "title": "Merged Profile Id",
+            "type": "integer"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/TeamMemberProfileMergePreview"
+          },
+          "survivor": {
+            "$ref": "#/components/schemas/TeamMemberProfileResponse"
+          }
+        },
+        "required": [
+          "survivor",
+          "merged_profile_id",
+          "audit_id",
+          "preview"
+        ],
+        "title": "TeamMemberProfileMergeResult",
+        "type": "object"
+      },
+      "TeamMemberProfileMergeRow": {
+        "description": "A capacity row of the merged profile; it moves to the surviving profile with its vacations and adjustments.",
+        "properties": {
+          "adjustments": {
+            "default": 0,
+            "title": "Adjustments",
+            "type": "integer"
+          },
+          "availability_percent": {
+            "title": "Availability Percent",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "iteration_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vacations": {
+            "default": 0,
+            "title": "Vacations",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "availability_percent"
+        ],
+        "title": "TeamMemberProfileMergeRow",
+        "type": "object"
+      },
+      "TeamMemberProfileMergeTask": {
+        "description": "A task that refers to the merged profile: as its owner, or through a moving capacity row.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "references": {
+            "items": {
+              "enum": [
+                "owner",
+                "assignee",
+                "reviewer"
+              ],
+              "type": "string"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status"
+        ],
+        "title": "TeamMemberProfileMergeTask",
+        "type": "object"
+      },
+      "TeamMemberProfileResponse": {
+        "description": "Schema for reusable team-member profile responses.",
+        "properties": {
+          "assignment_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignment Modes",
+            "type": "array"
+          },
+          "automation_enabled": {
+            "title": "Automation Enabled",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "merged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged At"
+          },
+          "merged_into_profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set on a merged profile: the profile it was merged into. A merged profile takes no new work or links.",
+            "title": "Merged Into Profile Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "profile_kind": {
+            "default": "human",
+            "title": "Profile Kind",
+            "type": "string"
+          },
+          "seed_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed Key"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMemberProfileSkillResponse"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "automation_enabled",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TeamMemberProfileResponse",
+        "type": "object"
+      },
+      "TeamMemberProfileSkillCreate": {
+        "description": "Schema for creating a profile skill or weakness.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "interest": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Interest",
+            "type": "integer"
+          },
+          "is_weakness": {
+            "default": false,
+            "title": "Is Weakness",
+            "type": "boolean"
+          },
+          "keywords_json": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords Json",
+            "type": "array"
+          },
+          "level": {
+            "default": 3,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "skill_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Skill Key",
+            "type": "string"
+          },
+          "skill_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Skill Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_key",
+          "skill_name"
+        ],
+        "title": "TeamMemberProfileSkillCreate",
+        "type": "object"
+      },
+      "TeamMemberProfileSkillResponse": {
+        "description": "Schema for profile skill responses.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "interest": {
+            "title": "Interest",
+            "type": "integer"
+          },
+          "is_weakness": {
+            "title": "Is Weakness",
+            "type": "boolean"
+          },
+          "keywords_json": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Keywords Json",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "profile_id": {
+            "title": "Profile Id",
+            "type": "integer"
+          },
+          "skill_key": {
+            "title": "Skill Key",
+            "type": "string"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "profile_id",
+          "skill_key",
+          "skill_name",
+          "level",
+          "interest",
+          "is_weakness",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TeamMemberProfileSkillResponse",
+        "type": "object"
+      },
+      "TeamMemberProfileSkillUpdate": {
+        "description": "Schema for updating a profile skill or weakness.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "interest": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interest"
+          },
+          "is_weakness": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Weakness"
+          },
+          "keywords_json": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keywords Json"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "skill_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Key"
+          },
+          "skill_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Name"
+          }
+        },
+        "title": "TeamMemberProfileSkillUpdate",
+        "type": "object"
+      },
+      "TeamMemberProfileUpdate": {
+        "description": "Schema for updating a reusable team-member profile.",
+        "properties": {
+          "assignment_modes": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "ownership",
+                    "execution",
+                    "verification",
+                    "design_handoff"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Modes"
+          },
+          "automation_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Automation Enabled"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expected_revisions": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 500,
+            "title": "Expected Revisions",
+            "type": "object"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "profile_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "human",
+                  "agent",
+                  "hybrid"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Kind"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "title": "TeamMemberProfileUpdate",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -7126,6 +8310,735 @@
         "summary": "Read Supplier Capacity",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/team-member-profiles": {
+      "get": {
+        "description": "List reusable capability profiles.",
+        "operationId": "list_team_member_profiles_api_team_member_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TeamMemberProfileResponse"
+                  },
+                  "title": "Response List Team Member Profiles Api Team Member Profiles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Team Member Profiles",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "description": "Create a reusable capability profile.",
+        "operationId": "create_team_member_profile_api_team_member_profiles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberProfileCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Team Member Profile",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}": {
+      "delete": {
+        "description": "Delete a reusable capability profile and detach linked team members.",
+        "operationId": "delete_team_member_profile_api_team_member_profiles__profile_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Team Member Profile",
+        "tags": [
+          "Team"
+        ]
+      },
+      "get": {
+        "description": "Get a reusable capability profile.",
+        "operationId": "get_team_member_profile_api_team_member_profiles__profile_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Team Member Profile",
+        "tags": [
+          "Team"
+        ]
+      },
+      "put": {
+        "description": "Update a reusable capability profile.",
+        "operationId": "update_team_member_profile_api_team_member_profiles__profile_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Team Member Profile",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/absences": {
+      "post": {
+        "operationId": "create_absence_api_team_member_profiles__profile_id__absences_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbsenceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Absence",
+        "tags": [
+          "Capacity"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/absences/{absence_id}": {
+      "put": {
+        "operationId": "update_absence_api_team_member_profiles__profile_id__absences__absence_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "absence_id",
+            "required": true,
+            "schema": {
+              "title": "Absence Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbsenceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Absence",
+        "tags": [
+          "Capacity"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/availability": {
+      "get": {
+        "operationId": "get_availability_api_team_member_profiles__profile_id__availability_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Availability",
+        "tags": [
+          "Capacity"
+        ]
+      },
+      "put": {
+        "operationId": "set_availability_api_team_member_profiles__profile_id__availability_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Availability",
+        "tags": [
+          "Capacity"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/capacity": {
+      "get": {
+        "operationId": "get_profile_capacity_api_team_member_profiles__profile_id__capacity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Profile Capacity",
+        "tags": [
+          "Capacity"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/merge": {
+      "post": {
+        "description": "Operator-only: merge the source profile into this one, as previewed; the source stays as a tombstone.",
+        "operationId": "merge_team_member_profile_api_team_member_profiles__profile_id__merge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberProfileMerge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileMergeResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Merge Team Member Profile",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/merge-preview": {
+      "get": {
+        "description": "Operator-only: everything merging the source profile into this one would move, and every conflict.",
+        "operationId": "preview_team_member_profile_merge_api_team_member_profiles__profile_id__merge_preview_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_profile_id",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Source Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileMergePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Team Member Profile Merge",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/skills": {
+      "post": {
+        "description": "Add a skill or weakness to a reusable capability profile.",
+        "operationId": "create_team_member_profile_skill_api_team_member_profiles__profile_id__skills_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberProfileSkillCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileSkillResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Team Member Profile Skill",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-member-profiles/{profile_id}/skills/{skill_id}": {
+      "delete": {
+        "description": "Delete a skill or weakness from a reusable capability profile.",
+        "operationId": "delete_team_member_profile_skill_api_team_member_profiles__profile_id__skills__skill_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "skill_id",
+            "required": true,
+            "schema": {
+              "title": "Skill Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Team Member Profile Skill",
+        "tags": [
+          "Team"
+        ]
+      },
+      "put": {
+        "description": "Update a skill or weakness on a reusable capability profile.",
+        "operationId": "update_team_member_profile_skill_api_team_member_profiles__profile_id__skills__skill_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "skill_id",
+            "required": true,
+            "schema": {
+              "title": "Skill Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMemberProfileSkillUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMemberProfileSkillResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Team Member Profile Skill",
+        "tags": [
+          "Team"
         ]
       }
     }

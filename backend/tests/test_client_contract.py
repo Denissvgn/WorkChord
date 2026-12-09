@@ -54,6 +54,16 @@ ADMIN_ROUTES = {
     "/api/agent/team-setup/plan": {"post"},
     "/api/agent/team-setup/apply": {"post"},
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change": {"post"},
+    "/api/team-member-profiles": {"get", "post"},
+    "/api/team-member-profiles/{profile_id}": {"get", "put", "delete"},
+    "/api/team-member-profiles/{profile_id}/merge-preview": {"get"},
+    "/api/team-member-profiles/{profile_id}/merge": {"post"},
+    "/api/team-member-profiles/{profile_id}/skills": {"post"},
+    "/api/team-member-profiles/{profile_id}/skills/{skill_id}": {"put", "delete"},
+    "/api/team-member-profiles/{profile_id}/availability": {"get", "put"},
+    "/api/team-member-profiles/{profile_id}/absences": {"post"},
+    "/api/team-member-profiles/{profile_id}/absences/{absence_id}": {"put"},
+    "/api/team-member-profiles/{profile_id}/capacity": {"get"},
 }
 
 
