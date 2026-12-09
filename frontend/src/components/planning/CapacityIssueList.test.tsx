@@ -143,7 +143,7 @@ describe('CapacityIssueList', () => {
         unmount();
         await changeAppLanguage('ru');
         renderWithProviders(<CapacityIssueList issues={commitment('committed_capacity_exceeded')} />);
-        expect(screen.getByText(/Сохранённые обязательства \(Sam Rivera\) превышают продуктивную мощность: .*, и это расписание их увеличивает\./)).toBeInTheDocument();
+        expect(screen.getByText(/Сохранённые обязательства \(Sam Rivera\) превышают продуктивную мощность \(дни: .*\), и это расписание их увеличивает\./)).toBeInTheDocument();
         expect(screen.getByText('Обязательства на эти дни: Committed analysis (Harbor delivery); Small fix (January delivery).')).toBeInTheDocument();
         expect(screen.getByText(/^Перенесите новую работу на другие дни/)).toBeInTheDocument();
     });
@@ -173,7 +173,7 @@ describe('CapacityIssueList', () => {
         unmount();
         await changeAppLanguage('ru');
         renderWithProviders(<CapacityIssueList issues={issues} />);
-        expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь: первая дата без календаря/)).toBeInTheDocument();
+        expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь \(первая дата без календаря: /)).toBeInTheDocument();
     });
 
     // Each code the server words in English only, with the fields it carries; the sentence must come from the page's own text.
@@ -215,4 +215,22 @@ describe('CapacityIssueList', () => {
         renderWithProviders(<CapacityIssueList issues={[{ profile_id: null, code: 'new_capacity_rule', message: 'The server words a new rule.' }]} />);
         expect(screen.getByRole('region', { name: 'Мощность требует внимания' })).toHaveTextContent('The server words a new rule.');
     });
+    it('never doubles a full stop after a formatted date in Russian', async () => {
+        await changeAppLanguage('ru');
+        const ranges = [{ start_date: '2026-12-11', end_date: '2026-12-11' }, { start_date: '2026-12-14', end_date: '2026-12-15' }];
+        const base = { profile_id: 4, profile_name: 'Sam Rivera', dates: ['2026-12-11'], date_ranges: ranges, message: 'Server sentence.' };
+        const issues: CapacityIssue[] = [
+            { ...base, code: 'committed_capacity_exceeded', tasks: [{ task_id: 1, title: 'Analysis', iteration_name: 'Harbor delivery' }] } as CapacityIssue,
+            { ...base, code: 'committed_capacity_preexisting' },
+            { ...base, code: 'shared_capacity_overallocated', iterations: [
+                { iteration_id: 1, name: 'January delivery', start_date: '2026-12-01', end_date: '2026-12-30', availability_percent: 100, is_current: true, closable: false }] },
+            { profile_id: null, code: 'calendar_outside_year', scope: 'forecast', forecast_date: '2027-01-04', missing_calendar_years: [2027], message: 'The forecast reaches 2027.' },
+        ];
+        renderWithProviders(<CapacityIssueList issues={issues} />);
+        const text = screen.getByRole('region', { name: 'Мощность требует внимания' }).textContent ?? '';
+        expect(text).toContain('11 дек. 2026 г.');
+        expect(text).not.toContain('..');
+        expect(text).not.toMatch(/г\.\./);
+    });
+
 });
