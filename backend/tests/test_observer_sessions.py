@@ -282,3 +282,50 @@ def test_renewal_caps_cannot_be_shorter_than_one_session():
         Settings(_env_file=None, auth_observer_session_max_age_seconds=3600, auth_observer_absolute_max_age_seconds=60)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, auth_observer_session_max_age_seconds=0)
+
+
+def assert_conflicting(response):
+    assert response.status_code == 401, response.text
+    assert response.json()["detail"]["code"] == "conflicting_credentials"
+
+
+async def assert_observer_and_agent_key_conflict(observer_headers, observer_cookies, agent_key):
+    """The observer credential with the agent key is refused on a read and on a write."""
+    async with client(**observer_headers, **{"X-Agent-API-Key": agent_key}) as mixed:
+        mixed.cookies.update(observer_cookies)
+        assert_conflicting(await mixed.get("/api/projects"))
+        assert_conflicting(await mixed.post("/api/projects", json={"name": "Written beside an observer"}))
+
+
+async def test_a_managed_observer_never_travels_with_an_agent_key(managed_store):
+    _, scenario, tokens, _ = managed_store
+    token = (await pair_managed(tokens[0], "csrf-0"))["access_token"]
+    agent_key = scenario.actor_keys[0]
+    await assert_observer_and_agent_key_conflict({"Authorization": "Bearer " + token}, {}, agent_key)
+    await assert_observer_and_agent_key_conflict({}, {"workchord_session": token}, agent_key)
+    async with bearer(token) as observer:
+        assert (await observer.get("/api/projects")).status_code == 200
+    async with client(token) as observer_cookie:
+        assert (await observer_cookie.get("/api/projects")).status_code == 200
+    async with client(**{"X-Agent-API-Key": agent_key}) as agent:
+        assert (await agent.get("/api/auth/me")).status_code == 200
+
+
+async def test_a_trusted_local_observer_never_travels_with_an_agent_key(local_store):
+    _, scenario, _ = local_store
+    connection = (await start(label="Local reader")).json()
+    async with client() as browser:
+        await browser.get("/api/session/whoami")
+        await approve_with(browser, connection, "Local reader")
+    token = (await exchange(connection)).json()["access_token"]
+    agent_key = scenario.actor_keys[0]
+    await assert_observer_and_agent_key_conflict({"Authorization": "Bearer " + token}, {}, agent_key)
+    # The same read-only session without a person, sent as the browser cookie.
+    await assert_observer_and_agent_key_conflict({}, {"workchord_session": token}, agent_key)
+    async with bearer(token) as observer:
+        assert (await observer.get("/api/projects")).status_code == 200
+    async with client(token) as observer_cookie:
+        assert (await observer_cookie.get("/api/projects")).status_code == 200
+        assert_read_only(await observer_cookie.post("/api/projects", json={"name": "Observer project"}))
+    async with client(**{"X-Agent-API-Key": agent_key}) as agent:
+        assert (await agent.get("/api/auth/me")).status_code == 200
