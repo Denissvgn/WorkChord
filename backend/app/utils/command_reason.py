@@ -14,11 +14,14 @@ from urllib.parse import quote, unquote_to_bytes
 ENCODED_PREFIX = "utf-8''"
 # RFC 8187 attr-char apart from letters and digits, which quote() always keeps, with "-", ".", "_" and "~".
 _ATTR_PUNCTUATION = "!#$&+^`|"
+# Refused in a decoded reason: C0 and C1 controls, line and paragraph separators, and bidirectional
+# embedding, override and isolate controls. A reason is one line of printable text in the command audit.
+_UNPRINTABLE = re.compile(r"[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
 _ENCODED_VALUE = re.compile(r"(?:[A-Za-z0-9!#$&+\-.^_`|~]|%[0-9A-Fa-f]{2})*")
 
 
 class MalformedCommandReason(ValueError):
-    """An encoded reason that is not valid percent-encoded UTF-8."""
+    """An encoded reason that is not valid percent-encoded UTF-8, or that does not decode to one line of printable text."""
 
 
 def encode_command_reason(reason: str) -> str:
@@ -34,6 +37,10 @@ def decode_command_reason(value: str) -> str:
     if not _ENCODED_VALUE.fullmatch(encoded):
         raise MalformedCommandReason("only letters, digits, !#$&+-.^_`|~ and %XX escapes may follow the utf-8'' prefix")
     try:
-        return unquote_to_bytes(encoded).decode("utf-8")
+        reason = unquote_to_bytes(encoded).decode("utf-8")
     except UnicodeDecodeError as exc:
         raise MalformedCommandReason("the escaped bytes are not valid UTF-8") from exc
+    if _UNPRINTABLE.search(reason):
+        raise MalformedCommandReason("the decoded reason must be a single line of printable text, without control,"
+                                     " line or paragraph separator, or bidirectional control characters")
+    return reason

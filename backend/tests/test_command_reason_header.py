@@ -28,7 +28,11 @@ def test_the_encoded_value_is_latin1_safe_and_decodes_to_the_reason():
     assert decode_command_reason("Owner asked to record 100% of it") == "Owner asked to record 100% of it"
 
 
-@pytest.mark.parametrize("value", ["utf-8''%D0", "utf-8''%ZZ", "utf-8''has space", "utf-8''%C3%28", "utf-8''тест"])
+UNPRINTABLE = ["utf-8''ab%00cd", "utf-8''line1%0AFAKE%20audit%20line", "utf-8''a%0Db", "utf-8''a%1B%5B31mb",
+               "utf-8''a%C2%85b", "utf-8''a%E2%80%AEb", "utf-8''a%7Fb", "utf-8''a%E2%80%A8b", "utf-8''a%E2%81%A6b"]
+
+
+@pytest.mark.parametrize("value", ["utf-8''%D0", "utf-8''%ZZ", "utf-8''has space", "utf-8''%C3%28", "utf-8''тест", *UNPRINTABLE])
 def test_a_malformed_encoded_value_is_refused(value):
     with pytest.raises(MalformedCommandReason):
         decode_command_reason(value)
@@ -92,6 +96,27 @@ async def test_a_malformed_encoded_reason_is_refused_with_a_stated_error(managed
     assert detail["next_step"]["kind"] == "encode_command_reason"
     async with factory() as db:
         assert (await db.get(Task, task_id)).status == "resolved"
+
+
+@pytest.mark.parametrize("encoded", ["%00", "%0A", "%0D", "%1B", "%C2%85", "%E2%80%AE"])
+async def test_a_reason_with_a_control_character_is_refused_on_the_review_override_route(managed_store, encoded):
+    factory, _, _, _ = managed_store
+    _, _, task_id = await policy_scope(managed_store)
+    correlation = f"control-{encoded}"
+    headers = {"X-Review-Override": "true", "X-Command-Reason": f"utf-8''Owner%20checked{encoded}FAKE%20line",
+               "X-Correlation-ID": correlation}
+    async with owner_client(managed_store, **headers) as owner:
+        body = await acceptance_body(factory, task_id)
+        refused = await owner.post(f"/api/tasks/{task_id}/review", json={**body, "verdict": "accept"})
+    assert refused.status_code == 400, refused.text
+    detail = refused.json()["detail"]
+    assert detail["code"] == "command_reason_malformed"
+    assert "single line of printable text" in detail["message"]
+    assert detail["next_step"]["kind"] == "encode_command_reason"
+    async with factory() as db:
+        assert (await db.get(Task, task_id)).status == "resolved"
+        assert await db.scalar(select(TaskReviewRecord.id).where(TaskReviewRecord.original_task_id == task_id)) is None
+    assert await _audit_reasons(factory, correlation) == set()
 
 
 def test_the_release_client_sends_an_encoded_latin1_safe_reason():
