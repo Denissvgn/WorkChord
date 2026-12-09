@@ -416,3 +416,33 @@ async def test_a_trusted_local_browser_without_admin_access_gets_403_for_the_ros
         assert_role_refusal(await browser.get("/api/agent/actors"), "ask_for_workspace_admin")
         assert_role_refusal(await browser.get("/api/agent/model-catalog"), "ask_for_workspace_admin")
         assert (await browser.get("/api/agent/team-setup/topology")).status_code == 200
+
+
+def _uses(dependant, call):
+    return any(item.call is call or _uses(item, call) for item in dependant.dependencies)
+
+
+def _catalog_principal_operations():
+    from app.routers.agent_catalog import get_model_catalog_principal
+    from tests.support.routes import api_operations
+    found = sorted({(method, path) for path, method, route in api_operations()
+                    if method != "HEAD" and _uses(route.dependant, get_model_catalog_principal)})
+    assert len(found) >= 26, found
+    return found
+
+
+CATALOG_PRINCIPAL_OPERATIONS = _catalog_principal_operations()
+
+
+@pytest.mark.parametrize(("method", "path"), CATALOG_PRINCIPAL_OPERATIONS)
+async def test_every_catalog_router_route_tells_the_local_browser_whom_to_ask(local_store, method, path):
+    async with client() as browser:
+        refused = await browser.request(method, concrete(path.removeprefix("/api"), {}), json={})
+    assert_role_refusal(refused, "ask_for_workspace_admin")
+
+
+@pytest.mark.parametrize(("method", "path"), CATALOG_PRINCIPAL_OPERATIONS)
+async def test_every_catalog_router_route_answers_401_without_a_credential_when_managed(managed_store, method, path):
+    async with client() as anonymous:
+        refused = await anonymous.request(method, concrete(path.removeprefix("/api"), {}), json={})
+    assert refused.status_code == 401, refused.text
