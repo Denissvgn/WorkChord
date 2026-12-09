@@ -123,6 +123,41 @@ describe('the model cards view', () => {
         expect(screen.getByRole('button', { name: 'Choose Alpha Large with Second Worker' })).toBeEnabled();
     });
 
+    it('shows undated benchmarks, a price end date and domain titles while filtering by the domain key', async () => {
+        service.getModelCards.mockResolvedValue([
+            card('dated', {
+                name: 'Dated',
+                pricing: { currency: 'USD', input_per_million: '2', output_per_million: '8', effective_date: '2026-12-01', effective_until: '2026-12-31', cliffs: [] },
+                benchmarks: [
+                    { name: 'Coding suite', score: 81.5, unit: 'percent', source_kind: 'independent', as_of: '2026-11-20' },
+                    { name: 'Leaderboard', score: 64, unit: 'percent', source_kind: 'vendor', as_of: null },
+                ],
+                domain_strengths: [{ domain: 'coding', title: 'Coding and refactoring', role: 'ceiling' }],
+            }),
+            card('promo', {
+                name: 'Promo',
+                pricing: { currency: 'USD', input_per_million: '1', output_per_million: '4', effective_until: '2026-12-31', cliffs: [] },
+                domain_strengths: [{ domain: 'review', role: 'default' }],
+            }),
+        ]);
+        const { user } = renderWithProviders(<ModelCardsView />);
+        const dated = await screen.findByRole('listitem', { name: 'Dated' });
+        expect(within(dated).getByText('Leaderboard: 64 percent')).toBeVisible();
+        expect(within(dated).getByText('vendor, undated')).toBeVisible();
+        expect(within(dated).getByText(/^independent, as of /)).toBeVisible();
+        expect(within(dated).getByText(/^Effective .+ to .+$/)).toBeVisible();
+        expect(within(dated).getByText('Coding and refactoring (ceiling)')).toBeVisible();
+        const promo = screen.getByRole('listitem', { name: 'Promo' });
+        expect(within(promo).getByText(/^Effective until /)).toBeVisible();
+        expect(within(promo).queryByText('Benchmarks')).not.toBeInTheDocument();
+
+        const domain = screen.getByLabelText('Domain');
+        expect(within(domain).getByRole('option', { name: 'Coding and refactoring' })).toHaveValue('coding');
+        await user.selectOptions(domain, 'coding');
+        expect(screen.getByText('Showing 1 of 2 cards')).toBeVisible();
+        expect(screen.queryByRole('listitem', { name: 'Promo' })).not.toBeInTheDocument();
+    });
+
     it('reads in Russian', async () => {
         await changeAppLanguage('ru');
         renderWithProviders(<ModelCardsView />);

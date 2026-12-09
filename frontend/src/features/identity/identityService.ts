@@ -13,6 +13,8 @@ export interface WorkspaceIdentity {
     projects: Record<string, string>;
     csrf_token: string | null;
     authentication_error?: string | null;
+    /** The workspace language every session uses, also before sign-in; absent on servers that do not say. */
+    ui_language?: 'en' | 'ru';
     /** "observe" for a paired read-only reader; null with no session. */
     access?: 'full' | 'observe' | null;
     observer?: { client_label: string | null; expires_at: string; renewable_until: string } | null;

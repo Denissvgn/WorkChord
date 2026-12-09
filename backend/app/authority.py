@@ -79,6 +79,16 @@ class Authority:
         return self.local and self.kind != "agent"
 
     @property
+    def no_membership(self):
+        """An agent on a managed workspace whose principal holds no project role.
+
+        Every project read of such an agent comes back empty and every project
+        resource answers as not found. The server reports this with a notice and
+        a next step (``app.project_access``); it never grants a role by itself.
+        """
+        return self.kind == "agent" and not self.local and not self.operator and not self.admin_read and not self.projects
+
+    @property
     def operator(self):
         # A trusted-local agent holding the admin scope acts as an operator.
         return (self.workspace_role in {"owner", "operator"} or self.kind == "system"

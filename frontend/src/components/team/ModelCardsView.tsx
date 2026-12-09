@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAdminSession } from '../../hooks/useAdminView';
 import { agentService } from '../../services/agentService';
-import type { AgentActorRosterItem, AgentModelBinding, ModelCard } from '../../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, ModelCard, ModelCardPricing } from '../../types/agent';
 import { formatDate } from '../../utils/formatDate';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { Button } from '../common/Button';
@@ -18,6 +19,7 @@ import {
     capacityFigures,
     cardAgents,
     distinctCardValues,
+    domainTitle,
     filterCards,
     formatPrice,
     type CardAgent,
@@ -47,6 +49,14 @@ const Capacity = ({ agent }: { agent: CardAgent }) => {
     return <span className="text-content-secondary">{t(status === 'learning' ? 'modelCards.capacityLearning' : 'modelCards.capacityUnknown')}</span>;
 };
 
+const priceWindow = (pricing: ModelCardPricing, t: TFunction, language: string) => {
+    const start = pricing.effective_date ? formatDate(pricing.effective_date, language) : null;
+    const end = pricing.effective_until ? formatDate(pricing.effective_until, language) : null;
+    if (start && end) return t('modelCards.effectiveBetween', { start, end });
+    if (end) return t('modelCards.effectiveUntil', { date: end });
+    return start ? t('modelCards.effectiveOn', { date: start }) : t('modelCards.noEffectiveDate');
+};
+
 const PriceBlock = ({ card }: { card: ModelCard }) => {
     const { t, i18n } = useTranslation();
     const { pricing } = card;
@@ -55,7 +65,7 @@ const PriceBlock = ({ card }: { card: ModelCard }) => {
         <div className="space-y-1">
             <div>{t('modelCards.priceLine', { input: formatPrice(pricing.input_per_million, pricing, i18n.language), output: formatPrice(pricing.output_per_million, pricing, i18n.language) })}</div>
             {pricing.cached_input_per_million && <div className="text-xs text-content-secondary">{t('modelCards.cachedLine', { price: formatPrice(pricing.cached_input_per_million, pricing, i18n.language) })}</div>}
-            <div className="text-xs text-content-secondary">{pricing.effective_date ? t('modelCards.effectiveOn', { date: formatDate(pricing.effective_date, i18n.language) }) : t('modelCards.noEffectiveDate')}</div>
+            <div className="text-xs text-content-secondary">{priceWindow(pricing, t, i18n.language)}</div>
             {pricing.cliffs.map(cliff => (
                 <div key={cliff.threshold_tokens} className="text-xs text-content-secondary">
                     {t('modelCards.cliffLine', {
@@ -72,7 +82,25 @@ const PriceBlock = ({ card }: { card: ModelCard }) => {
 const StrengthList = ({ card }: { card: ModelCard }) => {
     const { t } = useTranslation();
     if (card.domain_strengths.length === 0) return <span className="text-content-secondary">{t('common.none')}</span>;
-    return <>{card.domain_strengths.map(strength => `${strength.domain} (${t(`modelCards.roles.${strength.role}`)})`).join(', ')}</>;
+    return <>{card.domain_strengths.map(strength => `${strength.title ?? strength.domain} (${t(`modelCards.roles.${strength.role}`)})`).join(', ')}</>;
+};
+
+const BenchmarkList = ({ card }: { card: ModelCard }) => {
+    const { t, i18n } = useTranslation();
+    if (card.benchmarks.length === 0) return <span className="text-content-secondary">{t('common.none')}</span>;
+    return (
+        <ul className="space-y-1">
+            {card.benchmarks.map(benchmark => (
+                <li key={`${benchmark.name}-${benchmark.source_kind}-${benchmark.as_of ?? ''}`}>
+                    {t('modelCards.benchmarkLine', { name: benchmark.name, score: new Intl.NumberFormat(i18n.language).format(benchmark.score), unit: benchmark.unit })}
+                    <span className="block text-xs text-content-secondary">{t('modelCards.benchmarkMeta', {
+                        source: t(`modelCards.benchmarkSources.${benchmark.source_kind}`),
+                        when: benchmark.as_of ? t('modelCards.benchmarkAsOf', { date: formatDate(benchmark.as_of, i18n.language) }) : t('modelCards.benchmarkUndated'),
+                    })}</span>
+                </li>
+            ))}
+        </ul>
+    );
 };
 
 const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[] }) => {
@@ -86,6 +114,7 @@ const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (c
         { key: 'maxOutput', render: card => number(card.max_output_tokens) },
         { key: 'modalities', render: card => (card.modalities.length > 0 ? card.modalities.join(', ') : t('common.none')) },
         { key: 'strengths', render: card => <StrengthList card={card} /> },
+        { key: 'benchmarks', render: card => <BenchmarkList card={card} /> },
         {
             key: 'agents',
             render: card => {
@@ -168,7 +197,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
                 <Select label={t('modelCards.domain')} value={filters.domain} onChange={event => setFilter('domain', event.target.value)}>
                     <option value="">{t('modelCards.any')}</option>
                     {filters.domain && !domains.includes(filters.domain) && <option value={filters.domain}>{filters.domain}</option>}
-                    {domains.map(value => <option key={value} value={value}>{value}</option>)}
+                    {domains.map(value => <option key={value} value={value}>{domainTitle(cards, value)}</option>)}
                 </Select>
                 <Select label={t('modelCards.modality')} value={filters.modality} onChange={event => setFilter('modality', event.target.value)}>
                     <option value="">{t('modelCards.any')}</option>
@@ -214,6 +243,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
                                     <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.strengths')}</dt><dd><StrengthList card={card} /></dd></div>
                                     <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.context')}</dt><dd>{card.context_window === null ? t('common.none') : new Intl.NumberFormat(i18n.language).format(card.context_window)}</dd></div>
                                     <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.modalities')}</dt><dd>{card.modalities.length > 0 ? card.modalities.join(', ') : t('common.none')}</dd></div>
+                                    {card.benchmarks.length > 0 && <div className="sm:col-span-2"><dt className="text-xs text-content-secondary">{t('modelCards.attributes.benchmarks')}</dt><dd><BenchmarkList card={card} /></dd></div>}
                                 </dl>
                                 <div className="space-y-1 border-t border-border-subtle pt-2">
                                     <h4 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('modelCards.agentsHeading')}</h4>

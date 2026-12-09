@@ -699,3 +699,115 @@ async def test_mcp_tools_check_and_convert_routing(delivery_store):
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     assert tools["agent_get_task_routing_check"].annotations.readOnlyHint is True
     assert tools["agent_convert_task_routing"].annotations.readOnlyHint is False
+
+
+async def test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note(delivery_store):
+    from sqlalchemy.orm.attributes import flag_modified
+    from app import mcp_agent_tools
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "routing": {"first_rung": {"catalog_key": ""}, "unexpected": True}}
+            flag_modified(task, "brief")
+            await db.commit()
+
+        read = await client.get(f"/api/tasks/{created['id']}")
+        assert read.status_code == 200, read.text
+        body = read.json()
+        assert body["brief"]["goal"] == "Ship the change" and body["brief"].get("routing") is None
+        assert any("routing no longer passes validation" in note for note in body["brief_migration_notes"])
+        assert body["routing_check"]["issues"][0]["code"] == "stored_routing_invalid"
+        listed = await client.get(f"/api/iterations/{scenario.iterations[0]}/tasks")
+        assert listed.status_code == 200, listed.text
+
+        async with factory() as db:
+            actor = await db.get(AgentActor, scenario.actors[0])
+            via_mcp = await mcp_agent_tools.get_task(db, actor, created["id"])
+        assert via_mcp["brief"].get("routing") is None
+        assert any("routing no longer passes validation" in note for note in via_mcp["brief_migration_notes"])
+
+        # A brief that is invalid for another reason is shown as no brief, with its own note.
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "acceptance_criteria": "not a list"}
+            flag_modified(task, "brief")
+            await db.commit()
+        broken = await client.get(f"/api/tasks/{created['id']}")
+        assert broken.status_code == 200 and broken.json()["brief"] is None
+        assert any("brief no longer passes validation" in note for note in broken.json()["brief_migration_notes"])
+        # A brief the read cannot show is a definition blocker, so the task is not offered or dispatched to an agent that
+        # would see no brief.
+        readiness = broken.json()["agent_readiness"]
+        assert readiness["start_ready"] is False
+        assert any("brief_unreadable" in blocker for blocker in readiness["blockers"])
+        from app.services.task_brief_service import brief_definition_blockers
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            assert brief_definition_blockers(task.brief) == ["brief_unreadable"]
+
+        # Empty verification with string criteria used to fail the read; it reads and is not ready.
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "verification": "", "acceptance_criteria": "not a list"}
+            flag_modified(task, "brief")
+            await db.commit()
+        stringy = await client.get(f"/api/tasks/{created['id']}")
+        assert stringy.status_code == 200, stringy.text
+        assert stringy.json()["brief"] is None and stringy.json()["agent_readiness"]["start_ready"] is False
+
+        # Writes stay strict.
+        refused = await client.put(f"/api/tasks/{created['id']}", json={"expected_version": body["version"],
+            "brief": brief({"first_rung": {"catalog_key": ""}, "unexpected": True})})
+        assert refused.status_code in (400, 422), refused.text
+
+
+async def test_a_proposed_routing_and_assignee_are_checked_together_without_writing(delivery_store):
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        path = f"/api/tasks/{created['id']}"
+        consistent = {"first_rung": {"catalog_key": "anthropic.claude-sonnet.high", "harness": "Claude Code"}, "escalation": [],
+                      "reviewer": {"catalog_key": "openai.gpt-astra.high", "profile_id": profiles["astra-review"]}}
+        ok = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"], "routing": consistent})
+        assert ok.status_code == 200, ok.text
+        assert ok.json()["consistent"] is True and ok.json()["issues"] == []
+        assert ok.json()["routing"]["first_rung"]["effort"] == "high"
+
+        # The reviewer shares the proposed assignee's publisher: a conflict, with a suggestion.
+        conflicting = {**consistent, "reviewer": {"catalog_key": "anthropic.claude-opus.medium", "profile_id": profiles["opus-review"]}}
+        bad = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"], "routing": conflicting})
+        assert bad.status_code == 200, bad.text
+        assert bad.json()["consistent"] is False
+        assert [issue["code"] for issue in bad.json()["issues"]] == ["reviewer_shares_assignee_publisher"]
+        assert bad.json()["suggested_reviewer"]["publisher_key"] != "anthropic"
+
+        # Without a routing the stored one is checked, like the GET; the current assignee applies without one.
+        stored = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"]})
+        assert stored.json() == (await client.get(f"{path}/routing/check", params={"assignee_id": members["sonnet"]})).json()
+        assert (await client.post(f"{path}/routing/check", json={})).json()["consistent"] is True
+
+        unknown = await client.post(f"{path}/routing/check", json={"routing": {**consistent, "reviewer": {"catalog_key": "unknown.model"}}})
+        assert unknown.status_code == 422 and "unknown model catalog entry unknown.model" in unknown.text
+
+        after = (await client.get(path)).json()
+        assert after["version"] == created["version"] and after["brief"]["routing"] == created["brief"]["routing"]
+        assert after["assignee"]["id"] == members["gpt"]
+
+
+async def test_the_check_of_an_invalid_stored_routing_names_the_issue(delivery_store):
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        async with factory() as db:
+            task = await db.get(Task, created["id"])
+            task.brief = {**task.brief, "routing": {"first_rung": {"catalog_key": ""}}}
+            await db.commit()
+        for response in (await client.get(f"/api/tasks/{created['id']}/routing/check"),
+                         await client.post(f"/api/tasks/{created['id']}/routing/check", json={})):
+            assert response.status_code == 200, response.text
+            assert [issue["code"] for issue in response.json()["issues"]] == ["stored_routing_invalid"]

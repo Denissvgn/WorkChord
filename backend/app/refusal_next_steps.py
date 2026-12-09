@@ -70,6 +70,11 @@ _APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": 
 _APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
+    "brief_unreadable": _step(
+        "rewrite_brief", AUTHORITY_ANY,
+        "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes"
+        " validation and agents would see no brief.", {"rest": "PUT /api/tasks/{task_id}"}),
     # Scheduler-owned dates: a task update never sets them.
     "dates_set_by_scheduler": _step(
         "use_schedule_route", AUTHORITY_TEAM_MANAGER,
@@ -315,6 +320,13 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "run_repairs_only", AUTHORITY_DEPLOYMENT_OPERATOR,
         "The deployment operator runs the repair step once the migration step has finished: with DATABASE_PROCESS_ROLE=repair,"
         " run ./scripts/upgrade_database.sh --repairs-only (Compose runs it as the repair service). Then repeat the request."),
+    # An agent on a managed workspace whose principal holds no project role (app.project_access). The notice names the
+    # principal; the server never grants a role by itself.
+    "no_project_membership": _step(
+        "ask_for_project_role", AUTHORITY_OWNER_OPERATOR,
+        "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
+        " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
+        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already

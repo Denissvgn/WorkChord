@@ -135,3 +135,29 @@ async def test_cyclic_ancestry_is_a_typed_conflict_at_http_execution_boundary(de
         assert response.json()["detail"]["code"] == "task_ancestry_invalid"
     async with factory() as db:
         assert (await db.get(Task, task_id)).status == "planned"
+
+
+async def test_subtask_of_a_deferred_parent_leaves_the_pipeline_but_stays_in_lists(delivery_store):
+    from app.services.agent_service import AgentService
+
+    factory, scenario, _ = delivery_store
+    task_id = scenario.tasks["nested"]
+
+    def pipeline_ids(pipeline):
+        return {item.id for column in pipeline.values() for item in column}
+
+    async with factory() as db:
+        assert task_id in pipeline_ids(await AgentService(db).get_pipeline())
+        await TaskService(db).update(scenario.tasks["parent"], TaskUpdate(is_deferred=True, expected_version=1))
+    async with factory() as db:
+        task = await db.get(Task, task_id)
+        assert task.is_deferred is False
+        iteration_id = task.iteration_id
+        assert task_id not in pipeline_ids(await AgentService(db).get_pipeline())
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        listed = await client.get(f"/api/iterations/{iteration_id}/tasks")
+        assert listed.status_code == 200, listed.text
+        def listed_ids(rows):
+            return {row["id"] for row in rows} | {i for row in rows for i in listed_ids(row.get("children") or [])}
+
+        assert task_id in listed_ids(listed.json())

@@ -245,6 +245,8 @@ export interface ModelCardPricing {
     output_per_million: string;
     cached_input_per_million?: string | null;
     effective_date?: string | null;
+    /** Last day these prices apply, such as the end of a promotion. */
+    effective_until?: string | null;
     cliffs: ModelCardPriceCliff[];
 }
 
@@ -254,11 +256,14 @@ export interface ModelCardBenchmark {
     unit: string;
     rank?: number | null;
     source_kind: 'independent' | 'vendor';
-    as_of: string;
+    /** Null when the source states no date. */
+    as_of?: string | null;
 }
 
 export interface ModelCardDomainStrength {
     domain: string;
+    /** A readable name for the domain; the domain key stays the filter value. */
+    title?: string | null;
     role: 'ceiling' | 'default' | 'subagent' | 'open_weights';
     note?: string | null;
 }
@@ -462,6 +467,8 @@ export interface AgentActorRosterItem extends AgentActor {
     queued_assignments: number;
     accepted_assignments: number;
     running_runs: number;
+    /** False on a managed server while the actor's principal holds no project role: it then sees nothing. */
+    project_access?: boolean;
     /** Kept conditions the server reports, such as `agent_profile_is_person`; absent from older servers. */
     warnings?: AgentActorWarning[];
 }
