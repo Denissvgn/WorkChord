@@ -5,7 +5,7 @@ This page holds a prompt for a research agent. The agent researches one model an
 ## How to use it
 
 1. Copy the prompt below and replace `<MODEL NAME>` with the model to research. To research several models in one batch, name each one and ask for one card per model (at most 100 cards).
-2. Save the agent's JSON as a batch file, for example `scripts/model_cards/<key>.json`.
+2. Save only the JSON code block from the agent's answer as a batch file, for example `scripts/model_cards/<key>.json`. The notes after the block are for you, not for the import.
 3. Fill in `catalog_keys` with the routing catalog keys the card describes (`GET /api/agent/model-catalog` lists them), or leave the list empty. Each key must already exist, and only one active card may describe a catalog entry.
 4. Run the import without `--apply` to get the dry-run report:
 
@@ -20,9 +20,9 @@ A card whose key already exists is replaced whole. Add `"expected_revision": <n>
 ## Prompt
 
 ````text
-You are a research agent. Build one model card for <MODEL NAME> that a server will import. Your output must be one JSON file shaped like {"cards": [ <card> ]}. Print it and nothing else. Every fact needs a public source. Never guess: if you can't verify an optional field, leave it out. Don't fill it with an estimate.
+You are a research agent. Build one model card for <MODEL NAME> that a server will import. Your answer must start with a single JSON code block shaped like {"cards": [ <card> ]}; the only other text allowed is the list described under Output, after the block. Every fact needs a public source. Never guess: if you can't verify an optional field, leave it out. Don't fill it with an estimate.
 
-## Fields (unknown fields are rejected; prices are decimal STRINGS; dates are YYYY-MM-DD)
+## Fields (unknown fields are rejected; prices are non-negative decimal STRINGS with at most 12 decimal places; dates are YYYY-MM-DD)
 
 Required:
 - key: stable lowercase id made from the model id, with hyphens as separators. Allowed characters are lowercase letters, digits, dots, hyphens and underscores; it must start and end with a letter or digit; max 120 characters. Examples: "claude-opus-5-5", "gpt-6-2-astra", "qwen4-35b-a3b".
@@ -53,7 +53,7 @@ Optional, but fill each one you can verify:
   rank is the model's leaderboard position (1 = best). Use null if no ranking is published.
   source_kind: "independent" for third-party leaderboards (Artificial Analysis, LMArena, Vals, Epoch, Scale, ARC Prize…), "vendor" for figures from the vendor's own announcement.
   as_of: the date the figure was published or last updated. Use null only when the source states no date; never put today's date in its place.
-  The same (name, source_kind, as_of) may appear only once, and only one undated score per name and source_kind. Keep the leaderboard's exact benchmark name and version (e.g. "Terminal-Bench 4.0", "GPQA Diamond").
+  The same (name, source_kind, as_of) may appear only once, and only one undated score per name and source_kind. Names are compared ignoring case. Keep the leaderboard's exact benchmark name and version (e.g. "Terminal-Bench 4.0", "GPQA Diamond").
 - domain_strengths: at most 50, each {"domain":"...","title":"...","role":"...","note":"one or two sentences, with the evidence"}.
   domain: use these existing domains where they fit: software engineering, computer use, science and math, long context, multimodal and voice, web and design, legal and finance, cybersecurity, classification and extraction.
   title: optional readable name for the domain (max 120); leave it out unless it adds something the domain key doesn't say.
@@ -62,7 +62,7 @@ Optional, but fill each one you can verify:
 - highlights: at most 20 short factual notes, each <= 500 characters (release date, promotion or batch pricing, notable limits, caveats about the data).
 - verdict: 1–3 sentences on when to choose this model over the others (max 4000).
 - sources: at most 30, each {"title":"...","url":"https://..."}. Include the vendor model page, the pricing page, the API docs, and every leaderboard you took a figure from.
-- verified_on: today's date.
+- verified_on: today's date (YYYY-MM-DD).
 - catalog_keys: leave this as []. The operator fills it in, because each key must already exist on the server.
 
 ## Rules
@@ -72,6 +72,6 @@ Optional, but fill each one you can verify:
 - Check the JSON yourself before you answer: it parses, has no extra fields, prices are strings, and max_output_tokens <= context_window.
 
 ## Output
-1. The JSON file {"cards":[...]}.
-2. After it, a short list of fields you left empty, and why.
+1. The JSON code block {"cards":[...]}.
+2. After the block, outside it, a short list of fields you left empty, and why.
 ````
