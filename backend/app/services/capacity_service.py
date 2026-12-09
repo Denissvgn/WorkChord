@@ -360,7 +360,24 @@ class CapacityService:
             raise PlanningConflict("capacity_range_invalid", "Choose an inclusive date range of at most 366 days.")
         result = await self._projection(profile_id, start, end)
         result.update(await self.capacity_basis(profile_id))
+        result["committed_overflow"] = await self._committed_overflow(profile_id, result["days"])
         return result
+
+    async def _committed_overflow(self, profile_id, days):
+        """Name the days whose saved commitments exceed productive capacity, the iterations that share
+        the profile on them and the tasks whose commitment holds those days; None when no day overflows.
+
+        Iterations and tasks of projects the caller cannot read are counted, never named.
+        """
+        overflow = [row["date"] for row in days if row["productive_hours"] is not None
+                    and row["committed_effort_hours"] > row["productive_hours"] + .000001]
+        if not overflow:
+            return None
+        context = await self._overallocation_context(profile_id, [day.isoformat() for day in overflow],
+                                                     SimpleNamespace(id=None, working_timezone=None), offer_close=False)
+        tasks, hidden = await self._commitment_holders(profile_id, overflow)
+        return {"dates": [day.isoformat() for day in overflow], **context, "tasks": tasks,
+                "hidden_task_count": hidden}
 
     async def capacity_basis(self, profile_id):
         """Whether the profile's rows plan by days or by supplier quota, and the quota they draw on.
