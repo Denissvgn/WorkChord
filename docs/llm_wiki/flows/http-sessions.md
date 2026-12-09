@@ -132,17 +132,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| sessions | select(…).where | 616 | `select(UserSession).where(...)` |
-| sessions | select | 616 | `select(UserSession)` |
-| sessions | select(…).where | 618 | `select(UserSession).where(...)` |
-| sessions | select | 618 | `select(UserSession)` |
-| sessions | _local_observers | 619 | `_local_observers(authority)` |
-| _local_observers | get_settings | 608 | `get_settings(data not statically known)` |
+| sessions | select(…).where | 638 | `select(UserSession).where(...)` |
+| sessions | select | 638 | `select(UserSession)` |
+| sessions | select(…).where | 640 | `select(UserSession).where(...)` |
+| sessions | select | 640 | `select(UserSession)` |
+| sessions | _local_observers | 641 | `_local_observers(authority)` |
+| _local_observers | get_settings | 630 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| sessions | select(…).where | 620 | `select(UserSession).where(UserSession.principal_id.is_(...), ...)` |
-| sessions | select | 620 | `select(UserSession)` |
-| sessions | UserSession.principal_id.is_ | 620 | `UserSession.principal_id.is_(None)` |
-| sessions | AuthorityError | 622 | `AuthorityError('authentication_required', 'Sign in to manage sessions.', 401)` |
+| sessions | select(…).where | 642 | `select(UserSession).where(UserSession.principal_id.is_(...), ...)` |
+| sessions | select | 642 | `select(UserSession)` |
+| sessions | UserSession.principal_id.is_ | 642 | `UserSession.principal_id.is_(None)` |
+| sessions | AuthorityError | 644 | `AuthorityError('authentication_required', 'Sign in to manage sessions.', 401)` |
 
 ### Boundary effects
 
@@ -152,13 +152,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `sessions` | `select(UserSession).where` | 616 |
-| external_call | `sessions` | `select` | 616 |
-| unresolved_call | `sessions` | `select(UserSession).where` | 618 |
-| external_call | `sessions` | `select` | 618 |
-| unresolved_call | `sessions` | `select(UserSession).where` | 620 |
-| external_call | `sessions` | `select` | 620 |
-| unresolved_call | `sessions` | `UserSession.principal_id.is_` | 620 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 638 |
+| external_call | `sessions` | `select` | 638 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 640 |
+| external_call | `sessions` | `select` | 640 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 642 |
+| external_call | `sessions` | `select` | 642 |
+| unresolved_call | `sessions` | `UserSession.principal_id.is_` | 642 |
 | step_limit | `sessions` | `first 12 steps` | 0 |
 
 ## Behavior

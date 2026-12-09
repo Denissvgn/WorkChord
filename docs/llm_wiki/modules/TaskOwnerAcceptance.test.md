@@ -20,13 +20,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 12; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `resolved`, `publisherBlocker`, `policyActions` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `describe` |
+| Module calls | `mock`, `mock`, `describe` |
 
 ## Local dependency map
 

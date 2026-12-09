@@ -49,18 +49,18 @@ First rung, escalation ladder and reviewer of one task.
 flowchart LR
     n0["TaskRouting (backend/app/schemas/task_routing.py)"]
     n1["BaseModel"]
-    n2["backend/app/schemas/task_brief.py"]
-    n3["backend/app/services/task_brief_service.py"]
-    n4["_issues (backend/app/services/task_routing_service.py)"]
-    n5["_refreshed (backend/app/services/task_routing_service.py)"]
-    n6["_routing_keys (backend/app/services/task_routing_service.py)"]
-    n7["check_routing (backend/app/services/task_routing_service.py)"]
-    n8["convert_text_routing (backend/app/services/task_routing_service.py)"]
-    n9["resolve_routing (backend/app/services/task_routing_service.py)"]
-    n10["suggest_routing (backend/app/services/task_routing_service.py)"]
-    n11["backend/tests/test_agent_dispatchability.py"]
-    n12["test_a_merged_profile_is_refused_as_a_reviewer (backend/tests/test_profile_merge.py)"]
-    n13["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
+    n2["backend/app/mcp_agent_tools.py"]
+    n3["backend/app/schemas/task_brief.py"]
+    n4["backend/app/services/task_brief_service.py"]
+    n5["_issues (backend/app/services/task_routing_service.py)"]
+    n6["_refreshed (backend/app/services/task_routing_service.py)"]
+    n7["_routing_keys (backend/app/services/task_routing_service.py)"]
+    n8["check_routing (backend/app/services/task_routing_service.py)"]
+    n9["convert_text_routing (backend/app/services/task_routing_service.py)"]
+    n10["resolve_routing (backend/app/services/task_routing_service.py)"]
+    n11["suggest_routing (backend/app/services/task_routing_service.py)"]
+    n12["backend/tests/test_agent_dispatchability.py"]
+    n13["test_a_merged_profile_is_refused_as_a_reviewer (backend/tests/test_profile_merge.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -75,18 +75,18 @@ flowchart LR
     n12 --> n0
     n13 --> n0
     click n0 "../modules/task_routing.md"
-    click n2 "../modules/schemas_task_brief.md"
-    click n3 "../modules/task_brief_service.md"
-    click n4 "../modules/task_routing_service.md"
+    click n2 "../modules/mcp_agent_tools.md"
+    click n3 "../modules/schemas_task_brief.md"
+    click n4 "../modules/task_brief_service.md"
     click n5 "../modules/task_routing_service.md"
     click n6 "../modules/task_routing_service.md"
     click n7 "../modules/task_routing_service.md"
     click n8 "../modules/task_routing_service.md"
     click n9 "../modules/task_routing_service.md"
     click n10 "../modules/task_routing_service.md"
-    click n11 "../modules/test_agent_dispatchability.md"
-    click n12 "../modules/test_profile_merge.md"
-    click n13 "../modules/test_review_provenance_transports.md"
+    click n11 "../modules/task_routing_service.md"
+    click n12 "../modules/test_agent_dispatchability.md"
+    click n13 "../modules/test_profile_merge.md"
 ```
 
 ### Summary
@@ -105,6 +105,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `task_brief` | import | [schemas_task_brief](../modules/schemas_task_brief.md) | — |
 | `task_brief_service` | import | [task_brief_service](../modules/task_brief_service.md) | — |
 | `_issues` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
@@ -116,6 +117,5 @@ flowchart LR
 | `suggest_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `test_agent_dispatchability` | import | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) | — |
 | `test_a_merged_profile_is_refused_as_a_reviewer` | call | [test_profile_merge](../modules/test_profile_merge.md) | 2 |
-| `test_open_pr_rework_follows_effective_policy` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

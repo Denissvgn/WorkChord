@@ -1,6 +1,6 @@
 # DeliveryDependencyService
 
-**Location:** `backend/app/services/delivery_dependency_service.py:37`
+**Location:** `backend/app/services/delivery_dependency_service.py:38`
 **Kind:** Class
 **Bases:** —
 **Module:** [delivery_dependency_service](../modules/delivery_dependency_service.md)

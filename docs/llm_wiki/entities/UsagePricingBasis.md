@@ -40,15 +40,18 @@ flowchart LR
     n1["BaseModel"]
     n2["usage (backend/tests/test_execution_usage.py)"]
     n3["test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amounts (backend/tests/test_supplier_cost_limits.py)"]
-    n4["test_unreported_unconvertible_partial_and_simulated_api_runs (backend/tests/test_supplier_run_charges.py)"]
+    n4["test_a_run_after_the_card_price_ends_is_not_charged_at_it (backend/tests/test_supplier_run_charges.py)"]
+    n5["test_unreported_unconvertible_partial_and_simulated_api_runs (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/schemas_execution_usage.md"
     click n2 "../modules/test_execution_usage.md"
     click n3 "../modules/test_supplier_cost_limits.md"
     click n4 "../modules/test_supplier_run_charges.md"
+    click n5 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -69,4 +72,5 @@ flowchart LR
 |---|---|---|---:|
 | `usage` | call | [test_execution_usage](../modules/test_execution_usage.md) | 1 |
 | `test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amounts` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
+| `test_a_run_after_the_card_price_ends_is_not_charged_at_it` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
 | `test_unreported_unconvertible_partial_and_simulated_api_runs` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

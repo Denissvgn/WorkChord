@@ -1,6 +1,6 @@
 # DiscussionService
 
-**Location:** `backend/app/services/discussion_service.py:19`
+**Location:** `backend/app/services/discussion_service.py:20`
 **Kind:** Class
 **Bases:** —
 **Module:** [discussion_service](../modules/discussion_service.md)

@@ -41,6 +41,7 @@ flowchart LR
     n8["backend/app/services/system_settings_service.py"]
     n9["backend/app/services/triage_service.py"]
     n10["backend/app/utils/url_policy.py"]
+    n11["backend/tests/test_llm_service.py"]
     n1 --> n4
     n1 --> n7
     n2 --> n5
@@ -61,6 +62,7 @@ flowchart LR
     n9 --> n5
     n9 --> n7
     n10 --> n0
+    n11 --> n7
     click n0 "../modules/config.md"
     click n1 "../modules/routers_llm.md"
     click n2 "../modules/routers_triage.md"
@@ -72,6 +74,7 @@ flowchart LR
     click n8 "../modules/system_settings_service.md"
     click n9 "../modules/triage_service.md"
     click n10 "../modules/url_policy.md"
+    click n11 "../modules/test_llm_service.md"
 ```
 
 ### Internal neighbors
@@ -81,6 +84,7 @@ flowchart LR
 | Inbound | [routers_llm](../modules/routers_llm.md) |
 | Inbound | [routers_triage](../modules/routers_triage.md) |
 | Inbound | [triage_service](../modules/triage_service.md) |
+| Inbound | [test_llm_service](../modules/test_llm_service.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [schemas_gantt](../modules/schemas_gantt.md) |
 | Outbound | [schemas_llm](../modules/schemas_llm.md) |
@@ -100,4 +104,11 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [LLMCallResult](../entities/LLMCallResult.md) | 42 | — | Normalized OpenAI-compatible chat completion result. |
-| [LLMService](../entities/LLMService.md) | 54 | — | Service for LLM-powered features. |
+| [LLMProviderError](../entities/LLMProviderError.md) | 58 | `Exception` | A provider answered a chat completion with a non-success HTTP status. |
+| [LLMService](../entities/LLMService.md) | 120 | — | Service for LLM-powered features. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `provider_failure` | `(exc: BaseException, secret: Optional[str] = None) -> str` | — | Describe a failed provider call for a log line: status, code and message, never credentials. |

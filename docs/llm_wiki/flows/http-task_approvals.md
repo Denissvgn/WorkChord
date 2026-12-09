@@ -32,8 +32,6 @@ sequenceDiagram
     participant p18 as LookupError
     participant p19 as str
     participant p20 as db.info.get (backend/app/authority.py:require_project)
-    participant p21 as isinstance
-    participant p22 as (…).all (backend/app/services/task…l_service.py:approvals_for)
     p0->>p1: TaskApprovalService.read
     p0->>p2: domain_result
     p0->>p3: TaskApprovalService
@@ -56,32 +54,32 @@ sequenceDiagram
     p1-->>p18: LookupError('Task not found or inaccessible')
     p2-->>p13: HTTPException(422, detail=exc.detail(...))
     p2-->>p15: exc.detail
+    p2-->>p13: HTTPException(422, detail=[...])
+    p2-->>p19: str(exc)
     p2-->>p13: HTTPException(404, detail=str(...))
     p2-->>p19: str(exc)
     p2-->>p13: HTTPException(422, detail=[...])
     p2-->>p19: str(exc)
     p2-->>p13: HTTPException(404, detail='Task not found or inaccessible')
     p4-->>p20: db.info.get (backend/app/authority.py:require_project)('authority')
-    p8-->>p21: isinstance(getattr(...), dict)
-    p5-->>p22: (…).all (backend/app/services/task…l_service.py:approvals_for)
 ```
 
-> Call sequence diagram shows 30 of 69 interactions; 39 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 71 interactions; 41 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 21 (10 omitted); unresolved 7 of 34 (27 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 23 (11 omitted); unresolved 6 of 34 (28 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 19 | - | unresolved | 1 |
-| `backend/app/authority.py:require_project` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/task_approval_service.py:approval_gate` | 26 | - | external | 2 |
-| `backend/app/services/task_approval_service.py:approval_gate` | 26 | - | unresolved | 1 |
-| `backend/app/services/task_approval_service.py:approvals_for` | 31 | - | unresolved | 5 |
-| `backend/app/services/task_approval_service.py:approvals_for` | 31 | - | external | 1 |
-| `backend/app/authority.py:internal_authority` | 41 | - | unresolved | 1 |
-| `backend/app/services/task_approval_service.py:unmet_approval_gates` | 40 | - | unresolved | 19 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 1 |
+| `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/task_approval_service.py:approval_gate` | 28 | - | external | 3 |
+| `backend/app/services/task_approval_service.py:approval_gate` | 28 | - | unresolved | 1 |
+| `backend/app/services/task_approval_service.py:approvals_for` | 33 | - | unresolved | 6 |
+| `backend/app/services/task_approval_service.py:approvals_for` | 33 | - | external | 1 |
+| `backend/app/authority.py:internal_authority` | 43 | - | unresolved | 1 |
+| `backend/app/services/task_approval_service.py:unmet_approval_gates` | 42 | - | unresolved | 19 |
 > Omission summary shows 8 of 10 groups; 2 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -95,7 +93,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 15; effect analysis evaluated: 11, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 11 source steps with known totals: observed: 39, emitted: 39, omitted: 0. Unavailable totals are excluded.
+Collector observations for 11 source steps with known totals: observed: 40, emitted: 40, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -103,7 +101,7 @@ Collector observations for 11 source steps with known totals: observed: 39, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `task_approvals` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -136,9 +134,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
@@ -149,7 +147,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `task_approvals` | `task_id: int`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -165,17 +163,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_approvals | domain_result | 450 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 69 | `str(exc)` |
+| task_approvals | domain_result | 464 | `domain_result(...)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -185,14 +183,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `task_approvals` | `first 12 steps` | 0 |
 
 ## Behavior

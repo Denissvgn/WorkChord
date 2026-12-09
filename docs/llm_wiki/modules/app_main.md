@@ -29,6 +29,7 @@ _Auto-generated from `backend/app/main.py`._
 | `app.runtime_telemetry` | `metrics` |
 | `app.services.accepted_prerequisites` | `PrerequisitesNotClosed` |
 | `app.services.planning_input_context` | `PlanningInputUnavailable` |
+| `app.services.session_service` | `untrusted_proxy_warnings` |
 | `contextlib` | `asynccontextmanager` |
 | `fastapi` | `FastAPI`, `Request`, `status`, `Depends` |
 | `fastapi.exceptions` | `RequestValidationError` |
@@ -58,9 +59,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (108) |
+| Inbound | `backend` (115) |
 | Inbound | `scripts` (4) |
-| Outbound | `backend` (53) |
+| Outbound | `backend` (54) |
 
 ### External packages
 
@@ -68,7 +69,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 165 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 173 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

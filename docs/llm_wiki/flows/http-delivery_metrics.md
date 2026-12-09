@@ -2,7 +2,7 @@
 
 **Entry point:** `delivery_metrics` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_metrics](../modules/delivery_metrics.md), [delivery_metrics_service](../modules/delivery_metrics_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_metrics](../modules/delivery_metrics.md), [delivery_metrics_service](../modules/delivery_metrics_service.md), and 4 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [config](../modules/config.md)
 - [delivery_metrics](../modules/delivery_metrics.md)
 - [delivery_metrics_service](../modules/delivery_metrics_service.md)
+- [not_found](../modules/not_found.md)
 - [query_limits](../modules/query_limits.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [time](../modules/time.md)
@@ -31,19 +32,21 @@ sequenceDiagram
     participant p7 as get_settings
     participant p8 as _samples
     participant p9 as validate_report_scope
-    participant p10 as as_utc
-    participant p11 as utc_now
-    participant p12 as CollectionLimitExceededError
-    participant p13 as internal_authority
-    participant p14 as DeliveryQueueItem
-    participant p15 as DeliveryMetricsResponse
-    participant p16 as AuthorityError
-    participant p17 as Settings
-    participant p18 as DurationSamples
-    participant p19 as HTTPException
-    participant p20 as exc.detail
-    participant p21 as ValueError (backend/app/services/deli…veryMetricsService.report)
-    participant p22 as self.db.get
+    participant p10 as NotFoundError
+    participant p11 as as_utc
+    participant p12 as utc_now
+    participant p13 as CollectionLimitExceededError
+    participant p14 as internal_authority
+    participant p15 as DeliveryQueueItem
+    participant p16 as DeliveryMetricsResponse
+    participant p17 as AuthorityError
+    participant p18 as Settings
+    participant p19 as DurationSamples
+    participant p20 as HTTPException
+    participant p21 as exc.detail
+    participant p22 as ValueError (backend/app/services/deli…veryMetricsService.report)
+    participant p23 as self.db.get
+    participant p24 as str
     p0->>p1: DeliveryMetricsService.report
     p0->>p2: domain_result
     p0->>p3: DeliveryMetricsService
@@ -53,46 +56,46 @@ sequenceDiagram
     p4->>p7: get_settings
     p6->>p8: _samples
     p1->>p9: validate_report_scope
-    p1->>p10: as_utc
-    p1->>p11: utc_now
-    p1->>p12: CollectionLimitExceededError
-    p1->>p13: internal_authority
-    p1->>p14: DeliveryQueueItem
-    p1->>p15: DeliveryMetricsResponse
-    p4->>p16: AuthorityError
-    p7->>p17: Settings
-    p8->>p18: DurationSamples
-    p2-->>p19: HTTPException(409, detail=exc.detail(...))
-    p2-->>p20: exc.detail
-    p1-->>p21: ValueError (backend/app/services/deli…veryMetricsService.report)('Observation window must be between 1 and 366 elapsed days')
-    p2-->>p19: HTTPException(409, detail=exc.detail(...))
-    p2-->>p20: exc.detail
-    p1-->>p22: self.db.get(Project, project_id)
-    p2-->>p19: HTTPException(422, detail=exc.detail(...))
-    p1-->>p21: ValueError (backend/app/services/deli…veryMetricsService.report)('Project not found or inaccessible')
-    p2-->>p20: exc.detail
-    p1-->>p22: self.db.get(Iteration, iteration_id)
-    p2-->>p19: HTTPException(404, detail=str(...))
-    p1-->>p21: ValueError (backend/app/services/deli…veryMetricsService.report)('Iteration not found or inaccessible')
+    p1->>p10: NotFoundError
+    p1->>p11: as_utc
+    p1->>p12: utc_now
+    p1->>p13: CollectionLimitExceededError
+    p1->>p14: internal_authority
+    p1->>p15: DeliveryQueueItem
+    p1->>p16: DeliveryMetricsResponse
+    p4->>p17: AuthorityError
+    p7->>p18: Settings
+    p8->>p19: DurationSamples
+    p2-->>p20: HTTPException(409, detail=exc.detail(...))
+    p2-->>p21: exc.detail
+    p1-->>p22: ValueError (backend/app/services/deli…veryMetricsService.report)('Observation window must be between 1 and 366 elapsed days')
+    p2-->>p20: HTTPException(409, detail=exc.detail(...))
+    p2-->>p21: exc.detail
+    p1-->>p23: self.db.get(Project, project_id)
+    p2-->>p20: HTTPException(422, detail=exc.detail(...))
+    p2-->>p21: exc.detail
+    p1-->>p23: self.db.get(Iteration, iteration_id)
+    p2-->>p20: HTTPException(422, detail=[...])
+    p2-->>p24: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 195 interactions; 165 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 197 interactions; 167 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 72 (65 omitted); unresolved 5 of 88 (83 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 72 (66 omitted); unresolved 5 of 88 (83 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 4 |
-| `backend/app/services/delivery_metrics_service.py:validate_report_scope` | 15 | - | external | 4 |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/utils/time.py:as_utc` | 32 | - | unresolved | 2 |
-| `backend/app/utils/time.py:utc_now` | 35 | - | external | 1 |
-| `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 14 | - | external | 22 |
-| `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 14 | - | unresolved | 41 |
-> Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 5 |
+| `backend/app/services/delivery_metrics_service.py:validate_report_scope` | 17 | - | external | 4 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 16 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
+| `backend/app/utils/time.py:as_utc` | 34 | - | unresolved | 2 |
+| `backend/app/utils/time.py:utc_now` | 37 | - | external | 1 |
+| `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 16 | - | external | 22 |
+> Omission summary shows 8 of 21 groups; 13 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -103,9 +106,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 36; effect analysis evaluated: 23, partial: 1, unavailable: 12. Counts include steps omitted from the displayed trace.
+Source steps: 38; effect analysis evaluated: 23, partial: 1, unavailable: 14. Counts include steps omitted from the displayed trace.
 
-Collector observations for 24 source steps with known totals: observed: 139, emitted: 129, omitted: 10. Unavailable totals are excluded.
+Collector observations for 24 source steps with known totals: observed: 140, emitted: 130, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -114,7 +117,7 @@ Collector observations for 24 source steps with known totals: observed: 139, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `delivery_metrics` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -147,9 +150,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
@@ -160,7 +163,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `delivery_metrics` | `db: DB`, `project_id: int \| None`, `iteration_id: int \| None`, `lookback_days: int`, `backlog: bool`, `all_projects: bool`, `all_projects_backlog: bool` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -176,17 +179,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delivery_metrics | domain_result | 88 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 69 | `str(exc)` |
+| delivery_metrics | domain_result | 102 | `domain_result(...)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -196,14 +199,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `delivery_metrics` | `first 12 steps` | 0 |
 
 ## Behavior

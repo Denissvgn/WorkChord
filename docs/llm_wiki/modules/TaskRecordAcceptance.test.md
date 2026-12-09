@@ -20,13 +20,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskRecordAcceptance.test.ts
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 12; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `closed` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `describe` |
+| Module calls | `mock`, `mock`, `describe` |
 
 ## Local dependency map
 

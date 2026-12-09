@@ -25,10 +25,27 @@ _Auto-generated from `BriefCriterion` in `frontend/src/types/task.ts`._
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["BriefCriterion (frontend/src/types/task.ts)"]
+    n1["AcceptedCriteria (frontend/src/components/tasks/AcceptedCriteria.tsx)"]
+    n2["completedProgress (frontend/src/components/tasks/closedAcceptance.ts)"]
+    n1 --> n0
+    n2 --> n0
+    click n0 "../modules/types_task.md"
+    click n1 "../modules/AcceptedCriteria.md"
+    click n2 "../modules/closedAcceptance.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_task](../modules/types_task.md) | 0 | `id`, `revision`, `text`, `verification` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `AcceptedCriteria` | type_reference | [AcceptedCriteria](../modules/AcceptedCriteria.md) | — |
+| `completedProgress` | type_reference | [closedAcceptance](../modules/closedAcceptance.md) | — |

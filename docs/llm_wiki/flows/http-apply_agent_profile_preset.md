@@ -2,7 +2,7 @@
 
 **Entry point:** `apply_agent_profile_preset` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), and 3 more
+**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), and 4 more
 
 **Complete modules touched:**
 
@@ -11,6 +11,7 @@
 - [agent_service](../modules/agent_service.md)
 - [commands](../modules/commands.md)
 - [models_agent](../modules/models_agent.md)
+- [not_found](../modules/not_found.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 
@@ -23,61 +24,62 @@
 sequenceDiagram
     participant p0 as apply_agent_profile_preset
     participant p1 as AgentPlanningService.apply_profile_preset
-    participant p2 as AgentPlanningService
-    participant p3 as _handle_agent_error
+    participant p2 as _handle_agent_error
+    participant p3 as AgentPlanningService
     participant p4 as AgentPlanningService._execute
     participant p5 as require_scope
     participant p6 as AgentPlanningService._replay
     participant p7 as commit_or_flush
     participant p8 as actor_has_scope
-    participant p9 as AgentPermissionError
-    participant p10 as validate_idempotency_key
-    participant p11 as AgentPlanningReceipt
-    participant p12 as AgentIdempotencyRecord
-    participant p13 as AgentPlanningService._request_hash
-    participant p14 as current_command
-    participant p15 as AgentConflictError
-    participant p16 as actor_scopes
-    participant p17 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
-    participant p18 as TeamMemberProfileResponse.model_validate
-    participant p19 as HTTPException
-    participant p20 as str
-    participant p21 as exc.detail
+    participant p9 as is_plain_lookup_error
+    participant p10 as AgentPermissionError
+    participant p11 as validate_idempotency_key
+    participant p12 as AgentPlanningReceipt
+    participant p13 as AgentIdempotencyRecord
+    participant p14 as AgentPlanningService._request_hash
+    participant p15 as current_command
+    participant p16 as AgentConflictError
+    participant p17 as actor_scopes
+    participant p18 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p19 as TeamMemberProfileResponse.model_validate
+    participant p20 as HTTPException
+    participant p21 as str
+    participant p22 as exc.detail
     p0->>p1: AgentPlanningService.apply_profile_preset
-    p0->>p2: AgentPlanningService
-    p0->>p3: _handle_agent_error
+    p0->>p2: _handle_agent_error
+    p0->>p3: AgentPlanningService
     p1->>p4: AgentPlanningService._execute
     p4->>p5: require_scope
     p4->>p6: AgentPlanningService._replay
     p4->>p7: commit_or_flush
     p5->>p8: actor_has_scope
-    p4->>p9: AgentPermissionError
-    p4->>p10: validate_idempotency_key
-    p4->>p11: AgentPlanningReceipt
-    p4->>p12: AgentIdempotencyRecord
-    p4->>p13: AgentPlanningService._request_hash
-    p7->>p14: current_command
-    p6->>p15: AgentConflictError
-    p8->>p16: actor_scopes
-    p3-->>p17: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
-    p0-->>p18: TeamMemberProfileResponse.model_validate(receipt.result)
-    p3-->>p19: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
-    p3-->>p20: str(exc)
-    p3-->>p17: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p19: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p21: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p3-->>p19: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p21: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
-    p3-->>p19: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
-    p3-->>p20: str(exc)
-    p3-->>p17: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TriageConflictError)
+    p2->>p9: is_plain_lookup_error
+    p4->>p10: AgentPermissionError
+    p4->>p11: validate_idempotency_key
+    p4->>p12: AgentPlanningReceipt
+    p4->>p13: AgentIdempotencyRecord
+    p4->>p14: AgentPlanningService._request_hash
+    p7->>p15: current_command
+    p6->>p16: AgentConflictError
+    p8->>p17: actor_scopes
+    p2-->>p18: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
+    p0-->>p19: TeamMemberProfileResponse.model_validate(receipt.result)
+    p2-->>p20: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
+    p2-->>p21: str(exc)
+    p2-->>p18: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p22: exc.detail
+    p2-->>p18: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p2-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p22: exc.detail
+    p2-->>p18: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
+    p2-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))
+    p2-->>p21: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 87 interactions; 57 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 89 interactions; 59 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 42 (31 omitted); unresolved 3 of 22 (19 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 43 (33 omitted); unresolved 3 of 22 (19 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -91,7 +93,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 15 | - | external | 6 |
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 15 | - | unresolved | 1 |
 | `backend/app/services/agent_planning_service.py:AgentPlanningService._replay` | 24 | - | unresolved | 4 |
-> Omission summary shows 8 of 19 groups; 11 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -102,9 +104,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 24; effect analysis evaluated: 16, partial: 1, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 25; effect analysis evaluated: 17, partial: 1, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 17 source steps with known totals: observed: 128, emitted: 120, omitted: 8. Unavailable totals are excluded.
+Collector observations for 18 source steps with known totals: observed: 131, emitted: 123, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -185,15 +187,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_profile_preset | AgentPlanningService.apply_profile_preset | 268 | `AgentPlanningService(db).apply_profile_preset(preset_key, actor, command=command)` |
+| apply_agent_profile_preset | AgentPlanningService.apply_profile_preset | 274 | `AgentPlanningService(db).apply_profile_preset(preset_key, actor, command=command)` |
 | AgentPlanningService.apply_profile_preset | AgentPlanningService._execute | 703 | `self._execute(actor=actor, scope='team:write', operation='planning.profile_preset.apply', target_type='team_member_profile', idempotency_target_id=0, command=command, request_payload=payload, mutate=mutate)` |
 | AgentPlanningService._execute | isinstance (backend/app/services/agen…ntPlanningService._execute) | 155 | `isinstance(scope, str)` |
 | AgentPlanningService._execute | require_scope | 156 | `require_scope(actor, scope)` |
-| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
 | AgentPlanningService._execute | any (backend/app/services/agen…ntPlanningService._execute) | 157 | `any(...)` |
 | AgentPlanningService._execute | actor_has_scope | 157 | `actor_has_scope(actor, item)` |
 
@@ -208,8 +210,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `AgentPlanningService._execute` | `isinstance` | 155 |
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
 | external_call | `AgentPlanningService._execute` | `any` | 157 |
 | step_limit | `apply_agent_profile_preset` | `first 12 steps` | 0 |
 

@@ -62,34 +62,34 @@ sequenceDiagram
     p2-->>p11: HTTPException(422, detail=exc.detail(...))
     p1-->>p17: LookupError('Task not found or inaccessible')
     p2-->>p12: exc.detail
-    p2-->>p11: HTTPException(404, detail=str(...))
+    p2-->>p11: HTTPException(422, detail=[...])
     p1-->>p18: select(…).where (backend/app/services/task…skTimelineService.page, 2)(...)
     p2-->>p19: str(exc)
     p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(TaskEvent)
-    p2-->>p11: HTTPException(422, detail=[...])
+    p2-->>p11: HTTPException(404, detail=str(...))
     p1-->>p20: select(…).where (backend/app/services/task…skTimelineService.page, 3)(...)
     p2-->>p19: str(exc)
     p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(TaskStatusLog)
-    p2-->>p11: HTTPException(404, detail='Task not found or inaccessible')
+    p2-->>p11: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 121 interactions; 91 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 123 interactions; 93 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 52 (39 omitted); unresolved 7 of 58 (51 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 13 of 54 (41 omitted); unresolved 7 of 58 (51 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 20 | - | external | 14 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 20 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
-| `backend/app/utils/time.py:as_utc` | 34 | - | unresolved | 2 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 14 | - | unresolved | 17 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 14 | - | external | 11 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 65 | - | external | 7 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 65 | - | unresolved | 4 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService._attach_agent_names` | 77 | - | unresolved | 9 |
-> Omission summary shows 8 of 12 groups; 4 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 2 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 22 | - | external | 14 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 22 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
+| `backend/app/utils/time.py:as_utc` | 36 | - | unresolved | 2 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 16 | - | unresolved | 17 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 16 | - | external | 11 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 67 | - | external | 7 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 67 | - | unresolved | 4 |
+> Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -102,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 12; effect analysis evaluated: 10, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 54, emitted: 54, omitted: 0. Unavailable totals are excluded.
+Collector observations for 10 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -110,7 +110,7 @@ Collector observations for 10 source steps with known totals: observed: 54, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `get_task_timeline_page` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -143,9 +143,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str(exc)" .-> s12
     click s1 "../modules/tasks.md"
     click s2 "../modules/routers_task_domain.md"
@@ -156,7 +156,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `get_task_timeline_page` | `task_id: int`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `limit: int`, `cursor: str \| None` | - | - | `TaskTimelinePage(...)` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -173,16 +173,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_task_timeline_page | domain_result | 1091 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 69 | `str(exc)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -192,14 +192,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `get_task_timeline_page` | `first 12 steps` | 0 |
 
 ## Behavior

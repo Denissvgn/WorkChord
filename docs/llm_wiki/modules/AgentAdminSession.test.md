@@ -26,6 +26,8 @@ _Auto-generated from `frontend/src/components/admin/AgentAdminSession.test.tsx`.
 | `./AdminViewIndicator` | `AdminViewIndicator` | — | compiler-dependent |
 | `./AgentAdminSessionBanner` | `AgentAdminSessionBanner` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `within`, `renderHook` | — | compiler-dependent |
+| `node:fs` | `readFileSync` | — | compiler-dependent |
+| `node:path` | `resolve` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals

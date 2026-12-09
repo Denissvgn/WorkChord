@@ -1,6 +1,6 @@
 # ReleaseWorkChord
 
-**Location:** `backend/app/cli/iteration_release.py:91`
+**Location:** `backend/app/cli/iteration_release.py:92`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_release](../modules/iteration_release.md)
@@ -31,12 +31,15 @@ The coordinator's operator-scoped WorkChord reads and release writes.
 flowchart LR
     n0["ReleaseWorkChord (backend/app/cli/iteration_release.py)"]
     n1["_clients (backend/app/cli/iteration_release.py)"]
-    n2["World.__init__ (backend/tests/test_iteration_release.py)"]
+    n2["test_the_release_client_sends_an_encoded_latin1_safe_reason (backend/tests/test_command_reason_header.py)"]
+    n3["World.__init__ (backend/tests/test_iteration_release.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/iteration_release.md"
     click n1 "../modules/iteration_release.md"
-    click n2 "../modules/test_iteration_release.md"
+    click n2 "../modules/test_command_reason_header.md"
+    click n3 "../modules/test_iteration_release.md"
 ```
 
 ### Summary
@@ -50,4 +53,5 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_clients` | call | [iteration_release](../modules/iteration_release.md) | 1 |
+| `test_the_release_client_sends_an_encoded_latin1_safe_reason` | call | [test_command_reason_header](../modules/test_command_reason_header.md) | 1 |
 | `World.__init__` | call | [test_iteration_release](../modules/test_iteration_release.md) | 1 |

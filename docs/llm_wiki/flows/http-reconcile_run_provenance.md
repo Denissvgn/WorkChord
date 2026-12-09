@@ -2,7 +2,7 @@
 
 **Entry point:** `reconcile_run_provenance` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 22 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 23 more
 
 **Complete modules touched:**
 
@@ -23,6 +23,7 @@
 - [models_agent](../modules/models_agent.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
@@ -45,29 +46,29 @@ sequenceDiagram
     participant p3 as require_operator
     participant p4 as acts_as_authenticated_operator
     participant p5 as actor_has_scope
-    participant p6 as reconcile_execution
-    participant p7 as require_workspace_admin_authority
-    participant p8 as command_transaction
-    participant p9 as _digest
-    participant p10 as _observations
-    participant p11 as local_integrity_refusal
-    participant p12 as _canonical_json
-    participant p13 as process_reactivation_checks
-    participant p14 as _json_value
-    participant p15 as DeliveryDependencyService.reconcile
-    participant p16 as check_pending_prerequisites
-    participant p17 as DiscussionService.enqueue
-    participant p18 as _ack_at_begin
-    participant p19 as _model_at_begin
-    participant p20 as recover_terminal_observation
-    participant p21 as request_integrity_refusal
-    participant p22 as ensure_agent_team_secret_free
-    participant p23 as json_text_field
-    participant p24 as ReactivationService.evaluate_waiting
-    participant p25 as _refuse_open_prerequisites
-    participant p26 as _actor_binding_ids
-    participant p27 as _latest_configuration
-    participant p28 as DeliveryDependencyService.validate_cycles
+    participant p6 as _handle_agent_error
+    participant p7 as reconcile_execution
+    participant p8 as require_workspace_admin_authority
+    participant p9 as command_transaction
+    participant p10 as _digest
+    participant p11 as _observations
+    participant p12 as local_integrity_refusal
+    participant p13 as _canonical_json
+    participant p14 as process_reactivation_checks
+    participant p15 as _json_value
+    participant p16 as DeliveryDependencyService.reconcile
+    participant p17 as check_pending_prerequisites
+    participant p18 as DiscussionService.enqueue
+    participant p19 as _ack_at_begin
+    participant p20 as _model_at_begin
+    participant p21 as recover_terminal_observation
+    participant p22 as request_integrity_refusal
+    participant p23 as ensure_agent_team_secret_free
+    participant p24 as json_text_field
+    participant p25 as ReactivationService.evaluate_waiting
+    participant p26 as _refuse_open_prerequisites
+    participant p27 as _actor_binding_ids
+    participant p28 as _latest_configuration
     participant p29 as HTTPException (backend/app/routers/agent…:reconcile_run_provenance)
     participant p30 as exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
     p0->>p1: reconcile_execution_request
@@ -75,36 +76,36 @@ sequenceDiagram
     p1->>p3: require_operator
     p1->>p4: acts_as_authenticated_operator
     p1->>p5: actor_has_scope
-    p1->>p6: reconcile_execution
-    p3->>p7: require_workspace_admin_authority
-    p6->>p8: command_transaction
-    p6->>p9: _digest
-    p6->>p10: _observations
-    p7->>p11: local_integrity_refusal
-    p9->>p12: _canonical_json
-    p8->>p13: process_reactivation_checks
-    p10->>p14: _json_value
-    p8->>p15: DeliveryDependencyService.reconcile
-    p8->>p16: check_pending_prerequisites
-    p8->>p17: DiscussionService.enqueue
-    p10->>p18: _ack_at_begin
-    p10->>p19: _model_at_begin
-    p10->>p20: recover_terminal_observation
-    p11->>p21: request_integrity_refusal
-    p12->>p22: ensure_agent_team_secret_free
-    p14->>p23: json_text_field
-    p13->>p24: ReactivationService.evaluate_waiting
-    p16->>p25: _refuse_open_prerequisites
-    p19->>p26: _actor_binding_ids
-    p19->>p27: _latest_configuration
-    p15->>p28: DeliveryDependencyService.validate_cycles
+    p2->>p6: _handle_agent_error
+    p1->>p7: reconcile_execution
+    p3->>p8: require_workspace_admin_authority
+    p7->>p9: command_transaction
+    p7->>p10: _digest
+    p7->>p11: _observations
+    p8->>p12: local_integrity_refusal
+    p10->>p13: _canonical_json
+    p9->>p14: process_reactivation_checks
+    p11->>p15: _json_value
+    p9->>p16: DeliveryDependencyService.reconcile
+    p9->>p17: check_pending_prerequisites
+    p9->>p18: DiscussionService.enqueue
+    p11->>p19: _ack_at_begin
+    p11->>p20: _model_at_begin
+    p11->>p21: recover_terminal_observation
+    p12->>p22: request_integrity_refusal
+    p13->>p23: ensure_agent_team_secret_free
+    p15->>p24: json_text_field
+    p14->>p25: ReactivationService.evaluate_waiting
+    p17->>p26: _refuse_open_prerequisites
+    p20->>p27: _actor_binding_ids
+    p20->>p28: _latest_configuration
     p0-->>p29: HTTPException (backend/app/routers/agent…:reconcile_run_provenance)(status_code=422, detail=str(...))
     p2-->>p30: exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
 ```
 
-> Call sequence diagram shows 30 of 518 interactions; 488 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 520 interactions; 490 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 128 (127 omitted); unresolved 1 of 287 (286 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 127 (126 omitted); unresolved 1 of 287 (286 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
 | `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 17 | - | external | 2 |
-> Omission summary shows 8 of 102 groups; 94 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 105 groups; 97 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 104; effect analysis evaluated: 77, partial: 3, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 107; effect analysis evaluated: 79, partial: 3, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 80 source steps with known totals: observed: 451, emitted: 441, omitted: 10. Unavailable totals are excluded.
+Collector observations for 82 source steps with known totals: observed: 457, emitted: 447, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -213,15 +214,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reconcile_run_provenance | reconcile_execution_request | 154 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| reconcile_run_provenance | reconcile_execution_request | 160 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | reconcile_execution_request | require_operator | 462 | `require_operator(db)` |
 | require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
-| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | require_operator | db.info.get (backend/app/authority.py:require_operator) | 140 | `db.info.get('authority')` |
 | reconcile_execution_request | acts_as_authenticated_operator | 465 | `acts_as_authenticated_operator(actor, authority)` |
 

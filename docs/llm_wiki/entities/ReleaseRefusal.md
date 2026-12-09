@@ -1,6 +1,6 @@
 # ReleaseRefusal
 
-**Location:** `backend/app/services/release_service.py:42`
+**Location:** `backend/app/services/release_service.py:43`
 **Kind:** Class
 **Bases:** `PlanningConflict`
 **Module:** [release_service](../modules/release_service.md)

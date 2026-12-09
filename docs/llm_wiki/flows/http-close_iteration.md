@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| close_iteration | service.close | 134 | `service.close(iteration_id)` |
+| close_iteration | service.close | 135 | `service.close(iteration_id)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `close_iteration` | `service.close` | 134 |
+| unresolved_call | `close_iteration` | `service.close` | 135 |
 
 ## Behavior
 

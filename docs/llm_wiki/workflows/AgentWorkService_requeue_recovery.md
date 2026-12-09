@@ -1,7 +1,7 @@
 # AgentWorkService_requeue_recovery
 
 **Entry point:** `agent_work_service.AgentWorkService.requeue_recovery`
-**Modules involved:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 > Cancel stale ownership and create one ordered recovery assignment.
 
@@ -9,29 +9,30 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `agent_service.validate_idempotency_key`
-2. `agent_service.AgentConflictError`
+2. `not_found.NotFoundError`
 3. `agent_service.AgentConflictError`
-4. `task_service.TaskVersionConflictError`
-5. `agent_service.AgentConflictError`
-6. `time.utc_now`
-7. `agent_service.AgentConflictError`
+4. `agent_service.AgentConflictError`
+5. `task_service.TaskVersionConflictError`
+6. `agent_service.AgentConflictError`
+7. `time.utc_now`
 8. `agent_service.AgentConflictError`
 9. `agent_service.AgentConflictError`
 10. `agent_service.AgentConflictError`
-11. `review_provenance.different_publisher_required`
-12. `agent_service.AgentConflictError`
+11. `agent_service.AgentConflictError`
+12. `review_provenance.different_publisher_required`
 13. `agent_service.AgentConflictError`
 14. `agent_service.AgentConflictError`
 15. `agent_service.AgentConflictError`
 16. `agent_service.AgentConflictError`
 17. `agent_service.AgentConflictError`
-18. `agent_routing_service.AgentRoutingConflictError`
-19. `commands.current_command`
-20. `agent_service.AgentConflictError`
-21. `models_agent.AgentTaskAssignment`
-22. `schemas_agent.AgentRecoveryRequeueResponse`
-23. `agent_routing_policy.canonical_routing_json_bytes`
-24. `commands.commit_or_flush`
+18. `agent_service.AgentConflictError`
+19. `agent_routing_service.AgentRoutingConflictError`
+20. `commands.current_command`
+21. `agent_service.AgentConflictError`
+22. `models_agent.AgentTaskAssignment`
+23. `schemas_agent.AgentRecoveryRequeueResponse`
+24. `agent_routing_policy.canonical_routing_json_bytes`
+25. `commands.commit_or_flush`
 
 ## Touches
 
@@ -41,6 +42,7 @@
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
 - [models_agent](../modules/models_agent.md)
+- [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [task_service](../modules/task_service.md)

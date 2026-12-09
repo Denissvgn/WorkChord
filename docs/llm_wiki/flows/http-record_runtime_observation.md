@@ -189,10 +189,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_runtime_observation | _refuse_agents | 2015 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 1986 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException | 1988 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| record_runtime_observation | RuntimeObservationService.record | 2016 | `RuntimeObservationService(db).record(data)` |
+| record_runtime_observation | _refuse_agents | 2018 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 1989 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException | 1991 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| record_runtime_observation | RuntimeObservationService.record | 2019 | `RuntimeObservationService(db).record(data)` |
 | RuntimeObservationService.record | RuntimeObservationService._writer | 66 | `self._writer(data not statically known)` |
 | RuntimeObservationService._writer | self.db.info.get | 31 | `self.db.info.get('authority')` |
 | RuntimeObservationService._writer | AuthorityError | 33 | `AuthorityError('observer_required', 'Only a paired observer or an operator records runtime observations.')` |
@@ -211,8 +211,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1986 |
-| external_call | `_refuse_agents` | `HTTPException` | 1988 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1989 |
+| external_call | `_refuse_agents` | `HTTPException` | 1991 |
 | unresolved_call | `RuntimeObservationService._writer` | `self.db.info.get` | 31 |
 | unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `RuntimeObservationService._references` | `self.db.get` | 40 |

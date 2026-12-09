@@ -13,7 +13,7 @@ Agent capability, profile, and operator-owned model catalog API.
 | `app.authority` | `CATALOG_WRITE_SCOPE`, `AuthorityError` |
 | `app.database` | `get_db` |
 | `app.models.agent` | `AgentActor` |
-| `app.routers.agent` | `_admin_header_actor`, `get_agent_actor`, `get_agent_service`, `require_agent_scopes`, `workspace_admin_actor` |
+| `app.routers.agent` | `_admin_header_actor`, `get_agent_actor`, `get_agent_service`, `refuse_person_without_role`, `require_agent_scopes`, `workspace_admin_actor` |
 | `app.routers.agent_planning` | `_handle_agent_error`, `get_agent_planning_command_context` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
@@ -34,6 +34,7 @@ Agent capability, profile, and operator-owned model catalog API.
 | `app.services.review_evidence` | `record_review_evidence` |
 | `app.services.routing_calibration_contract_service` | `RoutingCalibrationContractService` |
 | `app.services.routing_qualification_key_service` | `RoutingQualificationKeyService` |
+| `app.utils.not_found` | `is_plain_lookup_error` |
 | `decimal` | `Decimal` |
 | `fastapi` | `APIRouter`, `Depends`, `Header`, `HTTPException`, `Query`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
@@ -57,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (1) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -66,15 +67,15 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CardService](../entities/CardService.md) | Type alias | 812 | `Annotated[ModelCardService, Depends(get_model_card_service)]` | — |
-| [CardActor](../entities/CardActor.md) | Type alias | 813 | `Annotated[AgentActor, Depends(get_model_catalog_principal)]` | — |
-| [CardCommand](../entities/CardCommand.md) | Type alias | 814 | `Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)]` | — |
+| [CardService](../entities/CardService.md) | Type alias | 818 | `Annotated[ModelCardService, Depends(get_model_card_service)]` | — |
+| [CardActor](../entities/CardActor.md) | Type alias | 819 | `Annotated[AgentActor, Depends(get_model_catalog_principal)]` | — |
+| [CardCommand](../entities/CardCommand.md) | Type alias | 820 | `Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)]` | — |
 
 ## Functions
 

@@ -49,9 +49,10 @@ flowchart LR
     n4["domainTitle (frontend/src/components/team/modelCardsModel.ts)"]
     n5["filterCards (frontend/src/components/team/modelCardsModel.ts)"]
     n6["formatPrice (frontend/src/components/team/modelCardsModel.ts)"]
-    n7["frontend/src/components/team/ModelCardsView.test.tsx"]
-    n8["ModelCardsView (frontend/src/components/team/ModelCardsView.tsx)"]
-    n9["frontend/src/services/agentService.ts"]
+    n7["isPriceExpired (frontend/src/components/team/modelCardsModel.ts)"]
+    n8["frontend/src/components/team/ModelCardsView.test.tsx"]
+    n9["ModelCardsView (frontend/src/components/team/ModelCardsView.tsx)"]
+    n10["frontend/src/services/agentService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -61,6 +62,7 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskReassign.capability.test.md"
     click n2 "../modules/modelCardsModel.md"
@@ -68,9 +70,10 @@ flowchart LR
     click n4 "../modules/modelCardsModel.md"
     click n5 "../modules/modelCardsModel.md"
     click n6 "../modules/modelCardsModel.md"
-    click n7 "../modules/ModelCardsView.test.md"
-    click n8 "../modules/ModelCardsView.md"
-    click n9 "../modules/agentService.md"
+    click n7 "../modules/modelCardsModel.md"
+    click n8 "../modules/ModelCardsView.test.md"
+    click n9 "../modules/ModelCardsView.md"
+    click n10 "../modules/agentService.md"
 ```
 
 ### Summary
@@ -89,6 +92,7 @@ flowchart LR
 | `domainTitle` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `filterCards` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `formatPrice` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
+| `isPriceExpired` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `ModelCardsView.test` | import | [ModelCardsView.test](../modules/ModelCardsView.test.md) | — |
 | `ModelCardsView` | type_reference | [ModelCardsView](../modules/ModelCardsView.md) | — |
 | `agentService` | import | [agentService](../modules/agentService.md) | — |

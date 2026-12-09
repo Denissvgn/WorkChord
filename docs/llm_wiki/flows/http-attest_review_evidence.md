@@ -2,7 +2,7 @@
 
 **Entry point:** `attest_review_evidence` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 27 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 28 more
 
 **Complete modules touched:**
 
@@ -23,6 +23,7 @@
 - [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
+- [not_found](../modules/not_found.md)
 - [query_limits](../modules/query_limits.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
@@ -107,9 +108,9 @@ sequenceDiagram
     p1-->>p30: TypeAdapter(…).validate_python(payload)
 ```
 
-> Call sequence diagram shows 30 of 831 interactions; 801 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 833 interactions; 803 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 211 (210 omitted); unresolved 1 of 376 (375 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 376 (375 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 12 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
 | `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
 | `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-> Omission summary shows 8 of 191 groups; 183 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 195 groups; 187 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 245; effect analysis evaluated: 188, partial: 6, unavailable: 51. Counts include steps omitted from the displayed trace.
+Source steps: 248; effect analysis evaluated: 189, partial: 6, unavailable: 53. Counts include steps omitted from the displayed trace.
 
-Collector observations for 194 source steps with known totals: observed: 1082, emitted: 1049, omitted: 33. Unavailable totals are excluded.
+Collector observations for 195 source steps with known totals: observed: 1085, emitted: 1052, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -222,15 +223,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_review_evidence | record_review_evidence | 130 | `record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
+| attest_review_evidence | record_review_evidence | 136 | `record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | record_review_evidence | require_operator | 325 | `require_operator(db)` |
 | require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
-| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | require_operator | db.info.get (backend/app/authority.py:require_operator) | 140 | `db.info.get('authority')` |
 | record_review_evidence | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, authority)` |
 

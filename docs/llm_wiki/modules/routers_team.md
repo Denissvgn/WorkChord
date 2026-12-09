@@ -20,6 +20,7 @@ The member deletion endpoint accepts the complete affected iteration revision ma
 | `app.services.capacity_transfers` | `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService` |
 | `app.services.profile_merge_service` | `ProfileMergeService` |
 | `app.services.team_service` | `TeamService` |
+| `app.utils.not_found` | `is_plain_lookup_error` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Path`, `Query`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated` |
@@ -29,76 +30,29 @@ The member deletion endpoint accepts the complete affected iteration revision ma
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/database.py"]
-    n1["backend/app/http_authority.py"]
-    n2["backend/app/main.py"]
-    n3["backend/app/routers/__init__.py"]
-    n4["backend/app/routers/team.py"]
-    n5["backend/app/schemas/common.py"]
-    n6["backend/app/schemas/team.py"]
-    n7["backend/app/services/capacity_adjustments.py"]
-    n8["backend/app/services/capacity_transfers.py"]
-    n9["backend/app/services/profile_merge_service.py"]
-    n10["backend/app/services/team_service.py"]
-    n11["backend/tests/test_planning_read_models.py"]
+    n0["backend"]
+    n1["backend/app/routers/team.py"]
+    n0 --> n1
     n1 --> n0
-    n2 --> n0
-    n2 --> n1
-    n2 --> n4
-    n3 --> n4
-    n4 --> n0
-    n4 --> n1
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
-    n4 --> n8
-    n4 --> n9
-    n4 --> n10
-    n7 --> n6
-    n7 --> n8
-    n8 --> n7
-    n9 --> n6
-    n10 --> n6
-    n10 --> n7
-    n10 --> n8
-    n10 --> n9
-    n11 --> n4
-    n11 --> n10
-    click n0 "../modules/app_database.md"
-    click n1 "../modules/http_authority.md"
-    click n2 "../modules/app_main.md"
-    click n3 "../modules/routers___init__.md"
-    click n4 "../modules/routers_team.md"
-    click n5 "../modules/schemas_common.md"
-    click n6 "../modules/schemas_team.md"
-    click n7 "../modules/capacity_adjustments.md"
-    click n8 "../modules/capacity_transfers.md"
-    click n9 "../modules/profile_merge_service.md"
-    click n10 "../modules/team_service.md"
-    click n11 "../modules/test_planning_read_models.md"
+    click n1 "../modules/routers_team.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [app_main](../modules/app_main.md) |
-| Inbound | [routers___init__](../modules/routers___init__.md) |
-| Inbound | [test_planning_read_models](../modules/test_planning_read_models.md) |
-| Outbound | [app_database](../modules/app_database.md) |
-| Outbound | [http_authority](../modules/http_authority.md) |
-| Outbound | [schemas_common](../modules/schemas_common.md) |
-| Outbound | [schemas_team](../modules/schemas_team.md) |
-| Outbound | [capacity_adjustments](../modules/capacity_adjustments.md) |
-| Outbound | [capacity_transfers](../modules/capacity_transfers.md) |
-| Outbound | [profile_merge_service](../modules/profile_merge_service.md) |
-| Outbound | [team_service](../modules/team_service.md) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 2 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

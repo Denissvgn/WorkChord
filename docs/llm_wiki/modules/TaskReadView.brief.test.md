@@ -17,13 +17,17 @@ _Auto-generated from `frontend/src/components/tasks/TaskReadView.brief.test.tsx`
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 8; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Constants | `service`, `task` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `it.each(['en', 'ru'])` |
+| Constants | `service`, `task`, `accepted` |
+| Module calls | `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `it.each(['en', 'ru'])`, `it`, `it.each(['en', 'ru'])`, `it.each([
+    ['an open task', task],
+    ['a closed task that was not accepted', { ...task, status: 'closed', accepted_at: null, is_accepted: false } as Task],
+])` |
 
 ## Local dependency map
 

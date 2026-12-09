@@ -1,6 +1,6 @@
 # DeliveryMetricsService
 
-**Location:** `backend/app/services/delivery_metrics_service.py:120`
+**Location:** `backend/app/services/delivery_metrics_service.py:121`
 **Kind:** Class
 **Bases:** —
 **Module:** [delivery_metrics_service](../modules/delivery_metrics_service.md)

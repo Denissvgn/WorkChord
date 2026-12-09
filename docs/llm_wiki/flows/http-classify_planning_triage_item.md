@@ -2,7 +2,7 @@
 
 **Entry point:** `classify_planning_triage_item` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), [llm_service](../modules/llm_service.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 10 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), [llm_service](../modules/llm_service.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 11 more
 
 **Complete modules touched:**
 
@@ -12,6 +12,7 @@
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [models_agent](../modules/models_agent.md)
 - [models_triage](../modules/models_triage.md)
+- [not_found](../modules/not_found.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
@@ -31,8 +32,8 @@ sequenceDiagram
     participant p0 as classify_planning_triage_item
     participant p1 as require_scope
     participant p2 as classify_triage_item
-    participant p3 as _require_triage_result
-    participant p4 as _handle_agent_error
+    participant p3 as _handle_agent_error
+    participant p4 as _require_triage_result
     participant p5 as actor_has_scope
     participant p6 as _triage_command_context
     participant p7 as _triage_command_replay
@@ -61,8 +62,8 @@ sequenceDiagram
     participant p30 as db.rollback (backend/app/mcp_agent_tools.py:classify_triage_item)
     p0->>p1: require_scope
     p0->>p2: classify_triage_item
-    p0->>p3: _require_triage_result
-    p0->>p4: _handle_agent_error
+    p0->>p3: _handle_agent_error
+    p0->>p4: _require_triage_result
     p1->>p5: actor_has_scope
     p2->>p6: _triage_command_context
     p2->>p7: _triage_command_replay
@@ -87,13 +88,13 @@ sequenceDiagram
     p18->>p26: BM25Similarity.fit
     p18->>p27: BM25Similarity.score
     p18->>p28: TriageService._score_boosts
-    p3-->>p29: LookupError(...)
+    p4-->>p29: LookupError(...)
     p2-->>p30: db.rollback (backend/app/mcp_agent_tools.py:classify_triage_item)
 ```
 
-> Call sequence diagram shows 30 of 289 interactions; 259 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 291 interactions; 261 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 91 (90 omitted); unresolved 1 of 97 (96 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 97 (96 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,7 +108,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 10 | - | unresolved | 1 |
 | `backend/app/mcp_agent_tools.py:_triage_command_context` | 9 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
 | `backend/app/mcp_agent_tools.py:classify_triage_item` | 8 | [backend/app/mcp_agent_tools.py](../modules/mcp_agent_tools.md) | internal | 2 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 85 groups; 77 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -120,9 +121,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 102; effect analysis evaluated: 76, partial: 4, unavailable: 22. Counts include steps omitted from the displayed trace.
+Source steps: 103; effect analysis evaluated: 77, partial: 4, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 80 source steps with known totals: observed: 416, emitted: 404, omitted: 12. Unavailable totals are excluded.
+Collector observations for 81 source steps with known totals: observed: 419, emitted: 407, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -199,17 +200,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| classify_planning_triage_item | require_scope | 764 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
-| classify_planning_triage_item | classify_triage_item | 765 | `mcp_agent_tools.classify_triage_item(db, actor, triage_item_id, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| classify_triage_item | _triage_command_context | 3014 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| classify_planning_triage_item | require_scope | 765 | `require_scope(actor, 'planning:write')` |
+| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| classify_planning_triage_item | classify_triage_item | 766 | `mcp_agent_tools.classify_triage_item(db, actor, triage_item_id, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
+| classify_triage_item | _triage_command_context | 3018 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 236 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 221 | `ValueError('Idempotency-Key is required')` |
-| validate_idempotency_key | value.strip | 225 | `value.strip(data not statically known)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 226 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | value.strip | 230 | `value.strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -219,10 +220,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
-| external_call | `validate_idempotency_key` | `ValueError` | 221 |
-| unresolved_call | `validate_idempotency_key` | `value.strip` | 225 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `validate_idempotency_key` | `ValueError` | 226 |
+| unresolved_call | `validate_idempotency_key` | `value.strip` | 230 |
 | step_limit | `classify_planning_triage_item` | `first 12 steps` | 0 |
 | truncated_flow | `classify_planning_triage_item` | `depth limit` | 0 |
 

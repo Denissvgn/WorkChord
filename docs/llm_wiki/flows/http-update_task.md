@@ -199,8 +199,8 @@ flowchart LR
 | update_task | HTTPException (backend/app/routers/tasks.py:update_task) | 356 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | update_task | IterationService | 361 | `IterationService(db)` |
 | update_task | IterationService.get_by_id | 362 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | self.db.execute | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 
 ### Boundary effects
 
@@ -216,8 +216,8 @@ flowchart LR
 | unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 63 |
 | external_call | `update_task` | `HTTPException` | 351 |
 | external_call | `update_task` | `HTTPException` | 356 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
 | step_limit | `update_task` | `first 12 steps` | 0 |
 | truncated_flow | `update_task` | `depth limit` | 0 |
 

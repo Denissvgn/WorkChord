@@ -88,22 +88,22 @@ sequenceDiagram
     p0-->>p30: TaskBriefService(…).write_progress(task_id, data)
 ```
 
-> Call sequence diagram shows 30 of 176 interactions; 146 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 178 interactions; 148 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 72 (71 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 58 (57 omitted); unresolved 1 of 72 (71 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
-| `backend/app/commands.py:current_command` | 17 | - | external | 2 |
-| `backend/app/commands.py:current_command` | 17 | - | unresolved | 1 |
-| `backend/app/services/task_service.py:TaskService.task_to_response` | 16 | - | unresolved | 10 |
-| `backend/app/services/task_service.py:TaskService.task_to_response` | 16 | - | external | 7 |
-| `backend/app/services/work_metrics.py:working_today` | 26 | - | unresolved | 2 |
-| `backend/app/services/work_metrics.py:working_today` | 26 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
+| `backend/app/commands.py:current_command` | 19 | - | external | 2 |
+| `backend/app/commands.py:current_command` | 19 | - | unresolved | 1 |
+| `backend/app/services/task_service.py:TaskService.task_to_response` | 18 | - | unresolved | 10 |
+| `backend/app/services/task_service.py:TaskService.task_to_response` | 18 | - | external | 7 |
+| `backend/app/services/work_metrics.py:working_today` | 28 | - | unresolved | 2 |
+| `backend/app/services/work_metrics.py:working_today` | 28 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
 > Omission summary shows 8 of 44 groups; 36 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -119,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 49; effect analysis evaluated: 36, partial: 0, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 36 source steps with known totals: observed: 221, emitted: 221, omitted: 0. Unavailable totals are excluded.
+Collector observations for 36 source steps with known totals: observed: 222, emitted: 222, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -127,7 +127,7 @@ Collector observations for 36 source steps with known totals: observed: 221, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `record_task_progress` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -160,9 +160,9 @@ flowchart LR
     s2 -. "exc.detail(data not statically known)" .-> s6
     s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
     s2 -. "exc.detail(data not statically known)" .-> s8
-    s2 -. "HTTPException(404, detail=str(...))" .-> s9
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
     s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s10
-    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "HTTPException(404, detail=str(...))" .-> s11
     s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
@@ -173,7 +173,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `record_task_progress` | `task_id: int`, `data: ProgressWrite`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused`, `NotFoundError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -189,17 +189,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_task_progress | domain_result | 293 | `domain_result(...)` |
-| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 67 | `str(exc)` |
-| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 69 | `str(exc)` |
+| record_task_progress | domain_result | 307 | `domain_result(...)` |
+| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 79 | `str(exc)` |
+| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 81 | `str(exc)` |
 
 ### Boundary effects
 
@@ -209,14 +209,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 60 |
-| unresolved_call | `domain_result` | `exc.detail` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `domain_result` | `exc.detail` | 62 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| unresolved_call | `domain_result` | `exc.detail` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
-| external_call | `domain_result` | `HTTPException` | 69 |
+| external_call | `domain_result` | `HTTPException` | 71 |
+| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `domain_result` | `HTTPException` | 73 |
+| unresolved_call | `domain_result` | `exc.detail` | 73 |
+| external_call | `domain_result` | `HTTPException` | 76 |
+| unresolved_call | `domain_result` | `exc.detail` | 76 |
+| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 81 |
 | step_limit | `record_task_progress` | `first 12 steps` | 0 |
 | truncated_flow | `record_task_progress` | `depth limit` | 0 |
 

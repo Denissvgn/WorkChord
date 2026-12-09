@@ -14,81 +14,82 @@
 ```mermaid
 sequenceDiagram
     participant p0 as main
-    participant p1 as issue_local_admin_code
-    participant p2 as admin_code_instructions
-    participant p3 as demo_environment
-    participant p4 as run_directory
-    participant p5 as credentials_directory
-    participant p6 as StopRequest
-    participant p7 as run
-    participant p8 as wait_ready
-    participant p9 as monitor
-    participant p10 as local_admin_code_shell_command
-    participant p11 as local_admin_code_command
-    participant p12 as argparse.ArgumentParser
-    participant p13 as parser.add_argument
-    participant p14 as __doc__.splitlines
-    participant p15 as parser.parse_args
-    participant p16 as args.data_dir.exists
-    participant p17 as any (scripts/demo/start_demo_workspace.py:main)
-    participant p18 as args.data_dir.iterdir
-    participant p19 as SystemExit (scripts/demo/start_demo_workspace.py:main)
-    participant p20 as args.data_dir.mkdir
-    participant p21 as args.data_dir.resolve
-    participant p22 as Path
-    participant p23 as tempfile.mkdtemp
-    participant p24 as signal.signal
-    participant p25 as subprocess.run (scripts/demo/start_demo_workspace.py:main)
-    participant p26 as str (scripts/demo/start_demo_workspace.py:main)
-    p0->>p1: issue_local_admin_code
-    p0->>p2: admin_code_instructions
-    p0->>p3: demo_environment
-    p0->>p4: run_directory
-    p0->>p5: credentials_directory
-    p0->>p6: StopRequest
-    p0->>p7: run
-    p0->>p8: wait_ready
-    p0->>p9: monitor
-    p2->>p10: local_admin_code_shell_command
-    p1->>p11: local_admin_code_command
-    p0-->>p12: argparse.ArgumentParser(description=...)
-    p0-->>p13: parser.add_argument('--backend-port', type=int, default=8001)
-    p0-->>p14: __doc__.splitlines
-    p0-->>p13: parser.add_argument('--frontend-port', type=int, default=5173)
-    p0-->>p13: parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')
-    p0-->>p13: parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it default is a temporary one removed on exit.')
-    p0-->>p15: parser.parse_args
-    p0-->>p16: args.data_dir.exists
-    p0-->>p17: any (scripts/demo/start_demo_workspace.py:main)(args.data_dir.iterdir(...))
-    p0-->>p18: args.data_dir.iterdir
-    p0-->>p19: SystemExit (scripts/demo/start_demo_workspace.py:main)(...)
-    p0-->>p20: args.data_dir.mkdir(parents=True, exist_ok=True)
-    p0-->>p21: args.data_dir.resolve
-    p0-->>p22: Path(tempfile.mkdtemp(...))
-    p0-->>p23: tempfile.mkdtemp(prefix='workchord-demo-')
-    p0-->>p24: signal.signal(signal.SIGINT, request_stop)
-    p0-->>p24: signal.signal(signal.SIGTERM, request_stop)
-    p0-->>p25: subprocess.run (scripts/demo/start_demo_workspace.py:main)([...], cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
-    p0-->>p26: str (scripts/demo/start_demo_workspace.py:main)(...)
+    participant p1 as reexec_in_backend_environment
+    participant p2 as issue_local_admin_code
+    participant p3 as admin_code_instructions
+    participant p4 as demo_environment
+    participant p5 as run_directory
+    participant p6 as credentials_directory
+    participant p7 as StopRequest
+    participant p8 as run
+    participant p9 as wait_ready
+    participant p10 as monitor
+    participant p11 as local_admin_code_shell_command
+    participant p12 as local_admin_code_command
+    participant p13 as backend_command
+    participant p14 as find_uv
+    participant p15 as argparse.ArgumentParser
+    participant p16 as parser.add_argument
+    participant p17 as __doc__.splitlines
+    participant p18 as parser.parse_args
+    participant p19 as args.data_dir.exists
+    participant p20 as any (scripts/demo/start_demo_workspace.py:main)
+    participant p21 as args.data_dir.iterdir
+    participant p22 as SystemExit (scripts/demo/start_demo_workspace.py:main)
+    participant p23 as args.data_dir.mkdir
+    participant p24 as args.data_dir.resolve
+    participant p25 as Path (scripts/demo/start_demo_workspace.py:main)
+    participant p26 as tempfile.mkdtemp
+    participant p27 as signal.signal
+    p0->>p1: reexec_in_backend_environment
+    p0->>p2: issue_local_admin_code
+    p0->>p3: admin_code_instructions
+    p0->>p4: demo_environment
+    p0->>p5: run_directory
+    p0->>p6: credentials_directory
+    p0->>p7: StopRequest
+    p0->>p8: run
+    p0->>p9: wait_ready
+    p0->>p10: monitor
+    p3->>p11: local_admin_code_shell_command
+    p2->>p12: local_admin_code_command
+    p1->>p13: backend_command
+    p1->>p14: find_uv
+    p0-->>p15: argparse.ArgumentParser(description=...)
+    p0-->>p16: parser.add_argument('--backend-port', type=int, default=8001)
+    p0-->>p17: __doc__.splitlines
+    p0-->>p16: parser.add_argument('--frontend-port', type=int, default=5173)
+    p0-->>p16: parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')
+    p0-->>p16: parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it default is a temporary one removed on exit.')
+    p0-->>p18: parser.parse_args
+    p0-->>p19: args.data_dir.exists
+    p0-->>p20: any (scripts/demo/start_demo_workspace.py:main)(args.data_dir.iterdir(...))
+    p0-->>p21: args.data_dir.iterdir
+    p0-->>p22: SystemExit (scripts/demo/start_demo_workspace.py:main)(...)
+    p0-->>p23: args.data_dir.mkdir(parents=True, exist_ok=True)
+    p0-->>p24: args.data_dir.resolve
+    p0-->>p25: Path (scripts/demo/start_demo_workspace.py:main)(tempfile.mkdtemp(...))
+    p0-->>p26: tempfile.mkdtemp(prefix='workchord-demo-')
+    p0-->>p27: signal.signal(signal.SIGINT, request_stop)
 ```
 
-> Call sequence diagram shows 30 of 92 interactions; 62 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 109 interactions; 79 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 10 of 45 (35 omitted); unresolved 9 of 34 (25 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 55 (48 omitted); unresolved 9 of 38 (29 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `scripts/demo/start_demo_workspace.py:demo_environment` | 17 | - | external | 6 |
-| `scripts/demo/start_demo_workspace.py:demo_environment` | 17 | - | unresolved | 2 |
-| `scripts/demo/start_demo_workspace.py:run_directory` | 26 | - | unresolved | 1 |
-| `scripts/demo/start_demo_workspace.py:credentials_directory` | 28 | - | unresolved | 2 |
-| `scripts/demo/start_demo_workspace.py:main` | 1 | - | external | 14 |
-| `scripts/demo/start_demo_workspace.py:run` | 38 | - | external | 1 |
-| `scripts/demo/start_demo_workspace.py:main` | 1 | [scripts/demo/start_demo_workspace.py](../modules/start_demo_workspace.md) | internal | 1 |
-| `scripts/demo/start_demo_workspace.py:main` | 1 | - | unresolved | 7 |
-> Omission summary shows 8 of 17 groups; 9 further groups are not expanded here. Counts above include all omitted interactions.
+| `scripts/demo/start_demo_workspace.py:reexec_in_backend_environment` | 2 | - | external | 5 |
+| `scripts/demo/start_demo_workspace.py:reexec_in_backend_environment` | 2 | - | unresolved | 3 |
+| `scripts/demo/start_demo_workspace.py:backend_command` | 5 | - | external | 1 |
+| `scripts/demo/start_demo_workspace.py:find_uv` | 10 | - | external | 4 |
+| `scripts/demo/start_demo_workspace.py:find_uv` | 10 | - | unresolved | 1 |
+| `scripts/demo/start_demo_workspace.py:demo_environment` | 34 | - | external | 6 |
+| `scripts/demo/start_demo_workspace.py:demo_environment` | 34 | - | unresolved | 2 |
+| `scripts/demo/start_demo_workspace.py:run_directory` | 43 | - | unresolved | 1 |
+> Omission summary shows 8 of 22 groups; 14 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -99,9 +100,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 14; effect analysis evaluated: 12, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 17; effect analysis evaluated: 15, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 13 source steps with known totals: observed: 88, emitted: 76, omitted: 12. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 106, emitted: 93, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -109,44 +110,44 @@ Collector observations for 13 source steps with known totals: observed: 88, emit
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `partial` | `available` | `30` | `18` | `12` |
-| `argparse.ArgumentParser` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `__doc__.splitlines` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `parser.parse_args` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `args.data_dir.exists` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `any (scripts/demo/start_demo_workspace.py:main)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `args.data_dir.iterdir` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SystemExit (scripts/demo/start_demo_workspace.py:main)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `main` | `available` | `partial` | `available` | `31` | `18` | `13` |
+| `reexec_in_backend_environment` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
+| `importlib.util.find_spec` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `environ.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `backend_command` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `str (scripts/demo/start_demo_w…kspace.py:backend_command)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str (scripts/demo/start_demo_w…ec_in_backend_environment)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `Path(…).resolve` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `Path (scripts/demo/start_demo_w…ec_in_backend_environment)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `find_uv` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `shutil.which` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `Path (scripts/demo/start_demo_workspace.py:find_uv)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. main"]
-    s2["2. argparse.ArgumentParser"]
-    s3["3. __doc__.splitlines"]
-    s4["4. parser.add_argument"]
-    s5["5. parser.add_argument"]
-    s6["6. parser.add_argument"]
-    s7["7. parser.add_argument"]
-    s8["8. parser.parse_args"]
-    s9["9. args.data_dir.exists"]
-    s10["10. any (scripts/demo/start_demo_workspace.py:main)"]
-    s11["11. args.data_dir.iterdir"]
-    s12["12. SystemExit (scripts/demo/start_demo_workspace.py:main)"]
-    s1 -. "argparse.ArgumentParser(description=...)" .-> s2
-    s1 -. "__doc__.splitlines(data not statically known)" .-> s3
-    s1 -. "parser.add_argument('--backend-port', type=int, default=8001)" .-> s4
-    s1 -. "parser.add_argument('--frontend-port', type=int, default=5173)" .-> s5
-    s1 -. "parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')" .-> s6
-    s1 -. "parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')" .-> s7
-    s1 -. "parser.parse_args(data not statically known)" .-> s8
-    s1 -. "args.data_dir.exists(data not statically known)" .-> s9
-    s1 -. "any (scripts/demo/start_demo_workspace.py:main)(args.data_dir.iterdir(...))" .-> s10
-    s1 -. "args.data_dir.iterdir(data not statically known)" .-> s11
-    s1 -. "SystemExit (scripts/demo/start_demo_workspace.py:main)(...)" .-> s12
+    s2["2. reexec_in_backend_environment"]
+    s3["3. importlib.util.find_spec"]
+    s4["4. environ.get"]
+    s5["5. backend_command"]
+    s6["6. str (scripts/demo/start_demo_w…kspace.py:backend_command)"]
+    s7["7. str (scripts/demo/start_demo_w…ec_in_backend_environment)"]
+    s8["8. Path(…).resolve"]
+    s9["9. Path (scripts/demo/start_demo_w…ec_in_backend_environment)"]
+    s10["10. find_uv"]
+    s11["11. shutil.which"]
+    s12["12. Path (scripts/demo/start_demo_workspace.py:find_uv)"]
+    s1 -->|"reexec_in_backend_environment(...)"| s2
+    s2 -. "importlib.util.find_spec('pydantic')" .-> s3
+    s2 -. "environ.get(REEXEC_GUARD)" .-> s4
+    s2 -->|"backend_command(str(...), arguments)"| s5
+    s5 -. "str (scripts/demo/start_demo_w…kspace.py:backend_command)(BACKEND)" .-> s6
+    s2 -. "str (scripts/demo/start_demo_w…ec_in_backend_environment)(...)" .-> s7
+    s2 -. "Path(…).resolve(data not statically known)" .-> s8
+    s2 -. "Path (scripts/demo/start_demo_w…ec_in_backend_environment)(__file__)" .-> s9
+    s2 -->|"find_uv(data not statically known)"| s10
+    s10 -. "shutil.which('uv')" .-> s11
+    s10 -. "Path (scripts/demo/start_demo_workspace.py:find_uv)(sys.executable)" .-> s12
     b0["process subprocess.run"]
     s1 -. "process subprocess.run" .-> b0
     b1["process subprocess.Popen"]
@@ -164,6 +165,9 @@ flowchart LR
     b7["output print"]
     s1 -. "output print" .-> b7
     click s1 "../modules/start_demo_workspace.md"
+    click s2 "../modules/start_demo_workspace.md"
+    click s5 "../modules/start_demo_workspace.md"
+    click s10 "../modules/start_demo_workspace.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -179,63 +183,56 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | - | `Path`, `signal`, `signal`, `sys`, `ROOT`, `ROOT`, `subprocess`, `sys` | - | `status`, `0` |
-| `argparse.ArgumentParser` | - | - | - | - |
-| `__doc__.splitlines` | - | - | - | - |
-| `parser.add_argument` | - | - | - | - |
-| `parser.add_argument` | - | - | - | - |
-| `parser.add_argument` | - | - | - | - |
-| `parser.add_argument` | - | - | - | - |
-| `parser.parse_args` | - | - | - | - |
-| `args.data_dir.exists` | - | - | - | - |
-| `any (scripts/demo/start_demo_workspace.py:main)` | - | - | - | - |
-| `args.data_dir.iterdir` | - | - | - | - |
-| `SystemExit (scripts/demo/start_demo_workspace.py:main)` | - | - | - | - |
+| `main` | - | `sys`, `Path`, `signal`, `signal`, `sys`, `ROOT`, `ROOT`, `subprocess` | - | `status`, `0` |
+| `reexec_in_backend_environment` | `arguments: list[str]`, `environ: Optional[dict]`, `execv`, `dependencies_present: Optional[bool]` | `os`, `REEXEC_GUARD` | `environ[...]` | `none` |
+| `importlib.util.find_spec` | - | - | - | - |
+| `environ.get` | - | - | - | - |
+| `backend_command` | `script: str`, `arguments: list[str]` | `BACKEND` | - | `[...]` |
+| `str (scripts/demo/start_demo_w…kspace.py:backend_command)` | - | - | - | - |
+| `str (scripts/demo/start_demo_w…ec_in_backend_environment)` | - | - | - | - |
+| `Path(…).resolve` | - | - | - | - |
+| `Path (scripts/demo/start_demo_w…ec_in_backend_environment)` | - | - | - | - |
+| `find_uv` | - | `sys`, `os` | - | `found`, `...` |
+| `shutil.which` | - | - | - | - |
+| `Path (scripts/demo/start_demo_workspace.py:find_uv)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 179 | `argparse.ArgumentParser(description=...)` |
-| main | __doc__.splitlines | 179 | `__doc__.splitlines(data not statically known)` |
-| main | parser.add_argument | 180 | `parser.add_argument('--backend-port', type=int, default=8001)` |
-| main | parser.add_argument | 181 | `parser.add_argument('--frontend-port', type=int, default=5173)` |
-| main | parser.add_argument | 182 | `parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')` |
-| main | parser.add_argument | 183 | `parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')` |
-| main | parser.parse_args | 184 | `parser.parse_args(data not statically known)` |
-| main | args.data_dir.exists | 187 | `args.data_dir.exists(data not statically known)` |
-| main | any (scripts/demo/start_demo_workspace.py:main) | 187 | `any(args.data_dir.iterdir(...))` |
-| main | args.data_dir.iterdir | 187 | `args.data_dir.iterdir(data not statically known)` |
-| main | SystemExit (scripts/demo/start_demo_workspace.py:main) | 188 | `SystemExit(...)` |
+| main | reexec_in_backend_environment | 222 | `reexec_in_backend_environment(...)` |
+| reexec_in_backend_environment | importlib.util.find_spec | 70 | `importlib.util.find_spec('pydantic')` |
+| reexec_in_backend_environment | environ.get | 71 | `environ.get(REEXEC_GUARD)` |
+| reexec_in_backend_environment | backend_command | 73 | `backend_command(str(...), arguments)` |
+| backend_command | str (scripts/demo/start_demo_w…kspace.py:backend_command) | 58 | `str(BACKEND)` |
+| reexec_in_backend_environment | str (scripts/demo/start_demo_w…ec_in_backend_environment) | 73 | `str(...)` |
+| reexec_in_backend_environment | Path(…).resolve | 73 | `Path(__file__).resolve(data not statically known)` |
+| reexec_in_backend_environment | Path (scripts/demo/start_demo_w…ec_in_backend_environment) | 73 | `Path(__file__)` |
+| reexec_in_backend_environment | find_uv | 74 | `find_uv(data not statically known)` |
+| find_uv | shutil.which | 49 | `shutil.which('uv')` |
+| find_uv | Path (scripts/demo/start_demo_workspace.py:find_uv) | 52 | `Path(sys.executable)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| process | `subprocess.run` | `main` | 210 |
-| process | `subprocess.Popen` | `main` | 220 |
-| mutation | `children.append` | `main` | 224 |
-| mutation | `children.append` | `main` | 231 |
-| process | `subprocess.Popen` | `main` | 231 |
-| output | `print` | `main` | 237 |
-| output | `print` | `main` | 238 |
-| output | `print` | `main` | 239 |
+| process | `subprocess.run` | `main` | 254 |
+| process | `subprocess.Popen` | `main` | 264 |
+| mutation | `children.append` | `main` | 268 |
+| mutation | `children.append` | `main` | 275 |
+| process | `subprocess.Popen` | `main` | 275 |
+| output | `print` | `main` | 281 |
+| output | `print` | `main` | 282 |
+| output | `print` | `main` | 283 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 179 |
-| external_call | `main` | `__doc__.splitlines` | 179 |
-| unresolved_call | `main` | `parser.add_argument` | 180 |
-| unresolved_call | `main` | `parser.add_argument` | 181 |
-| unresolved_call | `main` | `parser.add_argument` | 182 |
-| unresolved_call | `main` | `parser.add_argument` | 183 |
-| unresolved_call | `main` | `parser.parse_args` | 184 |
-| unresolved_call | `main` | `args.data_dir.exists` | 187 |
-| external_call | `main` | `any` | 187 |
-| unresolved_call | `main` | `args.data_dir.iterdir` | 187 |
-| external_call | `main` | `SystemExit` | 188 |
+| external_call | `reexec_in_backend_environment` | `importlib.util.find_spec` | 70 |
+| unresolved_call | `reexec_in_backend_environment` | `environ.get` | 71 |
+| unresolved_call | `reexec_in_backend_environment` | `Path(__file__).resolve` | 73 |
+| external_call | `find_uv` | `shutil.which` | 49 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

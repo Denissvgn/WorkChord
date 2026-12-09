@@ -2,7 +2,7 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 32 more
 
 **Complete modules touched:**
 
@@ -26,6 +26,7 @@
 - [identity_service](../modules/identity_service.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
+- [not_found](../modules/not_found.md)
 - [query_limits](../modules/query_limits.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
@@ -115,7 +116,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 1125 interactions; 1095 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 291 (290 omitted); unresolved 1 of 536 (535 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 287 (286 omitted); unresolved 1 of 536 (535 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -129,7 +130,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 276 groups; 268 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 279 groups; 271 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -142,7 +143,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 299; effect analysis evaluated: 227, partial: 8, unavailable: 64. Counts include steps omitted from the displayed trace.
+Source steps: 303; effect analysis evaluated: 227, partial: 8, unavailable: 68. Counts include steps omitted from the displayed trace.
 
 Collector observations for 235 source steps with known totals: observed: 1463, emitted: 1380, omitted: 83. Unavailable totals are excluded.
 
@@ -238,18 +239,18 @@ flowchart LR
 | execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
 | execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
 | execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 112 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 98 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 99 | `isinstance(info, dict)` |
+| command_transaction | current_command | 117 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 103 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 104 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 153 |
-| mutation | `db.info.pop` | `command_transaction` | 154 |
-| mutation | `db.info.pop` | `command_transaction` | 156 |
+| mutation | `db.info.pop` | `command_transaction` | 145 |
+| mutation | `db.info.pop` | `command_transaction` | 158 |
+| mutation | `db.info.pop` | `command_transaction` | 159 |
+| mutation | `db.info.pop` | `command_transaction` | 161 |
 
 ### Static analysis gaps
 
@@ -261,8 +262,8 @@ flowchart LR
 | external_call | `execute` | `create_async_engine` | 22 |
 | unresolved_call | `execute` | `<dynamic>` | 28 |
 | external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 98 |
-| external_call | `current_command` | `isinstance` | 99 |
+| external_call | `current_command` | `getattr` | 103 |
+| external_call | `current_command` | `isinstance` | 104 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

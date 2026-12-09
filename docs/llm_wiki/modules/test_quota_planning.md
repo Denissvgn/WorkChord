@@ -28,7 +28,7 @@ Agent rows plan by supplier quota and a target per model; people, hybrid and oth
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.capacity_service` | `CapacityService` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.language_service` | `supplier_quota_issue_text` |
+| `app.services.language_service` | `supplier_quota_issue_params`, `supplier_quota_issue_text` |
 | `app.services.plan_checkpoints` | `plan_checkpoints` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.team_service` | `TeamService` |
@@ -109,3 +109,5 @@ flowchart LR
 | `test_quota_findings_come_from_the_route_in_the_readers_language_with_their_base` | *(async)* `(factory)` | — | — |
 | `test_every_quota_percentage_names_its_base_in_both_languages` | `(issue)` | `@pytest.mark.parametrize('issue', [{'code': 'supplier_quota_overcommitted', 'account_name': 'Claude', 'catalog_key': 'opus', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'planned_hours': 45.0, 'available_hours': 41.25, 'planned_units': 90.0, 'available_units': 82.5}, {'code': 'supplier_quota_overcommitted', 'account_name': 'Claude', 'catalog_key': None, 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 60.0, 'available_units': 54.0, 'planned_percent': 111.11}, {'code': 'supplier_quota_shared_overcommit', 'account_name': 'Claude', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 60.0, 'available_units': 54.0, 'planned_percent': 111.11, 'iterations': [{'name': 'First'}, {'name': 'Second'}], 'hidden_iteration_count': 1}, {'code': 'supplier_quota_drift', 'account_name': 'Claude', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 12.0, 'available_units': 10.0, 'tasks_at_risk': [{'task_id': 7}]}])` | — |
 | `test_planning_readers_get_the_planned_share_of_the_window_in_both_languages` | `()` | — | — |
+| `test_a_month_window_is_worded_in_each_language_and_the_raw_key_stays_in_the_params` | `(issue)` | `@pytest.mark.parametrize('issue', [{'code': 'supplier_quota_overcommitted', **_MONTH_WINDOW}, {'code': 'supplier_quota_shared_overcommit', **_MONTH_WINDOW, 'iterations': [{'name': 'API'}, {'name': 'Other'}]}, {'code': 'supplier_quota_drift', **_MONTH_WINDOW, 'tasks_at_risk': [{'task_id': 7}]}])` | — |
+| `test_an_unknown_quota_window_key_is_shown_as_the_key_itself` | `()` | — | — |

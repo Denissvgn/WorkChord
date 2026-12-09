@@ -51,25 +51,19 @@ flowchart LR
     n0["TeamMemberResponse (backend/app/schemas/team.py)"]
     n1["BaseModel"]
     n2["TeamMemberDetailResponse (backend/app/schemas/team.py)"]
-    n3["backend/app/mcp_agent_tools.py"]
-    n4["create_team_member (backend/app/routers/team.py)"]
-    n5["update_team_member (backend/app/routers/team.py)"]
-    n6["backend/app/schemas/__init__.py"]
-    n7["backend/app/services/agent_planning_service.py"]
+    n3["create_team_member (backend/app/routers/team.py)"]
+    n4["update_team_member (backend/app/routers/team.py)"]
+    n5["backend/app/schemas/__init__.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
-    n6 --> n0
-    n7 --> n0
     click n0 "../modules/schemas_team.md"
     click n2 "../modules/schemas_team.md"
-    click n3 "../modules/mcp_agent_tools.md"
+    click n3 "../modules/routers_team.md"
     click n4 "../modules/routers_team.md"
-    click n5 "../modules/routers_team.md"
-    click n6 "../modules/schemas___init__.md"
-    click n7 "../modules/agent_planning_service.md"
+    click n5 "../modules/schemas___init__.md"
 ```
 
 ### Summary
@@ -89,8 +83,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `create_team_member` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `update_team_member` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
-| `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |

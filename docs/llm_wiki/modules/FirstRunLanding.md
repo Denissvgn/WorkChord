@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/features/firstRun/FirstRunLanding.tsx`._
 | `../../components/layout/setupGuideEvents` | `OPEN_SETUP_GUIDE_EVENT` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../identity/credentialRemount` | `consumeCredentialRemount` | — | compiler-dependent |
+| `../scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `./getStartedVisibility` | `useGetStartedVisibility` | — | compiler-dependent |
 | `./setupReturn` | `useSetupReturn` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
@@ -33,36 +34,46 @@ _Auto-generated from `frontend/src/features/firstRun/FirstRunLanding.tsx`._
 flowchart LR
     n0["frontend/src/components/layout/AppShell.tsx"]
     n1["frontend/src/components/layout/setupGuideEvents.ts"]
-    n2["frontend/src/features/firstRun/FirstRunLanding.tsx"]
-    n3["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
-    n4["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
-    n5["frontend/src/features/firstRun/getStartedVisibility.ts"]
-    n6["frontend/src/features/firstRun/setupReturn.ts"]
-    n7["frontend/src/features/identity/credentialRemount.ts"]
-    n8["frontend/src/features/identity/IdentityProvider.keepRoute.test.tsx"]
-    n9["frontend/src/services/projectService.ts"]
-    n0 --> n2
-    n2 --> n1
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n9
-    n3 --> n2
-    n3 --> n5
+    n2["frontend/src/features/firstRun/FirstRunLanding.test.tsx"]
+    n3["frontend/src/features/firstRun/FirstRunLanding.tsx"]
+    n4["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
+    n5["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
+    n6["frontend/src/features/firstRun/getStartedVisibility.ts"]
+    n7["frontend/src/features/firstRun/setupReturn.ts"]
+    n8["frontend/src/features/identity/credentialRemount.ts"]
+    n9["frontend/src/features/identity/IdentityProvider.keepRoute.test.tsx"]
+    n10["frontend/src/features/scope/scopeStore.ts"]
+    n11["frontend/src/services/projectService.ts"]
+    n0 --> n3
+    n2 --> n3
+    n2 --> n10
+    n2 --> n11
+    n3 --> n1
     n3 --> n6
-    n4 --> n2
-    n4 --> n5
-    n8 --> n2
+    n3 --> n7
+    n3 --> n8
+    n3 --> n10
+    n3 --> n11
+    n4 --> n3
+    n4 --> n6
+    n4 --> n7
+    n4 --> n10
+    n5 --> n3
+    n5 --> n6
+    n5 --> n10
+    n9 --> n3
     click n0 "../modules/AppShell.md"
     click n1 "../modules/setupGuideEvents.md"
-    click n2 "../modules/FirstRunLanding.md"
-    click n3 "../modules/GetStartedFlow.test.md"
-    click n4 "../modules/GetStartedPanel.test.md"
-    click n5 "../modules/getStartedVisibility.md"
-    click n6 "../modules/setupReturn.md"
-    click n7 "../modules/credentialRemount.md"
-    click n8 "../modules/IdentityProvider.keepRoute.test.md"
-    click n9 "../modules/projectService.md"
+    click n2 "../modules/FirstRunLanding.test.md"
+    click n3 "../modules/FirstRunLanding.md"
+    click n4 "../modules/GetStartedFlow.test.md"
+    click n5 "../modules/GetStartedPanel.test.md"
+    click n6 "../modules/getStartedVisibility.md"
+    click n7 "../modules/setupReturn.md"
+    click n8 "../modules/credentialRemount.md"
+    click n9 "../modules/IdentityProvider.keepRoute.test.md"
+    click n10 "../modules/scopeStore.md"
+    click n11 "../modules/projectService.md"
 ```
 
 ### Internal neighbors
@@ -70,6 +81,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [AppShell](../modules/AppShell.md) |
+| Inbound | [FirstRunLanding.test](../modules/FirstRunLanding.test.md) |
 | Inbound | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) |
 | Inbound | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) |
 | Inbound | [IdentityProvider.keepRoute.test](../modules/IdentityProvider.keepRoute.test.md) |
@@ -77,6 +89,7 @@ flowchart LR
 | Outbound | [getStartedVisibility](../modules/getStartedVisibility.md) |
 | Outbound | [setupReturn](../modules/setupReturn.md) |
 | Outbound | [credentialRemount](../modules/credentialRemount.md) |
+| Outbound | [scopeStore](../modules/scopeStore.md) |
 | Outbound | [projectService](../modules/projectService.md) |
 
 ### External packages

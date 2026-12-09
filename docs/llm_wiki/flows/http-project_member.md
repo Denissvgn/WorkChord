@@ -26,15 +26,18 @@ sequenceDiagram
     participant p3 as require_identity_writes
     participant p4 as internal_authority
     participant p5 as db.get
-    participant p6 as db.delete
-    participant p7 as db.add
-    participant p8 as ProjectMembership
-    participant p9 as CommandAudit
-    participant p10 as db.flush
-    participant p11 as get_settings
-    participant p12 as db.info.get
-    participant p13 as MaintenanceModeError
-    participant p14 as Settings
+    participant p6 as _refuse_agent_role_change
+    participant p7 as db.delete
+    participant p8 as db.add
+    participant p9 as ProjectMembership
+    participant p10 as CommandAudit
+    participant p11 as db.flush
+    participant p12 as get_settings
+    participant p13 as db.info.get
+    participant p14 as MaintenanceModeError
+    participant p15 as authority.projects.get
+    participant p16 as set
+    participant p17 as Settings
     p0-->>p1: authority.allows(project_id, 'manage')
     p0->>p2: AuthorityError
     p0->>p3: require_identity_writes
@@ -44,22 +47,27 @@ sequenceDiagram
     p0-->>p5: db.get(Project, project_id)
     p0->>p2: AuthorityError
     p0-->>p5: db.get(ProjectMembership, (...))
-    p0-->>p6: db.delete(existing)
-    p0-->>p7: db.add(ProjectMembership(...))
-    p0->>p8: ProjectMembership
-    p0-->>p7: db.add(CommandAudit(...))
-    p0->>p9: CommandAudit
-    p0-->>p10: db.flush
-    p3->>p11: get_settings
-    p4-->>p12: db.info.get('authority_internal', False)
-    p3->>p13: MaintenanceModeError
-    p3->>p11: get_settings
-    p11->>p14: Settings
+    p0->>p6: _refuse_agent_role_change
+    p0-->>p7: db.delete(existing)
+    p0-->>p8: db.add(ProjectMembership(...))
+    p0->>p9: ProjectMembership
+    p0-->>p8: db.add(CommandAudit(...))
+    p0->>p10: CommandAudit
+    p0-->>p11: db.flush
+    p3->>p12: get_settings
+    p4-->>p13: db.info.get('authority_internal', False)
+    p6->>p2: AuthorityError
+    p3->>p14: MaintenanceModeError
+    p6-->>p15: authority.projects.get(project_id)
+    p3->>p12: get_settings
+    p6-->>p16: set
+    p6->>p2: AuthorityError
+    p12->>p17: Settings
 ```
 
-> Call sequence diagram shows 20 of 20 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 25 of 25 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 0 of 0 (0 omitted); unresolved 9 of 9 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 10 of 10 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -70,9 +78,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 12; effect analysis evaluated: 5, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 15; effect analysis evaluated: 6, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 15, emitted: 15, omitted: 0. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 21, emitted: 21, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -156,32 +164,32 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| project_member | authority.allows | 492 | `authority.allows(project_id, 'manage')` |
-| project_member | AuthorityError | 493 | `AuthorityError(data not statically known)` |
-| project_member | require_identity_writes | 494 | `require_identity_writes(data not statically known)` |
+| project_member | authority.allows | 512 | `authority.allows(project_id, 'manage')` |
+| project_member | AuthorityError | 513 | `AuthorityError(data not statically known)` |
+| project_member | require_identity_writes | 514 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| project_member | AuthorityError | 496 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
-| project_member | internal_authority | 498 | `internal_authority(db)` |
+| project_member | AuthorityError | 516 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
+| project_member | internal_authority | 518 | `internal_authority(db)` |
 | internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| project_member | db.get | 499 | `db.get(Principal, principal_id)` |
+| project_member | db.get | 519 | `db.get(Principal, principal_id)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `project_member` | 508 |
-| mutation | `db.add` | `project_member` | 509 |
+| mutation | `db.add` | `project_member` | 530 |
+| mutation | `db.add` | `project_member` | 531 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `project_member` | `authority.allows` | 492 |
+| unresolved_call | `project_member` | `authority.allows` | 512 |
 | unresolved_call | `internal_authority` | `db.info.get` | 160 |
-| unresolved_call | `project_member` | `db.get` | 499 |
+| unresolved_call | `project_member` | `db.get` | 519 |
 | step_limit | `project_member` | `first 12 steps` | 0 |
 
 ## Behavior

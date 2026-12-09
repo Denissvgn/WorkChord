@@ -99,4 +99,4 @@ flowchart LR
 | `_routed_task` | call | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) | 1 |
 | `test_agent_project_access_notice` | import | [test_agent_project_access_notice](../modules/test_agent_project_access_notice.md) | — |
 
-> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.
+> References: showing 12 of 67 logical references; 55 omitted by the 12-row generated summary limit.

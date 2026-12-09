@@ -1,7 +1,7 @@
 # resolve_http_identity
 
 **Entry point:** `http_authority.resolve_http_identity`
-**Modules involved:** [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), [security](../modules/security.md), [session_service](../modules/session_service.md)
+**Modules involved:** [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [command_reason](../modules/command_reason.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), [security](../modules/security.md), [session_service](../modules/session_service.md)
 
 ## Sequence
 
@@ -32,15 +32,19 @@
 24. `app_authority.AuthorityError`
 25. `identity_service.IdentityService.context`
 26. `app_authority.Authority`
-27. `app_authority.AuthorityError`
+27. `app_authority.Authority`
 28. `app_authority.AuthorityError`
-29. `app_authority.Authority`
+29. `app_authority.AuthorityError`
+30. `app_authority.Authority`
+31. `command_reason.decode_command_reason`
+32. `app_authority.AuthorityError`
 
 ## Touches
 
 - [admin_key_usage](../modules/admin_key_usage.md)
 - [agent_service](../modules/agent_service.md)
 - [app_authority](../modules/app_authority.md)
+- [command_reason](../modules/command_reason.md)
 - [config](../modules/config.md)
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)

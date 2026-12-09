@@ -24,7 +24,8 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../identity/identityService` | `WorkspaceIdentity` | Declaration | erased |
-| `../scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
+| `../scope/scopeStore` | `SCOPE_STORAGE_KEY`, `useScopeStore` | — | compiler-dependent |
+| `../scope/useWorkScope` | `useWorkScope` | — | compiler-dependent |
 | `./FirstRunLanding` | `FirstRunLanding` | — | compiler-dependent |
 | `./getStartedVisibility` | `useGetStartedVisibility` | — | compiler-dependent |
 | `./setupReturn` | `SETUP_RETURN_KEY`, `useSetupReturn` | — | compiler-dependent |
@@ -39,7 +40,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `server` |
-| Module calls | `server = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe` |
+| Module calls | `server = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -60,7 +61,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (18) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -68,10 +69,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [User](../entities/User.md) | Type alias | 239 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [User](../entities/User.md) | Type alias | 262 | `ReturnType<typeof renderWorkspace>['user']` | — |

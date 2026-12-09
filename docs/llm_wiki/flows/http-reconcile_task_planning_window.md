@@ -2,7 +2,7 @@
 
 **Entry point:** `reconcile_task_planning_window` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 30 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 31 more
 
 **Complete modules touched:**
 
@@ -27,6 +27,7 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
+- [not_found](../modules/not_found.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
@@ -53,29 +54,29 @@ sequenceDiagram
     participant p3 as require_operator
     participant p4 as acts_as_authenticated_operator
     participant p5 as actor_has_scope
-    participant p6 as command_transaction
-    participant p7 as source_receipt_id
-    participant p8 as TaskService.get_by_id
-    participant p9 as _planning_proof
-    participant p10 as original_ownership
-    participant p11 as make_window
-    participant p12 as seal_authority
-    participant p13 as require_workspace_admin_authority
-    participant p14 as assignment_context
-    participant p15 as authority_stamp
-    participant p16 as TaskService._load_iteration_tree
-    participant p17 as task_context
-    participant p18 as process_reactivation_checks
-    participant p19 as authority_matches
-    participant p20 as DeliveryDependencyService.reconcile
-    participant p21 as check_pending_prerequisites
-    participant p22 as DiscussionService.enqueue
-    participant p23 as SnapshotService._task_to_export
-    participant p24 as actor_provenance
-    participant p25 as _json_value
-    participant p26 as _snapshot_task
-    participant p27 as TaskHierarchyService._load_iteration_tree
-    participant p28 as json_text_field
+    participant p6 as _handle_agent_error
+    participant p7 as command_transaction
+    participant p8 as source_receipt_id
+    participant p9 as TaskService.get_by_id
+    participant p10 as _planning_proof
+    participant p11 as original_ownership
+    participant p12 as make_window
+    participant p13 as seal_authority
+    participant p14 as require_workspace_admin_authority
+    participant p15 as assignment_context
+    participant p16 as authority_stamp
+    participant p17 as TaskService._load_iteration_tree
+    participant p18 as task_context
+    participant p19 as process_reactivation_checks
+    participant p20 as authority_matches
+    participant p21 as DeliveryDependencyService.reconcile
+    participant p22 as check_pending_prerequisites
+    participant p23 as DiscussionService.enqueue
+    participant p24 as SnapshotService._task_to_export
+    participant p25 as actor_provenance
+    participant p26 as _json_value
+    participant p27 as _snapshot_task
+    participant p28 as TaskHierarchyService._load_iteration_tree
     participant p29 as HTTPException (backend/app/routers/agent…cile_task_planning_window)
     participant p30 as _EVIDENCE_DIGEST.fullmatch
     p0->>p1: reconcile_window
@@ -83,36 +84,36 @@ sequenceDiagram
     p1->>p3: require_operator
     p1->>p4: acts_as_authenticated_operator
     p1->>p5: actor_has_scope
-    p1->>p6: command_transaction
-    p1->>p7: source_receipt_id
-    p1->>p8: TaskService.get_by_id
-    p1->>p9: _planning_proof
-    p1->>p10: original_ownership
-    p1->>p11: make_window
-    p1->>p12: seal_authority
-    p3->>p13: require_workspace_admin_authority
-    p11->>p14: assignment_context
-    p12->>p15: authority_stamp
-    p8->>p16: TaskService._load_iteration_tree
-    p11->>p17: task_context
-    p6->>p18: process_reactivation_checks
-    p12->>p19: authority_matches
-    p6->>p20: DeliveryDependencyService.reconcile
-    p6->>p21: check_pending_prerequisites
-    p6->>p22: DiscussionService.enqueue
-    p9->>p23: SnapshotService._task_to_export
-    p10->>p24: actor_provenance
-    p10->>p25: _json_value
-    p9->>p26: _snapshot_task
-    p16->>p27: TaskHierarchyService._load_iteration_tree
-    p25->>p28: json_text_field
+    p2->>p6: _handle_agent_error
+    p1->>p7: command_transaction
+    p1->>p8: source_receipt_id
+    p1->>p9: TaskService.get_by_id
+    p1->>p10: _planning_proof
+    p1->>p11: original_ownership
+    p1->>p12: make_window
+    p1->>p13: seal_authority
+    p3->>p14: require_workspace_admin_authority
+    p12->>p15: assignment_context
+    p13->>p16: authority_stamp
+    p9->>p17: TaskService._load_iteration_tree
+    p12->>p18: task_context
+    p7->>p19: process_reactivation_checks
+    p13->>p20: authority_matches
+    p7->>p21: DeliveryDependencyService.reconcile
+    p7->>p22: check_pending_prerequisites
+    p7->>p23: DiscussionService.enqueue
+    p10->>p24: SnapshotService._task_to_export
+    p11->>p25: actor_provenance
+    p11->>p26: _json_value
+    p10->>p27: _snapshot_task
+    p17->>p28: TaskHierarchyService._load_iteration_tree
     p0-->>p29: HTTPException (backend/app/routers/agent…cile_task_planning_window)(status_code=422, detail=str(...))
     p1-->>p30: _EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)
 ```
 
-> Call sequence diagram shows 30 of 818 interactions; 788 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 820 interactions; 790 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 258 (257 omitted); unresolved 1 of 411 (410 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 256 (255 omitted); unresolved 1 of 411 (410 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +127,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_operator` | 6 | - | unresolved | 1 |
 | `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 15 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
 | `backend/app/services/agent_service.py:is_operator_principal` | 16 | - | unresolved | 1 |
-> Omission summary shows 8 of 174 groups; 166 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 179 groups; 171 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 150; effect analysis evaluated: 104, partial: 10, unavailable: 36. Counts include steps omitted from the displayed trace.
+Source steps: 154; effect analysis evaluated: 106, partial: 10, unavailable: 38. Counts include steps omitted from the displayed trace.
 
-Collector observations for 114 source steps with known totals: observed: 718, emitted: 645, omitted: 73. Unavailable totals are excluded.
+Collector observations for 116 source steps with known totals: observed: 724, emitted: 651, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -229,17 +230,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reconcile_task_planning_window | reconcile_window | 182 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| reconcile_task_planning_window | reconcile_window | 188 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | reconcile_window | isinstance (backend/app/services/plan…ation.py:reconcile_window) | 318 | `isinstance(expected_evidence_digest, str)` |
 | reconcile_window | _EVIDENCE_DIGEST.fullmatch | 319 | `_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)` |
 | reconcile_window | ValueError (backend/app/services/plan…ation.py:reconcile_window) | 321 | `ValueError(INVALID_EVIDENCE_DIGEST_MESSAGE)` |
 | reconcile_window | require_operator | 322 | `require_operator(db)` |
 | require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 
 ### Boundary effects
 

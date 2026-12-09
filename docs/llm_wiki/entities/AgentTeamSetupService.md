@@ -23,7 +23,7 @@ Team status for a topology (`_status_for_topology`): The stored manifest is read
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession, *, credential_sink: AgentTeamCredentialSink \| None = None, skill_bundle_service: AgentSkillBundleService \| None = None)` | — | — |
 | `_require_operator` | `(actor: AgentActor) -> None` | `@staticmethod` | — |
-| `_require_workspace_operator_role` | `() -> None` | — | Refuse a team-setup write by an agent key that is not a workspace operator. |
+| `_require_workspace_operator_role` | `() -> None` | — | Refuse a team-setup plan or write by an agent key that is not a workspace operator. |
 | `_principal_key` | `(actor: AgentActor) -> str` | `@staticmethod` | — |
 | `_supported_features` | `() -> frozenset[str]` | `@staticmethod` | — |
 | `_skill_catalog` | `() -> SkillBundleCatalogResponse` | — | — |

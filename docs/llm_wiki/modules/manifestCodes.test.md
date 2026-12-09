@@ -20,8 +20,8 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/manifestCodes.test.ts
 
 | Signal | Values |
 |--------|--------|
-| Constants | `backendCodes`, `catalogues` |
-| Module calls | `describe` |
+| Constants | `backendCodes`, `catalogues`, `schemaErrorCodes` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

@@ -8,8 +8,8 @@ Seed the self-hosted server environment file from a running instance's file.
 
 Adopting an existing database needs the same durable secrets the database and
 the encrypted settings were created with. This script copies exactly those
-(and a short list of operator settings) from the old environment file into a
-new, private `server.env`, and generates fresh values for the identities that
+(and the operator settings that `accept_self_hosted.sh` keeps) from the old
+environment file into a new, private `server.env`, and generates fresh values for the identities that
 the self-hosted layout adds. It never prints a value and never overwrites an
 existing file. `accept_self_hosted.sh` then reads the file like any other
 `server.env`.

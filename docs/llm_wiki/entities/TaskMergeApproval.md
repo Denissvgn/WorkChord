@@ -119,4 +119,4 @@ flowchart LR
 | `close_on_verified_merge` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `latest_for_assignment` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.

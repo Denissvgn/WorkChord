@@ -1,6 +1,6 @@
 # EditorIssue
 
-**Location:** `frontend/src/features/agentTeamSetup/manifestLocations.ts:6`
+**Location:** `frontend/src/features/agentTeamSetup/manifestLocations.ts:8`
 **Kind:** Interface
 **Bases:** —
 **Module:** [manifestLocations](../modules/manifestLocations.md)

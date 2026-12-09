@@ -156,13 +156,13 @@ flowchart LR
 | login | IdentityService | 239 | `IdentityService(db)` |
 | login | RedirectResponse | 240 | `RedirectResponse(url, status_code=303, headers={...})` |
 | login | _cookie_options | 241 | `_cookie_options(data not statically known)` |
-| _cookie_options | get_settings | 37 | `get_settings(data not statically known)` |
+| _cookie_options | get_settings | 51 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | login | response.set_cookie | 242 | `response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])` |
 | login | request.cookies.get | 243 | `request.cookies.get(...)` |
 | login | get_settings | 243 | `get_settings(data not statically known)` |
 | login | _get_session_by_token | 245 | `_get_session_by_token(db, guest)` |
-| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 103 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
+| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 143 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
 
 ### Boundary effects
 
@@ -176,7 +176,7 @@ flowchart LR
 | external_call | `login` | `RedirectResponse` | 240 |
 | unresolved_call | `login` | `response.set_cookie` | 242 |
 | unresolved_call | `login` | `request.cookies.get` | 243 |
-| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 103 |
+| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 143 |
 | step_limit | `login` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -1,7 +1,7 @@
 # AgentWorkService_update_actor
 
 **Entry point:** `agent_work_service.AgentWorkService.update_actor`
-**Modules involved:** [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [profile_merge_service](../modules/profile_merge_service.md)
+**Modules involved:** [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [profile_merge_service](../modules/profile_merge_service.md)
 
 > Apply an administrative actor update in one transaction, never leaving a disabled actor holding work.
 
@@ -13,14 +13,15 @@ lease is released. ``drain_held_work`` also drains an actor that is already disa
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `profile_merge_service.refuse_merged_profile`
-2. `agent_service.refuse_person_profile_link`
-3. `agent_service.refuse_pm_work_execute`
-4. `agent_service.actor_scopes`
+1. `not_found.NotFoundError`
+2. `profile_merge_service.refuse_merged_profile`
+3. `agent_service.refuse_person_profile_link`
+4. `agent_service.refuse_pm_work_execute`
 5. `agent_service.actor_scopes`
-6. `admin_read.record_admin_read_grant`
-7. `agent_service.actor_scopes`
-8. `commands.commit_or_flush`
+6. `agent_service.actor_scopes`
+7. `admin_read.record_admin_read_grant`
+8. `agent_service.actor_scopes`
+9. `commands.commit_or_flush`
 
 ## Touches
 
@@ -28,6 +29,7 @@ lease is released. ``drain_held_work`` also drains an actor that is already disa
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
+- [not_found](../modules/not_found.md)
 - [profile_merge_service](../modules/profile_merge_service.md)
 
 ## Behavior

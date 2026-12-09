@@ -27,7 +27,7 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.schemas.task_approval` | `TaskApprovalRecord`, `TaskApprovalsResponse`, `TaskApprovalWrite` |
 | `app.schemas.task_brief` | `BriefWrite`, `BriefConvert`, `ClosedAcceptanceWrite`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `TaskReviewResponse`, `CurrentTaskReviewResponse` |
 | `app.schemas.task_detail` | `TaskDetailResponse`, `TaskReferencePage`, `HumanWorkResponse` |
-| `app.schemas.task_domain` | `BacklogRestoreRequest`, `TaskActionRequest`, `TaskActionsResponse` |
+| `app.schemas.task_domain` | `BacklogRestoreRequest`, `CodedRefusalResponse`, `TaskActionRequest`, `TaskActionsResponse` |
 | `app.schemas.task_postponement` | `OwnerDecisionRequest`, `TaskPostponeRequest`, `TaskPostponementResponse`, `TaskReactivateRequest` |
 | `app.schemas.task_replacement` | `TaskReplacementCreate`, `TaskReplacementResponse`, `TaskSupersessionCreate` |
 | `app.schemas.task_routing` | `RoutingCheck`, `RoutingCheckRequest`, `RoutingConvert`, `RoutingConvertResponse` |
@@ -50,12 +50,13 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.services.task_review_projection` | `acting_reviewer_contributed`, `current_verdict` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.work_metrics` | `METRIC_MATCHES`, `aggregate_metrics` |
+| `app.utils.not_found` | `NotFoundError` |
 | `decimal` | `Decimal` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query` |
-| `pydantic` | `BaseModel` |
+| `pydantic` | `BaseModel`, `WithJsonSchema` |
 | `sqlalchemy` | `select`, `or_` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
-| `typing` | `Annotated`, `Literal` |
+| `typing` | `Annotated`, `Any`, `Literal` |
 
 ## Local dependency map
 
@@ -75,8 +76,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (40) |
+| Inbound | `backend` (10) |
+| Outbound | `backend` (41) |
 
 ### External packages
 
@@ -84,15 +85,16 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DB](../entities/routers_task_domain_DB.md) | Type alias | 28 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
-| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 105 | `BaseModel` | — |
-| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 114 | `BaseModel` | — |
+| [DB](../entities/routers_task_domain_DB.md) | Type alias | 29 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [_ValidationErrorBody](../entities/ValidationErrorBody.md) | Type alias | 57 | `Annotated[dict[str, Any], WithJsonSchema({'$ref': '#/components/schemas/HTTPValidationError'})]` | — |
+| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 119 | `BaseModel` | — |
+| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 128 | `BaseModel` | — |
 
 ## Functions
 
@@ -120,9 +122,9 @@ flowchart LR
 | `check_proposed_task_routing` | *(async)* `(task_id: int, data: RoutingCheckRequest, db: DB)` | `@router.post('/tasks/{task_id}/routing/check', response_model=RoutingCheck)` | Check a proposed routing together with a proposed assignee. Nothing is written and the task version stays. |
 | `convert_task_routing` | *(async)* `(task_id: int, data: RoutingConvert, db: DB)` | `@router.post('/tasks/{task_id}/routing/convert', response_model=RoutingConvertResponse)` | Preview or apply moving routing named in the brief's text into its structured routing. |
 | `record_task_progress` | *(async)* `(task_id: int, data: ProgressWrite, db: DB)` | `@router.post('/tasks/{task_id}/progress', response_model=TaskResponse)`, `@with_acceptance_state` | — |
-| `review_task` | *(async)* `(task_id: int, data: TaskReviewWrite, db: DB)` | `@router.post('/tasks/{task_id}/review', response_model=TaskResponse)`, `@with_acceptance_state` | Accept or reject resolved work. |
-| `owner_accept_task` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/owner-acceptance', response_model=TaskResponse)`, `@with_acceptance_state` | Accept resolved work as a signed-in owner while the different-publisher policy stays on. |
-| `record_closed_acceptance` | *(async)* `(task_id: int, data: ClosedAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/acceptance', response_model=TaskResponse)`, `@with_acceptance_state` | Record the acceptance that was given for closed work whose acceptance is unknown. |
+| `review_task` | *(async)* `(task_id: int, data: TaskReviewWrite, db: DB)` | `@router.post('/tasks/{task_id}/review', response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)`, `@with_acceptance_state` | Accept or reject resolved work. |
+| `owner_accept_task` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/owner-acceptance', response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)`, `@with_acceptance_state` | Accept resolved work as a signed-in owner while the different-publisher policy stays on. |
+| `record_closed_acceptance` | *(async)* `(task_id: int, data: ClosedAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/acceptance', response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)`, `@with_acceptance_state` | Record the acceptance that was given for closed work whose acceptance is unknown. |
 | `task_reviews` | *(async)* `(task_id: int, db: DB, limit: int = Query(default=50, ge=1, le=100), after_id: int = Query(default=0, ge=0))` | `@router.get('/tasks/{task_id}/reviews', response_model=list[TaskReviewResponse])` | — |
 | `current_task_review` | *(async)* `(task_id: int, db: DB)` | `@router.get('/tasks/{task_id}/reviews/current', response_model=CurrentTaskReviewResponse)` | — |
 | `brief_history_page` | *(async)* `(db, task_id, model, after_id, limit)` | — | — |

@@ -32,6 +32,7 @@ Agent-authenticated PM setup and schedule-control commands.
 | `app.services.import_review_service` | `ImportFileInvalid` |
 | `app.services.task_service` | `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageConflictError` |
+| `app.utils.not_found` | `is_plain_lookup_error` |
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
 | `fastapi` | `APIRouter`, `Depends`, `File`, `Header`, `HTTPException`, `Query`, `UploadFile`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
@@ -55,8 +56,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (5) |
-| Outbound | `backend` (23) |
+| Inbound | `backend` (6) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -64,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

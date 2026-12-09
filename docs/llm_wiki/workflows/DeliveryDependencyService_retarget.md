@@ -1,7 +1,7 @@
 # DeliveryDependencyService_retarget
 
 **Entry point:** `delivery_dependency_service.DeliveryDependencyService.retarget`
-**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [not_found](../modules/not_found.md), [task_service](../modules/task_service.md)
 
 > Change or clear the branch on which a prerequisite's accepted code must be merged.
 
@@ -11,15 +11,18 @@
 1. `commands.lock_planning`
 2. `task_service.TaskService`
 3. `task_service.TaskService.get_by_id`
-4. `app_authority.require_project`
+4. `not_found.NotFoundError`
 5. `app_authority.require_project`
-6. `task_service.TaskService.ensure_expected_version`
+6. `not_found.NotFoundError`
+7. `app_authority.require_project`
+8. `task_service.TaskService.ensure_expected_version`
 
 ## Touches
 
 - [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [not_found](../modules/not_found.md)
 - [task_service](../modules/task_service.md)
 
 ## Behavior

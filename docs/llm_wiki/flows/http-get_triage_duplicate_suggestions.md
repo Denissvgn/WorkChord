@@ -186,9 +186,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_triage_duplicate_suggestions | service.get_duplicate_suggestions | 153 | `service.get_duplicate_suggestions(triage_item_id, limit_per_type=limit_per_type, min_score=min_score)` |
-| get_triage_duplicate_suggestions | HTTPException | 159 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_triage_duplicate_suggestions | _not_found_detail | 161 | `_not_found_detail(service, triage_item_id)` |
+| get_triage_duplicate_suggestions | service.get_duplicate_suggestions | 161 | `service.get_duplicate_suggestions(triage_item_id, limit_per_type=limit_per_type, min_score=min_score)` |
+| get_triage_duplicate_suggestions | HTTPException | 167 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_triage_duplicate_suggestions | _not_found_detail | 169 | `_not_found_detail(service, triage_item_id)` |
 | _not_found_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
@@ -206,8 +206,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_triage_duplicate_suggestions` | `service.get_duplicate_suggestions` | 153 |
-| external_call | `get_triage_duplicate_suggestions` | `HTTPException` | 159 |
+| unresolved_call | `get_triage_duplicate_suggestions` | `service.get_duplicate_suggestions` | 161 |
+| external_call | `get_triage_duplicate_suggestions` | `HTTPException` | 167 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `get_triage_duplicate_suggestions` | `first 12 steps` | 0 |

@@ -47,7 +47,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (5) |
+| Inbound | `backend` (6) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -56,7 +56,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -64,4 +64,4 @@ flowchart LR
 |-------|------|-------|-------------|
 | [SavedViewPermissionError](../entities/SavedViewPermissionError.md) | 25 | `PermissionError` | Raised when a session cannot mutate a saved view. |
 | [SavedViewValidationError](../entities/SavedViewValidationError.md) | 29 | `ValueError` | Raised when a saved view payload is invalid. |
-| [SavedViewService](../entities/SavedViewService.md) | 176 | — | Service for saved view CRUD and compatibility-safe read models. |
+| [SavedViewService](../entities/SavedViewService.md) | 178 | — | Service for saved view CRUD and compatibility-safe read models. |

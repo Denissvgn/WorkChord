@@ -49,5 +49,8 @@ WAL archive retention: segment selection and a point-in-time restore.
 | `test_failing_cleanup_is_reported_not_swallowed` | `(layout) -> None` | — | — |
 | `test_invalid_keep_value_is_rejected` | `(layout) -> None` | — | — |
 | `test_compose_runs_the_retention_loop_against_both_volumes` | `() -> None` | — | — |
+| `_compose_up_lines` | `(script: str) -> list[str]` | — | — |
+| `_retention_started_and_checked` | `(script: str) -> bool` | — | — |
+| `test_self_hosted_acceptance_starts_and_verifies_the_retention_service` | `() -> None` | — | — |
 | `_docker` | `(*arguments: str, check: bool = True, **kwargs)` | — | — |
 | `test_point_in_time_restore_works_from_retained_backup_and_pruned_archive` | `() -> None` | `@pytest.mark.integration` | — |

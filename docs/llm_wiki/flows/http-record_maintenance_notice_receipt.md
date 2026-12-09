@@ -2,7 +2,7 @@
 
 **Entry point:** `record_maintenance_notice_receipt` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [maintenance_window_service](../modules/maintenance_window_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [maintenance_window_service](../modules/maintenance_window_service.md), and 4 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [commands](../modules/commands.md)
 - [maintenance_window_service](../modules/maintenance_window_service.md)
 - [models_maintenance](../modules/models_maintenance.md)
+- [not_found](../modules/not_found.md)
 - [routers_agent](../modules/routers_agent.md)
 - [time](../modules/time.md)
 
@@ -22,8 +23,8 @@
 sequenceDiagram
     participant p0 as record_maintenance_notice_receipt
     participant p1 as MaintenanceWindowService.record_own_notice
-    participant p2 as MaintenanceWindowService
-    participant p3 as _handle_agent_error
+    participant p2 as _handle_agent_error
+    participant p3 as MaintenanceWindowService
     participant p4 as MaintenanceWindowService._require_state
     participant p5 as MaintenanceWindowService._add_receipt
     participant p6 as receipt_view
@@ -34,17 +35,18 @@ sequenceDiagram
     participant p11 as MaintenanceWindowReceipt
     participant p12 as _pm_key
     participant p13 as utc_now
-    participant p14 as _iso
-    participant p15 as internal_authority
-    participant p16 as current_command
-    participant p17 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
-    participant p18 as exc.detail
-    participant p19 as getattr (backend/app/routers/agent.py:_handle_agent_error)
-    participant p20 as str
-    participant p21 as HTTPException
+    participant p14 as is_plain_lookup_error
+    participant p15 as _iso
+    participant p16 as internal_authority
+    participant p17 as current_command
+    participant p18 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
+    participant p19 as exc.detail
+    participant p20 as getattr (backend/app/routers/agent.py:_handle_agent_error)
+    participant p21 as str
+    participant p22 as HTTPException
     p0->>p1: MaintenanceWindowService.record_own_notice
-    p0->>p2: MaintenanceWindowService
-    p0->>p3: _handle_agent_error
+    p0->>p2: _handle_agent_error
+    p0->>p3: MaintenanceWindowService
     p1->>p4: MaintenanceWindowService._require_state
     p1->>p5: MaintenanceWindowService._add_receipt
     p1->>p6: receipt_view
@@ -55,28 +57,28 @@ sequenceDiagram
     p1->>p11: MaintenanceWindowReceipt
     p1->>p12: _pm_key
     p1->>p13: utc_now
-    p6->>p14: _iso
-    p5->>p15: internal_authority
-    p8->>p16: current_command
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p3-->>p18: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
-    p3-->>p19: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
-    p3-->>p20: str(exc)
-    p3-->>p20: str(exc)
-    p3-->>p21: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p18: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p18: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p2->>p14: is_plain_lookup_error
+    p6->>p15: _iso
+    p5->>p16: internal_authority
+    p8->>p17: current_command
+    p2-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
+    p2-->>p19: exc.detail
+    p2-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
+    p2-->>p20: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
+    p2-->>p21: str(exc)
+    p2-->>p21: str(exc)
+    p2-->>p22: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p2-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p22: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p19: exc.detail
+    p2-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
+    p2-->>p22: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p19: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 73 interactions; 43 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 75 interactions; 45 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 33 (22 omitted); unresolved 3 of 17 (14 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 34 (24 omitted); unresolved 3 of 17 (14 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -90,7 +92,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
 | `backend/app/commands.py:current_command` | 21 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 15 groups; 7 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 16 groups; 8 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -101,9 +103,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 24; effect analysis evaluated: 19, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 25; effect analysis evaluated: 20, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 20 source steps with known totals: observed: 66, emitted: 59, omitted: 7. Unavailable totals are excluded.
+Collector observations for 21 source steps with known totals: observed: 69, emitted: 62, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -183,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1333 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
+| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1336 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
 | MaintenanceWindowService.record_own_notice | MaintenanceWindowService._window | 476 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

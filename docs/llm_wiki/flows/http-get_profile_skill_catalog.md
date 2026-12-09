@@ -113,15 +113,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_profile_skill_catalog | _require_catalog_read | 227 | `_require_catalog_read(actor)` |
-| _require_catalog_read | any | 211 | `any(...)` |
-| _require_catalog_read | actor_has_scope | 212 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance | 145 | `isinstance(scopes, list)` |
-| _require_catalog_read | HTTPException | 215 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Missing catalog read scope')` |
-| get_profile_skill_catalog | AgentProfileCatalogService.catalog | 228 | `AgentProfileCatalogService(db).catalog(data not statically known)` |
-| get_profile_skill_catalog | AgentProfileCatalogService | 228 | `AgentProfileCatalogService(db)` |
+| get_profile_skill_catalog | _require_catalog_read | 233 | `_require_catalog_read(actor)` |
+| _require_catalog_read | any | 217 | `any(...)` |
+| _require_catalog_read | actor_has_scope | 218 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance | 150 | `isinstance(scopes, list)` |
+| _require_catalog_read | HTTPException | 221 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Missing catalog read scope')` |
+| get_profile_skill_catalog | AgentProfileCatalogService.catalog | 234 | `AgentProfileCatalogService(db).catalog(data not statically known)` |
+| get_profile_skill_catalog | AgentProfileCatalogService | 234 | `AgentProfileCatalogService(db)` |
 
 ### Boundary effects
 
@@ -131,10 +131,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `_require_catalog_read` | `any` | 211 |
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
-| external_call | `_require_catalog_read` | `HTTPException` | 215 |
+| external_call | `_require_catalog_read` | `any` | 217 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `_require_catalog_read` | `HTTPException` | 221 |
 
 ## Behavior
 

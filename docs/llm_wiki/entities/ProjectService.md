@@ -1,6 +1,6 @@
 # ProjectService
 
-**Location:** `backend/app/services/project_service.py:55`
+**Location:** `backend/app/services/project_service.py:56`
 **Kind:** Class
 **Bases:** —
 **Module:** [project_service](../modules/project_service.md)

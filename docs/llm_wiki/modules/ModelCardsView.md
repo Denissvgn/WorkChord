@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./directoryModel` | `actorName` | — | compiler-dependent |
 | `./modelCardsModel` | `CardAgent`, `ModelCardFilters` | Specifier | compiler-dependent |
-| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice` | — | compiler-dependent |
+| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `i18next` | `TFunction` | Declaration | erased |
 | `react` | `useMemo`, `useState` | — | compiler-dependent |
@@ -73,7 +73,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 32 | — | The model and agent a person picked in the view. |
+| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 33 | — | The model and agent a person picked in the view. |
 
 ## Functions
 

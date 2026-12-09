@@ -110,4 +110,4 @@ flowchart LR
 | `task_review_projection` | import | [task_review_projection](../modules/task_review_projection.md) | — |
 | `historical_acceptance` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

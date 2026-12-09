@@ -118,16 +118,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_capabilities | domain_capabilities | 166 | `domain_capabilities(db)` |
-| domain_capabilities | internal_authority | 57 | `internal_authority(db)` |
+| task_capabilities | domain_capabilities | 180 | `domain_capabilities(db)` |
+| domain_capabilities | internal_authority | 58 | `internal_authority(db)` |
 | internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| domain_capabilities | db.scalar | 58 | `db.scalar(...)` |
-| domain_capabilities | select(…).where(…).limit | 58 | `select(Task.id).where(Task.domain_backfill_version < 1).limit(1)` |
-| domain_capabilities | select(…).where | 58 | `select(Task.id).where(...)` |
-| domain_capabilities | select | 58 | `select(Task.id)` |
-| domain_capabilities | get_settings | 62 | `get_settings(data not statically known)` |
-| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| domain_capabilities | db.scalar | 59 | `db.scalar(...)` |
+| domain_capabilities | select(…).where(…).limit | 59 | `select(Task.id).where(Task.domain_backfill_version < 1).limit(1)` |
+| domain_capabilities | select(…).where | 59 | `select(Task.id).where(...)` |
+| domain_capabilities | select | 59 | `select(Task.id)` |
 | domain_capabilities | get_settings | 63 | `get_settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| domain_capabilities | get_settings | 64 | `get_settings(data not statically known)` |
 
 ### Boundary effects
 
@@ -138,10 +138,10 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 160 |
-| unresolved_call | `domain_capabilities` | `db.scalar` | 58 |
-| unresolved_call | `domain_capabilities` | `select(Task.id).where(Task.domain_backfill_version < 1).limit` | 58 |
-| unresolved_call | `domain_capabilities` | `select(Task.id).where` | 58 |
-| external_call | `domain_capabilities` | `select` | 58 |
+| unresolved_call | `domain_capabilities` | `db.scalar` | 59 |
+| unresolved_call | `domain_capabilities` | `select(Task.id).where(Task.domain_backfill_version < 1).limit` | 59 |
+| unresolved_call | `domain_capabilities` | `select(Task.id).where` | 59 |
+| external_call | `domain_capabilities` | `select` | 59 |
 
 ## Behavior
 

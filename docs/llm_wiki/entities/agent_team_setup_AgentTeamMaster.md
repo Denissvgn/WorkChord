@@ -1,7 +1,7 @@
 # AgentTeamMaster
 
-**Location:** `backend/app/schemas/agent_team_setup.py:337`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:385`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -121,4 +121,4 @@ flowchart LR
 | `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
+> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.

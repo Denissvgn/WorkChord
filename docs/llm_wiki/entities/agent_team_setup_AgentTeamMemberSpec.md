@@ -1,7 +1,7 @@
 # AgentTeamMemberSpec
 
-**Location:** `backend/app/schemas/agent_team_setup.py:199`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:220`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -48,6 +48,7 @@ Request parsing enforces today's role rules. A contract read through the stored-
 | `normalize_assignment_modes` | `(value: tuple[str, ...]) -> tuple[str, ...]` | `@field_validator('assignment_modes')`, `@classmethod` | — |
 | `normalize_model_binding_keys` | `(value: tuple[str, ...]) -> tuple[str, ...]` | `@field_validator('model_binding_keys')`, `@classmethod` | — |
 | `validate_external_references` | `(value: str, info: Any) -> str` | `@field_validator('runtime_ref', 'credential_ref')`, `@classmethod` | — |
+| `role_rule_name` | `() -> str \| None` | — | The name of the current role rule this contract breaks, if any. |
 | `role_rule_violation` | `() -> str \| None` | — | Return the current role rule this contract breaks, if any. |
 | `validate_role_compatibility` | `(info: ValidationInfo) -> 'AgentTeamMemberSpec'` | `@model_validator(mode='after')` | — |
 | `digest` | `() -> str` | — | — |
@@ -104,7 +105,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 7 | `_stored_under_earlier_rules`, `actor_key`, `actor_name`, `assignment_modes`, `credential_ref`, `declared_tool_tags`, `default_model_binding_key`, `display_name`, `model_binding_keys`, `profile_key`, `role`, `runtime_ref` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 8 | `_stored_under_earlier_rules`, `actor_key`, `actor_name`, `assignment_modes`, `credential_ref`, `declared_tool_tags`, `default_model_binding_key`, `display_name`, `model_binding_keys`, `profile_key`, `role`, `runtime_ref` |
 
 ### Structure
 

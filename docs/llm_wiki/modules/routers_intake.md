@@ -39,6 +39,7 @@ flowchart LR
     n9["backend/app/utils/source_link_policy.py"]
     n1 --> n0
     n1 --> n3
+    n1 --> n6
     n2 --> n3
     n3 --> n0
     n3 --> n4

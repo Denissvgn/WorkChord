@@ -15,7 +15,7 @@ _Auto-generated from `frontend/src/components/planning/CapacityIssueList.test.ts
 | `../../types/gantt` | `CapacityIssue` | Declaration | erased |
 | `../../utils/apiError` | `getApiCapacityIssues` | — | compiler-dependent |
 | `./CapacityIssueList` | `CapacityIssueList` | — | compiler-dependent |
-| `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals

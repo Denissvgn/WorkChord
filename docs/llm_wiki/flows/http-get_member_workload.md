@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_member_workload | service.get_workload | 435 | `service.get_workload(member_id)` |
-| get_member_workload | HTTPException | 437 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_member_workload | service.get_workload | 440 | `service.get_workload(member_id)` |
+| get_member_workload | HTTPException | 442 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_member_workload` | `service.get_workload` | 435 |
-| external_call | `get_member_workload` | `HTTPException` | 437 |
+| unresolved_call | `get_member_workload` | `service.get_workload` | 440 |
+| external_call | `get_member_workload` | `HTTPException` | 442 |
 
 ## Behavior
 
