@@ -706,7 +706,8 @@ async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
     action, command = reopen_step(task)
     assert set(command) == {"rest", "mcp", "mcp_arguments", "payload", "authority"}
     assert command["rest"] == "POST /api/tasks/7/commands" and command["mcp"] == "agent_apply_task_command"
-    assert "work:execute" in action and "PUT /api/tasks/7/status cannot move a closed task" in action
+    assert "work:execute" not in action and "PUT /api/tasks/7/status cannot move a closed task" in action
+    assert "planning:write and the manager role" in action
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     assert set(tools["agent_apply_task_command"].inputSchema["properties"]) == {"task_id", "payload"}
     for text in (recovery, api):

@@ -440,6 +440,36 @@ async def test_an_admin_agent_key_without_a_workspace_role_cannot_apply_a_team(m
     assert_workspace_role_refusal(refused, principal_id, None)
 
 
+async def test_an_admin_agent_key_without_a_workspace_role_cannot_plan_a_team(managed_store, monkeypatch) -> None:
+    from app.config import get_settings
+    from tests.test_agent_team_setup import example_payload
+
+    factory, _, _, _ = managed_store
+    async with factory() as db:
+        principal_id = await admin_agent(db, None)
+    body = {"manifest": example_payload(), "expected_topology_revision": 0}
+    async with managed_client(**{"X-Agent-API-Key": ADMIN_AGENT_KEY}) as caller:
+        # A plan from the rows the key can see would list hidden members as missing: refused instead.
+        refused = await caller.post("/api/agent/team-setup/plan", json=body)
+        assert_workspace_role_refusal(refused, principal_id, None)
+        # A trusted-local admin agent is an operator without a workspace role.
+        monkeypatch.setenv("WORKCHORD_AUTH_MODE", "trusted_local")
+        get_settings.cache_clear()
+        local = await caller.post("/api/agent/team-setup/plan", json=body)
+        assert local.status_code == 200, local.text
+        monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+        get_settings.cache_clear()
+        async with factory() as db:
+            db.add(WorkspaceMembership(principal_id=principal_id, role="operator"))
+            await db.commit()
+        planned = await caller.post("/api/agent/team-setup/plan", json=body)
+        assert planned.status_code == 200, planned.text
+    async with managed_client(**{"X-Admin-API-Key": MANAGED_ADMIN_KEY}) as admin:
+        by_admin_key = await admin.post("/api/agent/team-setup/plan", json=body)
+        assert by_admin_key.status_code == 200, by_admin_key.text
+    assert by_admin_key.json()["plan_digest"] == planned.json()["plan_digest"] == local.json()["plan_digest"]
+
+
 @pytest.mark.postgresql
 @pytest.mark.allow_network
 async def test_a_concurrent_duplicate_replays_the_receipt(postgres_schema_database) -> None:

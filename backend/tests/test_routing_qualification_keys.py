@@ -511,7 +511,14 @@ async def test_the_operator_admin_key_governs_the_registry_and_no_credential_is_
     }
     try:
         anonymous = await client.post(KEYS, headers=command, json={"key": "qualified.review", "label": "Review"})
-        assert anonymous.status_code == 401
+        if auth_mode == "managed":
+            assert anonymous.status_code == 401, anonymous.text
+        else:
+            # Without a credential the trusted-local caller is the local browser, whose session is valid.
+            assert anonymous.status_code == 403, anonymous.text
+            detail = anonymous.json()["detail"]
+            assert detail["code"] == "workspace_role_required"
+            assert detail["next_step"]["kind"] == "ask_for_workspace_admin"
         declared = await client.post(
             KEYS,
             headers={"X-Admin-API-Key": "qualification-operator-key", **command},

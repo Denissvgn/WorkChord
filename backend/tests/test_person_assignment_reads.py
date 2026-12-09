@@ -80,9 +80,16 @@ async def test_a_person_without_any_work_cannot_list_assignments(managed_store):
             ip_address="192.0.2.1", authenticated_at=utc_now(), expires_at=utc_now() + timedelta(hours=1)))
         await db.commit()
     async with client(token) as person:
-        assert (await person.get("/api/agent/assignments")).status_code == 401
+        # The session is valid, so the answer names whom to ask instead of sending the person to sign in.
+        refused = await person.get("/api/agent/assignments")
+        assert refused.status_code == 403, refused.text
+        detail = refused.json()["detail"]
+        assert detail["code"] == "workspace_role_required" and detail["principal_id"] == outsider.id
+        assert detail["next_step"]["kind"] == "ask_for_project_or_workspace_role"
     async with client() as anonymous:
         assert (await anonymous.get("/api/agent/assignments")).status_code == 401
+    async with client(**{"X-Agent-API-Key": "pmag_not-a-real-agent-key"}) as unknown_key:
+        assert (await unknown_key.get("/api/agent/assignments")).status_code == 401
 
 
 async def test_an_agent_key_keeps_the_full_projection(managed_store):

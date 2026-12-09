@@ -28,8 +28,8 @@ def reopen_step(target, then=""):
                "authority": AUTHORITY_TEAM_MANAGER}
     action = (f"Reopen task {target.id}: its acceptance no longer matches its current version. Send the task command "
               f"'reopen' with POST /api/tasks/{target.id}/commands (MCP: agent_apply_task_command) and expected_version "
-              f"{target.version}; PUT /api/tasks/{target.id}/status cannot move a closed task. A project manager sends it; "
-              f"an agent credential also needs the work:execute scope. It must then be resubmitted and accepted again "
+              f"{target.version}; PUT /api/tasks/{target.id}/status cannot move a closed task. A project manager sends it, "
+              f"or the project's PM agent with planning:write and the manager role. It must then be resubmitted and accepted again "
               f"by the independent reviewer{then}.")
     return action, command
 

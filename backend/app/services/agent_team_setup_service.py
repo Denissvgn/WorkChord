@@ -412,9 +412,9 @@ class AgentTeamSetupService:
             )
 
     def _require_workspace_operator_role(self) -> None:
-        """Refuse a team-setup write by an agent key that is not a workspace operator.
+        """Refuse a team-setup plan or write by an agent key that is not a workspace operator.
 
-        The write reads and changes other members' rows, and an agent sees those only
+        A plan reads, and a write changes, other members' rows, and an agent sees those only
         through a workspace role; without one a member it cannot see would be reported
         as missing. The admin scope alone does not make an agent an operator in a
         managed workspace, and the refusal never widens what the key may read. A
@@ -433,7 +433,7 @@ class AgentTeamSetupService:
             WORKSPACE_ROLE_REQUIRED,
             "This agent key holds the admin scope, but "
             + held
-            + ". Changing the agent team needs the workspace operator role.",
+            + ". Planning or changing the agent team needs the workspace operator role.",
             principal_id=authority.principal_id,
             workspace_role=authority.workspace_role,
         )
@@ -914,6 +914,8 @@ class AgentTeamSetupService:
         """
 
         self._require_operator(actor)
+        # A plan built from the rows the key can see would report hidden members as missing.
+        self._require_workspace_operator_role()
         manifest = parse_agent_team_master(request.manifest)
         expected_key = request.expected_topology_key
         if expected_key is not None and expected_key != manifest.topology_key:

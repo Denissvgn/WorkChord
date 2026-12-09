@@ -80,6 +80,10 @@ class AgentConflictError(Exception):
     """Raised when an agent operation conflicts with current task state."""
 
 
+# The legacy run start is kept for admin callers; every other agent begins its work atomically.
+LEGACY_RUN_START_DISABLED = "legacy_run_start_disabled"
+
+
 class AgentPermissionError(Exception):
     """Raised when an agent lacks a required scope."""
 
@@ -1176,6 +1180,29 @@ class AgentService:
             and event.correlation_id == data.correlation_id
         )
 
+    def _refuse_legacy_run_start(self, actor: AgentActor, *, writing: bool = False) -> None:
+        """Answer every caller that may not start a legacy run with one coded refusal.
+
+        An actor holding work:execute starts its assigned work with the atomic begin; that is
+        decided first. On a request, a run row is an execute write that only the admin scope can
+        make without work:execute, so every other agent would reach the write guard's
+        permission_denied; ``writing`` checks that just before the row is added, after the
+        maintenance admission, and refuses with the same code. Calls without a request
+        authority (internal callers) keep only the first rule.
+        """
+        if not writing:
+            refused = "work:execute" in actor_scopes(actor)
+        else:
+            authority = self.db.info.get("authority")
+            refused = (authority is not None and authority.kind == "agent"
+                       and not self.db.info.get("authority_internal") and not actor_has_scope(actor, "admin"))
+        if refused:
+            from app.authority import AuthorityError
+            raise AuthorityError(
+                LEGACY_RUN_START_DISABLED,
+                "Legacy run start is disabled for this agent. Start assigned work with the atomic begin.",
+            )
+
     async def start_run(
         self,
         actor: AgentActor,
@@ -1185,10 +1212,7 @@ class AgentService:
         """Start an agent run."""
         idempotency_key = validate_idempotency_key(idempotency_key)
         require_scope(actor, "runs:write")
-        if "work:execute" in actor_scopes(actor):
-            raise AgentPermissionError(
-                "Assigned-work actors must use atomic begin; legacy run start is disabled."
-            )
+        self._refuse_legacy_run_start(actor)
         if idempotency_key:
             result = await self.db.execute(
                 select(AgentRun).where(
@@ -1201,6 +1225,7 @@ class AgentService:
                 return existing
         from app.services.maintenance_window_service import require_start_admission
         await require_start_admission(self.db)
+        self._refuse_legacy_run_start(actor, writing=True)
 
         if data.assignment_id is not None:
             assignment = await self.db.get(AgentTaskAssignment, data.assignment_id)

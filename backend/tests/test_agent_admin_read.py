@@ -377,6 +377,8 @@ PERSON_REFUSED_READS = {
     "/api/agent/actors": "ask_for_workspace_admin",
     "/api/agent/runs/999999": "ask_for_workspace_admin",
     "/api/agent/team-setup/topology": "ask_for_workspace_role",
+    "/api/agent/model-catalog": "ask_for_workspace_admin",
+    "/api/agent/model-catalog/some-model": "ask_for_workspace_admin",
 }
 
 
@@ -397,9 +399,9 @@ async def test_a_signed_in_person_without_the_role_gets_403_and_no_credential_st
     async with session_client(tokens[0]) as project_editor, session_client(tokens[1]) as member:
         for path, kind in PERSON_REFUSED_READS.items():
             assert_role_refusal(await project_editor.get(path), kind, people[0])
-        # A workspace member reads the team but not the roster or a run trace.
+        # A workspace member reads the team but not the roster, a run trace or the model catalog.
         assert (await member.get("/api/agent/team-setup/topology")).status_code == 200
-        for path in ("/api/agent/actors", "/api/agent/runs/999999"):
+        for path in ("/api/agent/actors", "/api/agent/runs/999999", "/api/agent/model-catalog"):
             assert_role_refusal(await member.get(path), "ask_for_workspace_admin", people[1])
     async with (client() as anonymous, session_client("z" * 43) as unknown_session,
                 agent_client("pmag_not-a-real-agent-key") as unknown_key):
@@ -412,4 +414,35 @@ async def test_a_signed_in_person_without_the_role_gets_403_and_no_credential_st
 async def test_a_trusted_local_browser_without_admin_access_gets_403_for_the_roster(local_store):
     async with client() as browser:
         assert_role_refusal(await browser.get("/api/agent/actors"), "ask_for_workspace_admin")
+        assert_role_refusal(await browser.get("/api/agent/model-catalog"), "ask_for_workspace_admin")
         assert (await browser.get("/api/agent/team-setup/topology")).status_code == 200
+
+
+def _uses(dependant, call):
+    return any(item.call is call or _uses(item, call) for item in dependant.dependencies)
+
+
+def _catalog_principal_operations():
+    from app.routers.agent_catalog import get_model_catalog_principal
+    from tests.support.routes import api_operations
+    found = sorted({(method, path) for path, method, route in api_operations()
+                    if method != "HEAD" and _uses(route.dependant, get_model_catalog_principal)})
+    assert len(found) >= 26, found
+    return found
+
+
+CATALOG_PRINCIPAL_OPERATIONS = _catalog_principal_operations()
+
+
+@pytest.mark.parametrize(("method", "path"), CATALOG_PRINCIPAL_OPERATIONS)
+async def test_every_catalog_router_route_tells_the_local_browser_whom_to_ask(local_store, method, path):
+    async with client() as browser:
+        refused = await browser.request(method, concrete(path.removeprefix("/api"), {}), json={})
+    assert_role_refusal(refused, "ask_for_workspace_admin")
+
+
+@pytest.mark.parametrize(("method", "path"), CATALOG_PRINCIPAL_OPERATIONS)
+async def test_every_catalog_router_route_answers_401_without_a_credential_when_managed(managed_store, method, path):
+    async with client() as anonymous:
+        refused = await anonymous.request(method, concrete(path.removeprefix("/api"), {}), json={})
+    assert refused.status_code == 401, refused.text

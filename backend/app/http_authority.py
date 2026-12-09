@@ -365,6 +365,10 @@ async def resolve_http_identity(request, db):
             contexts.append(replace(context, read_only=True) if session.read_only else context)
         if local_observer is not None:
             contexts.append(Authority(None, "local", session_id=local_observer.id, local=True, read_only=True))
+        if contexts and cookie_session is not None and cookie_session.principal_id is None and cookie_session.read_only:
+            # A read-only browser session without a person counts as an observer credential when another credential
+            # travels with it, so the request is refused below instead of writing with the other credential.
+            contexts.append(Authority(None, "local", session_id=cookie_session.id, local=True, read_only=True))
     if len(contexts) > 1 and any(ctx.read_only for ctx in contexts):
         raise AuthorityError("conflicting_credentials", "Send an observer credential on its own.", 401)
     identities = {ctx.principal_id for ctx in contexts}
