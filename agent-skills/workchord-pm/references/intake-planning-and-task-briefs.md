@@ -166,7 +166,9 @@ model-aware selection.
 External inputs and the state that satisfies each one. Record predecessor
 tasks as real dependency links, not only as prose. When parallel branches will
 add database migrations, assign each branch its revision number when you plan
-it, so the chain has one order.
+it, so the chain has one order. Hand out these numbers once for the whole
+release, across all of its batches, not separately inside each batch, so two
+batches never take the same number.
 
 ### Handoff and escalation
 The reviewer and the conditions requiring PM or human input.

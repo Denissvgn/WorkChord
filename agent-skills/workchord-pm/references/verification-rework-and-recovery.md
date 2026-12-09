@@ -646,6 +646,29 @@ still open, and a task risky enough that you may have to drop it.
    run has finished, and delete exactly those. Never delete branches by pattern
    or by age.
 
+### Several batches in one release
+
+When you cut one release into several batches, plan how they meet on the base
+branch before any work starts.
+
+1. **Merge each batch as soon as it is ready.** Merge a batch as soon as it has
+   a completed, successful CI run for its head and a passing independent
+   review, as in [Gate every merge on the head's CI
+   run](#gate-every-merge-on-the-heads-ci-run). Do not collect green pull
+   requests to merge together later: each merge moves the base, and pull
+   requests left waiting conflict in shared files and need a new CI run.
+2. **Name the shared hand-edited files when you cut the batches.** List the
+   files that several batches would edit by hand, such as error or refusal
+   catalogues and their tests, translation resources, lists of files that CI
+   copies or checks, and migration chains. For each one, either keep all its
+   edits in one batch, or order the batches that touch it, so the later batch
+   starts from the base after the earlier one merged. Write that order into the
+   briefs as dependencies.
+3. **Hand out migration numbers across batches.** Give every migration of the
+   release its number when you plan it, across all batches, not only among the
+   members of one batch (see [Write the complete task
+   brief](intake-planning-and-task-briefs.md#write-the-complete-task-brief)).
+
 ## Return Work for Rework
 
 In assigned-work v1:
