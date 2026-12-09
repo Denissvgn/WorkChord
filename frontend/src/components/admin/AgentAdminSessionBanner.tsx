@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useIdentity } from '../../features/identity/identityContext';
 import { useAgentAdminSession } from '../../hooks/useAdminView';
 import { formatDateTime } from '../../utils/formatDate';
+import { Button } from '../common/Button';
 
 /**
  * Stands at the top of every page while an agent's read-only admin session is the credential of
@@ -33,15 +34,15 @@ export const AgentAdminSessionBanner = () => {
                 {' '}
                 <span>{t('adminView.agentSession.expiry', { time: formatDateTime(session.expires_at, i18n.language) })}</span>
             </span>
-            <button
-                type="button"
+            <Button
+                variant="plain"
                 className="agent-admin-session-banner-toggle font-medium underline"
                 aria-expanded={expanded}
                 aria-controls={detailId}
                 onClick={() => setExpanded(value => !value)}
             >
                 {t(expanded ? 'adminView.agentSession.hideDetails' : 'adminView.agentSession.showDetails')}
-            </button>
+            </Button>
         </div>
     );
 };
