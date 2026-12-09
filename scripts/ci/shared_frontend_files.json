@@ -5,5 +5,8 @@
   "config/refusal-next-step-kinds.json",
   "backend/tests/fixtures/client-contract-v1.json",
   "backend/tests/fixtures/admin-client-contract-v1.json",
-  "backend/app/services/template_service.py"
+  "backend/app/services/template_service.py",
+  "backend/app/services/label_service.py",
+  "backend/app/services/saved_view_service.py",
+  "backend/app/services/github_status_automation_service.py"
 ]

@@ -3628,6 +3628,9 @@ export const russianResources = {
                     tasks_high_priority: { name: 'Высокий приоритет', description: 'Задачи с приоритетом 1.' },
                     tasks_ready_for_agent: { name: 'Готово для агента', description: 'Задачи, которые соответствуют явным критериям готовности для агента.' },
                     tasks_active_this_iteration: { name: 'Активно в этой итерации', description: 'Активные задачи в выбранной итерации.' },
+                    tasks_verification_required: { name: 'Ждёт проверки', description: 'Решённые задачи, которые ждут независимой проверки.' },
+                    tasks_executing: { name: 'В работе', description: 'Активная работа, требующая наблюдения за выполнением.' },
+                    triage_agent_discovery: { name: 'Находки агентов', description: 'Работа вне рамок задачи, о которой сообщили агенты-исполнители, для проверки менеджером проекта.' },
                     projects_at_risk: { name: 'Проекты с риском', description: 'Проекты со статусом здоровья «Под угрозой».' },
                 },
                 githubRules: {

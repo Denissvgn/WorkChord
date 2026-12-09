@@ -4394,13 +4394,16 @@ export const englishResources = {
                     label_cap_research: { name: 'Research' },
                 },
                 savedViews: {
-                    triage_needs_triage: { name: 'Needs triage', description: 'New request items that need review.' },
+                    triage_needs_triage: { name: 'Needs triage', description: 'New intake items that need review.' },
                     tasks_unassigned: { name: 'Unassigned', description: 'Tasks without an assigned owner.' },
                     tasks_blocked: { name: 'Blocked', description: 'Tasks with a reported blocker.' },
-                    tasks_overdue: { name: 'Iteration overflow', description: 'Tasks forecast to finish after the iteration end.' },
+                    tasks_overdue: { name: 'Iteration overflow', description: 'Work forecast beyond its iteration boundary; this retains the legacy view predicate.' },
                     tasks_high_priority: { name: 'High priority', description: 'Priority 1 tasks.' },
                     tasks_ready_for_agent: { name: 'Ready for agent', description: 'Tasks that satisfy explicit agent-readiness criteria.' },
                     tasks_active_this_iteration: { name: 'Active this iteration', description: 'Active tasks in the selected iteration.' },
+                    tasks_verification_required: { name: 'Verification required', description: 'Resolved tasks waiting for independent verification.' },
+                    tasks_executing: { name: 'Executing', description: 'Active work requiring execution supervision.' },
+                    triage_agent_discovery: { name: 'Agent discoveries', description: 'Out-of-scope work reported by execution agents for PM review.' },
                     projects_at_risk: { name: 'At risk projects', description: 'Projects with at-risk health.' },
                 },
                 githubRules: {
