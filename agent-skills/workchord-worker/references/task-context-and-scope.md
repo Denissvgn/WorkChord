@@ -212,11 +212,20 @@ the current work. Those are PM decisions.
   `/api`) into your browser, or call the route by a same-origin fetch from a page
   of the workspace. Confirm the "Read-only admin view (agent)" banner before a
   screenshot. The session lasts 30 minutes, is never renewed and can only read;
-  sign out with `POST /api/auth/logout` when done.
+  sign out with `POST /api/auth/logout` when done. Send that session cookie on
+  its own: a request that carries it together with your agent key or another
+  credential is refused with `401 conflicting_credentials`.
 - A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
   with a `data-surface` name and an "is hidden" heading. Report it as locked, not
   as missing.
 - Record the states you looked at in the task evidence.
+- When your runtime cannot save or attach a screenshot, report the rendered
+  check in writing, per criterion: the steps you took (address, actions, data
+  used), the page text or accessibility tree of the part the criterion is
+  about, the computed style values it depends on (for example a width, color
+  or font size read from the page), and the result you observed for each width
+  and each language you checked. A reviewer can repeat these steps; that
+  record is the evidence. Never claim a screenshot you could not save.
 
 ## Prepare Final Evidence
 
@@ -225,7 +234,8 @@ Before success, map every acceptance criterion to:
 - the resulting artifact or observable behavior;
 - the exact verification command/check and result;
 - any remaining limitation or risk;
-- durable commit, pull request, report, screenshot, or log link where relevant.
+- durable commit, pull request, report, or log link where relevant, and a
+  screenshot when your runtime can save one.
 
 Keep evidence concise and reproducible. Store large outputs in the designated
 artifact system and link them. Re-fetch context after verification; do not

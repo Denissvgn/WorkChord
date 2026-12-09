@@ -38,6 +38,10 @@ The filter applies before `limit` and `offset`, so page with `offset` until a
 page comes back empty. Add `active=false` to include snoozed items that are not
 due yet. With the default `active=true` the list keeps only new, accepted and due snoozed items; `needs_details=false` returns every other item of that list, and with `active=false` closed ones too.
 Each item's `missing_details` names what to complete before a disposition.
+To list items by label, the server filters for you: repeat the `label` query
+parameter of `GET /api/triage`, or pass `labels` to `workspace_list_triage_items`.
+An item must hold every label named, compared exactly, and the filter applies
+before `limit` and `offset`.
 
 Do not invent a `clarify` status. Use an update plus `new`, or use `snoozed` with a follow-up time and reason.
 
@@ -166,7 +170,9 @@ model-aware selection.
 External inputs and the state that satisfies each one. Record predecessor
 tasks as real dependency links, not only as prose. When parallel branches will
 add database migrations, assign each branch its revision number when you plan
-it, so the chain has one order.
+it, so the chain has one order. Hand out these numbers once for the whole
+release, across all of its batches, not separately inside each batch, so two
+batches never take the same number.
 
 ### Handoff and escalation
 The reviewer and the conditions requiring PM or human input.
@@ -183,6 +189,17 @@ matching planning REST route) and check every field against the original text
 before relying on it.
 
 Preserve concrete source links and verification commands.
+
+Ask only for evidence the assignee can produce and the reviewer can open. Check
+the assignee's tools and credentials before you name a kind of evidence: an
+agent browser can show a page but often cannot save or attach a screenshot, so
+a criterion that demands a screenshot from such an agent can never be met. For
+a rendered check by an agent, require a written record instead: the steps
+taken (address, actions, data), the page text or accessibility tree of the
+part that matters, the computed style values the criterion depends on, and the
+observed result for each width and each language the criterion names. Ask for
+a screenshot only from an assignee whose tools can save one, and name where it
+goes.
 
 Reject vague phrases such as “make it work,” “update as needed,” or “test everything.” Name paths, behavioral boundaries, compatible versions, expected outputs, and the minimum sufficient evidence whenever they are knowable.
 
@@ -279,6 +296,10 @@ Require all of these before routing or scheduling:
 - Resolve all open questions that could change scope.
 - Set constraints that make the work schedulable.
 - Name expected artifacts, verification evidence, reviewer, and escalation conditions.
+- Require only evidence the assignee can produce and the reviewer can open; for
+  an agent's rendered check, name the page text or accessibility tree, the
+  computed values, the steps taken, and the observed result per width and
+  language, instead of a screenshot, unless the assignee can save one.
 - For model-aware routing, persist a current assessment for the exact task
   version; otherwise record that selection will remain supervised and cannot be
   described as model-aware.
@@ -301,6 +322,38 @@ Re-read `agent_readiness.criteria`, blockers, warnings, task version, schedule, 
 
 Readiness also names the stage of work that is past planning. `agent_readiness.stage` is `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or `postponed`; it reads `waiting_on_merge` for accepted work that only awaits its merge. For `active`, `in_review`, `waiting_on_merge`, `done` and `canceled`, `stage_reason` says where the task is. The `status` criterion is still listed as not met, but it adds no blocker (other failed criteria, such as `claim`, are still listed), and `start_ready` and `is_ready` stay `false`. Never read a short or empty `blocker_codes` as permission to start; only `start_ready` allows that. Planned and postponed tasks keep their blockers as before.
 
+## Check the briefs before dispatch
+
+Readiness says a brief is complete, not that it is right. Before you dispatch a
+set of tasks, such as the subtasks of a batch or the tasks of an iteration, read
+their briefs together against the base commit the work starts from, and make
+these five checks:
+
+1. **Criteria and scope agree.** Every acceptance criterion can be met inside
+   the scope, nothing in scope is excluded elsewhere, and no two briefs claim
+   the same change.
+2. **Everything named exists.** Every screen, route, file, section, field and
+   command a brief names exists at the base commit, under that name. Correct a
+   pointer that moved; rewrite a brief whose subject is gone.
+3. **The outcome is not already true.** Check that the work is still to be
+   done at the base commit. When the outcome is already true, do not dispatch
+   it as implementation work: when another task delivered it, record a
+   supersession, as in [Supersede work another task already
+   delivered](verification-rework-and-recovery.md#supersede-work-another-task-already-delivered);
+   otherwise say in the brief that the task is a verification of the current
+   state. A worker who finds the outcome true submits "already true, verified".
+4. **Each dependency is needed.** Keep a dependency only when the dependent
+   task needs the other's result for its work, or for the merge order of files
+   both change. Remove the others, so work is not held back for nothing.
+5. **Every instruction can be followed with the assignee's credentials.** Each
+   step the brief asks for is something the assignee's key, scopes and tools
+   allow: an agent cannot post task comments, use the admin key, or save a
+   screenshot when its runtime cannot. Move such a step to the person or
+   coordinator who can do it, and name them in the brief.
+
+Fix a brief that fails a check before dispatch, and re-read readiness after the
+patch.
+
 ## Record an Owner's Approval
 
 An owner sometimes approves a design or a decision outside WorkChord. Agent keys
@@ -312,7 +365,10 @@ worker or verifier agent may not.
    Record on leaf work, not on a summary.
 2. Send `POST /api/tasks/{task_id}/approvals` (MCP `agent_record_owner_approval`
    with `task_id`, `payload` and `reason`). Give the reason in the
-   `X-Command-Reason` header or as `reason` in the body. The payload names
+   `X-Command-Reason` header or as `reason` in the body. A header reason with
+   characters outside Latin-1 (Russian, for example) goes as `utf-8''` followed by its percent-encoded
+   UTF-8 bytes; either way it must be one line of printable text, or it is
+   refused with `400 command_reason_malformed`. The payload names
    `approver_name` (or `approver_principal_id`), the task's current
    `brief_revision` and `artifact_revision`, and optionally `approved_on` (never
    in the future) and `note`. A stale revision is refused with

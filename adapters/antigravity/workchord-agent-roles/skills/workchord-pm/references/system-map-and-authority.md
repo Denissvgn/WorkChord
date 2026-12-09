@@ -126,6 +126,57 @@ Select supervised v0 when any required feature is absent. Apply all of these con
 
 Do not call a global ready-list result an actor assignment. Do not direct unattended parallel workers from supervised v0.
 
+### Run as a coordinator
+
+In a coordinator run, the coordinator keeps the WorkChord state for workers and
+reviewers that it starts as subagents. When those subagents hold no agent keys,
+the server records nothing about them by itself, so the coordinator records the
+facts below for every task. It records status changes and reviews with the
+operator's credential: the workspace admin key, or an operator's signed-in
+session, used in the coordinator's own process. A PM agent holds neither and
+hands these writes to the operator.
+
+Record these five facts for each task:
+
+| Fact | What to write | Where |
+| --- | --- | --- |
+| Implementer model | The model and harness that did the work, as the worker reported it. | The `reason` of the review call (below), and the run journal. |
+| Reviewer model | The model and harness of the independent reviewer, as it reported it. | The `reason` of the review call, and the run journal. |
+| Commit range | The base and head commits of the reviewed work, and the pull request when there is one. | The `evidence` of the review call; the pull request or commit as a task link with `workspace_create_task_github_link` (`POST /api/tasks/{task_id}/external-links/github`); and the run journal. |
+| Verdict | The reviewer's verdict per acceptance criterion and its reason. | The review call `POST /api/tasks/{task_id}/review` with `verdict`, `reason` and `evidence`, and the run journal. |
+| Decisions | Each decision taken for the task: scope or plan changes, waivers, owner approvals, follow-ups filed. | An owner's approval: `POST /api/tasks/{task_id}/approvals` (MCP `agent_record_owner_approval`), as in [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval). Other decisions: the decisions of a project update, `POST /api/agent/projects/{project_id}/updates` (MCP `agent_create_project_update`) with the PM agent's own key, or Projects → select a project → Post update for a person. Both: the run journal. |
+
+Follow these rules when you record them:
+
+- **Write the reviewer's verdict and both models into the review reason.** The
+  review call carries no model field. Made with the admin key, it needs
+  `X-Review-Override: true` and `X-Command-Reason`; a signed-in operator or
+  owner who did not contribute to the work reviews without the override.
+  Write in `reason` the
+  reviewer's verdict, the reviewer's model and the implementer's model, so the
+  task history shows who reviewed what.
+- **Do not count an override as an independent verdict.** Release acceptance
+  does not count a review recorded with an operator override as an independent
+  verdict. Report such tasks in the project update as accepted by an operator
+  override on an independent reviewer's verdict, and do not describe them as
+  independently accepted.
+- **Record the owner's approval on a start-gate task.** When a task's brief
+  sets `owner_approval_gate`, the accepting review alone does not release the
+  tasks that wait for it: they are refused a start with
+  `owner_approval_required` until the owner's approval is recorded on the gate
+  task with `POST /api/tasks/{task_id}/approvals`. Record the approval besides
+  the accepting review when you close it.
+- **Know what the admin key cannot do.** It cannot post task comments or task
+  events, so a coordinator run that writes with it leaves no progress events on
+  the task. Put progress and evidence in the review reason and evidence, the project
+  update and the run journal instead. Agent keys cannot post task comments
+  either.
+- **Keep a durable run journal.** Keep one journal per run outside the
+  repository and outside any scratch or temporary directory that a reboot or
+  cleanup removes: the `workchord-iteration` journal file, or a file the
+  operator names. Write each fact when it happens, not at the end of the run,
+  so a restarted coordinator can continue from it.
+
 ## Enforce Role Ownership
 
 | Decision or transition | Owner |
@@ -220,8 +271,9 @@ Read these rules before you change an actor, a profile or a project role.
   or the local person's; name it for them.
   On a managed server `admin` is not enough; see [Switch to managed
   sign-in](#switch-to-managed-sign-in).
-- **Never grant a project role to your own principal.** A role change is the
-  owner's. You grant project roles to other agents' principals only while you
+- **Never grant a project role to your own principal.** The server refuses it
+  with `project_role_self_change`, and a grant beyond your own project role with
+  `project_role_above_own`. A role change is the owner's. You grant project roles to other agents' principals only while you
   prepare the owner's switch to managed sign-in, with the mapping in [Before the
   switch](#before-the-switch). Any other role change is the owner's; name it for
   the owner instead of making it.
@@ -252,8 +304,8 @@ Read these rules before you change an actor, a profile or a project role.
   only by the confirmed `revoke_extra_scopes` action, which also forgets the
   confirmation. Keep and revoke for one member are never approved together.
   Report the notes to the operator; the plan surfaces are operator-only.
-- **On a managed server an agent key needs the operator workspace role** to apply
-  a team setup or to settle a member's runtime identity change. Without it the
+- **On a managed server an agent key needs the operator workspace role** to plan
+  or apply a team setup, or to settle a member's runtime identity change. Without it the
   server refuses with `workspace_role_required` and names the `principal_id`.
   Ask the workspace owner to give that principal the role, then repeat the
   command.
@@ -305,17 +357,21 @@ no agent loses its work at the switch.
 3. **Grant the roles after the owner approves the list.** Send
    `PUT /api/auth/project-members/{project_id}/{principal_id}` with
    `{"role": "<project role>", "reason": "<why>"}`; the reason needs at least
-   eight characters. Your own key makes this grant on a trusted-local workspace
-   when it holds `planning:write` or `admin`. Grant roles only to other agents'
-   principals. Never grant one to your own principal: list it, with the role
-   you need (`manager`), for the owner to grant. Each grant is audited. People
+   eight characters. `planning:write` alone is not enough: first the owner or
+   an operator grants your own principal the `manager` role on each project.
+   Only then does your key grant the other agents' roles there. An agent key
+   with the `manager` role grants, changes and revokes any role of another
+   principal; an agent with another project role may grant only that role.
+   An agent key cannot change its own project role (`403
+   project_role_self_change`), and a change beyond its own role is refused with
+   `403 project_role_above_own`. Each grant is audited. People
    have no accounts until they sign in after the switch, so their roles wait
    for the owner.
 4. **Confirm the grants.** Each agent's `GET /api/auth/me` now lists the
    project and role in `projects`. On a trusted-local workspace the roster shows
    `project_access: true` for every agent, so it proves nothing yet.
-5. **List what only the owner can give.** An agent that applies team setup or
-   settles runtime identity changes needs the `operator` workspace role on a
+5. **List what only the owner can give.** An agent that plans or applies team
+   setup, or settles runtime identity changes, needs the `operator` workspace role on a
    managed server. With the `admin` scope alone it is refused with
    `workspace_role_required`. Only an owner or the admin key grants that role,
    with `PUT /api/auth/workspace-members/{principal_id}`. Name these agents for
@@ -352,7 +408,7 @@ no agent loses its work at the switch.
      migration step; the refusal names it. You do not run it: report the
      refusal to the owner, then repeat the request once the repair is done.
    - `workspace_role_required`: an agent with the `admin` scope but without the
-     `operator` workspace role tried to apply team setup or settle a runtime
+     `operator` workspace role tried to plan or apply team setup, or to settle a runtime
      identity change. The refusal names the `principal_id`. Report it to the
      owner, who decides on `PUT /api/auth/workspace-members/{principal_id}`.
 4. **Leave people to the owner.** Observers paired from a local browser stop

@@ -68,7 +68,10 @@ Assigned mode (`assigned-work v1`) requires every one of these live features; th
 
 5. Otherwise review only one task explicitly handed to you by a PM or person,
    and return your findings to them as a report. Never record a verdict without
-   the typed review operation.
+   the typed review operation. When a coordinator records the review for you,
+   start your report with your model and harness, the head commit you reviewed
+   and the commit range (base and head), then your verdict per criterion, so
+   the coordinator can record them on the task.
 6. Stop on an incompatible contract, disabled identity, missing verification
    scope, ambiguous actor, or a role other than `verifier`.
 
@@ -107,6 +110,11 @@ other secret in evidence, reasons, or rationale.
    diff, check that no change from either side was silently reverted, and that
    ordered chains such as migrations stay linear with one head. Follow
    [Review A Merge Resolution](references/review-packet-and-verdict.md#review-a-merge-resolution).
+8. When the work is a subtask of a serial lane, review exactly the commit range
+   from the base to the head you are given, record that base and reviewed head
+   in your evidence, and hold a passing verdict until the PM reports that the
+   batch pull request merged, as in
+   [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
 
 ## Accept Or Request Changes
 
@@ -121,6 +129,15 @@ in the receipt before reporting the verdict to the PM.
   and match the diff you reviewed (or the task states why it changed no
   repository), and no unaccepted risk remains. Follow
   [Check The Delivery Trace](references/review-packet-and-verdict.md#check-the-delivery-trace).
+  An accept on a submission without a pull request closes the task at once;
+  for a subtask of a serial lane, hold the verdict until the batch pull request
+  is merged, as in
+  [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
+- **Judge a verification-only submission on its evidence.** A submission that
+  reports "already true, verified" claims no change: repeat each criterion's
+  check at the base commit it names and accept only when every criterion holds
+  there and `delivery_trace.none` gives that reason. A submission that also
+  claims a commit, or calls the work implemented, is a Request changes.
 - **When the response carries `merge_approval`,** the task's delivery pull
   request is not verified as merged. Your pass is recorded as a non-closing
   approval and the task stays Implemented, so it is not accepted yet. Keep the
@@ -201,6 +218,12 @@ in the receipt before reporting the verdict to the PM.
   [Accept](references/review-packet-and-verdict.md#accept).
 - Correct validation failures before retrying; reuse the same idempotency key,
   rationale, and correlation ID only for an exact retry.
+- When your own runtime refuses an action (a denied permission prompt, a
+  sandbox or safety check), do not retry it another way and do not ask another
+  agent or session to do it. Report the exact action and the quoted refusal
+  text to the PM in your review result, and, when the refused check was
+  evidence for a criterion, in that criterion's evidence in the verdict, as in
+  [Stop Rules](references/review-packet-and-verdict.md#stop-rules).
 
 ## Choose The Transport
 

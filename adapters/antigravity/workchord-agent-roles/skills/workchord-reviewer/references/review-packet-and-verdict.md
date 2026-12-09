@@ -10,6 +10,7 @@ changes, and hand rework to an explicit owner.
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
 - [Review a merge resolution](#review-a-merge-resolution)
+- [Review a commit range](#review-a-commit-range)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Check interface changes](#check-interface-changes)
 - [Accept](#accept)
@@ -230,6 +231,34 @@ what the merge decided, not the members again:
    was resolved, and the combined test results. When it is split into comments
    because of the host's size limit, every member's section is present.
 
+## Review A Commit Range
+
+In a serial lane, the subtasks of one parent are committed one after another on
+one batch branch, and each subtask is reviewed as its own commit range. The PM
+or coordinator hands you the base and the head of the range.
+
+1. **Review exactly the range.** Read `git log <base>..<head>` and
+   `git diff <base>..<head>`. Every commit in it ends with the trailer
+   `WorkChord-Task: WC-<task-id>` of the subtask under review; a commit with
+   another task's trailer, or without one, is a Request changes finding. The
+   commits below the base belong to earlier subtasks: judge only what this
+   range changes, and do not count earlier changes as out of scope. The head of
+   the batch pull request is later than your range when later subtasks follow,
+   so check that your head is contained in it
+   (`git merge-base --is-ancestor <head> <pull-request-head>`), not that the two
+   are equal.
+2. **Record the reviewed range.** Name the base and the head (full SHAs) in your
+   evidence, under `delivery_trace`, so the verdict is bound to that head.
+3. **Review a follow-up as a new range.** A follow-up commit for an earlier
+   subtask arrives as a new range with that subtask's trailer. Review that range
+   for that subtask; your earlier approval does not cover it.
+4. **Hold the verdict until the batch merges.** The subtask's submission names
+   its commit range, not a pull request, so an accepting verdict would close it
+   at once. Report your verdict for the range to the PM and keep the review
+   assignment. Record the verdict, for the same reviewed head, only after the
+   PM reports that the batch pull request merged and is linked to the subtask.
+   A Request changes verdict is not held: record it at once.
+
 ## Probe Beyond The Diff
 
 Confirm each finding with a throwaway probe test before you report it, and do
@@ -262,11 +291,19 @@ describes. Always look for:
   `/api`) into your browser, or call the route by a same-origin fetch from a page
   of the workspace. Confirm the "Read-only admin view (agent)" banner before a
   screenshot. The session lasts 30 minutes, is never renewed and can only read;
-  sign out with `POST /api/auth/logout` when done.
+  sign out with `POST /api/auth/logout` when done. Send that session cookie on
+  its own: a request that carries it together with your agent key or another
+  credential is refused with `401 conflicting_credentials`.
 - A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
   with a `data-surface` name and an "is hidden" heading: it is locked, not
   missing.
 - Record the states you looked at in your criterion evidence.
+- A written rendered check counts as evidence for a criterion when it gives the
+  steps taken, the page text or accessibility tree of the part the criterion is
+  about, the computed values it depends on, and the result observed for each
+  width and language the criterion names. Repeat the steps where you can, and
+  judge the criterion on what the record and your own check show. A missing
+  screenshot alone is not a defect and not a reason to request changes.
 
 ## Accept
 
@@ -276,7 +313,9 @@ remains. What the pass does depends on the delivery:
 
 - When the newest submission names no pull request, or WorkChord has verified
   the merge of its pull request, Accept atomically makes the task Accepted
-  (`closed`) and fulfills your review assignment.
+  (`closed`) and fulfills your review assignment. For a subtask of a serial
+  lane, hold the verdict until the batch pull request is merged, as in [Review
+  a commit range](#review-a-commit-range).
 - When the submission names a pull request that is not verified as merged
   (draft, open, closed without merging, never observed, merged into another
   branch, merged at another head, or not linked), WorkChord checks everything
@@ -436,3 +475,13 @@ Stop without a verdict and report to the PM when:
 - the server returns `401`, `403`, `independent_review_required`,
   `verification_actor_not_independent`, or
   `verification_profile_not_independent`.
+
+When your own runtime refuses an action (a permission prompt is denied, or a
+sandbox or safety check blocks a command, a file read or a network call), the
+refusal is final for you. Do not retry the action another way, and do not ask
+another agent or session to perform it. Report the exact action you tried and
+quote the refusal text to the PM in your review result. When the refused action
+was the check for an acceptance criterion and you still record a verdict, write
+in that criterion's evidence that it could not be checked and why, and never
+count it as passing. When the refusal stops the whole review, stop
+without a verdict as above.

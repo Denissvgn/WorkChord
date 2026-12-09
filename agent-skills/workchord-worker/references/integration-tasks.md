@@ -4,7 +4,9 @@ Use this reference when the PM assigns you an integration task: combine several
 member branches into one batch branch and one pull request. Every member was
 implemented and independently reviewed on its own branch. Your job is a correct
 combination, not new features. Integration is an ordinary task assigned to a
-worker; an independent reviewer checks the merge resolution.
+worker; an independent reviewer checks the merge resolution. A subtask of a
+serial lane is not an integration task; see [Work on a serial
+lane](#work-on-a-serial-lane).
 
 ## Contents
 
@@ -15,6 +17,7 @@ worker; an independent reviewer checks the merge resolution.
 - [Write the batch description](#write-the-batch-description)
 - [When CI fails or the base moves](#when-ci-fails-or-the-base-moves)
 - [Finish](#finish)
+- [Work on a serial lane](#work-on-a-serial-lane)
 
 ## Build The Batch Branch
 
@@ -149,3 +152,29 @@ Report the batch branch, its head commit, the members merged in order, each
 conflict and its resolution, the head of every ordered chain you touched, the
 test results, and anything you could not resolve. Name the WorkChord defects you
 noticed as candidate Triage items.
+
+## Work On A Serial Lane
+
+In a serial lane the parent task has one batch branch, and its subtasks are
+committed on it one after another; there is no integration task. When your
+task is one of these subtasks:
+
+1. **Start from the head you are given.** The brief or the coordinator names
+   the batch branch and the exact commit to start from. Check out that branch,
+   confirm its head is that commit, and stop and ask when it is not. The
+   commits below it belong to earlier subtasks: do not change them and do not
+   count them as your work.
+2. **Commit with your trailer.** End every commit message with
+   `WorkChord-Task: WC-<task-id>` for your own subtask. Never rebase, amend or
+   squash commits on the batch branch, yours after review included.
+3. **Report your range.** Your base is the commit you started from, and your
+   head is your last commit. Report both full SHAs, and send them at submit as
+   `base_commit_url` and `commit_url`, with every commit of the range in
+   `commit_urls`. Under a supervising coordinator that keeps the WorkChord
+   state, put them in your report instead. The reviewer reviews exactly that
+   range.
+4. **Fix an earlier subtask only when you are assigned to.** A follow-up for an
+   earlier subtask is a new commit on top of the branch with that subtask's
+   trailer, and it is reported as a new range for that subtask.
+5. **Push only when told to.** The coordinator decides when the batch branch
+   is pushed and opens the one pull request for the whole batch.

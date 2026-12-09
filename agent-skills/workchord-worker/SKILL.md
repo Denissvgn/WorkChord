@@ -196,6 +196,14 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   your name in the task's Activity, and leaves the task version unchanged. Only
   the PM or a person removes the block. A blocker on a run event stays attempt
   evidence and does not mark the task. Do not silently choose replacement work.
+- When your own runtime refuses an action (a permission prompt that is denied,
+  a sandbox or safety check), do not retry it another way, such as through
+  another command, tool, script or transport, and do not ask another agent or
+  session to do it for you. Stop that step and report a blocker that names the
+  exact action you tried and quotes the refusal text. Under a supervising
+  coordinator, put the same two facts in your report to it. Continue only with
+  work that does not depend on the refused action. See
+  [When your runtime refuses an action](references/events-errors-and-recovery.md#when-your-runtime-refuses-an-action).
 - Distinguish reasoning/context/tool insufficiency from access, dependency,
   credential, scheduling, and external-service blockers. Report observed facts;
   do not request or perform a model-tier change yourself.
@@ -227,7 +235,9 @@ read-only agent admin session, never with a real server's admin key. Never reque
 read admin facts only with your own key and the `admin:read` scope, through the
 reads and tools in
 [api-and-mcp.md](references/api-and-mcp.md#read-admin-facts-without-the-admin-key).
-Follow
+When your runtime cannot save a screenshot, report a rendered check in writing:
+the steps taken, the page text or accessibility tree, the computed values the
+criterion depends on, and the result observed per width and language. Follow
 [Check Interface Changes](references/task-context-and-scope.md#check-interface-changes).
 
 When a change adds or changes an MCP tool that writes or removes data, every
@@ -246,6 +256,13 @@ test before you submit, and report its result in the evidence.
    task's `WC-<task-id>` key in commit and pull-request text, as in
    [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
    A task that changes no repository states why in `delivery_trace.none`.
+   When every acceptance criterion already holds at the base commit, the
+   outcome is **already true, verified**: check each criterion at the base,
+   submit one completed criterion entry per criterion with the base SHA, the
+   check and the observed result as its evidence, claim no commit, pull
+   request or other delivery link, give the reason in `delivery_trace.none`,
+   and never report it as an implementation. Follow
+   [Already True, Verified](references/claim-run-and-task-state.md#already-true-verified).
 4. On failure or cancellation, use the typed terminal action so the run,
    release, and PM recovery signal remain consistent.
 5. In supervised v0, use the documented multi-call sequence and surface every
@@ -286,11 +303,20 @@ pull request, and the merge. In any server mode:
   results, gaps, and each defect or friction you noticed in WorkChord itself
   (server, interface, role skills, workflow) with what you observed, as
   candidate Triage items.
+- Start that report with your model and harness, the head commit and the
+  commit range of your work (base and head), so the coordinator can record
+  them on the task.
 
 An integration task combines already-reviewed member branches into one batch
 branch. Follow [integration-tasks.md](references/integration-tasks.md) for the
 merge order, the conflict policy by kind of file, verification, and the batch
 description.
+
+A serial subtask is committed on its parent's batch branch after the subtask
+before it. Start from the exact head commit the coordinator names, end every
+commit with the trailer `WorkChord-Task: WC-<task-id>` of your subtask, and
+report the base (the commit you started from) and the head of your range, as in
+[Work on a serial lane](references/integration-tasks.md#work-on-a-serial-lane).
 
 ## Use The Shared Names
 
