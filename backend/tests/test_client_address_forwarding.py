@@ -78,8 +78,19 @@ def warning_state():
     session_service.reset_untrusted_proxy_warning()
 
 
+@pytest.fixture
+def session_logger_enabled():
+    # Alembic's fileConfig, run by a migration test earlier in the same process,
+    # disables loggers that already exist; this test reads this module's log.
+    logger = session_service.logger
+    disabled = logger.disabled
+    logger.disabled = False
+    yield logger
+    logger.disabled = disabled
+
+
 async def test_untrusted_private_proxy_sets_the_warning_once_without_changing_the_address(
-    trust, warning_state, caplog: pytest.LogCaptureFixture
+    trust, warning_state, session_logger_enabled, caplog: pytest.LogCaptureFixture
 ) -> None:
     trust()
     caplog.set_level("WARNING", logger=session_service.__name__)
