@@ -878,6 +878,36 @@ describe('schedule and review inside Plan', () => {
         expect(screen.getByTestId('location')).toHaveTextContent(PLAN_ENTRY);
     });
 
+    it('words a refused apply from its capacity issues in Russian, not with the server sentence', async () => {
+        scheduleWorkspace();
+        const serverSentence = 'The forecast exceeds its allocation dates. Extend the iteration or move the work before committing.';
+        services.gantt.schedule.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'schedule_outside_allocation', message: serverSentence,
+            capacity_issues: [{ profile_id: null, code: 'schedule_outside_allocation', task_ids: [11], message: serverSentence }] } } } });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderPlan();
+            await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
+            await user.click(await screen.findByRole('button', { name: 'Применить расписание' }));
+            const alert = await screen.findByRole('alert');
+            expect(alert).toHaveTextContent('Расписание не применено. Устраните проблемы с мощностью ниже и рассчитайте расписание заново.');
+            const issues = await screen.findByRole('region', { name: 'Мощность требует внимания' });
+            expect(issues).toHaveTextContent('Прогноз выходит за даты распределения.');
+            expect(issues).toHaveTextContent('Задачи за пределами дат: #11.');
+            expect(document.body).not.toHaveTextContent(serverSentence);
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('keeps the server message for a refused apply without capacity issues', async () => {
+        scheduleWorkspace();
+        services.gantt.schedule.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'planning_conflict', message: 'The iteration changed.' } } } });
+        const { user } = renderPlan();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await user.click(await screen.findByRole('button', { name: 'Apply schedule' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('The iteration changed.');
+    });
+
     it('lists a task without dates with the exact reason text returned by the server', async () => {
         const { preview } = scheduleWorkspace();
         const message = 'Waiting for prerequisite “Review access” to finish before this task can be placed.';

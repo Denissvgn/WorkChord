@@ -99,8 +99,10 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             setApplied(true); setPreview(null);
             await refresh();
         } catch (cause) {
-            setError(getApiErrorMessage(cause, t('planSchedule.applyFailed')));
-            setRefusedIssues(getApiCapacityIssues(cause));
+            // A refusal that names capacity issues is worded from them below; the server's sentence is English.
+            const issues = getApiCapacityIssues(cause);
+            setError(issues.length ? t('planSchedule.applyRefusedCapacity') : getApiErrorMessage(cause, t('planSchedule.applyFailed')));
+            setRefusedIssues(issues);
             setPreview(null);
             await refresh();
         } finally { setPending(null); }
