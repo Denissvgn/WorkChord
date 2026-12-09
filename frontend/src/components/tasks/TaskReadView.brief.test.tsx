@@ -5,7 +5,7 @@ import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import type { Task } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskReadView } from './TaskReadView';
-const service = vi.hoisted(() => ({ writeBrief: vi.fn(), actions: vi.fn(), getDetail: vi.fn(), approvals: vi.fn().mockResolvedValue({ task_id: 42, approval_gate: false, approvals: [], waiting_on: [], advisory: true }), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn().mockResolvedValue([]) }));
+const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 vi.mock('./DeliveryDependencies', () => ({ DeliveryDependencies: () => null }));
