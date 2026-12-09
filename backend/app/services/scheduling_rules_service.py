@@ -1,5 +1,10 @@
-"""Scheduling Rules Service - loads and evaluates YAML-based scheduling rules."""
+"""Scheduling Rules Service - evaluates scheduling rules.
+
+The checked-in YAML file holds read-only defaults. A workspace-wide override is
+stored as JSON in the system settings table, so the server never writes files.
+"""
 import ast
+import json
 import logging
 import math
 import operator
@@ -10,8 +15,16 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 import yaml
+from sqlalchemy import delete, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.commands import commit_or_flush
+from app.models.system_settings import SystemSetting
 
 logger = logging.getLogger(__name__)
+
+SCHEDULING_RULES_SETTING_KEY = "scheduling.rules"
+SCHEDULING_RULES_SETTING_CATEGORY = "scheduling"
 
 FORMULA_ROOT_NAMES = {"effort", "assignee"}
 FORMULA_ASSIGNEE_FIELDS = {"professionalism_coefficient", "operational_utilization"}
@@ -81,7 +94,12 @@ class SchedulingRules:
 
 
 class SchedulingRulesService:
-    """Service for loading and evaluating scheduling rules from YAML."""
+    """Service for loading and evaluating scheduling rules.
+
+    Defaults come from the read-only YAML file. A workspace override saved through
+    ``save_override`` lives in the database; ``refresh`` makes every worker pick up
+    the stored value before it schedules.
+    """
 
     _instance: "Optional[SchedulingRulesService]" = None
     _rules: Optional[SchedulingRules] = None
@@ -96,6 +114,10 @@ class SchedulingRulesService:
             config_path = Path(__file__).parent.parent / "config" / "scheduling_rules.yaml"
 
         self.config_path = config_path
+        self._default_rules: Optional[SchedulingRules] = None
+        self._override_fingerprint: Optional[str] = None
+        self._using_override = False
+        self._override_invalid = False
         self._load_rules()
 
     @classmethod
@@ -116,13 +138,15 @@ class SchedulingRulesService:
         if not self.config_path.exists():
             logger.warning(f"Scheduling rules file not found: {self.config_path}. Using fallback.")
             self._rules = None
+            self._default_rules = None
             return
 
         try:
             with open(self.config_path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f)
 
-            self._rules = self._parse_rules(data)
+            self._default_rules = self._parse_rules(data)
+            self._rules = self._default_rules
             logger.info(f"Loaded scheduling rules v{self._rules.schema_version} from {self.config_path}")
         except Exception:
             # Rules files are optional at startup; deterministic defaults remain safe.
@@ -132,6 +156,7 @@ class SchedulingRulesService:
                 extra={"path": str(self.config_path)},
             )
             self._rules = None
+            self._default_rules = None
 
     def _parse_rules(self, data: dict) -> SchedulingRules:
         """Parse YAML data into SchedulingRules."""
@@ -331,8 +356,8 @@ class SchedulingRulesService:
             },
         }
 
-    def update_rules(self, data: dict) -> None:
-        """Update rules from API data and save to YAML file.
+    def normalize_rules_data(self, data: dict) -> dict:
+        """Convert API data to the stored rules shape and validate it.
 
         Args:
             data: Dictionary matching SchedulingRulesSchema structure
@@ -340,8 +365,7 @@ class SchedulingRulesService:
         Raises:
             ValueError: If data is invalid
         """
-        # Convert API format to YAML format
-        yaml_data = {
+        stored = {
             "schema_version": data.get("schema_version", "1.0"),
             "effort_modifiers": [],
             "scheduling_passes": [],
@@ -359,7 +383,7 @@ class SchedulingRulesService:
                 mod_entry["fallback"] = mod["fallback"]
             if mod.get("min_value") is not None:
                 mod_entry["min_value"] = mod["min_value"]
-            yaml_data["effort_modifiers"].append(mod_entry)
+            stored["effort_modifiers"].append(mod_entry)
 
         # Convert scheduling passes
         for sp in data.get("scheduling_passes", []):
@@ -374,11 +398,11 @@ class SchedulingRulesService:
                     {"field": s["field"], "order": s.get("order", "asc")}
                     for s in sp["sort"]
                 ]
-            yaml_data["scheduling_passes"].append(pass_entry)
+            stored["scheduling_passes"].append(pass_entry)
 
         # Convert constraints
         constraints = data.get("constraints", {})
-        yaml_data["constraints"] = {
+        stored["constraints"] = {
             "sequential_per_assignee": constraints.get("sequential_per_assignee", True),
             "respect_dependencies": constraints.get("respect_dependencies", True),
             "min_start_date": constraints.get("min_start_date", True),
@@ -386,31 +410,117 @@ class SchedulingRulesService:
             "prefer_uninterrupted": constraints.get("prefer_uninterrupted", True),
         }
         if constraints.get("balance_workload"):
-            yaml_data["constraints"]["balance_workload"] = constraints["balance_workload"]
+            stored["constraints"]["balance_workload"] = constraints["balance_workload"]
 
-        # Validate the normalized YAML shape before it can reach disk.
-        self._parse_rules(yaml_data)
-
-        # Write to YAML file
+        # Validate the normalized shape before it can be stored or activated.
         try:
-            with open(self.config_path, "w", encoding="utf-8") as f:
-                yaml.dump(yaml_data, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
-
-            # Reload rules
-            self._load_rules()
-
-            # Clear formula cache
-            if hasattr(self, '_formula_cache'):
-                self._formula_cache.clear()
-
-            logger.info(f"Updated scheduling rules in {self.config_path}")
+            self._parse_rules(stored)
+        except ValueError:
+            raise
         except Exception as exc:
+            raise ValueError(f"Invalid scheduling rules: {exc}") from exc
+        return stored
+
+    @staticmethod
+    def _fingerprint(stored: Optional[dict]) -> Optional[str]:
+        if stored is None:
+            return None
+        return json.dumps(stored, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+    def _activate(self, stored: Optional[dict]) -> None:
+        """Make the stored override (or the defaults, for None) the active rules."""
+        if stored is None:
+            self._rules = self._default_rules
+            self._using_override = False
+            self._override_invalid = False
+        else:
+            self._override_invalid = False
+            self._rules = self._parse_rules(stored)
+            self._using_override = True
+        self._override_fingerprint = self._fingerprint(stored)
+        if hasattr(self, "_formula_cache"):
+            self._formula_cache.clear()
+
+    @property
+    def is_override_active(self) -> bool:
+        """True when the active rules come from the database override."""
+        return self._using_override
+
+    @property
+    def source(self) -> str:
+        """Where the active rules come from.
+
+        'database' for a valid stored override, 'defaults' for the shipped file, and
+        'database_invalid' when a stored override exists but cannot be used (the
+        shipped defaults are active until it is saved again or reset).
+        """
+        if self._override_invalid:
+            return "database_invalid"
+        return "database" if self._using_override else "defaults"
+
+    @staticmethod
+    async def _override_row(db: AsyncSession) -> Optional[SystemSetting]:
+        result = await db.execute(
+            select(SystemSetting).where(SystemSetting.key == SCHEDULING_RULES_SETTING_KEY)
+        )
+        return result.scalar_one_or_none()
+
+    async def refresh(self, db: AsyncSession) -> None:
+        """Align the active rules with the stored override.
+
+        Cheap when nothing changed, so each worker calls it before it schedules and
+        sees a write made by any other worker.
+        """
+        row = await self._override_row(db)
+        stored = row.value_json if row is not None else None
+        if isinstance(stored, str):
+            try:
+                stored = json.loads(stored)
+            except ValueError:
+                stored = None
+        if stored is not None and not isinstance(stored, dict):
+            stored = None
+        if self._fingerprint(stored) == self._override_fingerprint:
+            return
+        try:
+            self._activate(stored)
+        except Exception:
             logger.error(
-                "Failed to save scheduling rules",
+                "Stored scheduling rules are invalid; using defaults",
                 exc_info=True,
-                extra={"path": str(self.config_path)},
             )
-            raise ValueError(f"Failed to save rules: {exc}") from exc
+            self._activate(None)
+            self._override_invalid = True
+            self._override_fingerprint = self._fingerprint(stored)
+
+    async def save_override(self, db: AsyncSession, data: dict) -> None:
+        """Validate the rules and store them as the workspace-wide override.
+
+        Raises:
+            ValueError: If data is invalid
+        """
+        stored = self.normalize_rules_data(data)
+        row = await self._override_row(db)
+        if row is None:
+            row = SystemSetting(
+                key=SCHEDULING_RULES_SETTING_KEY,
+                category=SCHEDULING_RULES_SETTING_CATEGORY,
+                is_secret=False,
+            )
+            db.add(row)
+        row.value_json = stored
+        row.secret_ciphertext = None
+        await commit_or_flush(db)
+        self._activate(stored)
+        logger.info("Saved scheduling rules override")
+
+    async def reset_to_defaults(self, db: AsyncSession) -> None:
+        """Delete the override so the checked-in defaults apply again."""
+        await db.execute(
+            delete(SystemSetting).where(SystemSetting.key == SCHEDULING_RULES_SETTING_KEY)
+        )
+        await commit_or_flush(db)
+        self._activate(None)
 
     def _validate_rules(self, rules: SchedulingRules) -> None:
         """Validate user-editable rules before persistence or activation."""
@@ -422,11 +532,6 @@ class SchedulingRulesService:
         for scheduling_pass in rules.scheduling_passes:
             for condition in scheduling_pass.filter_conditions:
                 self._parse_condition(condition)
-
-    def reset_to_defaults(self) -> None:
-        """Reset scheduling rules to default values."""
-        default_data = self._get_default_rules_dict()
-        self.update_rules(default_data)
 
     def calculate_adjusted_effort(
         self,

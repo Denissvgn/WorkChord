@@ -70,6 +70,11 @@ _APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": 
 _APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
+    "brief_unreadable": _step(
+        "rewrite_brief", AUTHORITY_ANY,
+        "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes"
+        " validation and agents would see no brief.", {"rest": "PUT /api/tasks/{task_id}"}),
     # Scheduler-owned dates: a task update never sets them.
     "dates_set_by_scheduler": _step(
         "use_schedule_route", AUTHORITY_TEAM_MANAGER,

@@ -224,6 +224,9 @@ async def test_cards_are_created_and_read_with_the_http_content_and_filters(mcp_
     other = {**CARD, "key": "example-small", "name": "Example Small", "provider": "Other",
              "pricing": {"currency": "USD", "input_per_million": 1.0, "output_per_million": 4.0},
              "catalog_keys": [], "domain_strengths": [{"domain": "review", "role": "default"}]}
+    other["pricing"] = {**other["pricing"], "effective_date": "2026-12-01", "effective_until": "2026-12-31"}
+    other["domain_strengths"] = [{"domain": "review", "title": "Code review", "role": "default"}]
+    other["benchmarks"] = [{"name": "Suite", "score": 50, "unit": "percent", "source_kind": "vendor"}]
     await call("agent_create_model_card", AUTHOR_KEY, payload=other, **_command("second"))
 
     async with _client() as client:
@@ -244,6 +247,9 @@ async def test_cards_are_created_and_read_with_the_http_content_and_filters(mcp_
         one = await call("agent_get_model_card", PM_KEY, card_key=" Example-Large ")
         http_one = await client.get("/api/agent/model-cards/example-large", headers=PM)
         assert one == http_one.json() and one["catalog_keys"] == [CATALOG_KEY]
+        small = await call("agent_get_model_card", PM_KEY, card_key="example-small")
+        assert small["benchmarks"][0]["as_of"] is None and small["pricing"]["effective_until"] == "2026-12-31"
+        assert small["domain_strengths"] == [{"domain": "review", "title": "Code review", "role": "default", "note": None}]
         assert "agent_resource_not_found" in await refusal("agent_get_model_card", PM_KEY, card_key="absent")
 
 
@@ -266,6 +272,11 @@ async def test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_ref
     invalid = await refusal("agent_create_model_card", AUTHOR_KEY, payload={**CARD, "key": "bad", "name": ""},
                             **_command("invalid"))
     assert "agent_validation_error" in invalid
+    backwards = {**CARD, "key": "backwards", "pricing": {
+        "input_per_million": 1, "output_per_million": 2, "effective_date": "2026-12-10", "effective_until": "2026-12-09"}}
+    ended = await refusal("agent_create_model_card", AUTHOR_KEY, payload=backwards, **_command("backwards"))
+    assert _detail(ended)["code"] == "agent_validation_error"
+    assert _detail(ended)["errors"] == [{"loc": ["pricing"], "type": "value_error"}]
 
 
 async def test_card_reads_refuse_the_input_http_refuses(mcp_store, operator_key):

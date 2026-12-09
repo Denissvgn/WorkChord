@@ -2,6 +2,9 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
 
 from app.schemas.scheduling_rules import (
     SchedulingRulesSchema,
@@ -21,13 +24,14 @@ def get_rules_service() -> SchedulingRulesService:
 
 
 @router.get("/scheduling-rules", response_model=SchedulingRulesResponse)
-async def get_scheduling_rules():
+async def get_scheduling_rules(db: AsyncSession = Depends(get_db)):
     """Get current scheduling rules configuration."""
     service = get_rules_service()
 
     try:
+        await service.refresh(db)
         rules_dict = service.get_rules_as_dict()
-        source = "yaml" if service.has_rules else "defaults"
+        source = service.source
 
         return SchedulingRulesResponse(
             rules=SchedulingRulesSchema(**rules_dict),
@@ -42,15 +46,15 @@ async def get_scheduling_rules():
 
 
 @router.put("/scheduling-rules", response_model=SchedulingRulesResponse)
-async def update_scheduling_rules(rules: SchedulingRulesSchema):
-    """Update scheduling rules configuration."""
+async def update_scheduling_rules(rules: SchedulingRulesSchema, db: AsyncSession = Depends(get_db)):
+    """Store the workspace-wide scheduling rules override in the database."""
     service = get_rules_service()
 
     try:
-        service.update_rules(rules.model_dump())
+        await service.save_override(db, rules.model_dump())
         return SchedulingRulesResponse(
             rules=rules,
-            source="yaml"
+            source="database"
         )
     except ValueError as e:
         raise HTTPException(
@@ -66,12 +70,12 @@ async def update_scheduling_rules(rules: SchedulingRulesSchema):
 
 
 @router.post("/scheduling-rules/reset", response_model=SchedulingRulesResponse)
-async def reset_scheduling_rules():
-    """Reset scheduling rules to default values."""
+async def reset_scheduling_rules(db: AsyncSession = Depends(get_db)):
+    """Delete the stored override so the default rules apply again."""
     service = get_rules_service()
 
     try:
-        service.reset_to_defaults()
+        await service.reset_to_defaults(db)
         rules_dict = service.get_rules_as_dict()
 
         return SchedulingRulesResponse(
