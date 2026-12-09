@@ -25,7 +25,7 @@ You are a research agent. Build one model card for <MODEL NAME> that a server wi
 ## Fields (unknown fields are rejected; prices are decimal STRINGS; dates are YYYY-MM-DD)
 
 Required:
-- key: stable lowercase id made from the model id, hyphens only. Pattern ^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$, max 120 characters. Examples: "claude-opus-5-5", "gpt-6-2-astra", "qwen4-35b-a3b".
+- key: stable lowercase id made from the model id, with hyphens as separators. Allowed characters are lowercase letters, digits, dots, hyphens and underscores; it must start and end with a letter or digit; max 120 characters. Examples: "claude-opus-5-5", "gpt-6-2-astra", "qwen4-35b-a3b".
 - name: the vendor's display name (max 255).
 - provider: the company, e.g. "Anthropic", "OpenAI", "Google", "Alibaba" (max 120).
 
