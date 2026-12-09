@@ -1,0 +1,8 @@
+[
+  "config/workflow-vocabulary.json",
+  "config/role-profile-assignment-modes.json",
+  "config/agent-team-manifest-codes.json",
+  "backend/tests/fixtures/client-contract-v1.json",
+  "backend/tests/fixtures/admin-client-contract-v1.json",
+  "backend/app/services/template_service.py"
+]
