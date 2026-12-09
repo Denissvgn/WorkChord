@@ -1707,6 +1707,8 @@ class AgentService:
         from sqlalchemy import and_, select
         from sqlalchemy.orm import selectinload
 
+        from app.services.work_metrics import effectively_deferred_ids
+
         now = utc_now()
         result = await self.db.execute(
             select(Task)
@@ -1730,7 +1732,9 @@ class AgentService:
             )
             # Postponed work is stopped until it is reactivated, and canceled or superseded work is
             # withdrawn whatever status it kept: no pipeline stage (review queue included) offers it.
-            .where(and_(Task.status.notin_(("closed", "postponed")), Task.canceled_at.is_(None), Task.is_deferred == False))
+            # Deferred work, by its own flag or a parent's, is backlog: it leaves before the row cap applies.
+            .where(and_(Task.status.notin_(("closed", "postponed")), Task.canceled_at.is_(None), Task.is_deferred == False,
+                        Task.id.notin_(effectively_deferred_ids())))
             .order_by(Task.priority.asc(), Task.id.asc())
             .limit(MAX_BOUNDED_LIST_ITEMS + 1)
         )
@@ -1741,8 +1745,8 @@ class AgentService:
                 MAX_BOUNDED_LIST_ITEMS,
             )
 
-        # Inherited deferral follows every ancestor, so a subtask of a deferred parent is effectively
-        # deferred and leaves the pipeline here, before run and assignment lookups use the task ids.
+        # The query already left out inherited deferral; this check keeps any subtask of a deferred
+        # parent out of the pipeline before run and assignment lookups use the task ids.
         from app.services.agent_work_service import AgentWorkService
         from app.services.work_metrics import effective_work_flags
 

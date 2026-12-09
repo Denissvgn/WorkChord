@@ -384,7 +384,13 @@ async def test_cross_project_commitments_and_shared_runtime_rank(dispatch_fixtur
         foreign.baseline_start_date = foreign.baseline_end_date = today
         foreign.effort_hours = 16
         await db.commit()
-    await host.dispatch("shared_capacity_overallocated", "delivery_prerequisite_unavailable", "start_assigned")
+    held = (await host.dispatch("committed_capacity_exceeded", "delivery_prerequisite_unavailable",
+                                "start_assigned"))["lanes"][0]
+    detail = held["capacity_hold"]
+    assert detail["profile_id"] == profile and detail["dates"] == [today.isoformat()]
+    assert detail["committed_effort_hours"] > detail["productive_hours"]
+    assert scenario.iterations[1] in {row["iteration_id"] for row in detail["iterations"]}
+    assert scenario.tasks["other_project"] in {row["task_id"] for row in detail["tasks"]}
     async with factory() as db:
         (await db.get(Task, scenario.tasks["other_project"])).status = "closed"
         await db.commit()
@@ -400,6 +406,20 @@ async def test_cross_project_commitments_and_shared_runtime_rank(dispatch_fixtur
     host.slots[0]["model_alias"] = "gpt-other"
     host.instance.write_text(host.instance.read_text().replace("allow_early_start=false", "allow_early_start=true"))
     await host.dispatch("runtime_binding_incompatible", "delivery_prerequisite_unavailable", "runtime_binding_incompatible")
+
+
+async def test_shared_allocation_overflow_without_commitments_keeps_allocation_hold(dispatch_fixture):
+    host, factory, scenario, lanes, provider, pred, version, today = dispatch_fixture
+    first, _, _ = lanes
+    async with factory() as db:
+        # A second full-time row for the same profile allocates beyond the day; it commits no work.
+        profile = (await db.get(AgentActor, first[1])).profile_id
+        db.add(TeamMember(name="Shared allocation", position="Engineering", profile_id=profile,
+                          iteration_id=scenario.iterations[1], availability_percent=100))
+        await db.commit()
+    held = (await host.dispatch("shared_capacity_overallocated", "delivery_prerequisite_unavailable",
+                                "start_assigned"))["lanes"][0]
+    assert "capacity_hold" not in held
 
 
 async def test_host_begins_reserved_stack_and_reconciles_paused_checkout(dispatch_fixture):
