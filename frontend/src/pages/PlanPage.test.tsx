@@ -914,7 +914,7 @@ describe('schedule and review inside Plan', () => {
     it('disables Apply with its reason while the preview lists a blocking capacity issue, and Calculate again re-enables it', async () => {
         const { preview } = scheduleWorkspace();
         services.gantt.previewSchedule.mockResolvedValueOnce({ ...preview, schedule_result: {
-            ...preview.schedule_result, capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+            ...preview.schedule_result, capacity_issues: [{ profile_id: null, code: 'capacity_profile_required', message: 'Link a profile.' }] } });
         const { user } = renderPlan();
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const apply = await screen.findByRole('button', { name: 'Apply schedule' });
@@ -957,6 +957,77 @@ describe('schedule and review inside Plan', () => {
         await user.click(apply);
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19);
         await waitFor(() => expect(stateText('schedule')).toBe('Done'));
+    });
+
+    const needsReason = 'Apply is unavailable while this schedule adds to saved commitments. Give a rebaseline reason of at least 8 characters in the field below, or resolve the capacity issues and calculate again.';
+
+    it('offers a rebaseline reason under a saved-commitment overflow and sends it with the apply', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
+            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+        const { user } = renderPlan();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        const issues = await screen.findByRole('region', { name: 'Capacity needs attention' });
+        expect(issues).toHaveTextContent('give a rebaseline reason in the field below so committed tasks take their new dates when you apply');
+        const field = within(issues).getByRole('textbox', { name: 'Rebaseline reason' });
+        expect(field).toHaveAccessibleDescription(/Write at least 8 characters/);
+        const apply = screen.getByRole('button', { name: 'Apply schedule' });
+        expect(apply).toBeDisabled();
+        expect(apply).toHaveAccessibleDescription(needsReason);
+        await user.type(field, 'short');
+        expect(apply).toBeDisabled();
+        await user.type(field, '   ');
+        expect(apply).toBeDisabled();
+        await user.clear(field);
+        await user.type(field, 'Customer moved the launch');
+        // Without a reason the button is no longer wrapped, so it is drawn anew.
+        const enabled = screen.getByRole('button', { name: 'Apply schedule' });
+        expect(enabled).toBeEnabled();
+        expect(screen.queryByText(needsReason)).not.toBeInTheDocument();
+        await user.click(enabled);
+        expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19, 'Customer moved the launch');
+        await waitFor(() => expect(stateText('schedule')).toBe('Done'));
+    });
+
+    it('keeps Apply disabled for another blocking issue when a rebaseline reason is given', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result, capacity_issues: [
+            commitmentIssue('committed_capacity_exceeded'),
+            { profile_id: 4, code: 'supplier_quota_overcommitted', message: 'Quota overcommitted.' },
+        ] } });
+        const { user } = renderPlan();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        await user.type(await screen.findByRole('textbox', { name: 'Rebaseline reason' }), 'Customer moved the launch');
+        const apply = screen.getByRole('button', { name: 'Apply schedule' });
+        expect(apply).toBeDisabled();
+        expect(apply).toHaveAccessibleDescription('Apply is unavailable while the calculated schedule lists capacity issues that would refuse it. Resolve them, then calculate again.');
+    });
+
+    it('offers the rebaseline reason after a refused apply names a saved-commitment overflow, in Russian too, and keeps it for the next apply', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.schedule.mockRejectedValueOnce({ response: { status: 409, data: { detail: { code: 'committed_capacity_exceeded', message: 'Server sentence.',
+            capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } } } });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderPlan();
+            await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
+            await user.click(await screen.findByRole('button', { name: 'Применить расписание' }));
+            const issues = await screen.findByRole('region', { name: 'Мощность требует внимания' });
+            expect(issues).toHaveTextContent('укажите причину пересмотра базового плана в поле ниже');
+            const field = within(issues).getByRole('textbox', { name: 'Причина пересмотра базового плана' });
+            expect(field).toHaveAccessibleDescription(/Напишите не меньше 8 символов/);
+            await user.type(field, 'Заказчик перенёс запуск');
+            services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
+                capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+            await user.click(screen.getByRole('button', { name: 'Рассчитать расписание' }));
+            const apply = await screen.findByRole('button', { name: 'Применить расписание' });
+            expect(screen.getByRole('textbox', { name: 'Причина пересмотра базового плана' })).toHaveValue('Заказчик перенёс запуск');
+            expect(apply).toBeEnabled();
+            await user.click(apply);
+            expect(services.gantt.schedule).toHaveBeenLastCalledWith(1, 7, 19, 'Заказчик перенёс запуск');
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('lists a task without dates with the exact reason text returned by the server', async () => {
