@@ -471,6 +471,13 @@ but no registry digest. Start any scratch twin from the image IDs in this
 record. Writing a record again archives the previous one under
 `.runtime/autonomy/deployments/`.
 
+Later upgrades of this instance need no `--replaces-project`: the acceptance
+script records the running images before it builds or stops anything, and the
+new record names that snapshot as the deployment it replaces. A record that
+does not match the running containers is reported with a warning and marked
+`"stale": true` in the replaced block, without stopping the upgrade; see the
+[acceptance runbook](self-hosted-server-acceptance.md).
+
 Then:
 
 1. Point every reader of the sink at `$NEW_SINK` (or start it from

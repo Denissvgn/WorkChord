@@ -270,6 +270,19 @@ if [ "$isolated" = "true" ]; then
     rm "$runtime_dir/resolved.compose.json"
 fi
 compose config --quiet
+# Record the images that run now, before the build and the stop replace them,
+# so the deployment record names the deployment that was actually replaced.
+# A failure only loses that detail; the upgrade continues.
+pre_upgrade_snapshot="$runtime_dir/pre-upgrade-snapshot.json"
+rm -f "$pre_upgrade_snapshot"
+if ! python3 "$script_dir/write_deployment_record.py" \
+    --folder "$repository_root" \
+    --project "$project_name" \
+    --output "$runtime_dir/deployment-record.json" \
+    --snapshot "$pre_upgrade_snapshot"; then
+    rm -f "$pre_upgrade_snapshot"
+    echo "Could not record the running images before the upgrade; the deployment record will name the previous record instead." >&2
+fi
 if [ "$isolated" = "true" ]; then compose pull postgres; fi
 compose pull openbao evidence-store evidence-store-bootstrap valkey $identity_services
 compose build backend frontend
@@ -317,7 +330,8 @@ compose run --rm --no-deps autonomy-acceptance \
 mv "$pending_host_path" "$report_dir/latest.json"
 
 # Rewrite the deployment record of this instance now that the receipt is
-# verified and in place. The previous record is kept as the one it replaces.
+# verified and in place. It names the snapshot taken before the upgrade as the
+# deployment it replaces; the previous record is archived.
 # A failure is reported like a deployment that could not be recorded on its
 # release: the deployment is running and accepted, only the record is missing.
 deployment_record_failed=false
@@ -340,6 +354,9 @@ set -- "$@" \
     --credential-sink "${WORKCHORD_CREDENTIAL_SINK_HOST_DIR:-$runtime_dir/credential-sink}" \
     --output "$runtime_dir/deployment-record.json" \
     --receipt "$report_dir/latest.json"
+if [ -f "$pre_upgrade_snapshot" ]; then
+    set -- "$@" --replaces-snapshot "$pre_upgrade_snapshot"
+fi
 if ! python3 "$script_dir/write_deployment_record.py" "$@"; then
     deployment_record_failed=true
     echo "The deployment was accepted but its deployment record was not written." >&2

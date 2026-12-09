@@ -97,11 +97,10 @@ def test_record_describes_the_replaced_project_and_archives_an_existing_record(t
     assert first['replaces']['compose_project'] == 'old' and first['replaces']['source_revision'] == 'a79d60b8c'
     assert first['replaces']['services'][0]['image_id'] == 'sha256:bbb'
     assert first['replaces']['volumes'] == ['old_workchord_postgresql18_data']
-    # A second record replaces the first one and archives it.
+    # A rerun on the same stack archives the first record but does not name it as replaced.
     record.main(arguments)
     second = json.loads(output.read_text())
-    assert second['replaces']['kind'] == 'record' and second['replaces']['compose_project'] == 'workchord-server'
-    assert second['replaces']['source_revision'] == '1234567890abcdef'
+    assert second['replaces'] == first['replaces']
     assert len(list((tmp_path / 'deployments').glob('*.json'))) == 1
 
 
@@ -270,10 +269,12 @@ def test_record_names_the_accepted_receipt_and_keeps_the_previous_record_as_repl
     first = json.loads(output.read_text())
     assert first['acceptance_receipt'] == {'path': str(receipt.resolve()), 'receipt_digest': digest,
         'decision': 'SELF-HOSTED-SERVER-ACCEPTED', 'source_revision': 'a' * 40}
-    record.main(arguments)
+    # A rerun without --receipt on the unchanged stack keeps the receipt and replaces nothing new.
+    rerun = [item for item in arguments if item not in ('--receipt', str(receipt))]
+    record.main(rerun)
     second = json.loads(output.read_text())
-    assert second['replaces']['kind'] == 'record'
-    assert second['replaces']['recorded_at'] == first['written_at']
+    assert second['acceptance_receipt'] == first['acceptance_receipt']
+    assert second['replaces'] is None
     assert list((output.parent / 'deployments').iterdir())
 
 
@@ -290,3 +291,98 @@ def test_record_refuses_a_receipt_that_is_not_accepted_or_was_changed(tmp_path, 
     with pytest.raises(ValueError, match='digest does not match'):
         record.main([*base, '--receipt', str(changed)])
     assert not output.exists()
+
+
+def _running(monkeypatch, image):
+    """A one-service stack whose backend runs image 'abc' (sha256:aaa) or 'def' (sha256:bbb)."""
+    rows = [{'ContainerName': 'workchord-server-backend-1', 'Repository': 'workchord-backend', 'Tag': 'x', 'ID': image}]
+    containers = {'workchord-server-backend-1': {'Name': '/workchord-server-backend-1', 'Image': image,
+        'Config': {'Image': 'workchord-backend:x', 'Labels': {record.SERVICE_LABEL: 'backend'}}}}
+    monkeypatch.setattr(record, 'docker', _fake_docker(rows, containers, ['workchord-server_workchord_postgresql18_data']))
+
+
+def _record_arguments(folder, tmp_path, output):
+    return ['--folder', str(folder), '--env-file', str(tmp_path / 'server.env'), '--operator', 'ops',
+        '--credential-sink', str(tmp_path / 'sink'), '--output', str(output)]
+
+
+def test_snapshot_taken_before_an_upgrade_is_named_as_the_replaced_deployment(tmp_path, monkeypatch, capsys):
+    folder = _folder(tmp_path)
+    monkeypatch.setattr(record, 'git', _git)
+    output = tmp_path / 'record' / 'deployment-record.json'
+    snapshot = tmp_path / 'record' / 'pre-upgrade-snapshot.json'
+    arguments = _record_arguments(folder, tmp_path, output)
+    _running(monkeypatch, 'def')
+    record.main(arguments)
+    old = json.loads(output.read_text())
+    record.main(['--folder', str(folder), '--output', str(output), '--snapshot', str(snapshot)])
+    taken = json.loads(snapshot.read_text())
+    assert taken['kind'] == 'snapshot' and taken['compose_project'] == 'workchord-server'
+    assert taken['services'][0]['image_id'] == 'sha256:bbb'
+    assert taken['source_revision'] == old['source']['revision'] and taken['workchord_version'] == '9.9.9'
+    assert 'Warning' not in capsys.readouterr().err
+    _running(monkeypatch, 'abc')
+    record.main(arguments + ['--replaces-snapshot', str(snapshot)])
+    new = json.loads(output.read_text())
+    replaced = new['replaces']
+    assert replaced['kind'] == 'snapshot' and replaced['taken_at'] == taken['taken_at']
+    assert replaced['compose_project'] == 'workchord-server'
+    assert [item['image_id'] for item in replaced['services']] == ['sha256:bbb']
+    assert replaced['volumes'] == ['workchord-server_workchord_postgresql18_data']
+    assert 'stale' not in replaced and 'Warning' not in capsys.readouterr().err
+    # The flags override what the snapshot says.
+    record.main(arguments + ['--replaces-snapshot', str(snapshot), '--replaces-revision', 'feedbeef', '--replaces-version', '1.0.0'])
+    overridden = json.loads(output.read_text())['replaces']
+    assert overridden['kind'] == 'snapshot'
+    assert (overridden['source_revision'], overridden['workchord_version']) == ('feedbeef', '1.0.0')
+
+
+def test_snapshot_of_the_stack_running_now_or_of_nothing_replaces_nothing_new(tmp_path, monkeypatch):
+    folder = _folder(tmp_path)
+    monkeypatch.setattr(record, 'git', _git)
+    output = tmp_path / 'deployment-record.json'
+    snapshot = tmp_path / 'snapshot.json'
+    monkeypatch.setattr(record, 'docker', _fake_docker([], {}))
+    record.main(['--folder', str(folder), '--output', str(output), '--snapshot', str(snapshot)])
+    assert json.loads(snapshot.read_text())['services'] == [] and not output.exists()
+    _running(monkeypatch, 'abc')
+    arguments = _record_arguments(folder, tmp_path, output) + ['--replaces-snapshot', str(snapshot)]
+    record.main(arguments)
+    assert json.loads(output.read_text())['replaces'] is None
+    record.main(['--folder', str(folder), '--output', str(output), '--snapshot', str(snapshot)])
+    record.main(arguments)
+    assert json.loads(output.read_text())['replaces'] is None
+
+
+def test_a_record_that_does_not_match_the_running_containers_is_marked_stale(tmp_path, monkeypatch, capsys):
+    folder = _folder(tmp_path)
+    monkeypatch.setattr(record, 'git', _git)
+    output = tmp_path / 'deployment-record.json'
+    arguments = _record_arguments(folder, tmp_path, output)
+    _running(monkeypatch, 'def')
+    record.main(arguments)
+    old = json.loads(output.read_text())
+    _running(monkeypatch, 'abc')
+    # A snapshot of containers that the record does not describe warns and leaves the revision unknown.
+    snapshot = tmp_path / 'snapshot.json'
+    record.main(['--folder', str(folder), '--output', str(output), '--snapshot', str(snapshot)])
+    assert 'does not match the running containers' in capsys.readouterr().err
+    assert json.loads(snapshot.read_text())['source_revision'] is None
+    # Without a snapshot the record is the replaced source: warned about, marked stale, and still written.
+    record.main(arguments + ['--replaces-revision', 'feedbeef', '--replaces-version', '1.0.0'])
+    assert 'marked stale' in capsys.readouterr().err
+    new = json.loads(output.read_text())
+    replaced = new['replaces']
+    assert replaced['kind'] == 'record' and replaced['stale'] is True
+    assert replaced['recorded_at'] == old['written_at']
+    assert [item['image_id'] for item in replaced['services']] == ['sha256:bbb']
+    assert (replaced['source_revision'], replaced['workchord_version']) == ('feedbeef', '1.0.0')
+    assert new['services'][0]['image_id'] == 'sha256:aaa'
+
+
+def test_acceptance_script_snapshots_before_the_build_and_names_the_snapshot(tmp_path):
+    script = (Path(record.__file__).with_name('accept_self_hosted.sh')).read_text()
+    snapshot = script.index('--snapshot "$pre_upgrade_snapshot"')
+    assert snapshot < script.index('compose build backend frontend')
+    assert snapshot < script.index('compose stop frontend delivery-worker backend')
+    assert script.index('--replaces-snapshot "$pre_upgrade_snapshot"') > script.index('compose build backend frontend')
