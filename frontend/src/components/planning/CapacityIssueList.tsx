@@ -78,8 +78,9 @@ export const CapacityIssueList = ({ issues, onIterationClosed, readOnlyReason, r
                     <p>{t('planSchedule.commitmentConflict', { profile, ranges: ranges.join(', ') })}</p>
                     {held && <p>{t('planSchedule.commitmentHeldBy', { tasks: held })}</p>}
                     {Boolean(issue.hidden_task_count) && <p>{t('planSchedule.capacityHidden', { count: issue.hidden_task_count })}</p>}
-                    <p>{t(rebaselineField ? 'planSchedule.commitmentRemedy' : 'planSchedule.commitmentRemedyWithoutReason')}</p>
-                    {index === firstOverflow && rebaselineField}
+                    <p>{t(!rebaselineField ? 'planSchedule.commitmentRemedyWithoutReason'
+                        : index === firstOverflow ? 'planSchedule.commitmentRemedy' : 'planSchedule.commitmentRemedyFieldAbove')}</p>
+                    {index === firstOverflow && rebaselineField && <div className="pt-2">{rebaselineField}</div>}
                 </li>;
             }
             if (issue.code !== 'shared_capacity_overallocated' || ranges.length === 0) return <li key={index}>{issue.message}</li>;

@@ -155,6 +155,7 @@ describe('CapacityIssueList', () => {
         expect(within(items[0]).getByRole('textbox', { name: 'Reason' })).toBeInTheDocument();
         expect(within(items[1]).queryByRole('textbox')).not.toBeInTheDocument();
         expect(items[0]).toHaveTextContent('give a rebaseline reason in the field below so committed tasks take their new dates when you apply');
+        expect(items[1]).toHaveTextContent('give a rebaseline reason in the field above so committed tasks take their new dates when you apply');
     });
 
     it('says saved commitments that predate the schedule do not stop it', () => {
