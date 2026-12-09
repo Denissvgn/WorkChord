@@ -99,8 +99,8 @@ can change more than one member at once.
 Start from
 [`config/examples/agent-team-master.json`](../config/examples/agent-team-master.json).
 Replace deployment-specific URLs, runtime references, and model catalog keys.
-The JSON Schema is generated at
-`docs/contracts/agent-team-master-v1.schema.json`.
+The JSON Schema is not committed; generate it on demand with
+`.venv/bin/python scripts/generate_agent_team_contract.py --output <path>`.
 
 ### Start from the current team or a template
 
@@ -521,8 +521,9 @@ credential values; runtime references are read through the topology read above:
   > /secure/operator/agent-team-setup-report.json
 ```
 
-The report conforms to `agent-team-setup-report-v1`; its generated JSON Schema
-is `docs/contracts/agent-team-setup-report-v1.schema.json`. Use `status` when an
+The report conforms to `agent-team-setup-report-v1`; generate its JSON Schema on
+demand with `.venv/bin/python scripts/generate_agent_team_report_contract.py --output <path>`.
+Use `status` when an
 authorized operator needs the per-member reconciliation and runtime-handoff
 view. Neither projection claims task-contextual availability.
 

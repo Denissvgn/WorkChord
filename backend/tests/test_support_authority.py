@@ -5,7 +5,10 @@ import pytest
 
 from app.config import get_settings
 from app.main import app
-from tests.support.authority import TEST_AUTHORITY_HEADER, as_authority, http_authority_override  # noqa: F401
+from app.models.agent import AgentActor
+from tests.support.authority import (  # noqa: F401
+    TEST_AUTHORITY_HEADER, as_authority, http_authority_override, mint_agent_key,
+)
 from tests.test_delivery_scenarios import delivery_store
 
 __all__ = ["delivery_store"]
@@ -56,3 +59,43 @@ async def test_the_helper_refuses_to_run_without_its_fixture():
     async with _client() as client:
         with pytest.raises(RuntimeError, match="http_authority_override"):
             as_authority(client, "human")
+
+
+@pytest.mark.usefixtures("http_authority_override", "managed_workspace")
+async def test_an_agent_key_reaches_a_route_that_authenticates_it_in_a_dependency(delivery_store):
+    factory, scenario, _ = delivery_store
+    actor_id = scenario.actors[0]
+    async with factory() as db:
+        key = await mint_agent_key(db, actor_id)
+    async with _client() as client:
+        without_key = as_authority(client, "agent", scopes={"assignments:read"})
+        missing = await without_key.get("/api/agent/me/runs")
+        assert missing.status_code == 401 and missing.json()["detail"] == "Missing X-Agent-API-Key header"
+
+        # The key authenticates the stored actor, whose own scopes decide in the service.
+        keyed = as_authority(client, "agent", scopes={"assignments:read"}, actor_id=actor_id, agent_key=key)
+        assert keyed.headers["X-Agent-API-Key"] == key
+        refused = await keyed.get("/api/agent/me/runs")
+        assert refused.status_code == 403, refused.text
+        assert refused.json()["detail"]["message"] == "Missing required scope; expected one of: assignments:read, runs:write"
+        async with factory() as db:
+            (await db.get(AgentActor, actor_id)).scopes = '["assignments:read"]'
+            await db.commit()
+        runs = await keyed.get("/api/agent/me/runs")
+        assert runs.status_code == 200 and runs.json() == []
+
+        wrong = as_authority(client, "agent", scopes={"assignments:read"}, agent_key="not-a-key")
+        rejected = await wrong.get("/api/agent/me/runs")
+        assert rejected.status_code == 401 and rejected.json()["detail"] == "Invalid or disabled agent API key"
+
+
+@pytest.mark.usefixtures("http_authority_override")
+async def test_an_agent_key_is_only_for_an_agent_and_minting_needs_an_actor(delivery_store):
+    factory, _scenario, _ = delivery_store
+    async with _client() as client:
+        with pytest.raises(TypeError, match="agent_key is for an agent authority"):
+            as_authority(client, "human", agent_key="key")
+        assert "X-Agent-API-Key" not in as_authority(client, "agent").headers
+    async with factory() as db:
+        with pytest.raises(LookupError, match="no agent actor"):
+            await mint_agent_key(db, 987654)

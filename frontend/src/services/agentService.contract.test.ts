@@ -1,0 +1,132 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AgentCommandMetadata, AgentTeamMaster, AgentTeamPlan } from '../types/agent';
+import { callFromAxiosArgs, contractViolations, expectContractCall, loadContract, type ContractCall } from '../test/apiContract';
+import { agentService } from './agentService';
+
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() }));
+vi.mock('./api', () => ({ default: api }));
+
+const contract = loadContract('admin-client-contract-v1');
+type Method = keyof typeof api;
+
+beforeEach(() => {
+    for (const mock of Object.values(api)) mock.mockReset().mockResolvedValue({ data: {} });
+});
+
+/** The single request the service sent, in the shape the contract check reads. */
+const sentCall = (): ContractCall => {
+    const used = (Object.keys(api) as Method[]).filter((method) => api[method].mock.calls.length > 0);
+    expect(used).toHaveLength(1);
+    expect(api[used[0]].mock.calls).toHaveLength(1);
+    return callFromAxiosArgs(used[0], api[used[0]].mock.calls[0]);
+};
+
+const digest = 'a'.repeat(64);
+const member = (role: 'pm' | 'worker' | 'verifier', key: string) => ({
+    actor_key: key,
+    actor_name: key,
+    display_name: `Agent ${key}`,
+    role,
+    scope_preset: `${role}-v1`,
+    profile_key: `${key}-profile`,
+    skill_package: { name: `workchord-${role}`, version: '1.2.0', sha256: digest },
+    assignment_modes: role === 'verifier' ? ['verification'] : ['execution'],
+    model_binding_keys: ['standard-code'],
+    default_model_binding_key: 'standard-code',
+    runtime_ref: `runtime://${key}`,
+    credential_ref: `secret://${key}`,
+});
+
+const manifest = {
+    schema_version: 'agent-team-master-v1',
+    topology_key: 'delivery-team',
+    server_url: 'https://workchord.example.test',
+    credential_sink_ref: 'secret://team',
+    required_server_features: ['agent-team-master-v1'],
+    readiness_policy: { minimum_execution_workers: 1 },
+    controller: member('pm', 'planner'),
+    workers: [member('worker', 'builder')],
+    verifiers: [member('verifier', 'checker')],
+} as unknown as AgentTeamMaster;
+
+const plan = { expected_topology_revision: 3, plan_digest: digest } as unknown as AgentTeamPlan;
+const metadata: AgentCommandMetadata = { idempotencyKey: 'team-apply-1', rationale: 'Apply the reviewed team plan.', correlationId: 'corr-1' };
+
+type Case = { name: string; send: () => Promise<unknown>; method: string; url: string };
+
+const cases: Case[] = [
+    { name: 'reads the team status', send: () => agentService.getAgentTeamStatus(), method: 'get', url: '/agent/team-setup/status' },
+    { name: 'reads the status of one topology', send: () => agentService.getAgentTeamStatus('delivery-team'), method: 'get', url: '/agent/team-setup/status' },
+    { name: 'reads the starting points', send: () => agentService.getAgentTeamStartingPoints(), method: 'get', url: '/agent/team-setup/starting-points' },
+    { name: 'validates a manifest', send: () => agentService.validateAgentTeamMaster(manifest), method: 'post', url: '/agent/team-setup/validate' },
+    { name: 'plans without a topology key', send: () => agentService.planAgentTeamMaster(manifest, 0), method: 'post', url: '/agent/team-setup/plan' },
+    { name: 'plans for a named topology', send: () => agentService.planAgentTeamMaster(manifest, 3, 'delivery-team'), method: 'post', url: '/agent/team-setup/plan' },
+    { name: 'applies one confirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', true, metadata), method: 'post', url: '/agent/team-setup/apply' },
+    { name: 'applies one unconfirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', false, metadata), method: 'post', url: '/agent/team-setup/apply' },
+    {
+        name: 'applies several safe actions',
+        send: () => agentService.applyAgentTeamActions(manifest, plan, ['update-profile:builder', 'update-profile:checker'], metadata),
+        method: 'post', url: '/agent/team-setup/apply',
+    },
+    {
+        name: 'acknowledges a changed runtime identity',
+        send: () => agentService.acknowledgeRuntimeIdentityChange(
+            'builder', { topologyKey: 'delivery-team', previousInstanceId: 'host-a:1', acknowledgedInstanceId: 'host-b:2' }, metadata,
+        ),
+        method: 'post', url: '/agent/team-setup/members/builder/runtime-identity/acknowledge-change',
+    },
+    {
+        name: 'acknowledges a change to a runtime that sent no identity',
+        send: () => agentService.acknowledgeRuntimeIdentityChange(
+            'builder', { topologyKey: null, previousInstanceId: 'host-a:1', acknowledgedInstanceId: null }, metadata,
+        ),
+        method: 'post', url: '/agent/team-setup/members/builder/runtime-identity/acknowledge-change',
+    },
+];
+
+describe('team-setup calls match the admin client contract', () => {
+    it.each(cases)('$name', async ({ send, method, url }) => {
+        await send();
+        const call = sentCall();
+        expect({ method: call.method, url: call.url }).toEqual({ method, url });
+        expectContractCall(contract, call);
+    });
+});
+
+describe('the contract check on team-setup calls', () => {
+    const applyBody = {
+        manifest, expected_topology_revision: 3, plan_digest: digest, approved_action_ids: ['a'], confirmed_action_ids: [],
+    };
+    const headers = { 'Idempotency-Key': 'k', 'X-Agent-Rationale': 'r', 'X-Correlation-ID': 'c' };
+
+    it('reports a path the contract does not declare', () => {
+        expect(contractViolations(contract, { method: 'post', url: '/agent/team-setup/applies', data: applyBody, headers })).toEqual([
+            'POST /api/agent/team-setup/applies: no contract route matches this path',
+        ]);
+    });
+
+    it('reports a body field the route does not accept', () => {
+        expect(contractViolations(contract, { method: 'post', url: '/agent/team-setup/apply', data: { ...applyBody, digest }, headers }))
+            .toEqual([expect.stringContaining('POST /api/agent/team-setup/apply body: field `digest` is not accepted')]);
+        expect(contractViolations(contract, {
+            method: 'post', url: '/agent/team-setup/plan', data: { manifest, topology_revision: 3 },
+        })).toEqual([
+            'POST /api/agent/team-setup/plan body: required field `expected_topology_revision` is missing',
+            'POST /api/agent/team-setup/plan body: revision field `topology_revision` is not accepted; the route takes `expected_topology_revision`',
+        ]);
+    });
+
+    it('reports a query parameter the route does not declare', () => {
+        expect(contractViolations(contract, { method: 'get', url: '/agent/team-setup/status', params: { topology: 'x' } })).toEqual([
+            'GET /api/agent/team-setup/status: query parameter `topology` is not declared (declared: topology_key)',
+        ]);
+    });
+
+    it('reports a command header the route requires', () => {
+        const partial = { 'Idempotency-Key': 'k', 'X-Agent-Rationale': 'r' };
+        expect(contractViolations(contract, { method: 'post', url: '/agent/team-setup/apply', data: applyBody, headers: partial })).toEqual([
+            'POST /api/agent/team-setup/apply: required header `X-Correlation-ID` is missing',
+        ]);
+        expect(contractViolations(contract, { method: 'post', url: '/agent/team-setup/apply', data: applyBody, headers })).toEqual([]);
+    });
+});

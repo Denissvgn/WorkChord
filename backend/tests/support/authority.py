@@ -23,21 +23,32 @@ Interface::
         test.
 
     as_authority(client, kind="human", *, scopes=(), project_roles=None,
-                 workspace_role=None, principal_id=None, **fields) -> AuthorityClient
+                 workspace_role=None, principal_id=None, agent_key=None,
+                 **fields) -> AuthorityClient
         Builds a real ``app.authority.Authority`` (``project_roles`` becomes its
         ``projects``, ``scopes`` a frozenset, ``fields`` any other Authority field
         such as ``profile_id``, ``read_only`` or ``local``) and registers it. Pass
         an existing ``Authority`` as ``kind`` to send that one unchanged; the other
-        arguments must then be left out. Raises ``RuntimeError`` when the fixture
-        is not active.
+        Authority arguments must then be left out. ``agent_key``, for an agent
+        authority only, is a real agent key the wrapper also sends as
+        ``X-Agent-API-Key``, so a route that authenticates the key in a
+        dependency (``get_agent_actor``) reaches the actor and its own service
+        checks. Raises ``RuntimeError`` when the fixture is not active.
+
+    await mint_agent_key(db, actor_id) -> str
+        Gives an existing ``AgentActor`` a new key the way the delivery scenario
+        does: stores its hash on the actor, replacing the actor's current key,
+        commits the session and returns the plain key for ``agent_key``. Raises
+        ``LookupError`` for an unknown actor.
 
     AuthorityClient
         Wraps ``client`` (any ``httpx.AsyncClient`` on the app) and adds the
-        header to each call: ``request``, ``get``, ``head``, ``options``,
-        ``post``, ``put``, ``patch`` and ``delete`` take the same arguments as the
-        client's methods. ``authority`` is the registered Authority and
-        ``headers`` the header to pass by hand. Several wrappers share one client,
-        so a test switches authority per call.
+        header, and the agent key when one was given, to each call: ``request``,
+        ``get``, ``head``, ``options``, ``post``, ``put``, ``patch`` and
+        ``delete`` take the same arguments as the client's methods.
+        ``authority`` is the registered Authority and ``headers`` the headers to
+        pass by hand. Several wrappers share one client, so a test switches
+        authority per call.
 
 What the helper bypasses: everything ``resolve_http_identity`` does to turn
 credentials into an authority. No API key, admin key, session cookie or bearer
@@ -57,6 +68,12 @@ step-up for sensitive admin writes), route dependencies such as
 authorization on ``db.info["authority"]``. ``/auth/me`` and the other identity
 routes that import the resolver by name are not affected. A test of credential
 handling itself must send real credentials and not use this helper.
+
+With ``agent_key``, the request authority is still the registered one, not the
+actor the key belongs to: the key only reaches dependencies that read
+``X-Agent-API-Key`` themselves. Those authenticate the key for real (an unknown,
+disabled or inactive actor is refused) and the service checks that follow use
+the actor's own stored scopes, which the ``scopes`` given here do not change.
 """
 
 from __future__ import annotations
@@ -71,9 +88,12 @@ import pytest
 
 from app import http_authority
 from app.authority import Authority
+from app.models.agent import AgentActor
+from app.services.agent_service import hash_api_key
 
 TEST_AUTHORITY_HEADER = "X-Test-Authority"
 """The request header whose value names a registered test authority."""
+AGENT_KEY_HEADER = "X-Agent-API-Key"
 
 _registered: dict[str, Authority] = {}
 
@@ -108,10 +128,12 @@ def http_authority_override(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 class AuthorityClient:
     """A client wrapper that sends every request as one registered authority."""
 
-    def __init__(self, client: httpx.AsyncClient, authority: Authority, key: str):
+    def __init__(self, client: httpx.AsyncClient, authority: Authority, key: str, agent_key: str | None = None):
         self.client = client
         self.authority = authority
         self.headers = {TEST_AUTHORITY_HEADER: key}
+        if agent_key is not None:
+            self.headers[AGENT_KEY_HEADER] = agent_key
 
     async def request(self, method: str, url: str, *, headers: Mapping[str, str] | None = None,
                       **kwargs: Any) -> httpx.Response:
@@ -141,7 +163,7 @@ class AuthorityClient:
 
 def as_authority(client: httpx.AsyncClient, kind: str | Authority = "human", *, scopes: Iterable[str] = (),
                  project_roles: Mapping[int, str] | None = None, workspace_role: str | None = None,
-                 principal_id: int | None = None, **fields: Any) -> AuthorityClient:
+                 principal_id: int | None = None, agent_key: str | None = None, **fields: Any) -> AuthorityClient:
     """Wrap ``client`` so its requests resolve to this authority; see the module docstring."""
     if http_authority.resolve_http_identity is not _resolve_test_authority:
         raise RuntimeError("as_authority needs the http_authority_override fixture in this test")
@@ -152,6 +174,19 @@ def as_authority(client: httpx.AsyncClient, kind: str | Authority = "human", *, 
     else:
         authority = Authority(principal_id, kind, workspace_role=workspace_role, projects=dict(project_roles or {}),
                               scopes=frozenset(scopes), **fields)
+    if agent_key is not None and authority.kind != "agent":
+        raise TypeError("agent_key is for an agent authority")
     key = uuid4().hex
     _registered[key] = authority
-    return AuthorityClient(client, authority, key)
+    return AuthorityClient(client, authority, key, agent_key)
+
+
+async def mint_agent_key(db: Any, actor_id: int) -> str:
+    """Give an existing agent actor a new key and return it; see the module docstring."""
+    actor = await db.get(AgentActor, actor_id)
+    if actor is None:
+        raise LookupError(f"no agent actor {actor_id}")
+    key = f"test-agent-key-{uuid4().hex}"
+    actor.api_key_hash = hash_api_key(key)
+    await db.commit()
+    return key

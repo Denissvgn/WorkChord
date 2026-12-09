@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 /**
  * Checks a request the API client sends against a client contract that the backend exports
  * (`scripts/generate_client_contract.py`): the route and method exist, path and query parameters are
- * declared, and the body names every required field and no field the route does not accept. A body
- * field the server does not declare is reported, so a misspelt revision such as `revision` in place of
- * `expected_revision` fails instead of being dropped or refused at run time.
+ * declared, every header the route requires is sent, and the body names every required field and no field
+ * the route does not accept. A body field the server does not declare is reported, so a misspelt revision
+ * such as `revision` in place of `expected_revision` fails instead of being dropped or refused at run time.
  */
 
 type Schema = {
@@ -37,6 +37,8 @@ export type ContractCall = {
     url: string;
     data?: unknown;
     params?: Record<string, unknown>;
+    /** Headers the call itself sets; a header the route requires must be among them. */
+    headers?: Record<string, unknown>;
 };
 
 const API_BASE = '/api';
@@ -54,12 +56,15 @@ const BODY_METHODS = new Set(['post', 'put', 'patch']);
 export const callFromAxiosArgs = (method: string, args: unknown[]): ContractCall => {
     const lower = method.toLowerCase();
     const [url, second, third] = args as [string, unknown, unknown];
-    const config = (BODY_METHODS.has(lower) ? third : second) as { params?: Record<string, unknown>; data?: unknown } | undefined;
+    const config = (BODY_METHODS.has(lower) ? third : second) as
+        | { params?: Record<string, unknown>; data?: unknown; headers?: Record<string, unknown> }
+        | undefined;
     return {
         method: lower,
         url,
         data: BODY_METHODS.has(lower) ? second : config?.data,
         params: config?.params,
+        headers: config?.headers,
     };
 };
 
@@ -130,7 +135,7 @@ const objectViolations = (contract: ApiContract, schema: Schema, value: unknown,
     if (schema.properties && !schema.additionalProperties) {
         const accepted = Object.keys(properties);
         for (const field of sent.filter((key) => !(key in properties))) {
-            const revisions = accepted.filter((name) => name.includes('revision'));
+            const revisions = accepted.filter((name) => name.includes('revision') || name.includes('version'));
             problems.push(field.includes('revision') || field.includes('version')
                 ? `${where}: revision field \`${field}\` is not accepted; the route takes ${revisions.length ? revisions.map((name) => `\`${name}\``).join(', ') : 'no revision field'}`
                 : `${where}: field \`${field}\` is not accepted (accepted: ${accepted.join(', ')})`);
@@ -170,6 +175,12 @@ export const contractViolations = (contract: ApiContract, call: ContractCall): s
     }
     for (const parameter of declared.values()) {
         if (parameter.required && !(parameter.name in query)) problems.push(`${label}: required query parameter \`${parameter.name}\` is missing`);
+    }
+    const sentHeaders = new Set(Object.entries(call.headers ?? {})
+        .filter(([, value]) => value !== undefined && value !== '')
+        .map(([name]) => name.toLowerCase()));
+    for (const parameter of parameters.filter((item) => item.in === 'header' && item.required)) {
+        if (!sentHeaders.has(parameter.name.toLowerCase())) problems.push(`${label}: required header \`${parameter.name}\` is missing`);
     }
     const bodySchema = operation.requestBody?.content?.['application/json']?.schema;
     if (call.data === undefined) {
