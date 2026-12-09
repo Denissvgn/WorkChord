@@ -52,3 +52,24 @@ class DatabaseShards(unittest.TestCase):
                 self.assertEqual(results["heavy"] + results["rest"], results["all"])
                 expected = hashlib.sha256(json.dumps(partition, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
                 self.assertEqual(manifests, [expected, expected])
+
+    def test_a_shard_refuses_parallel_workers(self):
+        try:
+            import xdist  # noqa: F401
+        except ImportError:
+            self.skipTest("pytest-xdist is not installed")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            helpers = root / "support"
+            helpers.mkdir()
+            (helpers / "__init__.py").touch()
+            shutil.copyfile(ROOT / "backend/tests/support/database_shards.py", helpers / "database_shards.py")
+            (root / "test_case.py").write_text("def test_case(): pass\n")
+            result = subprocess.run(
+                [sys.executable, "-m", "pytest", "-q", "-n", "2", "-p", "support.database_shards",
+                 "--database-shard", "rest", "--shard-manifest", str(root / "shard.json")],
+                cwd=root, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+            self.assertIn("--database-shard runs in one process", result.stderr)
+            self.assertFalse((root / "shard.json").exists())

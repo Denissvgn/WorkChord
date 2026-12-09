@@ -1306,7 +1306,6 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path):
                "steps": [{"uses": CHECKOUT},
                          {"uses": PYTHON, "with": {"python-version": platform.python_version(),
                                                    "cache-dependency-path": "test.lock"}},
-                         {"run": "python -m pip install --no-index --no-deps -r test.lock"},
                          {"run": "python scripts/ci/run_disposable_checks.py --scope ${{ matrix.scope }}"
                                  f" --timeout-seconds 60 --output {dest}"},
                          {"uses": UPLOAD, "with": {"path": dest, "if-no-files-found": "error"}}]}

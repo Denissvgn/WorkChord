@@ -2,7 +2,7 @@
 
 import asyncio
 import importlib
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -166,8 +166,6 @@ def _refused(response, code):
 async def test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amounts(delivery_store, clock,
                                                                                     operator_key):
     factory, scenario, _ = delivery_store
-    # Begin stamps each run with the real time, so this test runs on the real clock.
-    clock.set(datetime.now(UTC).replace(microsecond=0) + timedelta(minutes=1))
     ids, assignments, pm_id = await _work_store(factory, scenario, tasks=("first", "second", "third"))
     worker, legacy = scenario.actors
     account_id = await _api_account(factory, [worker, legacy])
@@ -198,6 +196,8 @@ async def test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amou
         # Run start reserves min(expected 30, allocation left 50, total left 100).
         first = await _begin_next(client, scenario, "begin-first")
         assert first["task"]["id"] == ids["first"]
+        async with factory() as db:
+            assert as_utc((await db.get(AgentRun, first["run"]["id"])).started_at) == NOW
         month = await _month(factory, account_id)
         assert (month.used, month.reserved) == (0, Decimal("30.000000"))
         await _submit(client, scenario, first, "submit-first")

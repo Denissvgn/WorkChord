@@ -3068,6 +3068,7 @@ class AgentWorkService:
             run_metadata=json.dumps(data.metadata, ensure_ascii=False, default=str),
             artifact_links="[]",
             idempotency_key=idempotency_key,
+            started_at=now,
             heartbeat_at=now,
         )
         self.db.add(run)

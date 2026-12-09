@@ -45,10 +45,8 @@ async def demo_session(request, sqlite_engine, monkeypatch):
     get_settings.cache_clear()
     engine = sqlite_engine
     if request.param == "postgresql":
-        database = request.getfixturevalue("postgres_database")
+        database = request.getfixturevalue("postgres_schema_database")
         engine = create_async_engine(database.url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
     async with async_sessionmaker(engine, expire_on_commit=False)() as db:
         yield db
     get_settings.cache_clear()

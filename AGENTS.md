@@ -51,8 +51,9 @@ workaround; continue safely and mention the report at handoff.
 # WorkChord repository
 - The wiki has one writer (`.llm-wiki/team.json`): feature branches never sync or commit generated `docs/llm_wiki/` files, and this replaces the per-change sync rule above. Refresh from `llm-wiki/refresh` as described under "Team policy" in `docs/local-development.md`.
 - Backend tests, from `backend/` (the root `.venv` holds tooling only, so use a throwaway environment):
-  `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups --with greenlet python -m pytest <files>`.
-  If `greenlet` goes missing: `../.venv/bin/uv pip install --python <scratch>/backend-venv/bin/python greenlet`.
+  `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups python -m pytest <files>`.
+  `greenlet` is a declared backend dependency (async SQLAlchemy needs it on every platform), so no manual install step is needed.
+- Before a pull request: run the files your committed change can reach (`../.venv/bin/python ../scripts/ci/select_backend_tests.py --base "$(git merge-base origin/main HEAD)" --head HEAD` lists them; `"mode": "full"` means the whole suite), and add `-n 4` to pytest for parallel workers (pytest-xdist). Details in `backend/tests/README.md`. CI keeps its serial file shards.
 - PostgreSQL tests skip without `POSTGRES_ADMIN_URL`. Start your own container, stop it when done, and never touch containers you did not start:
   `docker run -d --rm --name <name> -e POSTGRES_PASSWORD=pw -p 127.0.0.1:<free port>:5432 postgres:18.4-bookworm`,
   then add `DEPLOYMENT_ENVIRONMENT=test POSTGRES_ADMIN_URL=postgresql+psycopg://postgres:pw@127.0.0.1:<port>/postgres` to the pytest command.

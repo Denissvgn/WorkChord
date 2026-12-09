@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.commands import PlanningConflict, command_transaction
-from app.database import Base, get_db
+from app.database import get_db
 from app.main import app
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.calendar import Calendar
@@ -39,6 +39,7 @@ from app.services.language_service import supplier_quota_issue_text
 from app.services.plan_checkpoints import plan_checkpoints
 from app.services.scheduler_service import SchedulerService
 from app.services.team_service import TeamService
+from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 
 # Worked example A2: planned on Monday 2026-12-07 at 12:00 UTC with the weekly window 46% used.
 NOW = datetime(2026, 12, 7, 12, tzinfo=UTC)
@@ -60,9 +61,7 @@ def clock(monkeypatch):
 async def factory(request, sqlite_engine):
     engine = sqlite_engine
     if request.param == "postgresql":
-        engine = create_async_engine(request.getfixturevalue("postgres_database").url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
+        engine = create_async_engine(request.getfixturevalue("postgres_schema_database").url)
     yield async_sessionmaker(engine, expire_on_commit=False)
     if engine is not sqlite_engine:
         await engine.dispose()
@@ -467,30 +466,29 @@ async def _in_project(db, iteration: Iteration, name: str) -> Project:
     return project
 
 
-async def _put(factory, iteration_id, catalog_key, body, authority=None, monkeypatch=None):
-    """PUT a model target; ``authority`` is who the HTTP layer resolves the request to."""
+async def _put(factory, iteration_id, catalog_key, body, authority=None):
+    """PUT a model target; ``authority`` is who the HTTP layer resolves the request to.
+
+    A test that passes ``authority`` needs the ``http_authority_override`` fixture.
+    """
     async def isolated_db(request: Request):
         async with factory() as db:
             async with command_transaction(db, mode="write"):
                 yield db
 
-    if authority is not None:
-        from app import http_authority
-
-        async def resolved(request, db):
-            return authority
-        monkeypatch.setattr(http_authority, "resolve_http_identity", resolved)
     previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = isolated_db
     try:
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-            return await client.put(f"/api/iterations/{iteration_id}/model-targets/{catalog_key}", json=body)
+            sender = client if authority is None else as_authority(client, authority)
+            return await sender.put(f"/api/iterations/{iteration_id}/model-targets/{catalog_key}", json=body)
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
 
 
-async def test_setting_a_target_needs_planning_write_on_the_project(factory, monkeypatch):
+@pytest.mark.usefixtures("http_authority_override")
+async def test_setting_a_target_needs_planning_write_on_the_project(factory):
     async with factory() as db:
         iteration, account, rows, entries = await _a2(db, targets=False)
         project = await _in_project(db, iteration, "Delivery")
@@ -503,7 +501,7 @@ async def test_setting_a_target_needs_planning_write_on_the_project(factory, mon
         Authority(None, "agent", projects={project_id: "manager"}, scopes=frozenset({"planning:read"})),
     ]
     for authority in refused:
-        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        response = await _put(factory, iteration_id, key, body, authority)
         assert response.status_code == 403, (authority, response.text)
     allowed = [
         Authority(None, "human", projects={project_id: "manager"}),
@@ -512,7 +510,7 @@ async def test_setting_a_target_needs_planning_write_on_the_project(factory, mon
     ]
     for revision, authority in enumerate(allowed, start=1):
         body = {"target_utilization_percent": str(50 + revision)}
-        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        response = await _put(factory, iteration_id, key, body, authority)
         assert response.status_code == 200, (authority, response.text)
         assert response.json()["targets"][0]["revision"] == revision
 

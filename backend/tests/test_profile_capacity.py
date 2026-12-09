@@ -5,7 +5,6 @@ from datetime import UTC, date, datetime
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from app.database import Base
 
 from app.models.calendar import Calendar
 from app.models.iteration import Iteration
@@ -59,9 +58,7 @@ async def test_created_short_days_apply_once_to_fractional_shared_capacity(db_se
 async def db_session(request, sqlite_engine):
     engine = sqlite_engine
     if request.param == "postgresql":
-        engine = create_async_engine(request.getfixturevalue("postgres_database").url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
+        engine = create_async_engine(request.getfixturevalue("postgres_schema_database").url)
     async with async_sessionmaker(engine, expire_on_commit=False)() as db:
         yield db
     if engine is not sqlite_engine:
