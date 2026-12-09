@@ -798,6 +798,47 @@ async def test_a_proposed_routing_and_assignee_are_checked_together_without_writ
         assert after["assignee"]["id"] == members["gpt"]
 
 
+async def test_the_mcp_routing_check_accepts_a_proposed_routing_like_the_http_post(delivery_store):
+    from pydantic import ValidationError
+    from app import mcp_agent_tools
+    from app.mcp_server import mcp
+    factory, scenario, _ = delivery_store
+    members, profiles = await routing_scope(factory, scenario)
+    consistent = {"first_rung": {"catalog_key": "anthropic.claude-sonnet.high", "harness": "Claude Code"}, "escalation": [],
+                  "reviewer": {"catalog_key": "openai.gpt-astra.high", "profile_id": profiles["astra-review"]}}
+    conflicting = {**consistent, "reviewer": {"catalog_key": "anthropic.claude-opus.medium", "profile_id": profiles["opus-review"]}}
+    async with _client() as client:
+        created = await create_task(client, scenario, members["gpt"], gpt_routing(profiles))
+        path = f"/api/tasks/{created['id']}"
+        async with factory() as db:
+            actor = await db.get(AgentActor, scenario.actors[0])
+            for proposed in (consistent, conflicting):
+                http = await client.post(f"{path}/routing/check", json={"assignee_id": members["sonnet"], "routing": proposed})
+                assert http.status_code == 200, http.text
+                mcp_check = await mcp_agent_tools.check_task_routing(db, actor, created["id"], members["sonnet"], proposed)
+                assert mcp_check == http.json()
+            assert mcp_check["consistent"] is False and mcp_check["issues"][0]["code"] == "reviewer_shares_assignee_publisher"
+
+            # Without a routing the call returns what it returned before: the stored routing is checked.
+            stored = await mcp_agent_tools.check_task_routing(db, actor, created["id"], members["sonnet"])
+            assert stored == (await client.get(f"{path}/routing/check", params={"assignee_id": members["sonnet"]})).json()
+            assert await mcp_agent_tools.check_task_routing(db, actor, created["id"]) == (
+                await client.get(f"{path}/routing/check")).json()
+
+            # An invalid routing is refused with the validation error and nothing is written.
+            with pytest.raises(ValidationError):
+                await mcp_agent_tools.check_task_routing(db, actor, created["id"], members["sonnet"], {"first_rung": 5, "bogus": 1})
+            with pytest.raises(ValueError, match="unknown model catalog entry unknown.model"):
+                await mcp_agent_tools.check_task_routing(
+                    db, actor, created["id"], None, {**consistent, "reviewer": {"catalog_key": "unknown.model"}})
+        after = (await client.get(path)).json()
+        assert after["version"] == created["version"] and after["brief"]["routing"] == created["brief"]["routing"]
+        assert after["assignee"]["id"] == members["gpt"]
+    tools = {tool.name: tool for tool in await mcp.list_tools()}
+    assert "routing" in tools["agent_get_task_routing_check"].inputSchema["properties"]
+    assert tools["agent_get_task_routing_check"].annotations.readOnlyHint is True
+
+
 async def test_the_check_of_an_invalid_stored_routing_names_the_issue(delivery_store):
     factory, scenario, _ = delivery_store
     members, profiles = await routing_scope(factory, scenario)
