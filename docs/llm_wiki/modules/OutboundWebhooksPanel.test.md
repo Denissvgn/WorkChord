@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/settings/OutboundWebhooksPanel.tes
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/adminAccessMock` | `adminAccess` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/outboundWebhook` | `OutboundWebhookDelivery`, `OutboundWebhookTarget` | Declaration | erased |
 | `./OutboundWebhooksPanel` | `OutboundWebhooksPanel` | — | compiler-dependent |
@@ -32,16 +33,19 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/settings/OutboundWebhooksPanel.test.tsx"]
     n1["frontend/src/components/settings/OutboundWebhooksPanel.tsx"]
-    n2["frontend/src/test/renderWithProviders.tsx"]
-    n3["frontend/src/types/outboundWebhook.ts"]
+    n2["frontend/src/test/adminAccessMock.ts"]
+    n3["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/types/outboundWebhook.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n1 --> n3
+    n0 --> n4
+    n1 --> n4
     click n0 "../modules/OutboundWebhooksPanel.test.md"
     click n1 "../modules/OutboundWebhooksPanel.md"
-    click n2 "../modules/renderWithProviders.md"
-    click n3 "../modules/outboundWebhook.md"
+    click n2 "../modules/adminAccessMock.md"
+    click n3 "../modules/renderWithProviders.md"
+    click n4 "../modules/outboundWebhook.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [OutboundWebhooksPanel](../modules/OutboundWebhooksPanel.md) |
+| Outbound | [adminAccessMock](../modules/adminAccessMock.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [outboundWebhook](../modules/outboundWebhook.md) |
 

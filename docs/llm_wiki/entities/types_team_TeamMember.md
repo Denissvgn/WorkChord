@@ -1,6 +1,6 @@
 # TeamMember
 
-**Location:** `frontend/src/types/team.ts:112`
+**Location:** `frontend/src/types/team.ts:160`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_team](../modules/types_team.md)
@@ -24,6 +24,7 @@ _Auto-generated from `TeamMember` in `frontend/src/types/team.ts`._
 | `operational_utilization` | `number` | Yes | — | — |
 | `profile` | `TeamMemberProfileCompact \| null` | No | — | — |
 | `vacations` | `Vacation[]` | Yes | — | — |
+| `active_adjustments` | `CapacityAdjustment[]` | No | — | — |
 
 ## Methods
 
@@ -78,7 +79,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_team](../modules/types_team.md) | 0 | `availability_percent`, `email`, `id`, `iteration_id`, `name`, `operational_utilization`, `position`, `professionalism_coefficient`, `profile`, `profile_id`, `vacations` |
+| [types_team](../modules/types_team.md) | 0 | `active_adjustments`, `availability_percent`, `email`, `id`, `iteration_id`, `name`, `operational_utilization`, `position`, `professionalism_coefficient`, `profile`, `profile_id`, `vacations` |
 
 ### References
 

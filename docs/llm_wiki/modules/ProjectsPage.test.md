@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/pages/ProjectsPage.test.tsx`._
 | `../components/feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `./ProjectsPage` | `ProjectsPage` | — | compiler-dependent |
@@ -40,23 +41,26 @@ flowchart LR
     n2["frontend/src/navigation/LegacyRedirect.tsx"]
     n3["frontend/src/pages/ProjectsPage.test.tsx"]
     n4["frontend/src/pages/ProjectsPage.tsx"]
-    n5["frontend/src/test/pageChrome.ts"]
-    n6["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/test/identityFixtures.ts"]
+    n6["frontend/src/test/pageChrome.ts"]
+    n7["frontend/src/test/renderWithProviders.tsx"]
     n3 --> n0
     n3 --> n1
     n3 --> n2
     n3 --> n4
     n3 --> n5
     n3 --> n6
-    n6 --> n0
-    n6 --> n1
+    n3 --> n7
+    n7 --> n0
+    n7 --> n1
     click n0 "../modules/ToastProvider.md"
     click n1 "../modules/i18n.md"
     click n2 "../modules/LegacyRedirect.md"
     click n3 "../modules/ProjectsPage.test.md"
     click n4 "../modules/ProjectsPage.md"
-    click n5 "../modules/pageChrome.md"
-    click n6 "../modules/renderWithProviders.md"
+    click n5 "../modules/identityFixtures.md"
+    click n6 "../modules/pageChrome.md"
+    click n7 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -67,6 +71,7 @@ flowchart LR
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [LegacyRedirect](../modules/LegacyRedirect.md) |
 | Outbound | [ProjectsPage](../modules/ProjectsPage.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 

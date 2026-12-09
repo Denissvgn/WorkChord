@@ -1,7 +1,7 @@
 # AgentPipelineRecoveryTask
 
-**Location:** `backend/app/schemas/agent.py:590`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent.py:592`
+**Kind:** Class
 **Bases:** `TaskResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 

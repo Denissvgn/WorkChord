@@ -1,6 +1,6 @@
 # AllIterationsDrawerProps
 
-**Location:** `frontend/src/components/iteration/AllIterationsDrawer.tsx:13`
+**Location:** `frontend/src/components/iteration/AllIterationsDrawer.tsx:15`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AllIterationsDrawer](../modules/AllIterationsDrawer.md)

@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReadView.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `./TaskReadView` | `TaskReadView` | — | compiler-dependent |
@@ -23,7 +24,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReadView.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `task` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `describe`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -35,20 +36,23 @@ flowchart LR
     n0["frontend/src/components/tasks/taskEditorContract.ts"]
     n1["frontend/src/components/tasks/TaskReadView.test.tsx"]
     n2["frontend/src/components/tasks/TaskReadView.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/task.ts"]
-    n0 --> n4
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/task.ts"]
+    n0 --> n5
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
+    n1 --> n5
     n2 --> n0
-    n2 --> n4
+    n2 --> n5
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskReadView.test.md"
     click n2 "../modules/TaskReadView.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_task.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -57,6 +61,7 @@ flowchart LR
 |---|---|
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskReadView](../modules/TaskReadView.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 

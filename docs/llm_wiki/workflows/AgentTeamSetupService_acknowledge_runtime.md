@@ -1,7 +1,7 @@
 # AgentTeamSetupService_acknowledge_runtime
 
 **Entry point:** `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [identity_service](../modules/identity_service.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_authority](../modules/app_authority.md), [identity_service](../modules/identity_service.md)
 
 > Accept only the exact restricted onboarding handoff acknowledgement.
 
@@ -12,7 +12,7 @@
 2. `agent_service.AgentService.authenticate_onboarding`
 3. `agent_service.AgentService.authenticate`
 4. `agent_service.AgentPermissionError`
-5. `authority.internal_authority`
+5. `app_authority.internal_authority`
 6. `agent_service.AgentPermissionError`
 7. `identity_service.bind_verified_system`
 
@@ -20,7 +20,7 @@
 
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [identity_service](../modules/identity_service.md)
 
 ## Behavior

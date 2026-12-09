@@ -14,6 +14,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedPanel.test.tsx`._
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../pages/OverviewPage` | `OverviewPage` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
+| `../../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `PlanCheckpoint` | Declaration | erased |
 | `../../types/project` | `Project` | Declaration | erased |
@@ -57,7 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -65,4 +66,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

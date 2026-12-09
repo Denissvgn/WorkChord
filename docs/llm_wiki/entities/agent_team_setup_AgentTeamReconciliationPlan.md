@@ -1,6 +1,6 @@
 # AgentTeamReconciliationPlan
 
-**Location:** `backend/app/schemas/agent_team_setup.py:586`
+**Location:** `backend/app/schemas/agent_team_setup.py:596`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -26,7 +26,7 @@ Digest-bound dry-run output applied only by exact action ID.
 | `manifest_digest` | `str` | `manifest_digest` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 | `actions` | `tuple[AgentTeamPlanAction, ...]` | `actions` | Yes | No | — | max_length=unknown (MAX_AGENT_TEAM_ACTIONS) | — | — |
 | `blocker_codes` | `tuple[str, ...]` | `blocker_codes` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_BLOCKERS) | — | — |
-| `warnings` | `tuple[AgentTeamPlanWarning, ...]` | `warnings` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS) | — | — |
+| `warnings` | `tuple[AgentTeamPlanWarning, ...]` | `warnings` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS * 4) | — | — |
 | `plan_digest` | `str` | `plan_digest` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 
 ## Methods

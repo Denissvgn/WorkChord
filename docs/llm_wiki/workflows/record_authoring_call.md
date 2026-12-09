@@ -1,23 +1,24 @@
 # record_authoring_call
 
 **Entry point:** `llm._record_authoring_call`
-**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_llm](../modules/routers_llm.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_llm](../modules/routers_llm.md)
 
 > Audit one authoring call under the caller, then end the transaction before the slow provider call.
 
-Whatever the route computed in its transaction (explain-schedule runs the
-scheduler) is rolled back first; only the audit row is kept.
+Whatever the route computed in its transaction is rolled back first; only
+the audit row is kept. Explain-schedule runs the scheduler in a preview
+transaction, so it leaves nothing for this rollback to undo beyond its locks.
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `identity_service.acting_principal_id`
-2. `authority.internal_authority`
+2. `app_authority.internal_authority`
 3. `models_identity.CommandAudit`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [routers_llm](../modules/routers_llm.md)

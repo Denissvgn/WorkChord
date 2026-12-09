@@ -77,7 +77,7 @@ flowchart LR
     n10 --> n5
     n10 --> n6
     n10 --> n7
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/models_task.md"
     click n2 "../modules/team_member.md"
     click n3 "../modules/schemas_task.md"
@@ -94,7 +94,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [team_member](../modules/team_member.md) |
 | Outbound | [schemas_task](../modules/schemas_task.md) |

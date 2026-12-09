@@ -25,6 +25,7 @@ that a brief still carries as free text.
 | `app.schemas.task_brief` | `TaskBrief`, `TaskBrief` |
 | `app.schemas.task_routing` | `RoutingCheck`, `RoutingConvertResponse`, `RoutingIssue`, `RoutingReviewer`, `RoutingRung`, `TaskRouting` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.review_provenance` | `different_publisher_required`, `review_history` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_payload`, `evidence_brief` |
 | `dataclasses` | `dataclass`, `field` |
@@ -49,8 +50,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (11) |
+| Inbound | `backend` (9) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -66,8 +67,8 @@ flowchart LR
 |-------|------|-------|-------------|
 | [RoutingConsistencyConflict](../entities/RoutingConsistencyConflict.md) | 29 | `PlanningConflict` | A routing change refused under the project's policy; the detail carries a consistent routing. |
 | [AssigneeModels](../entities/AssigneeModels.md) | 44 | — | The catalog entries the assignee row's agents can run. |
-| [_Facts](../entities/Facts.md) | 163 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
-| [_Resolver](../entities/Resolver.md) | 491 | — | Match a model named in prose to exactly one enabled catalog entry by exact key or alias. |
+| [_Facts](../entities/Facts.md) | 167 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
+| [_Resolver](../entities/Resolver.md) | 500 | — | Match a model named in prose to exactly one enabled catalog entry by exact key or alias. |
 
 ## Functions
 
@@ -89,6 +90,7 @@ flowchart LR
 | `suggest_routing` | `(routing: TaskRouting, facts: _Facts) -> tuple[TaskRouting \| None, list[RoutingIssue]]` | — | A routing consistent with the assignee and policy that keeps as much of the current one as it can. |
 | `check_routing` | *(async)* `(db, *, task = None, task_id = None, project_id, assignee_id, routing: dict \| TaskRouting \| None, brief_text: str \| None = None, removed_routing: bool = False) -> RoutingCheck` | — | Check one routing against one assignee under the project's policy and offer a consistent one. |
 | `routing_check_on_read` | *(async)* `(db, task) -> RoutingCheck \| None` | — | The routing check of a task's current assignee and stored routing, carried on a single-task read. |
+| `stored_routing_invalid_check` | `(task, assignee_id) -> RoutingCheck` | — | The check for a stored routing that no longer validates. |
 | `routing_check_for` | `(db, task_id) -> RoutingCheck \| None` | — | The routing check this command made for a task, for its response. |
 | `_remember` | `(db, task_id, check)` | — | — |
 | `enforce_routing` | *(async)* `(db, task, *, resolution: str = 'check', changed: bool, removed_routing: bool = False) -> RoutingCheck \| None` | — | Check the task's routing for its current assignee; apply the suggestion, refuse or warn. |

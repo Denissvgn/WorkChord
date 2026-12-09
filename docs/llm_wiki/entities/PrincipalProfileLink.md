@@ -36,11 +36,11 @@ flowchart LR
     n6["backend/app/services/delivery_dependency_service.py"]
     n7["backend/app/services/identity_service.py"]
     n8["backend/app/services/manual_provenance_service.py"]
-    n9["backend/app/services/review_evidence.py"]
-    n10["backend/app/services/task_domain_service.py"]
-    n11["backend/tests/test_acceptance_attribution.py"]
-    n12["test_scoped_manager_can_restore_another_eligible_person_without_profile_access (backend/tests/test_allocation_recovery.py)"]
-    n13["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
+    n9["backend/app/services/profile_merge_service.py"]
+    n10["backend/app/services/review_evidence.py"]
+    n11["backend/app/services/task_domain_service.py"]
+    n12["backend/tests/test_acceptance_attribution.py"]
+    n13["test_scoped_manager_can_restore_another_eligible_person_without_profile_access (backend/tests/test_allocation_recovery.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -63,11 +63,11 @@ flowchart LR
     click n6 "../modules/delivery_dependency_service.md"
     click n7 "../modules/identity_service.md"
     click n8 "../modules/manual_provenance_service.md"
-    click n9 "../modules/services_review_evidence.md"
-    click n10 "../modules/task_domain_service.md"
-    click n11 "../modules/test_acceptance_attribution.md"
-    click n12 "../modules/test_allocation_recovery.md"
-    click n13 "../modules/test_manual_provenance_record.md"
+    click n9 "../modules/profile_merge_service.md"
+    click n10 "../modules/services_review_evidence.md"
+    click n11 "../modules/task_domain_service.md"
+    click n12 "../modules/test_acceptance_attribution.md"
+    click n13 "../modules/test_allocation_recovery.md"
 ```
 
 ### Summary
@@ -93,10 +93,10 @@ flowchart LR
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 | `identity_service` | import | [identity_service](../modules/identity_service.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
+| `profile_merge_service` | import | [profile_merge_service](../modules/profile_merge_service.md) | — |
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
 | `test_acceptance_attribution` | import | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | — |
 | `test_scoped_manager_can_restore_another_eligible_person_without_profile_access` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
-| `test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs` | call | [test_manual_provenance_record](../modules/test_manual_provenance_record.md) | 1 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

@@ -96,3 +96,5 @@ flowchart LR
 | `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
 | `test_team_pm_recovery` | import | [test_team_pm_recovery](../modules/test_team_pm_recovery.md) | — |
 | `test_unused_allocation` | import | [test_unused_allocation](../modules/test_unused_allocation.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

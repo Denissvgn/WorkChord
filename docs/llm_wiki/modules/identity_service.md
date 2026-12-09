@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (66) |
+| Inbound | `backend` (67) |
 | Outbound | `backend` (11) |
 
 ### External packages
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 77 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 78 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

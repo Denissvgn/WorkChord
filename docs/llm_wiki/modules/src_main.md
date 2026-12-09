@@ -41,7 +41,7 @@ flowchart LR
     n3["frontend/src/i18n/i18n.ts"]
     n4["frontend/src/i18n/SystemLanguageProvider.tsx"]
     n5["frontend/src/main.tsx"]
-    n4 --> n3
+    n2 --> n3
     n5 --> n0
     n5 --> n1
     n5 --> n2

@@ -1,6 +1,6 @@
 # ModelCard
 
-**Location:** `frontend/src/types/agent.ts:266`
+**Location:** `frontend/src/types/agent.ts:271`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -46,11 +46,12 @@ flowchart LR
     n1["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
     n2["cardAgents (frontend/src/components/team/modelCardsModel.ts)"]
     n3["distinctCardValues (frontend/src/components/team/modelCardsModel.ts)"]
-    n4["filterCards (frontend/src/components/team/modelCardsModel.ts)"]
-    n5["formatPrice (frontend/src/components/team/modelCardsModel.ts)"]
-    n6["frontend/src/components/team/ModelCardsView.test.tsx"]
-    n7["ModelCardsView (frontend/src/components/team/ModelCardsView.tsx)"]
-    n8["frontend/src/services/agentService.ts"]
+    n4["domainTitle (frontend/src/components/team/modelCardsModel.ts)"]
+    n5["filterCards (frontend/src/components/team/modelCardsModel.ts)"]
+    n6["formatPrice (frontend/src/components/team/modelCardsModel.ts)"]
+    n7["frontend/src/components/team/ModelCardsView.test.tsx"]
+    n8["ModelCardsView (frontend/src/components/team/ModelCardsView.tsx)"]
+    n9["frontend/src/services/agentService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -59,15 +60,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskReassign.capability.test.md"
     click n2 "../modules/modelCardsModel.md"
     click n3 "../modules/modelCardsModel.md"
     click n4 "../modules/modelCardsModel.md"
     click n5 "../modules/modelCardsModel.md"
-    click n6 "../modules/ModelCardsView.test.md"
-    click n7 "../modules/ModelCardsView.md"
-    click n8 "../modules/agentService.md"
+    click n6 "../modules/modelCardsModel.md"
+    click n7 "../modules/ModelCardsView.test.md"
+    click n8 "../modules/ModelCardsView.md"
+    click n9 "../modules/agentService.md"
 ```
 
 ### Summary
@@ -83,6 +86,7 @@ flowchart LR
 | `TaskReassign.capability.test` | import | [TaskReassign.capability.test](../modules/TaskReassign.capability.test.md) | — |
 | `cardAgents` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `distinctCardValues` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
+| `domainTitle` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `filterCards` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `formatPrice` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `ModelCardsView.test` | import | [ModelCardsView.test](../modules/ModelCardsView.test.md) | — |

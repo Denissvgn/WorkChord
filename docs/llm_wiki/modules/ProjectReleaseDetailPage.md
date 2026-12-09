@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../components/common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
@@ -22,6 +23,7 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.tsx`._
 | `../components/tasks/WorkMetricsLine` | `WorkMetricsLine` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `SlideOverDrawer` | — | compiler-dependent |
 | `../components/ui/tone` | `isDisplayedState`, `pillToneClassName`, `STATE_TONE`, `stateTextClassName`, `wcPillClass` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../services/projectService` | `projectService` | — | compiler-dependent |
 | `../services/releaseService` | `releaseService` | — | compiler-dependent |
@@ -64,7 +66,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (21) |
 
 ### External packages
 
@@ -72,4 +74,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -1,6 +1,6 @@
 # IterationModelTargetService
 
-**Location:** `backend/app/services/quota_planning.py:633`
+**Location:** `backend/app/services/quota_planning.py:655`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)

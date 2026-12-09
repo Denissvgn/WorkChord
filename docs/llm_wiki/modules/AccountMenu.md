@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/features/identity/AccountMenu.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
+| `../../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/api` | `api` | — | compiler-dependent |
@@ -22,6 +23,7 @@ _Auto-generated from `frontend/src/features/identity/AccountMenu.tsx`._
 | `./adminUnlockPath` | `signInAgainUrl`, `useAdminUnlockPath` | — | compiler-dependent |
 | `./identityContext` | `useIdentity` | — | compiler-dependent |
 | `./identityService` | `identityService` | — | compiler-dependent |
+| `./useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `lucide-react` | `LogOut`, `User` | — | compiler-dependent |
 | `react` | `useCallback`, `useContext`, `useEffect`, `useId`, `useRef`, `useState` | — | compiler-dependent |
@@ -54,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -62,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

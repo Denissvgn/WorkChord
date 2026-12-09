@@ -1,6 +1,6 @@
 # AgentTeamStepState
 
-**Location:** `frontend/src/types/agent.ts:856`
+**Location:** `frontend/src/types/agent.ts:871`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

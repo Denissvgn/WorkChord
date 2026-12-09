@@ -2,18 +2,38 @@
 
 **Entry point:** `change_task_status` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [config](../modules/config.md), [iteration_service](../modules/iteration_service.md), [language_service](../modules/language_service.md), [schemas_task](../modules/schemas_task.md), and 4 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [autonomy_canonical](../modules/autonomy_canonical.md), [commands](../modules/commands.md), and 24 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
+- [app_authority](../modules/app_authority.md)
+- [autonomy_canonical](../modules/autonomy_canonical.md)
+- [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
+- [execution_planning_window](../modules/execution_planning_window.md)
+- [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
+- [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [identity_service](../modules/identity_service.md)
 - [iteration_service](../modules/iteration_service.md)
 - [language_service](../modules/language_service.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
+- [models_identity](../modules/models_identity.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
+- [review_provenance](../modules/review_provenance.md)
 - [schemas_task](../modules/schemas_task.md)
 - [schemas_task_brief](../modules/schemas_task_brief.md)
+- [snapshot_service](../modules/snapshot_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [task_merge_approval](../modules/task_merge_approval.md)
+- [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [tasks](../modules/tasks.md)
+- [time](../modules/time.md)
 
 ## Call sequence
 
@@ -33,24 +53,24 @@ sequenceDiagram
     participant p8 as _not_found_detail
     participant p9 as resolve_runtime_ui_language
     participant p10 as CascadeUpdateInfo
-    participant p11 as entity_not_found_message
-    participant p12 as backend_error_message
-    participant p13 as RuntimeSettingsService.get_app_settings
-    participant p14 as localized
-    participant p15 as get_settings
-    participant p16 as scoped_entity_not_found_message
-    participant p17 as entity_deleted_message
-    participant p18 as RuntimeSettingsService.resolve
-    participant p19 as TaskBriefService
-    participant p20 as TaskReviewWrite
-    participant p21 as normalize_language
-    participant p22 as RuntimeSettingsService
-    participant p23 as Settings
-    participant p24 as RuntimeSettingsService._definition
-    participant p25 as RuntimeSettingsService._row
-    participant p26 as RuntimeSettingsService._decrypt_secret
-    participant p27 as RuntimeSettingsService._coerce
-    participant p28 as RuntimeSettingsService._env_value
+    participant p11 as TaskBriefService.review
+    participant p12 as TaskBriefService.review_or_hold
+    participant p13 as entity_not_found_message
+    participant p14 as backend_error_message
+    participant p15 as TaskBriefService._locked
+    participant p16 as RuntimeSettingsService.get_app_settings
+    participant p17 as localized
+    participant p18 as merge_hold
+    participant p19 as TaskBriefService.require_held_acceptance
+    participant p20 as record_held_acceptance
+    participant p21 as get_settings
+    participant p22 as mark_closed_by_review
+    participant p23 as scoped_entity_not_found_message
+    participant p24 as entity_deleted_message
+    participant p25 as current_submission
+    participant p26 as TaskBriefService.held_acceptance_approver
+    participant p27 as RuntimeSettingsService.resolve
+    participant p28 as GitHubReconciliationService._pull_links
     participant p29 as any
     participant p30 as service.get_by_id
     p0->>p1: _close_as_review
@@ -63,45 +83,45 @@ sequenceDiagram
     p0->>p8: _not_found_detail
     p0->>p9: resolve_runtime_ui_language
     p0->>p10: CascadeUpdateInfo
-    p8->>p11: entity_not_found_message
-    p7->>p12: backend_error_message
-    p9->>p13: RuntimeSettingsService.get_app_settings
-    p11->>p14: localized
-    p9->>p15: get_settings
-    p12->>p16: scoped_entity_not_found_message
-    p12->>p17: entity_deleted_message
-    p13->>p18: RuntimeSettingsService.resolve
-    p1->>p19: TaskBriefService
-    p1->>p20: TaskReviewWrite
-    p9->>p21: normalize_language
-    p9->>p22: RuntimeSettingsService
-    p15->>p23: Settings
-    p18->>p24: RuntimeSettingsService._definition
-    p18->>p25: RuntimeSettingsService._row
-    p18->>p26: RuntimeSettingsService._decrypt_secret
-    p18->>p27: RuntimeSettingsService._coerce
-    p18->>p28: RuntimeSettingsService._env_value
+    p1->>p11: TaskBriefService.review
+    p11->>p12: TaskBriefService.review_or_hold
+    p8->>p13: entity_not_found_message
+    p7->>p14: backend_error_message
+    p12->>p15: TaskBriefService._locked
+    p9->>p16: RuntimeSettingsService.get_app_settings
+    p13->>p17: localized
+    p12->>p18: merge_hold
+    p12->>p19: TaskBriefService.require_held_acceptance
+    p12->>p20: record_held_acceptance
+    p9->>p21: get_settings
+    p12->>p22: mark_closed_by_review
+    p14->>p23: scoped_entity_not_found_message
+    p14->>p24: entity_deleted_message
+    p18->>p25: current_submission
+    p19->>p26: TaskBriefService.held_acceptance_approver
+    p16->>p27: RuntimeSettingsService.resolve
+    p18->>p28: GitHubReconciliationService._pull_links
     p0-->>p29: any(...)
     p0-->>p30: service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 172 interactions; 142 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 360 interactions; 330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 50 (49 omitted); unresolved 1 of 76 (75 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 152 (151 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/tasks.py:_close_as_review` | 3 | - | unresolved | 4 |
+| `backend/app/routers/tasks.py:_close_as_review` | 3 | - | unresolved | 3 |
 | `backend/app/routers/tasks.py:_close_as_review` | 3 | - | external | 7 |
-| `backend/app/routers/tasks.py:_close_as_review` | 3 | [backend/app/routers/tasks.py](../modules/tasks.md) | internal | 3 |
-| `backend/app/routers/tasks.py:_raise_task_version_conflict` | 11 | - | external | 1 |
-| `backend/app/routers/tasks.py:_raise_task_version_conflict` | 11 | - | unresolved | 1 |
-| `backend/app/routers/tasks.py:_not_found_detail` | 18 | [backend/app/services/language_service.py](../modules/language_service.md) | internal | 1 |
-| `backend/app/services/language_service.py:normalize_language` | 20 | - | unresolved | 2 |
-| `backend/app/services/language_service.py:normalize_language` | 20 | - | external | 1 |
-> Omission summary shows 8 of 31 groups; 23 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | - | unresolved | 4 |
+| `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | - | external | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService._locked` | 10 | [backend/app/services/snapshot_service.py](../modules/snapshot_service.md) | internal | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | unresolved | 5 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.review_or_hold` | 9 | - | external | 1 |
+> Omission summary shows 8 of 105 groups; 97 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -114,9 +134,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 47; effect analysis evaluated: 37, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 123; effect analysis evaluated: 93, partial: 1, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 38 source steps with known totals: observed: 196, emitted: 170, omitted: 26. Unavailable totals are excluded.
+Collector observations for 94 source steps with known totals: observed: 508, emitted: 482, omitted: 26. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -129,13 +149,13 @@ Collector observations for 38 source steps with known totals: observed: 196, emi
 | `_close_as_review` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `(…).strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `getattr (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `', '.join` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `', '.join (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/tasks.py:_close_as_review)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskBriefService(…).review` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskBriefService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `TaskReviewWrite` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `_raise_task_version_conflict` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `HTTPException (backend/app/routers/tasks…ise_task_version_conflict)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `TaskBriefService.review` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `TaskBriefService.review_or_hold` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
+| `TaskBriefService._locked` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `self.tasks._lock_task_scope` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `self.tasks.get_by_id` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -144,29 +164,29 @@ flowchart LR
     s3["3. _close_as_review"]
     s4["4. (…).strip"]
     s5["5. getattr (backend/app/routers/tasks.py:_close_as_review)"]
-    s6["6. ', '.join"]
+    s6["6. ', '.join (backend/app/routers/tasks.py:_close_as_review)"]
     s7["7. HTTPException (backend/app/routers/tasks.py:_close_as_review)"]
-    s8["8. TaskBriefService(…).review"]
-    s9["9. TaskBriefService"]
-    s10["10. TaskReviewWrite"]
-    s11["11. _raise_task_version_conflict"]
-    s12["12. HTTPException (backend/app/routers/tasks…ise_task_version_conflict)"]
+    s8["8. TaskBriefService.review"]
+    s9["9. TaskBriefService.review_or_hold"]
+    s10["10. TaskBriefService._locked"]
+    s11["11. self.tasks._lock_task_scope"]
+    s12["12. self.tasks.get_by_id"]
     s1 -. "any(...)" .-> s2
     s1 -->|"_close_as_review(task_id, data, db)"| s3
     s3 -. "(…).strip(data not statically known)" .-> s4
     s3 -. "getattr (backend/app/routers/tasks.py:_close_as_review)(data.status, 'value', data.status)" .-> s5
-    s3 -. "', '.join(missing)" .-> s6
+    s3 -. "', '.join (backend/app/routers/tasks.py:_close_as_review)(missing)" .-> s6
     s3 -. "HTTPException (backend/app/routers/tasks.py:_close_as_review)(status_code=422, detail=[...])" .-> s7
-    s3 -. "TaskBriefService(…).review(task_id, TaskReviewWrite(...))" .-> s8
-    s3 -->|"TaskBriefService(db)"| s9
-    s3 -->|"TaskReviewWrite(…)"| s10
-    s3 -->|"_raise_task_version_conflict(exc)"| s11
-    s11 -. "HTTPException (backend/app/routers/tasks…ise_task_version_conflict)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s12
+    s3 -->|"TaskBriefService.review(task_id, TaskReviewWrite(...))"| s8
+    s8 -->|"TaskBriefService.review_or_hold(task_id, data, hold_on_merge=False)"| s9
+    s9 -->|"TaskBriefService._locked(task_id, data.expected_version)"| s10
+    s10 -. "self.tasks._lock_task_scope(task_id)" .-> s11
+    s10 -. "self.tasks.get_by_id(task_id)" .-> s12
     click s1 "../modules/tasks.md"
     click s3 "../modules/tasks.md"
+    click s8 "../modules/task_brief_service.md"
     click s9 "../modules/task_brief_service.md"
-    click s10 "../modules/schemas_task_brief.md"
-    click s11 "../modules/tasks.md"
+    click s10 "../modules/task_brief_service.md"
 ```
 
 ### Step data
@@ -178,13 +198,13 @@ flowchart LR
 | `_close_as_review` | `task_id: int`, `data: TaskStatusChange`, `db: AsyncSession` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `status`, `status`, `status` | - | - |
 | `(…).strip` | - | - | - | - |
 | `getattr (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
-| `', '.join` | - | - | - | - |
+| `', '.join (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:_close_as_review)` | - | - | - | - |
-| `TaskBriefService(…).review` | - | - | - | - |
-| `TaskBriefService` | - | - | - | - |
-| `TaskReviewWrite` | - | - | - | - |
-| `_raise_task_version_conflict` | `exc: TaskVersionConflictError` | `status` | - | - |
-| `HTTPException (backend/app/routers/tasks…ise_task_version_conflict)` | - | - | - | - |
+| `TaskBriefService.review` | `task_id: int`, `data: TaskReviewWrite` | - | - | `task` |
+| `TaskBriefService.review_or_hold` | `task_id: int`, `data: TaskReviewWrite`, `hold_on_merge: bool` | `self.db`, `self.db`, `self.db` | - | `(...)`, `(...)` |
+| `TaskBriefService._locked` | `task_id`, `version` | - | - | `task` |
+| `self.tasks._lock_task_scope` | - | - | - | - |
+| `self.tasks.get_by_id` | - | - | - | - |
 
 ### Call data
 
@@ -194,13 +214,13 @@ flowchart LR
 | change_task_status | _close_as_review | 978 | `_close_as_review(task_id, data, db)` |
 | _close_as_review | (…).strip | 933 | `(value or '').strip(data not statically known)` |
 | _close_as_review | getattr (backend/app/routers/tasks.py:_close_as_review) | 934 | `getattr(data.status, 'value', data.status)` |
-| _close_as_review | ', '.join | 937 | `', '.join(missing)` |
+| _close_as_review | ', '.join (backend/app/routers/tasks.py:_close_as_review) | 937 | `', '.join(missing)` |
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |
-| _close_as_review | TaskBriefService(…).review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
-| _close_as_review | TaskBriefService | 940 | `TaskBriefService(db)` |
-| _close_as_review | TaskReviewWrite | 940 | `TaskReviewWrite(expected_version=data.expected_version, brief_revision=data.brief_revision, artifact_revision=data.artifact_revision, verdict='accept', reason=data.reason, evidence=data.evidence)` |
-| _close_as_review | _raise_task_version_conflict | 944 | `_raise_task_version_conflict(exc)` |
-| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…ise_task_version_conflict) | 61 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _close_as_review | TaskBriefService.review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
+| TaskBriefService.review | TaskBriefService.review_or_hold | 596 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
+| TaskBriefService.review_or_hold | TaskBriefService._locked | 632 | `self._locked(task_id, data.expected_version)` |
+| TaskBriefService._locked | self.tasks._lock_task_scope | 433 | `self.tasks._lock_task_scope(task_id)` |
+| TaskBriefService._locked | self.tasks.get_by_id | 434 | `self.tasks.get_by_id(task_id)` |
 
 ### Boundary effects
 
@@ -215,8 +235,8 @@ flowchart LR
 | external_call | `_close_as_review` | `getattr` | 934 |
 | unresolved_call | `_close_as_review` | `', '.join` | 937 |
 | external_call | `_close_as_review` | `HTTPException` | 938 |
-| unresolved_call | `_close_as_review` | `TaskBriefService(db).review` | 940 |
-| external_call | `_raise_task_version_conflict` | `HTTPException` | 61 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 433 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 434 |
 | step_limit | `change_task_status` | `first 12 steps` | 0 |
 | truncated_flow | `change_task_status` | `depth limit` | 0 |
 

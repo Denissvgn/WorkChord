@@ -13,6 +13,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../features/identity/useProjectEditAccess` | `useProjectManageAccess` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../features/usePlanningObservation` | `usePlanningObservation` | — | compiler-dependent |
@@ -25,10 +26,14 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiNextStep` | — | compiler-dependent |
 | `../../utils/taskState` | `stateOf` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
+| `./TaskApprovalsPanel` | `TaskApprovalsPanel` | — | compiler-dependent |
 | `./TaskEvidenceHistory` | `TaskEvidenceHistory` | — | compiler-dependent |
+| `./TaskHeldAcceptance` | `TaskHeldAcceptance` | — | compiler-dependent |
 | `./TaskOwnerAcceptance` | `TaskOwnerAcceptance`, `VERIFIED_PUBLISHER_CODE` | — | compiler-dependent |
 | `./TaskPostponeForm` | `TaskPostponeForm` | — | compiler-dependent |
 | `./TaskPostponementPanel` | `TaskPostponementPanel` | — | compiler-dependent |
@@ -72,7 +77,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (8) |
-| Outbound | `frontend` (28) |
+| Outbound | `frontend` (33) |
 
 ### External packages
 
@@ -80,7 +85,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

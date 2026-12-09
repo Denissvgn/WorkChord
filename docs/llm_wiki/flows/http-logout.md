@@ -2,12 +2,12 @@
 
 **Entry point:** `logout` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 3 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [routers_identity](../modules/routers_identity.md)
@@ -116,7 +116,7 @@ flowchart LR
     click s4 "../modules/config.md"
     click s5 "../modules/app_maintenance.md"
     click s6 "../modules/config.md"
-    click s7 "../modules/authority.md"
+    click s7 "../modules/app_authority.md"
     click s10 "../modules/time.md"
 ```
 
@@ -141,17 +141,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| logout | require_identity_writes | 636 | `require_identity_writes(data not statically known)` |
+| logout | require_identity_writes | 647 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| logout | internal_authority | 639 | `internal_authority(db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| logout | db.get | 640 | `db.get(UserSession, authority.session_id)` |
-| logout | utc_now | 641 | `utc_now(data not statically known)` |
+| logout | internal_authority | 650 | `internal_authority(db)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| logout | db.get | 651 | `db.get(UserSession, authority.session_id)` |
+| logout | utc_now | 652 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| logout | db.flush | 643 | `db.flush(data not statically known)` |
+| logout | db.flush | 654 | `db.flush(data not statically known)` |
 
 ### Boundary effects
 
@@ -161,10 +161,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `logout` | `db.get` | 640 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `logout` | `db.get` | 651 |
 | external_call | `utc_now` | `datetime.now` | 13 |
-| unresolved_call | `logout` | `db.flush` | 643 |
+| unresolved_call | `logout` | `db.flush` | 654 |
 | step_limit | `logout` | `first 12 steps` | 0 |
 
 ## Behavior

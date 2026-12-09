@@ -13,6 +13,7 @@ Overview combines the selected scope’s task counts, planning signals and curre
 | `../components/admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState`, `QueryStaleState` | — | compiler-dependent |
 | `../components/tasks/usePipeline` | `usePipeline` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `SectionCard`, `SlideOverDrawer` | — | compiler-dependent |
@@ -22,6 +23,7 @@ Overview combines the selected scope’s task counts, planning signals and curre
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../features/firstRun/useGetStarted` | `useGetStarted` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/overview/overviewBacklog` | `loadProjectBacklog` | — | compiler-dependent |
 | `../features/overview/overviewSignals` | `AttentionCandidate`, `AttentionKind`, `OverviewCountList`, `PipelineStage` | Specifier | compiler-dependent |
 | `../features/overview/overviewSignals` | `OVERVIEW_COUNT_LIST_PARAM`, `PIPELINE_STAGES`, `backlogRoots`, `daysLeftToLatestEnd`, `deliveryRisk`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `parseOverviewCountList`, `pickAttention`, `pipelineStageHref`, `pipelineTasksInScope`, `selectWorkNow`, `taskListHref` | — | compiler-dependent |
@@ -75,7 +77,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (28) |
+| Outbound | `frontend` (30) |
 
 ### External packages
 
@@ -83,14 +85,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 77 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
-| [SourceState](../entities/SourceState.md) | Type alias | 85 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
-| [AttentionSource](../entities/AttentionSource.md) | Type alias | 87 | `'tasks' \| 'pipeline' \| 'plan'` | — |
-| [TaskGroup](../entities/TaskGroup.md) | Type alias | 98 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
-| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 101 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |
+| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 79 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
+| [SourceState](../entities/SourceState.md) | Type alias | 87 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
+| [AttentionSource](../entities/AttentionSource.md) | Type alias | 89 | `'tasks' \| 'pipeline' \| 'plan'` | — |
+| [TaskGroup](../entities/TaskGroup.md) | Type alias | 100 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
+| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 103 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |

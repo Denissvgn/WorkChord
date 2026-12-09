@@ -1,6 +1,6 @@
 # AgentTeamPlanRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:837`
+**Location:** `backend/app/schemas/agent_team_setup.py:847`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -34,12 +34,12 @@ flowchart LR
     n5["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
     n6["test_deployed_catalog_supports_validation_and_bound_planning (backend/tests/test_agent_team_catalog.py)"]
     n7["_apply_example (backend/tests/test_agent_team_setup.py)"]
-    n8["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
-    n9["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
-    n10["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n11["test_plan_after_a_real_revision_change_is_a_revision_conflict (backend/tests/test_agent_team_setup.py)"]
-    n12["test_plan_changing_unconfirmed_member_stays_blocked (backend/tests/test_agent_team_setup.py)"]
-    n13["test_plan_depending_on_unconfirmed_member_reference_is_blocked (backend/tests/test_agent_team_setup.py)"]
+    n8["_apply_plan (backend/tests/test_agent_team_setup.py)"]
+    n9["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
+    n10["test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup (backend/tests/test_agent_team_setup.py)"]
+    n11["test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused (backend/tests/test_agent_team_setup.py)"]
+    n12["test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_remembered_until_revoked (backend/tests/test_agent_team_setup.py)"]
+    n13["test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply (backend/tests/test_agent_team_setup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -91,11 +91,11 @@ flowchart LR
 | `AgentTeamSetupService.plan` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `test_deployed_catalog_supports_validation_and_bound_planning` | call | [test_agent_team_catalog](../modules/test_agent_team_catalog.md) | 1 |
 | `_apply_example` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `_apply_plan` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `team_with_unconfirmed_delivery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_confirmed_identity_replacement_disables_old_actor` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
-| `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_plan_after_a_real_revision_change_is_a_revision_conflict` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_plan_changing_unconfirmed_member_stays_blocked` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_plan_depending_on_unconfirmed_member_reference_is_blocked` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 3 |
+| `test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_remembered_until_revoked` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
+| `test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 
-> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

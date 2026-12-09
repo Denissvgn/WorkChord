@@ -1,7 +1,7 @@
 # TaskService_task_to_response
 
 **Entry point:** `task_service.TaskService.task_to_response`
-**Modules involved:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), [schemas_task](../modules/schemas_task.md), [services_work_metrics](../modules/services_work_metrics.md), [task_service](../modules/task_service.md)
+**Modules involved:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), [schemas_task](../modules/schemas_task.md), [services_work_metrics](../modules/services_work_metrics.md), [task_brief_service](../modules/task_brief_service.md), [task_service](../modules/task_service.md)
 
 > Convert Task model to TaskResponse schema.
 
@@ -15,10 +15,11 @@
 5. `schemas_task.TaskMilestone`
 6. `schemas_task.TaskClaimedBy`
 7. `agent_readiness.evaluate_agent_readiness`
-8. `schemas_task.TaskResponse`
-9. `schemas_task.TaskAssignee`
-10. `external_link_service.ExternalLinkService.task_links_to_response`
-11. `external_link_service.ExternalLinkService`
+8. `task_brief_service.tolerant_brief_for_read`
+9. `schemas_task.TaskResponse`
+10. `schemas_task.TaskAssignee`
+11. `external_link_service.ExternalLinkService.task_links_to_response`
+12. `external_link_service.ExternalLinkService`
 
 ## Touches
 
@@ -27,6 +28,7 @@
 - [external_link_service](../modules/external_link_service.md)
 - [schemas_task](../modules/schemas_task.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [task_brief_service](../modules/task_brief_service.md)
 - [task_service](../modules/task_service.md)
 
 ## Behavior

@@ -37,6 +37,7 @@ Creating a project with independent-publisher review enabled requires a workspac
 | `app.services.bounded_scope_reads` | `scope_page` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService`, `DeliveryDependencyService` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.request_source_service` | `RequestSourceService` |
 | `app.services.task_display_state` | `task_state_clause`, `validate_state_filter` |
 | `app.services.task_service` | `TaskService`, `TaskService` |
@@ -71,7 +72,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (15) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (21) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -79,10 +80,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ProjectService](../entities/ProjectService.md) | 54 | — | Service for project CRUD, linked task retrieval, and summary metrics. |
+| [ProjectService](../entities/ProjectService.md) | 55 | — | Service for project CRUD, linked task retrieval, and summary metrics. |

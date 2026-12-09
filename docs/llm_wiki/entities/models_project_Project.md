@@ -78,7 +78,7 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_project.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/authority.md"
+    click n2 "../modules/app_authority.md"
     click n3 "../modules/demo_workspace.md"
     click n4 "../modules/commands.md"
     click n5 "../modules/models___init__.md"
@@ -108,7 +108,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `authority` | import | [authority](../modules/authority.md) | — |
+| `authority` | import | [app_authority](../modules/app_authority.md) | — |
 | `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 2 |
 | `commands` | import | [commands](../modules/commands.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
@@ -121,4 +121,4 @@ flowchart LR
 | `triage` | import | [models_triage](../modules/models_triage.md) | — |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
 
-> References: showing 12 of 147 logical references; 135 omitted by the 12-row generated summary limit.
+> References: showing 12 of 152 logical references; 140 omitted by the 12-row generated summary limit.

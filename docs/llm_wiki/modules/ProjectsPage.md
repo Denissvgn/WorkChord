@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/ProjectsPage.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/common/Input` | `Input` | — | compiler-dependent |
 | `../components/common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState`, `QueryStaleState` | — | compiler-dependent |
@@ -24,6 +25,7 @@ _Auto-generated from `frontend/src/pages/ProjectsPage.tsx`._
 | `../components/ui` | `FilterBarFilter` | Specifier | compiler-dependent |
 | `../components/ui` | `FilterBar`, `InlineEmptyState`, `OverflowMenu`, `PageHeader`, `PageLayout`, `PageToolbar`, `SegmentedControl`, `SlideOverDrawer`, `TableFrame`, `ViewSwitch` | — | compiler-dependent |
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../services/projectService` | `projectService` | — | compiler-dependent |
@@ -70,7 +72,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -78,11 +80,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SortKey](../entities/ProjectsPage_SortKey.md) | Type alias | 109 | `'name' \| 'status' \| 'owner' \| 'target' \| 'tasks' \| 'effort' \| 'signals'` | — |
-| [WindowPreset](../entities/WindowPreset.md) | Type alias | 137 | `'quarter' \| 'sixMonths' \| 'year' \| 'fit'` | — |
+| [SortKey](../entities/ProjectsPage_SortKey.md) | Type alias | 111 | `'name' \| 'status' \| 'owner' \| 'target' \| 'tasks' \| 'effort' \| 'signals'` | — |
+| [WindowPreset](../entities/WindowPreset.md) | Type alias | 139 | `'quarter' \| 'sixMonths' \| 'year' \| 'fit'` | — |

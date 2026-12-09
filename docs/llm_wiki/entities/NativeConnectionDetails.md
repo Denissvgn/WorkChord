@@ -1,6 +1,6 @@
 # NativeConnectionDetails
 
-**Location:** `backend/app/routers/identity.py:72`
+**Location:** `backend/app/routers/identity.py:75`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

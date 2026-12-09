@@ -1,6 +1,6 @@
 # HumanWorkResponse
 
-**Location:** `backend/app/schemas/task_detail.py:55`
+**Location:** `backend/app/schemas/task_detail.py:59`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [task_detail](../modules/task_detail.md)

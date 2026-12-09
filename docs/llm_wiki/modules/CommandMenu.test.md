@@ -15,6 +15,7 @@ _Auto-generated from `frontend/src/components/layout/CommandMenu.test.tsx`._
 | `../../features/scope/useWorkScope` | `useWorkScope` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../navigation/destinations` | `DESTINATIONS`, `DESTINATION_VIEWS` | — | compiler-dependent |
+| `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../utils/singleKeyShortcutPreference` | `SINGLE_KEY_SHORTCUTS_STORAGE_KEY` | — | compiler-dependent |
 | `./CommandMenu` | `CommandMenu`, `RECENT_COMMANDS_STORAGE_KEY` | — | compiler-dependent |
@@ -41,8 +42,9 @@ flowchart LR
     n4["frontend/src/features/scope/useWorkScope.ts"]
     n5["frontend/src/i18n/i18n.ts"]
     n6["frontend/src/navigation/destinations.ts"]
-    n7["frontend/src/test/renderWithProviders.tsx"]
-    n8["frontend/src/utils/singleKeyShortcutPreference.ts"]
+    n7["frontend/src/test/identityFixtures.ts"]
+    n8["frontend/src/test/renderWithProviders.tsx"]
+    n9["frontend/src/utils/singleKeyShortcutPreference.ts"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
@@ -51,11 +53,12 @@ flowchart LR
     n1 --> n6
     n1 --> n7
     n1 --> n8
+    n1 --> n9
     n2 --> n0
     n2 --> n4
     n2 --> n6
     n4 --> n3
-    n7 --> n5
+    n8 --> n5
     click n0 "../modules/Button.md"
     click n1 "../modules/CommandMenu.test.md"
     click n2 "../modules/CommandMenu.md"
@@ -63,8 +66,9 @@ flowchart LR
     click n4 "../modules/useWorkScope.md"
     click n5 "../modules/i18n.md"
     click n6 "../modules/destinations.md"
-    click n7 "../modules/renderWithProviders.md"
-    click n8 "../modules/singleKeyShortcutPreference.md"
+    click n7 "../modules/identityFixtures.md"
+    click n8 "../modules/renderWithProviders.md"
+    click n9 "../modules/singleKeyShortcutPreference.md"
 ```
 
 ### Internal neighbors
@@ -77,6 +81,7 @@ flowchart LR
 | Outbound | [useWorkScope](../modules/useWorkScope.md) |
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [destinations](../modules/destinations.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [singleKeyShortcutPreference](../modules/singleKeyShortcutPreference.md) |
 

@@ -92,4 +92,4 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [FrontendTriageService](../entities/FrontendTriageService.md) | Interface | 47 | — | — |
+| [FrontendTriageService](../entities/FrontendTriageService.md) | Interface | 50 | — | — |

@@ -22,6 +22,7 @@ _Auto-generated from `WorkspaceIdentity` in `frontend/src/features/identity/iden
 | `projects` | `Record<string, string>` | Yes | — | — |
 | `csrf_token` | `string \| null` | Yes | — | — |
 | `authentication_error` | `string \| null` | No | — | — |
+| `ui_language` | `'en' \| 'ru'` | No | — | — |
 | `access` | `'full' \| 'observe' \| null` | No | — | — |
 | `observer` | `{ client_label: string \| null; expires_at: string; renewable_until: string } \| null` | No | — | — |
 | `features` | `string[]` | No | — | — |
@@ -102,4 +103,4 @@ flowchart LR
 | `GetStartedFlow.test` | import | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) | — |
 | `GetStartedPanel.test` | import | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) | — |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.

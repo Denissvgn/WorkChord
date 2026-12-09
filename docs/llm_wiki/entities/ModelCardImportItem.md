@@ -1,6 +1,6 @@
 # ModelCardImportItem
 
-**Location:** `backend/app/schemas/model_card.py:297`
+**Location:** `backend/app/schemas/model_card.py:321`
 **Kind:** Pydantic model
 **Bases:** `ModelCardCreate`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

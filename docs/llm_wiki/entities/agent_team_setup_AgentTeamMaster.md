@@ -1,6 +1,6 @@
 # AgentTeamMaster
 
-**Location:** `backend/app/schemas/agent_team_setup.py:334`
+**Location:** `backend/app/schemas/agent_team_setup.py:337`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -61,8 +61,8 @@ flowchart LR
     n9["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
     n10["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
     n11["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService._refresh_handoffs (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -118,7 +118,7 @@ flowchart LR
 | `AgentTeamSetupService._current_snapshot` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._ensure_topology_for_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._refresh_handoffs` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.

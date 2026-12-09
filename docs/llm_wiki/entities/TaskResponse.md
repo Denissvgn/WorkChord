@@ -1,6 +1,6 @@
 # TaskResponse
 
-**Location:** `backend/app/schemas/task.py:207`
+**Location:** `backend/app/schemas/task.py:228`
 **Kind:** Pydantic model
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -83,7 +83,8 @@ Schema for task response.
 | `agent_readiness` | `TaskAgentReadiness` | `agent_readiness` | No | No | factory: `TaskAgentReadiness` | — | — | — |
 | `delivery_holds` | `list[dict[str, Any]]` | `delivery_holds` | No | No | factory: `list` | — | — | Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context. |
 | `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval. |
-| `accepted_awaiting_merge` | `bool` | `accepted_awaiting_merge` | No | No | `False` | — | — | Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt. |
+| `merge_approval` | `Optional[AgentMergeApprovalReceipt]` | `merge_approval` | No | Yes | `None` | — | — | The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one. |
+| `accepted_awaiting_merge` | `bool` | `accepted_awaiting_merge` | No | No | `False` | — | — | Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt. |
 | `prerequisite_acceptance_flags` | `list[PrerequisiteAcceptanceFlag]` | `prerequisite_acceptance_flags` | No | No | factory: `list` | — | — | Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base. |
 | `version` | `int` | `version` | No | No | `1` | — | — | — |
 | `claimed_by` | `Optional[TaskClaimedBy]` | `claimed_by` | No | Yes | `None` | — | — | — |

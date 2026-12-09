@@ -78,4 +78,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TeamList` | `({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget }: TeamListProps)` | — | — |
+| `TeamList` | `({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget, readOnlyReason }: TeamListProps)` | — | — |

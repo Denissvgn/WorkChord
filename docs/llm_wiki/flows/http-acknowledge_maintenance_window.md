@@ -2,11 +2,11 @@
 
 **Entry point:** `acknowledge_maintenance_window` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [maintenance_window_service](../modules/maintenance_window_service.md), [models_maintenance](../modules/models_maintenance.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [maintenance_window_service](../modules/maintenance_window_service.md), and 3 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [maintenance_window_service](../modules/maintenance_window_service.md)
 - [models_maintenance](../modules/models_maintenance.md)
@@ -39,15 +39,15 @@ sequenceDiagram
     participant p16 as internal_authority
     participant p17 as current_command
     participant p18 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
-    participant p19 as (…).one_or_none
-    participant p20 as getattr (backend/app/routers/agent.py:_handle_agent_error)
-    participant p21 as str
+    participant p19 as exc.detail
+    participant p20 as (…).one_or_none
+    participant p21 as getattr (backend/app/routers/agent.py:_handle_agent_error)
     participant p22 as self.db.execute (backend/app/services/main…eWindowService.acknowledge)
-    participant p23 as HTTPException
+    participant p23 as str
     participant p24 as select(…).where (backend/app/services/main…eWindowService.acknowledge)
     participant p25 as select (backend/app/services/main…eWindowService.acknowledge)
-    participant p26 as secrets.compare_digest
-    participant p27 as exc.detail
+    participant p26 as HTTPException
+    participant p27 as secrets.compare_digest
     p0->>p1: MaintenanceWindowService.acknowledge
     p0->>p2: MaintenanceWindowService
     p0->>p3: _handle_agent_error
@@ -66,23 +66,23 @@ sequenceDiagram
     p5->>p16: internal_authority
     p8->>p17: current_command
     p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p1-->>p19: (…).one_or_none
-    p3-->>p20: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
-    p3-->>p21: str(exc)
-    p3-->>p21: str(exc)
+    p3-->>p19: exc.detail
+    p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
+    p1-->>p20: (…).one_or_none
+    p3-->>p21: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
     p1-->>p22: self.db.execute (backend/app/services/main…eWindowService.acknowledge)(...)
-    p3-->>p23: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p23: str(exc)
     p1-->>p24: select(…).where (backend/app/services/main…eWindowService.acknowledge)(...)
-    p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p3-->>p23: str(exc)
     p1-->>p25: select (backend/app/services/main…eWindowService.acknowledge)(Task.id, Task.claimed_by, Task.claim_id, Task.claim_generation, Task.claim_expires_at)
-    p3-->>p23: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p1-->>p26: secrets.compare_digest(task.claim_id, data.claim_id)
-    p3-->>p27: exc.detail
+    p3-->>p26: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p1-->>p27: secrets.compare_digest(task.claim_id, data.claim_id)
+    p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
 ```
 
-> Call sequence diagram shows 30 of 82 interactions; 52 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 88 interactions; 58 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 33 (24 omitted); unresolved 4 of 24 (20 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 9 of 37 (28 omitted); unresolved 4 of 26 (22 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +109,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 26; effect analysis evaluated: 20, partial: 1, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 21 source steps with known totals: observed: 71, emitted: 67, omitted: 4. Unavailable totals are excluded.
+Collector observations for 21 source steps with known totals: observed: 74, emitted: 67, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -184,7 +184,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1204 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
+| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1319 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
 | MaintenanceWindowService.acknowledge | MaintenanceWindowService._window | 432 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

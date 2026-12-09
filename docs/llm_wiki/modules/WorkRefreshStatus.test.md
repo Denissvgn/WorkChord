@@ -11,10 +11,10 @@ _Auto-generated from `frontend/src/components/feedback/WorkRefreshStatus.test.ts
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
-| `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
+| `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `./WorkRefreshStatus` | `WorkRefreshStatus` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
-| `@testing-library/react` | `fireEvent`, `screen` | — | compiler-dependent |
+| `@testing-library/react` | `act`, `fireEvent`, `screen` | — | compiler-dependent |
 | `react` | `lazy`, `Suspense`, `useState` | — | compiler-dependent |
 | `vitest` | `afterEach`, `expect`, `it`, `vi` | — | compiler-dependent |
 
@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/components/feedback/WorkRefreshStatus.test.ts
 
 | Signal | Values |
 |--------|--------|
-| Module calls | `afterEach`, `it`, `it` |
+| Module calls | `afterEach`, `it`, `it`, `it` |
 
 ## Local dependency map
 

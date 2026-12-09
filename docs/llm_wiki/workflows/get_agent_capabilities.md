@@ -1,7 +1,7 @@
 # get_agent_capabilities
 
 **Entry point:** `agent.get_agent_capabilities`
-**Modules involved:** [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [config](../modules/config.md), [routers_agent](../modules/routers_agent.md), [schemas_agent](../modules/schemas_agent.md), [task_domain_service](../modules/task_domain_service.md)
+**Modules involved:** [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_project_access](../modules/app_project_access.md), [config](../modules/config.md), [routers_agent](../modules/routers_agent.md), [schemas_agent](../modules/schemas_agent.md), [task_domain_service](../modules/task_domain_service.md)
 
 > Return the authenticated actor and supported agent contract features.
 
@@ -20,6 +20,7 @@
 10. `agent_service.actor_has_scope`
 11. `schemas_agent.AgentCapabilitiesResponse`
 12. `agent_service.actor_scopes`
+13. `app_project_access.project_access_notice`
 
 ## Touches
 
@@ -27,6 +28,7 @@
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
+- [app_project_access](../modules/app_project_access.md)
 - [config](../modules/config.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_agent](../modules/schemas_agent.md)

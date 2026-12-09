@@ -2,7 +2,7 @@
 
 **Entry point:** `task_migration_diagnostics` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [http_authority](../modules/http_authority.md), [routers_task_domain](../modules/routers_task_domain.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [http_authority](../modules/http_authority.md), [routers_task_domain](../modules/routers_task_domain.md)
 
 ## Call sequence
 
@@ -25,7 +25,9 @@ sequenceDiagram
     participant p11 as require_workspace_admin_authority
     participant p12 as db.info.get
     participant p13 as is_workspace_admin
-    participant p14 as AuthorityError
+    participant p14 as local_integrity_refusal
+    participant p15 as AuthorityError
+    participant p16 as request_integrity_refusal
     p0->>p1: require_operator
     p0-->>p2: (…).mappings().all
     p0-->>p3: (…).mappings
@@ -40,11 +42,14 @@ sequenceDiagram
     p1->>p11: require_workspace_admin_authority
     p1-->>p12: db.info.get('authority')
     p11->>p13: is_workspace_admin
-    p11->>p14: AuthorityError
-    p11->>p14: AuthorityError
+    p11->>p14: local_integrity_refusal
+    p11->>p15: AuthorityError
+    p14->>p16: request_integrity_refusal
+    p16->>p15: AuthorityError
+    p16->>p15: AuthorityError
 ```
 
-> Call sequence diagram shows 16 of 16 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 19 of 19 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 4 of 4 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -57,9 +62,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 6; effect analysis evaluated: 4, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 9; effect analysis evaluated: 6, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 4 source steps with known totals: observed: 15, emitted: 15, omitted: 0. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 27, emitted: 27, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -70,14 +75,14 @@ Collector observations for 4 source steps with known totals: observed: 15, emitt
 | `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `local_integrity_refusal` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `request_integrity_refusal` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `(…).mappings().all` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `(…).mappings` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).where(…).order_by(…).limit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).where(…).order_by` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -85,31 +90,34 @@ flowchart LR
     s2["2. require_operator"]
     s3["3. require_workspace_admin_authority"]
     s4["4. is_workspace_admin"]
-    s5["5. AuthorityError"]
-    s6["6. AuthorityError"]
-    s7["7. db.info.get"]
-    s8["8. (…).mappings().all"]
-    s9["9. (…).mappings"]
-    s10["10. db.execute"]
-    s11["11. select(…).where(…).order_by(…).limit"]
-    s12["12. select(…).where(…).order_by"]
+    s5["5. local_integrity_refusal"]
+    s6["6. request_integrity_refusal"]
+    s7["7. AuthorityError"]
+    s8["8. AuthorityError"]
+    s9["9. AuthorityError"]
+    s10["10. db.info.get"]
+    s11["11. (…).mappings().all"]
+    s12["12. (…).mappings"]
     s1 -->|"require_operator(db)"| s2
     s2 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s3
     s3 -->|"is_workspace_admin(authority, write=write)"| s4
-    s3 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s5
-    s3 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s6
-    s2 -. "db.info.get('authority')" .-> s7
-    s1 -. "(…).mappings().all(data not statically known)" .-> s8
-    s1 -. "(…).mappings(data not statically known)" .-> s9
-    s1 -. "db.execute(...)" .-> s10
-    s1 -. "select(…).where(…).order_by(…).limit(...)" .-> s11
-    s1 -. "select(…).where(…).order_by(Task.id)" .-> s12
+    s3 -->|"local_integrity_refusal(authority)"| s5
+    s5 -->|"request_integrity_refusal(reason, origin, own_origin=True)"| s6
+    s6 -->|"AuthorityError('request_integrity_required', ..., extra={...})"| s7
+    s6 -->|"AuthorityError('request_integrity_required', #34;This change did not carry your session's request token. Reload your session before submitting it.#34;, extra={...})"| s8
+    s3 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s9
+    s2 -. "db.info.get('authority')" .-> s10
+    s1 -. "(…).mappings().all(data not statically known)" .-> s11
+    s1 -. "(…).mappings(data not statically known)" .-> s12
     click s1 "../modules/routers_task_domain.md"
-    click s2 "../modules/authority.md"
+    click s2 "../modules/app_authority.md"
     click s3 "../modules/http_authority.md"
     click s4 "../modules/http_authority.md"
-    click s5 "../modules/authority.md"
-    click s6 "../modules/authority.md"
+    click s5 "../modules/http_authority.md"
+    click s6 "../modules/http_authority.md"
+    click s7 "../modules/app_authority.md"
+    click s8 "../modules/app_authority.md"
+    click s9 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -120,30 +128,30 @@ flowchart LR
 | `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
 | `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
 | `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
+| `local_integrity_refusal` | `authority` | `CSRF_MISSING` | - | `request_integrity_refusal(...)` |
+| `request_integrity_refusal` | `reason`, `origin`, `own_origin` | `ORIGIN_NOT_ALLOWED`, `ECHOED_ORIGIN_LIMIT`, `ORIGIN_NOT_ALLOWED`, `CSRF_MISSING` | - | `AuthorityError(...)`, `AuthorityError(...)` |
+| `AuthorityError` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `db.info.get` | - | - | - | - |
 | `(…).mappings().all` | - | - | - | - |
 | `(…).mappings` | - | - | - | - |
-| `db.execute` | - | - | - | - |
-| `select(…).where(…).order_by(…).limit` | - | - | - | - |
-| `select(…).where(…).order_by` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_migration_diagnostics | require_operator | 197 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| task_migration_diagnostics | require_operator | 201 | `require_operator(db)` |
+| require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get | 114 | `db.info.get('authority')` |
-| task_migration_diagnostics | (…).mappings().all | 198 | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings().all(data not statically known)` |
-| task_migration_diagnostics | (…).mappings | 198 | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings(data not statically known)` |
-| task_migration_diagnostics | db.execute | 198 | `db.execute(...)` |
-| task_migration_diagnostics | select(…).where(…).order_by(…).limit | 198 | `select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(...)` |
-| task_migration_diagnostics | select(…).where(…).order_by | 198 | `select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id)` |
+| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | db.info.get | 140 | `db.info.get('authority')` |
+| task_migration_diagnostics | (…).mappings().all | 202 | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings().all(data not statically known)` |
+| task_migration_diagnostics | (…).mappings | 202 | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings(data not statically known)` |
 
 ### Boundary effects
 
@@ -153,12 +161,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 114 |
-| unresolved_call | `task_migration_diagnostics` | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings().all` | 198 |
-| unresolved_call | `task_migration_diagnostics` | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings` | 198 |
-| unresolved_call | `task_migration_diagnostics` | `db.execute` | 198 |
-| unresolved_call | `task_migration_diagnostics` | `select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit` | 198 |
-| unresolved_call | `task_migration_diagnostics` | `select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by` | 198 |
+| unresolved_call | `require_operator` | `db.info.get` | 140 |
+| unresolved_call | `task_migration_diagnostics` | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings().all` | 202 |
+| unresolved_call | `task_migration_diagnostics` | `(await db.execute(select(Task.id, Task.ownership_provenance, Task.estimate_provenance, Task.legacy_estimate, Task.domain_backfill_version, Task.domain_migration_notes).where(Task.id > after_id).order_by(Task.id).limit(limit + 1))).mappings` | 202 |
 | step_limit | `task_migration_diagnostics` | `first 12 steps` | 0 |
 
 ## Behavior

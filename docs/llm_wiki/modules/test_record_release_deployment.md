@@ -13,7 +13,7 @@ The self-hosted acceptance flow records only safe facts of an accepted deploymen
 | `hashlib` | `sha256` |
 | `io` | `io` |
 | `json` | `json` |
-| `pathlib` | `Path`, `Path` |
+| `pathlib` | `Path`, `Path`, `Path`, `Path` |
 | `pytest` | `pytest` |
 | `scripts.server` | `record_release_deployment` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
@@ -74,3 +74,5 @@ flowchart LR
 | `test_the_acceptance_entrypoint_checks_before_deploying_and_records_after_acceptance` | `()` | — | — |
 | `test_an_api_url_with_credentials_is_refused_before_deploying` | `(tmp_path, sent, api_url, capsys)` | `@pytest.mark.parametrize('api_url', ['http://operator:hunter2@127.0.0.1:8480/api', 'https://operator@workchord.example/api'])` | — |
 | `test_an_accepted_but_unrecorded_deployment_exits_with_its_own_status` | `()` | — | — |
+| `test_a_failed_deployment_record_write_exits_with_the_same_status` | `()` | — | — |
+| `test_the_record_writer_arguments_keep_paths_with_spaces_whole` | `()` | — | — |

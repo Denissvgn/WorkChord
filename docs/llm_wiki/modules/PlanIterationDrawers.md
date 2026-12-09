@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/planning/PlanIterationDrawers.tsx`
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/useIterationPanels` | `useIterationPanels` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink`, `useLinkScope` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
@@ -36,31 +37,36 @@ flowchart LR
     n0["frontend/src/components/iteration/AllIterationsDrawer.tsx"]
     n1["frontend/src/components/iteration/IterationEditorDrawer.tsx"]
     n2["frontend/src/components/planning/PlanIterationDrawers.tsx"]
-    n3["frontend/src/features/planningMasters/useIterationPanels.ts"]
-    n4["frontend/src/features/scope/useScopeLink.ts"]
-    n5["frontend/src/pages/PlanPage.tsx"]
-    n6["frontend/src/services/iterationService.ts"]
-    n7["frontend/src/types/iteration.ts"]
-    n0 --> n7
-    n1 --> n7
+    n3["frontend/src/features/identity/useReadOnly.ts"]
+    n4["frontend/src/features/planningMasters/useIterationPanels.ts"]
+    n5["frontend/src/features/scope/useScopeLink.ts"]
+    n6["frontend/src/pages/PlanPage.tsx"]
+    n7["frontend/src/services/iterationService.ts"]
+    n8["frontend/src/types/iteration.ts"]
+    n0 --> n3
+    n0 --> n8
+    n1 --> n8
     n2 --> n0
     n2 --> n1
     n2 --> n3
     n2 --> n4
-    n2 --> n6
+    n2 --> n5
     n2 --> n7
-    n5 --> n2
-    n5 --> n4
-    n5 --> n7
-    n6 --> n7
+    n2 --> n8
+    n6 --> n2
+    n6 --> n3
+    n6 --> n5
+    n6 --> n8
+    n7 --> n8
     click n0 "../modules/AllIterationsDrawer.md"
     click n1 "../modules/IterationEditorDrawer.md"
     click n2 "../modules/PlanIterationDrawers.md"
-    click n3 "../modules/useIterationPanels.md"
-    click n4 "../modules/useScopeLink.md"
-    click n5 "../modules/PlanPage.md"
-    click n6 "../modules/iterationService.md"
-    click n7 "../modules/types_iteration.md"
+    click n3 "../modules/useReadOnly.md"
+    click n4 "../modules/useIterationPanels.md"
+    click n5 "../modules/useScopeLink.md"
+    click n6 "../modules/PlanPage.md"
+    click n7 "../modules/iterationService.md"
+    click n8 "../modules/types_iteration.md"
 ```
 
 ### Internal neighbors
@@ -70,6 +76,7 @@ flowchart LR
 | Inbound | [PlanPage](../modules/PlanPage.md) |
 | Outbound | [AllIterationsDrawer](../modules/AllIterationsDrawer.md) |
 | Outbound | [IterationEditorDrawer](../modules/IterationEditorDrawer.md) |
+| Outbound | [useReadOnly](../modules/useReadOnly.md) |
 | Outbound | [useIterationPanels](../modules/useIterationPanels.md) |
 | Outbound | [useScopeLink](../modules/useScopeLink.md) |
 | Outbound | [iterationService](../modules/iterationService.md) |

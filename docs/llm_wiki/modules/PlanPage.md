@@ -13,6 +13,7 @@ Plan opens the requested checkpoint for the selected iteration, or the first inc
 | `../components/capacity/CapacitySection` | `CapacitySection` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../components/common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../components/planning/PlanAgentDefinitionSection` | `PlanAgentDefinitionSection` | — | compiler-dependent |
 | `../components/planning/PlanBlockersSection` | `PlanBlockersSection` | — | compiler-dependent |
@@ -26,6 +27,7 @@ Plan opens the requested checkpoint for the selected iteration, or the first inc
 | `../features/firstRun/SetupReturnBar` | `SetupReturnBar` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../features/firstRun/useFirstRunProgress` | `useFirstRunProgress` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../features/planningMasters/planCheckpoints` | `PlanCheckpointSection`, `PlanCheckpointState` | Declaration | erased |
 | `../features/planningMasters/planCheckpoints` | `firstIncompleteCheckpoint`, `planCheckpointSections` | — | compiler-dependent |
@@ -80,7 +82,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (30) |
+| Outbound | `frontend` (32) |
 
 ### External packages
 
@@ -88,10 +90,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Readiness](../entities/Readiness.md) | Type alias | 50 | `ReturnType<typeof usePlanningReadiness>` | — |
+| [Readiness](../entities/Readiness.md) | Type alias | 52 | `ReturnType<typeof usePlanningReadiness>` | — |

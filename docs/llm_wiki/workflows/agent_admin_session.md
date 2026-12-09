@@ -1,7 +1,7 @@
 # agent_admin_session
 
 **Entry point:** `identity.agent_admin_session`
-**Modules involved:** [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [routers_identity](../modules/routers_identity.md), [session_service](../modules/session_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [routers_identity](../modules/routers_identity.md), [session_service](../modules/session_service.md)
 
 > Exchange an agent key holding admin:read for a short, read-only admin browser session.
 
@@ -13,7 +13,7 @@ lifetime and is never renewed; ask for a new one.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
+1. `app_authority.AuthorityError`
 2. `identity_service.IdentityService`
 3. `session_service.get_client_ip`
 4. `session_service._cookie_options`
@@ -22,7 +22,7 @@ lifetime and is never renewed; ask for a new one.
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [routers_identity](../modules/routers_identity.md)

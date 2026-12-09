@@ -1,6 +1,6 @@
 # DateListProps
 
-**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:932`
+**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:950`
 **Kind:** Interface
 **Bases:** —
 **Module:** [WorkCalendarSettings](../modules/WorkCalendarSettings.md)

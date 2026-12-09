@@ -1,6 +1,6 @@
 # AgentAssignmentQueueClass
 
-**Location:** `backend/app/schemas/agent.py:622`
+**Location:** `backend/app/schemas/agent.py:624`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_agent](../modules/schemas_agent.md)

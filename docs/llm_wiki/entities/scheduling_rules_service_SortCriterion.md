@@ -1,6 +1,6 @@
 # SortCriterion
 
-**Location:** `backend/app/services/scheduling_rules_service.py:36`
+**Location:** `backend/app/services/scheduling_rules_service.py:49`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduling_rules_service](../modules/scheduling_rules_service.md)

@@ -1,6 +1,6 @@
 # Props
 
-**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:23`
+**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:25`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PlanBlockersSection](../modules/PlanBlockersSection.md)

@@ -1,14 +1,14 @@
 # TaskService_update
 
 **Entry point:** `task_service.TaskService.update`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
 
 > Update an existing task.
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.require_project`
+1. `app_authority.require_project`
 2. `execution_planning_window.current_window`
 3. `execution_planning_window.execution_context`
 4. `snapshot_service.SnapshotService`
@@ -31,7 +31,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [models_task](../modules/models_task.md)

@@ -2,11 +2,11 @@
 
 **Entry point:** `update_absence` (`http`)
 **Source:** [routers_capacity](../modules/routers_capacity.md)
-**Modules touched:** [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), and 2 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [capacity_service](../modules/capacity_service.md)
 - [commands](../modules/commands.md)
@@ -89,10 +89,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/capacity_service.py:CapacityService.require_owner` | 5 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/capacity_service.py:CapacityService.require_owner` | 5 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 11 | - | unresolved | 7 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 11 | - | external | 2 |
-| `backend/app/services/capacity_service.py:CapacityService.require_visible` | 11 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/services/capacity_service.py:CapacityService.require_visible` | 11 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/authority.py:internal_authority` | 22 | - | unresolved | 1 |
 | `backend/app/services/calendar_rules.py:rule_signature` | 37 | - | external | 6 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -107,7 +107,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 14; effect analysis evaluated: 8, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 22, emitted: 22, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 23, emitted: 23, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -118,7 +118,7 @@ Collector observations for 8 source steps with known totals: observed: 22, emitt
 | `CapacityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.save_absence` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `CapacityService.detail` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `CapacityService.require_owner` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
+| `CapacityService.require_owner` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `self.db.info.get (backend/app/services/capa…acityService.require_owner)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -144,7 +144,7 @@ flowchart LR
     s1 -->|"CapacityService(db)"| s2
     s1 -. "service.save_absence(profile_id, data.start_date, data.end_date, absence_id=absence_id, expected_version=data.expected_version, deleted=data.deleted)" .-> s3
     s1 -->|"CapacityService.detail(profile_id)"| s4
-    s4 -->|"CapacityService.require_owner(profile_id)"| s5
+    s4 -->|"CapacityService.require_owner(profile_id, write=False)"| s5
     s5 -. "self.db.info.get (backend/app/services/capa…acityService.require_owner)('authority')" .-> s6
     s5 -->|"get_settings(data not statically known)"| s7
     s7 -->|"Settings(data not statically known)"| s8
@@ -158,8 +158,8 @@ flowchart LR
     click s5 "../modules/capacity_service.md"
     click s7 "../modules/config.md"
     click s8 "../modules/config.md"
-    click s9 "../modules/authority.md"
-    click s10 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
+    click s10 "../modules/app_authority.md"
     click s11 "../modules/capacity_service.md"
 ```
 
@@ -171,7 +171,7 @@ flowchart LR
 | `CapacityService` | - | - | - | - |
 | `service.save_absence` | - | - | - | - |
 | `CapacityService.detail` | `profile_id` | `self.db`, `ProfileAvailability` | - | `{...}` |
-| `CapacityService.require_owner` | `profile_id` | - | - | - |
+| `CapacityService.require_owner` | `profile_id`, `write` | - | - | - |
 | `self.db.info.get (backend/app/services/capa…acityService.require_owner)` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -187,14 +187,14 @@ flowchart LR
 | update_absence | CapacityService | 52 | `CapacityService(db)` |
 | update_absence | service.save_absence | 53 | `service.save_absence(profile_id, data.start_date, data.end_date, absence_id=absence_id, expected_version=data.expected_version, deleted=data.deleted)` |
 | update_absence | CapacityService.detail | 55 | `service.detail(profile_id)` |
-| CapacityService.detail | CapacityService.require_owner | 248 | `self.require_owner(profile_id)` |
-| CapacityService.require_owner | self.db.info.get (backend/app/services/capa…acityService.require_owner) | 134 | `self.db.info.get('authority')` |
-| CapacityService.require_owner | get_settings | 136 | `get_settings(data not statically known)` |
+| CapacityService.detail | CapacityService.require_owner | 270 | `self.require_owner(profile_id, write=False)` |
+| CapacityService.require_owner | self.db.info.get (backend/app/services/capa…acityService.require_owner) | 149 | `self.db.info.get('authority')` |
+| CapacityService.require_owner | get_settings | 151 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| CapacityService.require_owner | AuthorityError | 137 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| CapacityService.require_owner | AuthorityError | 140 | `AuthorityError('profile_owner_required', 'Only this person or an operator can manage their availability.')` |
-| CapacityService.detail | CapacityService.require_visible | 249 | `self.require_visible(profile_id)` |
-| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…ityService.require_visible) | 143 | `self.db.info.get('authority')` |
+| CapacityService.require_owner | AuthorityError | 152 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| CapacityService.require_owner | AuthorityError | 156 | `AuthorityError('profile_owner_required', 'Only this person or an operator can manage their availability.')` |
+| CapacityService.detail | CapacityService.require_visible | 271 | `self.require_visible(profile_id)` |
+| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…ityService.require_visible) | 159 | `self.db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -205,8 +205,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `update_absence` | `service.save_absence` | 53 |
-| unresolved_call | `CapacityService.require_owner` | `self.db.info.get` | 134 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 143 |
+| unresolved_call | `CapacityService.require_owner` | `self.db.info.get` | 149 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 159 |
 | step_limit | `update_absence` | `first 12 steps` | 0 |
 
 ## Behavior

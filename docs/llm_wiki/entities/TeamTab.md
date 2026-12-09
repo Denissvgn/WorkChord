@@ -1,6 +1,6 @@
 # TeamTab
 
-**Location:** `frontend/src/pages/TeamPage.tsx:16`
+**Location:** `frontend/src/pages/TeamPage.tsx:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TeamPage](../modules/TeamPage.md)

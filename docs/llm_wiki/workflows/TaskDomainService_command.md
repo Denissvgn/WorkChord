@@ -1,13 +1,13 @@
 # TaskDomainService_command
 
 **Entry point:** `task_domain_service.TaskDomainService.command`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_status_log](../modules/task_status_log.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_status_log](../modules/task_status_log.md), [time](../modules/time.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.PlanningConflict`
-2. `authority.AuthorityError`
+2. `app_authority.AuthorityError`
 3. `snapshot_service.SnapshotService`
 4. `time.utc_now`
 5. `task_brief_service.clear_acceptance`
@@ -17,7 +17,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_brief_service](../modules/task_brief_service.md)

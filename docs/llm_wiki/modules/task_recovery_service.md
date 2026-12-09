@@ -56,7 +56,7 @@ flowchart LR
     n7 --> n1
     n7 --> n4
     n7 --> n5
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/recovery.md"
     click n3 "../modules/models_task_brief.md"
@@ -72,7 +72,7 @@ flowchart LR
 |---|---|
 | Inbound | [backlog_snapshot_service](../modules/backlog_snapshot_service.md) |
 | Inbound | [snapshot_service](../modules/snapshot_service.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [recovery](../modules/recovery.md) |
 | Outbound | [models_task_brief](../modules/models_task_brief.md) |

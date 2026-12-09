@@ -22,13 +22,16 @@ Exposes sign-in, one-time owner bootstrap, scoped membership administration, exp
 | `app.models.project` | `Project` |
 | `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.models.user_session` | `UserSession` |
+| `app.project_access` | `NO_PROJECT_MEMBERSHIP`, `NOTICE_HEADER`, `project_access_notice` |
 | `app.security` | `admin_api_key_is_valid`, `require_admin_api_key` |
 | `app.server_features` | `SERVER_FEATURES` |
 | `app.services` | `admin_elevation`, `admin_elevation` |
 | `app.services.admin_elevation` | `current_elevation`, `end_elevation` |
 | `app.services.admin_key_usage` | `admin_key_client_kind`, `admin_key_usage`, `record_admin_key_use` |
 | `app.services.identity_service` | `IdentityService`, `local_work_profile`, `renewable_until`, `require_identity_writes`, `session_grant` |
+| `app.services.language_service` | `resolve_runtime_ui_language` |
 | `app.services.native_session_service` | `NativeSessionService`, `NativeSessionService`, `NativeSessionService`, `NativeSessionService`, `NativeSessionService` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.session_service` | `_cookie_options`, `_get_session_by_token`, `get_client_ip`, `get_current_session`, `_get_session_by_token` |
 | `app.utils.time` | `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
@@ -57,8 +60,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (2) |
-| Outbound | `backend` (18) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -66,30 +69,30 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Database](../entities/routers_identity_Database.md) | Type alias | 28 | `Annotated[object, Depends(get_db, scope='function')]` | — |
-| [BootstrapOwner](../entities/BootstrapOwner.md) | Pydantic model | 31 | `BaseModel` | — |
-| [NativeConnectionStart](../entities/NativeConnectionStart.md) | Pydantic model | 35 | `BaseModel` | — |
-| [NativeConnectionExchange](../entities/NativeConnectionExchange.md) | Pydantic model | 53 | `BaseModel` | — |
-| [NativeConnectionApproval](../entities/NativeConnectionApproval.md) | Pydantic model | 59 | `BaseModel` | — |
-| [NativeConnectionResponse](../entities/NativeConnectionResponse.md) | Pydantic model | 64 | `BaseModel` | — |
-| [NativeConnectionDetails](../entities/NativeConnectionDetails.md) | Pydantic model | 72 | `BaseModel` | — |
-| [NativeApprovalResponse](../entities/NativeApprovalResponse.md) | Pydantic model | 80 | `BaseModel` | — |
-| [NativeDenialResponse](../entities/NativeDenialResponse.md) | Pydantic model | 84 | `BaseModel` | — |
-| [NativePendingResponse](../entities/NativePendingResponse.md) | Pydantic model | 88 | `BaseModel` | — |
-| [NativeTokenResponse](../entities/NativeTokenResponse.md) | Pydantic model | 92 | `BaseModel` | — |
-| [MembershipChange](../entities/MembershipChange.md) | Pydantic model | 138 | `BaseModel` | — |
-| [ProfileLinkRequest](../entities/ProfileLinkRequest.md) | Pydantic model | 144 | `BaseModel` | — |
-| [LocalProfileChoice](../entities/LocalProfileChoice.md) | Pydantic model | 149 | `BaseModel` | — |
-| [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 154 | `BaseModel` | — |
-| [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 286 | `BaseModel` | — |
-| [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 349 | `BaseModel` | — |
-| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 655 | `BaseModel` | — |
+| [Database](../entities/routers_identity_Database.md) | Type alias | 31 | `Annotated[object, Depends(get_db, scope='function')]` | — |
+| [BootstrapOwner](../entities/BootstrapOwner.md) | Pydantic model | 34 | `BaseModel` | — |
+| [NativeConnectionStart](../entities/NativeConnectionStart.md) | Pydantic model | 38 | `BaseModel` | — |
+| [NativeConnectionExchange](../entities/NativeConnectionExchange.md) | Pydantic model | 56 | `BaseModel` | — |
+| [NativeConnectionApproval](../entities/NativeConnectionApproval.md) | Pydantic model | 62 | `BaseModel` | — |
+| [NativeConnectionResponse](../entities/NativeConnectionResponse.md) | Pydantic model | 67 | `BaseModel` | — |
+| [NativeConnectionDetails](../entities/NativeConnectionDetails.md) | Pydantic model | 75 | `BaseModel` | — |
+| [NativeApprovalResponse](../entities/NativeApprovalResponse.md) | Pydantic model | 83 | `BaseModel` | — |
+| [NativeDenialResponse](../entities/NativeDenialResponse.md) | Pydantic model | 87 | `BaseModel` | — |
+| [NativePendingResponse](../entities/NativePendingResponse.md) | Pydantic model | 91 | `BaseModel` | — |
+| [NativeTokenResponse](../entities/NativeTokenResponse.md) | Pydantic model | 95 | `BaseModel` | — |
+| [MembershipChange](../entities/MembershipChange.md) | Pydantic model | 141 | `BaseModel` | — |
+| [ProfileLinkRequest](../entities/ProfileLinkRequest.md) | Pydantic model | 147 | `BaseModel` | — |
+| [LocalProfileChoice](../entities/LocalProfileChoice.md) | Pydantic model | 152 | `BaseModel` | — |
+| [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 157 | `BaseModel` | — |
+| [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 296 | `BaseModel` | — |
+| [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 359 | `BaseModel` | — |
+| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 666 | `BaseModel` | — |
 
 ## Functions
 

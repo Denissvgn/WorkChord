@@ -1,6 +1,6 @@
 # ListedTask
 
-**Location:** `frontend/src/pages/OverviewPage.tsx:101`
+**Location:** `frontend/src/pages/OverviewPage.tsx:103`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [OverviewPage](../modules/OverviewPage.md)

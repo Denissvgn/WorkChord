@@ -1,22 +1,22 @@
 # project_member
 
 **Entry point:** `identity.project_member`
-**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
+1. `app_authority.AuthorityError`
 2. `identity_service.require_identity_writes`
-3. `authority.AuthorityError`
-4. `authority.internal_authority`
-5. `authority.AuthorityError`
+3. `app_authority.AuthorityError`
+4. `app_authority.internal_authority`
+5. `app_authority.AuthorityError`
 6. `models_identity.ProjectMembership`
 7. `models_identity.CommandAudit`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [routers_identity](../modules/routers_identity.md)

@@ -1,6 +1,6 @@
 # TriageDetailPanelProps
 
-**Location:** `frontend/src/components/triage/TriageDetailPanel.tsx:27`
+**Location:** `frontend/src/components/triage/TriageDetailPanel.tsx:28`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TriageDetailPanel](../modules/TriageDetailPanel.md)
@@ -21,6 +21,7 @@ _Auto-generated from `TriageDetailPanelProps` in `frontend/src/components/triage
 | `onMarkSuggestion` | `(item: TriageItem, suggestion: TriageDuplicateSuggestion) => void` | Yes | — | — |
 | `onConvert` | `(item: TriageItem) => void` | Yes | — | — |
 | `onRequestLinksChanged` | `() => void` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TriageDetailPanel](../modules/TriageDetailPanel.md) | 0 | `canConvert`, `item`, `iterationsById`, `onAction`, `onConvert`, `onMarkSuggestion`, `onRequestLinksChanged`, `projectsById` |
+| [TriageDetailPanel](../modules/TriageDetailPanel.md) | 0 | `canConvert`, `item`, `iterationsById`, `onAction`, `onConvert`, `onMarkSuggestion`, `onRequestLinksChanged`, `projectsById`, `readOnlyReason` |
 
 ### References
 

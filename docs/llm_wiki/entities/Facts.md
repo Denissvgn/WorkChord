@@ -1,6 +1,6 @@
 # _Facts
 
-**Location:** `backend/app/services/task_routing_service.py:163`
+**Location:** `backend/app/services/task_routing_service.py:167`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_routing_service](../modules/task_routing_service.md)

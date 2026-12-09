@@ -13,12 +13,14 @@
 sequenceDiagram
     participant p0 as get_team_members
     participant p1 as service.get_by_iteration
+    participant p2 as service.attach_active_adjustments
     p0-->>p1: service.get_by_iteration(iteration_id)
+    p0-->>p2: service.attach_active_adjustments(members)
 ```
 
-> Call sequence diagram shows 1 of 1 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 2 of 2 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 0 of 0 (0 omitted); unresolved 1 of 1 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 0 of 0 (0 omitted); unresolved 2 of 2 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -37,7 +39,9 @@ Collector observations for 1 source steps with known totals: observed: 3, emitte
 flowchart LR
     s1["1. get_team_members"]
     s2["2. service.get_by_iteration"]
+    s3["3. service.attach_active_adjustments"]
     s1 -. "service.get_by_iteration(iteration_id)" .-> s2
+    s1 -. "service.attach_active_adjustments(members)" .-> s3
     click s1 "../modules/routers_team.md"
 ```
 
@@ -45,14 +49,16 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `get_team_members` | `iteration_id: int`, `service: Annotated[TeamService, Depends(get_team_service)]` | - | - | `...` |
+| `get_team_members` | `iteration_id: int`, `service: Annotated[TeamService, Depends(get_team_service)]` | - | - | `members` |
 | `service.get_by_iteration` | - | - | - | - |
+| `service.attach_active_adjustments` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_team_members | service.get_by_iteration | 41 | `service.get_by_iteration(iteration_id)` |
+| get_team_members | service.get_by_iteration | 44 | `service.get_by_iteration(iteration_id)` |
+| get_team_members | service.attach_active_adjustments | 45 | `service.attach_active_adjustments(members)` |
 
 ### Boundary effects
 
@@ -62,7 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_team_members` | `service.get_by_iteration` | 41 |
+| unresolved_call | `get_team_members` | `service.get_by_iteration` | 44 |
+| unresolved_call | `get_team_members` | `service.attach_active_adjustments` | 45 |
 
 ## Behavior
 

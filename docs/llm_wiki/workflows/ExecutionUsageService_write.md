@@ -1,12 +1,12 @@
 # ExecutionUsageService_write
 
 **Entry point:** `execution_usage_service.ExecutionUsageService.write`
-**Modules involved:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [execution_usage_service](../modules/execution_usage_service.md), [identity_service](../modules/identity_service.md), [models_execution_usage](../modules/models_execution_usage.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [execution_usage_service](../modules/execution_usage_service.md), [identity_service](../modules/identity_service.md), [models_execution_usage](../modules/models_execution_usage.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.internal_authority`
+1. `app_authority.internal_authority`
 2. `agent_service.AgentPermissionError`
 3. `identity_service.IdentityService.actor_context`
 4. `identity_service.IdentityService`
@@ -27,7 +27,7 @@
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [execution_usage_service](../modules/execution_usage_service.md)
 - [identity_service](../modules/identity_service.md)
 - [models_execution_usage](../modules/models_execution_usage.md)

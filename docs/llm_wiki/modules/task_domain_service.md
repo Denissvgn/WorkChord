@@ -34,8 +34,10 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `DeliveryMergePending`, `merge_hold` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.snapshot_service` | `SnapshotService` |
+| `app.services.task_approval_service` | `gate_message`, `unmet_approval_gates`, `recorder_blockers` |
 | `app.services.task_brief_service` | `clear_acceptance`, `TaskBriefService`, `TaskBriefService` |
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError`, `TaskTreeIntegrityError` |
 | `app.services.task_postponement_service` | `postponement_actions` |
@@ -66,8 +68,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
-| Outbound | `backend` (26) |
+| Inbound | `backend` (30) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -75,13 +77,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 52 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 208 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 210 | — | — |
 
 ## Functions
 

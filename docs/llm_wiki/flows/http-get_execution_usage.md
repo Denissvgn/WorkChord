@@ -2,12 +2,12 @@
 
 **Entry point:** `get_execution_usage` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [config](../modules/config.md), [execution_usage_service](../modules/execution_usage_service.md), and 4 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [execution_usage_service](../modules/execution_usage_service.md), and 4 more
 
 **Complete modules touched:**
 
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [execution_usage_service](../modules/execution_usage_service.md)
 - [query_limits](../modules/query_limits.md)
@@ -68,20 +68,20 @@ sequenceDiagram
     p11->>p19: Settings
     p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p3-->>p21: exc.detail
+    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
     p3-->>p22: getattr(exc, 'code', 'agent_permission_denied')
     p3-->>p23: str(exc)
     p3-->>p23: str(exc)
     p3-->>p24: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
     p3-->>p24: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p3-->>p24: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p21: exc.detail
+    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
 ```
 
-> Call sequence diagram shows 30 of 78 interactions; 48 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 84 interactions; 54 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 33 (24 omitted); unresolved 2 of 21 (19 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 9 of 37 (28 omitted); unresolved 2 of 23 (21 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,7 +108,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 25; effect analysis evaluated: 15, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 16 source steps with known totals: observed: 62, emitted: 58, omitted: 4. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 67, emitted: 60, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -118,7 +118,7 @@ Collector observations for 16 source steps with known totals: observed: 62, emit
 |---|---|---|---|---:|---:|---:|
 | `get_execution_usage` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `ExecutionUsageService.latest` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `ExecutionUsageService._run` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `ExecutionUsageService._run` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `actor_has_scope` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `actor_scopes` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
@@ -168,7 +168,7 @@ flowchart LR
 |---|---|---|---|---|
 | `get_execution_usage` | `run_id: int`, `actor: Annotated[AgentActor, Depends(get_agent_actor)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | - | - | `...` |
 | `ExecutionUsageService.latest` | `actor`, `run_id` | - | - | `...` |
-| `ExecutionUsageService._run` | `actor`, `run_id`, `writing` | `AgentRun` | - | `run` |
+| `ExecutionUsageService._run` | `actor`, `run_id`, `writing` | `EXECUTION_USAGE_WRITE_SCOPES`, `EXECUTION_USAGE_READ_SCOPES`, `AgentRun` | - | `run` |
 | `any` | - | - | - | - |
 | `actor_has_scope` | `actor: AgentActor`, `scope: str` | - | - | `...` |
 | `actor_scopes` | `actor: AgentActor` | `json` | - | `...` |
@@ -183,17 +183,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 1807 | `ExecutionUsageService(db).latest(actor, run_id)` |
-| ExecutionUsageService.latest | ExecutionUsageService._run | 93 | `self._run(actor, run_id)` |
-| ExecutionUsageService._run | any | 62 | `any(...)` |
-| ExecutionUsageService._run | actor_has_scope | 62 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| ExecutionUsageService._run | AgentPermissionError | 63 | `AgentPermissionError('The actor cannot access execution usage')` |
-| ExecutionUsageService._run | select(…).where (backend/app/services/exec…ExecutionUsageService._run) | 64 | `select(AgentRun).where(...)` |
-| ExecutionUsageService._run | select (backend/app/services/exec…ExecutionUsageService._run) | 64 | `select(AgentRun)` |
-| ExecutionUsageService._run | statement.with_for_update | 66 | `statement.with_for_update(data not statically known)` |
+| get_execution_usage | ExecutionUsageService.latest | 1967 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| ExecutionUsageService.latest | ExecutionUsageService._run | 97 | `self._run(actor, run_id)` |
+| ExecutionUsageService._run | any | 66 | `any(...)` |
+| ExecutionUsageService._run | actor_has_scope | 66 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
+| ExecutionUsageService._run | AgentPermissionError | 67 | `AgentPermissionError('The actor cannot access execution usage')` |
+| ExecutionUsageService._run | select(…).where (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun).where(...)` |
+| ExecutionUsageService._run | select (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun)` |
+| ExecutionUsageService._run | statement.with_for_update | 70 | `statement.with_for_update(data not statically known)` |
 
 ### Boundary effects
 
@@ -203,12 +203,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `ExecutionUsageService._run` | `any` | 62 |
-| external_call | `actor_scopes` | `json.loads` | 93 |
-| external_call | `actor_scopes` | `isinstance` | 96 |
-| unresolved_call | `ExecutionUsageService._run` | `select(AgentRun).where` | 64 |
-| external_call | `ExecutionUsageService._run` | `select` | 64 |
-| unresolved_call | `ExecutionUsageService._run` | `statement.with_for_update` | 66 |
+| external_call | `ExecutionUsageService._run` | `any` | 66 |
+| external_call | `actor_scopes` | `json.loads` | 142 |
+| external_call | `actor_scopes` | `isinstance` | 145 |
+| unresolved_call | `ExecutionUsageService._run` | `select(AgentRun).where` | 68 |
+| external_call | `ExecutionUsageService._run` | `select` | 68 |
+| unresolved_call | `ExecutionUsageService._run` | `statement.with_for_update` | 70 |
 | step_limit | `get_execution_usage` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_team_member | service.update_team_member | 593 | `service.update_team_member(member_id, actor, data, command=command)` |
-| update_team_member | _handle_agent_error | 600 | `_handle_agent_error(exc)` |
+| update_team_member | service.update_team_member | 611 | `service.update_team_member(member_id, actor, data, command=command)` |
+| update_team_member | _handle_agent_error | 618 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_team_member` | `service.update_team_member` | 593 |
+| unresolved_call | `update_team_member` | `service.update_team_member` | 611 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

@@ -11,9 +11,9 @@ Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `sqlalchemy` | `JSON`, `func` |
+| `sqlalchemy` | `JSON`, `Boolean`, `func` |
 | `sqlalchemy.ext.compiler` | `compiles` |
-| `sqlalchemy.sql.expression` | `Cast` |
+| `sqlalchemy.sql.expression` | `Cast`, `FunctionElement` |
 | `typing` | `Any` |
 | `unicodedata` | `unicodedata` |
 
@@ -49,6 +49,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [_JSONDocument](../entities/JSONDocument.md) | 50 | `Cast` | PostgreSQL JSON operators require a cast for text-backed event payloads. |
+| [json_array_has_text](../entities/json_array_has_text.md) | 69 | `FunctionElement` | True when a JSON array column holds at least one element that is not blank. |
 
 ## Functions
 
@@ -60,3 +61,5 @@ flowchart LR
 | `portable_case_insensitive_equal` | `(column: Any, value: str) -> Any` | — | Match ASCII identifiers case-insensitively and Unicode identifiers exactly. |
 | `_sqlite_json_document` | `(element, compiler, **kwargs)` | `@compiles(_JSONDocument, 'sqlite')` | — |
 | `json_text_field` | `(column, *path, integer = False)` | — | Extract a scalar from an event with the database's native JSON operators. |
+| `_sqlite_json_array_has_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_has_text, 'sqlite')` | — |
+| `_postgresql_json_array_has_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_has_text, 'postgresql')` | — |

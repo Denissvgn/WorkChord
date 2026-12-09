@@ -1,7 +1,7 @@
 # release_execution
 
 **Entry point:** `task_domain_service.release_execution`
-**Modules involved:** [authority](../modules/authority.md), [review_provenance](../modules/review_provenance.md), [task_domain_service](../modules/task_domain_service.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [review_provenance](../modules/review_provenance.md), [task_domain_service](../modules/task_domain_service.md), [time](../modules/time.md)
 
 > End a task's claim, live assignments and running runs under the caller's ownership fence.
 
@@ -16,7 +16,7 @@ and None is returned; otherwise the released IDs are returned.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
+1. `app_authority.AuthorityError`
 2. `review_provenance.different_publisher_required`
 3. `review_provenance.mark_server_interruption`
 4. `review_provenance.record_server_end_profile`
@@ -24,7 +24,7 @@ and None is returned; otherwise the released IDs are returned.
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [review_provenance](../modules/review_provenance.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [time](../modules/time.md)

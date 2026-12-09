@@ -1,6 +1,6 @@
 # AgentTeamApplyRun
 
-**Location:** `backend/app/models/agent.py:632`
+**Location:** `backend/app/models/agent.py:640`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -53,15 +53,15 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
     n4["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._find_apply_run (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._record_action_receipt (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._replay_apply (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
-    n13["backend/tests/test_agent_team_setup.py"]
+    n5["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._find_apply_run (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._record_action_receipt (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._replay_apply (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -88,7 +88,7 @@ flowchart LR
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
     click n12 "../modules/agent_team_setup_service.md"
-    click n13 "../modules/test_agent_team_setup.md"
+    click n13 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -110,6 +110,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_disable` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._apply_extra_scopes` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_identity_replacement` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_replace_recovery` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._ensure_topology_for_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -118,6 +119,5 @@ flowchart LR
 | `AgentTeamSetupService._record_action_receipt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._replay_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `test_agent_team_setup` | import | [test_agent_team_setup](../modules/test_agent_team_setup.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

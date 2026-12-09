@@ -1,6 +1,6 @@
 # CapacityTransferDay
 
-**Location:** `backend/app/schemas/team.py:554`
+**Location:** `backend/app/schemas/team.py:660`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

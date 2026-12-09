@@ -1,6 +1,6 @@
 # Database
 
-**Location:** `backend/app/routers/identity.py:28`
+**Location:** `backend/app/routers/identity.py:31`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [routers_identity](../modules/routers_identity.md)

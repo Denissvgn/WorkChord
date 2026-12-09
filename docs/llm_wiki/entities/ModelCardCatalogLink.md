@@ -1,6 +1,6 @@
 # ModelCardCatalogLink
 
-**Location:** `backend/app/models/model_card.py:96`
+**Location:** `backend/app/models/model_card.py:102`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_model_card](../modules/models_model_card.md)
@@ -35,20 +35,26 @@ flowchart LR
     n3["backend/app/services/agent_model_catalog_service.py"]
     n4["ModelCardService._apply_links (backend/app/services/model_card_service.py)"]
     n5["backend/app/services/supplier_run_service.py"]
-    n6["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
+    n6["backend/tests/test_model_cards.py"]
+    n7["store (backend/tests/test_projectless_agent_writes.py)"]
+    n8["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
+    n8 --> n0
     click n0 "../modules/models_model_card.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/agent_model_catalog_service.md"
     click n4 "../modules/model_card_service.md"
     click n5 "../modules/supplier_run_service.md"
-    click n6 "../modules/test_supplier_run_charges.md"
+    click n6 "../modules/test_model_cards.md"
+    click n7 "../modules/test_projectless_agent_writes.md"
+    click n8 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -71,4 +77,6 @@ flowchart LR
 | `agent_model_catalog_service` | import | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `ModelCardService._apply_links` | call | [model_card_service](../modules/model_card_service.md) | 1 |
 | `supplier_run_service` | import | [supplier_run_service](../modules/supplier_run_service.md) | — |
+| `test_model_cards` | import | [test_model_cards](../modules/test_model_cards.md) | — |
+| `store` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |
 | `test_card_estimates_read_the_linked_model_card_row` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 2 |

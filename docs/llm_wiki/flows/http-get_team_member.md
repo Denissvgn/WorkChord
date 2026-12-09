@@ -14,13 +14,15 @@ sequenceDiagram
     participant p0 as get_team_member
     participant p1 as service.get_by_id
     participant p2 as HTTPException
+    participant p3 as service.attach_active_adjustments
     p0-->>p1: service.get_by_id(member_id)
     p0-->>p2: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0-->>p3: service.attach_active_adjustments([...])
 ```
 
-> Call sequence diagram shows 2 of 2 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 3 of 3 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 1 of 1 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 2 of 2 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -40,8 +42,10 @@ flowchart LR
     s1["1. get_team_member"]
     s2["2. service.get_by_id"]
     s3["3. HTTPException"]
+    s4["4. service.attach_active_adjustments"]
     s1 -. "service.get_by_id(member_id)" .-> s2
     s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s3
+    s1 -. "service.attach_active_adjustments([...])" .-> s4
     click s1 "../modules/routers_team.md"
 ```
 
@@ -52,13 +56,15 @@ flowchart LR
 | `get_team_member` | `member_id: int`, `service: Annotated[TeamService, Depends(get_team_service)]` | `status` | - | `member` |
 | `service.get_by_id` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
+| `service.attach_active_adjustments` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_team_member | service.get_by_id | 229 | `service.get_by_id(member_id)` |
-| get_team_member | HTTPException | 231 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_team_member | service.get_by_id | 272 | `service.get_by_id(member_id)` |
+| get_team_member | HTTPException | 274 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_team_member | service.attach_active_adjustments | 278 | `service.attach_active_adjustments([...])` |
 
 ### Boundary effects
 
@@ -68,8 +74,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_team_member` | `service.get_by_id` | 229 |
-| external_call | `get_team_member` | `HTTPException` | 231 |
+| unresolved_call | `get_team_member` | `service.get_by_id` | 272 |
+| external_call | `get_team_member` | `HTTPException` | 274 |
+| unresolved_call | `get_team_member` | `service.attach_active_adjustments` | 278 |
 
 ## Behavior
 

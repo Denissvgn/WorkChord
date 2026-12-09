@@ -77,6 +77,9 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `test_client_contract_is_current_and_deterministic` | `()` | — | — |
+| `test_admin_contract_is_current_and_deterministic` | `()` | — | — |
+| `test_admin_contract_carries_supplier_routes_without_growing_the_client_contract` | `()` | — | — |
+| `test_missing_admin_route_fails_contract_export` | `(monkeypatch)` | — | — |
 | `test_paged_readers_export_cursor_and_response_contracts` | `(path, schema_name, cursor_field)` | `@pytest.mark.parametrize('path,schema_name,cursor_field', PAGED_ROUTES)` | — |
 | `test_missing_paged_reader_fails_contract_export` | `(monkeypatch, path, schema_name, cursor_field)` | `@pytest.mark.parametrize('path,schema_name,cursor_field', PAGED_ROUTES)` | — |
 | `test_model_catalog_routes_accept_either_credential_header` | `(path, method, success_status, receipt)` | `@pytest.mark.parametrize('path,method,success_status,receipt', MODEL_CATALOG_ROUTES)` | — |

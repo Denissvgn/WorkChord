@@ -1,6 +1,6 @@
 # TaskDetailResponse
 
-**Location:** `backend/app/schemas/task_detail.py:39`
+**Location:** `backend/app/schemas/task_detail.py:40`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [task_detail](../modules/task_detail.md)
@@ -21,6 +21,7 @@ _Auto-generated from `TaskDetailResponse` in `backend/app/schemas/task_detail.py
 | `execution_context_complete` | `bool` | `execution_context_complete` | No | No | `False` | — | — | — |
 | `reviewer_name` | `str \| None` | `reviewer_name` | No | Yes | `None` | — | — | — |
 | `postponement` | `TaskPostponementRecord \| None` | `postponement` | No | Yes | `None` | — | — | The open postponement of postponed work, with each reactivation requirement and whether it is met. |
+| `approvals` | `TaskApprovalsResponse \| None` | `approvals` | No | Yes | `None` | — | — | The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes one a start gate for its dependants, and which of its own prerequisites it waits on for an approval. |
 
 ## Methods
 
@@ -50,7 +51,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_detail](../modules/task_detail.md) | 0 | `ancestors`, `ancestors_complete`, `children`, `dependencies`, `execution_context_complete`, `postponement`, `reviewer_name`, `task` |
+| [task_detail](../modules/task_detail.md) | 0 | `ancestors`, `ancestors_complete`, `approvals`, `children`, `dependencies`, `execution_context_complete`, `postponement`, `reviewer_name`, `task` |
 
 ### Structure
 

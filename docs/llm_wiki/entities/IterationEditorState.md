@@ -1,6 +1,6 @@
 # IterationEditorState
 
-**Location:** `frontend/src/components/projects/ProjectIterationsSection.tsx:26`
+**Location:** `frontend/src/components/projects/ProjectIterationsSection.tsx:28`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ProjectIterationsSection](../modules/ProjectIterationsSection.md)

@@ -2,11 +2,11 @@
 
 **Entry point:** `get_capacity_transfer` (`http`)
 **Source:** [routers_team](../modules/routers_team.md)
-**Modules touched:** [authority](../modules/authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), [capacity_transfers](../modules/capacity_transfers.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), [capacity_transfers](../modules/capacity_transfers.md), and 2 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [capacity_adjustments](../modules/capacity_adjustments.md)
 - [capacity_transfers](../modules/capacity_transfers.md)
 - [planning_input_context](../modules/planning_input_context.md)
@@ -159,7 +159,7 @@ flowchart LR
     click s1 "../modules/routers_team.md"
     click s2 "../modules/capacity_transfers.md"
     click s3 "../modules/capacity_transfers.md"
-    click s11 "../modules/authority.md"
+    click s11 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
 ```
@@ -185,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_capacity_transfer | CapacityTransferService.get | 345 | `CapacityTransferService(db).get(group_token)` |
+| get_capacity_transfer | CapacityTransferService.get | 389 | `CapacityTransferService(db).get(group_token)` |
 | CapacityTransferService.get | CapacityTransferService._group | 461 | `self._group(group_token)` |
 | CapacityTransferService._group | select(…).where(…).order_by | 355 | `select(adjustment).where(adjustment.group_token == group_token).order_by(adjustment.team_member_id, adjustment.id)` |
 | CapacityTransferService._group | select(…).where | 355 | `select(adjustment).where(...)` |
@@ -195,7 +195,7 @@ flowchart LR
 | CapacityTransferService._group | self.db.scalars | 356 | `self.db.scalars(...)` |
 | CapacityTransferService._group | query.with_for_update | 356 | `query.with_for_update(data not statically known)` |
 | CapacityTransferService._group | internal_authority | 357 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -213,7 +213,7 @@ flowchart LR
 | unresolved_call | `CapacityTransferService._group` | `(await self.db.scalars(query.with_for_update() if lock else query)).all` | 356 |
 | unresolved_call | `CapacityTransferService._group` | `self.db.scalars` | 356 |
 | unresolved_call | `CapacityTransferService._group` | `query.with_for_update` | 356 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | step_limit | `get_capacity_transfer` | `first 12 steps` | 0 |
 
 ## Behavior

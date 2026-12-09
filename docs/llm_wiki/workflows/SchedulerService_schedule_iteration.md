@@ -11,6 +11,10 @@ that date, running work holds its assignee at least through it, and a task
 the calculation cannot place keeps its dates. ``anchor_task_id`` names the
 task that started on ``follow_date``; it takes its assignee's row from there.
 
+A publish (``commit_baseline``) is refused when the commitments it saves exceed a
+person's productive capacity on a day where they did not before, or add to a day
+that was already over. ``check_publish`` makes a preview report that same check.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
@@ -33,15 +37,17 @@ task that started on ``follow_date``; it takes its assignee's row from there.
 17. `schemas_gantt.SchedulingDecision`
 18. `schemas_gantt.SchedulingDecision`
 19. `schemas_gantt.SchedulingDecision`
-20. `commands.PlanningConflict`
-21. `recovery.TaskScheduleBaseline`
-22. `quota_planning.blocking`
-23. `capacity_service.CapacityService.schedule_issues`
-24. `capacity_service.CapacityService`
-25. `commands.PlanningConflict`
-26. `commands.commit_or_flush`
-27. `schemas_gantt.SchedulingDecision`
-28. `schemas_gantt.ScheduleResult`
+20. `capacity_service.CapacityService.schedule_issues`
+21. `capacity_service.CapacityService`
+22. `commands.PlanningConflict`
+23. `recovery.TaskScheduleBaseline`
+24. `capacity_service.CapacityService.schedule_issues`
+25. `capacity_service.CapacityService`
+26. `quota_planning.blocking`
+27. `commands.PlanningConflict`
+28. `commands.commit_or_flush`
+29. `schemas_gantt.SchedulingDecision`
+30. `schemas_gantt.ScheduleResult`
 
 ## Touches
 

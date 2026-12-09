@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_task_routing_assessments | service.list_assessments | 212 | `service.list_assessments(task_id, actor, limit=limit)` |
-| list_task_routing_assessments | _handle_agent_error | 218 | `_handle_agent_error(exc)` |
+| list_task_routing_assessments | service.list_assessments | 214 | `service.list_assessments(task_id, actor, limit=limit)` |
+| list_task_routing_assessments | _handle_agent_error | 220 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_task_routing_assessments` | `service.list_assessments` | 212 |
+| unresolved_call | `list_task_routing_assessments` | `service.list_assessments` | 214 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

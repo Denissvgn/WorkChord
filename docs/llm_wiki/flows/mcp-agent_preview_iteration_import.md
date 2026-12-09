@@ -2,14 +2,15 @@
 
 **Entry point:** `agent_preview_iteration_import` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 22 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 25 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -26,7 +27,9 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [planning_input_context](../modules/planning_input_context.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -46,29 +49,29 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as _agent_context
     participant p5 as validate_import_payload
-    participant p6 as dry_run_import
-    participant p7 as get_settings
-    participant p8 as command_transaction
-    participant p9 as _authorize_reviewer
-    participant p10 as _authenticate_agent_key
-    participant p11 as _bound_dry_run
-    participant p12 as _require_scope_requirement
-    participant p13 as _validate_import_data
-    participant p14 as IdentityService.actor_context
-    participant p15 as _require_readable_profiles
-    participant p16 as _explicit_profile_ids
-    participant p17 as import_scope_revisions
-    participant p18 as _operator_authority
-    participant p19 as _run_within_budget
-    participant p20 as target_sha256
-    participant p21 as changes_sha256
-    participant p22 as affected_iteration_ids
-    participant p23 as _sha256
-    participant p24 as require_scope
-    participant p25 as AgentService.authenticate
-    participant p26 as _list_field
-    participant p27 as require_identity_writes
-    participant p28 as _referenced_project_ids
+    participant p6 as db_project_access_notice
+    participant p7 as dry_run_import
+    participant p8 as _structured_tool_error
+    participant p9 as get_settings
+    participant p10 as project_access_notice
+    participant p11 as command_transaction
+    participant p12 as _authorize_reviewer
+    participant p13 as _authenticate_agent_key
+    participant p14 as _bound_dry_run
+    participant p15 as _require_scope_requirement
+    participant p16 as _validate_import_data
+    participant p17 as IdentityService.actor_context
+    participant p18 as _require_readable_profiles
+    participant p19 as _explicit_profile_ids
+    participant p20 as import_scope_revisions
+    participant p21 as _operator_authority
+    participant p22 as _run_within_budget
+    participant p23 as target_sha256
+    participant p24 as changes_sha256
+    participant p25 as with_next_step
+    participant p26 as affected_iteration_ids
+    participant p27 as _sha256
+    participant p28 as require_scope
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -76,36 +79,36 @@ sequenceDiagram
     p1->>p3: enforce_mcp_access
     p1->>p4: _agent_context
     p2->>p5: validate_import_payload
-    p2->>p6: dry_run_import
-    p3->>p7: get_settings
-    p4->>p8: command_transaction
-    p6->>p9: _authorize_reviewer
-    p4->>p10: _authenticate_agent_key
-    p6->>p11: _bound_dry_run
-    p4->>p12: _require_scope_requirement
-    p5->>p13: _validate_import_data
-    p4->>p14: IdentityService.actor_context
-    p6->>p15: _require_readable_profiles
-    p6->>p16: _explicit_profile_ids
-    p6->>p17: import_scope_revisions
-    p6->>p18: _operator_authority
-    p6->>p19: _run_within_budget
-    p6->>p20: target_sha256
-    p6->>p21: changes_sha256
-    p17->>p22: affected_iteration_ids
-    p20->>p23: _sha256
-    p12->>p24: require_scope
-    p10->>p25: AgentService.authenticate
-    p11->>p26: _list_field
-    p14->>p27: require_identity_writes
-    p9->>p28: _referenced_project_ids
+    p1->>p6: db_project_access_notice
+    p2->>p7: dry_run_import
+    p1->>p8: _structured_tool_error
+    p3->>p9: get_settings
+    p6->>p10: project_access_notice
+    p4->>p11: command_transaction
+    p7->>p12: _authorize_reviewer
+    p4->>p13: _authenticate_agent_key
+    p7->>p14: _bound_dry_run
+    p4->>p15: _require_scope_requirement
+    p5->>p16: _validate_import_data
+    p4->>p17: IdentityService.actor_context
+    p7->>p18: _require_readable_profiles
+    p7->>p19: _explicit_profile_ids
+    p7->>p20: import_scope_revisions
+    p7->>p21: _operator_authority
+    p7->>p22: _run_within_budget
+    p7->>p23: target_sha256
+    p7->>p24: changes_sha256
+    p10->>p25: with_next_step
+    p20->>p26: affected_iteration_ids
+    p23->>p27: _sha256
+    p15->>p28: require_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 836 interactions; 806 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 857 interactions; 827 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 279 (278 omitted); unresolved 1 of 372 (371 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 286 (285 omitted); unresolved 1 of 376 (375 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -119,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 200 groups; 192 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 214 groups; 206 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -132,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 186; effect analysis evaluated: 131, partial: 5, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 196; effect analysis evaluated: 140, partial: 5, unavailable: 51. Counts include steps omitted from the displayed trace.
 
-Collector observations for 136 source steps with known totals: observed: 628, emitted: 602, omitted: 26. Unavailable totals are excluded.
+Collector observations for 145 source steps with known totals: observed: 669, emitted: 642, omitted: 27. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -209,8 +212,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_preview_iteration_import | _tool_call | 2195 | `_tool_call('planning:write', ..., preview=True)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_preview_iteration_import | _tool_call | 2234 | `_tool_call('planning:write', ..., preview=True)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

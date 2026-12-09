@@ -1,6 +1,6 @@
 # CalendarDraft
 
-**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:47`
+**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:50`
 **Kind:** Interface
 **Bases:** —
 **Module:** [WorkCalendarSettings](../modules/WorkCalendarSettings.md)

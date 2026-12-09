@@ -39,11 +39,12 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/team_member.py"]
-    n4["ProjectService.create_initiative (backend/app/services/project_service.py)"]
-    n5["ProjectService.get_initiative_by_id (backend/app/services/project_service.py)"]
-    n6["ProjectService.list_initiatives (backend/app/services/project_service.py)"]
-    n7["ProjectService.update_initiative (backend/app/services/project_service.py)"]
-    n8["test_allocation_guard_preserves_references (backend/tests/test_unused_allocation.py)"]
+    n4["backend/app/services/profile_merge_service.py"]
+    n5["ProjectService.create_initiative (backend/app/services/project_service.py)"]
+    n6["ProjectService.get_initiative_by_id (backend/app/services/project_service.py)"]
+    n7["ProjectService.list_initiatives (backend/app/services/project_service.py)"]
+    n8["ProjectService.update_initiative (backend/app/services/project_service.py)"]
+    n9["test_allocation_guard_preserves_references (backend/tests/test_unused_allocation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -52,15 +53,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/models_project.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/team_member.md"
-    click n4 "../modules/project_service.md"
+    click n4 "../modules/profile_merge_service.md"
     click n5 "../modules/project_service.md"
     click n6 "../modules/project_service.md"
     click n7 "../modules/project_service.md"
-    click n8 "../modules/test_unused_allocation.md"
+    click n8 "../modules/project_service.md"
+    click n9 "../modules/test_unused_allocation.md"
 ```
 
 ### Summary
@@ -81,6 +84,7 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `team_member` | import | [team_member](../modules/team_member.md) | — |
+| `profile_merge_service` | import | [profile_merge_service](../modules/profile_merge_service.md) | — |
 | `ProjectService.create_initiative` | call | [project_service](../modules/project_service.md) | 1 |
 | `ProjectService.create_initiative` | type_reference | [project_service](../modules/project_service.md) | — |
 | `ProjectService.get_initiative_by_id` | type_reference | [project_service](../modules/project_service.md) | — |

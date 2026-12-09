@@ -21,21 +21,21 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.admin_read` | `ADMIN_READ_SCOPE` |
+| `app.admin_read` | `record_admin_read_grant` |
 | `app.agent_contract` | `AGENT_CONTRACT_FEATURES`, `AGENT_TEAM_MASTER_FEATURE`, `MODEL_AWARE_ROUTING_FEATURE`, `RUNTIME_INSTANCE_IDENTITY_FEATURE` |
 | `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTeamActionReceipt`, `AgentTeamApplyRun`, `AgentTeamManagedObject`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTaskAssignment`, `TaskEvent`, `new_runtime_instance_id` |
-| `app.models.identity` | `Principal`, `Principal` |
+| `app.models.identity` | `CommandAudit`, `Principal`, `Principal` |
 | `app.models.team_member` | `TeamMemberProfile` |
-| `app.refusal_next_steps` | `with_next_step` |
+| `app.refusal_next_steps` | `with_next_step`, `with_next_step` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse` |
 | `app.schemas.agent_team_setup` | `AGENT_TEAM_PLAN_SCHEMA_VERSION`, `AGENT_TEAM_ROLE_RULE_FIELDS`, `MAX_AGENT_TEAM_ACTIONS`, `ROLE_SCOPE_PRESETS`, `AgentTeamActionReceipt`, `AgentTeamActionStatus`, `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamMemberLifecycle`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlanAction`, `AgentTeamPlanRequest`, `AgentTeamPlanWarning`, `AgentTeamReconciliationClass`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeHandoff`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamRuntimeIdentityStatus`, `AgentTeamDispatchAvailability`, `AgentTeamSetupReport`, `AgentTeamSetupReportCounts`, `AgentTeamSetupReportEvidence`, `AgentTeamSetupStep`, `AgentTeamSkillPackage`, `AgentTeamStatusResponse`, `AgentTeamTopologyMemberRead`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse`, `ensure_agent_team_secret_free`, `load_stored_agent_team_master`, `load_stored_agent_team_member`, `parse_agent_team_master`, `reconcile_agent_team_master` |
 | `app.services.agent_profile_catalog_service` | `ALL_PROFILE_PRESETS`, `AgentProfileCatalogService` |
 | `app.services.agent_routing_rollout` | `AgentRoutingTopologyReadiness` |
-| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_scopes`, `hash_api_key`, `is_admin_reader`, `require_scope`, `validate_idempotency_key` |
+| `app.services.agent_service` | `AGENT_PROFILE_IS_PERSON`, `AGENT_PROFILE_IS_PERSON_MESSAGE`, `PERSON_PROFILE_KIND`, `PM_HOLDS_WORK_EXECUTE`, `PM_WORK_EXECUTE_REFUSED`, `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_scopes`, `hash_api_key`, `holds_refused_execution_scope`, `is_admin_reader`, `require_scope`, `validate_idempotency_key` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError` |
 | `app.services.agent_team_credentials` | `CredentialDeliveryError`, `AgentTeamCredentialSink`, `FilesystemAgentTeamCredentialSink` |
 | `app.services.agent_work_service` | `AgentWorkService` |
@@ -52,6 +52,7 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `sqlalchemy.ext.asyncio` | `AsyncConnection`, `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
 | `typing` | `Any` |
+| `uuid` | `uuid4` |
 
 ## Local dependency map
 
@@ -71,7 +72,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (27) |
+| Inbound | `backend` (28) |
 | Outbound | `backend` (21) |
 
 ### External packages
@@ -80,23 +81,30 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 125 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
-| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 140 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
-| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 151 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
-| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 156 | — | Current topology/revision and active member set for exact-actor routing. |
-| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 257 | — | Reconcile one portable topology without making the UI a control plane. |
+| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 242 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
+| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 257 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
+| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 278 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
+| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 283 | — | Current topology/revision and active member set for exact-actor routing. |
+| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 384 | — | Reconcile one portable topology without making the UI a control plane. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `preset_scopes_held` | `(actor: AgentActor) -> set[str]` | — | The actor's scopes that its scope preset governs. |
+| `is_privileged_scope` | `(scope: str) -> bool` | — | Whether keeping this scope outside a preset needs the operator's confirmation. |
+| `extra_scopes_held` | `(actor: AgentActor, scope_preset: str) -> tuple[tuple[str, ...], tuple[str, ...]]` | — | The actor's scopes outside its preset: (non-privileged, privileged), sorted. |
+| `refused_extra_scopes` | `(role: str, scopes: tuple[str, ...]) -> tuple[str, ...]` | — | The scopes among these that an actor of this role may not hold at all. |
+| `stored_privileged_confirmations` | `(record: AgentTeamTopologyMember \| None) -> frozenset[str]` | — | The privileged extras the operator confirmed keeping for this member, as stored. |
+| `unconfirmed_privileged_scopes` | `(actor: AgentActor, member: AgentTeamMemberSpec, confirmed: frozenset[str]) -> tuple[str, ...]` | — | Privileged extras the actor holds that no operator confirmed keeping. |
+| `preset_scopes_missing` | `(actor: AgentActor, scope_preset: str) -> bool` | — | Whether the actor lacks any scope of its preset, which is scope drift. |
+| `extra_scope_action_id` | `(operation: str, actor_key: str) -> str` | — | — |
+| `record_extra_scopes_change` | `(db: AsyncSession, *, action: str, actor: AgentActor, actor_key: str, topology_key: str, plan_action_id: str, scopes: list[str] \| tuple[str, ...], previous_scopes: list[str], reason: str) -> None` | — | Audit extra scopes an apply kept or removed, the way admin:read grants are. |
 | `_iso_or_none` | `(value: Any) -> str \| None` | — | — |
 | `readiness_refusal_context` | `(boundary: AgentTeamMembershipBoundary, *, required_actor_ids: frozenset[int] \| None = None) -> dict[str, Any]` | — | Name the non-ready actors and the readiness rule for a refusal. |
 | `_json_loads` | `(value: str \| None, fallback: Any) -> Any` | — | — |

@@ -1,6 +1,6 @@
 # AgentHarnessSession
 
-**Location:** `backend/app/models/agent.py:1033`
+**Location:** `backend/app/models/agent.py:1041`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

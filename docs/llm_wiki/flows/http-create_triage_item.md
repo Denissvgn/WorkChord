@@ -185,9 +185,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_triage_item | service.require_filing_details | 113 | `service.require_filing_details(data)` |
-| create_triage_item | service.create | 114 | `service.create(data)` |
-| create_triage_item | _bad_request | 116 | `_bad_request(service, e)` |
+| create_triage_item | service.require_filing_details | 121 | `service.require_filing_details(data)` |
+| create_triage_item | service.create | 122 | `service.create(data)` |
+| create_triage_item | _bad_request | 124 | `_bad_request(service, e)` |
 | _bad_request | isinstance (backend/app/routers/triage.py:_bad_request) | 67 | `isinstance(error, SourceLinkRefused)` |
 | _bad_request | HTTPException | 68 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))` |
 | _bad_request | error.detail | 68 | `error.detail(data not statically known)` |
@@ -205,8 +205,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_triage_item` | `service.require_filing_details` | 113 |
-| unresolved_call | `create_triage_item` | `service.create` | 114 |
+| unresolved_call | `create_triage_item` | `service.require_filing_details` | 121 |
+| unresolved_call | `create_triage_item` | `service.create` | 122 |
 | external_call | `_bad_request` | `isinstance` | 67 |
 | external_call | `_bad_request` | `HTTPException` | 68 |
 | unresolved_call | `_bad_request` | `error.detail` | 68 |

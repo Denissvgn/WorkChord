@@ -11,6 +11,8 @@ _Auto-generated from `frontend/src/components/layout/AppShell.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/firstRun/FirstRunLanding` | `FirstRunLanding` | — | compiler-dependent |
+| `../../features/identity/IdentityBanners` | `IdentityBanners` | — | compiler-dependent |
+| `../../features/identity/identityContext` | `useClaimIdentityBanners` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useWorkScope` | — | compiler-dependent |
 | `../../store/themeStore` | `useThemeStore` | — | compiler-dependent |
 | `../admin/AgentAdminSessionBanner` | `AgentAdminSessionBanner` | — | compiler-dependent |
@@ -51,8 +53,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (10) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
@@ -60,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

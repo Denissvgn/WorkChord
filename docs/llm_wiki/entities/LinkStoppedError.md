@@ -1,6 +1,6 @@
 # LinkStoppedError
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:515`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:519`
 **Kind:** Class
 **Bases:** `Error`
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

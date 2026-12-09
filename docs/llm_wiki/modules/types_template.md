@@ -24,39 +24,43 @@ flowchart LR
     n2["frontend/src/components/tasks/TaskForm.test.tsx"]
     n3["frontend/src/components/tasks/TaskForm.tsx"]
     n4["frontend/src/components/triage/CreateTriageDrawer.tsx"]
-    n5["frontend/src/i18n/seedDisplay.ts"]
-    n6["frontend/src/pages/SettingsPage.labels.test.tsx"]
-    n7["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
-    n8["frontend/src/services/templateService.ts"]
-    n9["frontend/src/types/template.ts"]
-    n0 --> n5
-    n0 --> n8
+    n5["frontend/src/i18n/seedDisplay.test.ts"]
+    n6["frontend/src/i18n/seedDisplay.ts"]
+    n7["frontend/src/pages/SettingsPage.labels.test.tsx"]
+    n8["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
+    n9["frontend/src/services/templateService.ts"]
+    n10["frontend/src/types/template.ts"]
+    n0 --> n6
     n0 --> n9
-    n1 --> n5
-    n1 --> n8
+    n0 --> n10
+    n1 --> n6
     n1 --> n9
+    n1 --> n10
     n2 --> n3
-    n2 --> n9
-    n3 --> n5
-    n3 --> n8
+    n2 --> n10
+    n3 --> n6
     n3 --> n9
-    n4 --> n5
-    n4 --> n8
+    n3 --> n10
+    n4 --> n6
     n4 --> n9
-    n5 --> n9
-    n6 --> n9
-    n7 --> n9
-    n8 --> n9
+    n4 --> n10
+    n5 --> n6
+    n5 --> n10
+    n6 --> n10
+    n7 --> n10
+    n8 --> n10
+    n9 --> n10
     click n0 "../modules/ProjectForm.md"
     click n1 "../modules/TemplateLabelSettings.md"
     click n2 "../modules/TaskForm.test.md"
     click n3 "../modules/TaskForm.md"
     click n4 "../modules/CreateTriageDrawer.md"
-    click n5 "../modules/seedDisplay.md"
-    click n6 "../modules/SettingsPage.labels.test.md"
-    click n7 "../modules/SettingsPage.readOnlyPanels.test.md"
-    click n8 "../modules/templateService.md"
-    click n9 "../modules/types_template.md"
+    click n5 "../modules/seedDisplay.test.md"
+    click n6 "../modules/seedDisplay.md"
+    click n7 "../modules/SettingsPage.labels.test.md"
+    click n8 "../modules/SettingsPage.readOnlyPanels.test.md"
+    click n9 "../modules/templateService.md"
+    click n10 "../modules/types_template.md"
 ```
 
 ### Internal neighbors
@@ -68,6 +72,7 @@ flowchart LR
 | Inbound | [TaskForm.test](../modules/TaskForm.test.md) |
 | Inbound | [TaskForm](../modules/TaskForm.md) |
 | Inbound | [CreateTriageDrawer](../modules/CreateTriageDrawer.md) |
+| Inbound | [seedDisplay.test](../modules/seedDisplay.test.md) |
 | Inbound | [seedDisplay](../modules/seedDisplay.md) |
 | Inbound | [SettingsPage.labels.test](../modules/SettingsPage.labels.test.md) |
 | Inbound | [SettingsPage.readOnlyPanels.test](../modules/SettingsPage.readOnlyPanels.test.md) |

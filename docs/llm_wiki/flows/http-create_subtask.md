@@ -28,73 +28,73 @@ sequenceDiagram
     participant p4 as awaiting_merge_approvals
     participant p5 as acceptance_flags
     participant p6 as _current
-    participant p7 as stale_reasons
-    participant p8 as task_context
-    participant p9 as current_submission
-    participant p10 as _latest_start_records
-    participant p11 as _latest_approvals
-    participant p12 as pull_request_key
-    participant p13 as digest
-    participant p14 as _sha
-    participant p15 as HTTPException
-    participant p16 as service.create_subtask
-    participant p17 as str
-    participant p18 as service.task_to_response
-    participant p19 as self.db.execute
-    participant p20 as set (backend/app/services/acce…prerequisites.py:annotate)
-    participant p21 as select(…).options(…).where(…).execution_options
-    participant p22 as list
-    participant p23 as select(…).options(…).where
-    participant p24 as pending.pop
-    participant p25 as select(…).options
-    participant p26 as id
-    participant p27 as select (backend/app/services/iter…terationService.get_by_id)
-    participant p28 as seen.add
-    participant p29 as selectinload
+    participant p7 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p8 as stale_reasons
+    participant p9 as task_context
+    participant p10 as current_submission
+    participant p11 as _latest_start_records
+    participant p12 as _latest_approvals
+    participant p13 as start_eligible (backend/app/services/merge_approval_service.py)
+    participant p14 as pull_request_key
+    participant p15 as digest
+    participant p16 as _sha
+    participant p17 as HTTPException
+    participant p18 as service.create_subtask
+    participant p19 as str
+    participant p20 as service.task_to_response
+    participant p21 as self.db.execute
+    participant p22 as set (backend/app/services/acce…prerequisites.py:annotate)
+    participant p23 as select(…).options(…).where(…).execution_options
+    participant p24 as list
+    participant p25 as select(…).options(…).where
+    participant p26 as pending.pop
+    participant p27 as select(…).options
+    participant p28 as id
+    participant p29 as select (backend/app/services/iter…terationService.get_by_id)
     p0->>p1: annotate
     p0->>p2: IterationService
     p0->>p3: IterationService.get_by_id
     p1->>p4: awaiting_merge_approvals
     p1->>p5: acceptance_flags
     p4->>p6: _current
-    p6->>p7: stale_reasons
-    p7->>p8: task_context
-    p7->>p9: current_submission
-    p1->>p10: _latest_start_records
-    p4->>p11: _latest_approvals
-    p7->>p12: pull_request_key
-    p8->>p13: digest
-    p9->>p14: _sha
-    p0-->>p15: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p16: service.create_subtask(task_id, data)
-    p0-->>p17: str(e)
-    p0-->>p15: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p18: service.task_to_response(task, ...)
-    p3-->>p19: self.db.execute(...)
-    p1-->>p20: set (backend/app/services/acce…prerequisites.py:annotate)
-    p3-->>p21: select(…).options(…).where(…).execution_options(populate_existing=refresh)
-    p1-->>p22: list(responses)
-    p3-->>p23: select(…).options(…).where(...)
-    p1-->>p24: pending.pop
-    p3-->>p25: select(…).options(selectinload(...), selectinload(...))
-    p1-->>p26: id(node)
-    p3-->>p27: select (backend/app/services/iter…terationService.get_by_id)(Iteration)
-    p1-->>p28: seen.add(id(...))
-    p3-->>p29: selectinload(Iteration.calendar)
+    p4->>p7: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p6->>p8: stale_reasons
+    p8->>p9: task_context
+    p8->>p10: current_submission
+    p1->>p11: _latest_start_records
+    p4->>p12: _latest_approvals
+    p7->>p13: start_eligible (backend/app/services/merge_approval_service.py)
+    p8->>p14: pull_request_key
+    p9->>p15: digest
+    p10->>p16: _sha
+    p0-->>p17: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p18: service.create_subtask(task_id, data)
+    p0-->>p19: str(e)
+    p0-->>p17: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0-->>p20: service.task_to_response(task, ...)
+    p3-->>p21: self.db.execute(...)
+    p1-->>p22: set (backend/app/services/acce…prerequisites.py:annotate)
+    p3-->>p23: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p1-->>p24: list(responses)
+    p3-->>p25: select(…).options(…).where(...)
+    p1-->>p26: pending.pop
+    p3-->>p27: select(…).options(selectinload(...), selectinload(...))
+    p1-->>p28: id(node)
+    p3-->>p29: select (backend/app/services/iter…terationService.get_by_id)(Iteration)
 ```
 
-> Call sequence diagram shows 30 of 108 interactions; 78 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 111 interactions; 81 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 30 (22 omitted); unresolved 8 of 60 (52 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 31 (24 omitted); unresolved 7 of 60 (53 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 1 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 2 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 1 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 5 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 12 |
+| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 13 |
+| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 6 |
 | `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | unresolved | 7 |
 | `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | external | 4 |
 | `backend/app/services/accepted_prerequisites.py:_latest_approvals` | 51 | - | external | 5 |
@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 19; effect analysis evaluated: 18, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 21; effect analysis evaluated: 20, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 18 source steps with known totals: observed: 84, emitted: 84, omitted: 0. Unavailable totals are excluded.
+Collector observations for 20 source steps with known totals: observed: 92, emitted: 92, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -191,11 +191,11 @@ flowchart LR
 | create_subtask | HTTPException | 601 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | create_subtask | IterationService | 606 | `IterationService(db)` |
 | create_subtask | IterationService.get_by_id | 607 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | self.db.execute | 353 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
 
 ### Boundary effects
 
@@ -208,11 +208,11 @@ flowchart LR
 | unresolved_call | `create_subtask` | `service.create_subtask` | 594 |
 | external_call | `create_subtask` | `HTTPException` | 596 |
 | external_call | `create_subtask` | `HTTPException` | 601 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
-| external_call | `IterationService.get_by_id` | `select` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
+| external_call | `IterationService.get_by_id` | `select` | 354 |
 | step_limit | `create_subtask` | `first 12 steps` | 0 |
 | truncated_flow | `create_subtask` | `depth limit` | 0 |
 

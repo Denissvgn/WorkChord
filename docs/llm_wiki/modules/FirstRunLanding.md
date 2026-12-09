@@ -24,7 +24,7 @@ _Auto-generated from `frontend/src/features/firstRun/FirstRunLanding.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `FirstRunLanding` |
-| Constants | `OVERVIEW_PATH` |
+| Constants | `OVERVIEW_PATH`, `EMPTY_WORKSPACE_PATHS` |
 
 ## Local dependency map
 

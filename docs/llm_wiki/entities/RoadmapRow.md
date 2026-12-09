@@ -1,6 +1,6 @@
 # RoadmapRow
 
-**Location:** `frontend/src/components/projects/RoadmapView.tsx:42`
+**Location:** `frontend/src/components/projects/RoadmapView.tsx:44`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [RoadmapView](../modules/RoadmapView.md)

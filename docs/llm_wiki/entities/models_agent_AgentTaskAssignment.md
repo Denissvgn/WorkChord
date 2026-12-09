@@ -1,6 +1,6 @@
 # AgentTaskAssignment
 
-**Location:** `backend/app/models/agent.py:927`
+**Location:** `backend/app/models/agent.py:935`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -78,7 +78,7 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/authority.md"
+    click n2 "../modules/app_authority.md"
     click n3 "../modules/models___init__.md"
     click n4 "../modules/models_task.md"
     click n5 "../modules/task_acceptance.md"
@@ -108,7 +108,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `authority` | import | [authority](../modules/authority.md) | — |
+| `authority` | import | [app_authority](../modules/app_authority.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
@@ -121,4 +121,4 @@ flowchart LR
 | `AgentRoutingService._task_global_blockers` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService.validate_assignment_selection` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 157 logical references; 145 omitted by the 12-row generated summary limit.
+> References: showing 12 of 159 logical references; 147 omitted by the 12-row generated summary limit.

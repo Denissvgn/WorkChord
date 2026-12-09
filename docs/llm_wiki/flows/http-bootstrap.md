@@ -2,13 +2,13 @@
 
 **Entry point:** `bootstrap` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [admin_key_usage](../modules/admin_key_usage.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), and 4 more
+**Modules touched:** [admin_key_usage](../modules/admin_key_usage.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), and 4 more
 
 **Complete modules touched:**
 
 - [admin_key_usage](../modules/admin_key_usage.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -94,7 +94,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/admin_key_usage.py:admin_key_client_kind` | 5 | - | unresolved | 5 |
 | `backend/app/services/admin_key_usage.py:record_admin_key_use` | 2 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
 | `backend/app/utils/time.py:utc_now` | 11 | - | external | 1 |
-| `backend/app/services/admin_key_usage.py:record_admin_key_use` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/admin_key_usage.py:record_admin_key_use` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 13 | - | unresolved | 1 |
 | `backend/app/utils/time.py:as_utc` | 17 | - | unresolved | 2 |
 | `backend/app/services/admin_key_usage.py:record_admin_key_use` | 2 | - | unresolved | 1 |
@@ -193,7 +193,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| bootstrap | record_admin_key_use | 314 | `record_admin_key_use(db, request.headers.get(...))` |
+| bootstrap | record_admin_key_use | 324 | `record_admin_key_use(db, request.headers.get(...))` |
 | record_admin_key_use | get_settings | 48 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | record_admin_key_use | admin_key_client_kind | 50 | `admin_key_client_kind(user_agent)` |
@@ -209,8 +209,8 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `bootstrap` | 331 |
-| mutation | `db.add` | `bootstrap` | 333 |
+| mutation | `db.add` | `bootstrap` | 341 |
+| mutation | `db.add` | `bootstrap` | 343 |
 
 ### Static analysis gaps
 

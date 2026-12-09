@@ -11,7 +11,6 @@ A changed runtime identity settles on an operator's acknowledgement, and a refus
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.database` | `Base` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `TaskEvent` |
 | `app.models.identity` | `CommandAudit`, `Principal`, `WorkspaceMembership` |
@@ -32,7 +31,7 @@ A changed runtime identity settles on an operator's acknowledgement, and a refus
 | `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
 | `tests.test_agent_team_runtime_identity` | `WORKER`, `acknowledgement_for`, `stored`, `team`, `worker_status` |
-| `tests.test_agent_team_setup` | `operator` |
+| `tests.test_agent_team_setup` | `operator`, `example_payload` |
 | `tests.test_agent_team_setup_stored_contract` | `TOPOLOGY_KEY`, `operator_client` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `managed_store` |
@@ -54,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (17) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -62,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -87,5 +86,9 @@ flowchart LR
 | `managed_client` | `(token: str \| None = None, **headers: str) -> httpx.AsyncClient` | — | — |
 | `changed_member_state` | *(async)* `(factory) -> str` | — | — |
 | `test_an_admin_session_confirms_admin_access_before_settling_a_change` | *(async)* `(managed_store) -> None` | — | — |
+| `admin_agent` | *(async)* `(db: AsyncSession, workspace_role: str \| None) -> int` | — | An agent holding the admin scope, with the given workspace role or none; returns its principal ID. |
 | `test_the_admin_key_and_an_admin_agent_key_settle_without_confirming` | *(async)* `(managed_store, credential) -> None` | `@pytest.mark.parametrize('credential', ['admin_key', 'agent_key'])` | — |
-| `test_a_concurrent_duplicate_replays_the_receipt` | *(async)* `(postgres_database) -> None` | `@pytest.mark.postgresql`, `@pytest.mark.allow_network` | Two requests with one idempotency key: the second waits on the member lock and replays the first's receipt. |
+| `assert_workspace_role_refusal` | `(response: httpx.Response, principal_id: int, workspace_role: str \| None) -> None` | — | — |
+| `test_an_admin_agent_key_without_the_operator_role_is_told_to_get_it` | *(async)* `(managed_store, workspace_role) -> None` | `@pytest.mark.parametrize('workspace_role', [None, 'member'])` | — |
+| `test_an_admin_agent_key_without_a_workspace_role_cannot_apply_a_team` | *(async)* `(managed_store) -> None` | — | — |
+| `test_a_concurrent_duplicate_replays_the_receipt` | *(async)* `(postgres_schema_database) -> None` | `@pytest.mark.postgresql`, `@pytest.mark.allow_network` | Two requests with one idempotency key: the second waits on the member lock and replays the first's receipt. |

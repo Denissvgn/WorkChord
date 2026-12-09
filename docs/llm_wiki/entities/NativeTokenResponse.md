@@ -1,6 +1,6 @@
 # NativeTokenResponse
 
-**Location:** `backend/app/routers/identity.py:92`
+**Location:** `backend/app/routers/identity.py:95`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

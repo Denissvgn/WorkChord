@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/services/taskService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../types/task` | `Task`, `TaskCreate`, `ExternalLink`, `ExternalLinkCreate`, `ExternalLinkUpdate`, `GitHubExternalLinkCreate`, `GroundedAISuggestionResponse`, `TaskFormalizeResponse`, `TaskAISuggestRequest`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskImportDestination`, `TaskImproveDescriptionResponse`, `TaskMoveRequest`, `TaskUpdate`, `TaskMergeRequest`, `TaskStatus`, `TaskStatusChangeResponse`, `TaskStatusLog`, `TaskTimelineResponse`, `TasksImportRequest`, `TasksImportResponse`, `TaskTextContext`, `TaskBatchUpdateRequest`, `TaskBatchUpdateResponse`, `RoutingCheck`, `TaskActions`, `TaskCommand`, `TaskDetail`, `TaskBrief`, `CriterionProgress`, `TaskProgressHistoryEntry`, `TaskReferencePage`, `TaskReviewRecord`, `ManualProvenanceWrite`, `TaskPostponementResponse`, `ReactivationRequirementInput` | Declaration | erased |
+| `../types/task` | `Task`, `TaskCreate`, `ExternalLink`, `ExternalLinkCreate`, `ExternalLinkUpdate`, `GitHubExternalLinkCreate`, `GroundedAISuggestionResponse`, `TaskFormalizeResponse`, `TaskAISuggestRequest`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskImportDestination`, `TaskImproveDescriptionResponse`, `TaskMoveRequest`, `TaskUpdate`, `TaskMergeRequest`, `TaskStatus`, `TaskStatusChangeResponse`, `TaskStatusLog`, `TaskTimelineResponse`, `TasksImportRequest`, `TasksImportResponse`, `TaskTextContext`, `TaskBatchUpdateRequest`, `TaskBatchUpdateResponse`, `RoutingCheck`, `TaskRouting`, `TaskActions`, `TaskCommand`, `TaskDetail`, `TaskBrief`, `CriterionProgress`, `TaskProgressHistoryEntry`, `TaskReferencePage`, `TaskReviewRecord`, `ManualProvenanceWrite`, `TaskPostponementResponse`, `ReactivationRequirementInput`, `TaskApprovals`, `TaskApprovalRecord`, `TaskApprovalWrite` | Declaration | erased |
 | `../types/team` | `AssigneeRecommendation` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 
@@ -41,15 +41,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (53) |
+| Inbound | `frontend` (54) |
 | Outbound | `frontend` (3) |
 
-> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 57 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MetricMatchPage](../entities/taskService_MetricMatchPage.md) | Interface | 292 | — | — |
-| [WorkMetricName](../entities/WorkMetricName.md) | Type alias | 289 | <pre><code>&#39;total&#39; &#124; &#39;planned&#39; &#124; &#39;active&#39; &#124; &#39;resolved&#39; &#124; &#39;closed&#39; &#124; &#39;postponed&#39; &#124; &#39;canceled&#39; &#124; &#39;superseded&#39; &#124; &#39;implemented&#39; &#124; &#39;accepted&#39; &#124; &#39;blocked&#39;&#10;    &#124; &#39;overdue&#39; &#124; &#39;late&#95;start&#39; &#124; &#39;iteration&#95;overflow&#39; &#124; &#39;acceptance&#95;unknown&#39; &#124; &#39;unknown&#95;estimate&#39;</code></pre> | — |
-| [MetricScope](../entities/MetricScope.md) | Type alias | 291 | `{ project_id: number } \| { iteration_id: number } \| { release_id: number }` | — |
+| [MetricMatchPage](../entities/taskService_MetricMatchPage.md) | Interface | 298 | — | — |
+| [WorkMetricName](../entities/WorkMetricName.md) | Type alias | 295 | <pre><code>&#39;total&#39; &#124; &#39;planned&#39; &#124; &#39;active&#39; &#124; &#39;resolved&#39; &#124; &#39;closed&#39; &#124; &#39;postponed&#39; &#124; &#39;canceled&#39; &#124; &#39;superseded&#39; &#124; &#39;implemented&#39; &#124; &#39;accepted&#39; &#124; &#39;blocked&#39;&#10;    &#124; &#39;overdue&#39; &#124; &#39;late&#95;start&#39; &#124; &#39;iteration&#95;overflow&#39; &#124; &#39;acceptance&#95;unknown&#39; &#124; &#39;unknown&#95;estimate&#39;</code></pre> | — |
+| [MetricScope](../entities/MetricScope.md) | Type alias | 297 | `{ project_id: number } \| { iteration_id: number } \| { release_id: number }` | — |

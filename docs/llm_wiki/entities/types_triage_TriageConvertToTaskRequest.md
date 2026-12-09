@@ -1,6 +1,6 @@
 # TriageConvertToTaskRequest
 
-**Location:** `frontend/src/types/triage.ts:147`
+**Location:** `frontend/src/types/triage.ts:149`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

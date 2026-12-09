@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/layout/CommandMenu.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useLinkScope`, `useScopeLink` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useSetWorkScope` | — | compiler-dependent |
 | `../../features/scope/workScope` | `ScopeProject`, `ScopeIteration` | Declaration | erased |
@@ -63,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (17) |
+| Outbound | `frontend` (18) |
 
 ### External packages
 
@@ -71,14 +72,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CommandAction](../entities/CommandAction.md) | Interface | 44 | — | — |
-| [CommandGroup](../entities/CommandGroup.md) | Type alias | 42 | `'results' \| 'tasks' \| 'current' \| 'navigate' \| 'suggested'` | — |
+| [CommandAction](../entities/CommandAction.md) | Interface | 45 | — | — |
+| [CommandGroup](../entities/CommandGroup.md) | Type alias | 43 | `'results' \| 'tasks' \| 'current' \| 'navigate' \| 'suggested'` | — |
 
 ## Functions
 

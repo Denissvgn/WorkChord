@@ -1,7 +1,7 @@
 # TaskReplacementService__move_dependents
 
 **Entry point:** `task_replacement_service.TaskReplacementService._move_dependents`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_delivery_dependency](../modules/models_delivery_dependency.md), [task_replacement_service](../modules/task_replacement_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_delivery_dependency](../modules/models_delivery_dependency.md), [task_replacement_service](../modules/task_replacement_service.md)
 
 > Point each dependent at the replacement; prerequisite identity, not dependent work, changes.
 
@@ -14,8 +14,8 @@ successor instead of a schedule edge (action ``converted``).
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.internal_authority`
-2. `authority.require_project`
+1. `app_authority.internal_authority`
+2. `app_authority.require_project`
 3. `models_delivery_dependency.DeliveryDependency`
 4. `commands.PlanningConflict`
 5. `delivery_dependency_service.DeliveryDependencyService.validate_cycles`
@@ -24,7 +24,7 @@ successor instead of a schedule edge (action ``converted``).
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)

@@ -2,14 +2,15 @@
 
 **Entry point:** `workspace_get_release` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 18 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 21 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -20,8 +21,10 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [query_limits](../modules/query_limits.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [release_service](../modules/release_service.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_display_state](../modules/task_display_state.md)
@@ -42,29 +45,29 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as ReleaseService.get_by_id
     participant p5 as _agent_context
-    participant p6 as get_settings
-    participant p7 as command_transaction
-    participant p8 as _authenticate_agent_key
-    participant p9 as _require_scope_requirement
-    participant p10 as IdentityService.actor_context
-    participant p11 as ReleaseService._attach_work_metrics
-    participant p12 as ReleaseService.metric_task_ids
-    participant p13 as require_scope
-    participant p14 as aggregate_metrics
-    participant p15 as AgentService.authenticate
-    participant p16 as require_identity_writes
-    participant p17 as process_reactivation_checks
-    participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as check_pending_prerequisites
-    participant p20 as DiscussionService.enqueue
-    participant p21 as actor_has_scope
-    participant p22 as scoped_metric_tasks
-    participant p23 as ReactivationService.evaluate_waiting
-    participant p24 as _refuse_open_prerequisites
-    participant p25 as AgentService._runtime_instance_refused
-    participant p26 as commit_or_flush
-    participant p27 as DeliveryDependencyService.validate_cycles
-    participant p28 as DiscussionService.recipient_authorized
+    participant p6 as db_project_access_notice
+    participant p7 as _structured_tool_error
+    participant p8 as get_settings
+    participant p9 as project_access_notice
+    participant p10 as command_transaction
+    participant p11 as _authenticate_agent_key
+    participant p12 as _require_scope_requirement
+    participant p13 as IdentityService.actor_context
+    participant p14 as ReleaseService._attach_work_metrics
+    participant p15 as with_next_step
+    participant p16 as ReleaseService.metric_task_ids
+    participant p17 as require_scope
+    participant p18 as aggregate_metrics
+    participant p19 as AgentService.authenticate
+    participant p20 as require_quota_report_scope
+    participant p21 as require_identity_writes
+    participant p22 as process_reactivation_checks
+    participant p23 as DeliveryDependencyService.reconcile
+    participant p24 as check_pending_prerequisites
+    participant p25 as DiscussionService.enqueue
+    participant p26 as actor_has_scope
+    participant p27 as scoped_metric_tasks
+    participant p28 as quota_report_scope_refusal
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -72,36 +75,36 @@ sequenceDiagram
     p1->>p3: enforce_mcp_access
     p2->>p4: ReleaseService.get_by_id
     p1->>p5: _agent_context
-    p3->>p6: get_settings
-    p5->>p7: command_transaction
-    p5->>p8: _authenticate_agent_key
-    p5->>p9: _require_scope_requirement
-    p5->>p10: IdentityService.actor_context
-    p4->>p11: ReleaseService._attach_work_metrics
-    p11->>p12: ReleaseService.metric_task_ids
-    p9->>p13: require_scope
-    p11->>p14: aggregate_metrics
-    p8->>p15: AgentService.authenticate
-    p10->>p16: require_identity_writes
-    p7->>p17: process_reactivation_checks
-    p7->>p18: DeliveryDependencyService.reconcile
-    p7->>p19: check_pending_prerequisites
-    p7->>p20: DiscussionService.enqueue
-    p13->>p21: actor_has_scope
-    p12->>p22: scoped_metric_tasks
-    p17->>p23: ReactivationService.evaluate_waiting
-    p19->>p24: _refuse_open_prerequisites
-    p15->>p25: AgentService._runtime_instance_refused
-    p15->>p26: commit_or_flush
-    p18->>p27: DeliveryDependencyService.validate_cycles
-    p20->>p28: DiscussionService.recipient_authorized
+    p1->>p6: db_project_access_notice
+    p1->>p7: _structured_tool_error
+    p3->>p8: get_settings
+    p6->>p9: project_access_notice
+    p5->>p10: command_transaction
+    p5->>p11: _authenticate_agent_key
+    p5->>p12: _require_scope_requirement
+    p5->>p13: IdentityService.actor_context
+    p4->>p14: ReleaseService._attach_work_metrics
+    p9->>p15: with_next_step
+    p14->>p16: ReleaseService.metric_task_ids
+    p12->>p17: require_scope
+    p14->>p18: aggregate_metrics
+    p11->>p19: AgentService.authenticate
+    p12->>p20: require_quota_report_scope
+    p13->>p21: require_identity_writes
+    p10->>p22: process_reactivation_checks
+    p10->>p23: DeliveryDependencyService.reconcile
+    p10->>p24: check_pending_prerequisites
+    p10->>p25: DiscussionService.enqueue
+    p17->>p26: actor_has_scope
+    p16->>p27: scoped_metric_tasks
+    p20->>p28: quota_report_scope_refusal
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 641 interactions; 611 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 662 interactions; 632 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 318 (317 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 217 (216 omitted); unresolved 1 of 322 (321 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 135 groups; 127 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 114; effect analysis evaluated: 82, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 124; effect analysis evaluated: 91, partial: 3, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 85 source steps with known totals: observed: 383, emitted: 362, omitted: 21. Unavailable totals are excluded.
+Collector observations for 94 source steps with known totals: observed: 424, emitted: 402, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -205,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_get_release | _tool_call | 2682 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| workspace_get_release | _tool_call | 2725 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

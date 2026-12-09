@@ -1,7 +1,7 @@
 # CapacityAdjustmentCommand
 
-**Location:** `backend/app/schemas/team.py:422`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/team.py:520`
+**Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

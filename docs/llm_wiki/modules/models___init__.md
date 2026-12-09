@@ -43,6 +43,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.supplier_quota` | `IterationModelTarget`, `SupplierAccount`, `SupplierCostAllocation`, `SupplierDispatchHold`, `SupplierLimitNotice`, `SupplierModelSetting`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
 | `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
+| `app.models.task_approval` | `TaskApproval` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.models.task_postponement` | `TaskPostponement`, `TaskReactivationRequirement` |
@@ -73,6 +74,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (41) |
+| Outbound | `backend` (42) |
 
-> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

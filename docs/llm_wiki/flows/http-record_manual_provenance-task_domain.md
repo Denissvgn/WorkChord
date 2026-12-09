@@ -2,13 +2,13 @@
 
 **Entry point:** `record_manual_provenance` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 8 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), and 8 more
 
 **Complete modules touched:**
 
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_service](../modules/agent_routing_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [github_links](../modules/github_links.md)
@@ -89,22 +89,22 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/manu…lProvenanceService.record)(...)
 ```
 
-> Call sequence diagram shows 30 of 373 interactions; 343 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 375 interactions; 345 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 164 (163 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 93 (92 omitted); unresolved 1 of 165 (164 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
-| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 12 | - | unresolved | 1 |
-| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 12 | - | external | 3 |
-| `backend/app/services/manual_provenance_service.py:require_provenance_recorder` | 17 | - | unresolved | 3 |
-| `backend/app/services/manual_provenance_service.py:require_provenance_recorder` | 17 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 12 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/utils/github_links.py:parse_github_url` | 25 | - | unresolved | 10 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
+| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 14 | - | unresolved | 1 |
+| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 14 | - | external | 3 |
+| `backend/app/services/manual_provenance_service.py:require_provenance_recorder` | 19 | - | unresolved | 3 |
+| `backend/app/services/manual_provenance_service.py:require_provenance_recorder` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 14 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/utils/github_links.py:parse_github_url` | 27 | - | unresolved | 10 |
 > Omission summary shows 8 of 80 groups; 72 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -120,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 118; effect analysis evaluated: 71, partial: 1, unavailable: 46. Counts include steps omitted from the displayed trace.
 
-Collector observations for 72 source steps with known totals: observed: 469, emitted: 464, omitted: 5. Unavailable totals are excluded.
+Collector observations for 72 source steps with known totals: observed: 470, emitted: 465, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -129,7 +129,9 @@ Collector observations for 72 source steps with known totals: observed: 469, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `record_manual_provenance` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -138,8 +140,6 @@ Collector observations for 72 source steps with known totals: observed: 469, emi
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `ManualProvenanceService.record` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 
 ```mermaid
 flowchart LR
@@ -150,25 +150,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str"]
     s11["11. HTTPException"]
-    s12["12. ManualProvenanceService.record"]
+    s12["12. str"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"ManualProvenanceService.record(task_id, data)"| s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/manual_provenance_service.md"
 ```
 
 ### Step data
@@ -176,7 +175,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `record_manual_provenance` | `task_id: int`, `data: ManualProvenanceWrite`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -185,24 +186,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `ManualProvenanceService.record` | `task_id`, `data`, `commit` | `Task`, `self.db` | `self.db.info[...]`, `self.db.info[...]` | `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_manual_provenance | domain_result | 416 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| record_manual_provenance | ManualProvenanceService.record | 416 | `ManualProvenanceService(db).record(task_id, data)` |
+| record_manual_provenance | domain_result | 440 | `domain_result(...)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 69 | `str(exc)` |
 
 ### Boundary effects
 
@@ -212,13 +211,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `record_manual_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `record_manual_provenance` | `depth limit` | 0 |
 

@@ -56,7 +56,7 @@ flowchart LR
     n7 --> n3
     n7 --> n5
     n7 --> n6
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/config.md"
     click n2 "../modules/http_authority.md"
     click n3 "../modules/models_identity.md"
@@ -73,7 +73,7 @@ flowchart LR
 | Inbound | [http_authority](../modules/http_authority.md) |
 | Inbound | [routers_identity](../modules/routers_identity.md) |
 | Inbound | [test_admin_key_break_glass](../modules/test_admin_key_break_glass.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |
 | Outbound | [time](../modules/time.md) |

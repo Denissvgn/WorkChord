@@ -1,6 +1,6 @@
 # CapacityIssue
 
-**Location:** `frontend/src/types/gantt.ts:166`
+**Location:** `frontend/src/types/gantt.ts:178`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)
@@ -21,6 +21,8 @@ _Auto-generated from `CapacityIssue` in `frontend/src/types/gantt.ts`._
 | `date_ranges` | `{ start_date: string; end_date: string }[]` | No | — | — |
 | `iterations` | `CapacityIssueIteration[]` | No | — | — |
 | `hidden_iteration_count` | `number` | No | — | — |
+| `tasks` | `CapacityIssueTask[]` | No | — | — |
+| `hidden_task_count` | `number` | No | — | — |
 | `task_ids` | `number[]` | No | — | — |
 | `missing_calendar_years` | `number[]` | No | — | — |
 | `scope` | `'forecast'` | No | — | — |
@@ -55,7 +57,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_gantt](../modules/types_gantt.md) | 0 | `code`, `date_ranges`, `dates`, `forecast_date`, `hidden_iteration_count`, `iterations`, `message`, `missing_calendar_years`, `profile_id`, `profile_name`, `scope`, `task_ids` |
+| [types_gantt](../modules/types_gantt.md) | 0 | `code`, `date_ranges`, `dates`, `forecast_date`, `hidden_iteration_count`, `hidden_task_count`, `iterations`, `message`, `missing_calendar_years`, `profile_id`, `profile_name`, `scope` |
 
 ### References
 

@@ -1,7 +1,7 @@
 # IterationDateMoveService_preview
 
 **Entry point:** `iteration_date_move.IterationDateMoveService.preview`
-**Modules involved:** [authority](../modules/authority.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [iteration_date_move](../modules/iteration_date_move.md), [iteration_service](../modules/iteration_service.md), [planning_input_context](../modules/planning_input_context.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [iteration_date_move](../modules/iteration_date_move.md), [iteration_service](../modules/iteration_service.md), [planning_input_context](../modules/planning_input_context.md)
 
 ## Sequence
 
@@ -13,7 +13,7 @@
 5. `commands.PlanningConflict`
 6. `commands.PlanningConflict`
 7. `commands.lock_planning`
-8. `authority.internal_authority`
+8. `app_authority.internal_authority`
 9. `commands.PlanningConflict`
 10. `capacity_service.CapacityService`
 11. `capacity_service.CapacityService._projection`
@@ -23,7 +23,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [capacity_service](../modules/capacity_service.md)
 - [commands](../modules/commands.md)
 - [iteration_date_move](../modules/iteration_date_move.md)

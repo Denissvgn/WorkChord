@@ -1,6 +1,6 @@
 # ModelSpeed
 
-**Location:** `backend/app/schemas/model_card.py:86`
+**Location:** `backend/app/schemas/model_card.py:100`
 **Kind:** Pydantic model
 **Bases:** `_CardModel`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

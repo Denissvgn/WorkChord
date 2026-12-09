@@ -2,11 +2,11 @@
 
 **Entry point:** `record_runtime_observation` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [models_runtime_observation](../modules/models_runtime_observation.md), [routers_agent](../modules/routers_agent.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [models_runtime_observation](../modules/models_runtime_observation.md), [routers_agent](../modules/routers_agent.md), and 2 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [models_runtime_observation](../modules/models_runtime_observation.md)
 - [routers_agent](../modules/routers_agent.md)
@@ -90,8 +90,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/runtime_observation_service.py:RuntimeObservationService._writer` | 6 | - | unresolved | 1 |
-| `backend/app/services/runtime_observation_service.py:RuntimeObservationService._writer` | 6 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/runtime_observation_service.py:RuntimeObservationService._references` | 9 | [backend/app/authority.py](../modules/authority.md) | internal | 6 |
+| `backend/app/services/runtime_observation_service.py:RuntimeObservationService._writer` | 6 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/runtime_observation_service.py:RuntimeObservationService._references` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 6 |
 | `backend/app/authority.py:internal_authority` | 10 | - | unresolved | 1 |
 | `backend/app/services/runtime_observation_service.py:RuntimeObservationService._references` | 9 | - | unresolved | 8 |
 | `backend/app/services/runtime_observation_service.py:RuntimeObservationService._references` | 9 | - | external | 1 |
@@ -161,9 +161,9 @@ flowchart LR
     click s2 "../modules/routers_agent.md"
     click s5 "../modules/runtime_observation_service.md"
     click s6 "../modules/runtime_observation_service.md"
-    click s8 "../modules/authority.md"
+    click s8 "../modules/app_authority.md"
     click s9 "../modules/runtime_observation_service.md"
-    click s10 "../modules/authority.md"
+    click s10 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
 ```
@@ -189,16 +189,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_runtime_observation | _refuse_agents | 1842 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 1822 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException | 1824 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| record_runtime_observation | RuntimeObservationService.record | 1843 | `RuntimeObservationService(db).record(data)` |
+| record_runtime_observation | _refuse_agents | 2015 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 1986 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException | 1988 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| record_runtime_observation | RuntimeObservationService.record | 2016 | `RuntimeObservationService(db).record(data)` |
 | RuntimeObservationService.record | RuntimeObservationService._writer | 66 | `self._writer(data not statically known)` |
 | RuntimeObservationService._writer | self.db.info.get | 31 | `self.db.info.get('authority')` |
 | RuntimeObservationService._writer | AuthorityError | 33 | `AuthorityError('observer_required', 'Only a paired observer or an operator records runtime observations.')` |
 | RuntimeObservationService.record | RuntimeObservationService._references | 67 | `self._references(authority, data)` |
 | RuntimeObservationService._references | internal_authority | 39 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
 | RuntimeObservationService._references | self.db.get (backend/app/services/runt…rvationService._references) | 40 | `self.db.get(Task, data.task_id)` |
 
 ### Boundary effects
@@ -211,10 +211,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1822 |
-| external_call | `_refuse_agents` | `HTTPException` | 1824 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1986 |
+| external_call | `_refuse_agents` | `HTTPException` | 1988 |
 | unresolved_call | `RuntimeObservationService._writer` | `self.db.info.get` | 31 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `RuntimeObservationService._references` | `self.db.get` | 40 |
 | step_limit | `record_runtime_observation` | `first 12 steps` | 0 |
 

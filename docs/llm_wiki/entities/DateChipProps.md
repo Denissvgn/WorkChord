@@ -1,6 +1,6 @@
 # DateChipProps
 
-**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:993`
+**Location:** `frontend/src/components/settings/WorkCalendarSettings.tsx:1011`
 **Kind:** Interface
 **Bases:** —
 **Module:** [WorkCalendarSettings](../modules/WorkCalendarSettings.md)

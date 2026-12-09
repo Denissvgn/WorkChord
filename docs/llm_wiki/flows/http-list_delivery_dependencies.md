@@ -2,12 +2,12 @@
 
 **Entry point:** `list_delivery_dependencies` (`http`)
 **Source:** [delivery_dependencies](../modules/delivery_dependencies.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [config](../modules/config.md), [delivery_dependencies](../modules/delivery_dependencies.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_dependencies](../modules/delivery_dependencies.md), and 15 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [delivery_dependencies](../modules/delivery_dependencies.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -46,22 +46,22 @@ sequenceDiagram
     participant p10 as has_current_acceptance
     participant p11 as _current
     participant p12 as get_settings
-    participant p13 as delivering_leaves
-    participant p14 as worker_submission_receipt
-    participant p15 as parse_github_url
-    participant p16 as GitHubReconciliationService._pull_links
-    participant p17 as current_link_observation
-    participant p18 as stale_reasons
-    participant p19 as ExternalLinkService.iter_task_pull_links
-    participant p20 as acceptance_exists
-    participant p21 as _commit
-    participant p22 as candidate_version
-    participant p23 as current_window
-    participant p24 as current_submission
-    participant p25 as qualifying_acceptance
-    participant p26 as pull_request_key
-    participant p27 as DeliveryDependency
-    participant p28 as reopen_step
+    participant p13 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p14 as delivering_leaves
+    participant p15 as worker_submission_receipt
+    participant p16 as parse_github_url
+    participant p17 as GitHubReconciliationService._pull_links
+    participant p18 as current_link_observation
+    participant p19 as stale_reasons
+    participant p20 as ExternalLinkService.iter_task_pull_links
+    participant p21 as acceptance_exists
+    participant p22 as _commit
+    participant p23 as candidate_version
+    participant p24 as current_window
+    participant p25 as current_submission
+    participant p26 as qualifying_acceptance
+    participant p27 as pull_request_key
+    participant p28 as DeliveryDependency
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/deli…endencyService.projection)
     p0->>p1: DeliveryDependencyService.projection
@@ -76,43 +76,43 @@ sequenceDiagram
     p5->>p10: has_current_acceptance
     p7->>p11: _current
     p4->>p12: get_settings
-    p5->>p13: delivering_leaves
-    p6->>p14: worker_submission_receipt
-    p6->>p15: parse_github_url
-    p6->>p16: GitHubReconciliationService._pull_links
-    p6->>p17: current_link_observation
-    p11->>p18: stale_reasons
-    p16->>p19: ExternalLinkService.iter_task_pull_links
-    p10->>p20: acceptance_exists
-    p15->>p21: _commit
-    p14->>p22: candidate_version
-    p22->>p23: current_window
-    p18->>p24: current_submission
-    p20->>p25: qualifying_acceptance
-    p19->>p26: pull_request_key
-    p1->>p27: DeliveryDependency
-    p1->>p28: reopen_step
+    p7->>p13: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p5->>p14: delivering_leaves
+    p6->>p15: worker_submission_receipt
+    p6->>p16: parse_github_url
+    p6->>p17: GitHubReconciliationService._pull_links
+    p6->>p18: current_link_observation
+    p11->>p19: stale_reasons
+    p17->>p20: ExternalLinkService.iter_task_pull_links
+    p10->>p21: acceptance_exists
+    p16->>p22: _commit
+    p15->>p23: candidate_version
+    p23->>p24: current_window
+    p19->>p25: current_submission
+    p21->>p26: qualifying_acceptance
+    p20->>p27: pull_request_key
+    p1->>p28: DeliveryDependency
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/deli…endencyService.projection)(...)
 ```
 
-> Call sequence diagram shows 30 of 354 interactions; 324 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 358 interactions; 328 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 191 (190 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 12 | - | unresolved | 23 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 12 | - | external | 7 |
-| `backend/app/authority.py:require_project` | 17 | - | unresolved | 2 |
-| `backend/app/config.py:get_settings` | 19 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 17 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/services/task_review_projection.py:has_current_acceptance` | 46 | - | external | 2 |
-> Omission summary shows 8 of 77 groups; 69 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 14 | - | unresolved | 23 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 14 | - | external | 7 |
+| `backend/app/authority.py:require_project` | 19 | - | unresolved | 2 |
+| `backend/app/config.py:get_settings` | 21 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/services/task_review_projection.py:has_current_acceptance` | 48 | - | external | 2 |
+> Omission summary shows 8 of 79 groups; 71 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 79; effect analysis evaluated: 59, partial: 1, unavailable: 19. Counts include steps omitted from the displayed trace.
+Source steps: 81; effect analysis evaluated: 61, partial: 1, unavailable: 19. Counts include steps omitted from the displayed trace.
 
-Collector observations for 60 source steps with known totals: observed: 332, emitted: 326, omitted: 6. Unavailable totals are excluded.
+Collector observations for 62 source steps with known totals: observed: 338, emitted: 332, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -136,7 +136,9 @@ Collector observations for 60 source steps with known totals: observed: 332, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `list_delivery_dependencies` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -145,8 +147,6 @@ Collector observations for 60 source steps with known totals: observed: 332, emi
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `DeliveryDependencyService.projection` | `available` | `evaluated` | `available` | `23` | `23` | `0` |
 
 ```mermaid
 flowchart LR
@@ -157,50 +157,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str"]
     s11["11. HTTPException"]
-    s12["12. DeliveryDependencyService.projection"]
+    s12["12. str"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"DeliveryDependencyService.projection(task_id)"| s12
-    b0["mutation result.append"]
-    s12 -. "mutation result.append" .-> b0
-    b1["mutation entry.update"]
-    s12 -. "mutation entry.update" .-> b1
-    b2["mutation result.append"]
-    s12 -. "mutation result.append" .-> b2
-    b3["mutation entry.update"]
-    s12 -. "mutation entry.update" .-> b3
-    b4["mutation result.append"]
-    s12 -. "mutation result.append" .-> b4
-    b5["mutation entry.update"]
-    s12 -. "mutation entry.update" .-> b5
-    b6["mutation entry.update"]
-    s12 -. "mutation entry.update" .-> b6
-    b7["mutation result.append"]
-    s12 -. "mutation result.append" .-> b7
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str(exc)" .-> s12
     click s1 "../modules/delivery_dependencies.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/delivery_dependency_service.md"
-    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
-    class b0 boundary
-    class b1 boundary
-    class b2 boundary
-    class b3 boundary
-    class b4 boundary
-    class b5 boundary
-    class b6 boundary
-    class b7 boundary
 ```
 
 ### Step data
@@ -208,7 +182,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `list_delivery_dependencies` | `task_id: int`, `db: DeliveryDatabase` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -217,49 +193,39 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `DeliveryDependencyService.projection` | `task_id`, `proposed_policy`, `for_acceptance` | `Task`, `self.db`, `Iteration`, `Task`, `ProjectMilestone`, `self.db` | `entry[...]`, `entry[...]`, `entry[...]`, `entry[...]`, `entry[...]` | `result` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_delivery_dependencies | domain_result | 19 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| list_delivery_dependencies | DeliveryDependencyService.projection | 19 | `DeliveryDependencyService(db).projection(task_id)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 69 | `str(exc)` |
 
 ### Boundary effects
 
-| Kind | Target | Step | Line |
-|---|---|---|---:|
-| mutation | `result.append` | `DeliveryDependencyService.projection` | 119 |
-| mutation | `entry.update` | `DeliveryDependencyService.projection` | 126 |
-| mutation | `result.append` | `DeliveryDependencyService.projection` | 129 |
-| mutation | `entry.update` | `DeliveryDependencyService.projection` | 134 |
-| mutation | `result.append` | `DeliveryDependencyService.projection` | 135 |
-| mutation | `entry.update` | `DeliveryDependencyService.projection` | 143 |
-| mutation | `entry.update` | `DeliveryDependencyService.projection` | 152 |
-| mutation | `result.append` | `DeliveryDependencyService.projection` | 158 |
+*No boundary-effect observations were captured in this static trace.*
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `list_delivery_dependencies` | `first 12 steps` | 0 |
 | truncated_flow | `list_delivery_dependencies` | `depth limit` | 0 |
 

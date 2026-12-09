@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/features/identity/IdentityProvider.test.tsx`.
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage`, `ensureLanguageResources` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../planningMasters/usePlanningNavigationSummary` | `planningNavigationSummaryKey` | — | compiler-dependent |
 | `../scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
@@ -19,14 +20,14 @@ _Auto-generated from `frontend/src/features/identity/IdentityProvider.test.tsx`.
 | `@tanstack/react-query` | `useQueryClient` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `act` | — | compiler-dependent |
 | `react` | `useEffect` | — | compiler-dependent |
-| `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service` |
-| Module calls | `service = hoisted`, `mock`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -38,19 +39,24 @@ flowchart LR
     n2["frontend/src/features/identity/IdentityProvider.tsx"]
     n3["frontend/src/features/planningMasters/usePlanningNavigationSummary.ts"]
     n4["frontend/src/features/scope/scopeStore.ts"]
-    n5["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/i18n/i18n.ts"]
+    n6["frontend/src/test/renderWithProviders.tsx"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n5
+    n1 --> n6
     n2 --> n4
+    n2 --> n5
+    n6 --> n5
     click n0 "../modules/AccountMenu.md"
     click n1 "../modules/IdentityProvider.test.md"
     click n2 "../modules/IdentityProvider.md"
     click n3 "../modules/usePlanningNavigationSummary.md"
     click n4 "../modules/scopeStore.md"
-    click n5 "../modules/renderWithProviders.md"
+    click n5 "../modules/i18n.md"
+    click n6 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -61,6 +67,7 @@ flowchart LR
 | Outbound | [IdentityProvider](../modules/IdentityProvider.md) |
 | Outbound | [usePlanningNavigationSummary](../modules/usePlanningNavigationSummary.md) |
 | Outbound | [scopeStore](../modules/scopeStore.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages

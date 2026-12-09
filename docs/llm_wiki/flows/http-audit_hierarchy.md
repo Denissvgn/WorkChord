@@ -2,11 +2,11 @@
 
 **Entry point:** `audit_hierarchy` (`http`)
 **Source:** [snapshots](../modules/snapshots.md)
-**Modules touched:** [authority](../modules/authority.md), [hierarchy_repair_service](../modules/hierarchy_repair_service.md), [http_authority](../modules/http_authority.md), [query_limits](../modules/query_limits.md), and 4 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [hierarchy_repair_service](../modules/hierarchy_repair_service.md), [http_authority](../modules/http_authority.md), [query_limits](../modules/query_limits.md), and 4 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [hierarchy_repair_service](../modules/hierarchy_repair_service.md)
 - [http_authority](../modules/http_authority.md)
 - [query_limits](../modules/query_limits.md)
@@ -30,26 +30,27 @@ sequenceDiagram
     participant p5 as task_signals
     participant p6 as require_workspace_admin_authority
     participant p7 as working_today
-    participant p8 as TaskStatusService.derive_parent_status
-    participant p9 as effective_work_flags
-    participant p10 as CollectionLimitExceededError
-    participant p11 as is_workspace_admin
-    participant p12 as AuthorityError
-    participant p13 as as_utc
-    participant p14 as utc_now
-    participant p15 as ValueError (backend/app/services/hier…erarchyRepairService.audit)
-    participant p16 as children.setdefault(…).append
-    participant p17 as children.setdefault
-    participant p18 as sorted
-    participant p19 as by_id.get (backend/app/services/hier…erarchyRepairService.audit)
-    participant p20 as issues.append
-    participant p21 as seen.add (backend/app/services/hier…erarchyRepairService.audit)
-    participant p22 as children.get
-    participant p23 as min
-    participant p24 as any
-    participant p25 as {'priority': priority, 'is_summary': True, 'effort_days': 0.0, 'effort_hours': 0.0, 'assignee_id': None}.items
-    participant p26 as getattr (backend/app/services/hier…erarchyRepairService.audit)
-    participant p27 as rows.append
+    participant p8 as local_integrity_refusal
+    participant p9 as request_integrity_refusal
+    participant p10 as TaskStatusService.derive_parent_status
+    participant p11 as effective_work_flags
+    participant p12 as CollectionLimitExceededError
+    participant p13 as is_workspace_admin
+    participant p14 as AuthorityError
+    participant p15 as as_utc
+    participant p16 as utc_now
+    participant p17 as ValueError (backend/app/services/hier…erarchyRepairService.audit)
+    participant p18 as children.setdefault(…).append
+    participant p19 as children.setdefault
+    participant p20 as sorted
+    participant p21 as by_id.get (backend/app/services/hier…erarchyRepairService.audit)
+    participant p22 as issues.append
+    participant p23 as seen.add (backend/app/services/hier…erarchyRepairService.audit)
+    participant p24 as children.get
+    participant p25 as min
+    participant p26 as any
+    participant p27 as {'priority': priority, 'is_summary': True, 'effort_days': 0.0, 'effort_hours': 0.0, 'assignee_id': None}.items
+    participant p28 as getattr (backend/app/services/hier…erarchyRepairService.audit)
     p0->>p1: HierarchyRepairService.audit
     p0->>p2: HierarchyRepairService
     p1->>p3: require_operator
@@ -57,48 +58,48 @@ sequenceDiagram
     p1->>p5: task_signals
     p3->>p6: require_workspace_admin_authority
     p5->>p7: working_today
-    p1->>p8: TaskStatusService.derive_parent_status
-    p1->>p9: effective_work_flags
-    p4->>p10: CollectionLimitExceededError
-    p6->>p11: is_workspace_admin
-    p6->>p12: AuthorityError
-    p7->>p13: as_utc
-    p7->>p14: utc_now
-    p1-->>p15: ValueError (backend/app/services/hier…erarchyRepairService.audit)('Repair limit must be between 1 and 500')
-    p1-->>p16: children.setdefault(…).append(task)
-    p1-->>p17: children.setdefault(task.parent_id, [...])
-    p1-->>p18: sorted(tasks, key=...)
-    p1-->>p19: by_id.get (backend/app/services/hier…erarchyRepairService.audit)(task.parent_id)
-    p1-->>p20: issues.append('Parent scope is missing or inconsistent operator reconciliation required')
-    p1-->>p20: issues.append('Hierarchy cycle requires explicit reconciliation')
-    p1-->>p21: seen.add (backend/app/services/hier…erarchyRepairService.audit)(ancestor)
-    p1-->>p22: children.get(task.id, [...])
-    p1-->>p23: min(...)
-    p1-->>p24: any(...)
-    p1-->>p20: issues.append('Closed roll-up has unknown acceptance provenance do not promote automatically')
-    p1-->>p25: {'priority': priority, 'is_summary': True, 'effort_days': 0.0, 'effort_hours': 0.0, 'assignee_id': None}.items
-    p1-->>p26: getattr (backend/app/services/hier…erarchyRepairService.audit)(task, field)
-    p1-->>p24: any(...)
-    p1-->>p27: rows.append({...})
+    p6->>p8: local_integrity_refusal
+    p8->>p9: request_integrity_refusal
+    p1->>p10: TaskStatusService.derive_parent_status
+    p1->>p11: effective_work_flags
+    p4->>p12: CollectionLimitExceededError
+    p6->>p13: is_workspace_admin
+    p6->>p14: AuthorityError
+    p7->>p15: as_utc
+    p7->>p16: utc_now
+    p1-->>p17: ValueError (backend/app/services/hier…erarchyRepairService.audit)('Repair limit must be between 1 and 500')
+    p1-->>p18: children.setdefault(…).append(task)
+    p1-->>p19: children.setdefault(task.parent_id, [...])
+    p1-->>p20: sorted(tasks, key=...)
+    p1-->>p21: by_id.get (backend/app/services/hier…erarchyRepairService.audit)(task.parent_id)
+    p1-->>p22: issues.append('Parent scope is missing or inconsistent operator reconciliation required')
+    p1-->>p22: issues.append('Hierarchy cycle requires explicit reconciliation')
+    p1-->>p23: seen.add (backend/app/services/hier…erarchyRepairService.audit)(ancestor)
+    p1-->>p24: children.get(task.id, [...])
+    p1-->>p25: min(...)
+    p1-->>p26: any(...)
+    p1-->>p22: issues.append('Closed roll-up has unknown acceptance provenance do not promote automatically')
+    p1-->>p27: {'priority': priority, 'is_summary': True, 'effort_days': 0.0, 'effort_hours': 0.0, 'assignee_id': None}.items
+    p1-->>p28: getattr (backend/app/services/hier…erarchyRepairService.audit)(task, field)
 ```
 
-> Call sequence diagram shows 30 of 77 interactions; 47 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 80 interactions; 50 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 6 of 37 (31 omitted); unresolved 10 of 24 (14 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 5 of 37 (32 omitted); unresolved 9 of 24 (15 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/http_authority.py:require_workspace_admin_authority` | 4 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/http_authority.py:request_integrity_refusal` | 7 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/authority.py:require_operator` | 3 | - | unresolved | 1 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 10 | - | external | 3 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 10 | - | unresolved | 6 |
-| `backend/app/services/task_status_service.py:TaskStatusService.derive_parent_status` | 29 | - | external | 6 |
-| `backend/app/services/work_metrics.py:working_today` | 39 | - | unresolved | 2 |
-| `backend/app/utils/time.py:as_utc` | 42 | - | unresolved | 2 |
-| `backend/app/utils/time.py:utc_now` | 45 | - | external | 1 |
-> Omission summary shows 8 of 14 groups; 6 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 13 | - | external | 3 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 13 | - | unresolved | 6 |
+| `backend/app/services/task_status_service.py:TaskStatusService.derive_parent_status` | 32 | - | external | 6 |
+| `backend/app/services/work_metrics.py:working_today` | 42 | - | unresolved | 2 |
+| `backend/app/utils/time.py:as_utc` | 45 | - | unresolved | 2 |
+| `backend/app/utils/time.py:utc_now` | 48 | - | external | 1 |
+> Omission summary shows 8 of 15 groups; 7 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -109,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 17; effect analysis evaluated: 12, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 20; effect analysis evaluated: 14, partial: 1, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 13 source steps with known totals: observed: 74, emitted: 72, omitted: 2. Unavailable totals are excluded.
+Collector observations for 15 source steps with known totals: observed: 86, emitted: 84, omitted: 2. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -124,13 +125,13 @@ Collector observations for 13 source steps with known totals: observed: 74, emit
 | `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `local_integrity_refusal` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `request_integrity_refusal` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `ValueError (backend/app/services/hier…erarchyRepairService.audit)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `scoped_metric_tasks` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `statement.where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -139,24 +140,24 @@ flowchart LR
     s3["3. require_operator"]
     s4["4. require_workspace_admin_authority"]
     s5["5. is_workspace_admin"]
-    s6["6. AuthorityError"]
-    s7["7. AuthorityError"]
-    s8["8. db.info.get"]
-    s9["9. ValueError (backend/app/services/hier…erarchyRepairService.audit)"]
-    s10["10. scoped_metric_tasks"]
-    s11["11. select"]
-    s12["12. statement.where"]
+    s6["6. local_integrity_refusal"]
+    s7["7. request_integrity_refusal"]
+    s8["8. AuthorityError"]
+    s9["9. AuthorityError"]
+    s10["10. AuthorityError"]
+    s11["11. db.info.get"]
+    s12["12. ValueError (backend/app/services/hier…erarchyRepairService.audit)"]
     s1 -->|"HierarchyRepairService.audit(iteration_id)"| s2
     s2 -->|"require_operator(self.db)"| s3
     s3 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s4
     s4 -->|"is_workspace_admin(authority, write=write)"| s5
-    s4 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s6
-    s4 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s7
-    s3 -. "db.info.get('authority')" .-> s8
-    s2 -. "ValueError (backend/app/services/hier…erarchyRepairService.audit)('Repair limit must be between 1 and 500')" .-> s9
-    s2 -->|"scoped_metric_tasks(self.db, iteration_id=iteration_id)"| s10
-    s10 -. "select(Task)" .-> s11
-    s10 -. "statement.where(...)" .-> s12
+    s4 -->|"local_integrity_refusal(authority)"| s6
+    s6 -->|"request_integrity_refusal(reason, origin, own_origin=True)"| s7
+    s7 -->|"AuthorityError('request_integrity_required', ..., extra={...})"| s8
+    s7 -->|"AuthorityError('request_integrity_required', #34;This change did not carry your session's request token. Reload your session before submitting it.#34;, extra={...})"| s9
+    s4 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s10
+    s3 -. "db.info.get('authority')" .-> s11
+    s2 -. "ValueError (backend/app/services/hier…erarchyRepairService.audit)('Repair limit must be between 1 and 500')" .-> s12
     b0["mutation issues.append"]
     s2 -. "mutation issues.append" .-> b0
     b1["mutation issues.append"]
@@ -169,12 +170,14 @@ flowchart LR
     s2 -. "mutation rows.append" .-> b4
     click s1 "../modules/snapshots.md"
     click s2 "../modules/hierarchy_repair_service.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s4 "../modules/http_authority.md"
     click s5 "../modules/http_authority.md"
-    click s6 "../modules/authority.md"
-    click s7 "../modules/authority.md"
-    click s10 "../modules/services_work_metrics.md"
+    click s6 "../modules/http_authority.md"
+    click s7 "../modules/http_authority.md"
+    click s8 "../modules/app_authority.md"
+    click s9 "../modules/app_authority.md"
+    click s10 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -192,13 +195,13 @@ flowchart LR
 | `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
 | `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
 | `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
+| `local_integrity_refusal` | `authority` | `CSRF_MISSING` | - | `request_integrity_refusal(...)` |
+| `request_integrity_refusal` | `reason`, `origin`, `own_origin` | `ORIGIN_NOT_ALLOWED`, `ECHOED_ORIGIN_LIMIT`, `ORIGIN_NOT_ALLOWED`, `CSRF_MISSING` | - | `AuthorityError(...)`, `AuthorityError(...)` |
+| `AuthorityError` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `db.info.get` | - | - | - | - |
 | `ValueError (backend/app/services/hier…erarchyRepairService.audit)` | - | - | - | - |
-| `scoped_metric_tasks` | `db`, `project_id`, `iteration_id` | - | - | `rows` |
-| `select` | - | - | - | - |
-| `statement.where` | - | - | - | - |
 
 ### Call data
 
@@ -206,15 +209,15 @@ flowchart LR
 |---|---|---:|---|
 | audit_hierarchy | HierarchyRepairService.audit | 256 | `HierarchyRepairService(db).audit(iteration_id)` |
 | HierarchyRepairService.audit | require_operator | 19 | `require_operator(self.db)` |
-| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get | 114 | `db.info.get('authority')` |
+| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | db.info.get | 140 | `db.info.get('authority')` |
 | HierarchyRepairService.audit | ValueError (backend/app/services/hier…erarchyRepairService.audit) | 21 | `ValueError('Repair limit must be between 1 and 500')` |
-| HierarchyRepairService.audit | scoped_metric_tasks | 22 | `scoped_metric_tasks(self.db, iteration_id=iteration_id)` |
-| scoped_metric_tasks | select | 190 | `select(Task)` |
-| scoped_metric_tasks | statement.where | 192 | `statement.where(...)` |
 
 ### Boundary effects
 
@@ -230,10 +233,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 114 |
+| unresolved_call | `require_operator` | `db.info.get` | 140 |
 | external_call | `HierarchyRepairService.audit` | `ValueError` | 21 |
-| external_call | `scoped_metric_tasks` | `select` | 190 |
-| unresolved_call | `scoped_metric_tasks` | `statement.where` | 192 |
 | step_limit | `audit_hierarchy` | `first 12 steps` | 0 |
 
 ## Behavior

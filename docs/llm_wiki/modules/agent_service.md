@@ -14,7 +14,7 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 |--------|---------|
 | `app.admin_read` | `record_admin_read_grant` |
 | `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
-| `app.commands` | `atomic_command`, `commit_or_flush`, `current_command` |
+| `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
@@ -27,12 +27,14 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentPipelineRecoveryTask`, `AgentHarnessSession`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentRunHarnessSessionResponse`, `MAX_RUN_HARNESS_SESSIONS`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
 | `app.schemas.task` | `TaskCreate`, `TaskUpdate`, `TaskResponse` |
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
+| `app.services.agent_routing_policy` | `EXECUTION_REFUSED_ROLE`, `EXECUTION_SCOPE` |
 | `app.services.agent_run_read_service` | `run_harness_sessions` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.maintenance_window_service` | `require_start_admission`, `require_start_admission` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.review_provenance` | `ReworkReadCache` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
@@ -68,8 +70,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (87) |
-| Outbound | `backend` (28) |
+| Inbound | `backend` (94) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -77,21 +79,24 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 113 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 122 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 77 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 81 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 186 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 79 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 83 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 235 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `blocker_reason_from_payload` | `(payload: Any) -> str` | — | Derive the bounded, human-readable blocker reason from an agent.blocker payload. |
+| `refuse_person_profile_link` | `(profile: TeamMemberProfile) -> None` | — | Refuse a new link between an agent actor and a person's profile. |
+| `holds_refused_execution_scope` | `(role: str \| None, scopes: Sequence[str]) -> bool` | — | Whether an actor of this role with these scopes holds the scope its role may not hold. |
+| `refuse_pm_work_execute` | `(role: str \| None, scopes: Sequence[str]) -> None` | — | Refuse a PM actor that would hold work:execute. |
 | `hash_api_key` | `(api_key: str) -> str` | — | Hash an agent API key for storage and lookup. |
 | `actor_scopes` | `(actor: AgentActor) -> list[str]` | — | Parse an actor scope list. |
 | `actor_has_scope` | `(actor: AgentActor, scope: str) -> bool` | — | Return whether an actor has the requested scope. |

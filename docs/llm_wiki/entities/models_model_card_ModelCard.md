@@ -1,6 +1,6 @@
 # ModelCard
 
-**Location:** `backend/app/models/model_card.py:31`
+**Location:** `backend/app/models/model_card.py:35`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_model_card](../modules/models_model_card.md)
@@ -30,6 +30,7 @@ routing decision. It names the routing catalog entries it describes through
 | `price_output_per_million` | `Mapped[Optional[Decimal]]` | `mapped_column(Numeric(24, 12))` | — |
 | `price_cached_input_per_million` | `Mapped[Optional[Decimal]]` | `mapped_column(Numeric(24, 12))` | — |
 | `price_effective_date` | `Mapped[Optional[date]]` | `mapped_column(Date)` | — |
+| `price_effective_until` | `Mapped[Optional[date]]` | `mapped_column(Date)` | — |
 | `price_cliffs` | `Mapped[list[Any]]` | `mapped_column(JSON, default=list, nullable=False)` | — |
 | `context_window` | `Mapped[Optional[int]]` | `mapped_column(Integer)` | — |
 | `max_output_tokens` | `Mapped[Optional[int]]` | `mapped_column(Integer)` | — |
@@ -131,4 +132,4 @@ flowchart LR
 | `ModelCardService._retired` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 | `ModelCardService._stale` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.

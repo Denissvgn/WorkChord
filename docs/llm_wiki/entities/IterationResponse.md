@@ -36,6 +36,7 @@ _Auto-generated from `IterationResponse` in `backend/app/schemas/iteration.py`._
 | `prerequisite_repository` | `Optional[str]` | `prerequisite_repository` | No | Yes | `None` | — | — | — |
 | `prerequisite_branch` | `Optional[str]` | `prerequisite_branch` | No | Yes | `None` | — | — | — |
 | `working_days` | `int` | `working_days` | No | No | `0` | — | — | — |
+| `released_hours` | `float \| None` | `released_hours` | No | Yes | `None` | — | — | Released hours recorded when the iteration closed, the same value the closure read reports. Null while the iteration is open; null on a closed iteration means the value is unknown, never 0. |
 
 ## Methods
 

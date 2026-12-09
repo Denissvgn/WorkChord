@@ -2,14 +2,14 @@
 
 **Entry point:** `get_profile_capacity` (`http`)
 **Source:** [routers_capacity](../modules/routers_capacity.md)
-**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), and 12 more
+**Modules touched:** [agent_dispatchability](../modules/agent_dispatchability.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_service](../modules/agent_service.md), and 13 more
 
 **Complete modules touched:**
 
 - [agent_dispatchability](../modules/agent_dispatchability.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [capacity_adjustments](../modules/capacity_adjustments.md)
 - [capacity_service](../modules/capacity_service.md)
@@ -55,10 +55,10 @@ sequenceDiagram
     participant p22 as internal_authority
     participant p23 as SupplierCapacityService
     participant p24 as AnnualCalendars
-    participant p25 as PeriodCommitments
-    participant p26 as agreed_calendar
-    participant p27 as DatedAvailability
-    participant p28 as AuthorityError
+    participant p25 as _with_baseline
+    participant p26 as PeriodCommitments
+    participant p27 as agreed_calendar
+    participant p28 as DatedAvailability
     participant p29 as select (backend/app/services/capa…pacityService._projection)
     participant p30 as result.update
     p0->>p1: CapacityService.projection
@@ -85,17 +85,17 @@ sequenceDiagram
     p3->>p22: internal_authority
     p4->>p23: SupplierCapacityService
     p3->>p24: AnnualCalendars
-    p3->>p25: PeriodCommitments
-    p3->>p26: agreed_calendar
-    p13->>p27: DatedAvailability
-    p8->>p28: AuthorityError
+    p3->>p25: _with_baseline
+    p3->>p26: PeriodCommitments
+    p3->>p27: agreed_calendar
+    p13->>p28: DatedAvailability
     p3-->>p29: select (backend/app/services/capa…pacityService._projection)(PlanningState.revision)
     p1-->>p30: result.update(...)
 ```
 
-> Call sequence diagram shows 30 of 351 interactions; 321 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 355 interactions; 325 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 91 (90 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 203 (202 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -103,13 +103,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | - | unresolved | 8 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | - | external | 2 |
-| `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
 | `backend/app/services/capacity_service.py:CapacityService.require_visible` | 5 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
-| `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | unresolved | 36 |
+| `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | unresolved | 37 |
 | `backend/app/services/capacity_service.py:CapacityService._projection` | 4 | - | external | 34 |
 | `backend/app/services/calendar_rules.py:AnnualCalendars.for_iteration` | 37 | [backend/app/services/calendar_rules.py](../modules/calendar_rules.md) | internal | 1 |
-> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 56 groups; 48 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +122,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 60; effect analysis evaluated: 41, partial: 1, unavailable: 18. Counts include steps omitted from the displayed trace.
+Source steps: 61; effect analysis evaluated: 41, partial: 2, unavailable: 18. Counts include steps omitted from the displayed trace.
 
-Collector observations for 42 source steps with known totals: observed: 261, emitted: 260, omitted: 1. Unavailable totals are excluded.
+Collector observations for 43 source steps with known totals: observed: 269, emitted: 267, omitted: 2. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -135,7 +135,7 @@ Collector observations for 42 source steps with known totals: observed: 261, emi
 | `get_profile_capacity` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `CapacityService.projection` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `PlanningConflict` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `CapacityService._projection` | `available` | `evaluated` | `available` | `15` | `15` | `0` |
+| `CapacityService._projection` | `available` | `evaluated` | `available` | `16` | `16` | `0` |
 | `CapacityService.require_visible` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.info.get (backend/app/services/capa…tyService.require_visible)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `self.db.scalar (backend/app/services/capa…tyService.require_visible)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -200,7 +200,7 @@ flowchart LR
 | `get_profile_capacity` | `profile_id: int`, `start: date`, `end: date`, `db: Database` | - | - | `...` |
 | `CapacityService.projection` | `profile_id`, `start`, `end` | - | - | `result` |
 | `PlanningConflict` | - | - | - | - |
-| `CapacityService._projection` | `profile_id`, `start`, `end` | `self.db`, `PlanningState`, `ProfileAvailability`, `Calendar`, `self.db`, `self.db` | `resolved_calendars[...]` | `{...}` |
+| `CapacityService._projection` | `profile_id`, `start`, `end`, `baseline_overrides` | `self.db`, `PlanningState`, `ProfileAvailability`, `Calendar`, `self.db`, `self.db` | `resolved_calendars[...]` | `{...}` |
 | `CapacityService.require_visible` | `profile_id` | `self.db`, `TeamMemberProfile` | - | - |
 | `self.db.info.get (backend/app/services/capa…tyService.require_visible)` | - | - | - | - |
 | `self.db.scalar (backend/app/services/capa…tyService.require_visible)` | - | - | - | - |
@@ -215,38 +215,38 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_profile_capacity | CapacityService.projection | 60 | `CapacityService(db).projection(profile_id, start, end)` |
-| CapacityService.projection | PlanningConflict | 336 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
-| CapacityService.projection | CapacityService._projection | 337 | `self._projection(profile_id, start, end)` |
-| CapacityService._projection | CapacityService.require_visible | 371 | `self.require_visible(profile_id)` |
-| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 143 | `self.db.info.get('authority')` |
-| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 145 | `self.db.scalar(...)` |
-| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 145 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
-| CapacityService.require_visible | select(…).where (backend/app/services/capa…ervice.require_visible, 1) | 145 | `select(TeamMember.id).where(...)` |
-| CapacityService.require_visible | select (backend/app/services/capa…tyService.require_visible) | 145 | `select(TeamMember.id)` |
-| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 148 | `self.db.scalar(...)` |
-| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…tyService.require_visible) | 148 | `select(Task.id).where(Task.owner_profile_id == profile_id).limit(1)` |
+| CapacityService.projection | PlanningConflict | 360 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
+| CapacityService.projection | CapacityService._projection | 361 | `self._projection(profile_id, start, end)` |
+| CapacityService._projection | CapacityService.require_visible | 396 | `self.require_visible(profile_id)` |
+| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 159 | `self.db.info.get('authority')` |
+| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 161 | `self.db.scalar(...)` |
+| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 161 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
+| CapacityService.require_visible | select(…).where (backend/app/services/capa…ervice.require_visible, 1) | 161 | `select(TeamMember.id).where(...)` |
+| CapacityService.require_visible | select (backend/app/services/capa…tyService.require_visible) | 161 | `select(TeamMember.id)` |
+| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 164 | `self.db.scalar(...)` |
+| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…tyService.require_visible) | 164 | `select(Task.id).where(Task.owner_profile_id == profile_id).limit(1)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `result.update` | `CapacityService.projection` | 338 |
-| mutation | `missing_years.add` | `CapacityService._projection` | 421 |
-| mutation | `observed_zones.add` | `CapacityService._projection` | 424 |
-| mutation | `observed_years.add` | `CapacityService._projection` | 425 |
-| mutation | `result.append` | `CapacityService._projection` | 436 |
+| mutation | `result.update` | `CapacityService.projection` | 362 |
+| mutation | `missing_years.add` | `CapacityService._projection` | 448 |
+| mutation | `observed_zones.add` | `CapacityService._projection` | 451 |
+| mutation | `observed_years.add` | `CapacityService._projection` | 452 |
+| mutation | `result.append` | `CapacityService._projection` | 463 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 143 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 145 |
-| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 145 |
-| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where` | 145 |
-| external_call | `CapacityService.require_visible` | `select` | 145 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 148 |
-| unresolved_call | `CapacityService.require_visible` | `select(Task.id).where(Task.owner_profile_id == profile_id).limit` | 148 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 159 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 161 |
+| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 161 |
+| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where` | 161 |
+| external_call | `CapacityService.require_visible` | `select` | 161 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 164 |
+| unresolved_call | `CapacityService.require_visible` | `select(Task.id).where(Task.owner_profile_id == profile_id).limit` | 164 |
 | step_limit | `get_profile_capacity` | `first 12 steps` | 0 |
 | truncated_flow | `get_profile_capacity` | `depth limit` | 0 |
 

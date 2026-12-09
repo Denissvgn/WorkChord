@@ -2,12 +2,12 @@
 
 **Entry point:** `convert_task_brief` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 15 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -16,6 +16,7 @@
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [mutation_versions](../modules/mutation_versions.md)
+- [profile_merge_service](../modules/profile_merge_service.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [snapshot_service](../modules/snapshot_service.md)
@@ -41,8 +42,8 @@ sequenceDiagram
     participant p6 as TaskBriefService.apply_brief
     participant p7 as require_project
     participant p8 as process_reactivation_checks
-    participant p9 as resolve_routing
-    participant p10 as DeliveryDependencyService.reconcile
+    participant p9 as DeliveryDependencyService.reconcile
+    participant p10 as resolve_routing
     participant p11 as check_pending_prerequisites
     participant p12 as DiscussionService.enqueue
     participant p13 as render_brief
@@ -51,16 +52,16 @@ sequenceDiagram
     participant p16 as ReactivationService.evaluate_waiting
     participant p17 as _refuse_open_prerequisites
     participant p18 as render_routing
-    participant p19 as _remember
-    participant p20 as DeliveryDependencyService.validate_cycles
-    participant p21 as DiscussionService.recipient_authorized
-    participant p22 as TaskService.reserve_task_version
-    participant p23 as clear_execution_evidence
-    participant p24 as DeliveryDependencyService.graph
-    participant p25 as lock_iterations
-    participant p26 as project_policy
-    participant p27 as IdentityService.context
-    participant p28 as assignee_models
+    participant p19 as refuse_merged_profile
+    participant p20 as _remember
+    participant p21 as DeliveryDependencyService.validate_cycles
+    participant p22 as DiscussionService.recipient_authorized
+    participant p23 as TaskService.reserve_task_version
+    participant p24 as clear_execution_evidence
+    participant p25 as DeliveryDependencyService.graph
+    participant p26 as lock_iterations
+    participant p27 as project_policy
+    participant p28 as IdentityService.context
     participant p29 as HTTPException
     participant p30 as self.tasks.get_by_id (backend/app/services/task…skBriefService.conversion)
     p0->>p1: TaskBriefService.conversion
@@ -71,8 +72,8 @@ sequenceDiagram
     p1->>p6: TaskBriefService.apply_brief
     p6->>p7: require_project
     p4->>p8: process_reactivation_checks
-    p6->>p9: resolve_routing
-    p4->>p10: DeliveryDependencyService.reconcile
+    p4->>p9: DeliveryDependencyService.reconcile
+    p6->>p10: resolve_routing
     p4->>p11: check_pending_prerequisites
     p4->>p12: DiscussionService.enqueue
     p6->>p13: render_brief
@@ -81,37 +82,37 @@ sequenceDiagram
     p8->>p16: ReactivationService.evaluate_waiting
     p11->>p17: _refuse_open_prerequisites
     p13->>p18: render_routing
-    p14->>p19: _remember
-    p10->>p20: DeliveryDependencyService.validate_cycles
-    p12->>p21: DiscussionService.recipient_authorized
-    p10->>p22: TaskService.reserve_task_version
-    p10->>p23: clear_execution_evidence
-    p20->>p24: DeliveryDependencyService.graph
-    p22->>p25: lock_iterations
-    p15->>p26: project_policy
-    p21->>p27: IdentityService.context
-    p15->>p28: assignee_models
+    p10->>p19: refuse_merged_profile
+    p14->>p20: _remember
+    p9->>p21: DeliveryDependencyService.validate_cycles
+    p12->>p22: DiscussionService.recipient_authorized
+    p9->>p23: TaskService.reserve_task_version
+    p9->>p24: clear_execution_evidence
+    p21->>p25: DeliveryDependencyService.graph
+    p23->>p26: lock_iterations
+    p15->>p27: project_policy
+    p22->>p28: IdentityService.context
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.tasks.get_by_id (backend/app/services/task…skBriefService.conversion)(task_id)
 ```
 
-> Call sequence diagram shows 30 of 590 interactions; 560 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 610 interactions; 580 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 120 (119 omitted); unresolved 1 of 341 (340 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 353 (352 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
-| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 12 | - | external | 1 |
-| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 12 | - | unresolved | 2 |
-| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 12 | [backend/app/services/task_brief_service.py](../modules/task_brief_service.md) | internal | 2 |
-| `backend/app/services/task_brief_service.py:import_legacy_brief` | 16 | - | external | 10 |
-| `backend/app/services/task_brief_service.py:import_legacy_brief` | 16 | - | unresolved | 23 |
-| `backend/app/commands.py:command_transaction` | 50 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-> Omission summary shows 8 of 118 groups; 110 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 14 | - | external | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 14 | - | unresolved | 2 |
+| `backend/app/services/task_brief_service.py:TaskBriefService.conversion` | 14 | [backend/app/services/task_brief_service.py](../modules/task_brief_service.md) | internal | 2 |
+| `backend/app/services/task_brief_service.py:import_legacy_brief` | 18 | - | external | 10 |
+| `backend/app/services/task_brief_service.py:import_legacy_brief` | 18 | - | unresolved | 23 |
+| `backend/app/commands.py:command_transaction` | 52 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
+> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 130; effect analysis evaluated: 90, partial: 4, unavailable: 36. Counts include steps omitted from the displayed trace.
+Source steps: 134; effect analysis evaluated: 93, partial: 4, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 94 source steps with known totals: observed: 547, emitted: 537, omitted: 10. Unavailable totals are excluded.
+Collector observations for 97 source steps with known totals: observed: 558, emitted: 548, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -135,7 +136,9 @@ Collector observations for 94 source steps with known totals: observed: 547, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `convert_task_brief` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -144,8 +147,6 @@ Collector observations for 94 source steps with known totals: observed: 547, emi
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskBriefService.conversion` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 
 ```mermaid
 flowchart LR
@@ -156,25 +157,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str"]
     s11["11. HTTPException"]
-    s12["12. TaskBriefService.conversion"]
+    s12["12. str"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"TaskBriefService.conversion(task_id, data)"| s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/task_brief_service.md"
 ```
 
 ### Step data
@@ -182,7 +182,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `convert_task_brief` | `task_id: int`, `data: BriefConvert`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -191,24 +193,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `TaskBriefService.conversion` | `task_id`, `data` | `self.db` | `task.brief_migration_notes` | `{...}`, `{...}` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| convert_task_brief | domain_result | 264 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| convert_task_brief | TaskBriefService.conversion | 264 | `TaskBriefService(db).conversion(task_id, data)` |
+| convert_task_brief | domain_result | 268 | `domain_result(...)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 69 | `str(exc)` |
 
 ### Boundary effects
 
@@ -218,13 +218,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `convert_task_brief` | `first 12 steps` | 0 |
 | truncated_flow | `convert_task_brief` | `depth limit` | 0 |
 

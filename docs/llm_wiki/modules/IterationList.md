@@ -21,6 +21,7 @@ _Auto-generated from `frontend/src/components/iteration/IterationList.tsx`._
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `./IterationCapacityLine` | `IterationCapacityLine` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useMutation`, `useQueryClient` | — | compiler-dependent |
@@ -56,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -64,16 +65,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [IterationListProps](../entities/IterationListProps.md) | Interface | 19 | — | — |
+| [IterationListProps](../entities/IterationListProps.md) | Interface | 20 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `IterationList` | `({ onOpen, onEdit, projectId }: IterationListProps)` | — | — |
+| `IterationList` | `({ onOpen, onEdit, projectId, readOnlyReason }: IterationListProps)` | — | — |

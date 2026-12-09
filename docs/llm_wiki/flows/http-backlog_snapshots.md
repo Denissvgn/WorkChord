@@ -2,7 +2,7 @@
 
 **Entry point:** `backlog_snapshots` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
 
 ## Call sequence
 
@@ -108,11 +108,11 @@ flowchart LR
     s2 -. "select(…).where(…).order_by(…).limit(...)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/backlog_snapshot_service.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s5 "../modules/config.md"
     click s6 "../modules/config.md"
-    click s7 "../modules/authority.md"
-    click s9 "../modules/authority.md"
+    click s7 "../modules/app_authority.md"
+    click s9 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -136,14 +136,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| backlog_snapshots | BacklogSnapshotService.list | 366 | `BacklogSnapshotService(db).list(project_id)` |
+| backlog_snapshots | BacklogSnapshotService.list | 390 | `BacklogSnapshotService(db).list(project_id)` |
 | BacklogSnapshotService.list | require_project | 55 | `require_project(self.db, project_id)` |
-| require_project | db.info.get | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
 | BacklogSnapshotService.list | (…).all | 56 | `(await self.db.scalars(select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(get_settings().snapshot_retention_count))).all(data not statically known)` |
 | BacklogSnapshotService.list | self.db.scalars | 56 | `self.db.scalars(...)` |
 | BacklogSnapshotService.list | select(…).where(…).order_by(…).limit | 56 | `select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(...)` |
@@ -156,8 +156,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
 | unresolved_call | `BacklogSnapshotService.list` | `(await self.db.scalars(select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(get_settings().snapshot_retention_count))).all` | 56 |
 | unresolved_call | `BacklogSnapshotService.list` | `self.db.scalars` | 56 |
 | unresolved_call | `BacklogSnapshotService.list` | `select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit` | 56 |

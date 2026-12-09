@@ -1,6 +1,6 @@
 # TaskBrief
 
-**Location:** `frontend/src/types/task.ts:480`
+**Location:** `frontend/src/types/task.ts:511`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -22,6 +22,7 @@ _Auto-generated from `TaskBrief` in `frontend/src/types/task.ts`._
 | `verification` | `string` | Yes | — | — |
 | `artifact_expectations` | `string` | Yes | — | — |
 | `routing` | `TaskRouting \| null` | No | — | — |
+| `owner_approval_gate` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -67,7 +68,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `acceptance_criteria`, `artifact_expectations`, `context`, `exclusions`, `goal`, `routing`, `schema_version`, `scope`, `verification` |
+| [types_task](../modules/types_task.md) | 0 | `acceptance_criteria`, `artifact_expectations`, `context`, `exclusions`, `goal`, `owner_approval_gate`, `routing`, `schema_version`, `scope`, `verification` |
 
 ### References
 

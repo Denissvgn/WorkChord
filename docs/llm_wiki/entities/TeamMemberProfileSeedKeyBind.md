@@ -40,18 +40,21 @@ flowchart LR
     n4["test_a_concurrent_binding_is_never_overwritten (backend/tests/test_profile_seed_key_binding.py)"]
     n5["test_binding_refuses_keyed_duplicate_and_invalid_keys (backend/tests/test_profile_seed_key_binding.py)"]
     n6["test_bound_profile_is_connected_in_place_with_history_intact (backend/tests/test_profile_seed_key_binding.py)"]
+    n7["binds_profile_seed_key (backend/tests/test_trusted_local_agent_authority.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/schemas_team.md"
     click n2 "../modules/routers_team.md"
     click n3 "../modules/team_service.md"
     click n4 "../modules/test_profile_seed_key_binding.md"
     click n5 "../modules/test_profile_seed_key_binding.md"
     click n6 "../modules/test_profile_seed_key_binding.md"
+    click n7 "../modules/test_trusted_local_agent_authority.md"
 ```
 
 ### Summary
@@ -75,3 +78,4 @@ flowchart LR
 | `test_a_concurrent_binding_is_never_overwritten` | call | [test_profile_seed_key_binding](../modules/test_profile_seed_key_binding.md) | 2 |
 | `test_binding_refuses_keyed_duplicate_and_invalid_keys` | call | [test_profile_seed_key_binding](../modules/test_profile_seed_key_binding.md) | 4 |
 | `test_bound_profile_is_connected_in_place_with_history_intact` | call | [test_profile_seed_key_binding](../modules/test_profile_seed_key_binding.md) | 2 |
+| `binds_profile_seed_key` | call | [test_trusted_local_agent_authority](../modules/test_trusted_local_agent_authority.md) | 1 |

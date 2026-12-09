@@ -1,6 +1,6 @@
 # Database
 
-**Location:** `backend/app/routers/supplier_accounts.py:37`
+**Location:** `backend/app/routers/supplier_accounts.py:44`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [supplier_accounts](../modules/supplier_accounts.md)

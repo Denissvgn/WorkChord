@@ -51,7 +51,7 @@ flowchart LR
     n7 --> n3
     n7 --> n5
     n7 --> n6
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/models_task.md"
     click n2 "../modules/models_time_entry.md"
     click n3 "../modules/query_limits.md"
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | Inbound | [time_entries](../modules/time_entries.md) |
 | Inbound | [test_time_reports](../modules/test_time_reports.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [models_time_entry](../modules/models_time_entry.md) |
 | Outbound | [query_limits](../modules/query_limits.md) |

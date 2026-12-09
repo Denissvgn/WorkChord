@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/settings/EmailSettingsPanel.test.t
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/adminAccessMock` | `adminAccess` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/emailSettings` | `EmailSettings` | Declaration | erased |
 | `./EmailSettingsPanel` | `EmailSettingsPanel` | — | compiler-dependent |
@@ -32,16 +33,19 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/settings/EmailSettingsPanel.test.tsx"]
     n1["frontend/src/components/settings/EmailSettingsPanel.tsx"]
-    n2["frontend/src/test/renderWithProviders.tsx"]
-    n3["frontend/src/types/emailSettings.ts"]
+    n2["frontend/src/test/adminAccessMock.ts"]
+    n3["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/types/emailSettings.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n1 --> n3
+    n0 --> n4
+    n1 --> n4
     click n0 "../modules/EmailSettingsPanel.test.md"
     click n1 "../modules/EmailSettingsPanel.md"
-    click n2 "../modules/renderWithProviders.md"
-    click n3 "../modules/emailSettings.md"
+    click n2 "../modules/adminAccessMock.md"
+    click n3 "../modules/renderWithProviders.md"
+    click n4 "../modules/emailSettings.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [EmailSettingsPanel](../modules/EmailSettingsPanel.md) |
+| Outbound | [adminAccessMock](../modules/adminAccessMock.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [emailSettings](../modules/emailSettings.md) |
 

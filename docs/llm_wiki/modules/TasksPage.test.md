@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/task` | `Task` | Declaration | erased |
 | `./TasksPage` | `TasksPage` | — | compiler-dependent |
@@ -36,19 +37,22 @@ flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/pages/TasksPage.test.tsx"]
     n2["frontend/src/pages/TasksPage.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/task.ts"]
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/task.ts"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
+    n1 --> n5
     n2 --> n0
-    n2 --> n4
+    n2 --> n5
     click n0 "../modules/Button.md"
     click n1 "../modules/TasksPage.test.md"
     click n2 "../modules/TasksPage.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_task.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -57,6 +61,7 @@ flowchart LR
 |---|---|
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [TasksPage](../modules/TasksPage.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 

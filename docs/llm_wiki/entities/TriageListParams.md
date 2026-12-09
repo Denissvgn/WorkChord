@@ -17,6 +17,7 @@ _Auto-generated from `TriageListParams` in `frontend/src/types/triage.ts`._
 | `statuses` | `TriageItemStatus[]` | No | — | — |
 | `q` | `string` | No | — | — |
 | `source` | `string` | No | — | — |
+| `needsDetails` | `boolean` | No | — | — |
 | `limit` | `number` | No | — | — |
 | `offset` | `number` | No | — | — |
 
@@ -43,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_triage](../modules/types_triage.md) | 0 | `active`, `limit`, `offset`, `q`, `source`, `statuses` |
+| [types_triage](../modules/types_triage.md) | 0 | `active`, `limit`, `needsDetails`, `offset`, `q`, `source`, `statuses` |
 
 ### References
 

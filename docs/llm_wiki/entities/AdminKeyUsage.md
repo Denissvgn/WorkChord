@@ -1,6 +1,6 @@
 # AdminKeyUsage
 
-**Location:** `frontend/src/features/identity/identityService.ts:41`
+**Location:** `frontend/src/features/identity/identityService.ts:43`
 **Kind:** Interface
 **Bases:** —
 **Module:** [identityService](../modules/identityService.md)

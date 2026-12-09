@@ -63,7 +63,7 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/admin_read.md"
     click n3 "../modules/admin_read.md"
-    click n4 "../modules/authority.md"
+    click n4 "../modules/app_authority.md"
     click n5 "../modules/models___init__.md"
     click n6 "../modules/routers_identity.md"
     click n7 "../modules/routers_identity.md"
@@ -93,7 +93,7 @@ flowchart LR
 |---|---|---|---:|
 | `record_admin_read` | call | [admin_read](../modules/admin_read.md) | 1 |
 | `record_admin_read_grant` | call | [admin_read](../modules/admin_read.md) | 1 |
-| `append_command_audit` | call | [authority](../modules/authority.md) | 1 |
+| `append_command_audit` | call | [app_authority](../modules/app_authority.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `bootstrap` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `claim_admin` | call | [routers_identity](../modules/routers_identity.md) | 1 |
@@ -104,4 +104,4 @@ flowchart LR
 | `_record_authoring_call` | call | [routers_llm](../modules/routers_llm.md) | 1 |
 | `record` | call | [admin_elevation](../modules/admin_elevation.md) | 1 |
 
-> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.
+> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.

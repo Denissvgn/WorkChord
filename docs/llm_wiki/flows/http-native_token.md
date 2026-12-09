@@ -2,11 +2,11 @@
 
 **Entry point:** `native_token` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), and 3 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
@@ -32,25 +32,25 @@ sequenceDiagram
     participant p8 as renewable_until
     participant p9 as get_settings
     participant p10 as session_lifetimes
-    participant p11 as _token_digest
-    participant p12 as as_utc
-    participant p13 as utc_now
-    participant p14 as Settings
-    participant p15 as ip_address
-    participant p16 as request.headers.get (backend/app/routers/identity.py:native_token)
-    participant p17 as authorization.partition
-    participant p18 as IdentityService(…).renew_session
-    participant p19 as db.info.get
-    participant p20 as _SESSION_TOKEN_PATTERN.fullmatch
-    participant p21 as db.execute
-    participant p22 as any
+    participant p11 as _parse_address
+    participant p12 as _token_digest
+    participant p13 as as_utc
+    participant p14 as utc_now
+    participant p15 as Settings
+    participant p16 as ip_network
+    participant p17 as request.headers.get (backend/app/routers/identity.py:native_token)
+    participant p18 as authorization.partition
+    participant p19 as IdentityService(…).renew_session
+    participant p20 as db.info.get
+    participant p21 as _SESSION_TOKEN_PATTERN.fullmatch
+    participant p22 as db.execute
     participant p23 as select(…).where
-    participant p24 as ip_network
-    participant p25 as select
-    participant p26 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p24 as select
+    participant p25 as trusted
+    participant p26 as request.headers.getlist
     participant p27 as result.scalar_one_or_none
-    participant p28 as forwarded_for.split(…)[…].strip
-    participant p29 as forwarded_for.split
+    participant p28 as header.split
+    participant p29 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
     p0->>p1: _get_session_by_token
     p0->>p2: get_client_ip
     p0->>p3: session_grant
@@ -61,45 +61,45 @@ sequenceDiagram
     p3->>p8: renewable_until
     p2->>p9: get_settings
     p8->>p10: session_lifetimes
-    p1->>p11: _token_digest
-    p1->>p12: as_utc
-    p1->>p13: utc_now
-    p9->>p14: Settings
-    p2-->>p15: ip_address(direct_ip)
-    p0-->>p16: request.headers.get (backend/app/routers/identity.py:native_token)('Authorization')
-    p0-->>p17: authorization.partition(' ')
-    p0-->>p18: IdentityService(…).renew_session(source_id, ..., request.headers.get(...), rotate=rotate)
-    p0-->>p16: request.headers.get (backend/app/routers/identity.py:native_token)('User-Agent')
-    p6-->>p19: db.info.get('authority_internal', False)
-    p1-->>p20: _SESSION_TOKEN_PATTERN.fullmatch(token)
-    p1-->>p21: db.execute(...)
-    p2-->>p22: any(...)
+    p2->>p11: _parse_address
+    p1->>p12: _token_digest
+    p1->>p13: as_utc
+    p1->>p14: utc_now
+    p9->>p15: Settings
+    p2-->>p16: ip_network(network, strict=False)
+    p0-->>p17: request.headers.get (backend/app/routers/identity.py:native_token)('Authorization')
+    p0-->>p18: authorization.partition(' ')
+    p0-->>p19: IdentityService(…).renew_session(source_id, ..., request.headers.get(...), rotate=rotate)
+    p0-->>p17: request.headers.get (backend/app/routers/identity.py:native_token)('User-Agent')
+    p6-->>p20: db.info.get('authority_internal', False)
+    p1-->>p21: _SESSION_TOKEN_PATTERN.fullmatch(token)
+    p1-->>p22: db.execute(...)
     p1-->>p23: select(…).where(...)
-    p2-->>p24: ip_network(network, strict=False)
-    p1-->>p25: select(UserSession)
-    p2-->>p26: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')
+    p1-->>p24: select(UserSession)
+    p2-->>p25: trusted(peer)
+    p2-->>p26: request.headers.getlist('X-Forwarded-For')
     p1-->>p27: result.scalar_one_or_none
-    p2-->>p28: forwarded_for.split(…)[…].strip
-    p2-->>p29: forwarded_for.split(',')
+    p2-->>p28: header.split(',')
+    p2-->>p29: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
 ```
 
-> Call sequence diagram shows 30 of 43 interactions; 13 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 51 interactions; 21 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 7 (3 omitted); unresolved 12 of 18 (6 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 11 (9 omitted); unresolved 13 of 19 (6 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/identity.py:native_token` | 1 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/routers/identity.py:native_token` | 1 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/session_service.py:_token_digest` | 13 | - | unresolved | 2 |
 | `backend/app/services/session_service.py:_token_digest` | 13 | - | external | 1 |
 | `backend/app/utils/time.py:as_utc` | 18 | - | unresolved | 2 |
 | `backend/app/utils/time.py:utc_now` | 21 | - | external | 1 |
-| `backend/app/services/session_service.py:get_client_ip` | 27 | - | unresolved | 2 |
-| `backend/app/services/identity_service.py:renewable_until` | 40 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
-| `backend/app/services/identity_service.py:renewable_until` | 40 | - | external | 1 |
-> Omission summary shows 8 of 9 groups; 1 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/session_service.py:_parse_address` | 31 | - | external | 2 |
+| `backend/app/services/session_service.py:_parse_address` | 31 | - | unresolved | 1 |
+| `backend/app/services/session_service.py:get_client_ip` | 27 | [backend/app/services/session_service.py](../modules/session_service.md) | internal | 2 |
+> Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -110,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 19; effect analysis evaluated: 14, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 22; effect analysis evaluated: 17, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 14 source steps with known totals: observed: 45, emitted: 45, omitted: 0. Unavailable totals are excluded.
+Collector observations for 17 source steps with known totals: observed: 62, emitted: 62, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -159,9 +159,9 @@ flowchart LR
     s8 -. "select(UserSession)" .-> s12
     click s1 "../modules/routers_identity.md"
     click s2 "../modules/http_authority.md"
-    click s3 "../modules/authority.md"
-    click s4 "../modules/authority.md"
-    click s6 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
+    click s4 "../modules/app_authority.md"
+    click s6 "../modules/app_authority.md"
     click s8 "../modules/session_service.md"
 ```
 
@@ -186,17 +186,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| native_token | is_agent_admin_session | 548 | `is_agent_admin_session(authority)` |
-| native_token | AuthorityError | 549 | `AuthorityError('session_renewal_unavailable', 'An agent admin session is never renewed. Ask for a new one.', 401)` |
-| native_token | AuthorityError | 551 | `AuthorityError(data not statically known)` |
-| native_token | request.headers.get (backend/app/routers/identity.py:native_token) | 553 | `request.headers.get('Authorization')` |
-| native_token | internal_authority | 555 | `internal_authority(db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| native_token | _get_session_by_token | 556 | `_get_session_by_token(db, ...)` |
-| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 73 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
-| _get_session_by_token | db.execute | 75 | `db.execute(...)` |
-| _get_session_by_token | select(…).where | 76 | `select(UserSession).where(...)` |
-| _get_session_by_token | select | 76 | `select(UserSession)` |
+| native_token | is_agent_admin_session | 559 | `is_agent_admin_session(authority)` |
+| native_token | AuthorityError | 560 | `AuthorityError('session_renewal_unavailable', 'An agent admin session is never renewed. Ask for a new one.', 401)` |
+| native_token | AuthorityError | 562 | `AuthorityError(data not statically known)` |
+| native_token | request.headers.get (backend/app/routers/identity.py:native_token) | 564 | `request.headers.get('Authorization')` |
+| native_token | internal_authority | 566 | `internal_authority(db)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| native_token | _get_session_by_token | 567 | `_get_session_by_token(db, ...)` |
+| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 103 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
+| _get_session_by_token | db.execute | 105 | `db.execute(...)` |
+| _get_session_by_token | select(…).where | 106 | `select(UserSession).where(...)` |
+| _get_session_by_token | select | 106 | `select(UserSession)` |
 
 ### Boundary effects
 
@@ -206,12 +206,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `native_token` | `request.headers.get` | 553 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 73 |
-| unresolved_call | `_get_session_by_token` | `db.execute` | 75 |
-| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 76 |
-| external_call | `_get_session_by_token` | `select` | 76 |
+| unresolved_call | `native_token` | `request.headers.get` | 564 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 103 |
+| unresolved_call | `_get_session_by_token` | `db.execute` | 105 |
+| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 106 |
+| external_call | `_get_session_by_token` | `select` | 106 |
 | step_limit | `native_token` | `first 12 steps` | 0 |
 
 ## Behavior

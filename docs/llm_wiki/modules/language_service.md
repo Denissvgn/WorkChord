@@ -14,7 +14,7 @@ Language resolution helpers for UI and AI output.
 | `app.config` | `get_settings` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
 | `dataclasses` | `dataclass` |
-| `datetime` | `date` |
+| `datetime` | `date`, `datetime` |
 | `html` | `escape` |
 | `logging` | `logging` |
 | `re` | `re` |
@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
+| Inbound | `backend` (23) |
 | Outbound | `backend` (2) |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -70,8 +70,12 @@ flowchart LR
 | `task_status_label` | `(status: str, language: LanguageCode = 'en') -> str` | — | Return a user-facing label for a task status while preserving unknown enum values. |
 | `invalid_status_transition_message` | `(old_status: str, new_status: str, language: LanguageCode = 'en') -> str` | — | Return the existing status-transition validation detail shape in the UI language. |
 | `task_requires_schedule_message` | `(language: LanguageCode = 'en', blockers: list[dict] \| None = None) -> str` | — | Return the transition error shown when a planned task lacks scheduled dates. |
-| `_quota_amount` | `(value, unit: str \| None) -> str` | — | — |
-| `supplier_quota_issue_text` | `(issue: dict, language: LanguageCode = 'en') -> str` | — | Describe a supplier quota planning finding, naming the supplier, the model and the quantities. |
+| `supplier_quota_issue_params` | `(issue: dict) -> tuple[str, dict]` | — | The message key of a supplier quota finding and the values its text is built from. |
+| `_quota_number` | `(value) -> str` | — | A quantity to two decimals at most, without trailing zeros. |
+| `_quota_amount` | `(value, params: dict, ru: bool) -> str \| None` | — | An amount of quota with its base: a percentage of a weekly window, or money. |
+| `_quota_quantities` | `(params: dict, ru: bool) -> str` | — | Planned against available, each with its base; a percentage of what is available when money is hidden. |
+| `_quota_time` | `(value) -> str` | — | An account time (UTC) for reading: ``2026-12-10 18:00 UTC``. |
+| `supplier_quota_issue_text` | `(issue: dict, language: LanguageCode = 'en') -> str` | — | Describe a supplier quota planning finding, naming the supplier, the model and the quantities with their base. |
 | `_schedule_blocker_text` | `(issue: dict, language: LanguageCode) -> str` | — | Describe one reason Auto-Schedule is refused in the UI language. |
 | `incomplete_dependency_message` | `(dependency_title: str, dependency_status: str, language: LanguageCode = 'en') -> str` | — | Return the transition error shown when a dependency blocks activation. |
 | `automatic_child_status_reason` | `(language: LanguageCode = 'en') -> str` | — | Return the audit reason for automatic parent status updates. |

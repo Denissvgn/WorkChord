@@ -1,6 +1,6 @@
 # ExecutionUsageService
 
-**Location:** `backend/app/services/execution_usage_service.py:50`
+**Location:** `backend/app/services/execution_usage_service.py:54`
 **Kind:** Class
 **Bases:** —
 **Module:** [execution_usage_service](../modules/execution_usage_service.md)

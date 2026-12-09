@@ -1,12 +1,12 @@
 # BacklogSnapshotService_capture
 
 **Entry point:** `backlog_snapshot_service.BacklogSnapshotService.capture`
-**Modules involved:** [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [config](../modules/config.md), [recovery](../modules/recovery.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [config](../modules/config.md), [recovery](../modules/recovery.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.require_project`
+1. `app_authority.require_project`
 2. `commands.current_command`
 3. `commands.lock_backlog_project`
 4. `task_service.TaskService._load_iteration_tree`
@@ -21,7 +21,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [backlog_snapshot_service](../modules/backlog_snapshot_service.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)

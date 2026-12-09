@@ -1,6 +1,6 @@
 # TaskDifficultyAxes
 
-**Location:** `frontend/src/types/agent.ts:461`
+**Location:** `frontend/src/types/agent.ts:476`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

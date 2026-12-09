@@ -12,6 +12,8 @@ _Auto-generated from `frontend/src/pages/ProjectDetailPage.tsx`._
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../components/common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../components/feedback/toast` | `useToast` | — | compiler-dependent |
 | `../components/layout/Breadcrumbs` | `Breadcrumbs` | — | compiler-dependent |
@@ -29,6 +31,7 @@ _Auto-generated from `frontend/src/pages/ProjectDetailPage.tsx`._
 | `../components/projects/projectDetailShared` | `buildMilestonePayload`, `createEmptyMilestoneForm`, `createEmptyUpdateForm`, `createMilestoneFormFromRecord`, `nullableTrimmedText` | — | compiler-dependent |
 | `../components/releases/ReleaseForm` | `ReleaseForm` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `SlideOverDrawer` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../services/planningInputService` | `ObservedPlanningInput` | Specifier | compiler-dependent |
@@ -72,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (24) |
+| Outbound | `frontend` (27) |
 
 ### External packages
 
@@ -80,4 +83,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -1,7 +1,7 @@
 # TeamService_bind_profile_seed_key
 
 **Entry point:** `team_service.TeamService.bind_profile_seed_key`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [models_identity](../modules/models_identity.md), [team_service](../modules/team_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [models_identity](../modules/models_identity.md), [profile_merge_service](../modules/profile_merge_service.md), [team_service](../modules/team_service.md)
 
 > Bind a seed key once to an existing unkeyed profile, in place.
 
@@ -13,19 +13,21 @@ in every mode; only the operator or a trusted-local person may bind.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
-2. `commands.PlanningConflict`
+1. `app_authority.AuthorityError`
+2. `profile_merge_service.refuse_merged_profile`
 3. `commands.PlanningConflict`
 4. `commands.PlanningConflict`
-5. `models_identity.CommandAudit`
-6. `commands.commit_or_flush`
-7. `commands.PlanningConflict`
+5. `commands.PlanningConflict`
+6. `models_identity.CommandAudit`
+7. `commands.commit_or_flush`
+8. `commands.PlanningConflict`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [models_identity](../modules/models_identity.md)
+- [profile_merge_service](../modules/profile_merge_service.md)
 - [team_service](../modules/team_service.md)
 
 ## Behavior

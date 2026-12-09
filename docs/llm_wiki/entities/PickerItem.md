@@ -8,7 +8,7 @@
 
 ```typescript
 | { kind: 'view'; key: string; label: ReactNode; checked: boolean; disabled?: boolean; onSelect: () => void }
-    | { kind: 'action'; key: string; label: ReactNode; icon: ReactNode; disabled?: boolean; tone?: 'danger'; onSelect: () => void }
+    | { kind: 'action'; key: string; label: ReactNode; icon: ReactNode; disabled?: boolean; tone?: 'danger'; onSelect: () => void; disabledReason?: string | null }
 ```
 
 ## Description

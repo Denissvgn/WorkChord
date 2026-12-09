@@ -9,10 +9,10 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `maintenance_window_service.require_start_admission`
-2. `models_agent.AgentRun`
-3. `schemas_agent.declared_harness`
+2. `time.utc_now`
+3. `models_agent.AgentRun`
 4. `schemas_agent.declared_harness`
-5. `time.utc_now`
+5. `schemas_agent.declared_harness`
 6. `supplier_run_service.SupplierRunService.on_run_started`
 7. `supplier_run_service.SupplierRunService`
 8. `outbound_webhook_service.emit_outbound_webhook_event`

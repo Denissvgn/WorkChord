@@ -1,6 +1,6 @@
 # AgentTeamPlanWarning
 
-**Location:** `frontend/src/types/agent.ts:951`
+**Location:** `frontend/src/types/agent.ts:966`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -17,6 +17,7 @@ A member the plan leaves unchanged although something about it needs the operato
 | `actor_key` | `string` | Yes | — | — |
 | `actor_name` | `string` | Yes | — | — |
 | `display_name` | `string` | Yes | — | — |
+| `scopes` | `string[] \| null` | No | — | — |
 
 ## Methods
 
@@ -31,4 +32,4 @@ A member the plan leaves unchanged although something about it needs the operato
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actor_key`, `actor_name`, `code`, `display_name` |
+| [types_agent](../modules/types_agent.md) | 0 | `actor_key`, `actor_name`, `code`, `display_name`, `scopes` |

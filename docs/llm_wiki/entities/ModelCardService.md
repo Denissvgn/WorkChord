@@ -52,15 +52,18 @@ flowchart LR
     n2["get_model_card (backend/app/mcp_agent_tools.py)"]
     n3["list_model_cards (backend/app/mcp_agent_tools.py)"]
     n4["get_model_card_service (backend/app/routers/agent_catalog.py)"]
+    n5["backend/tests/test_projectless_agent_writes.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/model_card_service.md"
     click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/mcp_agent_tools.md"
     click n4 "../modules/agent_catalog.md"
+    click n5 "../modules/test_projectless_agent_writes.md"
 ```
 
 ### Summary
@@ -78,3 +81,4 @@ flowchart LR
 | `list_model_cards` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_model_card_service` | call | [agent_catalog](../modules/agent_catalog.md) | 1 |
 | `get_model_card_service` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
+| `test_projectless_agent_writes` | import | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | — |

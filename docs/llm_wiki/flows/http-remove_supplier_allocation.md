@@ -115,16 +115,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 208 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
-| remove_supplier_allocation | SupplierLimitService | 208 | `SupplierLimitService(db)` |
-| remove_supplier_allocation | SupplierAllocationSet | 209 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
-| remove_supplier_allocation | _refuse | 211 | `_refuse(exc)` |
-| _refuse | isinstance | 41 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 42 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 42 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 43 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 44 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 45 | `str(exc)` |
+| remove_supplier_allocation | SupplierLimitService(…).remove_allocation | 224 | `SupplierLimitService(db).remove_allocation(account_id, actor_id, SupplierAllocationSet(...))` |
+| remove_supplier_allocation | SupplierLimitService | 224 | `SupplierLimitService(db)` |
+| remove_supplier_allocation | SupplierAllocationSet | 225 | `SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision)` |
+| remove_supplier_allocation | _refuse | 227 | `_refuse(exc)` |
+| _refuse | isinstance | 48 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 49 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 49 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 50 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 51 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 52 | `str(exc)` |
 
 ### Boundary effects
 
@@ -134,12 +134,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 208 |
-| external_call | `_refuse` | `isinstance` | 41 |
-| external_call | `_refuse` | `HTTPException` | 42 |
-| unresolved_call | `_refuse` | `exc.detail` | 42 |
-| external_call | `_refuse` | `isinstance` | 43 |
-| external_call | `_refuse` | `HTTPException` | 44 |
+| unresolved_call | `remove_supplier_allocation` | `SupplierLimitService(db).remove_allocation` | 224 |
+| external_call | `_refuse` | `isinstance` | 48 |
+| external_call | `_refuse` | `HTTPException` | 49 |
+| unresolved_call | `_refuse` | `exc.detail` | 49 |
+| external_call | `_refuse` | `isinstance` | 50 |
+| external_call | `_refuse` | `HTTPException` | 51 |
 
 ## Behavior
 

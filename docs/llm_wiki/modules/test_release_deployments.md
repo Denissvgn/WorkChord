@@ -60,7 +60,7 @@ flowchart LR
     n9 --> n6
     n9 --> n7
     n9 --> n8
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/mcp_server.md"
     click n3 "../modules/models_identity.md"
@@ -76,7 +76,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
 | Outbound | [mcp_server](../modules/mcp_server.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |

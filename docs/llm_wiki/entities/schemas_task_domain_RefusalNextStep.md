@@ -30,8 +30,11 @@ What a person or agent may do about a refusal, from the shared refusal catalogue
 flowchart LR
     n0["RefusalNextStep (backend/app/schemas/task_domain.py)"]
     n1["BaseModel"]
+    n2["backend/app/schemas/project_access.py"]
     n0 --> n1
+    n2 --> n0
     click n0 "../modules/schemas_task_domain.md"
+    click n2 "../modules/schemas_project_access.md"
 ```
 
 ### Summary
@@ -45,3 +48,9 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `BaseModel` | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `project_access` | import | [schemas_project_access](../modules/schemas_project_access.md) | — |

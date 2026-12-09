@@ -1,6 +1,6 @@
 # RoadmapMarker
 
-**Location:** `frontend/src/components/projects/RoadmapView.tsx:37`
+**Location:** `frontend/src/components/projects/RoadmapView.tsx:39`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [RoadmapView](../modules/RoadmapView.md)

@@ -1,6 +1,6 @@
 # AgentActorRosterItem
 
-**Location:** `frontend/src/types/agent.ts:451`
+**Location:** `frontend/src/types/agent.ts:462`
 **Kind:** Interface
 **Bases:** `AgentActor`
 **Module:** [types_agent](../modules/types_agent.md)
@@ -20,6 +20,8 @@ _Auto-generated from `AgentActorRosterItem` in `frontend/src/types/agent.ts`._
 | `queued_assignments` | `number` | Yes | — | — |
 | `accepted_assignments` | `number` | Yes | — | — |
 | `running_runs` | `number` | Yes | — | — |
+| `project_access` | `boolean` | No | — | — |
+| `warnings` | `AgentActorWarning[]` | No | — | — |
 
 ## Methods
 
@@ -77,7 +79,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `eligible_model_bindings`, `profile`, `profile_revision`, `queued_assignments`, `running_runs` |
+| [types_agent](../modules/types_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `eligible_model_bindings`, `profile`, `profile_revision`, `project_access`, `queued_assignments`, `running_runs`, `warnings` |
 
 ### Structure
 

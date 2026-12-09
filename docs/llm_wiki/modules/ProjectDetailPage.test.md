@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/ProjectDetailPage.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./ProjectDetailPage` | `ProjectDetailPage` | — | compiler-dependent |
 | `@testing-library/react` | `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
@@ -22,7 +23,7 @@ _Auto-generated from `frontend/src/pages/ProjectDetailPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `project`, `revisions` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `it`, `it`, `it`, `it`, `it` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `it`, `it`, `it`, `it`, `it`, `describe` |
 
 ## Local dependency map
 
@@ -32,15 +33,18 @@ flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/pages/ProjectDetailPage.test.tsx"]
     n2["frontend/src/pages/ProjectDetailPage.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
+    n1 --> n4
     n2 --> n0
     click n0 "../modules/Button.md"
     click n1 "../modules/ProjectDetailPage.test.md"
     click n2 "../modules/ProjectDetailPage.md"
-    click n3 "../modules/renderWithProviders.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +53,7 @@ flowchart LR
 |---|---|
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [ProjectDetailPage](../modules/ProjectDetailPage.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages

@@ -1,6 +1,6 @@
 # AgentModelMutationReceipt
 
-**Location:** `frontend/src/types/agent.ts:373`
+**Location:** `frontend/src/types/agent.ts:378`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

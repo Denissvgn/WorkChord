@@ -14,6 +14,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
+| `../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
@@ -23,14 +24,14 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 278; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 280; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Constants | `api`, `access`, `stages`, `backlogTasks` |
-| Module calls | `api = hoisted`, `access = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
+| Constants | `api`, `access`, `readerAccess`, `stages`, `backlogTasks` |
+| Module calls | `api = hoisted`, `access = hoisted`, `readerAccess = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 
@@ -45,11 +46,12 @@ flowchart LR
     n3["frontend/src/navigation/LegacyRedirect.tsx"]
     n4["frontend/src/pages/TasksPage.pipeline.test.tsx"]
     n5["frontend/src/pages/TasksPage.tsx"]
-    n6["frontend/src/test/identityFixtures.ts"]
-    n7["frontend/src/test/pageChrome.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/agent.ts"]
-    n10["frontend/src/types/task.ts"]
+    n6["frontend/src/test/adminAccessMock.ts"]
+    n7["frontend/src/test/identityFixtures.ts"]
+    n8["frontend/src/test/pageChrome.ts"]
+    n9["frontend/src/test/renderWithProviders.tsx"]
+    n10["frontend/src/types/agent.ts"]
+    n11["frontend/src/types/task.ts"]
     n4 --> n0
     n4 --> n1
     n4 --> n2
@@ -60,20 +62,22 @@ flowchart LR
     n4 --> n8
     n4 --> n9
     n4 --> n10
-    n5 --> n10
-    n8 --> n2
-    n9 --> n10
+    n4 --> n11
+    n5 --> n11
+    n9 --> n2
+    n10 --> n11
     click n0 "../modules/ScopeBar.md"
     click n1 "../modules/scopeStore.md"
     click n2 "../modules/i18n.md"
     click n3 "../modules/LegacyRedirect.md"
     click n4 "../modules/TasksPage.pipeline.test.md"
     click n5 "../modules/TasksPage.md"
-    click n6 "../modules/identityFixtures.md"
-    click n7 "../modules/pageChrome.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_agent.md"
-    click n10 "../modules/types_task.md"
+    click n6 "../modules/adminAccessMock.md"
+    click n7 "../modules/identityFixtures.md"
+    click n8 "../modules/pageChrome.md"
+    click n9 "../modules/renderWithProviders.md"
+    click n10 "../modules/types_agent.md"
+    click n11 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -85,6 +89,7 @@ flowchart LR
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [LegacyRedirect](../modules/LegacyRedirect.md) |
 | Outbound | [TasksPage](../modules/TasksPage.md) |
+| Outbound | [adminAccessMock](../modules/adminAccessMock.md) |
 | Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |

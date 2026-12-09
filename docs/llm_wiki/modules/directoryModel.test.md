@@ -14,7 +14,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.test.ts`._
 | `../../i18n/resources.ru` | `russianResources` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus`, `ModelEffort` | Declaration | erased |
 | `../../types/team` | `TeamMemberProfile` | Declaration | erased |
-| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorShortLabel`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionKey`, `connectionLabelKey`, `heldRoles`, `indexTeamStatus`, `modelKey`, `modelName`, `reasoningTierLabel`, `sameForAllActors`, `statusKnown` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

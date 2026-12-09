@@ -1,6 +1,6 @@
 # AgentRoutingPreviewResponse
 
-**Location:** `frontend/src/types/agent.ts:636`
+**Location:** `frontend/src/types/agent.ts:651`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

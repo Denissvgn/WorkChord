@@ -1,6 +1,6 @@
 # RowContext
 
-**Location:** `frontend/src/components/tasks/TaskList.tsx:609`
+**Location:** `frontend/src/components/tasks/TaskList.tsx:616`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskList](../modules/TaskList.md)
@@ -22,6 +22,8 @@ What every row of the list shares: selection, hierarchy state and inline edits.
 | `sensors` | `ReturnType<typeof useSensors>` | Yes | — | — |
 | `onChildDragEnd` | `(parent: Task, event: DragEndEvent) => void` | Yes | — | — |
 | `isDraggingEnabled` | `boolean` | Yes | — | — |
+| `manualOrder` | `boolean` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | Yes | — | — |
 | `taskMap` | `Map<number, Task>` | Yes | — | — |
 | `labelsBySlug` | `Map<string, Label>` | Yes | — | — |
 | `nowMs` | `number` | Yes | — | — |
@@ -49,4 +51,4 @@ What every row of the list shares: selection, hierarchy state and inline edits.
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TaskList](../modules/TaskList.md) | 0 | `agentFacts`, `assigneeOptions`, `collapsedParents`, `isDraggingEnabled`, `isUnmergePending`, `labelsBySlug`, `nowMs`, `onAddSubtask`, `onAssign`, `onChildDragEnd`, `onDelete`, `onOpen` |
+| [TaskList](../modules/TaskList.md) | 0 | `agentFacts`, `assigneeOptions`, `collapsedParents`, `isDraggingEnabled`, `isUnmergePending`, `labelsBySlug`, `manualOrder`, `nowMs`, `onAddSubtask`, `onAssign`, `onChildDragEnd`, `onDelete` |

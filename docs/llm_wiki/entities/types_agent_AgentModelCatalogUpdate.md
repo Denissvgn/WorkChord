@@ -1,6 +1,6 @@
 # AgentModelCatalogUpdate
 
-**Location:** `frontend/src/types/agent.ts:305`
+**Location:** `frontend/src/types/agent.ts:310`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

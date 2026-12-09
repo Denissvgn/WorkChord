@@ -24,7 +24,7 @@ Opaque sessions remain distinct from authenticated principals. Rotation preserve
 | `datetime` | `timedelta` |
 | `fastapi` | `Depends`, `Request`, `Response` |
 | `hashlib` | `hashlib` |
-| `ipaddress` | `ip_address`, `ip_network` |
+| `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `ip_network` |
 | `re` | `re` |
 | `secrets` | `secrets` |
 | `sqlalchemy` | `select` |
@@ -52,7 +52,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
+| Inbound | `backend` (9) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -62,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -71,7 +71,8 @@ flowchart LR
 | `_token_digest` | `(token: str) -> str` | — | — |
 | `_new_token` | `() -> str` | — | — |
 | `_cookie_options` | `() -> dict` | — | — |
-| `get_client_ip` | *(async)* `(request: Request) -> str` | — | Read proxy client metadata only from explicitly trusted immediate peers. |
+| `_parse_address` | `(value: str) -> IPv4Address \| IPv6Address \| None` | — | — |
+| `get_client_ip` | *(async)* `(request: Request) -> str` | — | Return the client address, reading forwarding headers only from trusted proxies. |
 | `_get_session_by_token` | *(async)* `(db: AsyncSession, token: str \| None) -> UserSession \| None` | — | — |
 | `_create_session` | *(async)* `(db: AsyncSession, ip_address: str, user_agent: str \| None) -> tuple[UserSession, str]` | — | Create an isolated session, retrying the vanishingly rare unique collision. |
 | `get_or_create_session` | *(async)* `(db: AsyncSession, ip_address: str, user_agent: Optional[str] = None, session_token: str \| None = None) -> tuple[UserSession, str]` | — | Resolve an opaque token or create a fresh session without IP ownership. |

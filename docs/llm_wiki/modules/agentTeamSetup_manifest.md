@@ -33,6 +33,7 @@ flowchart LR
     n3["frontend/src/features/agentTeamSetup/manifest.ts"]
     n4["frontend/src/features/agentTeamSetup/masters.test.ts"]
     n5["frontend/src/types/agent.ts"]
+    n0 --> n2
     n0 --> n3
     n0 --> n5
     n1 --> n0

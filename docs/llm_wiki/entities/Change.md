@@ -1,6 +1,6 @@
 # Change
 
-**Location:** `frontend/src/components/settings/AdminMembersPanel.tsx:22`
+**Location:** `frontend/src/components/settings/AdminMembersPanel.tsx:24`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AdminMembersPanel](../modules/AdminMembersPanel.md)

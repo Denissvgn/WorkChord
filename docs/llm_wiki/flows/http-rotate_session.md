@@ -2,12 +2,12 @@
 
 **Entry point:** `rotate_session` (`http`)
 **Source:** [routers_session](../modules/routers_session.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 4 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [commands](../modules/commands.md), [config](../modules/config.md), and 4 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
@@ -97,7 +97,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/identity_service.py:session_lifetimes` | 17 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/services/identity_service.py:renewable_until` | 19 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
 | `backend/app/services/identity_service.py:renewable_until` | 19 | [backend/app/services/identity_service.py](../modules/identity_service.md) | internal | 1 |
-| `backend/app/services/session_service.py:rotate_session` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/session_service.py:rotate_session` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/session_service.py:rotate_session` | 2 | [backend/app/config.py](../modules/config.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 34 | - | external | 2 |
 > Omission summary shows 8 of 11 groups; 3 further groups are not expanded here. Counts above include all omitted interactions.
@@ -191,15 +191,15 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | rotate_session (backend/app/routers/session.py) | rotate_session (backend/app/services/session_service.py) | 33 | `session_service.rotate_session(db, current_session, response)` |
-| rotate_session (backend/app/services/session_service.py) | require_identity_writes | 201 | `require_identity_writes(data not statically known)` |
+| rotate_session (backend/app/services/session_service.py) | require_identity_writes | 231 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| rotate_session (backend/app/services/session_service.py) | as_utc | 202 | `as_utc(session.expires_at)` |
+| rotate_session (backend/app/services/session_service.py) | as_utc | 232 | `as_utc(session.expires_at)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| rotate_session (backend/app/services/session_service.py) | utc_now | 202 | `utc_now(data not statically known)` |
+| rotate_session (backend/app/services/session_service.py) | utc_now | 232 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
 
 ### Boundary effects

@@ -34,13 +34,14 @@ flowchart LR
     n3["backend/app/models/task_acceptance.py"]
     n4["acting_principal_id (backend/app/services/identity_service.py)"]
     n5["IdentityService.finish_login (backend/app/services/identity_service.py)"]
-    n6["backend/tests/test_acceptance_attribution.py"]
-    n7["human (backend/tests/test_iteration_date_move.py)"]
-    n8["managed_store (backend/tests/test_managed_authority.py)"]
-    n9["test_issuer_subject_unique_without_name_or_ip_identity (backend/tests/test_managed_authority.py)"]
-    n10["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
-    n11["test_authenticated_manual_submission_and_assigned_agent_verdict (backend/tests/test_manual_review_provenance.py)"]
-    n12["scripts/ci/serve_disposable_api.py"]
+    n6["backend/app/services/merge_approval_service.py"]
+    n7["backend/tests/test_acceptance_attribution.py"]
+    n8["human (backend/tests/test_iteration_date_move.py)"]
+    n9["managed_store (backend/tests/test_managed_authority.py)"]
+    n10["test_issuer_subject_unique_without_name_or_ip_identity (backend/tests/test_managed_authority.py)"]
+    n11["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
+    n12["test_authenticated_manual_submission_and_assigned_agent_verdict (backend/tests/test_manual_review_provenance.py)"]
+    n13["scripts/ci/serve_disposable_api.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -53,19 +54,21 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/models_identity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/task_acceptance.md"
     click n4 "../modules/identity_service.md"
     click n5 "../modules/identity_service.md"
-    click n6 "../modules/test_acceptance_attribution.md"
-    click n7 "../modules/test_iteration_date_move.md"
-    click n8 "../modules/test_managed_authority.md"
+    click n6 "../modules/merge_approval_service.md"
+    click n7 "../modules/test_acceptance_attribution.md"
+    click n8 "../modules/test_iteration_date_move.md"
     click n9 "../modules/test_managed_authority.md"
-    click n10 "../modules/test_manual_provenance_record.md"
-    click n11 "../modules/test_manual_review_provenance.md"
-    click n12 "../modules/serve_disposable_api.md"
+    click n10 "../modules/test_managed_authority.md"
+    click n11 "../modules/test_manual_provenance_record.md"
+    click n12 "../modules/test_manual_review_provenance.md"
+    click n13 "../modules/serve_disposable_api.md"
 ```
 
 ### Summary
@@ -88,6 +91,7 @@ flowchart LR
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `acting_principal_id` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `IdentityService.finish_login` | call | [identity_service](../modules/identity_service.md) | 1 |
+| `merge_approval_service` | import | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `test_acceptance_attribution` | import | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | — |
 | `human` | call | [test_iteration_date_move](../modules/test_iteration_date_move.md) | 1 |
 | `managed_store` | call | [test_managed_authority](../modules/test_managed_authority.md) | 1 |

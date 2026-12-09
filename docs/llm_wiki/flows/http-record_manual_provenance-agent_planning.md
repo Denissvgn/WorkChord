@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_manual_provenance | service.record_manual_provenance | 461 | `service.record_manual_provenance(task_id, actor, data, command=command)` |
-| record_manual_provenance | _handle_agent_error | 463 | `_handle_agent_error(exc)` |
+| record_manual_provenance | service.record_manual_provenance | 473 | `service.record_manual_provenance(task_id, actor, data, command=command)` |
+| record_manual_provenance | _handle_agent_error | 475 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_manual_provenance` | `service.record_manual_provenance` | 461 |
+| unresolved_call | `record_manual_provenance` | `service.record_manual_provenance` | 473 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

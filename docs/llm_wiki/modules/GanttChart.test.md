@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
+| `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/gantt` | `GanttTask`, `SchedulePreviewResponse`, `ScheduleResult` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
@@ -35,23 +36,26 @@ flowchart LR
     n0["frontend/src/components/gantt/GanttChart.test.tsx"]
     n1["frontend/src/components/gantt/GanttChart.tsx"]
     n2["frontend/src/i18n/i18n.ts"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/gantt.ts"]
-    n5["frontend/src/utils/formatDate.ts"]
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/gantt.ts"]
+    n6["frontend/src/utils/formatDate.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
     n0 --> n5
-    n1 --> n4
+    n0 --> n6
     n1 --> n5
-    n3 --> n2
+    n1 --> n6
+    n4 --> n2
     click n0 "../modules/GanttChart.test.md"
     click n1 "../modules/GanttChart.md"
     click n2 "../modules/i18n.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_gantt.md"
-    click n5 "../modules/formatDate.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_gantt.md"
+    click n6 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -60,6 +64,7 @@ flowchart LR
 |---|---|
 | Outbound | [GanttChart](../modules/GanttChart.md) |
 | Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_gantt](../modules/types_gantt.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |

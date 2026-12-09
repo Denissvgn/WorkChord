@@ -39,13 +39,13 @@ flowchart LR
     n2["_record_marker (backend/app/cli/demo_workspace.py)"]
     n3["backend/app/demo_mode.py"]
     n4["backend/app/models/__init__.py"]
-    n5["RuntimeSettingsService._category_rows (backend/app/services/system_settings_service.py)"]
-    n6["RuntimeSettingsService._row (backend/app/services/system_settings_service.py)"]
-    n7["RuntimeSettingsService.set_secret (backend/app/services/system_settings_service.py)"]
-    n8["RuntimeSettingsService.set_value (backend/app/services/system_settings_service.py)"]
-    n9["RuntimeSettingsService.system_response (backend/app/services/system_settings_service.py)"]
-    n10["exercise_schema_behavior (backend/tests/database/test_schema_behavior.py)"]
-    n11["_source_artifacts (backend/tests/database_migration/test_postgresql_transfer.py)"]
+    n5["SchedulingRulesService._override_row (backend/app/services/scheduling_rules_service.py)"]
+    n6["SchedulingRulesService.save_override (backend/app/services/scheduling_rules_service.py)"]
+    n7["RuntimeSettingsService._category_rows (backend/app/services/system_settings_service.py)"]
+    n8["RuntimeSettingsService._row (backend/app/services/system_settings_service.py)"]
+    n9["RuntimeSettingsService.set_secret (backend/app/services/system_settings_service.py)"]
+    n10["RuntimeSettingsService.set_value (backend/app/services/system_settings_service.py)"]
+    n11["RuntimeSettingsService.system_response (backend/app/services/system_settings_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,13 +62,13 @@ flowchart LR
     click n2 "../modules/demo_workspace.md"
     click n3 "../modules/demo_mode.md"
     click n4 "../modules/models___init__.md"
-    click n5 "../modules/system_settings_service.md"
-    click n6 "../modules/system_settings_service.md"
+    click n5 "../modules/scheduling_rules_service.md"
+    click n6 "../modules/scheduling_rules_service.md"
     click n7 "../modules/system_settings_service.md"
     click n8 "../modules/system_settings_service.md"
     click n9 "../modules/system_settings_service.md"
-    click n10 "../modules/test_schema_behavior.md"
-    click n11 "../modules/test_postgresql_transfer.md"
+    click n10 "../modules/system_settings_service.md"
+    click n11 "../modules/system_settings_service.md"
 ```
 
 ### Summary
@@ -90,6 +90,8 @@ flowchart LR
 | `_record_marker` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `demo_mode` | import | [demo_mode](../modules/demo_mode.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `SchedulingRulesService._override_row` | type_reference | [scheduling_rules_service](../modules/scheduling_rules_service.md) | — |
+| `SchedulingRulesService.save_override` | call | [scheduling_rules_service](../modules/scheduling_rules_service.md) | 1 |
 | `RuntimeSettingsService._category_rows` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 | `RuntimeSettingsService._row` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 | `RuntimeSettingsService.set_secret` | call | [system_settings_service](../modules/system_settings_service.md) | 1 |
@@ -97,7 +99,5 @@ flowchart LR
 | `RuntimeSettingsService.set_value` | call | [system_settings_service](../modules/system_settings_service.md) | 1 |
 | `RuntimeSettingsService.set_value` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 | `RuntimeSettingsService.system_response` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
-| `exercise_schema_behavior` | call | [test_schema_behavior](../modules/test_schema_behavior.md) | 2 |
-| `_source_artifacts` | call | [test_postgresql_transfer](../modules/test_postgresql_transfer.md) | 2 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

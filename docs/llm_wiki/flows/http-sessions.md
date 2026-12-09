@@ -2,7 +2,7 @@
 
 **Entry point:** `sessions` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_identity](../modules/routers_identity.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [routers_identity](../modules/routers_identity.md)
 
 ## Call sequence
 
@@ -108,7 +108,7 @@ flowchart LR
     click s6 "../modules/routers_identity.md"
     click s7 "../modules/config.md"
     click s8 "../modules/config.md"
-    click s12 "../modules/authority.md"
+    click s12 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -132,17 +132,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| sessions | select(…).where | 605 | `select(UserSession).where(...)` |
-| sessions | select | 605 | `select(UserSession)` |
-| sessions | select(…).where | 607 | `select(UserSession).where(...)` |
-| sessions | select | 607 | `select(UserSession)` |
-| sessions | _local_observers | 608 | `_local_observers(authority)` |
-| _local_observers | get_settings | 597 | `get_settings(data not statically known)` |
+| sessions | select(…).where | 616 | `select(UserSession).where(...)` |
+| sessions | select | 616 | `select(UserSession)` |
+| sessions | select(…).where | 618 | `select(UserSession).where(...)` |
+| sessions | select | 618 | `select(UserSession)` |
+| sessions | _local_observers | 619 | `_local_observers(authority)` |
+| _local_observers | get_settings | 608 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| sessions | select(…).where | 609 | `select(UserSession).where(UserSession.principal_id.is_(...), ...)` |
-| sessions | select | 609 | `select(UserSession)` |
-| sessions | UserSession.principal_id.is_ | 609 | `UserSession.principal_id.is_(None)` |
-| sessions | AuthorityError | 611 | `AuthorityError('authentication_required', 'Sign in to manage sessions.', 401)` |
+| sessions | select(…).where | 620 | `select(UserSession).where(UserSession.principal_id.is_(...), ...)` |
+| sessions | select | 620 | `select(UserSession)` |
+| sessions | UserSession.principal_id.is_ | 620 | `UserSession.principal_id.is_(None)` |
+| sessions | AuthorityError | 622 | `AuthorityError('authentication_required', 'Sign in to manage sessions.', 401)` |
 
 ### Boundary effects
 
@@ -152,13 +152,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `sessions` | `select(UserSession).where` | 605 |
-| external_call | `sessions` | `select` | 605 |
-| unresolved_call | `sessions` | `select(UserSession).where` | 607 |
-| external_call | `sessions` | `select` | 607 |
-| unresolved_call | `sessions` | `select(UserSession).where` | 609 |
-| external_call | `sessions` | `select` | 609 |
-| unresolved_call | `sessions` | `UserSession.principal_id.is_` | 609 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 616 |
+| external_call | `sessions` | `select` | 616 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 618 |
+| external_call | `sessions` | `select` | 618 |
+| unresolved_call | `sessions` | `select(UserSession).where` | 620 |
+| external_call | `sessions` | `select` | 620 |
+| unresolved_call | `sessions` | `UserSession.principal_id.is_` | 620 |
 | step_limit | `sessions` | `first 12 steps` | 0 |
 
 ## Behavior

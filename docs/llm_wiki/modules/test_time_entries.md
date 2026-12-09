@@ -10,7 +10,6 @@ Private explicit minutes, retained corrections and independent recovery behavior
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `http_authority` |
 | `app.authority` | `Authority`, `AuthorityError`, `internal_authority` |
 | `app.commands` | `PlanningConflict` |
 | `app.config` | `get_settings` |
@@ -28,6 +27,7 @@ Private explicit minutes, retained corrections and independent recovery behavior
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select`, `update`, `delete` |
+| `tests.support.authority` | `as_authority`, `http_authority_override` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_task_domain` | `human_context` |
 | `uuid` | `uuid4` |
@@ -76,5 +76,5 @@ flowchart LR
 | `test_independent_clients_serialize_the_daily_recorded_total` | *(async)* `(delivery_store, monkeypatch)` | — | — |
 | `test_invalid_recorded_values_are_rejected` | `(field, value)` | `@pytest.mark.parametrize('field,value', [('minutes', 0), ('minutes', -1), ('minutes', 1.5), ('minutes', True), ('minutes', 1441), ('timezone', 'Unknown/Zone'), ('timezone', '../etc'), ('work_date', 'not-a-date'), ('work_date', '2026-10-07T00:00:00Z'), ('work_date', 1791331200), ('project_id', True), ('task_id', True)])` | — |
 | `test_project_work_finite_paging_and_scope_validation` | *(async)* `(delivery_store, monkeypatch)` | — | — |
-| `test_http_privacy_conflict_and_feature_disabled` | *(async)* `(delivery_store, monkeypatch)` | — | — |
+| `test_http_privacy_conflict_and_feature_disabled` | *(async)* `(delivery_store, monkeypatch)` | `@pytest.mark.usefixtures('http_authority_override')` | — |
 | `test_task_snapshot_restore_does_not_rewind_recorded_time` | *(async)* `(delivery_store, monkeypatch)` | — | — |

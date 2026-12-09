@@ -2,12 +2,12 @@
 
 **Entry point:** `convert_triage_item_to_backlog` (`http`)
 **Source:** [routers_triage](../modules/routers_triage.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 14 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 14 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -95,9 +95,9 @@ sequenceDiagram
     p0-->>p30: service.convert_to_task(triage_item_id, data)
 ```
 
-> Call sequence diagram shows 30 of 432 interactions; 402 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 434 interactions; 404 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 214 (213 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 117; effect analysis evaluated: 77, partial: 0, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 77 source steps with known totals: observed: 316, emitted: 316, omitted: 0. Unavailable totals are excluded.
+Collector observations for 77 source steps with known totals: observed: 317, emitted: 317, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -218,7 +218,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| convert_triage_item_to_backlog | command_transaction | 393 | `command_transaction(service.db)` |
+| convert_triage_item_to_backlog | command_transaction | 401 | `command_transaction(service.db)` |
 | command_transaction | current_command | 112 | `current_command(db)` |
 | current_command | getattr (backend/app/commands.py:current_command) | 98 | `getattr(db, 'info', None)` |
 | current_command | isinstance (backend/app/commands.py:current_command) | 99 | `isinstance(info, dict)` |

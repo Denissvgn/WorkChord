@@ -1,6 +1,6 @@
 # ClassificationPanelProps
 
-**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:140`
+**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:152`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TriageSuggestions](../modules/TriageSuggestions.md)
@@ -21,6 +21,7 @@ _Auto-generated from `ClassificationPanelProps` in `frontend/src/components/tria
 | `onClassify` | `() => void` | Yes | — | — |
 | `isClassifying` | `boolean` | Yes | — | — |
 | `classifyError` | `string \| null` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `classifyError`, `error`, `isClassifying`, `isError`, `isLoading`, `onClassify`, `onRetry`, `suggestions` |
+| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `classifyError`, `error`, `isClassifying`, `isError`, `isLoading`, `onClassify`, `onRetry`, `readOnlyReason`, `suggestions` |
 
 ### References
 

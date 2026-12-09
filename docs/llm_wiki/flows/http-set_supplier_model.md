@@ -108,15 +108,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| set_supplier_model | SupplierCapacityService(…).set_model | 269 | `SupplierCapacityService(db).set_model(account_id, catalog_key, data)` |
-| set_supplier_model | SupplierCapacityService | 269 | `SupplierCapacityService(db)` |
-| set_supplier_model | _refuse | 271 | `_refuse(exc)` |
-| _refuse | isinstance | 41 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 42 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 42 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 43 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 44 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 45 | `str(exc)` |
+| set_supplier_model | SupplierCapacityService(…).set_model | 285 | `SupplierCapacityService(db).set_model(account_id, catalog_key, data)` |
+| set_supplier_model | SupplierCapacityService | 285 | `SupplierCapacityService(db)` |
+| set_supplier_model | _refuse | 287 | `_refuse(exc)` |
+| _refuse | isinstance | 48 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 49 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 49 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 50 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 51 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 52 | `str(exc)` |
 
 ### Boundary effects
 
@@ -126,12 +126,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `set_supplier_model` | `SupplierCapacityService(db).set_model` | 269 |
-| external_call | `_refuse` | `isinstance` | 41 |
-| external_call | `_refuse` | `HTTPException` | 42 |
-| unresolved_call | `_refuse` | `exc.detail` | 42 |
-| external_call | `_refuse` | `isinstance` | 43 |
-| external_call | `_refuse` | `HTTPException` | 44 |
+| unresolved_call | `set_supplier_model` | `SupplierCapacityService(db).set_model` | 285 |
+| external_call | `_refuse` | `isinstance` | 48 |
+| external_call | `_refuse` | `HTTPException` | 49 |
+| unresolved_call | `_refuse` | `exc.detail` | 49 |
+| external_call | `_refuse` | `isinstance` | 50 |
+| external_call | `_refuse` | `HTTPException` | 51 |
 
 ## Behavior
 

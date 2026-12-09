@@ -15,12 +15,14 @@ and identities only. A later scratch twin of the instance starts from it.
 
 | Source | Symbols |
 |--------|---------|
+| `.` | `record_release_deployment` |
 | `argparse` | `argparse` |
 | `datetime` | `datetime` |
 | `getpass` | `getpass` |
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
+| `record_release_deployment` | `release_recorder` |
 | `subprocess` | `subprocess` |
 | `tempfile` | `tempfile` |
 | `tomllib` | `tomllib` |
@@ -28,7 +30,26 @@ and identities only. A later scratch twin of the instance starts from it.
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
-*No internal module dependencies detected.*
+```mermaid
+flowchart LR
+    n0["scripts/server/record_release_deployment.py"]
+    n1["scripts/server/write_deployment_record.py"]
+    n1 --> n0
+    click n0 "../modules/record_release_deployment.md"
+    click n1 "../modules/write_deployment_record.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Outbound | [record_release_deployment](../modules/record_release_deployment.md) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 1 | 1 |
 
 ## Functions
 
@@ -46,6 +67,7 @@ and identities only. A later scratch twin of the instance starts from it.
 | `release_version` | `(folder)` | — | — |
 | `source_identity` | `(folder)` | — | — |
 | `replaced_deployment` | `(args, destination)` | — | Describe what this record replaces: an explicit project or file, else the prior record. |
+| `acceptance_receipt_identity` | `(path)` | — | Name the accepted receipt a record belongs to, after checking its digest. |
 | `build_record` | `(args, destination)` | — | — |
 | `write_record` | `(record, destination)` | — | Write atomically and archive a record that already exists. |
 | `parser` | `()` | — | — |

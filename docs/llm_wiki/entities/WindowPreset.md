@@ -1,6 +1,6 @@
 # WindowPreset
 
-**Location:** `frontend/src/pages/ProjectsPage.tsx:137`
+**Location:** `frontend/src/pages/ProjectsPage.tsx:139`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ProjectsPage](../modules/ProjectsPage.md)

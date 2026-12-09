@@ -70,23 +70,23 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_team_member | service.update | 246 | `service.update(member_id, data)` |
-| update_team_member | HTTPException | 248 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_team_member | str | 250 | `str(e)` |
-| update_team_member | HTTPException | 253 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| update_team_member | service.update | 290 | `service.update(member_id, data)` |
+| update_team_member | HTTPException | 292 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_team_member | str | 294 | `str(e)` |
+| update_team_member | HTTPException | 297 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_team_member` | 246 |
+| mutation | `service.update` | `update_team_member` | 290 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `update_team_member` | `HTTPException` | 248 |
-| external_call | `update_team_member` | `HTTPException` | 253 |
+| external_call | `update_team_member` | `HTTPException` | 292 |
+| external_call | `update_team_member` | `HTTPException` | 297 |
 
 ## Behavior
 

@@ -58,7 +58,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| __main__ | unittest.main | 51 | `unittest.main(data not statically known)` |
+| __main__ | unittest.main | 127 | `unittest.main(data not statically known)` |
 
 ### Boundary effects
 
@@ -68,7 +68,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `__main__` | `unittest.main` | 51 |
+| external_call | `__main__` | `unittest.main` | 127 |
 
 ## Behavior
 

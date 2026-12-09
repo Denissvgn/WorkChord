@@ -1,22 +1,22 @@
 # TaskService__lock_task_scope
 
 **Entry point:** `task_service.TaskService._lock_task_scope`
-**Modules involved:** [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.lock_planning`
-2. `authority.require_project`
-3. `authority.require_project`
+2. `app_authority.require_project`
+3. `app_authority.require_project`
 4. `commands.lock_backlog_project`
-5. `authority.AuthorityError`
+5. `app_authority.AuthorityError`
 6. `backlog_snapshot_service.BacklogSnapshotService`
 7. `commands.lock_iterations`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [backlog_snapshot_service](../modules/backlog_snapshot_service.md)
 - [commands](../modules/commands.md)
 - [task_service](../modules/task_service.md)

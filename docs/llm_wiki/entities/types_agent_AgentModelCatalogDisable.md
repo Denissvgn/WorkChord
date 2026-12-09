@@ -1,6 +1,6 @@
 # AgentModelCatalogDisable
 
-**Location:** `frontend/src/types/agent.ts:323`
+**Location:** `frontend/src/types/agent.ts:328`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

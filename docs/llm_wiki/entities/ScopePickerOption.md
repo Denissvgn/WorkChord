@@ -21,6 +21,7 @@ _Auto-generated from `ScopePickerOption` in `frontend/src/components/layout/Scop
 | `group` | `string` | No | — | — |
 | `action` | `boolean` | No | — | — |
 | `selected` | `boolean` | No | — | — |
+| `disabledReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [ScopePicker](../modules/ScopePicker.md) | 0 | `action`, `detail`, `group`, `key`, `keywords`, `label`, `marker`, `selected` |
+| [ScopePicker](../modules/ScopePicker.md) | 0 | `action`, `detail`, `disabledReason`, `group`, `key`, `keywords`, `label`, `marker`, `selected` |
 
 ### References
 

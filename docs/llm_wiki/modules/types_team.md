@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/types/team.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AssigneeRecommendation`, `MemberCapacity`, `MemberWorkload`, `TeamMember`, `TeamMemberAssignmentMode`, `TeamMemberCreate`, `TeamMemberOption`, `TeamMemberProfile`, `TeamMemberProfileCompact`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `Vacation`, `VacationCreate`, `VacationImportError`, `VacationImportResponse` |
+| Exports | `AssigneeRecommendation`, `CapacityAdjustment`, `MemberCapacity`, `MemberWorkload`, `TeamMember`, `TeamMemberAssignmentMode`, `TeamMemberCreate`, `TeamMemberOption`, `TeamMemberProfile`, `TeamMemberProfileCompact`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileMergeConflict`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `Vacation`, `VacationCreate`, `VacationImportError`, `VacationImportResponse` |
 
 ## Local dependency map
 
@@ -31,9 +31,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (42) |
+| Inbound | `frontend` (44) |
 
-> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -46,15 +46,19 @@ flowchart LR
 | [TeamMemberProfileSkill](../entities/types_team_TeamMemberProfileSkill.md) | Interface | 24 | — | — |
 | [TeamMemberProfileSkillCreate](../entities/types_team_TeamMemberProfileSkillCreate.md) | Interface | 39 | — | — |
 | [TeamMemberProfile](../entities/types_team_TeamMemberProfile.md) | Interface | 60 | — | — |
-| [TeamMemberProfileCompact](../entities/types_team_TeamMemberProfileCompact.md) | Interface | 76 | — | — |
-| [TeamMemberProfileCreate](../entities/types_team_TeamMemberProfileCreate.md) | Interface | 89 | — | — |
-| [TeamMemberProfileUpdate](../entities/types_team_TeamMemberProfileUpdate.md) | Interface | 101 | — | — |
-| [TeamMember](../entities/types_team_TeamMember.md) | Interface | 112 | — | — |
-| [TeamMemberOption](../entities/TeamMemberOption.md) | Interface | 126 | — | — |
-| [TeamMemberCreate](../entities/types_team_TeamMemberCreate.md) | Interface | 135 | — | — |
-| [MemberWorkload](../entities/types_team_MemberWorkload.md) | Interface | 145 | — | — |
-| [MemberCapacity](../entities/types_team_MemberCapacity.md) | Interface | 161 | — | Detailed capacity breakdown from GET /team-members/{id}/capacity. |
-| [AssigneeRecommendation](../entities/AssigneeRecommendation.md) | Interface | 171 | — | — |
+| [TeamMemberProfileMergeConflict](../entities/types_team_TeamMemberProfileMergeConflict.md) | Interface | 80 | — | One finding of a profile merge preview; a blocking one must be resolved before the merge applies. |
+| [TeamMemberProfileMergePreview](../entities/types_team_TeamMemberProfileMergePreview.md) | Interface | 91 | — | Everything merging one profile into another would move, every conflict, and the revisions to apply it at. |
+| [TeamMemberProfileMergeResult](../entities/types_team_TeamMemberProfileMergeResult.md) | Interface | 117 | — | — |
+| [TeamMemberProfileCompact](../entities/types_team_TeamMemberProfileCompact.md) | Interface | 124 | — | — |
+| [TeamMemberProfileCreate](../entities/types_team_TeamMemberProfileCreate.md) | Interface | 137 | — | — |
+| [TeamMemberProfileUpdate](../entities/types_team_TeamMemberProfileUpdate.md) | Interface | 149 | — | — |
+| [TeamMember](../entities/types_team_TeamMember.md) | Interface | 160 | — | — |
+| [CapacityAdjustment](../entities/CapacityAdjustment.md) | Interface | 177 | — | A dated replacement of a capacity row's availability percentage. |
+| [TeamMemberOption](../entities/TeamMemberOption.md) | Interface | 188 | — | — |
+| [TeamMemberCreate](../entities/types_team_TeamMemberCreate.md) | Interface | 197 | — | — |
+| [MemberWorkload](../entities/types_team_MemberWorkload.md) | Interface | 207 | — | — |
+| [MemberCapacity](../entities/types_team_MemberCapacity.md) | Interface | 223 | — | Detailed capacity breakdown from GET /team-members/{id}/capacity. |
+| [AssigneeRecommendation](../entities/AssigneeRecommendation.md) | Interface | 233 | — | — |
 | [TeamMemberProfileSkillUpdate](../entities/types_team_TeamMemberProfileSkillUpdate.md) | Type alias | 50 | `Partial<TeamMemberProfileSkillCreate>` | — |
 | [TeamMemberProfileKind](../entities/TeamMemberProfileKind.md) | Type alias | 52 | `'human' \| 'agent' \| 'hybrid'` | — |
 | [TeamMemberAssignmentMode](../entities/TeamMemberAssignmentMode.md) | Type alias | 54 | <pre><code>&#124; &#39;ownership&#39;&#10;    &#124; &#39;execution&#39;&#10;    &#124; &#39;verification&#39;&#10;    &#124; &#39;design&#95;handoff&#39;</code></pre> | — |

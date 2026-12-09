@@ -108,15 +108,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_supplier_account | SupplierQuotaService(…).update_account | 122 | `SupplierQuotaService(db).update_account(account_id, data)` |
-| update_supplier_account | SupplierQuotaService | 122 | `SupplierQuotaService(db)` |
-| update_supplier_account | _refuse | 124 | `_refuse(exc)` |
-| _refuse | isinstance | 41 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 42 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 42 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 43 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 44 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 45 | `str(exc)` |
+| update_supplier_account | SupplierQuotaService(…).update_account | 138 | `SupplierQuotaService(db).update_account(account_id, data)` |
+| update_supplier_account | SupplierQuotaService | 138 | `SupplierQuotaService(db)` |
+| update_supplier_account | _refuse | 140 | `_refuse(exc)` |
+| _refuse | isinstance | 48 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 49 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 49 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 50 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 51 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 52 | `str(exc)` |
 
 ### Boundary effects
 
@@ -126,12 +126,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_supplier_account` | `SupplierQuotaService(db).update_account` | 122 |
-| external_call | `_refuse` | `isinstance` | 41 |
-| external_call | `_refuse` | `HTTPException` | 42 |
-| unresolved_call | `_refuse` | `exc.detail` | 42 |
-| external_call | `_refuse` | `isinstance` | 43 |
-| external_call | `_refuse` | `HTTPException` | 44 |
+| unresolved_call | `update_supplier_account` | `SupplierQuotaService(db).update_account` | 138 |
+| external_call | `_refuse` | `isinstance` | 48 |
+| external_call | `_refuse` | `HTTPException` | 49 |
+| unresolved_call | `_refuse` | `exc.detail` | 49 |
+| external_call | `_refuse` | `isinstance` | 50 |
+| external_call | `_refuse` | `HTTPException` | 51 |
 
 ## Behavior
 

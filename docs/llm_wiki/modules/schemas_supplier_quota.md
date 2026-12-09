@@ -89,6 +89,9 @@ flowchart LR
 | [SupplierCapacity](../entities/schemas_supplier_quota_SupplierCapacity.md) | Pydantic model | 430 | `BaseModel` | What a model, or an agent bound to it, can still take from its supplier account, with every input used. |
 | [SupplierCapacityRead](../entities/schemas_supplier_quota_SupplierCapacityRead.md) | Pydantic model | 463 | `BaseModel` | — |
 | [QuotaUtilization](../entities/schemas_supplier_quota_QuotaUtilization.md) | Pydantic model | 469 | `BaseModel` | One supplier model's planned utilization in an iteration whose agent rows plan by quota. |
-| [IterationModelTargetUpdate](../entities/schemas_supplier_quota_IterationModelTargetUpdate.md) | Pydantic model | 511 | `BaseModel` | Set the iteration's target for one model (its share of the account's projected quota); null clears it. |
-| [IterationModelTarget](../entities/schemas_supplier_quota_IterationModelTarget.md) | Pydantic model | 522 | `BaseModel` | — |
-| [IterationModelTargetList](../entities/IterationModelTargetList.md) | Pydantic model | 537 | `BaseModel` | — |
+| [SupplierQuotaIssueIteration](../entities/SupplierQuotaIssueIteration.md) | Pydantic model | 511 | `BaseModel` | An open iteration sharing the over-committed window instance (named only when the reader may read it). |
+| [SupplierQuotaTaskAtRisk](../entities/SupplierQuotaTaskAtRisk.md) | Pydantic model | 522 | `BaseModel` | Work dated before the window resets that the window's remainder no longer covers. |
+| [SupplierQuotaIssue](../entities/schemas_supplier_quota_SupplierQuotaIssue.md) | Pydantic model | 532 | `BaseModel` | A supplier quota planning finding. |
+| [IterationModelTargetUpdate](../entities/schemas_supplier_quota_IterationModelTargetUpdate.md) | Pydantic model | 576 | `BaseModel` | Set the iteration's target for one model (its share of the account's projected quota); null clears it. |
+| [IterationModelTarget](../entities/schemas_supplier_quota_IterationModelTarget.md) | Pydantic model | 587 | `BaseModel` | — |
+| [IterationModelTargetList](../entities/IterationModelTargetList.md) | Pydantic model | 602 | `BaseModel` | — |

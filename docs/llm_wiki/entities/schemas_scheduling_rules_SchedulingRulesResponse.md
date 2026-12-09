@@ -14,7 +14,7 @@ Response wrapper for scheduling rules.
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `rules` | `SchedulingRulesSchema` | `rules` | Yes | No | — | — | — | — |
-| `source` | `str` | `source` | Yes | No | — | — | — | Source of rules: 'yaml', 'database', or 'defaults' |
+| `source` | `str` | `source` | Yes | No | — | — | — | Source of rules: 'database' for the stored workspace override, 'defaults', or 'database_invalid' when a stored override cannot be used and the defaults are active |
 
 ## Methods
 

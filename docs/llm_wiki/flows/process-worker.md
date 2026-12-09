@@ -2,13 +2,13 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [worker](../modules/worker.md)
-**Modules touched:** [app_database](../modules/app_database.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 9 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), [app_maintenance](../modules/app_maintenance.md), [commands](../modules/commands.md), and 9 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_database](../modules/app_database.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [database_runtime](../modules/database_runtime.md)

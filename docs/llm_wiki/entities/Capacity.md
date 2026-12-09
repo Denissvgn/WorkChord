@@ -1,6 +1,6 @@
 # Capacity
 
-**Location:** `frontend/src/components/tasks/PersonCapacity.tsx:17`
+**Location:** `frontend/src/components/tasks/PersonCapacity.tsx:19`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PersonCapacity](../modules/PersonCapacity.md)

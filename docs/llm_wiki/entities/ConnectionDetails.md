@@ -1,6 +1,6 @@
 # ConnectionDetails
 
-**Location:** `frontend/src/pages/NativeConnectionPage.tsx:26`
+**Location:** `frontend/src/pages/NativeConnectionPage.tsx:28`
 **Kind:** Interface
 **Bases:** —
 **Module:** [NativeConnectionPage](../modules/NativeConnectionPage.md)

@@ -155,36 +155,36 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_model_card | service.update | 872 | `service.update(card_key, actor, data, command=command)` |
-| update_model_card | _handle_card_error | 874 | `_handle_card_error(exc)` |
-| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 772 | `isinstance(exc, ModelCardRefusedError)` |
-| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 773 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
-| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 775 | `exc.detail(data not statically known)` |
-| _handle_card_error | _handle_model_error | 777 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 175 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 176 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 178 | `exc.detail(data not statically known)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 180 | `isinstance(exc, LookupError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 181 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| update_model_card | service.update | 910 | `service.update(card_key, actor, data, command=command)` |
+| update_model_card | _handle_card_error | 912 | `_handle_card_error(exc)` |
+| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 804 | `isinstance(exc, ModelCardRefusedError)` |
+| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 805 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
+| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 807 | `exc.detail(data not statically known)` |
+| _handle_card_error | _handle_model_error | 809 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 194 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 195 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 197 | `exc.detail(data not statically known)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 199 | `isinstance(exc, LookupError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_model_card` | 872 |
+| mutation | `service.update` | `update_model_card` | 910 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `_handle_card_error` | `isinstance` | 772 |
-| external_call | `_handle_card_error` | `HTTPException` | 773 |
-| unresolved_call | `_handle_card_error` | `exc.detail` | 775 |
-| external_call | `_handle_model_error` | `isinstance` | 175 |
-| external_call | `_handle_model_error` | `HTTPException` | 176 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 178 |
-| external_call | `_handle_model_error` | `isinstance` | 180 |
-| external_call | `_handle_model_error` | `HTTPException` | 181 |
+| external_call | `_handle_card_error` | `isinstance` | 804 |
+| external_call | `_handle_card_error` | `HTTPException` | 805 |
+| unresolved_call | `_handle_card_error` | `exc.detail` | 807 |
+| external_call | `_handle_model_error` | `isinstance` | 194 |
+| external_call | `_handle_model_error` | `HTTPException` | 195 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 197 |
+| external_call | `_handle_model_error` | `isinstance` | 199 |
+| external_call | `_handle_model_error` | `HTTPException` | 200 |
 | step_limit | `update_model_card` | `first 12 steps` | 0 |
 
 ## Behavior

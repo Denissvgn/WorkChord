@@ -24,6 +24,8 @@ Reusable person profile for durable capability and preference metadata.
 | `automation_enabled` | `Mapped[bool]` | `mapped_column(Boolean, default=True, nullable=False)` | — |
 | `profile_kind` | `Mapped[str]` | `mapped_column(String(30), default='human', nullable=False)` | — |
 | `assignment_modes` | `Mapped[list[Any]]` | `mapped_column(JSON, default=list, nullable=False)` | — |
+| `merged_into_profile_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('team_member_profiles.id', name='fk_team_member_profiles_merged_into_profile_id'), nullable=True, index=True)` | — |
+| `merged_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `updated_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)` | — |
 | `skills` | `Mapped[list['TeamMemberProfileSkill']]` | `relationship('TeamMemberProfileSkill', back_populates='profile', cascade='all, delete-orphan', order_by='TeamMemberProfileSkill.category, TeamMemberProfileSkill.skill_name, TeamMemberProfileSkill.id')` | — |
@@ -85,7 +87,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [team_member](../modules/team_member.md) | 0 | `agent_actors`, `assignment_modes`, `automation_enabled`, `created_at`, `display_name`, `email`, `headline`, `id`, `notes`, `owned_initiatives`, `owned_projects`, `profile_kind` |
+| [team_member](../modules/team_member.md) | 0 | `agent_actors`, `assignment_modes`, `automation_enabled`, `created_at`, `display_name`, `email`, `headline`, `id`, `merged_at`, `merged_into_profile_id`, `notes`, `owned_initiatives` |
 
 ### Structure
 
@@ -110,4 +112,4 @@ flowchart LR
 | `AgentProfileCatalogService.apply_preset` | type_reference | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | — |
 | `AgentRoutingService._profile_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 134 logical references; 122 omitted by the 12-row generated summary limit.
+> References: showing 12 of 144 logical references; 132 omitted by the 12-row generated summary limit.

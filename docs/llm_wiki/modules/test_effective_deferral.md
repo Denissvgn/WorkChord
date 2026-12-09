@@ -21,6 +21,7 @@ Complete ancestry policy, working lifecycle parity and rejected-write atomicity.
 | `app.models.task_status_log` | `TaskStatusLog` |
 | `app.schemas.task` | `TaskCreate`, `TaskUpdate` |
 | `app.schemas.task_domain` | `TaskActionRequest` |
+| `app.services.agent_service` | `AgentService` |
 | `app.services.task_domain_service` | `TaskDomainService` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags` |
@@ -47,7 +48,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -55,7 +56,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -68,3 +69,4 @@ flowchart LR
 | `test_deferred_lifecycle_rejection_preserves_version_history_revisions_and_claims` | *(async)* `(delivery_store, transition)` | `@pytest.mark.parametrize('transition', ['active', 'resolved'])` | — |
 | `test_stale_session_cannot_ignore_a_committed_ancestor_deferral` | *(async)* `(delivery_store)` | — | — |
 | `test_cyclic_ancestry_is_a_typed_conflict_at_http_execution_boundary` | *(async)* `(delivery_store)` | — | — |
+| `test_subtask_of_a_deferred_parent_leaves_the_pipeline_but_stays_in_lists` | *(async)* `(delivery_store)` | — | — |

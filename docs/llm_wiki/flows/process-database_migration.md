@@ -2,12 +2,12 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [cli_database_migration](../modules/cli_database_migration.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 24 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 24 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [calendar_service](../modules/calendar_service.md)
 - [catalog](../modules/catalog.md)
 - [cli_database_migration](../modules/cli_database_migration.md)

@@ -10,18 +10,18 @@ Agent rows plan by supplier quota and a target per model; people, hybrid and oth
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `http_authority` |
 | `app.authority` | `Authority` |
 | `app.cli.iteration_ci_jobs` | `Hold` |
 | `app.cli.iteration_dispatch` | `_capacity` |
 | `app.commands` | `PlanningConflict`, `command_transaction` |
-| `app.database` | `Base`, `get_db` |
+| `app.database` | `get_db` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.supplier_quota` | `IterationModelTarget`, `SupplierAccount`, `SupplierModelSetting`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierCostAllocation` |
+| `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberCapacityAdjustment`, `TeamMemberProfile`, `Vacation` |
 | `app.services` | `quota_planning`, `work_metrics` |
@@ -39,8 +39,10 @@ Agent rows plan by supplier quota and a target per model; people, hybrid and oth
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `pytest_asyncio` | `pytest_asyncio` |
+| `re` | `re` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `async_sessionmaker`, `create_async_engine` |
+| `tests.support.authority` | `as_authority`, `http_authority_override` |
 
 ## Local dependency map
 
@@ -59,7 +61,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (23) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -67,7 +69,7 @@ flowchart LR
 |---|---:|---:|
 | python | 5 | 2 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -95,11 +97,15 @@ flowchart LR
 | `test_dispatch_holds_a_quota_row_on_its_supplier_quota_not_on_shared_days` | `(available, held)` | `@pytest.mark.parametrize(('available', 'held'), [(None, False), (12.5, False), (0, True)])` | — |
 | `test_quota_findings_are_reported_on_capacity_without_hiding_the_schedule` | `()` | — | — |
 | `_in_project` | *(async)* `(db, iteration: Iteration, name: str) -> Project` | — | — |
-| `_put` | *(async)* `(factory, iteration_id, catalog_key, body, authority = None, monkeypatch = None)` | — | PUT a model target; ``authority`` is who the HTTP layer resolves the request to. |
-| `test_setting_a_target_needs_planning_write_on_the_project` | *(async)* `(factory, monkeypatch)` | — | — |
+| `_put` | *(async)* `(factory, iteration_id, catalog_key, body, authority = None)` | — | PUT a model target; ``authority`` is who the HTTP layer resolves the request to. |
+| `test_setting_a_target_needs_planning_write_on_the_project` | *(async)* `(factory)` | `@pytest.mark.usefixtures('http_authority_override')` | — |
 | `test_target_revisions_only_count_up_and_the_account_must_serve_the_model` | *(async)* `(factory)` | — | — |
 | `test_a_closed_iteration_takes_no_target` | *(async)* `(factory)` | — | — |
 | `test_shared_overcommit_counts_iterations_the_reader_cannot_read_without_naming_them` | *(async)* `(factory)` | — | — |
 | `test_planning_readers_see_hours_and_percentages_never_money` | *(async)* `(factory)` | — | — |
 | `test_a_missing_calendar_year_with_quota_rows_is_reported_without_failing` | *(async)* `(factory)` | — | — |
 | `test_pace_follows_dated_adjustments_and_absences_as_the_layout_does` | *(async)* `(factory)` | — | — |
+| `_readiness` | *(async)* `(factory, iteration_id)` | — | — |
+| `test_quota_findings_come_from_the_route_in_the_readers_language_with_their_base` | *(async)* `(factory)` | — | — |
+| `test_every_quota_percentage_names_its_base_in_both_languages` | `(issue)` | `@pytest.mark.parametrize('issue', [{'code': 'supplier_quota_overcommitted', 'account_name': 'Claude', 'catalog_key': 'opus', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'planned_hours': 45.0, 'available_hours': 41.25, 'planned_units': 90.0, 'available_units': 82.5}, {'code': 'supplier_quota_overcommitted', 'account_name': 'Claude', 'catalog_key': None, 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 60.0, 'available_units': 54.0, 'planned_percent': 111.11}, {'code': 'supplier_quota_shared_overcommit', 'account_name': 'Claude', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 60.0, 'available_units': 54.0, 'planned_percent': 111.11, 'iterations': [{'name': 'First'}, {'name': 'Second'}], 'hidden_iteration_count': 1}, {'code': 'supplier_quota_drift', 'account_name': 'Claude', 'quota_unit': 'percent', 'percent_base': 'weekly_window', 'window_key': 'weekly', 'instance_resets_at': RESETS.isoformat(), 'planned_units': 12.0, 'available_units': 10.0, 'tasks_at_risk': [{'task_id': 7}]}])` | — |
+| `test_planning_readers_get_the_planned_share_of_the_window_in_both_languages` | `()` | — | — |

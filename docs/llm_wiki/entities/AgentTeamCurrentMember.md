@@ -1,6 +1,6 @@
 # AgentTeamCurrentMember
 
-**Location:** `backend/app/schemas/agent_team_setup.py:512`
+**Location:** `backend/app/schemas/agent_team_setup.py:515`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

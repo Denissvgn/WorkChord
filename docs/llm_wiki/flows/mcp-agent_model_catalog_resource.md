@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_model_catalog_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 19 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 22 more
 
 **Complete modules touched:**
 
@@ -10,8 +10,9 @@
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_routing](../modules/agent_routing.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -22,8 +23,10 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [query_limits](../modules/query_limits.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -45,26 +48,26 @@ sequenceDiagram
     participant p6 as enforce_mcp_access
     participant p7 as AgentModelCatalogService._require_read
     participant p8 as _agent_context
-    participant p9 as AgentModelCatalogService._with_model_cards
-    participant p10 as AgentModelCatalogService._with_model_capacity
-    participant p11 as get_settings
-    participant p12 as SupplierCapacityService.model_capacities
-    participant p13 as command_transaction
-    participant p14 as _authenticate_agent_key
-    participant p15 as _require_scope_requirement
-    participant p16 as IdentityService.actor_context
-    participant p17 as require_scope
-    participant p18 as AgentService.authenticate
-    participant p19 as require_identity_writes
-    participant p20 as SupplierCapacityService._load
-    participant p21 as process_reactivation_checks
-    participant p22 as IdentityService.context
-    participant p23 as SupplierCapacityService._compute
-    participant p24 as DeliveryDependencyService.reconcile
-    participant p25 as check_pending_prerequisites
-    participant p26 as DiscussionService.enqueue
-    participant p27 as AgentModelCatalogService
-    participant p28 as _structured_tool_error
+    participant p9 as db_project_access_notice
+    participant p10 as _structured_tool_error
+    participant p11 as AgentModelCatalogService._with_model_cards
+    participant p12 as AgentModelCatalogService._with_model_capacity
+    participant p13 as get_settings
+    participant p14 as project_access_notice
+    participant p15 as SupplierCapacityService.model_capacities
+    participant p16 as command_transaction
+    participant p17 as _authenticate_agent_key
+    participant p18 as _require_scope_requirement
+    participant p19 as IdentityService.actor_context
+    participant p20 as with_next_step
+    participant p21 as require_scope
+    participant p22 as AgentService.authenticate
+    participant p23 as require_quota_report_scope
+    participant p24 as require_identity_writes
+    participant p25 as SupplierCapacityService._load
+    participant p26 as process_reactivation_checks
+    participant p27 as IdentityService.context
+    participant p28 as SupplierCapacityService._compute
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as value.model_dump
     p0->>p1: _json_resource
@@ -75,33 +78,33 @@ sequenceDiagram
     p3->>p6: enforce_mcp_access
     p5->>p7: AgentModelCatalogService._require_read
     p3->>p8: _agent_context
-    p5->>p9: AgentModelCatalogService._with_model_cards
-    p5->>p10: AgentModelCatalogService._with_model_capacity
-    p6->>p11: get_settings
-    p10->>p12: SupplierCapacityService.model_capacities
-    p8->>p13: command_transaction
-    p8->>p14: _authenticate_agent_key
-    p8->>p15: _require_scope_requirement
-    p8->>p16: IdentityService.actor_context
-    p15->>p17: require_scope
-    p14->>p18: AgentService.authenticate
-    p16->>p19: require_identity_writes
-    p12->>p20: SupplierCapacityService._load
-    p13->>p21: process_reactivation_checks
-    p16->>p22: IdentityService.context
-    p12->>p23: SupplierCapacityService._compute
-    p13->>p24: DeliveryDependencyService.reconcile
-    p13->>p25: check_pending_prerequisites
-    p13->>p26: DiscussionService.enqueue
-    p2->>p27: AgentModelCatalogService
-    p3->>p28: _structured_tool_error
+    p3->>p9: db_project_access_notice
+    p3->>p10: _structured_tool_error
+    p5->>p11: AgentModelCatalogService._with_model_cards
+    p5->>p12: AgentModelCatalogService._with_model_capacity
+    p6->>p13: get_settings
+    p9->>p14: project_access_notice
+    p12->>p15: SupplierCapacityService.model_capacities
+    p8->>p16: command_transaction
+    p8->>p17: _authenticate_agent_key
+    p8->>p18: _require_scope_requirement
+    p8->>p19: IdentityService.actor_context
+    p14->>p20: with_next_step
+    p18->>p21: require_scope
+    p17->>p22: AgentService.authenticate
+    p18->>p23: require_quota_report_scope
+    p19->>p24: require_identity_writes
+    p15->>p25: SupplierCapacityService._load
+    p16->>p26: process_reactivation_checks
+    p19->>p27: IdentityService.context
+    p15->>p28: SupplierCapacityService._compute
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p4-->>p30: value.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 353 interactions; 323 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 371 interactions; 341 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 95 (94 omitted); unresolved 1 of 162 (161 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 102 (101 omitted); unresolved 1 of 165 (164 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 88 groups; 80 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 100 groups; 92 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 97; effect analysis evaluated: 66, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 105; effect analysis evaluated: 74, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
 
-Collector observations for 69 source steps with known totals: observed: 354, emitted: 336, omitted: 18. Unavailable totals are excluded.
+Collector observations for 77 source steps with known totals: observed: 389, emitted: 370, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -206,9 +209,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_model_catalog_resource | _json_resource | 3111 | `_json_resource((...), ...)` |
-| _json_resource | _tool_call | 448 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_model_catalog_resource | _json_resource | 3154 | `_json_resource((...), ...)` |
+| _json_resource | _tool_call | 471 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

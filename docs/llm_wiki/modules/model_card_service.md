@@ -15,7 +15,7 @@ a routing decision.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `internal_authority` |
+| `app.authority` | `CATALOG_WRITE_SCOPE` |
 | `app.commands` | `commit_or_flush` |
 | `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `TaskEvent` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
@@ -29,7 +29,7 @@ a routing decision.
 | `decimal` | `Decimal` |
 | `json` | `json` |
 | `pydantic` | `ValidationError` |
-| `sqlalchemy` | `select`, `text` |
+| `sqlalchemy` | `select`, `update` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
 | `typing` | `Any` |
@@ -52,7 +52,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
+| Inbound | `backend` (4) |
 | Outbound | `backend` (11) |
 
 ### External packages
@@ -61,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

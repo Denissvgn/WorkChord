@@ -1,7 +1,7 @@
 # SupplierQuotaService_record_measurement
 
 **Entry point:** `supplier_quota_service.SupplierQuotaService.record_measurement`
-**Modules involved:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [supplier_quota_service](../modules/supplier_quota_service.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [supplier_quota_service](../modules/supplier_quota_service.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
 
 > Record what the agent's harness shows; create and link its subscription account on first use.
 
@@ -12,16 +12,16 @@
 2. `time.as_utc`
 3. `time.as_utc`
 4. `time.as_utc`
-5. `authority.internal_authority`
+5. `app_authority.internal_authority`
 6. `supplier_run_service.SupplierRunService.after_measurement`
 7. `supplier_run_service.SupplierRunService`
-8. `authority.internal_authority`
+8. `app_authority.internal_authority`
 9. `agent_service.actor_has_scope`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [supplier_run_service](../modules/supplier_run_service.md)
 - [time](../modules/time.md)

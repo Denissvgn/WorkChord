@@ -1,6 +1,6 @@
 # TeamMemberProfileCompact
 
-**Location:** `frontend/src/types/team.ts:76`
+**Location:** `frontend/src/types/team.ts:124`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_team](../modules/types_team.md)

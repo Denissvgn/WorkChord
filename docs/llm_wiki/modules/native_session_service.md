@@ -69,7 +69,7 @@ flowchart LR
     n8 --> n5
     n8 --> n7
     n8 --> n9
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/config.md"
     click n3 "../modules/models_identity.md"
@@ -86,7 +86,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [routers_identity](../modules/routers_identity.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |

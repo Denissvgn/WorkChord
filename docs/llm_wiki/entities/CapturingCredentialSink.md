@@ -1,6 +1,6 @@
 # CapturingCredentialSink
 
-**Location:** `backend/tests/test_agent_team_setup.py:73`
+**Location:** `backend/tests/test_agent_team_setup.py:74`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_agent_team_setup](../modules/test_agent_team_setup.md)
@@ -31,16 +31,16 @@ flowchart LR
     n3["FailingForOneMemberSink (backend/tests/test_agent_team_setup_stored_contract.py)"]
     n4["backend/tests/test_agent_team_runtime_identity.py"]
     n5["_apply_example (backend/tests/test_agent_team_setup.py)"]
-    n6["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
-    n7["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n8["test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest (backend/tests/test_agent_team_setup.py)"]
-    n9["test_topologies_share_catalog_and_profile_references_not_identities (backend/tests/test_agent_team_setup.py)"]
-    n10["provision_ready_topology (backend/tests/test_agent_team_setup_qualification.py)"]
-    n11["test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract (backend/tests/test_agent_team_setup_qualification.py)"]
-    n12["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
-    n13["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
-    n14["test_partial_apply_keeps_unapproved_pin_and_handoff_effective (backend/tests/test_agent_team_setup_qualification.py)"]
-    n15["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
+    n6["test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply (backend/tests/test_agent_team_setup.py)"]
+    n7["test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones (backend/tests/test_agent_team_setup.py)"]
+    n8["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
+    n9["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n10["test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest (backend/tests/test_agent_team_setup.py)"]
+    n11["test_topologies_share_catalog_and_profile_references_not_identities (backend/tests/test_agent_team_setup.py)"]
+    n12["provision_ready_topology (backend/tests/test_agent_team_setup_qualification.py)"]
+    n13["test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract (backend/tests/test_agent_team_setup_qualification.py)"]
+    n14["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
+    n15["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -66,8 +66,8 @@ flowchart LR
     click n7 "../modules/test_agent_team_setup.md"
     click n8 "../modules/test_agent_team_setup.md"
     click n9 "../modules/test_agent_team_setup.md"
-    click n10 "../modules/test_agent_team_setup_qualification.md"
-    click n11 "../modules/test_agent_team_setup_qualification.md"
+    click n10 "../modules/test_agent_team_setup.md"
+    click n11 "../modules/test_agent_team_setup.md"
     click n12 "../modules/test_agent_team_setup_qualification.md"
     click n13 "../modules/test_agent_team_setup_qualification.md"
     click n14 "../modules/test_agent_team_setup_qualification.md"
@@ -94,6 +94,8 @@ flowchart LR
 |---|---|---|---:|
 | `test_agent_team_runtime_identity` | import | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `_apply_example` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_confirmed_identity_replacement_disables_old_actor` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
@@ -102,7 +104,5 @@ flowchart LR
 | `test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_package_pin_blocker_is_scoped_to_its_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_partial_apply_keeps_unapproved_pin_and_handoff_effective` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_03_runtime_handoff_failure_resumes_in_place` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

@@ -52,6 +52,7 @@ flowchart LR
     n7 --> n3
     n7 --> n4
     n7 --> n5
+    n7 --> n6
     click n0 "../modules/routers_intake.md"
     click n1 "../modules/schemas_intake.md"
     click n2 "../modules/schemas_triage.md"

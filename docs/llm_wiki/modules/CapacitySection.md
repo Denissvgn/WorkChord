@@ -11,12 +11,14 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `UndispatchableAgentRow` | Declaration | erased |
 | `../../types/quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../team/ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
 | `../team/ImportTeamModal` | `ImportTeamModal` | — | compiler-dependent |
 | `../team/VacationCsvImport` | `VacationCsvImport` | — | compiler-dependent |
@@ -62,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (21) |
 
 ### External packages
 
@@ -70,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

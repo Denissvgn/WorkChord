@@ -1,6 +1,6 @@
 # SchedulingRules
 
-**Location:** `backend/app/services/scheduling_rules_service.py:75`
+**Location:** `backend/app/services/scheduling_rules_service.py:88`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduling_rules_service](../modules/scheduling_rules_service.md)

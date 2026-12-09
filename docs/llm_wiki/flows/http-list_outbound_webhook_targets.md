@@ -94,9 +94,9 @@ flowchart LR
 | list_outbound_webhook_targets | withholds | 53 | `withholds(service.db.info.get(...))` |
 | list_outbound_webhook_targets | service.db.info.get | 53 | `service.db.info.get('authority')` |
 | list_outbound_webhook_targets | redact_webhook_target | 55 | `redact_webhook_target(OutboundWebhookTargetResponse.model_validate(...))` |
-| redact_webhook_target | response.model_copy | 58 | `response.model_copy(update={...})` |
-| redact_webhook_target | host_only | 58 | `host_only(response.url)` |
-| host_only | urlsplit | 33 | `urlsplit(...)` |
+| redact_webhook_target | response.model_copy | 59 | `response.model_copy(update={...})` |
+| redact_webhook_target | host_only | 59 | `host_only(response.url)` |
+| host_only | urlsplit | 34 | `urlsplit(...)` |
 | list_outbound_webhook_targets | OutboundWebhookTargetResponse.model_validate | 55 | `OutboundWebhookTargetResponse.model_validate(target)` |
 
 ### Boundary effects
@@ -109,8 +109,8 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `list_outbound_webhook_targets` | `service.list_targets` | 52 |
 | unresolved_call | `list_outbound_webhook_targets` | `service.db.info.get` | 53 |
-| unresolved_call | `redact_webhook_target` | `response.model_copy` | 58 |
-| external_call | `host_only` | `urlsplit` | 33 |
+| unresolved_call | `redact_webhook_target` | `response.model_copy` | 59 |
+| external_call | `host_only` | `urlsplit` | 34 |
 | unresolved_call | `list_outbound_webhook_targets` | `OutboundWebhookTargetResponse.model_validate` | 55 |
 
 ## Behavior

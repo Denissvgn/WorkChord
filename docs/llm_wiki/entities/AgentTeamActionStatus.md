@@ -1,6 +1,6 @@
 # AgentTeamActionStatus
 
-**Location:** `backend/app/schemas/agent_team_setup.py:144`
+**Location:** `backend/app/schemas/agent_team_setup.py:147`
 **Kind:** Enum
 **Bases:** `StrEnum`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

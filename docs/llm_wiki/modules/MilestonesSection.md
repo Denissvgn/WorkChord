@@ -10,9 +10,11 @@ _Auto-generated from `frontend/src/components/projects/MilestonesSection.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../types/project` | `ProjectMilestone`, `ProjectMilestoneTaskGroup` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../ui` | `SectionCard` | — | compiler-dependent |
 | `./projectDetailShared` | `formatNumber`, `milestoneStatusLabelKeys`, `t` | — | compiler-dependent |
 | `./projectStatusStyles` | `projectStatusBadgeClassName` | — | compiler-dependent |
@@ -33,35 +35,43 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 ```mermaid
 flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/projects/MilestonesSection.tsx"]
-    n2["frontend/src/components/projects/projectDetailShared.ts"]
-    n3["frontend/src/components/projects/projectStatusStyles.ts"]
-    n4["frontend/src/components/projects/ProjectSummaryTab.tsx"]
-    n5["frontend/src/components/ui/index.ts"]
-    n6["frontend/src/types/project.ts"]
-    n7["frontend/src/utils/formatDate.ts"]
-    n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n1 --> n5
-    n1 --> n6
-    n1 --> n7
+    n1["frontend/src/components/common/DisabledControl.tsx"]
+    n2["frontend/src/components/projects/MilestonesSection.tsx"]
+    n3["frontend/src/components/projects/projectDetailShared.ts"]
+    n4["frontend/src/components/projects/projectStatusStyles.ts"]
+    n5["frontend/src/components/projects/ProjectSummaryTab.tsx"]
+    n6["frontend/src/components/ui/index.ts"]
+    n7["frontend/src/features/identity/useReadOnly.ts"]
+    n8["frontend/src/types/project.ts"]
+    n9["frontend/src/utils/formatDate.ts"]
+    n2 --> n0
+    n2 --> n1
+    n2 --> n3
+    n2 --> n4
     n2 --> n6
-    n3 --> n6
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
+    n2 --> n7
+    n2 --> n8
+    n2 --> n9
+    n3 --> n8
+    n4 --> n8
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
+    n5 --> n3
+    n5 --> n6
+    n5 --> n7
+    n5 --> n8
+    n5 --> n9
     click n0 "../modules/Button.md"
-    click n1 "../modules/MilestonesSection.md"
-    click n2 "../modules/projectDetailShared.md"
-    click n3 "../modules/projectStatusStyles.md"
-    click n4 "../modules/ProjectSummaryTab.md"
-    click n5 "../modules/index.md"
-    click n6 "../modules/types_project.md"
-    click n7 "../modules/formatDate.md"
+    click n1 "../modules/DisabledControl.md"
+    click n2 "../modules/MilestonesSection.md"
+    click n3 "../modules/projectDetailShared.md"
+    click n4 "../modules/projectStatusStyles.md"
+    click n5 "../modules/ProjectSummaryTab.md"
+    click n6 "../modules/index.md"
+    click n7 "../modules/useReadOnly.md"
+    click n8 "../modules/types_project.md"
+    click n9 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -70,9 +80,11 @@ flowchart LR
 |---|---|
 | Inbound | [ProjectSummaryTab](../modules/ProjectSummaryTab.md) |
 | Outbound | [Button](../modules/Button.md) |
+| Outbound | [DisabledControl](../modules/DisabledControl.md) |
 | Outbound | [projectDetailShared](../modules/projectDetailShared.md) |
 | Outbound | [projectStatusStyles](../modules/projectStatusStyles.md) |
 | Outbound | [index](../modules/index.md) |
+| Outbound | [useReadOnly](../modules/useReadOnly.md) |
 | Outbound | [types_project](../modules/types_project.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |
 

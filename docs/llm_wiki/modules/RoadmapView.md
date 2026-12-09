@@ -10,12 +10,14 @@ The roadmap is a view in Projects. It builds a project’s displayed span from i
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/useLiveWindow` | `useLiveWindow` | — | compiler-dependent |
 | `../../i18n/dateLocale` | `dateFnsLocale` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../types/project` | `Initiative`, `Project`, `ProjectHealth`, `ProjectMilestone`, `ProjectMilestoneStatus`, `ProjectStatus` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/LiveWindowStatus` | `LiveWindowStatus` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryStaleState` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
@@ -60,7 +62,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (14) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -68,15 +70,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RoadmapMarker](../entities/RoadmapMarker.md) | Type alias | 37 | <pre><code>&#123;&#10;    milestone&#58; ProjectMilestone&#59;&#10;    date&#58; Date&#59;&#10;&#125;</code></pre> | — |
-| [RoadmapRow](../entities/RoadmapRow.md) | Type alias | 42 | <pre><code>&#123;&#10;    project&#58; Project&#59;&#10;    milestones&#58; ProjectMilestone&#91;&#93;&#59;&#10;    markers&#58; RoadmapMarker&#91;&#93;&#59;&#10;    startDate&#58; Date &#124; null&#59;&#10;    endDate&#58; Date &#124; null&#59;&#10;    spanSource&#58; &#39;project&#39; &#124; &#39;single&#45;project&#45;date&#39; &#124; &#39;milestones&#39; &#124; &#39;none&#39;&#59;&#10;    &#47;&#42;&#42; Nothing to draw&#58; no project dates and no dated milestones&#46; &#42;&#47;&#10;    isUnscheduled&#58; boolean&#59;&#10;    &#47;&#42;&#42; The project has neither a start nor a target date&#44; even if its milestones give it a span&#46; &#42;&#47;&#10;    needsDates&#58; boolean&#59;&#10;&#125;</code></pre> | — |
-| [DateRange](../entities/DateRange.md) | Type alias | 55 | <pre><code>&#123;&#10;    start&#58; Date&#59;&#10;    end&#58; Date&#59;&#10;&#125;</code></pre> | — |
+| [RoadmapMarker](../entities/RoadmapMarker.md) | Type alias | 39 | <pre><code>&#123;&#10;    milestone&#58; ProjectMilestone&#59;&#10;    date&#58; Date&#59;&#10;&#125;</code></pre> | — |
+| [RoadmapRow](../entities/RoadmapRow.md) | Type alias | 44 | <pre><code>&#123;&#10;    project&#58; Project&#59;&#10;    milestones&#58; ProjectMilestone&#91;&#93;&#59;&#10;    markers&#58; RoadmapMarker&#91;&#93;&#59;&#10;    startDate&#58; Date &#124; null&#59;&#10;    endDate&#58; Date &#124; null&#59;&#10;    spanSource&#58; &#39;project&#39; &#124; &#39;single&#45;project&#45;date&#39; &#124; &#39;milestones&#39; &#124; &#39;none&#39;&#59;&#10;    &#47;&#42;&#42; Nothing to draw&#58; no project dates and no dated milestones&#46; &#42;&#47;&#10;    isUnscheduled&#58; boolean&#59;&#10;    &#47;&#42;&#42; The project has neither a start nor a target date&#44; even if its milestones give it a span&#46; &#42;&#47;&#10;    needsDates&#58; boolean&#59;&#10;&#125;</code></pre> | — |
+| [DateRange](../entities/DateRange.md) | Type alias | 57 | <pre><code>&#123;&#10;    start&#58; Date&#59;&#10;    end&#58; Date&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

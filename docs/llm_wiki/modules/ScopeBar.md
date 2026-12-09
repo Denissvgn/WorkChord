@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/layout/ScopeBar.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useWorkScope` | — | compiler-dependent |
 | `../../features/scope/workScope` | `ScopeIteration`, `ScopeProject` | Declaration | erased |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (10) |
-| Outbound | `frontend` (8) |
+| Outbound | `frontend` (9) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

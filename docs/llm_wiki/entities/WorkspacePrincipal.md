@@ -1,6 +1,6 @@
 # WorkspacePrincipal
 
-**Location:** `frontend/src/features/identity/identityService.ts:32`
+**Location:** `frontend/src/features/identity/identityService.ts:34`
 **Kind:** Interface
 **Bases:** —
 **Module:** [identityService](../modules/identityService.md)

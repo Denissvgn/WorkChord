@@ -1,6 +1,6 @@
 # QuotaPlanner
 
-**Location:** `backend/app/services/quota_planning.py:201`
+**Location:** `backend/app/services/quota_planning.py:218`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -29,6 +29,7 @@ _Auto-generated from `QuotaPlanner` in `backend/app/services/quota_planning.py`.
 | `_shared` | *(async)* `(iteration: Iteration, bases: dict[int, QuotaBasis], own_members: list[TeamMember], account_windows: dict[int, dict[str, _Window]], own_work: list[Any], access: str, today: date) -> list[dict[str, Any]]` | — | Each window instance's planned consumption over every open iteration sharing the account. |
 | `_money` | `(item: dict[str, Any], access: str) -> bool` | `@staticmethod` | Planning readers see percentages and hours, never money. |
 | `_mask` | `(item: dict[str, Any], access: str) -> dict[str, Any]` | — | — |
+| `_worded` | `(issue: dict[str, Any]) -> dict[str, Any]` | — | Add the message key, its values and the text in the reader's language to a finding. |
 | `_issue` | `(code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]` | — | — |
 | `_shared_issue` | `(iteration, account, window_key, instance, by_iteration, iterations, total, access, authority) -> dict[str, Any]` | — | — |
 | `_drift` | `(bases: dict[int, QuotaBasis], members: list[TeamMember], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]` | — | Work dated inside each window's current instance, in planned order, against what the window has left. |
@@ -52,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota_planning](../modules/quota_planning.md) | 15 | — |
+| [quota_planning](../modules/quota_planning.md) | 16 | — |
 
 ### References
 

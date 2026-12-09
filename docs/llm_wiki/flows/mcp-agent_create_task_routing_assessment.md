@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_create_task_routing_assessment` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing](../modules/agent_routing.md), [agent_routing_observability](../modules/agent_routing_observability.md), and 26 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing](../modules/agent_routing.md), [agent_routing_observability](../modules/agent_routing_observability.md), and 28 more
 
 **Complete modules touched:**
 
@@ -15,8 +15,9 @@
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -31,6 +32,7 @@
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [routing_qualification_key_service](../modules/routing_qualification_key_service.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -49,66 +51,66 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as AgentRoutingService.create_assessment
     participant p5 as _agent_context
-    participant p6 as _planning_command_context
-    participant p7 as get_settings
-    participant p8 as AgentRoutingService._require_assessment_write
-    participant p9 as command_transaction
-    participant p10 as AgentRoutingService._assessment_replay
-    participant p11 as _authenticate_agent_key
-    participant p12 as AgentRoutingService._lock_task
-    participant p13 as _require_scope_requirement
-    participant p14 as IdentityService.actor_context
-    participant p15 as AgentRoutingService._require_preview_rollout
-    participant p16 as require_known_qualification_keys
-    participant p17 as record_routing_operational_event
-    participant p18 as require_scope
-    participant p19 as AgentRoutingService.lock_selection_inputs
-    participant p20 as AgentTeamSetupService.readiness_gate
-    participant p21 as build_routing_operational_payload
-    participant p22 as AgentService.authenticate
-    participant p23 as TaskService.record_task_event
-    participant p24 as require_identity_writes
-    participant p25 as emit_outbound_webhook_event
-    participant p26 as _request_hash
-    participant p27 as active_qualification_keys
-    participant p28 as process_reactivation_checks
+    participant p6 as db_project_access_notice
+    participant p7 as _planning_command_context
+    participant p8 as _structured_tool_error
+    participant p9 as get_settings
+    participant p10 as project_access_notice
+    participant p11 as AgentRoutingService._require_assessment_write
+    participant p12 as command_transaction
+    participant p13 as AgentRoutingService._assessment_replay
+    participant p14 as _authenticate_agent_key
+    participant p15 as AgentRoutingService._lock_task
+    participant p16 as _require_scope_requirement
+    participant p17 as IdentityService.actor_context
+    participant p18 as AgentRoutingService._require_preview_rollout
+    participant p19 as require_known_qualification_keys
+    participant p20 as record_routing_operational_event
+    participant p21 as with_next_step
+    participant p22 as require_scope
+    participant p23 as AgentRoutingService.lock_selection_inputs
+    participant p24 as AgentTeamSetupService.readiness_gate
+    participant p25 as build_routing_operational_payload
+    participant p26 as AgentService.authenticate
+    participant p27 as require_quota_report_scope
+    participant p28 as TaskService.record_task_event
     participant p29 as ToolError
-    participant p30 as func
+    participant p30 as TaskRoutingAssessmentCommand.model_validate
     p0->>p1: _tool_call
     p0->>p2: create_task_routing_assessment
     p1->>p3: enforce_mcp_access
     p2->>p4: AgentRoutingService.create_assessment
     p1->>p5: _agent_context
-    p2->>p6: _planning_command_context
-    p3->>p7: get_settings
-    p4->>p8: AgentRoutingService._require_assessment_write
-    p5->>p9: command_transaction
-    p4->>p10: AgentRoutingService._assessment_replay
-    p5->>p11: _authenticate_agent_key
-    p4->>p12: AgentRoutingService._lock_task
-    p5->>p13: _require_scope_requirement
-    p5->>p14: IdentityService.actor_context
-    p4->>p15: AgentRoutingService._require_preview_rollout
-    p4->>p16: require_known_qualification_keys
-    p4->>p17: record_routing_operational_event
-    p13->>p18: require_scope
-    p12->>p19: AgentRoutingService.lock_selection_inputs
-    p15->>p20: AgentTeamSetupService.readiness_gate
-    p17->>p21: build_routing_operational_payload
-    p11->>p22: AgentService.authenticate
-    p17->>p23: TaskService.record_task_event
-    p14->>p24: require_identity_writes
-    p17->>p25: emit_outbound_webhook_event
-    p10->>p26: _request_hash
-    p16->>p27: active_qualification_keys
-    p9->>p28: process_reactivation_checks
+    p1->>p6: db_project_access_notice
+    p2->>p7: _planning_command_context
+    p1->>p8: _structured_tool_error
+    p3->>p9: get_settings
+    p6->>p10: project_access_notice
+    p4->>p11: AgentRoutingService._require_assessment_write
+    p5->>p12: command_transaction
+    p4->>p13: AgentRoutingService._assessment_replay
+    p5->>p14: _authenticate_agent_key
+    p4->>p15: AgentRoutingService._lock_task
+    p5->>p16: _require_scope_requirement
+    p5->>p17: IdentityService.actor_context
+    p4->>p18: AgentRoutingService._require_preview_rollout
+    p4->>p19: require_known_qualification_keys
+    p4->>p20: record_routing_operational_event
+    p10->>p21: with_next_step
+    p16->>p22: require_scope
+    p15->>p23: AgentRoutingService.lock_selection_inputs
+    p18->>p24: AgentTeamSetupService.readiness_gate
+    p20->>p25: build_routing_operational_payload
+    p14->>p26: AgentService.authenticate
+    p16->>p27: require_quota_report_scope
+    p20->>p28: TaskService.record_task_event
     p1-->>p29: ToolError(_structured_tool_error(...))
-    p1-->>p30: func(db, actor)
+    p2-->>p30: TaskRoutingAssessmentCommand.model_validate(payload)
 ```
 
-> Call sequence diagram shows 30 of 642 interactions; 612 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 656 interactions; 626 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 203 (202 omitted); unresolved 1 of 254 (253 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 208 (207 omitted); unresolved 1 of 255 (254 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 190 groups; 182 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 202 groups; 194 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 186; effect analysis evaluated: 124, partial: 6, unavailable: 56. Counts include steps omitted from the displayed trace.
+Source steps: 194; effect analysis evaluated: 131, partial: 6, unavailable: 57. Counts include steps omitted from the displayed trace.
 
-Collector observations for 130 source steps with known totals: observed: 676, emitted: 633, omitted: 43. Unavailable totals are excluded.
+Collector observations for 137 source steps with known totals: observed: 708, emitted: 664, omitted: 44. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -212,8 +214,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_create_task_routing_assessment | _tool_call | 703 | `_tool_call('planning:write', ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_create_task_routing_assessment | _tool_call | 726 | `_tool_call('planning:write', ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

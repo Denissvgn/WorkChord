@@ -1,7 +1,7 @@
 # ModelCardService_import_cards
 
 **Entry point:** `model_card_service.ModelCardService.import_cards`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [model_card_service](../modules/model_card_service.md), [models_model_card](../modules/models_model_card.md), [schemas_model_card](../modules/schemas_model_card.md)
+**Modules involved:** [commands](../modules/commands.md), [model_card_service](../modules/model_card_service.md), [models_model_card](../modules/models_model_card.md), [schemas_model_card](../modules/schemas_model_card.md)
 
 > Create new cards and replace existing ones from a batch.
 
@@ -14,15 +14,13 @@ revision, so repeating a batch is safe.
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `schemas_model_card.ModelCardImportReport`
-2. `authority.internal_authority`
-3. `schemas_model_card.ModelCardImportRefusal`
-4. `models_model_card.ModelCard`
+2. `schemas_model_card.ModelCardImportRefusal`
+3. `models_model_card.ModelCard`
+4. `commands.commit_or_flush`
 5. `commands.commit_or_flush`
-6. `commands.commit_or_flush`
 
 ## Touches
 
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [model_card_service](../modules/model_card_service.md)
 - [models_model_card](../modules/models_model_card.md)

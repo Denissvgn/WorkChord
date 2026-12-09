@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../../features/planningMasters/planningTaskIssues` | `planningIssueTasksHref`, `taskMatchesPlanningIssue` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
@@ -24,6 +25,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../../utils/routingCheck` | `resultsNeedingRouting`, `routingChangeItems`, `routingNeedsResolution` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../tasks/RoutingCheckNotice` | `RoutingResultsList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
@@ -60,7 +62,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -68,15 +70,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 23 | — | — |
-| [RowLoad](../entities/RowLoad.md) | Interface | 24 | — | — |
-| [Batch](../entities/Batch.md) | Interface | 25 | — | — |
+| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 25 | — | — |
+| [RowLoad](../entities/RowLoad.md) | Interface | 26 | — | — |
+| [Batch](../entities/Batch.md) | Interface | 27 | — | — |
 
 ## Functions
 

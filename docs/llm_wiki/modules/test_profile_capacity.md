@@ -12,7 +12,6 @@ Shared person capacity, calendar arithmetic and private availability boundaries.
 |--------|---------|
 | `app.authority` | `Authority`, `AuthorityError` |
 | `app.commands` | `PlanningConflict`, `command_transaction`, `command_transaction`, `command_transaction`, `command_transaction` |
-| `app.database` | `Base` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.capacity` | `PlanningState`, `ProfileAbsence` |
 | `app.models.identity` | `Principal` |
@@ -54,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (5) |
-| Outbound | `backend` (17) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -62,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 2 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

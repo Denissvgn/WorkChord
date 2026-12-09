@@ -2,11 +2,11 @@
 
 **Entry point:** `read_supplier_capacity` (`http`)
 **Source:** [supplier_accounts](../modules/supplier_accounts.md)
-**Modules touched:** [authority](../modules/authority.md), [supplier_accounts](../modules/supplier_accounts.md), [supplier_capacity_service](../modules/supplier_capacity_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [supplier_accounts](../modules/supplier_accounts.md), [supplier_capacity_service](../modules/supplier_capacity_service.md), and 3 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [supplier_accounts](../modules/supplier_accounts.md)
 - [supplier_capacity_service](../modules/supplier_capacity_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
@@ -93,10 +93,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/supplier_quota_service.py:read_access` | 2 | - | external | 1 |
 | `backend/app/services/supplier_quota_service.py:read_access` | 2 | - | unresolved | 1 |
-| `backend/app/services/supplier_quota_service.py:read_access` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/supplier_quota_service.py:read_access` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/utils/time.py:as_utc` | 10 | - | unresolved | 2 |
 | `backend/app/utils/time.py:utc_now` | 13 | - | external | 1 |
-| `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | [backend/app/authority.py](../modules/authority.md) | internal | 4 |
+| `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 4 |
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
 | `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | - | unresolved | 41 |
 > Omission summary shows 8 of 56 groups; 48 further groups are not expanded here. Counts above include all omitted interactions.
@@ -168,8 +168,8 @@ flowchart LR
     s9 -. "mutation models.append" .-> b2
     click s1 "../modules/supplier_accounts.md"
     click s2 "../modules/supplier_quota_service.md"
-    click s4 "../modules/authority.md"
-    click s7 "../modules/authority.md"
+    click s4 "../modules/app_authority.md"
+    click s7 "../modules/app_authority.md"
     click s9 "../modules/supplier_capacity_service.md"
     click s10 "../modules/time.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
@@ -199,14 +199,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| read_supplier_capacity | read_access | 289 | `read_access(getattr(...), worker_ok=True)` |
-| read_access | authority.scopes.intersection | 168 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 171 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 177 | `any(...)` |
-| read_access | authority.allows | 177 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 180 | `AuthorityError(data not statically known)` |
-| read_supplier_capacity | getattr | 289 | `getattr(request.state, 'authority', None)` |
-| read_supplier_capacity | SupplierCapacityService.read | 291 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
+| read_supplier_capacity | read_access | 305 | `read_access(getattr(...), worker_ok=True)` |
+| read_access | authority.scopes.intersection | 190 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 193 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 199 | `any(...)` |
+| read_access | authority.allows | 199 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 202 | `AuthorityError(data not statically known)` |
+| read_supplier_capacity | getattr | 305 | `getattr(request.state, 'authority', None)` |
+| read_supplier_capacity | SupplierCapacityService.read | 307 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
 | SupplierCapacityService.read | as_utc | 512 | `as_utc(utc_now(...))` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
@@ -223,10 +223,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 168 |
-| external_call | `read_access` | `any` | 177 |
-| unresolved_call | `read_access` | `authority.allows` | 177 |
-| external_call | `read_supplier_capacity` | `getattr` | 289 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 190 |
+| external_call | `read_access` | `any` | 199 |
+| unresolved_call | `read_access` | `authority.allows` | 199 |
+| external_call | `read_supplier_capacity` | `getattr` | 305 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `read_supplier_capacity` | `first 12 steps` | 0 |

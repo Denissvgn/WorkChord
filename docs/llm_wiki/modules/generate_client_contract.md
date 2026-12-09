@@ -45,6 +45,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `build_contract` | `()` | — | — |
-| `serialized_contract` | `()` | — | — |
+| `client_capabilities` | `(paths, components)` | — | — |
+| `build_contract` | `(name = 'client')` | — | — |
+| `serialized_contract` | `(name = 'client')` | — | — |
 | `main` | `()` | — | — |

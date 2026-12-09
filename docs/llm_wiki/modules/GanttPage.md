@@ -13,6 +13,7 @@ Snapshot restore captures the target iteration identity and its observed revisio
 | `../components/admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/common/FullscreenWorkspace` | `FullscreenWorkspace` | — | compiler-dependent |
 | `../components/common/Modal` | `Modal` | — | compiler-dependent |
 | `../components/feedback/toast` | `useToast` | — | compiler-dependent |
@@ -24,6 +25,7 @@ Snapshot restore captures the target iteration identity and its observed revisio
 | `../components/ui/OverflowMenu` | `OverflowMenuItem` | Declaration | erased |
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../features/scope/useWorkScope` | `useWorkScope` | — | compiler-dependent |
 | `../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
@@ -73,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (28) |
+| Outbound | `frontend` (30) |
 
 ### External packages
 
@@ -81,4 +83,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

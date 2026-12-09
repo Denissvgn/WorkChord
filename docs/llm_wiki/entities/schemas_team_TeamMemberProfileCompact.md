@@ -1,6 +1,6 @@
 # TeamMemberProfileCompact
 
-**Location:** `backend/app/schemas/team.py:283`
+**Location:** `backend/app/schemas/team.py:381`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

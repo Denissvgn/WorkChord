@@ -1,6 +1,6 @@
 # TaskRowProps
 
-**Location:** `frontend/src/components/tasks/TaskRow.tsx:21`
+**Location:** `frontend/src/components/tasks/TaskRow.tsx:22`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskRow](../modules/TaskRow.md)
@@ -42,6 +42,7 @@ _Auto-generated from `TaskRowProps` in `frontend/src/components/tasks/TaskRow.ts
 | `reviewer` | `{ name: string \| null } \| null` | No | — | — |
 | `overdue` | `boolean` | No | — | — |
 | `deferred` | `boolean` | No | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 | `className` | `string` | No | — | — |
 
 ## Methods

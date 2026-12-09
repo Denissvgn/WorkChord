@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx`
 |--------|---------|-----------|------------------|
 | `../../../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../../../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
+| `../../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
@@ -28,6 +29,7 @@ _Auto-generated from `frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx`
 | `../../../utils/visibleWork` | `selectVisibleWork` | — | compiler-dependent |
 | `../../common/Button` | `Button` | — | compiler-dependent |
 | `../../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../../common/Modal` | `Modal` | — | compiler-dependent |
 | `../../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../../feedback/WorkFreshness` | `WorkFreshness` | — | compiler-dependent |
@@ -78,7 +80,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (29) |
+| Outbound | `frontend` (31) |
 
 ### External packages
 
@@ -86,16 +88,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [KanbanBoardProps](../entities/KanbanBoardProps.md) | Interface | 50 | — | — |
-| [ColumnId](../entities/ColumnId.md) | Type alias | 59 | `'planned-unassigned' \| 'planned-assigned' \| 'active' \| 'resolved' \| 'closed'` | — |
-| [BoardTaskUpdate](../entities/BoardTaskUpdate.md) | Type alias | 72 | <pre><code>Pick&#60;TaskUpdate&#44; &#39;assignee&#95;id&#39;&#62; &#38; &#123;&#10;    status&#63;&#58; TaskStatus&#59;&#10;&#125;</code></pre> | — |
-| [OwnershipSelection](../entities/OwnershipSelection.md) | Type alias | 76 | <pre><code>&#123;&#10;    task&#58; Task&#59;&#10;    updates&#58; BoardTaskUpdate&#59;&#10;    targetColumn&#58; ColumnId&#59;&#10;&#125;</code></pre> | — |
+| [KanbanBoardProps](../entities/KanbanBoardProps.md) | Interface | 52 | — | — |
+| [ColumnId](../entities/ColumnId.md) | Type alias | 61 | `'planned-unassigned' \| 'planned-assigned' \| 'active' \| 'resolved' \| 'closed'` | — |
+| [BoardTaskUpdate](../entities/BoardTaskUpdate.md) | Type alias | 74 | <pre><code>Pick&#60;TaskUpdate&#44; &#39;assignee&#95;id&#39;&#62; &#38; &#123;&#10;    status&#63;&#58; TaskStatus&#59;&#10;&#125;</code></pre> | — |
+| [OwnershipSelection](../entities/OwnershipSelection.md) | Type alias | 78 | <pre><code>&#123;&#10;    task&#58; Task&#59;&#10;    updates&#58; BoardTaskUpdate&#59;&#10;    targetColumn&#58; ColumnId&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

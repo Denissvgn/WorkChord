@@ -1,9 +1,9 @@
 # Authority
 
-**Location:** `backend/app/authority.py:35`
+**Location:** `backend/app/authority.py:37`
 **Kind:** Class
 **Bases:** —
-**Module:** [authority](../modules/authority.md)
+**Module:** [app_authority](../modules/app_authority.md)
 
 **Decorators:** `@dataclass(frozen=True)`
 
@@ -35,12 +35,15 @@ Managed authority combines a durable principal, workspace/project roles, and act
 | `elevated_until` | `datetime \| None` | `None` | — |
 | `local_admin_confirmed` | `bool` | `False` | — |
 | `local_admin` | `bool` | `False` | — |
+| `local_integrity` | `tuple[str, str \| None] \| None` | `None` | — |
 | `admin_read` | `bool` | `False` | — |
 
 ## Methods
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
+| `is_local_person` | `()` | `@property` | A person on a trusted-local workspace: the local browser or a signed-in person. |
+| `no_membership` | `()` | `@property` | An agent on a managed workspace whose principal holds no project role. |
 | `operator` | `()` | `@property` | — |
 | `allows` | `(project_id, action = 'read')` | — | — |
 
@@ -59,8 +62,7 @@ flowchart LR
     n7["_seed (backend/tests/database/test_github_closure_concurrency.py)"]
     n8["_session (backend/tests/database/test_github_closure_concurrency.py)"]
     n9["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
-    n11["test_local_executor_identity_on_review_and_release (backend/tests/test_acceptance_attribution.py)"]
+    n10["as_authority (backend/tests/support/authority.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,8 +73,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
-    n11 --> n0
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/http_authority.md"
     click n2 "../modules/routers_identity.md"
     click n3 "../modules/identity_service.md"
@@ -82,15 +83,14 @@ flowchart LR
     click n7 "../modules/test_github_closure_concurrency.md"
     click n8 "../modules/test_github_closure_concurrency.md"
     click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_acceptance_attribution.md"
-    click n11 "../modules/test_acceptance_attribution.md"
+    click n10 "../modules/support_authority.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [authority](../modules/authority.md) | 2 | `actor_id`, `actor_role`, `admin_read`, `correlation_id`, `elevated_until`, `kind`, `local`, `local_admin`, `local_admin_confirmed`, `principal_id`, `profile_id`, `projects` |
+| [app_authority](../modules/app_authority.md) | 4 | `actor_id`, `actor_role`, `admin_read`, `correlation_id`, `elevated_until`, `kind`, `local`, `local_admin`, `local_admin_confirmed`, `local_integrity`, `principal_id`, `profile_id` |
 
 ### References
 
@@ -106,7 +106,7 @@ flowchart LR
 | `_seed` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `_session` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
-| `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 5 |
-| `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
+| `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
+| `as_authority` | type_reference | [support_authority](../modules/support_authority.md) | — |
 
-> References: showing 12 of 114 logical references; 102 omitted by the 12-row generated summary limit.
+> References: showing 12 of 128 logical references; 116 omitted by the 12-row generated summary limit.

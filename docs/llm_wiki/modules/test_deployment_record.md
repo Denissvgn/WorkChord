@@ -10,6 +10,7 @@ The deployment record names every image, the source and the deployment it replac
 
 | Source | Symbols |
 |--------|---------|
+| `hashlib` | `sha256` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `scripts.server` | `seed_adoption_env`, `write_deployment_record` |
@@ -41,3 +42,7 @@ The deployment record names every image, the source and the deployment it replac
 | `test_seed_copies_durable_values_generates_new_identities_and_never_overwrites` | `(tmp_path, capsys)` | — | — |
 | `test_seed_migrates_an_existing_server_env_in_place` | `(tmp_path, capsys)` | — | — |
 | `test_seed_refuses_incomplete_old_files_and_unknown_settings` | `(tmp_path)` | — | — |
+| `_receipt` | `(tmp_path, **changes)` | — | — |
+| `_stack` | `(tmp_path, monkeypatch)` | — | — |
+| `test_record_names_the_accepted_receipt_and_keeps_the_previous_record_as_replaced` | `(tmp_path, monkeypatch)` | — | — |
+| `test_record_refuses_a_receipt_that_is_not_accepted_or_was_changed` | `(tmp_path, monkeypatch)` | — | — |

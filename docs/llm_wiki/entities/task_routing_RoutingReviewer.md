@@ -28,11 +28,14 @@ flowchart LR
     n0["RoutingReviewer (backend/app/schemas/task_routing.py)"]
     n1["RoutingRung (backend/app/schemas/task_routing.py)"]
     n2["_rung_from (backend/app/services/task_routing_service.py)"]
+    n3["test_a_merged_profile_is_refused_as_a_reviewer (backend/tests/test_profile_merge.py)"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/task_routing.md"
     click n1 "../modules/task_routing.md"
     click n2 "../modules/task_routing_service.md"
+    click n3 "../modules/test_profile_merge.md"
 ```
 
 ### Summary
@@ -52,3 +55,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_rung_from` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
+| `test_a_merged_profile_is_refused_as_a_reviewer` | call | [test_profile_merge](../modules/test_profile_merge.md) | 2 |

@@ -1,6 +1,6 @@
 # GrantableRole
 
-**Location:** `frontend/src/components/settings/AdminMembersPanel.tsx:16`
+**Location:** `frontend/src/components/settings/AdminMembersPanel.tsx:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AdminMembersPanel](../modules/AdminMembersPanel.md)

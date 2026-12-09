@@ -1,6 +1,6 @@
 # AgentTeamStatusResponse
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1142`
+**Location:** `backend/app/schemas/agent_team_setup.py:1152`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -29,6 +29,7 @@ _Auto-generated from `AgentTeamStatusResponse` in `backend/app/schemas/agent_tea
 | `feature_advertised` | `bool` | `feature_advertised` | No | No | `True` | — | — | — |
 | `caller_binding` | `Literal['operator', 'bound', 'unbound']` | `caller_binding` | No | No | `'operator'` | — | — | — |
 | `roster_scope` | `Literal['team', 'workspace', 'none']` | `roster_scope` | No | No | `'workspace'` | — | — | — |
+| `access_notice` | `ProjectAccessNotice \| None` | `access_notice` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -62,7 +63,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `availability`, `blocker_codes`, `caller_binding`, `can_mutate`, `feature_advertised`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `roster_scope`, `runtime_ready`, `schema_version` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `access_notice`, `availability`, `blocker_codes`, `caller_binding`, `can_mutate`, `feature_advertised`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `roster_scope`, `runtime_ready` |
 
 ### Structure
 

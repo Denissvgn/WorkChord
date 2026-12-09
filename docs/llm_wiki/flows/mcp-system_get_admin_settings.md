@@ -2,15 +2,15 @@
 
 **Entry point:** `system_get_admin_settings` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 20 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [admin_read](../modules/admin_read.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -44,29 +44,29 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as RuntimeSettingsService.system_response
     participant p5 as _admin_read_context
-    participant p6 as redact_system_settings
-    participant p7 as _admin_read_payload
-    participant p8 as get_settings
-    participant p9 as redact_admin_read
-    participant p10 as RuntimeSettingsService.app_response
-    participant p11 as RuntimeSettingsService.llm_response
-    participant p12 as command_transaction
-    participant p13 as RuntimeSettingsService.github_response
-    participant p14 as _authenticate_agent_key
-    participant p15 as RuntimeSettingsService.web_intake_response
-    participant p16 as IdentityService.actor_context
-    participant p17 as record_admin_read
-    participant p18 as admin_reader_actor
-    participant p19 as RuntimeSettingsService.resolve
-    participant p20 as AgentService.authenticate
-    participant p21 as RuntimeSettingsService._field_sources
-    participant p22 as require_identity_writes
-    participant p23 as process_reactivation_checks
-    participant p24 as DeliveryDependencyService.reconcile
-    participant p25 as check_pending_prerequisites
-    participant p26 as DiscussionService.enqueue
-    participant p27 as RuntimeSettingsService._definition
-    participant p28 as RuntimeSettingsService.has_secret
+    participant p6 as _structured_tool_error
+    participant p7 as redact_system_settings
+    participant p8 as _admin_read_payload
+    participant p9 as get_settings
+    participant p10 as redact_admin_read
+    participant p11 as RuntimeSettingsService.app_response
+    participant p12 as RuntimeSettingsService.llm_response
+    participant p13 as command_transaction
+    participant p14 as RuntimeSettingsService.github_response
+    participant p15 as _authenticate_agent_key
+    participant p16 as RuntimeSettingsService.web_intake_response
+    participant p17 as IdentityService.actor_context
+    participant p18 as record_admin_read
+    participant p19 as admin_reader_actor
+    participant p20 as RuntimeSettingsService.resolve
+    participant p21 as AgentService.authenticate
+    participant p22 as RuntimeSettingsService._field_sources
+    participant p23 as require_identity_writes
+    participant p24 as process_reactivation_checks
+    participant p25 as DeliveryDependencyService.reconcile
+    participant p26 as check_pending_prerequisites
+    participant p27 as DiscussionService.enqueue
+    participant p28 as RuntimeSettingsService._definition
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _admin_read_call
@@ -74,36 +74,36 @@ sequenceDiagram
     p1->>p3: enforce_mcp_access
     p2->>p4: RuntimeSettingsService.system_response
     p1->>p5: _admin_read_context
-    p2->>p6: redact_system_settings
-    p2->>p7: _admin_read_payload
-    p3->>p8: get_settings
-    p7->>p9: redact_admin_read
-    p4->>p10: RuntimeSettingsService.app_response
-    p4->>p11: RuntimeSettingsService.llm_response
-    p5->>p12: command_transaction
-    p4->>p13: RuntimeSettingsService.github_response
-    p5->>p14: _authenticate_agent_key
-    p4->>p15: RuntimeSettingsService.web_intake_response
-    p5->>p16: IdentityService.actor_context
-    p5->>p17: record_admin_read
-    p5->>p18: admin_reader_actor
-    p10->>p19: RuntimeSettingsService.resolve
-    p14->>p20: AgentService.authenticate
-    p10->>p21: RuntimeSettingsService._field_sources
-    p16->>p22: require_identity_writes
-    p12->>p23: process_reactivation_checks
-    p12->>p24: DeliveryDependencyService.reconcile
-    p12->>p25: check_pending_prerequisites
-    p12->>p26: DiscussionService.enqueue
-    p19->>p27: RuntimeSettingsService._definition
-    p21->>p28: RuntimeSettingsService.has_secret
+    p1->>p6: _structured_tool_error
+    p2->>p7: redact_system_settings
+    p2->>p8: _admin_read_payload
+    p3->>p9: get_settings
+    p8->>p10: redact_admin_read
+    p4->>p11: RuntimeSettingsService.app_response
+    p4->>p12: RuntimeSettingsService.llm_response
+    p5->>p13: command_transaction
+    p4->>p14: RuntimeSettingsService.github_response
+    p5->>p15: _authenticate_agent_key
+    p4->>p16: RuntimeSettingsService.web_intake_response
+    p5->>p17: IdentityService.actor_context
+    p5->>p18: record_admin_read
+    p5->>p19: admin_reader_actor
+    p11->>p20: RuntimeSettingsService.resolve
+    p15->>p21: AgentService.authenticate
+    p11->>p22: RuntimeSettingsService._field_sources
+    p17->>p23: require_identity_writes
+    p13->>p24: process_reactivation_checks
+    p13->>p25: DeliveryDependencyService.reconcile
+    p13->>p26: check_pending_prerequisites
+    p13->>p27: DiscussionService.enqueue
+    p20->>p28: RuntimeSettingsService._definition
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, reader)
 ```
 
-> Call sequence diagram shows 30 of 422 interactions; 392 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 429 interactions; 399 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 158 (157 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 159 (158 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 130 groups; 122 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 132 groups; 124 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 157; effect analysis evaluated: 105, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 158; effect analysis evaluated: 106, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 107 source steps with known totals: observed: 429, emitted: 420, omitted: 9. Unavailable totals are excluded.
+Collector observations for 108 source steps with known totals: observed: 438, emitted: 428, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -207,8 +207,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_settings | _admin_read_call | 3016 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 401 | `enforce_mcp_access(None)` |
+| system_get_admin_settings | _admin_read_call | 3059 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 422 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

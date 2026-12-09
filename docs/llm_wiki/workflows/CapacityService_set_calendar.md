@@ -1,7 +1,7 @@
 # CapacityService_set_calendar
 
 **Entry point:** `capacity_service.CapacityService.set_calendar`
-**Modules involved:** [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [calendar_service](../modules/calendar_service.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [models_capacity](../modules/models_capacity.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [calendar_rules](../modules/calendar_rules.md), [calendar_service](../modules/calendar_service.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [models_capacity](../modules/models_capacity.md)
 
 ## Sequence
 
@@ -11,7 +11,7 @@
 3. `calendar_service.CalendarService.selected_years`
 4. `calendar_service.CalendarService`
 5. `commands.PlanningConflict`
-6. `authority.internal_authority`
+6. `app_authority.internal_authority`
 7. `commands.PlanningConflict`
 8. `calendar_rules.AnnualCalendars`
 9. `commands.PlanningConflict`
@@ -20,7 +20,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [calendar_service](../modules/calendar_service.md)
 - [capacity_service](../modules/capacity_service.md)

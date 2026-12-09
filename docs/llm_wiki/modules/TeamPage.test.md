@@ -12,8 +12,9 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../components/team/directoryModel` | `CONTACT_WINDOW_MS` | — | compiler-dependent |
 | `../features/identity/identityService` | `identityService` | — | compiler-dependent |
+| `../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../test/adminSession` | `grantTestAdmin`, `revokeTestAdmin`, `testAdminIdentity` | — | compiler-dependent |
-| `../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
+| `../test/identityFixtures` | `localIdentity`, `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus` | Declaration | erased |
@@ -39,43 +40,47 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/team/directoryModel.ts"]
     n1["frontend/src/features/identity/identityService.ts"]
-    n2["frontend/src/pages/TeamPage.test.tsx"]
-    n3["frontend/src/pages/TeamPage.tsx"]
-    n4["frontend/src/test/adminSession.ts"]
-    n5["frontend/src/test/identityFixtures.ts"]
-    n6["frontend/src/test/pageChrome.ts"]
-    n7["frontend/src/test/renderWithProviders.tsx"]
-    n8["frontend/src/types/agent.ts"]
-    n9["frontend/src/types/team.ts"]
-    n10["frontend/src/utils/agentAccess.ts"]
-    n0 --> n8
+    n2["frontend/src/i18n/i18n.ts"]
+    n3["frontend/src/pages/TeamPage.test.tsx"]
+    n4["frontend/src/pages/TeamPage.tsx"]
+    n5["frontend/src/test/adminSession.ts"]
+    n6["frontend/src/test/identityFixtures.ts"]
+    n7["frontend/src/test/pageChrome.ts"]
+    n8["frontend/src/test/renderWithProviders.tsx"]
+    n9["frontend/src/types/agent.ts"]
+    n10["frontend/src/types/team.ts"]
+    n11["frontend/src/utils/agentAccess.ts"]
     n0 --> n9
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n8
-    n2 --> n9
-    n2 --> n10
-    n4 --> n1
-    n4 --> n5
+    n0 --> n10
+    n3 --> n0
+    n3 --> n1
+    n3 --> n2
+    n3 --> n4
+    n3 --> n5
+    n3 --> n6
+    n3 --> n7
+    n3 --> n8
+    n3 --> n9
+    n3 --> n10
+    n3 --> n11
     n5 --> n1
-    n7 --> n1
-    n7 --> n4
+    n5 --> n6
+    n6 --> n1
+    n8 --> n1
+    n8 --> n2
+    n8 --> n5
     click n0 "../modules/directoryModel.md"
     click n1 "../modules/identityService.md"
-    click n2 "../modules/TeamPage.test.md"
-    click n3 "../modules/TeamPage.md"
-    click n4 "../modules/adminSession.md"
-    click n5 "../modules/identityFixtures.md"
-    click n6 "../modules/pageChrome.md"
-    click n7 "../modules/renderWithProviders.md"
-    click n8 "../modules/types_agent.md"
-    click n9 "../modules/types_team.md"
-    click n10 "../modules/agentAccess.md"
+    click n2 "../modules/i18n.md"
+    click n3 "../modules/TeamPage.test.md"
+    click n4 "../modules/TeamPage.md"
+    click n5 "../modules/adminSession.md"
+    click n6 "../modules/identityFixtures.md"
+    click n7 "../modules/pageChrome.md"
+    click n8 "../modules/renderWithProviders.md"
+    click n9 "../modules/types_agent.md"
+    click n10 "../modules/types_team.md"
+    click n11 "../modules/agentAccess.md"
 ```
 
 ### Internal neighbors
@@ -84,6 +89,7 @@ flowchart LR
 |---|---|
 | Outbound | [directoryModel](../modules/directoryModel.md) |
 | Outbound | [identityService](../modules/identityService.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [TeamPage](../modules/TeamPage.md) |
 | Outbound | [adminSession](../modules/adminSession.md) |
 | Outbound | [identityFixtures](../modules/identityFixtures.md) |

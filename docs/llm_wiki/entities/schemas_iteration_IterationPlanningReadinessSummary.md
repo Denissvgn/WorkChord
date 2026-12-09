@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:209`
+**Location:** `backend/app/schemas/iteration.py:225`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -34,7 +34,7 @@ Compact planning inputs used by persistent navigation.
 | `undispatchable_agent_rows` | `list[UndispatchableAgentRow]` | `undispatchable_agent_rows` | No | No | factory: `list` | — | — | — |
 | `dispatch_team_key` | `str \| None` | `dispatch_team_key` | No | Yes | `None` | — | — | — |
 | `quota_utilization` | `list[QuotaUtilization]` | `quota_utilization` | No | No | factory: `list` | — | — | — |
-| `supplier_quota_issues` | `list[dict]` | `supplier_quota_issues` | No | No | factory: `list` | — | — | — |
+| `supplier_quota_issues` | `list[SupplierQuotaIssue]` | `supplier_quota_issues` | No | No | factory: `list` | — | — | — |
 | `has_schedule` | `bool` | `has_schedule` | Yes | No | — | — | — | — |
 | `risk_count` | `int` | `risk_count` | Yes | No | — | — | — | — |
 | `inverted_dependencies` | `list[InvertedDependency]` | `inverted_dependencies` | No | No | factory: `list` | — | — | — |

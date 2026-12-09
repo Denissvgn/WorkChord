@@ -2,14 +2,15 @@
 
 **Entry point:** `agent_get_supplier_quota` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 18 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -19,6 +20,7 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [supplier_run_service](../modules/supplier_run_service.md)
@@ -40,66 +42,66 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as _agent_context
     participant p5 as read_access
-    participant p6 as SupplierQuotaService.get_account
-    participant p7 as SupplierQuotaService.list_accounts
-    participant p8 as get_settings
-    participant p9 as SupplierQuotaService.account_view
-    participant p10 as command_transaction
-    participant p11 as _authenticate_agent_key
-    participant p12 as _require_scope_requirement
-    participant p13 as IdentityService.actor_context
-    participant p14 as require_scope
-    participant p15 as AgentService.authenticate
-    participant p16 as require_identity_writes
-    participant p17 as process_reactivation_checks
-    participant p18 as SupplierQuotaService._state_view
-    participant p19 as DeliveryDependencyService.reconcile
-    participant p20 as check_pending_prerequisites
-    participant p21 as SupplierLimitService.view
-    participant p22 as SupplierQuotaService.session_limit
-    participant p23 as DiscussionService.enqueue
-    participant p24 as SupplierQuotaService._worker_view
-    participant p25 as actor_has_scope
-    participant p26 as next_instance
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as _refuse_open_prerequisites
+    participant p6 as db_project_access_notice
+    participant p7 as SupplierQuotaService.get_account
+    participant p8 as _structured_tool_error
+    participant p9 as SupplierQuotaService.list_accounts
+    participant p10 as get_settings
+    participant p11 as project_access_notice
+    participant p12 as SupplierQuotaService.account_view
+    participant p13 as command_transaction
+    participant p14 as _authenticate_agent_key
+    participant p15 as _require_scope_requirement
+    participant p16 as IdentityService.actor_context
+    participant p17 as with_next_step
+    participant p18 as require_scope
+    participant p19 as AgentService.authenticate
+    participant p20 as require_quota_report_scope
+    participant p21 as require_identity_writes
+    participant p22 as process_reactivation_checks
+    participant p23 as SupplierQuotaService._state_view
+    participant p24 as DeliveryDependencyService.reconcile
+    participant p25 as check_pending_prerequisites
+    participant p26 as SupplierLimitService.view
+    participant p27 as SupplierQuotaService.session_limit
+    participant p28 as DiscussionService.enqueue
     participant p29 as ToolError
-    participant p30 as func
+    participant p30 as db.info.get (backend/app/mcp_agent_tools.py:get_supplier_quota)
     p0->>p1: _tool_call
     p0->>p2: get_supplier_quota
     p1->>p3: enforce_mcp_access
     p1->>p4: _agent_context
     p2->>p5: read_access
-    p2->>p6: SupplierQuotaService.get_account
-    p2->>p7: SupplierQuotaService.list_accounts
-    p3->>p8: get_settings
-    p6->>p9: SupplierQuotaService.account_view
-    p4->>p10: command_transaction
-    p4->>p11: _authenticate_agent_key
-    p4->>p12: _require_scope_requirement
-    p4->>p13: IdentityService.actor_context
-    p12->>p14: require_scope
-    p11->>p15: AgentService.authenticate
-    p13->>p16: require_identity_writes
-    p10->>p17: process_reactivation_checks
-    p9->>p18: SupplierQuotaService._state_view
-    p10->>p19: DeliveryDependencyService.reconcile
-    p10->>p20: check_pending_prerequisites
-    p9->>p21: SupplierLimitService.view
-    p9->>p22: SupplierQuotaService.session_limit
-    p10->>p23: DiscussionService.enqueue
-    p9->>p24: SupplierQuotaService._worker_view
-    p14->>p25: actor_has_scope
-    p18->>p26: next_instance
-    p17->>p27: ReactivationService.evaluate_waiting
-    p20->>p28: _refuse_open_prerequisites
+    p1->>p6: db_project_access_notice
+    p2->>p7: SupplierQuotaService.get_account
+    p1->>p8: _structured_tool_error
+    p2->>p9: SupplierQuotaService.list_accounts
+    p3->>p10: get_settings
+    p6->>p11: project_access_notice
+    p7->>p12: SupplierQuotaService.account_view
+    p4->>p13: command_transaction
+    p4->>p14: _authenticate_agent_key
+    p4->>p15: _require_scope_requirement
+    p4->>p16: IdentityService.actor_context
+    p11->>p17: with_next_step
+    p15->>p18: require_scope
+    p14->>p19: AgentService.authenticate
+    p15->>p20: require_quota_report_scope
+    p16->>p21: require_identity_writes
+    p13->>p22: process_reactivation_checks
+    p12->>p23: SupplierQuotaService._state_view
+    p13->>p24: DeliveryDependencyService.reconcile
+    p13->>p25: check_pending_prerequisites
+    p12->>p26: SupplierLimitService.view
+    p12->>p27: SupplierQuotaService.session_limit
+    p13->>p28: DiscussionService.enqueue
     p1-->>p29: ToolError(_structured_tool_error(...))
-    p1-->>p30: func(db, actor)
+    p2-->>p30: db.info.get (backend/app/mcp_agent_tools.py:get_supplier_quota)('authority')
 ```
 
-> Call sequence diagram shows 30 of 448 interactions; 418 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 469 interactions; 439 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 204 (203 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 111 (110 omitted); unresolved 1 of 208 (207 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 142 groups; 134 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 156 groups; 148 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 141; effect analysis evaluated: 106, partial: 2, unavailable: 33. Counts include steps omitted from the displayed trace.
+Source steps: 151; effect analysis evaluated: 115, partial: 2, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 524, emitted: 507, omitted: 17. Unavailable totals are excluded.
+Collector observations for 117 source steps with known totals: observed: 565, emitted: 547, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,8 +205,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_supplier_quota | _tool_call | 533 | `_tool_call(QUOTA_READ_SCOPES, ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_get_supplier_quota | _tool_call | 556 | `_tool_call(QUOTA_READ_SCOPES, ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

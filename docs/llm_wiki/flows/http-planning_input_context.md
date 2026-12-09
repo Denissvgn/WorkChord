@@ -24,16 +24,14 @@ sequenceDiagram
     participant p10 as (…).mappings().first
     participant p11 as (…).mappings (backend/app/services/plan…:observe_planning_input, 3)
     participant p12 as db.execute
-    participant p13 as str
-    participant p14 as select(…).where (backend/app/services/plan…:observe_planning_input, 3)
-    participant p15 as select
+    participant p13 as select(…).where (backend/app/services/plan…:observe_planning_input, 3)
+    participant p14 as select
+    participant p15 as str
     participant p16 as dict
     participant p17 as (…).all
     participant p18 as db.scalars
     participant p19 as select(…).where(…).order_by (backend/app/services/plan…:observe_planning_input, 3)
     participant p20 as select(…).where (backend/app/services/plan…:observe_planning_input, 4)
-    participant p21 as (…).mappings().all (backend/app/services/plan…:observe_planning_input, 2)
-    participant p22 as (…).mappings (backend/app/services/plan…:observe_planning_input, 2)
     p0->>p1: observe_planning_input
     p0->>p2: domain_result
     p1->>p3: PlanningInputUnavailable
@@ -47,36 +45,36 @@ sequenceDiagram
     p1-->>p10: (…).mappings().first
     p2-->>p8: exc.detail
     p1-->>p11: (…).mappings (backend/app/services/plan…:observe_planning_input, 3)
-    p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail=str(...))
+    p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(422, detail=exc.detail(...))
     p1-->>p12: db.execute(...)
-    p2-->>p13: str(exc)
-    p1-->>p14: select(…).where (backend/app/services/plan…:observe_planning_input, 3)(...)
+    p2-->>p8: exc.detail
+    p1-->>p13: select(…).where (backend/app/services/plan…:observe_planning_input, 3)(...)
+    p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail=str(...))
+    p1-->>p14: select(...)
+    p2-->>p15: str(exc)
     p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(422, detail=[...])
-    p1-->>p15: select(...)
-    p2-->>p13: str(exc)
-    p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail='Task not found or inaccessible')
     p1-->>p16: dict(row)
+    p2-->>p15: str(exc)
     p1-->>p9: list(...)
+    p2-->>p7: HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail='Task not found or inaccessible')
     p1-->>p17: (…).all
     p1-->>p18: db.scalars(...)
     p1-->>p19: select(…).where(…).order_by (backend/app/services/plan…:observe_planning_input, 3)(annual.calendar_id)
     p1-->>p20: select(…).where (backend/app/services/plan…:observe_planning_input, 4)(...)
-    p1-->>p15: select(annual.calendar_id)
-    p1-->>p21: (…).mappings().all (backend/app/services/plan…:observe_planning_input, 2)
-    p1-->>p22: (…).mappings (backend/app/services/plan…:observe_planning_input, 2)
+    p1-->>p14: select(annual.calendar_id)
 ```
 
-> Call sequence diagram shows 30 of 64 interactions; 34 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 66 interactions; 36 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 24 (11 omitted); unresolved 13 of 32 (19 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 14 of 25 (11 omitted); unresolved 12 of 33 (21 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/planning_input_context.py:observe_planning_input` | 13 | - | unresolved | 19 |
-| `backend/app/services/planning_input_context.py:observe_planning_input` | 13 | - | external | 11 |
-| `backend/app/services/planning_input_context.py:observe_planning_input` | 13 | [backend/app/commands.py](../modules/commands.md) | internal | 4 |
+| `backend/app/services/planning_input_context.py:observe_planning_input` | 15 | - | unresolved | 21 |
+| `backend/app/services/planning_input_context.py:observe_planning_input` | 15 | - | external | 11 |
+| `backend/app/services/planning_input_context.py:observe_planning_input` | 15 | [backend/app/commands.py](../modules/commands.md) | internal | 4 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -89,7 +87,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 9; effect analysis evaluated: 3, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 20, emitted: 20, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 21, emitted: 21, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -98,13 +96,13 @@ Collector observations for 3 source steps with known totals: observed: 20, emitt
 |---|---|---|---|---:|---:|---:|
 | `planning_input_context` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `HTTPException (backend/app/routers/task_….py:planning_input_context)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -119,7 +117,7 @@ flowchart LR
     s6["6. HTTPException (backend/app/routers/task_domain.py:domain_result)"]
     s7["7. exc.detail"]
     s8["8. HTTPException (backend/app/routers/task_domain.py:domain_result)"]
-    s9["9. str"]
+    s9["9. exc.detail"]
     s10["10. HTTPException (backend/app/routers/task_domain.py:domain_result)"]
     s11["11. str"]
     s12["12. HTTPException (backend/app/routers/task_domain.py:domain_result)"]
@@ -129,11 +127,11 @@ flowchart LR
     s3 -. "exc.detail(data not statically known)" .-> s5
     s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(409, detail=exc.detail(...))" .-> s6
     s3 -. "exc.detail(data not statically known)" .-> s7
-    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail=str(...))" .-> s8
-    s3 -. "str(exc)" .-> s9
-    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(422, detail=[...])" .-> s10
+    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(422, detail=exc.detail(...))" .-> s8
+    s3 -. "exc.detail(data not statically known)" .-> s9
+    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail=str(...))" .-> s10
     s3 -. "str(exc)" .-> s11
-    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(404, detail='Task not found or inaccessible')" .-> s12
+    s3 -. "HTTPException (backend/app/routers/task_domain.py:domain_result)(422, detail=[...])" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s3 "../modules/routers_task_domain.md"
 ```
@@ -144,13 +142,13 @@ flowchart LR
 |---|---|---|---|---|
 | `planning_input_context` | `kind: Literal['calendar', 'project', 'iteration', 'profile', 'member', 'vacation']`, `resource_id: int`, `db: DB`, `creating_member: bool` | - | - | `...` |
 | `HTTPException (backend/app/routers/task_….py:planning_input_context)` | - | - | - | - |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
-| `str` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `str` | - | - | - | - |
 | `HTTPException (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
@@ -161,15 +159,15 @@ flowchart LR
 |---|---|---:|---|
 | planning_input_context | HTTPException (backend/app/routers/task_….py:planning_input_context) | 38 | `HTTPException(422, detail='Use a positive planning resource identity and a supported member-create context.')` |
 | planning_input_context | domain_result | 40 | `domain_result(observe_planning_input(...))` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 69 | `HTTPException(422, detail=[...])` |
 
 ### Boundary effects
 
@@ -180,13 +178,14 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `planning_input_context` | `HTTPException` | 38 |
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `planning_input_context` | `first 12 steps` | 0 |
 
 ## Behavior

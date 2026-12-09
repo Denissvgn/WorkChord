@@ -2,12 +2,12 @@
 
 **Entry point:** `explain_schedule` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 4 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 4 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -69,7 +69,7 @@ sequenceDiagram
     p8->>p15: MaintenanceModeError
     p0-->>p16: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p17: db.get (backend/app/routers/llm.py:explain_schedule)(Iteration, iteration_id)
-    p0-->>p18: scheduler_service.schedule_iteration(iteration_id)
+    p0-->>p18: scheduler_service.schedule_iteration(iteration_id, commit=False)
     p0-->>p16: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p19: llm_service.explain_schedule(decisions=schedule_result.decisions, workload_issues=schedule_result.workload_issues, detail_level=request.detail_level)
     p1-->>p20: db.info.get (backend/app/authority.py:require_project)('authority')
@@ -92,13 +92,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 4 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/identity_service.py:local_work_profile` | 21 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 4 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 22 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:local_work_profile` | 21 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 18 | - | external | 2 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 18 | - | unresolved | 8 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 18 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 18 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/identity_service.py:require_identity_writes` | 31 | [backend/app/config.py](../modules/config.md) | internal | 2 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -156,13 +156,13 @@ flowchart LR
     s4 -. "authority.allows(project_id, action)" .-> s9
     s4 -->|"AuthorityError(data not statically known)"| s10
     s1 -->|"SchedulerService(db)"| s11
-    s1 -. "scheduler_service.schedule_iteration(iteration_id)" .-> s12
+    s1 -. "scheduler_service.schedule_iteration(iteration_id, commit=False)" .-> s12
     click s1 "../modules/routers_llm.md"
-    click s4 "../modules/authority.md"
+    click s4 "../modules/app_authority.md"
     click s6 "../modules/config.md"
     click s7 "../modules/config.md"
-    click s8 "../modules/authority.md"
-    click s10 "../modules/authority.md"
+    click s8 "../modules/app_authority.md"
+    click s10 "../modules/app_authority.md"
     click s11 "../modules/scheduler_service.md"
 ```
 
@@ -187,17 +187,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| explain_schedule | db.get (backend/app/routers/llm.py:explain_schedule) | 300 | `db.get(Iteration, iteration_id)` |
-| explain_schedule | HTTPException | 302 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| explain_schedule | require_project | 307 | `require_project(db, project_id, 'edit')` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| explain_schedule | db.get (backend/app/routers/llm.py:explain_schedule) | 301 | `db.get(Iteration, iteration_id)` |
+| explain_schedule | HTTPException | 303 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| explain_schedule | require_project | 308 | `require_project(db, project_id, 'edit')` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
-| explain_schedule | SchedulerService | 309 | `SchedulerService(db)` |
-| explain_schedule | scheduler_service.schedule_iteration | 310 | `scheduler_service.schedule_iteration(iteration_id)` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| explain_schedule | SchedulerService | 312 | `SchedulerService(db)` |
+| explain_schedule | scheduler_service.schedule_iteration | 313 | `scheduler_service.schedule_iteration(iteration_id, commit=False)` |
 
 ### Boundary effects
 
@@ -207,11 +207,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `explain_schedule` | `db.get` | 300 |
-| external_call | `explain_schedule` | `HTTPException` | 302 |
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
-| unresolved_call | `explain_schedule` | `scheduler_service.schedule_iteration` | 310 |
+| unresolved_call | `explain_schedule` | `db.get` | 301 |
+| external_call | `explain_schedule` | `HTTPException` | 303 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `explain_schedule` | `scheduler_service.schedule_iteration` | 313 |
 | step_limit | `explain_schedule` | `first 12 steps` | 0 |
 
 ## Behavior

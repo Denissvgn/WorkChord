@@ -2,7 +2,7 @@
 
 **Entry point:** `personal_notification_deliveries` (`http`)
 **Source:** [routers_discussion](../modules/routers_discussion.md)
-**Modules touched:** [authority](../modules/authority.md), [discussion_service](../modules/discussion_service.md), [routers_discussion](../modules/routers_discussion.md), [routers_task_domain](../modules/routers_task_domain.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [discussion_service](../modules/discussion_service.md), [routers_discussion](../modules/routers_discussion.md), [routers_task_domain](../modules/routers_task_domain.md)
 
 ## Call sequence
 
@@ -22,9 +22,9 @@ sequenceDiagram
     participant p8 as select(…).join(…).where
     participant p9 as select(…).join
     participant p10 as select
-    participant p11 as str
-    participant p12 as OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…Service.delivery_status, 1)
-    participant p13 as OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…ionService.delivery_status)
+    participant p11 as OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…Service.delivery_status, 1)
+    participant p12 as OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…ionService.delivery_status)
+    participant p13 as str
     participant p14 as (…).all
     participant p15 as self.db.execute
     participant p16 as query.order_by(…).limit
@@ -43,17 +43,19 @@ sequenceDiagram
     p2-->>p8: select(…).join(…).where(..., ..., ...)
     p1-->>p6: exc.detail
     p2-->>p9: select(…).join(Task, ...)
-    p1-->>p4: HTTPException(404, detail=str(...))
+    p1-->>p4: HTTPException(422, detail=exc.detail(...))
     p2-->>p10: select(OutboundWebhookDelivery, Task.title)
-    p1-->>p11: str(exc)
-    p2-->>p12: OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…Service.delivery_status, 1)
-    p1-->>p4: HTTPException(422, detail=[...])
-    p2-->>p13: OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…ionService.delivery_status)
-    p1-->>p11: str(exc)
+    p1-->>p6: exc.detail
+    p2-->>p11: OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…Service.delivery_status, 1)
+    p1-->>p4: HTTPException(404, detail=str(...))
+    p2-->>p12: OutboundWebhookDelivery.payload_json[…].as_integer (backend/app/services/disc…ionService.delivery_status)
+    p1-->>p13: str(exc)
     p2-->>p14: (…).all
-    p1-->>p4: HTTPException(404, detail='Task not found or inaccessible')
+    p1-->>p4: HTTPException(422, detail=[...])
     p2-->>p15: self.db.execute(...)
+    p1-->>p13: str(exc)
     p2-->>p16: query.order_by(…).limit(...)
+    p1-->>p4: HTTPException(404, detail='Task not found or inaccessible')
     p2-->>p17: query.order_by(OutboundWebhookDelivery.id)
     p2-->>p18: len(rows)
     p2-->>p18: len(rows)
@@ -61,9 +63,9 @@ sequenceDiagram
     p5->>p20: AuthorityError
 ```
 
-> Call sequence diagram shows 27 of 27 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 29 of 29 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 11 (0 omitted); unresolved 11 of 11 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 12 (0 omitted); unresolved 12 of 12 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -76,7 +78,7 @@ sequenceDiagram
 
 Source steps: 6; effect analysis evaluated: 4, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 4 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 15, emitted: 15, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -84,7 +86,9 @@ Collector observations for 4 source steps with known totals: observed: 14, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `personal_notification_deliveries` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -93,8 +97,6 @@ Collector observations for 4 source steps with known totals: observed: 14, emitt
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `DiscussionService.delivery_status` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 
 ```mermaid
 flowchart LR
@@ -105,25 +107,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str"]
     s11["11. HTTPException"]
-    s12["12. DiscussionService.delivery_status"]
+    s12["12. str"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"DiscussionService.delivery_status(after_id=after_id, limit=limit)"| s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_discussion.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/discussion_service.md"
 ```
 
 ### Step data
@@ -131,7 +132,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `personal_notification_deliveries` | `db: DiscussionDatabase`, `after_id: int`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -140,24 +143,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `DiscussionService.delivery_status` | `after_id`, `limit` | `OutboundWebhookDelivery`, `SUPPRESSED_DELIVERY_ERRORS` | - | `{...}` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | personal_notification_deliveries | domain_result | 80 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| personal_notification_deliveries | DiscussionService.delivery_status | 80 | `DiscussionService(db).delivery_status(after_id=after_id, limit=limit)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 69 | `str(exc)` |
 
 ### Boundary effects
 
@@ -167,13 +168,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `personal_notification_deliveries` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -10,8 +10,9 @@ _Auto-generated from `frontend/src/components/capacity/TeamList.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../../types/team` | `TeamMember` | Declaration | erased |
+| `../../types/team` | `CapacityAdjustment`, `TeamMember` | Declaration | erased |
 | `../iteration/IterationCapacityLine` | `IterationCapacityLine` | — | compiler-dependent |
 | `./TeamList` | `TeamList` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `within` | — | compiler-dependent |
@@ -34,18 +35,22 @@ flowchart LR
     n0["frontend/src/components/capacity/TeamList.test.tsx"]
     n1["frontend/src/components/capacity/TeamList.tsx"]
     n2["frontend/src/components/iteration/IterationCapacityLine.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/team.ts"]
+    n3["frontend/src/i18n/i18n.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/team.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
-    n1 --> n4
+    n0 --> n5
+    n1 --> n5
+    n4 --> n3
     click n0 "../modules/TeamList.test.md"
     click n1 "../modules/TeamList.md"
     click n2 "../modules/IterationCapacityLine.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_team.md"
+    click n3 "../modules/i18n.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_team.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +59,7 @@ flowchart LR
 |---|---|
 | Outbound | [TeamList](../modules/TeamList.md) |
 | Outbound | [IterationCapacityLine](../modules/IterationCapacityLine.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_team](../modules/types_team.md) |
 

@@ -19,6 +19,7 @@ _Auto-generated from `backend/app/database.py`._
 | `collections.abc` | `AsyncGenerator` |
 | `fastapi` | `Request` |
 | `pydantic` | `TypeAdapter`, `ValidationError` |
+| `re` | `re` |
 | `sqlalchemy` | `event` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession`, `create_async_engine`, `async_sessionmaker` |
 | `sqlalchemy.orm` | `DeclarativeBase` |
@@ -43,7 +44,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (128) |
+| Inbound | `backend` (132) |
 | Inbound | `scripts` (3) |
 | Outbound | `backend` (6) |
 
@@ -53,13 +54,13 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 135 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 139 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Base](../entities/Base.md) | 37 | `DeclarativeBase` | Base class for all models. |
+| [Base](../entities/Base.md) | 38 | `DeclarativeBase` | Base class for all models. |
 
 ## Functions
 

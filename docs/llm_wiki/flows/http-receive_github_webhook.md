@@ -2,11 +2,11 @@
 
 **Entry point:** `receive_github_webhook` (`http`)
 **Source:** [routers_github](../modules/routers_github.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [language_service](../modules/language_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [language_service](../modules/language_service.md), and 3 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [language_service](../modules/language_service.md)

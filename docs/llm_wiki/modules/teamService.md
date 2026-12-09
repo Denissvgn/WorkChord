@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/services/teamService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../types/team` | `MemberCapacity`, `MemberWorkload`, `TeamMember`, `TeamMemberCreate`, `TeamMemberOption`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `Vacation`, `VacationCreate`, `VacationImportResponse` | Declaration | erased |
+| `../types/team` | `MemberCapacity`, `MemberWorkload`, `TeamMember`, `TeamMemberCreate`, `TeamMemberOption`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `Vacation`, `VacationCreate`, `VacationImportResponse` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 | `./planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
 | `./planningInputService` | `revisionHeaders` | — | compiler-dependent |
@@ -42,7 +42,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (34) |
+| Inbound | `frontend` (35) |
 | Outbound | `frontend` (3) |
 
-> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

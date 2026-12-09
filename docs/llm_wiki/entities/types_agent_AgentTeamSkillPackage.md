@@ -1,6 +1,6 @@
 # AgentTeamSkillPackage
 
-**Location:** `frontend/src/types/agent.ts:866`
+**Location:** `frontend/src/types/agent.ts:881`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

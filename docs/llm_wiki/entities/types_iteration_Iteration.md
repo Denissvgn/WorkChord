@@ -100,4 +100,4 @@ flowchart LR
 | `planProgressPlacement.test` | import | [planProgressPlacement.test](../modules/planProgressPlacement.test.md) | — |
 | `ScopeBar` | import | [ScopeBar](../modules/ScopeBar.md) | — |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 46 logical references; 34 omitted by the 12-row generated summary limit.

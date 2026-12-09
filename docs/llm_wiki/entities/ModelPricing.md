@@ -14,6 +14,7 @@ Prices per million tokens in one currency.
 | Method | Scope | Fields | Mode | Options |
 |--------|-------|--------|------|---------|
 | `order_cliffs` | field | cliffs | after | — |
+| `check_window` | model | — | after | — |
 
 ## Attributes
 
@@ -24,6 +25,7 @@ Prices per million tokens in one currency.
 | `output_per_million` | `_CardPrice` | `output_per_million` | Yes | No | — | — | — | — |
 | `cached_input_per_million` | `_CardPrice \| None` | `cached_input_per_million` | No | Yes | `None` | — | — | — |
 | `effective_date` | `date \| None` | `effective_date` | No | Yes | `None` | — | — | — |
+| `effective_until` | `date \| None` | `effective_until` | No | Yes | `None` | — | — | Last day these prices apply, such as the end of a promotion; null when no end is known. |
 | `cliffs` | `list[ModelPriceCliff]` | `cliffs` | No | No | factory: `list` | max_length=10 | — | — |
 
 ## Methods
@@ -31,6 +33,7 @@ Prices per million tokens in one currency.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `order_cliffs` | `(value: list[ModelPriceCliff]) -> list[ModelPriceCliff]` | `@field_validator('cliffs')`, `@classmethod` | — |
+| `check_window` | `() -> Self` | `@model_validator(mode='after')` | — |
 
 ## Relationships
 
@@ -48,7 +51,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_model_card](../modules/schemas_model_card.md) | 1 | `cached_input_per_million`, `cliffs`, `currency`, `effective_date`, `input_per_million`, `output_per_million` |
+| [schemas_model_card](../modules/schemas_model_card.md) | 2 | `cached_input_per_million`, `cliffs`, `currency`, `effective_date`, `effective_until`, `input_per_million`, `output_per_million` |
 
 ### Structure
 

@@ -11,8 +11,10 @@ verified as merged is kept as a pending approval of the exact submitted candidat
 (see ``merge_approval_service``). While that approval still describes the work, the
 prerequisite is *accepted, awaiting merge*:
 
-- a dependant may start on it, also where a delivery prerequisite would otherwise
-  need the prerequisite closed and accepted;
+- on an assigned agent verifier's approval a dependant may start on it, also where a
+  delivery prerequisite would otherwise need the prerequisite closed and accepted; a
+  person's or operator's approval lets it start only once the merge is verified and
+  the prerequisite closed;
 - starting records which prerequisites were accepted but not merged, with the
   approval each start relied on;
 - no dependant can be accepted until its prerequisites are closed;
@@ -34,7 +36,7 @@ prerequisite is *accepted, awaiting merge*:
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.gantt` | `GanttTask` |
 | `app.schemas.task` | `TaskResponse`, `TaskResponse` |
-| `app.services.merge_approval_service` | `stale_reasons` |
+| `app.services.merge_approval_service` | `start_eligible`, `stale_reasons` |
 | `functools` | `functools` |
 | `json` | `json` |
 | `pydantic` | `BaseModel` |
@@ -60,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (15) |
 | Outbound | `backend` (10) |
 
 ### External packages
@@ -69,22 +71,23 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [PrerequisitesNotClosed](../entities/PrerequisitesNotClosed.md) | 174 | `ValueError` | Accepting work refused while prerequisites it links to are still open. |
+| [PrerequisitesNotClosed](../entities/PrerequisitesNotClosed.md) | 183 | `ValueError` | Accepting work refused while prerequisites it links to are still open. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_latest_approvals` | *(async)* `(db, task_ids: Iterable[int]) -> dict[int, TaskMergeApproval]` | — | — |
+| `start_eligible` | `(approval: Optional[TaskMergeApproval]) -> bool` | — | — |
 | `_current` | *(async)* `(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]` | — | — |
-| `awaiting_merge_approval` | *(async)* `(db, task: Task) -> Optional[TaskMergeApproval]` | — | The pending approval that keeps this task accepted, awaiting merge; None otherwise. |
-| `awaiting_merge_approvals` | *(async)* `(db, tasks: Iterable[Task]) -> dict[int, TaskMergeApproval]` | — | The current awaiting-merge approval of each given task that has one. |
+| `awaiting_merge_approval` | *(async)* `(db, task: Task, *, for_start: bool = False) -> Optional[TaskMergeApproval]` | — | The pending approval that keeps this task accepted, awaiting merge; None otherwise. |
+| `awaiting_merge_approvals` | *(async)* `(db, tasks: Iterable[Task], *, for_start: bool = False) -> dict[int, TaskMergeApproval]` | — | The current awaiting-merge approval of each given task that has one (``for_start``: as above). |
 | `start_prerequisites` | *(async)* `(db, task: Task) -> list[Task]` | — | The open task prerequisites a start of this task relies on: its links and delivery task prerequisites. |
 | `accepted_unmerged` | *(async)* `(db, task: Task) -> list[dict[str, Any]]` | — | The prerequisites this task would start on that are accepted but not merged, with their approvals. |
 | `record_start` | *(async)* `(db, task_service, task: Task, entries: list[dict[str, Any]]) -> None` | — | Record which prerequisites a start relied on while they were accepted but not merged. |

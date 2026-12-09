@@ -1,6 +1,6 @@
 # AgentDefinitionBlocker
 
-**Location:** `backend/app/schemas/iteration.py:175`
+**Location:** `backend/app/schemas/iteration.py:178`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

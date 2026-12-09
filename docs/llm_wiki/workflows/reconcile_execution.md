@@ -1,13 +1,13 @@
 # reconcile_execution
 
 **Entry point:** `execution_reconciliation.reconcile_execution`
-**Modules involved:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [execution_reconciliation](../modules/execution_reconciliation.md), [models_agent](../modules/models_agent.md), [models_identity](../modules/models_identity.md)
+**Modules involved:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [execution_reconciliation](../modules/execution_reconciliation.md), [models_agent](../modules/models_agent.md), [models_identity](../modules/models_identity.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.require_operator`
-2. `authority.AuthorityError`
+1. `app_authority.require_operator`
+2. `app_authority.AuthorityError`
 3. `commands.command_transaction`
 4. `agent_team_setup_service._digest`
 5. `agent_team_setup_service._digest`
@@ -21,7 +21,7 @@
 
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [execution_reconciliation](../modules/execution_reconciliation.md)
 - [models_agent](../modules/models_agent.md)

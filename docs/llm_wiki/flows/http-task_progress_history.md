@@ -2,7 +2,7 @@
 
 **Entry point:** `task_progress_history` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
 
 ## Call sequence
 
@@ -130,11 +130,11 @@ flowchart LR
     s2 -. "list(...)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
-    click s5 "../modules/authority.md"
+    click s5 "../modules/app_authority.md"
     click s7 "../modules/config.md"
     click s8 "../modules/config.md"
-    click s9 "../modules/authority.md"
-    click s11 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
+    click s11 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -158,17 +158,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_progress_history | brief_history_page | 360 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
-| brief_history_page | db.get | 334 | `db.get(Task, task_id)` |
-| brief_history_page | HTTPException | 336 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| brief_history_page | require_project | 337 | `require_project(db, task.project_id)` |
-| require_project | db.info.get | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| task_progress_history | brief_history_page | 384 | `brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)` |
+| brief_history_page | db.get | 358 | `db.get(Task, task_id)` |
+| brief_history_page | HTTPException | 360 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| brief_history_page | require_project | 361 | `require_project(db, task.project_id)` |
+| require_project | db.info.get | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
-| brief_history_page | list | 338 | `list(...)` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| brief_history_page | list | 362 | `list(...)` |
 
 ### Boundary effects
 
@@ -178,10 +178,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `brief_history_page` | `db.get` | 334 |
-| external_call | `brief_history_page` | `HTTPException` | 336 |
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
+| unresolved_call | `brief_history_page` | `db.get` | 358 |
+| external_call | `brief_history_page` | `HTTPException` | 360 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
 | step_limit | `task_progress_history` | `first 12 steps` | 0 |
 
 ## Behavior

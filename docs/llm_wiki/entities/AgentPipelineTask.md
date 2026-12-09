@@ -1,6 +1,6 @@
 # AgentPipelineTask
 
-**Location:** `frontend/src/types/agent.ts:815`
+**Location:** `frontend/src/types/agent.ts:830`
 **Kind:** Interface
 **Bases:** `Task`
 **Module:** [types_agent](../modules/types_agent.md)

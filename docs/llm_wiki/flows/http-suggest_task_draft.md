@@ -2,12 +2,12 @@
 
 **Entry point:** `suggest_task_draft` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -89,12 +89,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 5 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 5 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/routers/llm.py:_task_ai_context_pack` | 12 | - | external | 1 |
 | `backend/app/routers/llm.py:_task_ai_context_pack` | 12 | - | unresolved | 3 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | unresolved | 10 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | external | 4 |
-| `backend/app/services/identity_service.py:local_work_profile` | 30 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 30 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 31 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:local_work_profile` | 30 | - | unresolved | 1 |
 > Omission summary shows 8 of 11 groups; 3 further groups are not expanded here. Counts above include all omitted interactions.
@@ -158,11 +158,11 @@ flowchart LR
     b0["mutation context.update"]
     s12 -. "mutation context.update" .-> b0
     click s1 "../modules/routers_llm.md"
-    click s5 "../modules/authority.md"
+    click s5 "../modules/app_authority.md"
     click s7 "../modules/config.md"
     click s8 "../modules/config.md"
-    click s9 "../modules/authority.md"
-    click s11 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
+    click s11 "../modules/app_authority.md"
     click s12 "../modules/routers_llm.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
@@ -189,33 +189,33 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| suggest_task_draft | data.title.strip | 208 | `data.title.strip(data not statically known)` |
-| suggest_task_draft | (…).strip | 208 | `data.title.strip(data not statically known)` |
-| suggest_task_draft | HTTPException | 209 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title or description is required')` |
-| suggest_task_draft | require_project | 214 | `require_project(db, data.project_id, 'edit')` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| suggest_task_draft | data.title.strip | 209 | `data.title.strip(data not statically known)` |
+| suggest_task_draft | (…).strip | 209 | `data.title.strip(data not statically known)` |
+| suggest_task_draft | HTTPException | 210 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title or description is required')` |
+| suggest_task_draft | require_project | 215 | `require_project(db, data.project_id, 'edit')` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
-| suggest_task_draft | _task_ai_context_pack | 215 | `_task_ai_context_pack(db, data)` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| suggest_task_draft | _task_ai_context_pack | 216 | `_task_ai_context_pack(db, data)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `context.update` | `_task_ai_context_pack` | 93 |
+| mutation | `context.update` | `_task_ai_context_pack` | 94 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `suggest_task_draft` | `data.title.strip` | 208 |
-| unresolved_call | `suggest_task_draft` | `(data.description or '').strip` | 208 |
-| external_call | `suggest_task_draft` | `HTTPException` | 209 |
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
+| unresolved_call | `suggest_task_draft` | `data.title.strip` | 209 |
+| unresolved_call | `suggest_task_draft` | `(data.description or '').strip` | 209 |
+| external_call | `suggest_task_draft` | `HTTPException` | 210 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
 | step_limit | `suggest_task_draft` | `first 12 steps` | 0 |
 
 ## Behavior

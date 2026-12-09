@@ -31,17 +31,17 @@ flowchart LR
     n0["WorkspaceMembership (backend/app/models/identity.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["bootstrap (backend/app/routers/identity.py)"]
-    n4["claim_admin (backend/app/routers/identity.py)"]
-    n5["workspace_member (backend/app/routers/identity.py)"]
-    n6["backend/app/routers/task_domain.py"]
-    n7["backend/app/services/admin_elevation.py"]
-    n8["backend/app/services/discussion_service.py"]
-    n9["backend/app/services/execution_planning_window.py"]
-    n10["backend/app/services/identity_service.py"]
-    n11["backend/app/services/review_evidence.py"]
-    n12["backend/app/services/task_domain_service.py"]
-    n13["backend/tests/test_admin_key_break_glass.py"]
+    n3["backend/app/project_access.py"]
+    n4["bootstrap (backend/app/routers/identity.py)"]
+    n5["claim_admin (backend/app/routers/identity.py)"]
+    n6["workspace_member (backend/app/routers/identity.py)"]
+    n7["backend/app/routers/task_domain.py"]
+    n8["backend/app/services/admin_elevation.py"]
+    n9["backend/app/services/discussion_service.py"]
+    n10["backend/app/services/execution_planning_window.py"]
+    n11["backend/app/services/identity_service.py"]
+    n12["backend/app/services/review_evidence.py"]
+    n13["backend/app/services/task_domain_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -58,17 +58,17 @@ flowchart LR
     click n0 "../modules/models_identity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/routers_identity.md"
+    click n3 "../modules/app_project_access.md"
     click n4 "../modules/routers_identity.md"
     click n5 "../modules/routers_identity.md"
-    click n6 "../modules/routers_task_domain.md"
-    click n7 "../modules/admin_elevation.md"
-    click n8 "../modules/discussion_service.md"
-    click n9 "../modules/execution_planning_window.md"
-    click n10 "../modules/identity_service.md"
-    click n11 "../modules/services_review_evidence.md"
-    click n12 "../modules/task_domain_service.md"
-    click n13 "../modules/test_admin_key_break_glass.md"
+    click n6 "../modules/routers_identity.md"
+    click n7 "../modules/routers_task_domain.md"
+    click n8 "../modules/admin_elevation.md"
+    click n9 "../modules/discussion_service.md"
+    click n10 "../modules/execution_planning_window.md"
+    click n11 "../modules/identity_service.md"
+    click n12 "../modules/services_review_evidence.md"
+    click n13 "../modules/task_domain_service.md"
 ```
 
 ### Summary
@@ -88,6 +88,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `project_access` | import | [app_project_access](../modules/app_project_access.md) | — |
 | `bootstrap` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `claim_admin` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `workspace_member` | call | [routers_identity](../modules/routers_identity.md) | 1 |
@@ -98,6 +99,5 @@ flowchart LR
 | `identity_service` | import | [identity_service](../modules/identity_service.md) | — |
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
-| `test_admin_key_break_glass` | import | [test_admin_key_break_glass](../modules/test_admin_key_break_glass.md) | — |
 
-> References: showing 12 of 55 logical references; 43 omitted by the 12-row generated summary limit.
+> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.

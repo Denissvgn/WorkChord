@@ -1,6 +1,6 @@
 # BootstrapOwner
 
-**Location:** `backend/app/routers/identity.py:31`
+**Location:** `backend/app/routers/identity.py:34`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

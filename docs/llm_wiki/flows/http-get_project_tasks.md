@@ -45,20 +45,20 @@ sequenceDiagram
     participant p12 as RuntimeSettingsService.get_app_settings
     participant p13 as localized
     participant p14 as ExternalLinkService.legacy_task_link_response
-    participant p15 as _add_criterion
-    participant p16 as get_settings
-    participant p17 as RuntimeSettingsService.resolve
-    participant p18 as current_link_observation
-    participant p19 as RuntimeSettingsService._definition
-    participant p20 as RuntimeSettingsService._decrypt_secret
-    participant p21 as RuntimeSettingsService._coerce
-    participant p22 as pull_request_key
-    participant p23 as current_command
-    participant p24 as TaskAssignee
-    participant p25 as TaskProject
-    participant p26 as TaskMilestone
-    participant p27 as TaskClaimedBy
-    participant p28 as TaskResponse
+    participant p15 as get_settings
+    participant p16 as _add_criterion
+    participant p17 as brief_definition_blockers
+    participant p18 as RuntimeSettingsService.resolve
+    participant p19 as current_link_observation
+    participant p20 as RuntimeSettingsService._definition
+    participant p21 as RuntimeSettingsService._decrypt_secret
+    participant p22 as RuntimeSettingsService._coerce
+    participant p23 as pull_request_key
+    participant p24 as current_command
+    participant p25 as TaskAssignee
+    participant p26 as TaskProject
+    participant p27 as TaskMilestone
+    participant p28 as TaskClaimedBy
     participant p29 as HTTPException
     participant p30 as service.get_tasks
     p0->>p1: _not_found_detail
@@ -75,27 +75,27 @@ sequenceDiagram
     p5->>p12: RuntimeSettingsService.get_app_settings
     p6->>p13: localized
     p9->>p14: ExternalLinkService.legacy_task_link_response
-    p8->>p15: _add_criterion
-    p5->>p16: get_settings
-    p12->>p17: RuntimeSettingsService.resolve
-    p11->>p18: current_link_observation
-    p17->>p19: RuntimeSettingsService._definition
-    p17->>p20: RuntimeSettingsService._decrypt_secret
-    p17->>p21: RuntimeSettingsService._coerce
-    p18->>p22: pull_request_key
-    p2->>p23: current_command
-    p2->>p24: TaskAssignee
-    p2->>p25: TaskProject
-    p2->>p26: TaskMilestone
-    p2->>p27: TaskClaimedBy
-    p2->>p28: TaskResponse
+    p5->>p15: get_settings
+    p8->>p16: _add_criterion
+    p8->>p17: brief_definition_blockers
+    p12->>p18: RuntimeSettingsService.resolve
+    p11->>p19: current_link_observation
+    p18->>p20: RuntimeSettingsService._definition
+    p18->>p21: RuntimeSettingsService._decrypt_secret
+    p18->>p22: RuntimeSettingsService._coerce
+    p19->>p23: pull_request_key
+    p2->>p24: current_command
+    p2->>p25: TaskAssignee
+    p2->>p26: TaskProject
+    p2->>p27: TaskMilestone
+    p2->>p28: TaskClaimedBy
     p0-->>p29: HTTPException(status_code=422, detail=[...])
     p0-->>p30: service.get_tasks(project_id, status_filter)
 ```
 
-> Call sequence diagram shows 30 of 226 interactions; 196 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 235 interactions; 205 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 65 (64 omitted); unresolved 1 of 77 (76 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 66 (65 omitted); unresolved 1 of 83 (82 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +109,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/language_service.py:normalize_language` | 11 | - | external | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | - | unresolved | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 1 |
-> Omission summary shows 8 of 68 groups; 60 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 71 groups; 63 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +122,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 85; effect analysis evaluated: 55, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 87; effect analysis evaluated: 57, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 281, emitted: 281, omitted: 0. Unavailable totals are excluded.
+Collector observations for 57 source steps with known totals: observed: 301, emitted: 301, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

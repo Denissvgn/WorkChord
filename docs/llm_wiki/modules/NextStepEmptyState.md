@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/features/firstRun/NextStepEmptyState.tsx`._
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../../components/ui/InlineEmptyState` | `InlineEmptyState` | — | compiler-dependent |
 | `./useNextSetupAction` | `NextAction` | Specifier | compiler-dependent |
 | `./useNextSetupAction` | `useNextSetupAction` | — | compiler-dependent |
@@ -44,7 +45,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (12) |
-| Outbound | `frontend` (4) |
+| Outbound | `frontend` (5) |
 
 ### External packages
 
@@ -52,10 +53,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `NextStepEmptyState` | <pre><code>&#40;&#123; title&#44; description&#44; icon&#44; className&#44; fallback&#44; onCreateProject&#44; headingLevel &#61; 2 &#125;&#58; &#123;&#10;    title&#63;&#58; ReactNode&#59;&#10;    description&#58; ReactNode&#59;&#10;    icon&#63;&#58; ReactNode&#59;&#10;    className&#63;&#58; string&#59;&#10;    fallback&#58; NextAction&#59;&#10;    onCreateProject&#63;&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    headingLevel&#63;&#58; 2 &#124; 3&#59;&#10;&#125;&#41;</code></pre> | — | An empty page or view: what appears here, and the one button that fills it. The button is the |
+| `NextStepEmptyState` | <pre><code>&#40;&#123; title&#44; description&#44; icon&#44; className&#44; fallback&#44; onCreateProject&#44; headingLevel &#61; 2&#44; disabledReason &#125;&#58; &#123;&#10;    title&#63;&#58; ReactNode&#59;&#10;    description&#58; ReactNode&#59;&#10;    icon&#63;&#58; ReactNode&#59;&#10;    className&#63;&#58; string&#59;&#10;    fallback&#58; NextAction&#59;&#10;    onCreateProject&#63;&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    headingLevel&#63;&#58; 2 &#124; 3&#59;&#10;    disabledReason&#63;&#58; string &#124; null&#59;&#10;&#125;&#41;</code></pre> | — | An empty page or view: what appears here, and the one button that fills it. The button is the |

@@ -1,13 +1,20 @@
 # IdentityContextValue
 
-**Location:** `frontend/src/features/identity/identityContext.ts:4`
+**Location:** `frontend/src/features/identity/identityContext.ts:12`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [identityContext](../modules/identityContext.md)
 **Target:**
 
 ```typescript
-{ identity: WorkspaceIdentity | undefined; refresh: () => void; signOut: () => Promise<void> }
+{
+    identity: WorkspaceIdentity | undefined;
+    refresh: () => void;
+    signOut: () => Promise<void>;
+    banners?: IdentityBannerState;
+    /** A page layout that shows the banners itself claims them; the provider then stops showing its own copy. */
+    claimBanners?: () => () => void;
+}
 ```
 
 ## Description

@@ -69,7 +69,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ExecutionUsageService](../entities/ExecutionUsageService.md) | 50 | — | — |
+| [ExecutionUsageService](../entities/ExecutionUsageService.md) | 54 | — | — |
 
 ## Functions
 

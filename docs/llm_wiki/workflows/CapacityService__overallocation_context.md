@@ -1,7 +1,7 @@
 # CapacityService__overallocation_context
 
 **Entry point:** `capacity_service.CapacityService._overallocation_context`
-**Modules involved:** [authority](../modules/authority.md), [capacity_service](../modules/capacity_service.md), [config](../modules/config.md), [services_work_metrics](../modules/services_work_metrics.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [capacity_service](../modules/capacity_service.md), [config](../modules/config.md), [services_work_metrics](../modules/services_work_metrics.md)
 
 > Name the profile, the conflicting day ranges and the iterations that share the profile on them.
 
@@ -13,13 +13,13 @@ entry carries the revision a close needs and whether the caller may close it. An
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.internal_authority`
+1. `app_authority.internal_authority`
 2. `services_work_metrics.working_today`
 3. `config.get_settings`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [capacity_service](../modules/capacity_service.md)
 - [config](../modules/config.md)
 - [services_work_metrics](../modules/services_work_metrics.md)

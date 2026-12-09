@@ -89,7 +89,7 @@ flowchart LR
     n11 --> n4
     n11 --> n7
     n11 --> n10
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/local_admin_code.md"
     click n2 "../modules/config.md"
     click n3 "../modules/http_authority.md"
@@ -113,7 +113,7 @@ flowchart LR
 | Inbound | [identity_service](../modules/identity_service.md) |
 | Inbound | [test_admin_step_up](../modules/test_admin_step_up.md) |
 | Inbound | [test_supplier_quota](../modules/test_supplier_quota.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |
 | Outbound | [user_session](../modules/user_session.md) |

@@ -35,7 +35,7 @@ flowchart LR
     n4 --> n1
     n4 --> n2
     n4 --> n3
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/models_project.md"
     click n2 "../modules/test_delivery_scenarios.md"
     click n3 "../modules/test_managed_authority.md"
@@ -46,7 +46,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [models_project](../modules/models_project.md) |
 | Outbound | [test_delivery_scenarios](../modules/test_delivery_scenarios.md) |
 | Outbound | [test_managed_authority](../modules/test_managed_authority.md) |

@@ -28,13 +28,13 @@ Triage retains the legacy iteration-required conversion route and adds an explic
 | `app.services.task_brief_service` | `brief_from_draft`, `render_brief`, `brief_from_draft` |
 | `app.services.task_reactivation_service` | `request_reactivation_check` |
 | `app.services.task_service` | `TaskService` |
-| `app.sql_semantics` | `portable_contains` |
+| `app.sql_semantics` | `json_array_has_text`, `portable_contains` |
 | `app.utils.source_link_policy` | `evaluate_source_link`, `normalize_source_link` |
 | `app.utils.text_similarity` | `BM25Similarity`, `SimilarityDocument`, `normalize_text` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime` |
 | `json` | `json` |
-| `sqlalchemy` | `Select`, `and_`, `case`, `func`, `or_`, `select`, `update` |
+| `sqlalchemy` | `Select`, `and_`, `case`, `func`, `not_`, `or_`, `select`, `update` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
 | `typing` | `Any`, `Optional`, `Sequence` |

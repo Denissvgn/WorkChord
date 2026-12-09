@@ -26,9 +26,13 @@ One-way credential delivery, independent of setup planning and transactions.
 flowchart LR
     n0["backend/app/services/agent_team_credentials.py"]
     n1["backend/app/services/agent_team_setup_service.py"]
+    n2["backend/tests/test_demo_workspace.py"]
     n1 --> n0
+    n2 --> n0
+    n2 --> n1
     click n0 "../modules/agent_team_credentials.md"
     click n1 "../modules/agent_team_setup_service.md"
+    click n2 "../modules/test_demo_workspace.md"
 ```
 
 ### Internal neighbors
@@ -36,6 +40,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [agent_team_setup_service](../modules/agent_team_setup_service.md) |
+| Inbound | [test_demo_workspace](../modules/test_demo_workspace.md) |
 
 ## Classes
 

@@ -1,29 +1,29 @@
 # IdentityService_transfer_guest
 
 **Entry point:** `identity_service.IdentityService.transfer_guest`
-**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [time](../modules/time.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
-2. `authority.require_operator`
-3. `authority.AuthorityError`
-4. `authority.AuthorityError`
-5. `authority.internal_authority`
-6. `authority.AuthorityError`
-7. `authority.AuthorityError`
+1. `app_authority.AuthorityError`
+2. `app_authority.require_operator`
+3. `app_authority.AuthorityError`
+4. `app_authority.AuthorityError`
+5. `app_authority.internal_authority`
+6. `app_authority.AuthorityError`
+7. `app_authority.AuthorityError`
 8. `time.as_utc`
 9. `time.utc_now`
-10. `authority.AuthorityError`
-11. `authority.AuthorityError`
+10. `app_authority.AuthorityError`
+11. `app_authority.AuthorityError`
 12. `models_identity.OwnershipTransfer`
 13. `time.utc_now`
 14. `models_identity.CommandAudit`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [time](../modules/time.md)

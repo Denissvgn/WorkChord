@@ -50,7 +50,7 @@ flowchart LR
     n6 --> n0
     n6 --> n1
     n6 --> n2
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/models_iteration.md"
     click n3 "../modules/export.md"
@@ -65,7 +65,7 @@ flowchart LR
 |---|---|
 | Inbound | [export](../modules/export.md) |
 | Inbound | [import_review_service](../modules/import_review_service.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [models_iteration](../modules/models_iteration.md) |
 | Outbound | [planning_input_context](../modules/planning_input_context.md) |

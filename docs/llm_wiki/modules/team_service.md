@@ -18,6 +18,7 @@ Removing a proven unused allocation preserves unrelated task versions. The optio
 |--------|---------|
 | `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `schedule_input_command`, `PlanningConflict`, `PlanningConflict`, `PlanningConflict` |
+| `app.models.agent` | `AgentActor` |
 | `app.models.capacity` | `ProfileAbsence`, `ProfileAbsence`, `ProfileAbsence`, `ProfileAbsence` |
 | `app.models.identity` | `CommandAudit` |
 | `app.models.iteration` | `Iteration` |
@@ -26,9 +27,10 @@ Removing a proven unused allocation preserves unrelated task versions. The optio
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.team` | `TeamMemberCreate`, `TeamMemberProfileCreate`, `TeamMemberProfileSeedKeyBind`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `TeamMemberOptionResponse`, `TeamMemberProfileCompact`, `TeamMemberUpdate`, `VacationCreate`, `VacationUpdate`, `VacationImportError`, `VacationImportResponse`, `MemberCapacity`, `MemberWorkload` |
 | `app.services.calendar_service` | `CalendarService` |
-| `app.services.capacity_adjustments` | `load_dated_availability` |
+| `app.services.capacity_adjustments` | `active_adjustment_responses`, `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.capacity_transfers` | `refuse_removing_transfer_row` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids` |
 | `app.sql_semantics` | `portable_case_insensitive_equal` |
 | `app.utils.import_parser` | `parse_team_members_text` |
@@ -61,8 +63,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (27) |
-| Outbound | `backend` (16) |
+| Inbound | `backend` (30) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
@@ -70,10 +72,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TeamService](../entities/TeamService.md) | 45 | — | Service for team member operations. |
+| [TeamService](../entities/TeamService.md) | 46 | — | Service for team member operations. |

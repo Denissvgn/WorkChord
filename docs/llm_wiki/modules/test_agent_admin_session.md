@@ -25,7 +25,7 @@ An agent's read-only admin browser session: issued for admin:read only, reads, n
 | `pytest` | `pytest` |
 | `re` | `re` |
 | `sqlalchemy` | `select` |
-| `tests.test_agent_admin_read` | `api_routes` |
+| `tests.support.routes` | `api_routes` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `managed_store` |
 
@@ -42,7 +42,7 @@ flowchart LR
     n5["backend/app/models/user_session.py"]
     n6["backend/app/services/identity_service.py"]
     n7["backend/app/utils/time.py"]
-    n8["backend/tests/test_agent_admin_read.py"]
+    n8["backend/tests/support/routes.py"]
     n9["backend/tests/test_agent_admin_session.py"]
     n10["backend/tests/test_delivery_scenarios.py"]
     n11["backend/tests/test_managed_authority.py"]
@@ -62,13 +62,7 @@ flowchart LR
     n6 --> n4
     n6 --> n5
     n6 --> n7
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
     n8 --> n3
-    n8 --> n4
-    n8 --> n10
-    n8 --> n11
     n9 --> n0
     n9 --> n1
     n9 --> n2
@@ -90,14 +84,14 @@ flowchart LR
     n11 --> n7
     n11 --> n10
     click n0 "../modules/admin_read.md"
-    click n1 "../modules/authority.md"
+    click n1 "../modules/app_authority.md"
     click n2 "../modules/config.md"
     click n3 "../modules/app_main.md"
     click n4 "../modules/models_identity.md"
     click n5 "../modules/user_session.md"
     click n6 "../modules/identity_service.md"
     click n7 "../modules/time.md"
-    click n8 "../modules/test_agent_admin_read.md"
+    click n8 "../modules/routes.md"
     click n9 "../modules/test_agent_admin_session.md"
     click n10 "../modules/test_delivery_scenarios.md"
     click n11 "../modules/test_managed_authority.md"
@@ -108,14 +102,14 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [admin_read](../modules/admin_read.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [app_main](../modules/app_main.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |
 | Outbound | [user_session](../modules/user_session.md) |
 | Outbound | [identity_service](../modules/identity_service.md) |
 | Outbound | [time](../modules/time.md) |
-| Outbound | [test_agent_admin_read](../modules/test_agent_admin_read.md) |
+| Outbound | [routes](../modules/routes.md) |
 | Outbound | [test_delivery_scenarios](../modules/test_delivery_scenarios.md) |
 | Outbound | [test_managed_authority](../modules/test_managed_authority.md) |
 

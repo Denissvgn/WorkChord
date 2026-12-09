@@ -1,6 +1,6 @@
 # IterationSeriesResponse
 
-**Location:** `backend/app/schemas/iteration.py:122`
+**Location:** `backend/app/schemas/iteration.py:125`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

@@ -1,6 +1,6 @@
 # PeriodCommitments
 
-**Location:** `backend/app/services/capacity_service.py:53`
+**Location:** `backend/app/services/capacity_service.py:61`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_service](../modules/capacity_service.md)

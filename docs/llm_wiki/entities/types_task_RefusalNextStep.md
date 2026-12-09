@@ -1,6 +1,6 @@
 # RefusalNextStep
 
-**Location:** `frontend/src/types/task.ts:605`
+**Location:** `frontend/src/types/task.ts:664`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

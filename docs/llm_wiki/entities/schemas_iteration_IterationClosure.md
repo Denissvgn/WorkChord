@@ -1,6 +1,6 @@
 # IterationClosure
 
-**Location:** `backend/app/schemas/iteration.py:201`
+**Location:** `backend/app/schemas/iteration.py:213`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -18,6 +18,7 @@ _Auto-generated from `IterationClosure` in `backend/app/schemas/iteration.py`._
 | `blocking_tasks` | `dict[str, int]` | `blocking_tasks` | Yes | No | — | — | — | — |
 | `closed_on` | `date \| None` | `closed_on` | Yes | Yes | — | — | — | — |
 | `released_hours` | `float \| None` | `released_hours` | Yes | Yes | — | — | — | — |
+| `released_hours_by_row` | `list[ReleasedHoursRow]` | `released_hours_by_row` | No | No | factory: `list` | — | — | For a closed iteration, released hours per capacity row, computed on read from the rows, absences and dated adjustments as they are now. Unchanged inputs add up to released_hours, the value recorded at the close; a later change to them can make the rows differ from it. Empty while open. |
 
 ## Methods
 
@@ -47,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `blocking_tasks`, `can_manage`, `closed_on`, `released_hours`, `revision` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `blocking_tasks`, `can_manage`, `closed_on`, `released_hours`, `released_hours_by_row`, `revision` |
 
 ### Structure
 

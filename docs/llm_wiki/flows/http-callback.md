@@ -23,13 +23,17 @@ sequenceDiagram
     participant p9 as response.set_cookie
     participant p10 as response.delete_cookie
     participant p11 as Settings
-    participant p12 as ip_address
-    participant p13 as any
-    participant p14 as ip_network
-    participant p15 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p16 as forwarded_for.split(…)[…].strip
-    participant p17 as forwarded_for.split
-    participant p18 as real_ip.strip
+    participant p12 as ip_network
+    participant p13 as _parse_address
+    participant p14 as trusted
+    participant p15 as request.headers.getlist
+    participant p16 as header.split
+    participant p17 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p18 as str
+    participant p19 as reversed
+    participant p20 as ip_address
+    participant p21 as value.strip
+    participant p22 as isinstance
     p0->>p1: get_settings
     p0-->>p2: IdentityService(…).finish_login(…)
     p0->>p3: IdentityService
@@ -42,21 +46,29 @@ sequenceDiagram
     p0-->>p9: response.set_cookie(value=raw, **=options)
     p0-->>p10: response.delete_cookie('workchord_login', path=options[...], secure=options[...], httponly=True, samesite='lax')
     p1->>p11: Settings
-    p5-->>p12: ip_address(direct_ip)
+    p5-->>p12: ip_network(network, strict=False)
     p8->>p1: get_settings
-    p5-->>p13: any(...)
-    p5-->>p14: ip_network(network, strict=False)
     p5->>p1: get_settings
-    p5-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')
-    p5-->>p16: forwarded_for.split(…)[…].strip
-    p5-->>p17: forwarded_for.split(',')
-    p5-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP')
-    p5-->>p18: real_ip.strip
+    p5->>p13: _parse_address
+    p5-->>p14: trusted(peer)
+    p5-->>p15: request.headers.getlist('X-Forwarded-For')
+    p5-->>p16: header.split(',')
+    p5->>p13: _parse_address
+    p5-->>p17: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
+    p5-->>p18: str(real_ip)
+    p5-->>p19: reversed(entries)
+    p5->>p13: _parse_address
+    p5-->>p14: trusted(address)
+    p5-->>p18: str(address)
+    p5-->>p18: str(address)
+    p13-->>p20: ip_address(value.strip(...))
+    p13-->>p21: value.strip
+    p13-->>p22: isinstance(address, IPv6Address)
 ```
 
-> Call sequence diagram shows 22 of 22 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 30 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 11 of 11 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 12 of 12 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -67,9 +79,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 6, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 11; effect analysis evaluated: 9, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 31, emitted: 31, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -82,12 +94,12 @@ Collector observations for 6 source steps with known totals: observed: 14, emitt
 | `IdentityService(…).finish_login` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `request.cookies.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `get_client_ip` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `ip_address` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `get_client_ip` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `_parse_address` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `ip_address` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `value.strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -98,28 +110,29 @@ flowchart LR
     s5["5. IdentityService"]
     s6["6. request.cookies.get"]
     s7["7. get_client_ip"]
-    s8["8. ip_address"]
-    s9["9. any"]
-    s10["10. ip_network"]
-    s11["11. get_settings"]
-    s12["12. request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)"]
+    s8["8. ip_network"]
+    s9["9. get_settings"]
+    s10["10. _parse_address"]
+    s11["11. ip_address"]
+    s12["12. value.strip"]
     s1 -->|"get_settings(data not statically known)"| s2
     s2 -->|"Settings(data not statically known)"| s3
     s1 -. "IdentityService(…).finish_login(…)" .-> s4
     s1 -->|"IdentityService(db)"| s5
     s1 -. "request.cookies.get('workchord_login')" .-> s6
     s1 -->|"get_client_ip(request)"| s7
-    s7 -. "ip_address(direct_ip)" .-> s8
-    s7 -. "any(...)" .-> s9
-    s7 -. "ip_network(network, strict=False)" .-> s10
-    s7 -->|"get_settings(data not statically known)"| s11
-    s7 -. "request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')" .-> s12
+    s7 -. "ip_network(network, strict=False)" .-> s8
+    s7 -->|"get_settings(data not statically known)"| s9
+    s7 -->|"_parse_address(direct_ip)"| s10
+    s10 -. "ip_address(value.strip(...))" .-> s11
+    s10 -. "value.strip(data not statically known)" .-> s12
     click s1 "../modules/routers_identity.md"
     click s2 "../modules/config.md"
     click s3 "../modules/config.md"
     click s5 "../modules/identity_service.md"
     click s7 "../modules/session_service.md"
-    click s11 "../modules/config.md"
+    click s9 "../modules/config.md"
+    click s10 "../modules/session_service.md"
 ```
 
 ### Step data
@@ -132,28 +145,28 @@ flowchart LR
 | `IdentityService(…).finish_login` | - | - | - | - |
 | `IdentityService` | - | - | - | - |
 | `request.cookies.get` | - | - | - | - |
-| `get_client_ip` | `request: Request` | - | - | `...`, `real_ip.strip(...)`, `direct_ip` |
-| `ip_address` | - | - | - | - |
-| `any` | - | - | - | - |
+| `get_client_ip` | `request: Request` | - | - | `direct_ip`, `...`, `nearest`, `str(...)`, `nearest` |
 | `ip_network` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
-| `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | - | - | - | - |
+| `_parse_address` | `value: str` | `IPv6Address` | - | `None`, `address.ipv4_mapped`, `address` |
+| `ip_address` | - | - | - | - |
+| `value.strip` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| callback | get_settings | 243 | `get_settings(data not statically known)` |
+| callback | get_settings | 253 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| callback | IdentityService(…).finish_login | 244 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
-| callback | IdentityService | 244 | `IdentityService(db)` |
-| callback | request.cookies.get | 244 | `request.cookies.get('workchord_login')` |
-| callback | get_client_ip | 245 | `get_client_ip(request)` |
-| get_client_ip | ip_address | 52 | `ip_address(direct_ip)` |
-| get_client_ip | any | 53 | `any(...)` |
-| get_client_ip | ip_network | 54 | `ip_network(network, strict=False)` |
-| get_client_ip | get_settings | 55 | `get_settings(data not statically known)` |
-| get_client_ip | request.headers.get (backend/app/services/sess…n_service.py:get_client_ip) | 60 | `request.headers.get('X-Forwarded-For')` |
+| callback | IdentityService(…).finish_login | 254 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
+| callback | IdentityService | 254 | `IdentityService(db)` |
+| callback | request.cookies.get | 254 | `request.cookies.get('workchord_login')` |
+| callback | get_client_ip | 255 | `get_client_ip(request)` |
+| get_client_ip | ip_network | 68 | `ip_network(network, strict=False)` |
+| get_client_ip | get_settings | 68 | `get_settings(data not statically known)` |
+| get_client_ip | _parse_address | 73 | `_parse_address(direct_ip)` |
+| _parse_address | ip_address | 50 | `ip_address(value.strip(...))` |
+| _parse_address | value.strip | 50 | `value.strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -163,12 +176,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `callback` | `IdentityService(db).finish_login` | 244 |
-| unresolved_call | `callback` | `request.cookies.get` | 244 |
-| external_call | `get_client_ip` | `ip_address` | 52 |
-| external_call | `get_client_ip` | `any` | 53 |
-| external_call | `get_client_ip` | `ip_network` | 54 |
-| unresolved_call | `get_client_ip` | `request.headers.get` | 60 |
+| unresolved_call | `callback` | `IdentityService(db).finish_login` | 254 |
+| unresolved_call | `callback` | `request.cookies.get` | 254 |
+| external_call | `get_client_ip` | `ip_network` | 68 |
+| external_call | `_parse_address` | `ip_address` | 50 |
+| unresolved_call | `_parse_address` | `value.strip` | 50 |
 | step_limit | `callback` | `first 12 steps` | 0 |
 
 ## Behavior

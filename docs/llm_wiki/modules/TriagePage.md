@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/TriagePage.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../components/triage/ConvertTriageDrawer` | `ConvertTriageDrawer` | — | compiler-dependent |
 | `../components/triage/CreateTriageDrawer` | `CreateTriageDrawer` | — | compiler-dependent |
@@ -19,9 +20,10 @@ _Auto-generated from `frontend/src/pages/TriagePage.tsx`._
 | `../components/triage/TriageList` | `TriageList` | — | compiler-dependent |
 | `../components/triage/TriageToolbar` | `TriageToolbar` | — | compiler-dependent |
 | `../components/triage/triageUtils` | `DuplicateActionDefaults`, `TriageLifecycleAction` | Specifier | compiler-dependent |
-| `../components/triage/triageUtils` | `AGENT_SOURCE_LABEL_KEYS`, `needsDetailsOpen`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `toLocalDateTimeInputValue`, `triageFiltersFromSavedView` | — | compiler-dependent |
+| `../components/triage/triageUtils` | `AGENT_SOURCE_LABEL_KEYS`, `getErrorMessage`, `getSourceLinkError`, `isDueSnoozed`, `makeLookup`, `toLocalDateTimeInputValue`, `triageFiltersFromSavedView` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
@@ -65,7 +67,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (21) |
 
 ### External packages
 
@@ -73,11 +75,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConvertMutationInput](../entities/ConvertMutationInput.md) | Interface | 51 | — | — |
-| [ActionMutationInput](../entities/ActionMutationInput.md) | Type alias | 45 | <pre><code>&#124; &#123; type&#58; &#39;accept&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;decline&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;snooze&#39;&#59; itemId&#58; number&#59; payload&#58; TriageSnoozeRequest &#125;&#10;    &#124; &#123; type&#58; &#39;duplicate&#39;&#59; itemId&#58; number&#59; payload&#58; TriageDuplicateRequest &#125;</code></pre> | — |
+| [ConvertMutationInput](../entities/ConvertMutationInput.md) | Interface | 53 | — | — |
+| [ActionMutationInput](../entities/ActionMutationInput.md) | Type alias | 47 | <pre><code>&#124; &#123; type&#58; &#39;accept&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;decline&#39;&#59; itemId&#58; number&#59; payload&#58; TriageActionRequest &#125;&#10;    &#124; &#123; type&#58; &#39;snooze&#39;&#59; itemId&#58; number&#59; payload&#58; TriageSnoozeRequest &#125;&#10;    &#124; &#123; type&#58; &#39;duplicate&#39;&#59; itemId&#58; number&#59; payload&#58; TriageDuplicateRequest &#125;</code></pre> | — |

@@ -11,10 +11,14 @@ The documentation job fails on relative links that point nowhere.
 | Source | Symbols |
 |--------|---------|
 | `check_markdown_links` | `links` |
+| `contextlib` | `contextlib` |
+| `io` | `io` |
+| `os` | `os` |
 | `pathlib` | `Path` |
+| `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tempfile` | `tempfile` |
-| `unittest` | `unittest` |
+| `unittest` | `unittest`, `mock` |
 
 ## Local dependency map
 
@@ -31,4 +35,5 @@ The documentation job fails on relative links that point nowhere.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [BrokenLinks](../entities/BrokenLinks.md) | 11 | `unittest.TestCase` | — |
+| [BrokenLinks](../entities/BrokenLinks.md) | 16 | `unittest.TestCase` | — |
+| [CommittedBranch](../entities/CommittedBranch.md) | 55 | `unittest.TestCase` | The link check diffs a committed branch against its base, from a real git repository. |

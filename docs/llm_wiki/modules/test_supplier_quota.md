@@ -27,8 +27,9 @@ Supplier accounts: agent measurements, admin commands, lazy window resets, resol
 | `decimal` | `Decimal` |
 | `httpx` | `httpx` |
 | `importlib` | `importlib` |
+| `json` | `json` |
 | `pytest` | `pytest` |
-| `sqlalchemy` | `sa`, `create_engine`, `func`, `inspect`, `select` |
+| `sqlalchemy` | `sa`, `create_engine`, `func`, `inspect`, `select`, `update` |
 | `tests.test_admin_step_up` | `LOCAL_TOKEN`, `elevate`, `key_client`, `local_store`, `mint`, `provider`, `set_role`, `client`, `step_up_refused` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `managed_store` |
@@ -72,6 +73,7 @@ flowchart LR
 | `_store` | *(async)* `(factory, scenario)` | — | An operator identity, a PM reader, and both scenario actors bound to one Claude catalog model. |
 | `_measurement` | `(used, *, observed = NOW, resets = RESETS, **extra)` | — | — |
 | `_worker` | `(scenario, index = 0)` | — | — |
+| `test_a_tasks_read_worker_is_refused_the_usage_report_over_rest_with_the_next_step` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `_ledger` | *(async)* `(factory, account_id)` | — | — |
 | `test_agent_measurement_creates_links_and_sets_the_weekly_window` | *(async)* `(delivery_store, clock, operator_key, auth_mode, monkeypatch)` | `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed'])` | — |
 | `test_admin_creates_an_api_account_sets_limits_and_enters_observations` | *(async)* `(delivery_store, clock, operator_key)` | — | — |

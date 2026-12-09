@@ -89,7 +89,7 @@ flowchart LR
     n10 --> n6
     n10 --> n7
     n10 --> n9
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/models_iteration.md"
     click n3 "../modules/models_task.md"
@@ -108,7 +108,7 @@ flowchart LR
 |---|---|
 | Inbound | [snapshots](../modules/snapshots.md) |
 | Inbound | [test_work_correctness](../modules/test_work_correctness.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [models_iteration](../modules/models_iteration.md) |
 | Outbound | [models_task](../modules/models_task.md) |

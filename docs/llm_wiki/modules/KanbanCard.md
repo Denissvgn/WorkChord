@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx`.
 |--------|---------|-----------|------------------|
 | `../../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../../types/task` | `Task` | Declaration | erased |
+| `../../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../../ui/tone` | `priorityChipClassName` | — | compiler-dependent |
 | `../TaskAssigneeDisplay` | `TaskAssigneeDisplay` | — | compiler-dependent |
 | `../taskRowParts` | `EffortValue`, `TaskStateChipBadge` | — | compiler-dependent |
@@ -51,7 +52,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (8) |
+| Outbound | `frontend` (9) |
 
 ### External packages
 
@@ -59,14 +60,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [BoardCardContext](../entities/BoardCardContext.md) | Interface | 16 | — | What a card needs beyond its task: the task map the state chip reads, shared by every card on the board. |
-| [KanbanCardProps](../entities/KanbanCardProps.md) | Interface | 20 | — | — |
+| [BoardCardContext](../entities/BoardCardContext.md) | Interface | 17 | — | What a card needs beyond its task, shared by every card on the board. |
+| [KanbanCardProps](../entities/KanbanCardProps.md) | Interface | 24 | — | — |
 
 ## Functions
 

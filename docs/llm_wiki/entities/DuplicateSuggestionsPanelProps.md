@@ -1,6 +1,6 @@
 # DuplicateSuggestionsPanelProps
 
-**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:16`
+**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:17`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TriageSuggestions](../modules/TriageSuggestions.md)
@@ -21,6 +21,7 @@ _Auto-generated from `DuplicateSuggestionsPanelProps` in `frontend/src/component
 | `projectsById` | `Record<number, string>` | Yes | — | — |
 | `iterationsById` | `Record<number, string>` | Yes | — | — |
 | `onMarkSuggestion` | `(suggestion: TriageDuplicateSuggestion) => void` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `error`, `isError`, `isLoading`, `iterationsById`, `onMarkSuggestion`, `onRetry`, `projectsById`, `suggestions` |
+| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `error`, `isError`, `isLoading`, `iterationsById`, `onMarkSuggestion`, `onRetry`, `projectsById`, `readOnlyReason`, `suggestions` |
 
 ### References
 

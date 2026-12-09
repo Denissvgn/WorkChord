@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_project | service.create_project | 261 | `service.create_project(actor, data, command=command)` |
-| create_project | _handle_agent_error | 267 | `_handle_agent_error(exc)` |
+| create_project | service.create_project | 265 | `service.create_project(actor, data, command=command)` |
+| create_project | _handle_agent_error | 271 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_project` | `service.create_project` | 261 |
+| unresolved_call | `create_project` | `service.create_project` | 265 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

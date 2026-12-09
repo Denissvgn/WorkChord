@@ -1,7 +1,7 @@
 # AgentDiscoveryTriageResponse
 
-**Location:** `backend/app/schemas/agent.py:1562`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent.py:1553`
+**Kind:** Class
 **Bases:** `TriageItemResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
