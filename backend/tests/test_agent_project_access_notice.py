@@ -13,6 +13,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from sqlalchemy import func, select
 
 from app import mcp_server
+from app.utils.not_found import NotFoundError
 from app.authority import Authority, AuthorityError
 from app.config import get_settings
 from app.models.agent import AgentActor
@@ -193,6 +194,23 @@ async def test_mcp_capabilities_and_refusals_carry_the_same_notice(mcp_store):
     assert "access_notice" not in actions
 
 
+async def test_a_missing_task_is_reported_as_not_found_over_mcp(mcp_store):
+    factory, scenario, _, _ = mcp_store
+    agents = keys(scenario)
+    await call("agent_get_capabilities", agents["without_role"])  # registers the agent's principal
+    absent = 987654
+    for name, notified in (("with_role", False), ("without_role", True)):
+        with pytest.raises(ToolError) as refused:
+            await call("agent_get_task_actions", agents[name], task_id=absent)
+        envelope = json.loads(str(refused.value).partition(": ")[2])
+        assert envelope["code"] == "agent_resource_not_found", (name, envelope)
+        assert envelope["code"] != "agent_validation_error"
+        if notified:
+            assert_notice(envelope["access_notice"], await principal_of(factory, scenario.actors[1]))
+        else:
+            assert "access_notice" not in envelope
+
+
 def test_a_refusal_unrelated_to_reading_keeps_its_envelope():
     notice = project_access_notice(Authority(7, "agent", actor_id=3))
     conflict = AuthorityError("conflicting_credentials", "Use one credential.", 401)
@@ -202,8 +220,13 @@ def test_a_refusal_unrelated_to_reading_keeps_its_envelope():
     # Malformed input is refused the same way whatever roles the agent holds.
     malformed = ValueError("expected_evidence_digest must be 64 lowercase hexadecimal characters.")
     assert "access_notice" not in json.loads(mcp_server._structured_tool_error(malformed, access_notice=notice))
-    missing = ValueError("Task not found or inaccessible")
-    assert json.loads(mcp_server._structured_tool_error(missing, access_notice=notice))["access_notice"] == notice
+    missing = NotFoundError("Task not found or inaccessible")
+    reported = json.loads(mcp_server._structured_tool_error(missing, access_notice=notice))
+    assert reported["access_notice"] == notice and reported["code"] == "agent_resource_not_found"
+    # The type decides: an invalid value is never explained as a missing record, whatever its text says.
+    worded_alike = ValueError("Task not found or inaccessible")
+    invalid = json.loads(mcp_server._structured_tool_error(worded_alike, access_notice=notice))
+    assert invalid == {"code": "agent_validation_error", "message": "Task not found or inaccessible"}
     denied = AuthorityError("resource_unavailable", "Task not found or inaccessible.", 404)
     assert json.loads(mcp_server._structured_tool_error(denied, access_notice=notice))["access_notice"] == notice
     assert "access_notice" not in json.loads(mcp_server._structured_tool_error(denied))

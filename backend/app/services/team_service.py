@@ -1,5 +1,6 @@
 """Team member service with business logic."""
 
+from app.utils.not_found import NotFoundError
 from app.authority import internal_authority
 from app.authority import AuthorityError
 from app.commands import PlanningConflict, atomic_command, commit_or_flush, schedule_input_command
@@ -136,7 +137,7 @@ class TeamService:
         if profile_id is not None:
             profile = await self._get_profile_by_id(profile_id)
             if not profile:
-                raise ValueError(f"Team member profile with id {profile_id} not found")
+                raise NotFoundError(f"Team member profile with id {profile_id} not found")
             refuse_merged_profile(profile)
             return profile
 
@@ -554,7 +555,7 @@ class TeamService:
         if "profile_id" in update_data and update_data["profile_id"] is not None:
             profile = await self._get_profile_by_id(update_data["profile_id"])
             if not profile:
-                raise ValueError(f"Team member profile with id {update_data['profile_id']} not found")
+                raise NotFoundError(f"Team member profile with id {update_data['profile_id']} not found")
             refuse_merged_profile(profile)
             await self._require_profile_not_assigned_to_iteration(
                 profile.id,

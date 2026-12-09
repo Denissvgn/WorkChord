@@ -104,7 +104,7 @@ from app.schemas.team import (
     TeamMemberProfileCreate,
     TeamMemberProfileUpdate,
     TeamMemberCreate,
-    TeamMemberResponse,
+    TeamMemberDetailResponse,
     TeamMemberUpdate,
     VacationCreate,
     VacationResponse,
@@ -711,9 +711,11 @@ async def list_iteration_team(
     db: AsyncSession,
     iteration_id: int,
 ) -> list[dict[str, Any]]:
-    """MCP handler: list iteration capacity owners, profiles, and vacations."""
-    members = await TeamService(db).get_by_iteration(iteration_id)
-    return _responses(TeamMemberResponse, members)
+    """MCP handler: list iteration capacity owners, profiles, vacations, and active dated adjustments."""
+    service = TeamService(db)
+    members = await service.get_by_iteration(iteration_id)
+    await service.attach_active_adjustments(members)
+    return _responses(TeamMemberDetailResponse, members)
 
 
 async def get_team_member_capacity(
@@ -4166,10 +4168,12 @@ async def write_task_brief(db, actor, task_id, payload):
     return TaskService(db).task_to_response(task).model_dump(mode="json")
 
 
-async def check_task_routing(db, actor, task_id, assignee_id=None):
-    """Check a brief's structured routing against the current or a proposed assignee."""
+async def check_task_routing(db, actor, task_id, assignee_id=None, routing=None):
+    """Check a brief's routing, or a proposed one, against the current or a proposed assignee. Nothing is written."""
+    from app.schemas.task_routing import TaskRouting
     from app.services.task_brief_service import TaskBriefService
-    return (await TaskBriefService(db).routing_check(task_id, assignee_id)).model_dump(mode="json")
+    proposed = TaskRouting.model_validate(routing) if routing is not None else None
+    return (await TaskBriefService(db).routing_check(task_id, assignee_id, routing=proposed)).model_dump(mode="json")
 
 
 async def convert_task_routing(db, actor, task_id, payload):

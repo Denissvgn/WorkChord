@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.utils.not_found import NotFoundError
 from app.commands import commit_or_flush
 
 from datetime import datetime
@@ -86,7 +87,7 @@ class AutonomyWorkPackageService:
                 await TaskService(self.db)._lock_task_scope(data.execution_task_id)
                 task = await self.db.scalar(select(Task).where(Task.id == data.execution_task_id).with_for_update())
                 if task is None:
-                    raise ValueError("Execution task not found or inaccessible")
+                    raise NotFoundError("Execution task not found or inaccessible")
                 if task.brief is not None:
                     task_binding = {"task_context_version": task.version, "task_brief_revision": task.brief_revision,
                         "task_artifact_revision": task.artifact_revision, "task_brief_digest": sha256_hex(task.brief)}
@@ -710,7 +711,7 @@ class AutonomyWorkPackageService:
             .with_for_update()
         )
         if package is None:
-            raise ValueError("Agent work package not found")
+            raise NotFoundError("Agent work package not found")
         return package
 
     async def _lock_requirement(self, requirement_id: int) -> AgentVerificationRequirement:
@@ -720,7 +721,7 @@ class AutonomyWorkPackageService:
             .with_for_update()
         )
         if requirement is None:
-            raise ValueError("Verification requirement not found")
+            raise NotFoundError("Verification requirement not found")
         return requirement
 
     async def _lock_requirements(
@@ -741,13 +742,13 @@ class AutonomyWorkPackageService:
             .where(AgentWorkPackage.id == package_id)
         )
         if package is None:
-            raise ValueError("Agent work package not found")
+            raise NotFoundError("Agent work package not found")
         return package
 
     async def _load_requirement(self, requirement_id: int) -> AgentVerificationRequirement:
         requirement = await self.db.get(AgentVerificationRequirement, requirement_id)
         if requirement is None:
-            raise ValueError("Verification requirement not found")
+            raise NotFoundError("Verification requirement not found")
         return requirement
 
     @staticmethod

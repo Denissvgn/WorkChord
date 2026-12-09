@@ -1,5 +1,6 @@
 """Task service with business logic."""
 
+from app.utils.not_found import NotFoundError
 from app.services.task_hierarchy_service import TaskHierarchyService, TaskTreeIntegrityError
 
 from app.commands import atomic_command, command_transaction, commit_or_flush, lock_iterations, current_command, lock_planning
@@ -91,7 +92,7 @@ class TaskService:
     async def _require_project_exists(self, project_id: Optional[int]) -> None:
         """Validate optional project reference."""
         if project_id is not None and not await self._project_exists(project_id):
-            raise ValueError(f"Project with id {project_id} not found")
+            raise NotFoundError(f"Project with id {project_id} not found")
 
     async def require_iteration_exists(self, iteration_id: int) -> None:
         """Validate that a task write target is a real iteration."""
@@ -105,7 +106,7 @@ class TaskService:
         )
         row = result.first()
         if row is None:
-            raise ValueError(f"Iteration with id {iteration_id} not found")
+            raise NotFoundError(f"Iteration with id {iteration_id} not found")
         return row[0]
 
     async def _resolve_project_for_iteration_create(
@@ -178,7 +179,7 @@ class TaskService:
         for dependency_id in dependency_id_set:
             dependency_scope = dependency_iterations.get(dependency_id)
             if dependency_scope is None:
-                raise ValueError(f"Dependency task with id {dependency_id} not found")
+                raise NotFoundError(f"Dependency task with id {dependency_id} not found")
             if dependency_scope[0] != iteration_id or iteration_id is None and dependency_scope[1] != project_id:
                 raise ValueError("Task dependencies must belong to the same iteration.")
 
@@ -275,7 +276,7 @@ class TaskService:
 
         milestone_project_id = await self._milestone_project_id(milestone_id)
         if milestone_project_id is None:
-            raise ValueError(f"Milestone with id {milestone_id} not found")
+            raise NotFoundError(f"Milestone with id {milestone_id} not found")
         if milestone_project_id != project_id:
             raise ValueError("Task milestone must belong to the task project.")
 
@@ -295,7 +296,7 @@ class TaskService:
         )
         member = result.scalar_one_or_none()
         if member is None:
-            raise ValueError(f"Team member with id {assignee_id} not found")
+            raise NotFoundError(f"Team member with id {assignee_id} not found")
         if member.iteration_id != iteration_id:
             raise ValueError(
                 f"Team member with id {assignee_id} is not assigned to iteration {iteration_id}"
@@ -531,7 +532,7 @@ class TaskService:
             await self.db.rollback()
             current = await self._current_task_metadata(task_id)
             if current is None:
-                raise ValueError(f"Task with id {task_id} not found")
+                raise NotFoundError(f"Task with id {task_id} not found")
             if expected_version is None:
                 expected_version = loaded_version
             raise TaskVersionConflictError(expected_version, current)
@@ -651,7 +652,7 @@ class TaskService:
         if data.parent_id is not None:
             parent = await self.get_by_id(data.parent_id)
             if not parent:
-                raise ValueError(f"Parent task with id {data.parent_id} not found")
+                raise NotFoundError(f"Parent task with id {data.parent_id} not found")
             if parent.iteration_id != iteration_id:
                 raise ValueError("Parent task must belong to the same iteration.")
             await self._require_unclaimed_structure([parent.id])
@@ -1615,7 +1616,7 @@ class TaskService:
                 raise ValueError("Task cannot be moved under itself or its descendants.")
             target_parent = await self.get_by_id(parent_id)
             if target_parent is None:
-                raise ValueError(f"Parent task with id {parent_id} not found")
+                raise NotFoundError(f"Parent task with id {parent_id} not found")
             if target_parent.iteration_id != target_iteration_id:
                 raise ValueError("Parent task must belong to the target iteration.")
 

@@ -8,6 +8,8 @@ from typing import Any, Literal
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.not_found import NotFoundError
+
 
 @dataclass
 class CommandState:
@@ -193,7 +195,7 @@ async def lock_backlog_project(db, project_id):
         return
     exists = await db.scalar(select(Project.id).where(Project.id == project_id).with_for_update())
     if exists is None:
-        raise ValueError("Project not found or inaccessible")
+        raise NotFoundError("Project not found or inaccessible")
     # SQLite needs an actual writer reservation; the predicate was authorized
     # above, and this no-op never changes project content or grants.
     with internal_authority(db):
@@ -228,7 +230,7 @@ async def lock_iterations(db: AsyncSession, iteration_ids, *, expected=None, req
             continue
         current = await db.scalar(select(Iteration.revision).where(Iteration.id == iteration_id).with_for_update())
         if current is None:
-            raise ValueError("Iteration not found or inaccessible")
+            raise NotFoundError("Iteration not found or inaccessible")
         authority = db.info.get("authority")
         if authority is not None and not authority.operator and not authority.local and not db.info.get("authority_internal"):
             from app.models.task import Task

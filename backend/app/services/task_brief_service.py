@@ -6,6 +6,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import func, select
 
+from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, require_owner_override, require_project
 from app.commands import atomic_command
 from app.models.task import Task
@@ -376,7 +377,7 @@ class TaskBriefService:
     async def conversion(self, task_id, data):
         task = await self.tasks.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         self.tasks.ensure_expected_version(task, data.expected_version)
         if task.brief is not None:
             return {"brief": task.brief, "notes": task.brief_migration_notes or [], "already_converted": True}
@@ -433,7 +434,7 @@ class TaskBriefService:
         await self.tasks._lock_task_scope(task_id)
         task = await self.tasks.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         self.tasks.ensure_expected_version(task, version)
         from app.services.snapshot_service import SnapshotService
         await SnapshotService(self.db).create_snapshot(task.iteration_id, "before_brief_command")

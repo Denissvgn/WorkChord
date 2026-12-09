@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.not_found import is_plain_lookup_error
 from app.database import get_db
 from app.schemas.iteration import (
     IterationClosure,
@@ -259,6 +260,8 @@ async def list_iteration_model_targets(iteration_id: int, db: Annotated[AsyncSes
     try:
         return await IterationModelTargetService(db).list(iteration_id)
     except LookupError as exc:
+        if not is_plain_lookup_error(exc):
+            raise
         raise _target_not_found(exc)
 
 
@@ -269,6 +272,8 @@ async def get_iteration_model_target(iteration_id: int, catalog_key: str,
     try:
         return await IterationModelTargetService(db).list(iteration_id, catalog_key=catalog_key)
     except LookupError as exc:
+        if not is_plain_lookup_error(exc):
+            raise
         raise _target_not_found(exc)
 
 
@@ -283,4 +288,6 @@ async def set_iteration_model_target(iteration_id: int, catalog_key: str, data: 
     try:
         return await IterationModelTargetService(db).set(iteration_id, catalog_key, data)
     except LookupError as exc:
+        if not is_plain_lookup_error(exc):
+            raise
         raise _target_not_found(exc)
