@@ -260,7 +260,7 @@ const TemplateRow = ({ isBusy, readOnly, template, isFirst, isLast, onEdit, onTo
                     )}
                     <div className="mt-2 flex flex-wrap gap-2 text-xs text-content-secondary">
                         {template.default_priority != null && <span>P{template.default_priority}</span>}
-                        {template.default_effort_days != null && <span>{template.default_effort_days}d</span>}
+                        {template.default_effort_days != null && <span>{t('units.daysCompact', { count: template.default_effort_days })}</span>}
                         {template.default_labels.map(label => (
                             <span key={label} className="rounded-full bg-surface-muted px-2 py-0.5 text-content-secondary">{label}</span>
                         ))}

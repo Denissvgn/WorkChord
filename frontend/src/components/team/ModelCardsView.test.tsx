@@ -5,6 +5,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { changeAppLanguage } from '../../i18n/i18n';
 import type { AgentActorRosterItem, AgentModelBinding, ModelCard } from '../../types/agent';
 import { ModelCardsView } from './ModelCardsView';
+import { isPriceExpired, localIsoDate } from './modelCardsModel';
 
 const service = vi.hoisted(() => ({ getModelCards: vi.fn(), getModelBindings: vi.fn(), getActorRoster: vi.fn() }));
 vi.mock('../../services/agentService', () => ({ agentService: service }));
@@ -156,6 +157,33 @@ describe('the model cards view', () => {
         await user.selectOptions(domain, 'coding');
         expect(screen.getByText('Showing 1 of 2 cards')).toBeVisible();
         expect(screen.queryByRole('listitem', { name: 'Promo' })).not.toBeInTheDocument();
+    });
+
+    it('marks a price whose last day has passed as expired, in English and Russian', async () => {
+        service.getModelCards.mockResolvedValue([
+            card('ended', { name: 'Ended', pricing: { currency: 'USD', input_per_million: '1', output_per_million: '4', effective_date: '2020-01-01', effective_until: '2020-01-31', cliffs: [] } }),
+            card('running', { name: 'Running', pricing: { currency: 'USD', input_per_million: '1', output_per_million: '4', effective_until: '2099-12-31', cliffs: [] } }),
+            card('open', { name: 'Open' }),
+        ]);
+        const { unmount } = renderWithProviders(<ModelCardsView />);
+        const ended = await screen.findByRole('listitem', { name: 'Ended' });
+        expect(within(ended).getByText('Price expired: new runs are not charged at this price')).toBeVisible();
+        for (const name of ['Running', 'Open']) {
+            expect(within(screen.getByRole('listitem', { name })).queryByText(/Price expired/)).not.toBeInTheDocument();
+        }
+        unmount();
+        await changeAppLanguage('ru');
+        renderWithProviders(<ModelCardsView />);
+        const russian = await screen.findByRole('listitem', { name: 'Ended' });
+        expect(within(russian).getByText('Цена истекла: новые запуски по этой цене не тарифицируются')).toBeVisible();
+        await changeAppLanguage('en');
+    });
+
+    it('keeps a price on its last day and expires it the day after', () => {
+        expect(isPriceExpired({ effective_until: '2026-12-06' }, '2026-12-06')).toBe(false);
+        expect(isPriceExpired({ effective_until: '2026-12-06' }, '2026-12-07')).toBe(true);
+        expect(isPriceExpired({ effective_until: null }, '2026-12-07')).toBe(false);
+        expect(localIsoDate(new Date(2027, 0, 5, 23, 30))).toBe('2027-01-05');
     });
 
     it('reads in Russian', async () => {

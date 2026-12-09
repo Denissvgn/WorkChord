@@ -425,8 +425,16 @@ const TasksPage = () => {
         setTaskContextParam('create', null);
     }, [createTaskRequested, isBacklogView, queryClient, setTaskContextParam]);
 
+    // A link that names a task opens that task; its create request is dropped from the address,
+    // so closing the drawer, a reload or a copied link never opens the create form afterwards.
+    useEffect(() => {
+        if (requestedTaskId === null || !createTaskRequested) return;
+        setTaskContextParam('create', null);
+    }, [createTaskRequested, requestedTaskId, setTaskContextParam]);
+
     const closeFocusedTask = useCallback(() => {
         updateSearchParams(next => {
+            next.delete('create');
             next.delete(OVERVIEW_TASK_PARAM);
             next.delete(OVERVIEW_TASK_THREAD_PARAM);
             next.delete(TASK_FIELD_PARAM);
@@ -438,6 +446,7 @@ const TasksPage = () => {
         const nextSearchParams = new URLSearchParams(searchParams);
         nextSearchParams.set(OVERVIEW_TASK_PARAM, String(task.id));
         nextSearchParams.delete(TASK_PART_PARAM);
+        nextSearchParams.delete('create');
         setSearchParams(nextSearchParams);
     }, [searchParams, setSearchParams]);
 

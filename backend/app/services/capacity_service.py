@@ -360,7 +360,24 @@ class CapacityService:
             raise PlanningConflict("capacity_range_invalid", "Choose an inclusive date range of at most 366 days.")
         result = await self._projection(profile_id, start, end)
         result.update(await self.capacity_basis(profile_id))
+        result["committed_overflow"] = await self._committed_overflow(profile_id, result["days"])
         return result
+
+    async def _committed_overflow(self, profile_id, days):
+        """Name the days whose saved commitments exceed productive capacity, the iterations that share
+        the profile on them and the tasks whose commitment holds those days; None when no day overflows.
+
+        Iterations and tasks of projects the caller cannot read are counted, never named.
+        """
+        overflow = [row["date"] for row in days if row["productive_hours"] is not None
+                    and row["committed_effort_hours"] > row["productive_hours"] + .000001]
+        if not overflow:
+            return None
+        context = await self._overallocation_context(profile_id, [day.isoformat() for day in overflow],
+                                                     SimpleNamespace(id=None, working_timezone=None), offer_close=False)
+        tasks, hidden = await self._commitment_holders(profile_id, overflow)
+        return {"dates": [day.isoformat() for day in overflow], **context, "tasks": tasks,
+                "hidden_task_count": hidden}
 
     async def capacity_basis(self, profile_id):
         """Whether the profile's rows plan by days or by supplier quota, and the quota they draw on.
@@ -490,6 +507,10 @@ class CapacityService:
         advisory ``committed_capacity_preexisting``. Overflow the publish adds still refuses.
         ``baseline_overrides`` maps task ids to the baseline dates a publish would save, so that
         a preview checks the commitments the publish will check.
+
+        Days before today are never re-checked for committed overflow: a running iteration is
+        checked from today, an iteration that has not started from its start, and an ended
+        iteration on no day, so a late publish or correction is not refused for past days.
         """
         from app.services.work_metrics import working_today
 
@@ -498,6 +519,9 @@ class CapacityService:
         # For an ongoing iteration, a past overlap cannot constrain work scheduled from today.
         today = working_today(iteration.working_timezone)
         start = today if iteration.start_date <= today <= iteration.end_date else iteration.start_date
+        # Days before today are never re-checked for committed overflow, an ended iteration's included:
+        # a running iteration from today, a future one from its start, an ended one on no day.
+        committed_from = max(today, iteration.start_date)
         missing = AnnualCalendars.for_iteration(iteration).missing_years(iteration.start_date, iteration.end_date)
         if missing:
             issues.append({"profile_id": None, "code": "calendar_outside_year", "missing_calendar_years": missing,
@@ -531,7 +555,7 @@ class CapacityService:
             if profile_id in plan.profile_ids:
                 continue
             checked = self.commitments[profile_id] = {row["date"]: (row["committed_effort_hours"], row["productive_hours"])
-                for row in projection["days"] if row["productive_hours"] is not None}
+                for row in projection["days"] if row["productive_hours"] is not None and row["date"] >= committed_from}
             overflow = [day for day, (committed, productive) in checked.items() if committed > productive + .000001]
             prior = (before or {}).get(profile_id, {})
 

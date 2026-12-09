@@ -120,6 +120,21 @@ SECRET_QUERY_KEYS = frozenset(
 )
 
 
+class ManifestRuleError(ValueError):
+    """A manifest rule broken, with a stable ``code`` so the setup page can word it in the reader's language.
+
+    The 422 body keeps the usual ``type``, ``loc`` and ``msg`` of the item and adds ``code`` and ``params`` beside them;
+    ``msg`` stays the English sentence for every other client. The codes are listed in
+    config/agent-team-schema-error-codes.json, which backend/tests/test_agent_team_manifest_codes.py keeps equal to
+    the codes raised here.
+    """
+
+    def __init__(self, code: str, message: str, **params: Any) -> None:
+        super().__init__(message)
+        self.code = code
+        self.params = params
+
+
 class UnsupportedAgentTeamMasterVersion(ValueError):
     """Raised when a caller submits an unknown manifest schema version."""
 
@@ -158,19 +173,25 @@ def _normalize_unique_keys(
 ) -> tuple[str, ...]:
     normalized = tuple(sorted(value.strip().lower() for value in values))
     if len(normalized) != len(set(normalized)):
-        raise ValueError(f"{label} must be unique")
+        raise ManifestRuleError("entries_not_unique", f"{label} must be unique", field=label)
     return normalized
 
 
 def _validate_reference(value: str, *, label: str) -> str:
     normalized = value.strip()
     if not normalized or len(normalized.encode("utf-8")) > 1_024:
-        raise ValueError(f"{label} must be a bounded nonblank reference")
+        raise ManifestRuleError(
+            "reference_not_bounded", f"{label} must be a bounded nonblank reference", field=label
+        )
     parsed = urlsplit(normalized)
     if parsed.username is not None or parsed.password is not None:
-        raise ValueError(f"{label} must not contain user information")
+        raise ManifestRuleError(
+            "reference_has_user_information", f"{label} must not contain user information", field=label
+        )
     if any(key.strip().lower() in SECRET_QUERY_KEYS for key, _ in parse_qsl(parsed.query)):
-        raise ValueError(f"{label} must not contain secret-like query fields")
+        raise ManifestRuleError(
+            "reference_has_secret_query", f"{label} must not contain secret-like query fields", field=label
+        )
     ensure_secret_free(normalized)
     return normalized
 
@@ -237,17 +258,23 @@ class AgentTeamMemberSpec(AgentTeamSetupModel):
         normalized: dict[str, tuple[str, ...]] = {}
         for key, tags in value.items():
             if not _BINDING_KEY_RE.fullmatch(key):
-                raise ValueError(
-                    "declared_tool_tags keys must be stable model binding keys"
+                raise ManifestRuleError(
+                    "tool_tag_keys_unstable",
+                    "declared_tool_tags keys must be stable model binding keys",
                 )
             if len(tags) > 32:
-                raise ValueError("declared_tool_tags may hold at most 32 tags")
+                raise ManifestRuleError(
+                    "tool_tags_too_many", "declared_tool_tags may hold at most 32 tags"
+                )
             cleaned = tuple(sorted({tag.strip().lower() for tag in tags}))
             if len(cleaned) != len(tags):
-                raise ValueError("declared_tool_tags entries must be unique")
+                raise ManifestRuleError(
+                    "tool_tags_not_unique", "declared_tool_tags entries must be unique"
+                )
             if any(not _BINDING_KEY_RE.fullmatch(tag) for tag in cleaned):
-                raise ValueError(
-                    "declared_tool_tags entries must be stable lowercase keys"
+                raise ManifestRuleError(
+                    "tool_tags_unstable",
+                    "declared_tool_tags entries must be stable lowercase keys",
                 )
             if cleaned:
                 normalized[key] = cleaned
@@ -270,13 +297,16 @@ class AgentTeamMemberSpec(AgentTeamSetupModel):
         normalized = _normalize_unique_keys(value, label="model_binding_keys")
         for key in normalized:
             if len(key) > 120:
-                raise ValueError("model_binding_keys must be bounded")
+                raise ManifestRuleError(
+                    "binding_keys_too_long", "model_binding_keys must be bounded"
+                )
             if not key[0].isalnum() or not key[-1].isalnum() or any(
                 character not in "abcdefghijklmnopqrstuvwxyz0123456789._-"
                 for character in key
             ):
-                raise ValueError(
-                    "model_binding_keys must use stable lowercase identifiers"
+                raise ManifestRuleError(
+                    "binding_keys_unstable",
+                    "model_binding_keys must use stable lowercase identifiers",
                 )
         return normalized
 
@@ -284,6 +314,17 @@ class AgentTeamMemberSpec(AgentTeamSetupModel):
     @classmethod
     def validate_external_references(cls, value: str, info: Any) -> str:
         return _validate_reference(value, label=info.field_name)
+
+    def role_rule_name(self) -> str | None:
+        """The name of the current role rule this contract breaks, if any."""
+
+        if self.scope_preset != ROLE_SCOPE_PRESET_BY_ROLE[self.role]:
+            return "scope_preset"
+        if ROLE_ASSIGNMENT_MODE[self.role] not in self.assignment_modes:
+            return "assignment_mode"
+        if self.skill_package.name not in ROLE_PACKAGE_COMPATIBILITY[self.role]:
+            return "skill_package"
+        return None
 
     def role_rule_violation(self) -> str | None:
         """Return the current role rule this contract breaks, if any."""
@@ -305,15 +346,22 @@ class AgentTeamMemberSpec(AgentTeamSetupModel):
         violation = self.role_rule_violation()
         if violation is not None and not self._stored_under_earlier_rules:
             if info.context is not _STORED_CONTRACT:
-                raise ValueError(violation)
+                raise ManifestRuleError(
+                    "role_rule_violated",
+                    violation,
+                    rule=self.role_rule_name(),
+                    role=self.role,
+                )
             self._stored_under_earlier_rules = True
         if self.default_model_binding_key not in self.model_binding_keys:
-            raise ValueError(
-                "default_model_binding_key must name one declared model binding"
+            raise ManifestRuleError(
+                "default_binding_undeclared",
+                "default_model_binding_key must name one declared model binding",
             )
         if not set(self.declared_tool_tags).issubset(self.model_binding_keys):
-            raise ValueError(
-                "declared_tool_tags must name declared model bindings"
+            raise ManifestRuleError(
+                "tool_tags_binding_undeclared",
+                "declared_tool_tags must name declared model bindings",
             )
         ensure_agent_team_secret_free(self.model_dump(mode="json"))
         return self
@@ -366,7 +414,9 @@ class AgentTeamMaster(AgentTeamSetupModel):
         normalized = _validate_reference(value, label="server_url").rstrip("/")
         parsed = urlsplit(normalized)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ValueError("server_url must be an absolute HTTP(S) URL")
+            raise ManifestRuleError(
+                "server_url_not_absolute", "server_url must be an absolute HTTP(S) URL"
+            )
         return normalized
 
     @field_validator("credential_sink_ref")
@@ -387,21 +437,31 @@ class AgentTeamMaster(AgentTeamSetupModel):
         import re
 
         if any(re.fullmatch(FEATURE_PATTERN, item) is None for item in normalized):
-            raise ValueError("required_server_features contains an invalid key")
+            raise ManifestRuleError(
+                "server_feature_invalid", "required_server_features contains an invalid key"
+            )
         return normalized
 
     @model_validator(mode="after")
     def validate_complete_topology(self) -> "AgentTeamMaster":
         if self.controller.role != "pm":
-            raise ValueError("controller must be the single primary PM")
+            raise ManifestRuleError(
+                "controller_not_pm", "controller must be the single primary PM"
+            )
         if any(member.role != "worker" for member in self.workers):
-            raise ValueError("workers may contain only worker-role members")
+            raise ManifestRuleError(
+                "workers_wrong_role", "workers may contain only worker-role members"
+            )
         if any(member.role != "verifier" for member in self.verifiers):
-            raise ValueError("verifiers may contain only verifier-role members")
+            raise ManifestRuleError(
+                "verifiers_wrong_role", "verifiers may contain only verifier-role members"
+            )
         members = self.all_members
         if len(members) > MAX_AGENT_TEAM_MEMBERS:
-            raise ValueError(
-                f"Agent team may contain at most {MAX_AGENT_TEAM_MEMBERS} members"
+            raise ManifestRuleError(
+                "too_many_members",
+                f"Agent team may contain at most {MAX_AGENT_TEAM_MEMBERS} members",
+                maximum=MAX_AGENT_TEAM_MEMBERS,
             )
         for attribute in (
             "actor_key",
@@ -411,17 +471,24 @@ class AgentTeamMaster(AgentTeamSetupModel):
         ):
             values = [getattr(member, attribute) for member in members]
             if len(values) != len(set(values)):
-                raise ValueError(f"Agent-team {attribute} values must be unique")
+                raise ManifestRuleError(
+                    "team_values_not_unique",
+                    f"Agent-team {attribute} values must be unique",
+                    field=attribute,
+                )
         if self.readiness_policy.minimum_execution_workers > len(self.workers):
-            raise ValueError(
-                "minimum_execution_workers exceeds declared worker membership"
+            raise ManifestRuleError(
+                "workers_below_minimum",
+                "minimum_execution_workers exceeds declared worker membership",
             )
         ensure_agent_team_secret_free(self.model_dump(mode="json"))
         encoded = canonical_json_bytes(self)
         if len(encoded) > MAX_AGENT_TEAM_MANIFEST_BYTES:
-            raise ValueError(
+            raise ManifestRuleError(
+                "manifest_too_large",
                 "Agent-team manifest exceeds "
-                f"{MAX_AGENT_TEAM_MANIFEST_BYTES} canonical bytes"
+                f"{MAX_AGENT_TEAM_MANIFEST_BYTES} canonical bytes",
+                maximum=MAX_AGENT_TEAM_MANIFEST_BYTES,
             )
         return self
 
@@ -465,7 +532,11 @@ def ensure_agent_team_secret_free(value: Any) -> None:
                 key = str(raw_key).strip().lower()
                 child = f"{path}.{key}" if path else key
                 if key in forbidden_fields:
-                    raise ValueError(f"Secret-bearing setup field is forbidden at {child}")
+                    raise ManifestRuleError(
+                        "secret_field_forbidden",
+                        f"Secret-bearing setup field is forbidden at {child}",
+                        path=child,
+                    )
                 visit(nested, child)
         elif isinstance(item, (list, tuple)):
             for index, nested in enumerate(item):

@@ -100,7 +100,7 @@ export const templateBaselines: Record<string, TemplateSeedBaseline> = {
     },
 };
 
-const labelGroupBaselines: Record<string, { name: string; description: string }> = {
+export const labelGroupBaselines: Record<string, { name: string; description: string }> = {
     group_type: { name: 'Type', description: 'Work classification labels.' },
     group_area: { name: 'Area', description: 'Product or engineering area labels.' },
     group_risk: { name: 'Risk', description: 'Delivery risk and review labels.' },
@@ -108,7 +108,7 @@ const labelGroupBaselines: Record<string, { name: string; description: string }>
     group_capability: { name: 'Capability', description: 'Agent capability labels.' },
 };
 
-const labelBaselines: Record<string, string> = {
+export const labelBaselines: Record<string, string> = {
     label_feature: 'Feature',
     label_bug: 'Bug',
     label_chore: 'Chore',
@@ -134,18 +134,21 @@ const labelBaselines: Record<string, string> = {
     label_cap_research: 'Research',
 };
 
-const savedViewBaselines: Record<string, { name: string; description: string }> = {
-    triage_needs_triage: { name: 'Needs triage', description: 'New request items that need review.' },
+export const savedViewBaselines: Record<string, { name: string; description: string }> = {
+    triage_needs_triage: { name: 'Needs triage', description: 'New intake items that need review.' },
     tasks_unassigned: { name: 'Unassigned', description: 'Tasks without an assigned owner.' },
     tasks_blocked: { name: 'Blocked', description: 'Tasks with a reported blocker.' },
     tasks_overdue: { name: 'Iteration overflow', description: 'Work forecast beyond its iteration boundary; this retains the legacy view predicate.' },
     tasks_high_priority: { name: 'High priority', description: 'Priority 1 tasks.' },
     tasks_ready_for_agent: { name: 'Ready for agent', description: 'Tasks that satisfy explicit agent-readiness criteria.' },
     tasks_active_this_iteration: { name: 'Active this iteration', description: 'Active tasks in the selected iteration.' },
+    tasks_verification_required: { name: 'Verification required', description: 'Resolved tasks waiting for independent verification.' },
+    tasks_executing: { name: 'Executing', description: 'Active work requiring execution supervision.' },
+    triage_agent_discovery: { name: 'Agent discoveries', description: 'Out-of-scope work reported by execution agents for PM review.' },
     projects_at_risk: { name: 'At risk projects', description: 'Projects with at-risk health.' },
 };
 
-const githubRuleBaselines = [
+export const githubRuleBaselines = [
     {
         seedKey: 'pr_opened_starts_work',
         name: 'PR opened starts work',

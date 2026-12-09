@@ -98,3 +98,11 @@ export const formatPrice = (value: string, pricing: Pick<ModelCardPricing, 'curr
         : value;
     return `${pricing.currency} ${text}`;
 };
+
+/** Today's date in the viewer's own calendar, as YYYY-MM-DD. */
+export const localIsoDate = (now: Date = new Date()) =>
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+/** Whether the price's last day is before today: runs started now are not charged at it. */
+export const isPriceExpired = (pricing: Pick<ModelCardPricing, 'effective_until'>, today: string = localIsoDate()) =>
+    Boolean(pricing.effective_until && pricing.effective_until < today);

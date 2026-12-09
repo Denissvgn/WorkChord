@@ -113,6 +113,20 @@ Wrap assertions on state that an effect changes (a URL, a loaded list) in
 with `renderWithDataRouter` from `src/test/renderWithProviders.tsx`; the
 default `renderWithProviders` uses a memory router, where `useBlocker` does not run.
 
+### Share a file with the frontend tests
+
+Continuous integration runs the frontend tests in a scratch copy that holds
+`frontend/` and a short list of files from elsewhere in the repository. A test
+that reads a file outside `frontend/` (for example
+`resolve(process.cwd(), '../config/x.json')`) passes on your machine and fails
+there unless the file is on that list. To share a file, add its repository
+path to `scripts/ci/shared_frontend_files.json`. The scratch copy step and the
+unit tests read that one list, and
+`python -m unittest scripts.ci.tests.test_frontend_outside_reads` fails when a
+test under `frontend/src` or `frontend/scripts` resolves a path outside
+`frontend/` that is not on it. A read of a whole folder with a computed file
+name is allowed when the folder holds at least one listed file.
+
 ## Integrations and hosting
 
 [External agent integration](external-agent-runtime.md) describes REST/MCP

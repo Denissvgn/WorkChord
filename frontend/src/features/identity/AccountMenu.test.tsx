@@ -4,6 +4,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityProvider } from './IdentityProvider';
 import { IdentityBadge } from './AccountMenu';
 import { AppTopNav } from '../../components/layout/AppTopNav';
+import { changeAppLanguage } from '../../i18n/i18n';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn(), transferGuest: vi.fn(), chooseLocalProfile: vi.fn(), confirmLocalAdmin: vi.fn() }));
 vi.mock('./identityService', () => ({ identityService: service }));
@@ -83,6 +84,29 @@ describe('account menu', () => {
         expect(within(menu).getByRole('link', { name: 'My preferences' })).toHaveAttribute('href', '/settings?tab=theme');
         expect(within(menu).getByRole('link', { name: 'Access' })).toHaveAttribute('href', '/settings?tab=access');
         expect(within(menu).queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
+    });
+
+    it('names the admin view state in words when it is off', async () => {
+        const { user } = renderLocalMenu();
+        const menu = await openMenu(user);
+        expect(within(menu).getByTestId('account-admin-view-state')).toHaveTextContent(/^Admin view off$/);
+    });
+
+    it('names the admin view state in Russian when an owner has it on', async () => {
+        service.get.mockResolvedValue({
+            mode: 'managed', authenticated: true, configured: true,
+            principal: { id: 7, kind: 'human', display_name: 'Ada' }, profile: null,
+            workspace_role: 'owner', projects: {}, csrf_token: 'csrf',
+        });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderLocalMenu();
+            await user.click(await screen.findByRole('button', { name: 'Учётная запись и доступ' }));
+            const menu = screen.getByRole('dialog', { name: 'Учётная запись и доступ' });
+            await waitFor(() => expect(within(menu).getByTestId('account-admin-view-state')).toHaveTextContent(/^Режим администратора включён$/));
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('changes the working profile from the menu', async () => {

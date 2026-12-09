@@ -11,7 +11,8 @@ import PlanPage from '../../pages/PlanPage';
 import TasksPage from '../../pages/TasksPage';
 import { ScopeBar } from '../../components/layout/ScopeBar';
 import { PlanReturnBar } from '../../components/planning/PlanReturnBar';
-import { useScopeStore } from '../scope/scopeStore';
+import { SCOPE_STORAGE_KEY, useScopeStore } from '../scope/scopeStore';
+import { useWorkScope } from '../scope/useWorkScope';
 import { IdentityContext } from '../identity/identityContext';
 import type { WorkspaceIdentity } from '../identity/identityService';
 import type { Iteration, PlanCheckpoint } from '../../types/iteration';
@@ -236,6 +237,28 @@ const renderWorkspace = () => renderWithProviders(
     { initialEntries: ['/'] },
 );
 
+/** The app shell keeps the scope in the URL and in this browser in step on every page. */
+const ShellScope = () => {
+    useWorkScope();
+    return null;
+};
+
+/** The workspace as the app shell renders it, opened first at this address. */
+const openWorkspaceAt = (entry: string) => renderWithProviders(
+    <TestIdentity>
+        <ShellScope />
+        <FirstRunLanding />
+        <ScopeBar />
+        <Routes>
+            <Route path="/" element={<OverviewPage />} />
+            <Route path="/plan" element={<PlanPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
+        </Routes>
+        <LocationProbe />
+    </TestIdentity>,
+    { initialEntries: [entry] },
+);
+
 type User = ReturnType<typeof renderWorkspace>['user'];
 
 const panel = () => screen.findByTestId('get-started-panel');
@@ -370,5 +393,34 @@ describe('Get started panel with the real Plan and Tasks pages', () => {
         expect(server.writes).toEqual(['profile', 'local-profile', 'project', 'iteration', 'capacity', 'task', 'schedule']);
         // Back on Overview, the step opened from the panel is over.
         expect(sessionStorage.getItem(SETUP_RETURN_KEY)).toBeNull();
+    });
+});
+
+describe('first visit to an empty workspace with a scope this browser still remembers', () => {
+    it.each(['/tasks', '/plan'])('opens Overview from %s and forgets the project and iteration that no longer exist', async (entry) => {
+        useScopeStore.setState({ project: 12, iteration: 34 });
+        expect(JSON.parse(localStorage.getItem(SCOPE_STORAGE_KEY) ?? '{}').state).toEqual({ project: 12, iteration: 34 });
+
+        openWorkspaceAt(entry);
+
+        await waitFor(() => expect(location()).toMatch(/^\/(\?|$)/));
+        expect(await panel()).toBeInTheDocument();
+        // The scope sync then remembers the default of an empty workspace instead.
+        await waitFor(() => expect(useScopeStore.getState()).toMatchObject({ project: 'all', iteration: 'backlog' }));
+        expect(JSON.parse(localStorage.getItem(SCOPE_STORAGE_KEY) ?? '{}').state).toEqual({ project: 'all', iteration: 'backlog' });
+    });
+
+    it('keeps a remembered scope that names a project and iteration of a workspace that has them', async () => {
+        server.projects = [{ id: 12, name: 'Launch', sort_order: 1, initiative: null } as unknown as Project];
+        server.iterations = [{
+            id: 34, name: 'Iteration 1', calendar_id: 1, project_id: 12, start_date: '2026-11-16', end_date: '2026-11-27',
+            working_days: 10, revision: 1, project: { id: 12, name: 'Launch', status: 'active', health: 'green' },
+        } as unknown as Iteration];
+        useScopeStore.setState({ project: 12, iteration: 34 });
+
+        openWorkspaceAt('/tasks');
+
+        await waitFor(() => expect(location()).toBe('/tasks?project=12&iteration=34'));
+        expect(useScopeStore.getState()).toMatchObject({ project: 12, iteration: 34 });
     });
 });

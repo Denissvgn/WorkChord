@@ -18,6 +18,8 @@ from ci_runtime import RunReceipt, junit_counts, positive_seconds, stop_process_
 
 
 ROOT = Path(__file__).resolve().parents[2]
+# Files outside frontend/ that the frontend tests read, relative to the repository root.
+SHARED_FRONTEND_FILES = tuple(json.loads((Path(__file__).resolve().parent / 'shared_frontend_files.json').read_text()))
 PLAYWRIGHT_VERSION = "1.59.1"
 
 
@@ -197,21 +199,12 @@ def main():
             frontend = scratch / 'frontend'
             shutil.copytree(ROOT / 'frontend', frontend, ignore=shutil.ignore_patterns(
                 'node_modules', 'dist', 'coverage', 'test-results', '.env', '.env.*', '*.tsbuildinfo', '.DS_Store'))
-            # Frontend tests compare interface labels with the shared workflow vocabulary, the Team
-            # page's role assignment modes with the mapping routing is checked against, and the
-            # setup page's manifest code translations with the codes the backend can return.
-            (scratch / 'config').mkdir(exist_ok=True)
-            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json',
-                                  'agent-team-manifest-codes.json'):
-                shutil.copyfile(ROOT / 'config' / shared_config, scratch / 'config' / shared_config)
-            # The API contract tests read the recorded client contracts from the backend fixtures.
-            (scratch / 'backend/tests/fixtures').mkdir(parents=True, exist_ok=True)
-            for contract in ('client-contract-v1.json', 'admin-client-contract-v1.json'):
-                shutil.copyfile(ROOT / 'backend/tests/fixtures' / contract, scratch / 'backend/tests/fixtures' / contract)
-            # The seeded template translations are compared with the backend seed source itself.
-            seed_source = scratch / 'backend/app/services/template_service.py'
-            seed_source.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / 'backend/app/services/template_service.py', seed_source)
+            # Frontend tests read a few files outside frontend/ (shared vocabulary, role assignment modes,
+            # manifest codes, recorded API contracts, the template seed source). They are listed in one
+            # place, scripts/ci/shared_frontend_files.json, and copied here with their folders.
+            for shared_file in SHARED_FRONTEND_FILES:
+                (scratch / shared_file).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / shared_file, scratch / shared_file)
             run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:
