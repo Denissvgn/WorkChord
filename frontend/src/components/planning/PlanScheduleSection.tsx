@@ -23,6 +23,17 @@ import { getApiCapacityIssues, getApiErrorMessage, getApiErrorStatus } from '../
 import { CapacityIssueList } from './CapacityIssueList';
 import type { CapacityIssue } from '../../types/gantt';
 
+/**
+ * Capacity issue codes the server reports without refusing a schedule apply. Keep in step with
+ * ADVISORY_ISSUE_CODES in backend/app/services/quota_planning.py: every other issue refuses the apply.
+ */
+const ADVISORY_CAPACITY_ISSUE_CODES: ReadonlySet<string> = new Set([
+    'supplier_quota_drift', 'supplier_quota_unknown', 'committed_capacity_preexisting',
+]);
+
+/** The listed capacity issues that would make the server refuse an apply. */
+const blockingCapacityIssues = (issues: CapacityIssue[] = []) => issues.filter(issue => !ADVISORY_CAPACITY_ISSUE_CODES.has(issue.code));
+
 type ListedTask = Pick<Task, 'id' | 'start_date' | 'end_date' | 'is_deferred' | 'effective_is_deferred'> & { children?: ListedTask[] };
 
 /**
@@ -131,6 +142,8 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
         return t(`planSchedule.idleReasons.${gap.reason}`, { defaultValue: gap.message });
     };
     const showResult = preview !== null || done || Boolean(result);
+    // Applying a preview that lists a blocking issue is refused by the server; say so instead of offering it.
+    const blocked = blockingCapacityIssues(preview?.schedule_result?.capacity_issues).length > 0;
     return <div className="space-y-4">
         <p className="text-sm text-content-secondary">{t('planSchedule.datesAreCalculated')}</p>
         <div className="flex flex-wrap items-center gap-2">
@@ -142,7 +155,10 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
                     </Button>
                 )}
             </DisabledControl>
-            {preview && <Button variant="primary" disabled={pending !== null || preview.schedule_result?.success === false} isLoading={pending === 'apply'} onClick={() => void apply()}>{t('planSchedule.apply')}</Button>}
+            {preview && <DisabledControl reason={blocked ? t('planSchedule.applyBlocked') : null} showReason
+                disabled={pending !== null || preview.schedule_result?.success === false}>
+                {props => <Button {...props} variant="primary" isLoading={pending === 'apply'} onClick={() => void apply()}>{t('planSchedule.apply')}</Button>}
+            </DisabledControl>}
             <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
         </div>
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}

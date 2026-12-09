@@ -908,6 +908,57 @@ describe('schedule and review inside Plan', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent('The iteration changed.');
     });
 
+    const commitmentIssue = (code: string) => ({ profile_id: 4, code, profile_name: 'Sam Rivera', dates: ['2026-08-05'],
+        date_ranges: [{ start_date: '2026-08-05', end_date: '2026-08-05' }], tasks: [], message: 'Server sentence.' });
+
+    it('disables Apply with its reason while the preview lists a blocking capacity issue, and Calculate again re-enables it', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValueOnce({ ...preview, schedule_result: {
+            ...preview.schedule_result, capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
+        const { user } = renderPlan();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        const apply = await screen.findByRole('button', { name: 'Apply schedule' });
+        expect(apply).toBeDisabled();
+        expect(apply).toHaveAccessibleDescription('Apply is unavailable while the calculated schedule lists capacity issues that would refuse it. Resolve them, then calculate again.');
+        expect(screen.getByText('Apply is unavailable while the calculated schedule lists capacity issues that would refuse it. Resolve them, then calculate again.')).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Calculate schedule' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Apply schedule' })).toBeEnabled());
+        expect(screen.queryByText(/Apply is unavailable/)).not.toBeInTheDocument();
+    });
+
+    it('disables Apply for a supplier quota overcommit and says why in Russian', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
+            capacity_issues: [{ profile_id: 4, code: 'supplier_quota_overcommitted', message: 'Quota overcommitted.' }] } });
+        await changeAppLanguage('ru');
+        try {
+            const { user } = renderPlan();
+            await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
+            const apply = await screen.findByRole('button', { name: 'Применить расписание' });
+            expect(apply).toBeDisabled();
+            expect(apply).toHaveAccessibleDescription('Применить нельзя, пока в рассчитанном расписании есть проблемы с мощностью, из-за которых его отклонят. Устраните их и рассчитайте заново.');
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('keeps Apply enabled when the preview lists only advisory capacity issues', async () => {
+        const { preview } = scheduleWorkspace();
+        services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result, capacity_issues: [
+            commitmentIssue('committed_capacity_preexisting'),
+            { profile_id: 4, code: 'supplier_quota_drift', message: 'Quota drift.' },
+            { profile_id: 4, code: 'supplier_quota_unknown', message: 'Quota unknown.' },
+        ] } });
+        const { user } = renderPlan();
+        await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        const apply = await screen.findByRole('button', { name: 'Apply schedule' });
+        expect(apply).toBeEnabled();
+        expect(screen.queryByText(/Apply is unavailable/)).not.toBeInTheDocument();
+        await user.click(apply);
+        expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19);
+        await waitFor(() => expect(stateText('schedule')).toBe('Done'));
+    });
+
     it('lists a task without dates with the exact reason text returned by the server', async () => {
         const { preview } = scheduleWorkspace();
         const message = 'Waiting for prerequisite “Review access” to finish before this task can be placed.';
