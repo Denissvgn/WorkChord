@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.not_found import NotFoundError
 from app.database import get_db
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.models.task import Task
@@ -63,6 +64,9 @@ async def domain_result(awaitable):
     except ReviewRefused as exc:
         # The same status as every other refused value, with the cause's code and next step in the detail.
         raise HTTPException(422, detail=exc.detail()) from exc
+    except NotFoundError as exc:
+        # A typed not-found error keeps the status of the value error it replaces.
+        raise HTTPException(422, detail=[{"type": "value_error", "loc": ["body"], "msg": str(exc)}]) from exc
     except LookupError as exc:
         raise HTTPException(404, detail=str(exc)) from exc
     except ValueError as exc:

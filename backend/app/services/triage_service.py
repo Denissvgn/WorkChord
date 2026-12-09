@@ -1,5 +1,6 @@
 """Triage service with inbox, lifecycle, and conversion logic."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import commit_or_flush
 import json
 from datetime import datetime
@@ -92,27 +93,27 @@ class TriageService:
 
     async def _require_project_exists(self, project_id: Optional[int]) -> None:
         if project_id is not None and not await self._exists(Project, project_id):
-            raise ValueError(f"Project with id {project_id} not found")
+            raise NotFoundError(f"Project with id {project_id} not found")
 
     async def _require_iteration_exists(self, iteration_id: Optional[int]) -> None:
         if iteration_id is not None and not await self._exists(Iteration, iteration_id):
-            raise ValueError(f"Iteration with id {iteration_id} not found")
+            raise NotFoundError(f"Iteration with id {iteration_id} not found")
 
     async def _require_plannable_iteration(self, iteration_id: int) -> Iteration:
         """Load the target iteration for conversion, reserving lifecycle checks here."""
         result = await self.db.execute(select(Iteration).where(Iteration.id == iteration_id))
         iteration = result.scalar_one_or_none()
         if iteration is None:
-            raise ValueError(f"Iteration with id {iteration_id} not found")
+            raise NotFoundError(f"Iteration with id {iteration_id} not found")
         return iteration
 
     async def _require_assignee_exists(self, assignee_id: Optional[int]) -> None:
         if assignee_id is not None and not await self._exists(TeamMember, assignee_id):
-            raise ValueError(f"Team member with id {assignee_id} not found")
+            raise NotFoundError(f"Team member with id {assignee_id} not found")
 
     async def _require_task_exists(self, task_id: Optional[int]) -> None:
         if task_id is not None and not await self._exists(Task, task_id):
-            raise ValueError(f"Task with id {task_id} not found")
+            raise NotFoundError(f"Task with id {task_id} not found")
 
     async def _require_duplicate_item_exists(
         self,
@@ -124,7 +125,7 @@ class TriageService:
         if duplicate_of_id == triage_item_id:
             raise ValueError("A triage item cannot be a duplicate of itself.")
         if not await self._exists(TriageItem, duplicate_of_id):
-            raise ValueError(f"Triage item with id {duplicate_of_id} not found")
+            raise NotFoundError(f"Triage item with id {duplicate_of_id} not found")
 
     async def _validate_common_references(
         self,
@@ -140,7 +141,7 @@ class TriageService:
         if triage_item_id is not None:
             await self._require_duplicate_item_exists(triage_item_id, duplicate_of_id)
         elif duplicate_of_id is not None and not await self._exists(TriageItem, duplicate_of_id):
-            raise ValueError(f"Triage item with id {duplicate_of_id} not found")
+            raise NotFoundError(f"Triage item with id {duplicate_of_id} not found")
         await self._require_task_exists(duplicate_task_id)
         await self._require_task_exists(converted_task_id)
 
@@ -1446,7 +1447,7 @@ class TriageService:
         found = {row.id: row.iteration_id for row in rows}
         missing = [task_id for task_id in dependency_ids if task_id not in found]
         if missing:
-            raise ValueError(f"Task dependency not found: {missing[0]}")
+            raise NotFoundError(f"Task dependency not found: {missing[0]}")
         wrong_iteration = [
             task_id for task_id, dep_iteration_id in found.items()
             if dep_iteration_id != iteration_id

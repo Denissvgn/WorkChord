@@ -7,6 +7,7 @@ from typing import Annotated, Any, NoReturn, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.not_found import NotFoundError, is_plain_lookup_error
 from app.refusal_next_steps import ReviewRefused
 from app.agent_contract import agent_contract_features
 from app.config import get_settings
@@ -504,7 +505,7 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
             else str(exc)
         )
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
-    if isinstance(exc, LookupError):
+    if is_plain_lookup_error(exc):
         detail = (
             {"code": "agent_resource_not_found", "message": str(exc)}
             if structured
@@ -928,7 +929,7 @@ async def update_agent_actor(
     try:
         require_scope(actor, "admin")
         if await service.db.get(AgentActor, actor_id) is None:
-            raise ValueError("Agent actor not found")
+            raise NotFoundError("Agent actor not found")
         return await service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)

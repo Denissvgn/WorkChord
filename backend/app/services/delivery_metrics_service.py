@@ -6,6 +6,7 @@ from statistics import mean, median
 
 from sqlalchemy import and_, case, func, or_, select
 
+from app.utils.not_found import NotFoundError
 from app.authority import internal_authority, require_project
 from app.models.agent import AgentRun
 from app.models.delivery_observation import DeliveryObservation
@@ -166,9 +167,9 @@ class DeliveryMetricsService:
         if project_id is not None:
             require_project(self.db, project_id)
             if await self.db.get(Project, project_id) is None:
-                raise ValueError("Project not found or inaccessible")
+                raise NotFoundError("Project not found or inaccessible")
         if iteration_id is not None and await self.db.get(Iteration, iteration_id) is None:
-            raise ValueError("Iteration not found or inaccessible")
+            raise NotFoundError("Iteration not found or inaccessible")
         end = as_utc(now or utc_now())
         start = end - timedelta(days=lookback_days)
         observed = select(DeliveryObservation).where(DeliveryObservation.observed_at <= end)

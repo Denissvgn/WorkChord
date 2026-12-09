@@ -1,5 +1,6 @@
 """Iteration service with business logic."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import atomic_command, commit_or_flush, lock_planning, schedule_input_command
 import re
 from dataclasses import dataclass
@@ -105,7 +106,7 @@ class IterationService:
     async def _require_project_exists(self, project_id: Optional[int]) -> None:
         """Validate an optional iteration project scope."""
         if project_id is not None and not await self._project_exists(project_id):
-            raise ValueError(f"Project with id {project_id} not found")
+            raise NotFoundError(f"Project with id {project_id} not found")
 
     async def _calendar_for_create(
         self,
@@ -123,7 +124,7 @@ class IterationService:
 
         calendar = await calendar_service.get_by_id(calendar_id)
         if calendar is None:
-            raise ValueError(f"Calendar with id {calendar_id} not found")
+            raise NotFoundError(f"Calendar with id {calendar_id} not found")
         return calendar
 
     async def changed_calendar_selection(self, iteration: Iteration, data: IterationUpdate):

@@ -4,6 +4,7 @@ from hashlib import sha256
 
 from sqlalchemy import or_, select, update
 
+from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import PlanningConflict, atomic_command
 from app.models.discussion import InboxNotification, TaskComment, TaskCommentRevision, TaskSubscription
@@ -53,7 +54,7 @@ class DiscussionService:
     async def task(self, task_id, *, writing=False, lock=False):
         task = await self.db.scalar(select(Task).where(Task.id == task_id).execution_options(populate_existing=True))
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         require_project(self.db, task.project_id)
         authority = self.db.info.get("authority")
         if writing and authority and not any(authority.allows(task.project_id, action) for action in ("edit", "execute", "review")):
@@ -115,7 +116,7 @@ class DiscussionService:
         await self.task(task_id)
         comment = await self.db.scalar(select(TaskComment).where(TaskComment.id == comment_id, TaskComment.original_task_id == task_id))
         if comment is None:
-            raise ValueError("Comment not found or inaccessible")
+            raise NotFoundError("Comment not found or inaccessible")
         if not 1 <= limit <= 100 or after_version < 0:
             raise ValueError("Use a bounded history cursor")
         rows = (await self.db.scalars(select(TaskCommentRevision).where(TaskCommentRevision.comment_id == comment_id,
@@ -139,7 +140,7 @@ class DiscussionService:
         comment = await self.db.scalar(select(TaskComment).where(TaskComment.id == comment_id, TaskComment.original_task_id == task_id)
                                       .execution_options(populate_existing=True)) if comment_id else None
         if comment_id and comment is None:
-            raise ValueError("Comment not found or inaccessible")
+            raise NotFoundError("Comment not found or inaccessible")
         if comment:
             authority = self.db.info["authority"]
             own = (comment.principal_id, comment.author_profile_id if comment.principal_id is None else None) == (principal_id, profile_id)
@@ -249,7 +250,7 @@ class DiscussionService:
         row = await self.db.scalar(select(InboxNotification).where(InboxNotification.id == notification_id,
             InboxNotification.principal_id == principal_id))
         if row is None:
-            raise ValueError("Notification not found or inaccessible")
+            raise NotFoundError("Notification not found or inaccessible")
         await self.task(row.task_id)
         row.read = read
         await self.db.flush()
@@ -276,7 +277,7 @@ class DiscussionService:
         row = await self.db.scalar(select(OutboundWebhookDelivery).where(OutboundWebhookDelivery.id == delivery_id,
             OutboundWebhookDelivery.channel == "inbox", OutboundWebhookDelivery.payload_json["principal_id"].as_integer() == principal_id).with_for_update())
         if row is None:
-            raise ValueError("Delivery not found or inaccessible")
+            raise NotFoundError("Delivery not found or inaccessible")
         await self.task(row.payload_json["task_id"])
         if row.status != "failed":
             raise PlanningConflict("notification_retry_unavailable", "Only a failed delivery can be retried.")

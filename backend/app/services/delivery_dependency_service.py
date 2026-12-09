@@ -5,6 +5,7 @@ import json
 
 from sqlalchemy import or_, select
 
+from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import PlanningConflict, atomic_command, lock_planning
 from app.models.delivery_dependency import DeliveryDependency
@@ -87,7 +88,7 @@ class DeliveryDependencyService:
         """
         task = await self.db.scalar(select(Task).where(Task.id == task_id))
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         require_project(self.db, task.project_id)
         edges = (await self.db.scalars(select(DeliveryDependency).where(DeliveryDependency.task_id == task_id)
             .order_by(DeliveryDependency.id))).all()
@@ -391,12 +392,12 @@ class DeliveryDependencyService:
         service = TaskService(self.db)
         task = await service.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         require_project(self.db, task.project_id, "edit")
         model = Task if kind == "task" else ProjectMilestone
         target = await self.db.scalar(select(model).where(model.id == target_id))
         if target is None:
-            raise ValueError("Prerequisite not found or inaccessible")
+            raise NotFoundError("Prerequisite not found or inaccessible")
         require_project(self.db, target.project_id, "read")
         column = DeliveryDependency.prerequisite_task_id if kind == "task" else DeliveryDependency.prerequisite_milestone_id
         existing = await self.db.scalar(select(DeliveryDependency).where(DeliveryDependency.task_id == task_id, column == target_id))
@@ -425,7 +426,7 @@ class DeliveryDependencyService:
         service = TaskService(self.db)
         task = await service.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         require_project(self.db, task.project_id, "edit")
         edge = await self.db.scalar(select(DeliveryDependency).where(DeliveryDependency.id == edge_id,
             DeliveryDependency.task_id == task_id))
@@ -436,7 +437,7 @@ class DeliveryDependencyService:
         model = Task if kind == "task" else ProjectMilestone
         target = await self.db.scalar(select(model).where(model.id == (edge.prerequisite_task_id or edge.prerequisite_milestone_id)))
         if target is None:
-            raise ValueError("Prerequisite not found or inaccessible")
+            raise NotFoundError("Prerequisite not found or inaccessible")
         require_project(self.db, target.project_id, "read")
         service.ensure_expected_version(task, expected_version)
         if target_branch is not None and target.is_summary:
@@ -477,7 +478,7 @@ class DeliveryDependencyService:
         service = TaskService(self.db)
         task = await service.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         require_project(self.db, task.project_id, "edit")
         service.ensure_expected_version(task, expected_version)
         edge = await self.db.scalar(select(DeliveryDependency).where(DeliveryDependency.id == edge_id, DeliveryDependency.task_id == task_id))

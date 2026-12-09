@@ -1,5 +1,6 @@
 """Project service with CRUD and summary logic."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import atomic_command, lock_planning, commit_or_flush, schedule_input_command
 from datetime import date, datetime
 from typing import Optional, Sequence
@@ -107,7 +108,7 @@ class ProjectService:
 
         profile = await self._get_owner_profile(owner_profile_id)
         if profile is None:
-            raise ValueError(f"Team member profile with id {owner_profile_id} not found")
+            raise NotFoundError(f"Team member profile with id {owner_profile_id} not found")
         refuse_merged_profile(profile)
         return profile
 
@@ -186,7 +187,7 @@ class ProjectService:
 
         member = await self._get_owner_member(owner_id)
         if member is None:
-            raise ValueError(f"Team member with id {owner_id} not found")
+            raise NotFoundError(f"Team member with id {owner_id} not found")
 
         if profile is not None:
             if member.profile_id is not None and member.profile_id != profile.id:
@@ -224,7 +225,7 @@ class ProjectService:
     async def _require_initiative_exists(self, initiative_id: Optional[int]) -> None:
         """Validate an optional initiative reference."""
         if initiative_id is not None and not await self._initiative_exists(initiative_id):
-            raise ValueError(f"Initiative with id {initiative_id} not found")
+            raise NotFoundError(f"Initiative with id {initiative_id} not found")
 
     async def list_initiatives(self) -> Sequence[Initiative]:
         """List initiatives ordered for portfolio planning."""

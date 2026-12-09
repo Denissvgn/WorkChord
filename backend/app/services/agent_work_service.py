@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.utils.not_found import NotFoundError
 from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 
 import base64
@@ -1443,7 +1444,7 @@ class AgentWorkService:
         if reviewer_profile_id is not None:
             reviewer = await self.db.get(TeamMemberProfile, reviewer_profile_id)
             if reviewer is None:
-                raise ValueError("Reviewer profile not found")
+                raise NotFoundError("Reviewer profile not found")
             refuse_merged_profile(reviewer)
 
     async def list_assignments(
@@ -1721,7 +1722,7 @@ class AgentWorkService:
             await self._require_supervised_routing_for_actor(principal)
 
         if task is None:
-            raise ValueError("Task not found")
+            raise NotFoundError("Task not found")
         if task.version != data.expected_task_version:
             raise TaskVersionConflictError(
                 data.expected_task_version,
@@ -1964,7 +1965,7 @@ class AgentWorkService:
         assert idempotency_key is not None
         hint = await self._assignment_lock_hint(assignment_id)
         if hint is None:
-            raise ValueError("Assignment not found")
+            raise NotFoundError("Assignment not found")
         routing_service = None
         if isinstance(data, ModelAwareAgentTaskAssignmentUpdate):
             from app.services.agent_routing_service import AgentRoutingService
@@ -2593,12 +2594,12 @@ class AgentWorkService:
         self._require_any_scope(actor, "assignments:read", "tasks:read", "verification:read")
         task = await self.task_service.get_by_id(task_id)
         if task is None:
-            raise ValueError("Task not found")
+            raise NotFoundError("Task not found")
         assignment = None
         if assignment_id is not None:
             assignment = await self.db.get(AgentTaskAssignment, assignment_id)
             if assignment is None or assignment.task_id != task.id:
-                raise ValueError("Assignment not found for task")
+                raise NotFoundError("Assignment not found for task")
             privileged_context_reader = actor_has_scope(
                 actor, "planning:read"
             ) or actor_has_scope(actor, "admin")
@@ -2730,7 +2731,7 @@ class AgentWorkService:
             raise AgentPermissionError("Assignment does not belong to this actor")
         task = await self._lock_task(hint[0])
         if task is None:
-            raise ValueError("Task not found")
+            raise NotFoundError("Task not found")
         current_hint = await self._assignment_lock_hint(data.assignment_id)
         if (
             current_hint is None
@@ -3164,7 +3165,7 @@ class AgentWorkService:
             raise AgentPermissionError("Assignment does not belong to this actor")
         task = await self._lock_task(hint[0])
         if task is None:
-            raise ValueError("Assignment, task, or run not found")
+            raise NotFoundError("Assignment, task, or run not found")
         current_hint = await self._assignment_lock_hint(data.assignment_id)
         if (
             current_hint is None
@@ -3204,7 +3205,7 @@ class AgentWorkService:
         runs = await self._lock_task_runs(task.id, run_ids=(data.run_id,))
         run = runs[0] if runs else None
         if task is None or run is None:
-            raise ValueError("Assignment, task, or run not found")
+            raise NotFoundError("Assignment, task, or run not found")
         if (
             assignment.state != "accepted"
             or run.status != LIVE_RUN_STATE
@@ -3310,7 +3311,7 @@ class AgentWorkService:
             raise AgentPermissionError("Assignment does not belong to this actor")
         task = await self._lock_task(hint[0])
         if task is None:
-            raise ValueError("Assignment, task, or run not found")
+            raise NotFoundError("Assignment, task, or run not found")
         current_hint = await self._assignment_lock_hint(data.assignment_id)
         if (
             current_hint is None
@@ -3360,7 +3361,7 @@ class AgentWorkService:
         runs = await self._lock_task_runs(task.id, run_ids=(data.run_id,))
         run = runs[0] if runs else None
         if task is None or run is None:
-            raise ValueError("Assignment, task, or run not found")
+            raise NotFoundError("Assignment, task, or run not found")
         if assignment.actor_id != actor.id or run.actor_id != actor.id:
             raise AgentPermissionError("Work belongs to another actor")
         if (
@@ -3548,7 +3549,7 @@ class AgentWorkService:
         assert idempotency_key is not None
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None:
-            raise ValueError("Review assignment or task not found")
+            raise NotFoundError("Review assignment or task not found")
         if hint[1] != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         from app.services.review_provenance import (
@@ -3558,7 +3559,7 @@ class AgentWorkService:
         observed_candidate = await observe_review_candidate(self.db, data.assignment_id, actor.id) if data.verdict == "pass" else None
         task = await self._lock_task(hint[0])
         if task is None:
-            raise ValueError("Review assignment or task not found")
+            raise NotFoundError("Review assignment or task not found")
         current_hint = await self._assignment_lock_hint(data.assignment_id)
         if current_hint is None or current_hint[0] != task.id:
             raise AgentConflictError("Review assignment changed while acquiring task ownership")
@@ -3973,12 +3974,12 @@ class AgentWorkService:
         assert idempotency_key is not None
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None:
-            raise ValueError("Review assignment or task not found")
+            raise NotFoundError("Review assignment or task not found")
         if hint[1] != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         task = await self._lock_task(hint[0])
         if task is None:
-            raise ValueError("Review assignment or task not found")
+            raise NotFoundError("Review assignment or task not found")
         locked_actors = await self._lock_actors({actor.id})
         principal = locked_actors.get(actor.id)
         if principal is None:
@@ -4515,7 +4516,7 @@ class AgentWorkService:
         assert idempotency_key is not None
         task = await self._lock_task(task_id)
         if task is None:
-            raise ValueError("Task not found")
+            raise NotFoundError("Task not found")
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -4849,7 +4850,7 @@ class AgentWorkService:
         assert idempotency_key is not None
         task = await self._lock_task(task_id)
         if task is None:
-            raise ValueError("Task not found")
+            raise NotFoundError("Task not found")
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -5249,7 +5250,7 @@ class AgentWorkService:
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
-                raise ValueError("Team member profile not found")
+                raise NotFoundError("Team member profile not found")
             # Only a new link is refused: one the actor already has is kept and reported on read.
             if actor.profile_id != profile.id:
                 refuse_merged_profile(profile)
@@ -5349,7 +5350,7 @@ class AgentWorkService:
             raise AgentConflictError("Idempotent project update receipt is unavailable")
         project = await self.db.get(Project, project_id)
         if project is None:
-            raise ValueError("Project not found")
+            raise NotFoundError("Project not found")
         entry = await ProjectService(self.db).create_project_update(
             project_id,
             ProjectUpdateEntryCreate(
@@ -5371,7 +5372,7 @@ class AgentWorkService:
             commit=False,
         )
         if entry is None:
-            raise ValueError("Project not found")
+            raise NotFoundError("Project not found")
         response = AgentProjectUpdateResponse.model_validate(entry)
         await self._record_idempotency(
             actor,

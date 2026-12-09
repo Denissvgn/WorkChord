@@ -325,9 +325,7 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
 def _reads_as_missing(exc: Exception) -> bool:
     if isinstance(exc, AuthorityError):
         return exc.status in EXPLAINED_STATUSES
-    if isinstance(exc, LookupError):
-        return True
-    return isinstance(exc, ValueError) and not isinstance(exc, PydanticValidationError) and "not found" in str(exc).lower()
+    return isinstance(exc, LookupError)
 
 
 def _json_safe_context(value: Any) -> Any:
@@ -359,9 +357,9 @@ def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | No
 
     ``access_notice`` explains a refusal that reads as missing or denied to an agent
     whose principal holds no project role, as a REST 403 or 404 does: an authority
-    refusal with one of those statuses, a lookup error, or a value error that names
-    something not found (tools report a project resource it cannot read that way).
-    Every other error keeps its envelope.
+    refusal with one of those statuses or a lookup error (a ``NotFoundError`` is one:
+    tools report a project resource the agent cannot read that way). The type decides,
+    never the message. Every other error keeps its envelope.
     """
     from app.commands import AggregateVersionConflict, HierarchyScopeError
     explained = access_notice is not None and _reads_as_missing(exc)

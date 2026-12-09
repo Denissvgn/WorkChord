@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.utils.not_found import is_plain_lookup_error
 from app.models.agent import AgentActor
 from app.authority import CATALOG_WRITE_SCOPE, AuthorityError
 from app.routers.agent import (
@@ -196,7 +197,7 @@ def _handle_model_error(exc: Exception) -> NoReturn:
             status_code=status.HTTP_409_CONFLICT,
             detail=exc.detail(),
         )
-    if isinstance(exc, LookupError):
+    if is_plain_lookup_error(exc):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={
