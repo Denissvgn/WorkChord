@@ -138,7 +138,10 @@ interface, so a LAN listener needs these differences:
 - admit only `<allowed-network>` (`allow <allowed-network>; deny all;`), and
   restrict the same port to that network in the host firewall;
 - proxy to the existing loopback frontend at `127.0.0.1:<loopback-port>`;
-- send `Host: <lan-name>:<port>` so the application sees the canonical origin.
+- send `Host: <lan-name>:<port>` so the application sees the canonical origin;
+- send `X-Forwarded-For $remote_addr` (replace, never append, the client's
+  header) and add the proxy's address, as the frontend sees it, to
+  `TRUSTED_PROXY_IPS`.
 
 The PostgreSQL publication (loopback only), the backend and the other internal
 services are not published on the LAN address.

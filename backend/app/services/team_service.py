@@ -418,6 +418,13 @@ class TeamService:
         await commit_or_flush(self.db)
         return True
 
+    async def attach_active_adjustments(self, members: Sequence[TeamMember]) -> None:
+        """Give each row its dated adjustments that are not withdrawn, read under the caller's authority."""
+        from app.services.capacity_adjustments import active_adjustment_responses
+        found = await active_adjustment_responses(self.db, [member.id for member in members])
+        for member in members:
+            member.active_adjustments = found.get(member.id, [])
+
     async def get_by_iteration(self, iteration_id: int) -> Sequence[TeamMember]:
         """Get all team members for an iteration."""
         result = await self.db.execute(

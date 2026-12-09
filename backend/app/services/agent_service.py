@@ -1219,6 +1219,7 @@ class AgentService:
             ):
                 raise AgentConflictError("Run claim generation is missing or stale.")
 
+        now = utc_now()
         run = AgentRun(
             task_id=data.task_id,
             actor_id=actor.id,
@@ -1238,7 +1239,8 @@ class AgentService:
             commit_url=data.commit_url,
             pr_url=data.pr_url,
             idempotency_key=idempotency_key,
-            heartbeat_at=utc_now(),
+            started_at=now,
+            heartbeat_at=now,
         )
         self.db.add(run)
         await self.db.flush()

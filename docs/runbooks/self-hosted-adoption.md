@@ -429,7 +429,11 @@ diff "$DUMPS/counts-old.txt" "$DUMPS/counts-new.txt"
 ls "$NEW_SINK" | wc -l
 ~~~
 
-## 10. Write the deployment record, hand over, close the window
+## 10. Name the replaced deployment, hand over, close the window
+
+The acceptance run in step 9 already wrote the deployment record. Rewrite it
+once more here so it names the project it replaces; the first record is kept
+under `.runtime/autonomy/deployments/`.
 
 ~~~bash
 # The revision the old images were built from. Read it from the old release
@@ -446,7 +450,9 @@ python3 scripts/server/write_deployment_record.py \
   --replaces-project "$OLD_PROJECT" \
   --compose-file docker-compose.yml --compose-file docker-compose.server.yml \
   --compose-file docker-compose.credential-sink.yml \
-  --replaces-revision "$OLD_REVISION" --replaces-version "$OLD_VERSION"
+  --credential-sink "$NEW_SINK" \
+  --replaces-revision "$OLD_REVISION" --replaces-version "$OLD_VERSION" \
+  --receipt .runtime/autonomy/reports/latest.json
 cat .runtime/autonomy/deployment-record.json
 ~~~
 
@@ -455,7 +461,7 @@ ID and any registry digest; the source revision, tag and whether the checkout
 is clean; the WorkChord version; the Compose project and folder; the database
 volume names; the credential sink path; the time and operator; and the
 deployment it replaces (its project, source revision, version, images and
-volumes). It holds no secrets. Images built from the checkout have an image ID
+volumes) and the accepted receipt's path and digest. It holds no secrets. Images built from the checkout have an image ID
 but no registry digest. Start any scratch twin from the image IDs in this
 record. Writing a record again archives the previous one under
 `.runtime/autonomy/deployments/`.

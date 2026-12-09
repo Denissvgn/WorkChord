@@ -429,3 +429,63 @@ async def test_explain_schedule_does_not_reveal_a_foreign_iteration(managed_stor
     assert foreign.status_code == missing.status_code == 404, (foreign.text, missing.text)
     assert (foreign.json()["detail"].replace(str(scenario.iterations[1]), "N")
             == missing.json()["detail"].replace("999999", "N"))
+
+
+async def _schedule_state(factory, iteration_id):
+    from app.models.capacity import PlanningState
+    from app.models.iteration import Iteration
+    from app.models.task import Task
+    async with factory() as db:
+        tasks = (await db.scalars(select(Task).where(Task.iteration_id == iteration_id).order_by(Task.id))).all()
+        iteration = await db.get(Iteration, iteration_id)
+        planning = await db.get(PlanningState, 1)
+        return ([(t.id, t.start_date, t.end_date, t.version, t.baseline_revision) for t in tasks],
+                iteration.revision, planning.revision if planning else None)
+
+
+async def test_explaining_a_schedule_changes_no_dates_or_revisions_and_still_audits(managed_store):
+    factory, scenario, tokens, ids = managed_store
+    iteration_id = scenario.iterations[0]
+    before = await _schedule_state(factory, iteration_id)
+    async with client(tokens[0], csrf="csrf-0") as editor:
+        result = await editor.post(f"/api/iterations/{iteration_id}/explain-schedule")
+    assert result.status_code == 200, result.text
+    assert await _schedule_state(factory, iteration_id) == before
+    async with factory() as db:
+        rows = (await db.scalars(select(CommandAudit).where(CommandAudit.action == "ai_authoring_requested"))).all()
+        assert [(row.principal_id, row.details["operation"], row.details["iteration_id"]) for row in rows] == [
+            (ids[0], "explain_schedule", iteration_id)]
+
+
+async def test_explaining_a_schedule_leaves_nothing_behind_without_the_audit_write(managed_store, monkeypatch):
+    from app.routers import llm
+
+    async def skipped(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(llm, "_record_authoring_call", skipped)
+    factory, scenario, tokens, _ = managed_store
+    iteration_id = scenario.iterations[0]
+    before = await _schedule_state(factory, iteration_id)
+    async with client(tokens[0], csrf="csrf-0") as editor:
+        result = await editor.post(f"/api/iterations/{iteration_id}/explain-schedule")
+    assert result.status_code == 200, result.text
+    assert await _schedule_state(factory, iteration_id) == before
+    async with factory() as db:
+        assert (await db.scalars(select(CommandAudit).where(CommandAudit.action == "ai_authoring_requested"))).all() == []
+
+
+@pytest.mark.parametrize(("method", "path", "mode"), [
+    ("POST", "/api/iterations/7/explain-schedule", "preview"),
+    ("POST", "/api/iterations/7/schedule/preview", "preview"),
+    ("PATCH", "/api/agent/model-cards/explain-schedule", "apply"),
+    ("POST", "/api/agent/model-cards/explain-schedule", "apply"),
+    ("POST", "/api/iterations/7/explain-schedule/extra", "apply"),
+    ("POST", "/api/iterations/seven/explain-schedule", "apply"),
+])
+async def test_only_the_explain_schedule_route_runs_as_a_preview(method, path, mode):
+    from starlette.requests import Request
+    from app.database import request_command_mode
+
+    request = Request({"type": "http", "method": method, "path": path, "headers": [], "query_string": b""})
+    assert await request_command_mode(request) == mode

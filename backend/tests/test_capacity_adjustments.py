@@ -475,6 +475,49 @@ async def test_viewers_and_managers_of_other_projects_cannot_adjust_capacity(
             int(key): value for key, value in observed.items()}
 
 
+@database_engines
+async def test_row_reads_list_active_dated_adjustments_only(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    from app.utils.time import utc_now
+    from tests.test_iteration_date_move import human
+
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (pi_row, other_row) = await shared_person(db, profile_factory, team_member_factory)
+    db.add(TeamMemberCapacityAdjustment(team_member_id=pi_row.id, start_date=THIRD, end_date=THIRD,
+        availability_percent=40, base_availability_percent=100, reason="School run", group_token="c" * 36))
+    db.add(TeamMemberCapacityAdjustment(team_member_id=pi_row.id, start_date=FIRST, end_date=SECOND,
+        availability_percent=0, base_availability_percent=100, reason="Conference", group_token="d" * 36))
+    db.add(TeamMemberCapacityAdjustment(team_member_id=pi_row.id, start_date=date(2027, 1, 11), end_date=date(2027, 1, 11),
+        availability_percent=10, base_availability_percent=100, reason="Withdrawn plan", group_token="e" * 36,
+        withdrawn_at=utc_now(), withdrawal_reason="No longer needed"))
+    await db.commit()
+    mid, other_id, iteration_id = pi_row.id, other_row.id, pi_row.iteration_id
+    viewer = await human(db, {projects[0].id: "viewer"}, workspace_member=False)
+    other_manager = await human(db, {projects[1].id: "manager"})
+
+    def dated(body):
+        return [(item["start_date"], item["end_date"], item["availability_percent"], item["reason"], item["active"])
+                for item in body["active_adjustments"]]
+
+    expected = [(str(FIRST), str(SECOND), 0.0, "Conference", True), (str(THIRD), str(THIRD), 40.0, "School run", True)]
+    async with client() as api:
+        row = await api.get(f"/api/team-members/{mid}", headers=headers())
+        assert row.status_code == 200, row.text
+        assert row.json()["availability_percent"] == 100 and dated(row.json()) == expected
+        assert dated((await api.get(f"/api/team-members/{other_id}", headers=headers())).json()) == []
+        team = await api.get(f"/api/iterations/{iteration_id}/team", headers=headers())
+        assert team.status_code == 200, team.text
+        assert [dated(item) for item in team.json()] == [expected]
+    async with viewer() as api:
+        assert dated((await api.get(f"/api/team-members/{mid}")).json()) == expected
+        assert [dated(item) for item in (await api.get(f"/api/iterations/{iteration_id}/team")).json()] == [expected]
+    async with other_manager() as api:
+        response = await api.get(f"/api/team-members/{mid}")
+        assert response.status_code in {403, 404} and "School run" not in response.text
+
+
 def test_saved_commitments_spread_by_the_percentage_on_each_date():
     calendar = Calendar(id=1, name="Spread 2027", year=2027, timezone="UTC", nominal_day_hours=8,
                         holidays=[], weekend_days=[5, 6], short_days=[])

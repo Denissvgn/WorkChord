@@ -35,6 +35,55 @@ def test_client_contract_is_current_and_deterministic():
     assert first == (ROOT / "backend/tests/fixtures/client-contract-v1.json").read_text()
 
 
+ADMIN_ROUTES = {
+    "/api/supplier-accounts": {"get", "post"},
+    "/api/supplier-accounts/{account_id}": {"get", "patch"},
+    "/api/supplier-accounts/{account_id}/windows/{window_key}": {"patch"},
+    "/api/supplier-accounts/{account_id}/observations": {"post"},
+    "/api/supplier-accounts/{account_id}/allocations/{actor_id}": {"put", "delete"},
+    "/api/supplier-accounts/{account_id}/merge": {"post"},
+    "/api/supplier-accounts/{account_id}/ledger": {"get"},
+    "/api/supplier-accounts/{account_id}/models/{catalog_key}": {"put"},
+    "/api/supplier-capacity": {"get"},
+    "/api/agent/supplier-quota/measurements": {"post"},
+    "/api/iterations/{iteration_id}/model-targets": {"get"},
+    "/api/iterations/{iteration_id}/model-targets/{catalog_key}": {"get", "put"},
+}
+
+
+def test_admin_contract_is_current_and_deterministic():
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    first = exporter["serialized_contract"]("admin")
+    assert first == exporter["serialized_contract"]("admin")
+    assert first == (ROOT / "backend/tests/fixtures/admin-client-contract-v1.json").read_text()
+
+
+def test_admin_contract_carries_supplier_routes_without_growing_the_client_contract():
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    admin = exporter["build_contract"]("admin")
+    client = exporter["build_contract"]()
+    assert admin["contract"] == "admin" and "schema_capabilities" not in admin
+    for path, methods in ADMIN_ROUTES.items():
+        assert methods <= admin["paths"][path].keys()
+        assert path not in client["paths"]
+    update = admin["paths"]["/api/supplier-accounts/{account_id}"]["patch"]["requestBody"]["content"]["application/json"]["schema"]
+    assert update == {"$ref": "#/components/schemas/SupplierAccountUpdate"}
+    schemas = admin["components"]["schemas"]
+    assert "expected_revision" in schemas["SupplierAccountUpdate"]["required"]
+    assert "expected_revision" in schemas["IterationModelTargetUpdate"]["properties"]
+    assert schemas["SupplierAccountResponse"]["properties"]["revision"]
+
+
+def test_missing_admin_route_fails_contract_export(monkeypatch):
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    app = exporter["app"]
+    schema = deepcopy(app.openapi())
+    del schema["paths"]["/api/supplier-capacity"]
+    monkeypatch.setattr(app, "openapi", lambda: schema)
+    with pytest.raises(ValueError, match="Client routes no longer registered"):
+        exporter["build_contract"]("admin")
+
+
 @pytest.mark.parametrize("path,schema_name,cursor_field", PAGED_ROUTES)
 def test_paged_readers_export_cursor_and_response_contracts(path, schema_name, cursor_field):
     exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))

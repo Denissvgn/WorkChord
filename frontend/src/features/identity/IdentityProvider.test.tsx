@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityProvider } from './IdentityProvider';
@@ -10,6 +9,7 @@ import { act } from '@testing-library/react';
 import { planningNavigationSummaryKey } from '../planningMasters/usePlanningNavigationSummary';
 import { useEffect } from 'react';
 import { useScopeStore } from '../scope/scopeStore';
+import i18n, { changeAppLanguage, ensureLanguageResources } from '../../i18n/i18n';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn() }));
 vi.mock('./identityService', () => ({ identityService: service }));
@@ -144,5 +144,32 @@ describe('workspace language', () => {
             principal: null, profile: null, workspace_role: null, projects: {}, csrf_token: null });
         renderWithProviders(<IdentityProvider><p>content</p></IdentityProvider>);
         expect(await screen.findByRole('heading', { name: 'Sign in to WorkChord' })).toBeInTheDocument();
+    });
+});
+
+describe('signed-out sign-in screen', () => {
+    beforeEach(async () => {
+        vi.resetAllMocks();
+        sessionStorage.clear();
+        service.get.mockResolvedValue({ mode: 'managed', authenticated: false, configured: true,
+            principal: null, profile: null, workspace_role: null, projects: {}, csrf_token: null });
+        await ensureLanguageResources('en');
+        await i18n.changeLanguage('en');
+    });
+
+    afterEach(async () => {
+        await ensureLanguageResources('en');
+        await i18n.changeLanguage('en');
+    });
+
+    it.each(['en', 'ru'] as const)('lays out the sign-in and retry buttons with a gap (%s)', async (language) => {
+        await ensureLanguageResources(language);
+        await i18n.changeLanguage(language);
+        renderWithProviders(<IdentityProvider><p>Workspace</p></IdentityProvider>);
+        const signIn = await screen.findByRole('link', { name: i18n.t('identity.signIn') });
+        const retry = screen.getByRole('button', { name: i18n.t('taskEditor.retry') });
+        const row = signIn.parentElement!;
+        expect(row).toBe(retry.parentElement);
+        expect(row).toHaveClass('flex', 'flex-wrap', 'items-center', 'gap-3');
     });
 });

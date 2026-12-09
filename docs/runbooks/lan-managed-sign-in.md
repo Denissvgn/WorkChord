@@ -5,24 +5,27 @@ managed sign-in when it becomes reachable from other machines on a private
 home or office network. People sign in through a local OpenID Connect provider,
 [Dex](https://dexidp.io/), that runs next to the server. It builds on
 [identity and recovery](../identity-and-recovery.md) and
-[self-hosted server acceptance](self-hosted-server-acceptance.md).
+[self-hosted server acceptance](self-hosted-server-acceptance.md), and on the
+[private-network HTTPS gateway](lan-https-gateway.md), which publishes both
+WorkChord and the provider's issuer path on one origin.
 
 It contains no secret values. The Dex configuration (client and user list), the
 TLS key and the client secret live in host-owned files and in `server.env`,
 never in the repository, a pull request or a report.
 
-The examples use the canonical origin `https://workchord.lan:8443`. Replace it
-with the name, port and certificate chosen for your network.
+The examples use the canonical origin `https://workchord.home.arpa:8443`, the
+placeholder name of the gateway. Replace it with the name, port and certificate
+chosen for your network.
 
 ## What runs where
 
 ```text
-browser ──HTTPS──> host TLS proxy  https://workchord.lan:8443
+browser ──HTTPS──> LAN gateway  https://workchord.home.arpa:8443
                       ├─ /dex/  ─> Dex plain HTTP      127.0.0.1:5556
                       └─ /      ─> WorkChord frontend  127.0.0.1:<http port>
 
-backend ──HTTPS──> https://workchord.lan:8443/dex  (inside the Compose "identity"
-                   network, where workchord.lan is an alias of the Dex container)
+backend ──HTTPS──> https://workchord.home.arpa:8443/dex  (inside the Compose "identity"
+                   network, where workchord.home.arpa is an alias of the Dex container)
 ```
 
 - `docker-compose.dex.yml` adds the `dex` service and connects the backend to
@@ -31,7 +34,7 @@ backend ──HTTPS──> https://workchord.lan:8443/dex  (inside the Compose "
   whenever `WORKCHORD_DEX_CONFIG_FILE` is set, and keeps the `OIDC_*` and
   `WORKCHORD_DEX_*` settings when it rewrites `server.env`.
 - Dex serves the same issuer URL twice: on plain HTTP published only on
-  `127.0.0.1` (for the host proxy), and on HTTPS inside the `identity` network
+  `127.0.0.1` (for the gateway), and on HTTPS inside the `identity` network
   with the same certificate the browser sees. WorkChord checks that the
   discovery document's issuer is exactly `OIDC_ISSUER_URL`, so the browser and
   the backend must reach one issuer string.
@@ -61,11 +64,11 @@ Keep these under the instance's own ignored runtime folder, for example
    the identity WorkChord links to. A changed `userID` signs in as a new,
    unprivileged account. Dex does not rate-limit or lock out failed password
    attempts for these static users, so use long random passwords (for example
-   `openssl rand -base64 18`) and keep the TLS proxy restricted to the private
+   `openssl rand -base64 18`) and keep the gateway restricted to the private
    network, never published beyond it.
 4. **TLS.** Put `fullchain.pem` (leaf then CA) and `privkey.pem` for the
    canonical name in `.runtime/identity/tls/`. Use the same certificate as the
-   host proxy. Dex runs as uid 1001, so the files must be readable inside the
+   gateway. Dex runs as uid 1001, so the files must be readable inside the
    container.
 5. **CA bundle for the backend.** Concatenate the public CA bundle of the
    backend image you run and your private CA certificate:
@@ -84,18 +87,18 @@ Add to `server.env` (names only shown with example values; secrets elided):
 
 ```dotenv
 WORKCHORD_AUTH_MODE='managed'
-OIDC_ISSUER_URL='https://workchord.lan:8443/dex'
+OIDC_ISSUER_URL='https://workchord.home.arpa:8443/dex'
 OIDC_CLIENT_ID='workchord'
 OIDC_CLIENT_SECRET='<from step 1>'
-OIDC_REDIRECT_URI='https://workchord.lan:8443/api/auth/callback'
-CORS_ORIGINS='["https://workchord.lan:8443"]'
-MCP_ALLOWED_HOSTS='["workchord.lan:8443","workchord.lan","localhost:*","127.0.0.1:*","[::1]:*"]'
-MCP_ALLOWED_ORIGINS='["https://workchord.lan:8443","http://localhost:*","http://127.0.0.1:*"]'
-PUBLIC_BASE_URL='https://workchord.lan:8443'
+OIDC_REDIRECT_URI='https://workchord.home.arpa:8443/api/auth/callback'
+CORS_ORIGINS='["https://workchord.home.arpa:8443"]'
+MCP_ALLOWED_HOSTS='["workchord.home.arpa:8443","workchord.home.arpa","localhost:*","127.0.0.1:*","[::1]:*"]'
+MCP_ALLOWED_ORIGINS='["https://workchord.home.arpa:8443","http://localhost:*","http://127.0.0.1:*"]'
+PUBLIC_BASE_URL='https://workchord.home.arpa:8443'
 WORKCHORD_DEX_CONFIG_FILE='<instance>/.runtime/identity/dex-config.yaml'
 WORKCHORD_DEX_TLS_DIR='<instance>/.runtime/identity/tls'
 WORKCHORD_DEX_CA_BUNDLE_FILE='<instance>/.runtime/identity/ca-bundle.pem'
-WORKCHORD_DEX_ISSUER_HOST='workchord.lan'
+WORKCHORD_DEX_ISSUER_HOST='workchord.home.arpa'
 WORKCHORD_DEX_HTTP_PORT='5556'
 ```
 
@@ -103,28 +106,38 @@ Keep `WORKCHORD_SESSION_COOKIE_SECURE=true` and `WORKCHORD_HTTP_BIND=127.0.0.1`.
 Keep the loopback MCP entries only if host-local agents use the maintenance
 address. Do not set `OIDC_ALLOW_HTTP_LOOPBACK`.
 
-Add the issuer path to the host TLS proxy, next to the existing `/` location:
+The gateway serves the issuer path `/dex/` once its settings name Dex. Add to
+the gateway's `lan-gateway.env` (see
+[`deploy/lan-gateway.env.example`](../../deploy/lan-gateway.env.example)):
 
-```nginx
-location /dex/ {
-    proxy_pass http://127.0.0.1:5556;
-    proxy_http_version 1.1;
-    proxy_set_header Host workchord.lan:8443;
-    proxy_set_header X-Forwarded-Proto https;
-    proxy_set_header X-Forwarded-For $remote_addr;
-}
+```dotenv
+WORKCHORD_LAN_DEX_UPSTREAM=host.docker.internal:5556
 ```
 
-Do not log query strings for `/dex/` and `/api/auth/callback`: they carry
-one-time codes.
+Use the port of `WORKCHORD_DEX_HTTP_PORT`, as `host:port` without a scheme.
+Docker Desktop reaches the host's `127.0.0.1` through `host.docker.internal`;
+on a Linux engine use an address the gateway container can reach (see
+[other engines](lan-https-gateway.md#other-engines)). The gateway sends the
+canonical `Host` and `X-Forwarded-Proto: https` to Dex and resolves the name on
+each request, so it starts and keeps serving WorkChord while Dex is down
+(`/dex/` then answers 502). Without the setting `/dex/` answers 404. Its access
+log records paths without query strings, which carry sign-in state and
+one-time codes; keep it that way for any other proxy in front of
+`/dex/` and `/api/auth/callback`.
 
 ## Rehearse first
 
 Run the same configuration on an isolated Compose project with its own name,
 loopback ports and a fresh database before touching the server. Copy no live
-data or secrets into it. A rehearsal TLS proxy can be a container of the
-frontend image with its own `default.conf`; reach it with
-`curl --connect-to workchord.lan:8443:127.0.0.1:<port> --cacert <rehearsal CA>`
+data or secrets into it. Put a rehearsal gateway in front of it: the same
+`docker-compose.lan-gateway.yml` with its own project name
+(`--project-name workchord-lan-gateway-rehearsal`) and its own env file that
+binds `127.0.0.1`, uses an unused port, points `WORKCHORD_LAN_UPSTREAM` and
+`WORKCHORD_LAN_DEX_UPSTREAM` at the rehearsal ports and admits the address the
+gateway sees ([which address the gateway sees](lan-https-gateway.md#which-address-the-gateway-sees)).
+Use that port in the rehearsal's canonical origin, issuer and redirect URI.
+Reach it with
+`curl --resolve workchord.home.arpa:<port>:127.0.0.1 --cacert <rehearsal CA>`
 or a browser started with a host-resolver rule, never with `-k`.
 
 Record these outcomes, with cookies, codes and secrets omitted:
@@ -164,7 +177,8 @@ Record these outcomes, with cookies, codes and secrets omitted:
    Losing the volume makes Dex create new signing keys and drops sign-ins that
    are in progress; people sign in again with the same `userID`, so their
    WorkChord accounts, roles and existing WorkChord sessions are unaffected.
-2. **Settings.** Add the settings above and the `/dex/` proxy location.
+2. **Settings.** Add the settings above to `server.env`, and
+   `WORKCHORD_LAN_DEX_UPSTREAM` to the gateway's `lan-gateway.env`.
 3. **Start.** Rerun `accept_self_hosted.sh` as for an upgrade, or apply the
    overlay directly:
 
@@ -173,12 +187,20 @@ Record these outcomes, with cookies, codes and secrets omitted:
      -f docker-compose.yml -f docker-compose.server.yml [-f docker-compose.credential-sink.yml] \
      -f docker-compose.dex.yml --profile autonomy \
      up -d --wait --no-deps dex backend delivery-worker
-   docker compose ... restart frontend
    ```
 
-   Restart the frontend whenever the backend container is recreated: the
-   frontend gateway resolves the backend address when it starts, and answers
-   502 for `/api` until it is restarted. Reload the host proxy.
+   No frontend restart is needed after a backend recreate. The frontend
+   gateway looks up the backend address at run time (a resolver, with the
+   upstream set to `resolve`), so it recovers within about 10 seconds. Recreate
+   the LAN gateway so it reads the new setting:
+
+   ```bash
+   docker compose --project-name workchord-lan-gateway --env-file lan-gateway.env \
+     -f docker-compose.lan-gateway.yml up -d --force-recreate
+   ```
+
+   Check that `GET /dex/.well-known/openid-configuration` through the gateway
+   reports the issuer `OIDC_ISSUER_URL`.
 4. **Owner.** The owner signs in once at the canonical origin. From the host,
    with the admin key and no browser cookie, POST `/api/auth/bootstrap` with
    `{"principal_id":<the owner's id from /api/auth/me>}` on the host-local
@@ -215,6 +237,28 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | A browser confirmed as a workspace admin with a local admin code | Local admin codes apply only in `trusted_local`. Admins are now the signed-in owner and operators, who confirm sensitive changes by signing in again at Dex. |
 | Admin key | Unchanged, as the break-glass and automation credential. It works from any address that can reach the server, so it must never leave the host: send it only from the host itself, never from a browser or another machine. |
 
+## Sign-in window and recovery
+
+A sign-in must finish within 10 minutes of choosing **Sign in**. The Dex
+sign-in page stays valid for `authRequests: 10m` in
+`deploy/identity/dex-config.example.yaml`, and WorkChord's login attempt lasts
+the same 10 minutes (`LOGIN_ATTEMPT_LIFETIME`, fixed in the server, not a
+setting). If the page stays open longer, one of two things happens, depending on
+when the password or submit step is finally used:
+
+- **Dex shows its own error page** without returning to WorkChord, such as
+  "User session error." or "User session has expired.". Dex drops the expired
+  sign-in request, so it has nowhere to send the browser back.
+- **WorkChord shows "Sign-in expired or belongs to another browser. Start
+  again."** (`invalid_login_state`, 401), when Dex still returns the browser to
+  WorkChord.
+
+Both outcomes have the same recovery. Nothing on the server needs repair.
+
+To recover, return to the canonical origin (`https://workchord.home.arpa:8443`
+in these examples), choose **Sign in** again, and finish within 10 minutes. Do
+not reuse an old Dex tab or a callback URL: each sign-in attempt works once.
+
 ## Recovery
 
 - **Break-glass.** The admin key keeps operator access when sign-in is broken
@@ -250,10 +294,12 @@ The switch changes no schema; identity tables only gain rows.
 
 1. While the managed `server.env` is still in place, stop and remove the
    `dex` container (`docker compose ... -f docker-compose.dex.yml rm -sf dex`)
-   and remove the `/dex/` proxy location.
+   and remove `WORKCHORD_LAN_DEX_UPSTREAM` from `lan-gateway.env`, then
+   recreate the gateway (`up -d --force-recreate`); `/dex/` answers 404 again.
 2. Restore the saved `server.env` copy (it has no `WORKCHORD_DEX_CONFIG_FILE`,
    so the overlay is no longer layered), recreate `backend` and
-   `delivery-worker` without the overlay, and restart `frontend`.
+   `delivery-worker` without the overlay. No frontend restart is needed; it
+   recovers within about 10 seconds.
 3. Confirm `GET /api/auth/me` reports `trusted_local`. Agent keys, observers
    paired before the switch and each browser's chosen profile work again. A
    browser that should administer the workspace confirms itself with a new

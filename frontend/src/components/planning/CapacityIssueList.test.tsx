@@ -108,6 +108,44 @@ describe('CapacityIssueList', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent('Harbor delivery changed after this schedule was calculated. Calculate the schedule again before closing it.');
     });
 
+    const commitment = (code: string): CapacityIssue[] => [{
+        profile_id: 4, code, profile_name: 'Sam Rivera', dates: ['2026-01-05'],
+        date_ranges: [{ start_date: '2026-01-05', end_date: '2026-01-05' }],
+        iterations: [
+            { iteration_id: 1, name: 'January delivery', start_date: '2026-01-05', end_date: '2026-01-30', availability_percent: 50, is_current: true, closable: false },
+            { iteration_id: 2, name: 'Harbor delivery', start_date: '2026-01-05', end_date: '2026-01-30', availability_percent: 50, is_current: false, closable: false },
+        ],
+        tasks: [
+            { task_id: 7, title: 'Committed analysis', status: 'active', effort_hours: 10, iteration_id: 2, iteration_name: 'Harbor delivery', baseline_start_date: '2026-01-05', baseline_end_date: '2026-01-05' },
+            { task_id: 8, title: 'Small fix', status: 'planned', effort_hours: 4, iteration_id: 1, iteration_name: 'January delivery', baseline_start_date: '2026-01-05', baseline_end_date: '2026-01-05' },
+        ],
+        hidden_task_count: 1,
+        message: 'This schedule adds work where Sam Rivera’s saved commitments exceed productive capacity: 2026-01-05.',
+    }];
+
+    it('names the person, days, committed tasks and remedy when the schedule adds to saved commitments, in Russian too', async () => {
+        const { unmount } = renderWithProviders(<CapacityIssueList issues={commitment('committed_capacity_exceeded')} />);
+        const section = screen.getByRole('region', { name: 'Capacity needs attention' });
+        expect(section).toHaveTextContent(/Sam Rivera’s saved commitments exceed productive capacity on (Jan(uary)? 5, 2026|5 Jan 2026), and this schedule adds to them\./);
+        expect(section).toHaveTextContent('Committed on those days: Committed analysis (Harbor delivery); Small fix (January delivery).');
+        expect(section).toHaveTextContent('1 more in projects you cannot open');
+        expect(section).toHaveTextContent('Move the new work to other days, accept resolved work that still holds those days, or raise this person’s availability on them.');
+        expect(screen.queryByRole('button', { name: /Close/ })).not.toBeInTheDocument();
+        unmount();
+        await changeAppLanguage('ru');
+        renderWithProviders(<CapacityIssueList issues={commitment('committed_capacity_exceeded')} />);
+        expect(screen.getByText(/Сохранённые обязательства \(Sam Rivera\) превышают продуктивную мощность: .*, и это расписание их увеличивает\./)).toBeInTheDocument();
+        expect(screen.getByText('Обязательства на эти дни: Committed analysis (Harbor delivery); Small fix (January delivery).')).toBeInTheDocument();
+        expect(screen.getByText(/^Перенесите новую работу на другие дни/)).toBeInTheDocument();
+    });
+
+    it('says saved commitments that predate the schedule do not stop it', () => {
+        renderWithProviders(<CapacityIssueList issues={commitment('committed_capacity_preexisting')} />);
+        expect(screen.getByRole('region', { name: 'Capacity needs attention' })).toHaveTextContent(
+            /Sam Rivera’s saved commitments already exceed productive capacity on .*\. This schedule adds nothing on those days, so it can be applied\./);
+        expect(screen.queryByText(/Move the new work/)).not.toBeInTheDocument();
+    });
+
     it('says the forecast, not the iteration, reaches a year without a calendar, in Russian too', async () => {
         const issues: CapacityIssue[] = [{ profile_id: null, code: 'calendar_outside_year', scope: 'forecast', forecast_date: '2027-01-04',
             missing_calendar_years: [2027], message: 'The forecast reaches 2027.' }];

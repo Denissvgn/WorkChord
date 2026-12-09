@@ -169,6 +169,20 @@ export interface TeamMember {
     operational_utilization: number;
     profile?: TeamMemberProfileCompact | null;
     vacations: Vacation[];
+    /** Dated adjustments not withdrawn, in date order; given by the iteration team list and the single-row read. */
+    active_adjustments?: CapacityAdjustment[];
+}
+
+/** A dated replacement of a capacity row's availability percentage. */
+export interface CapacityAdjustment {
+    id: number | null;
+    team_member_id: number;
+    start_date: string;
+    end_date: string;
+    availability_percent: number;
+    base_availability_percent: number;
+    reason: string;
+    active: boolean;
 }
 
 export interface TeamMemberOption {

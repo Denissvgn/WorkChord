@@ -326,7 +326,7 @@ def test_public_proxy_routes_well_known_discovery_documents_to_backend() -> None
 
     for gateway, upstream, expected_proxies in (
         # Local gateway: /health, the MCP mount, /api, the agent-connect prefix and the agent-skills document.
-        (local_gateway, "http://backend:8001", 5),
+        (local_gateway, "http://workchord_backend", 5),
         # Production gateway: /health, /api, the agent-connect prefix and the agent-skills document.
         (production_gateway, "http://workchord_backend", 4),
     ):
@@ -335,6 +335,9 @@ def test_public_proxy_routes_well_known_discovery_documents_to_backend() -> None
         # The frontend image serves its own build identity; it must not be proxied.
         assert "workchord-build.json" not in gateway
         assert gateway.count(f"proxy_pass {upstream};") == expected_proxies
+        # The upstream re-resolves the backend name, so a recreated backend container is followed without a gateway restart.
+        assert "server backend:8001 resolve" in gateway
+        assert "resolver 127.0.0.11" in gateway
 
 
 def test_security_and_recovery_scripts_are_fail_closed() -> None:

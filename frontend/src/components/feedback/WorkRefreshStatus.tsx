@@ -41,7 +41,7 @@ export const WorkRefreshStatus = () => {
     const old = now - Math.min(...active.map(query => query.state.dataUpdatedAt)) > STALE_AFTER_MS;
     if (!failed && !old) return null;
     const refreshing = active.some(query => query.state.fetchStatus === 'fetching');
-    return <div className="flex items-center gap-2 px-4 py-1 text-xs text-content-secondary" role="status">
+    return <div className="flex shrink-0 items-center gap-2 px-4 py-1 text-xs text-content-secondary" role="status">
         <span>{t(failed ? 'teamwork.staleWork' : 'teamwork.mayBeStale')}</span>
         <Button type="button" className="font-medium text-action underline disabled:opacity-60" disabled={refreshing}
             onClick={() => { void client.refetchQueries({ predicate: query => active.includes(query) }); }} variant="secondary">

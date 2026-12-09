@@ -112,6 +112,7 @@ export const AppTopNav = () => {
                     type="button"
                     className="command-menu-trigger"
                     aria-label={t('commandMenu.trigger')}
+                    title={t('commandMenu.trigger')}
                     aria-keyshortcuts="Meta+K Control+K"
                     onClick={openCommandMenu}
                  variant="plain">

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Export a deterministic client contract from the registered backend schemas."""
+"""Export deterministic client contracts from the registered backend schemas.
+
+``--contract client`` (the default) writes the v1 client contract that the mobile fixtures embed.
+``--contract admin`` writes the admin client contract: routes the web client calls for administration
+and planning that the v1 contract does not carry.
+"""
 
 import argparse
 import json
@@ -41,15 +46,51 @@ CLIENT_PATHS = (
     "/api/agent/routing-calibration-contracts", "/api/agent/routing-calibration-contracts/{key}",
     "/api/agent/routing-calibration-contracts/{key}/approve",
 )
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "backend/tests/fixtures/client-contract-v1.json"
+# Routes outside the v1 contract, grouped by area. A new area adds its own group of paths here.
+ADMIN_PATHS = (
+    # Supplier quota: accounts, their windows, allocations and ledger, measurements and capacity.
+    "/api/supplier-accounts", "/api/supplier-accounts/resolve", "/api/supplier-accounts/{account_id}",
+    "/api/supplier-accounts/{account_id}/windows/{window_key}",
+    "/api/supplier-accounts/{account_id}/observations", "/api/supplier-accounts/{account_id}/corrections",
+    "/api/supplier-accounts/{account_id}/actors/{actor_id}", "/api/supplier-accounts/{account_id}/allocations",
+    "/api/supplier-accounts/{account_id}/allocations/{actor_id}", "/api/supplier-accounts/{account_id}/merge",
+    "/api/supplier-accounts/{account_id}/ledger", "/api/supplier-accounts/{account_id}/runs",
+    "/api/supplier-accounts/{account_id}/models/{catalog_key}", "/api/supplier-capacity",
+    "/api/agent/supplier-quota/measurements",
+    # Iteration targets per supplier model.
+    "/api/iterations/{iteration_id}/model-targets", "/api/iterations/{iteration_id}/model-targets/{catalog_key}",
+)
+FIXTURES = Path(__file__).resolve().parents[1] / "backend/tests/fixtures"
+DEFAULT_OUTPUT = FIXTURES / "client-contract-v1.json"
 
 
-def build_contract():
+def client_capabilities(paths, components):
+    task_fields = components["TaskResponse"]["properties"]
+    return {
+        "task_allowed_actions": "/api/tasks/{task_id}/actions" in paths,
+        "task_aggregate_revision": "iteration_revision" in task_fields,
+        "canonical_work_metrics": "metric_contract_version" in task_fields,
+        "task_structured_acceptance_criteria": "brief" in task_fields and "acceptance_criteria" in components["TaskBrief"]["properties"],
+        "triage_explicit_destination": "/api/triage/{triage_item_id}/convert-to-backlog" in paths,
+        "task_update_version_required": "expected_version" in components["TaskUpdate"].get("required", []),
+        "planning_input_context": "/api/tasks/planning-inputs/{kind}/{resource_id}/context" in paths,
+    }
+
+
+# name: (paths, default output, schema capabilities or None, label used in messages)
+CONTRACTS = {
+    "client": (CLIENT_PATHS, DEFAULT_OUTPUT, client_capabilities, "Client contract"),
+    "admin": (ADMIN_PATHS, FIXTURES / "admin-client-contract-v1.json", None, "Admin client contract"),
+}
+
+
+def build_contract(name="client"):
+    route_paths, _output, capabilities, label = CONTRACTS[name]
     schema = app.openapi()
-    missing = set(CLIENT_PATHS) - schema["paths"].keys()
+    missing = set(route_paths) - schema["paths"].keys()
     if missing:
-        raise ValueError(f"Client routes no longer registered: {sorted(missing)}")
-    paths = {path: schema["paths"][path] for path in CLIENT_PATHS}
+        raise ValueError(f"Client routes no longer registered ({label}): {sorted(missing)}")
+    paths = {path: schema["paths"][path] for path in route_paths}
     components = {}
 
     def collect(value):
@@ -67,41 +108,39 @@ def build_contract():
                 collect(child)
 
     collect(paths)
-    task_fields = components["TaskResponse"]["properties"]
-    return {
+    contract = {
         "schema_version": 1,
         "api_version": app.version,
         "openapi": schema["openapi"],
         "paths": paths,
         "components": {"schemas": components},
-        "schema_capabilities": {
-            "task_allowed_actions": "/api/tasks/{task_id}/actions" in paths,
-            "task_aggregate_revision": "iteration_revision" in task_fields,
-            "canonical_work_metrics": "metric_contract_version" in task_fields,
-            "task_structured_acceptance_criteria": "brief" in task_fields and "acceptance_criteria" in components["TaskBrief"]["properties"],
-            "triage_explicit_destination": "/api/triage/{triage_item_id}/convert-to-backlog" in paths,
-            "task_update_version_required": "expected_version" in components["TaskUpdate"].get("required", []),
-            "planning_input_context": "/api/tasks/planning-inputs/{kind}/{resource_id}/context" in paths,
-        },
     }
+    if capabilities is None:
+        contract["contract"] = name
+    else:
+        contract["schema_capabilities"] = capabilities(paths, components)
+    return contract
 
 
-def serialized_contract():
-    return json.dumps(build_contract(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+def serialized_contract(name="client"):
+    return json.dumps(build_contract(name), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--contract", choices=sorted(CONTRACTS), default="client")
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = serialized_contract()
+    output = args.output or CONTRACTS[args.contract][1]
+    expected = serialized_contract(args.contract)
     if args.check:
-        if not args.output.exists() or args.output.read_text() != expected:
-            parser.exit(1, "Client contract differs; regenerate and review consumer compatibility.\n")
+        if not output.exists() or output.read_text() != expected:
+            label = CONTRACTS[args.contract][3]
+            parser.exit(1, f"{label} differs; regenerate and review consumer compatibility.\n")
     else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(expected)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(expected)
 
 
 if __name__ == "__main__":

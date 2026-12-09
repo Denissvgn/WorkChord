@@ -168,6 +168,7 @@ export const IdentityBadge = () => {
             ref={trigger}
             type="button"
             className="session-badge cursor-pointer"
+            title={name}
             aria-label={t('identity.accountMenu')}
             aria-expanded={open}
             aria-haspopup="dialog"

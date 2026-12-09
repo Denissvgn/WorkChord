@@ -97,6 +97,22 @@ async def active_adjustment_rows(db, member_ids):
     return result
 
 
+async def active_adjustment_responses(db, member_ids):
+    """Return the active adjustments the caller may read, by capacity row, in date order."""
+    ids = sorted({member_id for member_id in member_ids if member_id is not None})
+    if not ids:
+        return {}
+    adjustment = TeamMemberCapacityAdjustment
+    rows = (await db.scalars(
+        select(adjustment).where(adjustment.team_member_id.in_(ids), adjustment.withdrawn_at.is_(None))
+        .order_by(adjustment.team_member_id, adjustment.start_date, adjustment.id)
+    )).all()
+    result = {}
+    for row in rows:
+        result.setdefault(row.team_member_id, []).append(_response(row))
+    return result
+
+
 async def restore_adjustments(db, member, saved, snapshot_name):
     """Make a restored row's active adjustments match its snapshot, keeping every prior record."""
     if not isinstance(saved, list) or len(saved) > MAX_ACTIVE_ADJUSTMENTS:
