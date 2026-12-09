@@ -186,6 +186,17 @@ before relying on it.
 
 Preserve concrete source links and verification commands.
 
+Ask only for evidence the assignee can produce and the reviewer can open. Check
+the assignee's tools and credentials before you name a kind of evidence: an
+agent browser can show a page but often cannot save or attach a screenshot, so
+a criterion that demands a screenshot from such an agent can never be met. For
+a rendered check by an agent, require a written record instead: the steps
+taken (address, actions, data), the page text or accessibility tree of the
+part that matters, the computed style values the criterion depends on, and the
+observed result for each width and each language the criterion names. Ask for
+a screenshot only from an assignee whose tools can save one, and name where it
+goes.
+
 Reject vague phrases such as “make it work,” “update as needed,” or “test everything.” Name paths, behavioral boundaries, compatible versions, expected outputs, and the minimum sufficient evidence whenever they are knowable.
 
 Never place credentials, private keys, secret values, or inaccessible personal context in the brief.
@@ -281,6 +292,10 @@ Require all of these before routing or scheduling:
 - Resolve all open questions that could change scope.
 - Set constraints that make the work schedulable.
 - Name expected artifacts, verification evidence, reviewer, and escalation conditions.
+- Require only evidence the assignee can produce and the reviewer can open; for
+  an agent's rendered check, name the page text or accessibility tree, the
+  computed values, the steps taken, and the observed result per width and
+  language, not a screenshot.
 - For model-aware routing, persist a current assessment for the exact task
   version; otherwise record that selection will remain supervised and cannot be
   described as model-aware.

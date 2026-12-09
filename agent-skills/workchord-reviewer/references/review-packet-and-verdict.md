@@ -267,6 +267,12 @@ describes. Always look for:
   with a `data-surface` name and an "is hidden" heading: it is locked, not
   missing.
 - Record the states you looked at in your criterion evidence.
+- A written rendered check counts as evidence for a criterion when it gives the
+  steps taken, the page text or accessibility tree of the part the criterion is
+  about, the computed values it depends on, and the result observed for each
+  width and language the criterion names. Repeat the steps where you can, and
+  judge the criterion on what the record and your own check show. A missing
+  screenshot alone is not a defect and not a reason to request changes.
 
 ## Accept
 

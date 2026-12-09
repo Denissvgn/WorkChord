@@ -235,7 +235,9 @@ read-only agent admin session, never with a real server's admin key. Never reque
 read admin facts only with your own key and the `admin:read` scope, through the
 reads and tools in
 [api-and-mcp.md](references/api-and-mcp.md#read-admin-facts-without-the-admin-key).
-Follow
+When your runtime cannot save a screenshot, report a rendered check in writing:
+the steps taken, the page text or accessibility tree, the computed values the
+criterion depends on, and the result observed per width and language. Follow
 [Check Interface Changes](references/task-context-and-scope.md#check-interface-changes).
 
 When a change adds or changes an MCP tool that writes or removes data, every
