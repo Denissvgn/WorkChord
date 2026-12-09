@@ -718,10 +718,12 @@ merge gate.
 4. **One commit range per subtask.** Each subtask is one or more commits, and
    every commit ends with the trailer `WorkChord-Task: WC-<task-id>`. The
    worker reports the base (the commit it started from) and the head of its
-   range. Link every commit of the range to the subtask: through the worker's
-   submit (`base_commit_url`, `commit_url`, `commit_urls`), or with
-   `workspace_create_task_github_link` for each commit when you record the
-   delivery for the worker.
+   range. The worker's submit carries the range: `base_commit_url` and
+   `commit_url` together, with every commit in `commit_urls`. Only such a
+   submission gives an agent reviewer a candidate to review; links alone do
+   not. In a coordinator run, where the worker does not submit, record each
+   commit on the subtask with `workspace_create_task_github_link` as the
+   delivery record.
 5. **Review each range.** Route each subtask to an independent reviewer with
    its base and head. The reviewer reviews exactly that range and records the
    reviewed head. Its pass is held until the batch merges, as in step 7.
@@ -744,12 +746,19 @@ merge gate.
    is already one line of commits, so there is no integration task. A subtask
    that adds a migration builds on the one before it on the same branch;
    numbers are still handed out across the batches of a release, as below.
-9. **Open one pull request, then merge, close and clean up.** List each
-   subtask in the pull request description with its commit range. Then follow
-   steps 6 to 9 of the [integration shape](#integration-shape): the merge gate,
-   one merge at a time when generated files conflict, closing each subtask by
-   review with the pull request linked to it, and deleting only listed
-   branches.
+9. **Open one pull request and merge on the serial gate.** List each subtask
+   in the pull request description with its commit range. There is no review of
+   a merge resolution in a serial lane. Merge only when every subtask's range
+   has a passed independent review, the batch head is the head of the last
+   reviewed range (any later commit, such as a CI fix, is reviewed as a new
+   range of the subtask it belongs to), CI has completed successfully for that
+   exact head, as in [Gate every merge on the head's CI
+   run](#gate-every-merge-on-the-heads-ci-run), and you re-read the threads
+   after the automated reviewers posted or declined.
+10. **Close and clean up.** Follow steps 7 to 9 of the [integration
+    shape](#integration-shape): one merge at a time when generated files
+    conflict, closing each subtask by review with the pull request linked to
+    it, and deleting only listed branches.
 
 ### Several batches in one release
 

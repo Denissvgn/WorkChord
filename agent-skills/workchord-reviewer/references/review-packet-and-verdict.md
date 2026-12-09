@@ -311,7 +311,9 @@ remains. What the pass does depends on the delivery:
 
 - When the newest submission names no pull request, or WorkChord has verified
   the merge of its pull request, Accept atomically makes the task Accepted
-  (`closed`) and fulfills your review assignment.
+  (`closed`) and fulfills your review assignment. For a subtask of a serial
+  lane, hold the verdict until the batch pull request is merged, as in [Review
+  a commit range](#review-a-commit-range).
 - When the submission names a pull request that is not verified as merged
   (draft, open, closed without merging, never observed, merged into another
   branch, merged at another head, or not linked), WorkChord checks everything

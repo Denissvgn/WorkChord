@@ -129,6 +129,10 @@ in the receipt before reporting the verdict to the PM.
   and match the diff you reviewed (or the task states why it changed no
   repository), and no unaccepted risk remains. Follow
   [Check The Delivery Trace](references/review-packet-and-verdict.md#check-the-delivery-trace).
+  An accept on a submission without a pull request closes the task at once;
+  for a subtask of a serial lane, hold the verdict until the batch pull request
+  is merged, as in
+  [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
 - **Judge a verification-only submission on its evidence.** A submission that
   reports "already true, verified" claims no change: repeat each criterion's
   check at the base commit it names and accept only when every criterion holds
