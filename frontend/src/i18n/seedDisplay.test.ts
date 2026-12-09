@@ -300,7 +300,8 @@ describe('seeded saved view text', () => {
 });
 
 describe('seeded GitHub rule text', () => {
-    const baselines = githubRuleBaselines.map(({ seedKey: _seedKey, ...rule }) => rule);
+    const baselines = githubRuleBaselines.map(rule => ({ name: rule.name, description: rule.description, github_event_type: rule.github_event_type,
+        from_status: rule.from_status, target_status: rule.target_status, reason_template: rule.reason_template }));
     const seeds = () => backendGithubRuleSeeds().map(({ name, description, github_event_type, from_status, target_status, reason_template }) => (
         { name, description, github_event_type, from_status, target_status, reason_template }));
 
