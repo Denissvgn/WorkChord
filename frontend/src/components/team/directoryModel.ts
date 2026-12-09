@@ -240,6 +240,51 @@ export const distinctRole = (row: DirectoryRow, entry: DirectoryActor): Director
     entry.role && row.actors.filter(other => other.role === entry.role).length === 1 ? entry.role : null
 );
 
+/**
+ * What tells this actor apart within its row, kept short: its role when no other actor shares it, otherwise its
+ * display name when no other actor of the row goes by it, otherwise its stable actor name. The full identity
+ * label belongs in a title or the drawer.
+ */
+export const actorShortLabel = (row: DirectoryRow, entry: DirectoryActor): { role: DirectoryRole } | { name: string } => {
+    const role = distinctRole(row, entry);
+    if (role) return { role };
+    const display = actorName(entry.actor);
+    return row.actors.filter(other => actorName(other.actor) === display).length === 1 ? { name: display } : { name: entry.actor.name };
+};
+
+/** One role held on a row, with every actor that holds it; a PM is grouped by whether it is the current PM. */
+export interface HeldRole {
+    role: DirectoryRole;
+    controller: ControllerState | null;
+    entries: DirectoryActor[];
+}
+
+/** The roles held on a row, each once and in role order, so two Workers on one profile read as one Worker line with a count. */
+export const heldRoles = (row: DirectoryRow): HeldRole[] => {
+    const groups: HeldRole[] = [];
+    for (const entry of row.actors) {
+        if (!entry.role) continue;
+        const group = groups.find(item => item.role === entry.role && item.controller === entry.controller);
+        if (group) group.entries.push(entry);
+        else groups.push({ role: entry.role, controller: entry.controller, entries: [entry] });
+    }
+    return groups;
+};
+
+/** What a model cell shows, as a value two statuses can be compared by. */
+export const modelKey = (status: AgentStatus) => {
+    if (status.model === undefined) return 'unknown';
+    return status.model ? `model:${modelName(status.model, effort => effort)}` : 'none';
+};
+
+/** What a connection cell shows, its state and any runtime identity condition, as a value two statuses can be compared by. */
+export const connectionKey = (status: AgentStatus) => `${connectionLabelKey(status.connection)}|${status.identity ?? ''}`;
+
+/** Whether every actor of a row shows the same value, so the row can show that value once for all of them. */
+export const sameForAllActors = (row: DirectoryRow, key: (status: AgentStatus) => string) => (
+    row.actors.length > 0 && new Set(row.actors.map(entry => key(entry.status))).size === 1
+);
+
 const profileRoles = (profile: TeamMemberProfile) => inRoleOrder(profile.assignment_modes.map(mode => MODE_ROLES[mode]));
 
 /** The actor id of the active topology's configured PM; null when it has none, undefined when the team status cannot be read. */

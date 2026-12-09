@@ -320,6 +320,13 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "run_repairs_only", AUTHORITY_DEPLOYMENT_OPERATOR,
         "The deployment operator runs the repair step once the migration step has finished: with DATABASE_PROCESS_ROLE=repair,"
         " run ./scripts/upgrade_database.sh --repairs-only (Compose runs it as the repair service). Then repeat the request."),
+    # An agent on a managed workspace whose principal holds no project role (app.project_access). The notice names the
+    # principal; the server never grants a role by itself.
+    "no_project_membership": _step(
+        "ask_for_project_role", AUTHORITY_OWNER_OPERATOR,
+        "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
+        " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
+        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already

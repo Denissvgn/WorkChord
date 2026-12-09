@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Bot, User } from 'lucide-react';
+import { AlertTriangle, Bot, User } from 'lucide-react';
 import { teamService } from '../../services/teamService';
 import { agentService } from '../../services/agentService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -16,7 +16,8 @@ import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, profileBeneath, rosterActorLabel,
+    actorShortLabel, buildDirectory, connectionKey, connectionLabelKey, heldRoles, indexTeamStatus, modelKey, modelName, profileBeneath,
+    rosterActorLabel, sameForAllActors,
     type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
@@ -90,7 +91,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
     const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
     const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
-    const teamPending = hasAdminAccess && teamStatusQuery.isPending;
+    // Only the first read is waited for. After it failed, a read under way leaves the rows on last contact instead of putting them back to waiting.
+    const teamPending = hasAdminAccess && teamStatusQuery.isPending && teamStatusQuery.errorUpdateCount === 0;
     // One clock for every connection age, in the rows and the drawer: it moves on each tick and with each roster read.
     const now = Math.max(tick, rosterQuery.dataUpdatedAt);
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.
@@ -104,6 +106,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
+    // On a managed server an agent sees only the projects its principal holds a role in; the server never grants one itself.
+    const withoutProjectRole = rosterState === 'loaded'
+        ? (rosterQuery.data ?? []).filter(actor => actor.project_access === false && actor.lifecycle_state !== 'disabled')
+        : [];
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
     useEffect(() => {
@@ -114,16 +120,31 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     if (profilesQuery.isLoading) return <QueryLoadingState />;
     if (profilesQuery.isError) return <QueryErrorState error={profilesQuery.error} onRetry={() => void profilesQuery.refetch()} />;
 
-    // A row with several actors names each one by its role, or by its full identity when the role is missing or shared.
+    // A row with several actors names each one briefly: by its role, or by its own name when the role is shared.
+    // The full identity is the label's hover title, and the drawer shows it in full.
+    const fullLabel = (entry: DirectoryActor) => rosterActorLabel(entry.actor, key => t(key));
     const actorLabel = (row: DirectoryRow, entry: DirectoryActor) => {
-        const role = distinctRole(row, entry);
-        return role ? t(`teamPage.roles.${role}`) : rosterActorLabel(entry.actor, key => t(key));
+        const short = actorShortLabel(row, entry);
+        return 'role' in short ? t(`teamPage.roles.${short.role}`) : short.name;
+    };
+    // A value several actors share is shown once with how many hold it; the count names those actors in its title and to a screen reader.
+    const actorCount = (entries: DirectoryActor[]) => {
+        if (entries.length < 2) return null;
+        const names = t('teamPage.actorNames', { names: entries.map(fullLabel).join(', ') });
+        return (
+            <>
+                {' '}
+                <span className="whitespace-nowrap text-content-secondary" title={names} data-testid="actor-count">{t('teamPage.actorCount', { count: entries.length })}</span>
+                <span className="sr-only"> ({names})</span>
+            </>
+        );
     };
 
     // The role cell keeps two meanings apart: roles an agent is configured in now (a PM actor is the team's
     // current PM only when the active topology says so) and what the profile is allowed to take on.
+    // Each held role is listed once, with a count when several actors of the row hold it.
     const roleCell = (row: DirectoryRow) => {
-        const held = row.actors.flatMap(entry => (entry.role ? [{ key: entry.actor.id, entry }] : []));
+        const held = heldRoles(row);
         const allowed = row.allowedRoles;
         // Without a readable roster an agent's current role is not known; only what its profile allows is.
         const currentRole = row.kind !== 'person' && row.rosterState !== 'loaded'
@@ -134,21 +155,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                 {currentRole && <p data-testid="current-role-unknown">{currentRole}</p>}
                 {held.length > 0 && (
                     <ul className="space-y-0.5" data-testid="configured-roles">
-                        {held.map(({ key, entry }) => (
-                            <li key={key} data-controller={entry.controller ?? undefined}>
-                                {entry.controller ? t(`teamPage.controller.${entry.controller}`) : t(`teamPage.roles.${entry.role}`)}
+                        {held.map(({ role, controller, entries }) => (
+                            <li key={`${role}-${controller ?? ''}`} data-controller={controller ?? undefined}>
+                                {controller ? t(`teamPage.controller.${controller}`) : t(`teamPage.roles.${role}`)}
+                                {actorCount(entries)}
                                 {/* A PM actor that still holds work:execute, which the role may no longer hold, and how to recover. */}
-                                {entry.role === 'pm' && entry.actor.warnings?.some(warning => warning.code === PM_HOLDS_WORK_EXECUTE) && (
-                                    <span className="block text-xs text-feedback-warning-foreground" role="status" data-testid="pm-work-execute-warning">
+                                {role === 'pm' && entries.filter(entry => entry.actor.warnings?.some(warning => warning.code === PM_HOLDS_WORK_EXECUTE)).map(entry => (
+                                    <span key={entry.actor.id} className="block text-xs text-feedback-warning-foreground" role="status" data-testid="pm-work-execute-warning">
                                         {t('teamPage.pmHoldsWorkExecute', { name: rosterActorLabel(entry.actor) })}
                                     </span>
-                                )}
+                                ))}
                             </li>
                         ))}
                     </ul>
                 )}
                 {/* The routing rule for PM agents, wherever one holds the role. */}
-                {held.some(({ entry }) => entry.role === 'pm') && (
+                {held.some(group => group.role === 'pm') && (
                     <p className="text-xs text-content-secondary" data-testid="pm-execution-rule">{t('teamPage.pmExecutionRule')}</p>
                 )}
                 {allowed.length > 0 && (
@@ -182,6 +204,24 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             : row.rosterState === 'loading' ? <span className="text-content-secondary">{t('common.loading')}</span>
                 : render(row.status)
     );
+    // A row with several actors shows a value they all share once, with a count; only values that differ are listed per actor, by a short label.
+    const actorsCell = (row: DirectoryRow, key: (status: AgentStatus) => string, render: (status: AgentStatus) => ReactNode, kind: 'model' | 'connection', separator = '') => (
+        sameForAllActors(row, key) ? (
+            <p data-testid={`shared-${kind}`} className={kind === 'connection' ? 'flex flex-wrap items-center gap-1' : undefined}>
+                {render(row.actors[0].status)}
+                {actorCount(row.actors)}
+            </p>
+        ) : (
+            <ul className="space-y-1">
+                {row.actors.map(entry => (
+                    <li key={entry.actor.id} data-testid={`actor-${kind}`} className={kind === 'connection' ? 'flex flex-wrap items-center gap-1' : undefined}>
+                        <span className="text-content-secondary" title={fullLabel(entry)}>{actorLabel(row, entry)}{separator}</span>
+                        {render(entry.status)}
+                    </li>
+                ))}
+            </ul>
+        )
+    );
 
     return (
         <div className="space-y-3">
@@ -193,6 +233,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             ) : (
                 <AdminLockedSurface surface="members" headingLevel={2} compact returnFocusTo="team-tab-members" />
             ))}
+            {withoutProjectRole.length > 0 && (
+                <div
+                    className="space-y-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground"
+                    role="status"
+                    data-testid="no-project-role-banner"
+                >
+                    <p className="flex items-center gap-2 font-medium">
+                        <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                        {t('teamPage.noProjectRole.title', { count: withoutProjectRole.length })}
+                    </p>
+                    <p>{t('teamPage.noProjectRole.body')}</p>
+                    <p>{t('teamPage.noProjectRole.agents', { names: withoutProjectRole.map(actor => actor.display_name).join(', ') })}</p>
+                    <p>{t('teamPage.noProjectRole.step')}</p>
+                    <ButtonLink variant="secondary" to="/settings?tab=access">{t('teamPage.noProjectRole.openAccess')}</ButtonLink>
+                </div>
+            )}
             {rows.length === 0 ? (
                 <NextStepEmptyState
                     title={t('teamPage.emptyTitle')}
@@ -265,26 +321,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </td>
                                         {row.actors.length > 1 && row.rosterState !== 'loading' ? (
                                             <>
-                                                <td className="px-3 py-3">
-                                                    <ul className="space-y-1">
-                                                        {row.actors.map(entry => (
-                                                            <li key={entry.actor.id} data-testid="actor-model">
-                                                                <span className="text-content-secondary">{actorLabel(row, entry)} · </span>
-                                                                {modelText(entry.status)}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                </td>
-                                                <td className="px-3 py-3">
-                                                    <ul className="space-y-1">
-                                                        {row.actors.map(entry => (
-                                                            <li key={entry.actor.id} data-testid="actor-connection" className="flex flex-wrap items-center gap-1">
-                                                                <span className="text-content-secondary">{actorLabel(row, entry)}</span>
-                                                                {connectionPill(entry.status)}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                </td>
+                                                <td className="px-3 py-3">{actorsCell(row, modelKey, modelText, 'model', ' · ')}</td>
+                                                <td className="px-3 py-3">{actorsCell(row, connectionKey, connectionPill, 'connection')}</td>
                                             </>
                                         ) : (
                                             <>

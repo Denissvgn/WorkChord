@@ -230,6 +230,23 @@ export function buildConnectedMember(
 }
 
 /**
+ * The manifest that recovers one member's key delivery: the stored manifest unchanged except that the named member
+ * has a new credential reference, named like Connect names a member's reference (`<sink>/<actor key>`) with a
+ * numbered suffix that no member uses yet. Returns null when no member has that actor key.
+ */
+export function buildRecoveryManifest(current: AgentTeamMaster, actorKey: string): { manifest: AgentTeamMaster; member: AgentTeamMemberSpec } | null {
+    const manifest = structuredClone(current);
+    const member = teamMembers(manifest).find(item => item.actor_key === actorKey);
+    if (!member) return null;
+    const used = new Set(teamMembers(manifest).map(item => item.credential_ref));
+    let index = 2;
+    while (used.has(`${manifest.credential_sink_ref}/${actorKey}-${index}`)) index += 1;
+    member.credential_ref = `${manifest.credential_sink_ref}/${actorKey}-${index}`;
+    assertAgentTeamMasterSecretFree(manifest);
+    return { manifest, member };
+}
+
+/**
  * The name the server's filesystem credential sink gives this member's file:
  * the first 24 hex digits of SHA-256 over the public credential reference, then
  * the actor key. Only the public reference is hashed; no key is involved.
@@ -357,7 +374,7 @@ export const STEP_INDEX = { role: 0, runtime: 1, model: 2, review: 3, connect: 4
 type ConnectIssueReason = 'role' | 'runtime' | 'model' | 'sink' | 'teamChanged' | 'unavailable' | 'other'
     | 'applyUnconfirmed' | 'deliveryUncertain' | 'otherDeliveryUnconfirmed';
 /** `member` names the agent a plan blocker is about, when the plan identifies one. */
-export interface ConnectIssue { step: number; reason: ConnectIssueReason; code: string; member?: string }
+export interface ConnectIssue { step: number; reason: ConnectIssueReason; code: string; member?: string; memberKey?: string }
 
 /** The server's codes for an unavailable or mismatched credential folder, with or without the validation prefix. */
 const CREDENTIAL_FOLDER_CODE = /^(?:agent_team_)?credential_sink_(?:unavailable|reference_mismatch)$/;
