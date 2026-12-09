@@ -1,6 +1,6 @@
 # DndContextMockProps
 
-**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanBoard.test.tsx:37`
+**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanBoard.test.tsx:38`
 **Kind:** Interface
 **Bases:** —
 **Module:** [KanbanBoard.test](../modules/KanbanBoard.test.md)

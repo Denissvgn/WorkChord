@@ -23,6 +23,7 @@ _Auto-generated from `backend/app/main.py`._
 | `app.mcp_server` | `mcp`, `mount_mcp_http` |
 | `app.mutation_versions` | `MissingMutationRevision` |
 | `app.observability` | `collect_metrics`, `readiness_snapshot` |
+| `app.project_access` | `ProjectAccessNoticeMiddleware` |
 | `app.query_limits` | `CollectionLimitExceededError` |
 | `app.routers` | `identity`, `task_domain`, `capacity`, `delivery_dependencies`, `discussion`, `time_entries`, `agent`, `agent_catalog`, `agent_connect`, `agent_planning`, `agent_skill_bundles`, `calendars`, `iterations`, `team`, `tasks`, `projects`, `gantt`, `github`, `intake`, `llm`, `export`, `snapshots`, `plan_shares`, `session`, `scheduling_rules`, `email_settings`, `triage`, `templates`, `labels`, `saved_views`, `request_sources`, `outbound_webhooks`, `system_settings`, `maintenance_windows`, `supplier_accounts` |
 | `app.runtime_telemetry` | `metrics` |
@@ -57,9 +58,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (98) |
+| Inbound | `backend` (108) |
 | Inbound | `scripts` (4) |
-| Outbound | `backend` (52) |
+| Outbound | `backend` (53) |
 
 ### External packages
 
@@ -67,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 154 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 165 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -42,17 +42,17 @@ sequenceDiagram
     participant p15 as CalendarService
     participant p16 as IterationResponse
     participant p17 as IterationService._response_project
-    participant p18 as normalize_language
-    participant p19 as AnnualCalendars
-    participant p20 as RuntimeSettingsService
-    participant p21 as WorkingDaysResponse
-    participant p22 as Settings
-    participant p23 as RuntimeSettingsService._row
-    participant p24 as RuntimeSettingsService._env_value
-    participant p25 as RuntimeSettingsError
-    participant p26 as RuntimeSettingsService._fernet
-    participant p27 as RuntimeSettingsEncryptionError
-    participant p28 as normalize_provider_api_url
+    participant p18 as stored_released_hours
+    participant p19 as normalize_language
+    participant p20 as AnnualCalendars
+    participant p21 as RuntimeSettingsService
+    participant p22 as WorkingDaysResponse
+    participant p23 as Settings
+    participant p24 as RuntimeSettingsService._row
+    participant p25 as RuntimeSettingsService._env_value
+    participant p26 as RuntimeSettingsError
+    participant p27 as RuntimeSettingsService._fernet
+    participant p28 as RuntimeSettingsEncryptionError
     participant p29 as HTTPException
     participant p30 as service.list_iterations
     p0->>p1: _not_found_detail
@@ -72,22 +72,22 @@ sequenceDiagram
     p2->>p15: CalendarService
     p2->>p16: IterationResponse
     p2->>p17: IterationService._response_project
-    p4->>p18: normalize_language
-    p7->>p19: AnnualCalendars
-    p4->>p20: RuntimeSettingsService
-    p6->>p21: WorkingDaysResponse
-    p10->>p22: Settings
-    p11->>p23: RuntimeSettingsService._row
-    p11->>p24: RuntimeSettingsService._env_value
-    p12->>p25: RuntimeSettingsError
-    p13->>p26: RuntimeSettingsService._fernet
-    p13->>p27: RuntimeSettingsEncryptionError
-    p14->>p28: normalize_provider_api_url
+    p2->>p18: stored_released_hours
+    p4->>p19: normalize_language
+    p7->>p20: AnnualCalendars
+    p4->>p21: RuntimeSettingsService
+    p6->>p22: WorkingDaysResponse
+    p10->>p23: Settings
+    p11->>p24: RuntimeSettingsService._row
+    p11->>p25: RuntimeSettingsService._env_value
+    p12->>p26: RuntimeSettingsError
+    p13->>p27: RuntimeSettingsService._fernet
+    p13->>p28: RuntimeSettingsEncryptionError
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: service.list_iterations(project_id)
 ```
 
-> Call sequence diagram shows 30 of 86 interactions; 56 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 87 interactions; 57 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 17 (16 omitted); unresolved 1 of 20 (19 omitted). These counts cover the captured static trace.
 
@@ -116,9 +116,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 50; effect analysis evaluated: 26, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 51; effect analysis evaluated: 27, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 26 source steps with known totals: observed: 99, emitted: 99, omitted: 0. Unavailable totals are excluded.
+Collector observations for 27 source steps with known totals: observed: 101, emitted: 101, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

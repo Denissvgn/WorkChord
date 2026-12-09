@@ -1,6 +1,6 @@
 # Viewport
 
-**Location:** `frontend/src/components/layout/shellViewport.test.tsx:32`
+**Location:** `frontend/src/components/layout/shellViewport.test.tsx:34`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [shellViewport.test](../modules/shellViewport.test.md)

@@ -21,11 +21,12 @@ closes the old one.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `AuthorityError`, `internal_authority` |
+| `app.authority` | `AGENT_TASK_WRITE_SCOPES`, `SUPPLIER_MEASUREMENT_GRANT`, `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command` |
 | `app.http_authority` | `require_workspace_admin_authority` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
 | `app.models.supplier_quota` | `AMOUNT_SCALE`, `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
+| `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierWindowUpdate` |
 | `app.services.agent_service` | `actor_has_scope` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
@@ -57,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (12) |
-| Outbound | `backend` (10) |
+| Inbound | `backend` (15) |
+| Outbound | `backend` (11) |
 
 ### External packages
 
@@ -66,19 +67,21 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 65 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 195 | — | — |
+| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 71 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 217 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `quota_report_scope_refusal` | `() -> SupplierQuotaError` | — | The refusal of an agent that holds none of QUOTA_REPORT_SCOPES, the same over REST and MCP. |
+| `require_quota_report_scope` | `(actor: AgentActor) -> None` | — | Refuse an agent that holds none of QUOTA_REPORT_SCOPES, with the same code over REST and MCP. |
 | `_slug` | `(value: str) -> str` | — | — |
 | `_amount` | `(value: Decimal) -> Decimal` | — | — |
 | `_json` | `(value: Any) -> Any` | — | — |

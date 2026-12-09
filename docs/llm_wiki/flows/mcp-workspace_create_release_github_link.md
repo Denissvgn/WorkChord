@@ -2,14 +2,15 @@
 
 **Entry point:** `workspace_create_release_github_link` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 24 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 27 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -24,9 +25,11 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [snapshot_service](../modules/snapshot_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
@@ -48,29 +51,29 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as _triage_command_context
     participant p5 as _agent_context
-    participant p6 as _triage_command_replay
-    participant p7 as ExternalLinkService.create_release_github_link
-    participant p8 as ExternalLinkService.link_to_response
-    participant p9 as _stage_context_command_audit_event
-    participant p10 as _stage_triage_command_receipt
-    participant p11 as _commit_triage_command
-    participant p12 as get_settings
-    participant p13 as current_link_observation
-    participant p14 as TaskService.record_task_event
-    participant p15 as command_transaction
-    participant p16 as _authenticate_agent_key
-    participant p17 as require_project
-    participant p18 as _require_scope_requirement
-    participant p19 as ExternalLinkService.parse_github_url
-    participant p20 as IdentityService.actor_context
-    participant p21 as ExternalLinkService.github_link_exists
-    participant p22 as ExternalLinkService.create
-    participant p23 as ExternalLinkService._emit_github_created
-    participant p24 as parse_github_url
-    participant p25 as require_scope
-    participant p26 as AgentService.authenticate
-    participant p27 as ExternalLinkService.iter_task_pull_links
-    participant p28 as require_identity_writes
+    participant p6 as db_project_access_notice
+    participant p7 as _triage_command_replay
+    participant p8 as ExternalLinkService.create_release_github_link
+    participant p9 as _structured_tool_error
+    participant p10 as ExternalLinkService.link_to_response
+    participant p11 as _stage_context_command_audit_event
+    participant p12 as _stage_triage_command_receipt
+    participant p13 as _commit_triage_command
+    participant p14 as get_settings
+    participant p15 as project_access_notice
+    participant p16 as current_link_observation
+    participant p17 as TaskService.record_task_event
+    participant p18 as command_transaction
+    participant p19 as _authenticate_agent_key
+    participant p20 as require_project
+    participant p21 as _require_scope_requirement
+    participant p22 as ExternalLinkService.parse_github_url
+    participant p23 as IdentityService.actor_context
+    participant p24 as ExternalLinkService.github_link_exists
+    participant p25 as ExternalLinkService.create
+    participant p26 as ExternalLinkService._emit_github_created
+    participant p27 as with_next_step
+    participant p28 as parse_github_url
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -78,36 +81,36 @@ sequenceDiagram
     p1->>p3: enforce_mcp_access
     p2->>p4: _triage_command_context
     p1->>p5: _agent_context
-    p2->>p6: _triage_command_replay
-    p2->>p7: ExternalLinkService.create_release_github_link
-    p2->>p8: ExternalLinkService.link_to_response
-    p2->>p9: _stage_context_command_audit_event
-    p2->>p10: _stage_triage_command_receipt
-    p2->>p11: _commit_triage_command
-    p3->>p12: get_settings
-    p8->>p13: current_link_observation
-    p9->>p14: TaskService.record_task_event
-    p5->>p15: command_transaction
-    p5->>p16: _authenticate_agent_key
-    p7->>p17: require_project
-    p5->>p18: _require_scope_requirement
-    p7->>p19: ExternalLinkService.parse_github_url
-    p5->>p20: IdentityService.actor_context
-    p7->>p21: ExternalLinkService.github_link_exists
-    p7->>p22: ExternalLinkService.create
-    p7->>p23: ExternalLinkService._emit_github_created
-    p19->>p24: parse_github_url
-    p18->>p25: require_scope
-    p16->>p26: AgentService.authenticate
-    p21->>p27: ExternalLinkService.iter_task_pull_links
-    p20->>p28: require_identity_writes
+    p1->>p6: db_project_access_notice
+    p2->>p7: _triage_command_replay
+    p2->>p8: ExternalLinkService.create_release_github_link
+    p1->>p9: _structured_tool_error
+    p2->>p10: ExternalLinkService.link_to_response
+    p2->>p11: _stage_context_command_audit_event
+    p2->>p12: _stage_triage_command_receipt
+    p2->>p13: _commit_triage_command
+    p3->>p14: get_settings
+    p6->>p15: project_access_notice
+    p10->>p16: current_link_observation
+    p11->>p17: TaskService.record_task_event
+    p5->>p18: command_transaction
+    p5->>p19: _authenticate_agent_key
+    p8->>p20: require_project
+    p5->>p21: _require_scope_requirement
+    p8->>p22: ExternalLinkService.parse_github_url
+    p5->>p23: IdentityService.actor_context
+    p8->>p24: ExternalLinkService.github_link_exists
+    p8->>p25: ExternalLinkService.create
+    p8->>p26: ExternalLinkService._emit_github_created
+    p15->>p27: with_next_step
+    p22->>p28: parse_github_url
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 505 interactions; 475 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 526 interactions; 496 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 213 (212 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 133 (132 omitted); unresolved 1 of 217 (216 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -121,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 175 groups; 167 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 189 groups; 181 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 167; effect analysis evaluated: 104, partial: 4, unavailable: 59. Counts include steps omitted from the displayed trace.
+Source steps: 177; effect analysis evaluated: 113, partial: 4, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 579, emitted: 560, omitted: 19. Unavailable totals are excluded.
+Collector observations for 117 source steps with known totals: observed: 620, emitted: 600, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -211,8 +214,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_create_release_github_link | _tool_call | 2894 | `_tool_call('planning:write', ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| workspace_create_release_github_link | _tool_call | 2937 | `_tool_call('planning:write', ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

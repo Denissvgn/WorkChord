@@ -1,6 +1,6 @@
 # Vacation
 
-**Location:** `backend/app/models/team_member.py:170`
+**Location:** `backend/app/models/team_member.py:183`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [team_member](../modules/team_member.md)
@@ -37,11 +37,11 @@ flowchart LR
     n5["backend/app/services/capacity_service.py"]
     n6["backend/app/services/import_review_service.py"]
     n7["backend/app/services/planning_input_context.py"]
-    n8["backend/app/services/scheduler_service.py"]
-    n9["SnapshotService.restore (backend/app/services/snapshot_service.py)"]
-    n10["TeamService.add_vacation (backend/app/services/team_service.py)"]
-    n11["TeamService.import_vacations (backend/app/services/team_service.py)"]
-    n12["TeamService.update_vacation (backend/app/services/team_service.py)"]
+    n8["backend/app/services/profile_merge_service.py"]
+    n9["backend/app/services/scheduler_service.py"]
+    n10["SnapshotService.restore (backend/app/services/snapshot_service.py)"]
+    n11["TeamService.add_vacation (backend/app/services/team_service.py)"]
+    n12["TeamService.import_vacations (backend/app/services/team_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,9 +62,9 @@ flowchart LR
     click n5 "../modules/capacity_service.md"
     click n6 "../modules/import_review_service.md"
     click n7 "../modules/planning_input_context.md"
-    click n8 "../modules/scheduler_service.md"
-    click n9 "../modules/snapshot_service.md"
-    click n10 "../modules/team_service.md"
+    click n8 "../modules/profile_merge_service.md"
+    click n9 "../modules/scheduler_service.md"
+    click n10 "../modules/snapshot_service.md"
     click n11 "../modules/team_service.md"
     click n12 "../modules/team_service.md"
 ```
@@ -91,11 +91,11 @@ flowchart LR
 | `capacity_service` | import | [capacity_service](../modules/capacity_service.md) | — |
 | `import_review_service` | import | [import_review_service](../modules/import_review_service.md) | — |
 | `planning_input_context` | import | [planning_input_context](../modules/planning_input_context.md) | — |
+| `profile_merge_service` | import | [profile_merge_service](../modules/profile_merge_service.md) | — |
 | `scheduler_service` | import | [scheduler_service](../modules/scheduler_service.md) | — |
 | `SnapshotService.restore` | call | [snapshot_service](../modules/snapshot_service.md) | 1 |
 | `TeamService.add_vacation` | call | [team_service](../modules/team_service.md) | 1 |
 | `TeamService.add_vacation` | type_reference | [team_service](../modules/team_service.md) | — |
 | `TeamService.import_vacations` | type_reference | [team_service](../modules/team_service.md) | — |
-| `TeamService.update_vacation` | type_reference | [team_service](../modules/team_service.md) | — |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

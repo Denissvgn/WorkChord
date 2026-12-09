@@ -19,6 +19,7 @@ _Auto-generated from `TeamListProps` in `frontend/src/components/capacity/TeamLi
 | `quota` | `Map<number, QuotaUtilization>` | No | — | — |
 | `editingTarget` | `string \| null` | No | — | — |
 | `onEditTarget` | `(key: string \| null) => void` | No | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TeamList](../modules/TeamList.md) | 0 | `editingTarget`, `iterationId`, `layout`, `onEdit`, `onEditTarget`, `quota` |
+| [TeamList](../modules/TeamList.md) | 0 | `editingTarget`, `iterationId`, `layout`, `onEdit`, `onEditTarget`, `quota`, `readOnlyReason` |
 
 ### References
 

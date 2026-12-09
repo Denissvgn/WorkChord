@@ -14,6 +14,8 @@ _Auto-generated from `frontend/src/pages/OverviewPage.test.tsx`._
 | `../features/firstRun/getStartedVisibility` | `useGetStartedVisibility` | — | compiler-dependent |
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/agent` | `AgentPipeline` | Declaration | erased |
@@ -39,67 +41,24 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/layout/CommandMenu.tsx"]
-    n1["frontend/src/features/firstRun/getStartedVisibility.ts"]
-    n2["frontend/src/features/scope/scopeStore.ts"]
-    n3["frontend/src/i18n/i18n.ts"]
-    n4["frontend/src/pages/OverviewPage.test.tsx"]
-    n5["frontend/src/pages/OverviewPage.tsx"]
-    n6["frontend/src/pages/TasksPage.tsx"]
-    n7["frontend/src/test/pageChrome.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/agent.ts"]
-    n10["frontend/src/types/iteration.ts"]
-    n11["frontend/src/types/task.ts"]
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
-    n4 --> n8
-    n4 --> n9
-    n4 --> n10
-    n4 --> n11
-    n5 --> n10
-    n5 --> n11
-    n6 --> n11
-    n8 --> n3
-    n9 --> n11
-    n10 --> n11
-    click n0 "../modules/CommandMenu.md"
-    click n1 "../modules/getStartedVisibility.md"
-    click n2 "../modules/scopeStore.md"
-    click n3 "../modules/i18n.md"
-    click n4 "../modules/OverviewPage.test.md"
-    click n5 "../modules/OverviewPage.md"
-    click n6 "../modules/TasksPage.md"
-    click n7 "../modules/pageChrome.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_agent.md"
-    click n10 "../modules/types_iteration.md"
-    click n11 "../modules/types_task.md"
+    n0["frontend"]
+    n1["frontend/src/pages/OverviewPage.test.tsx"]
+    n1 --> n0
+    click n1 "../modules/OverviewPage.test.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [CommandMenu](../modules/CommandMenu.md) |
-| Outbound | [getStartedVisibility](../modules/getStartedVisibility.md) |
-| Outbound | [scopeStore](../modules/scopeStore.md) |
-| Outbound | [i18n](../modules/i18n.md) |
-| Outbound | [OverviewPage](../modules/OverviewPage.md) |
-| Outbound | [TasksPage](../modules/TasksPage.md) |
-| Outbound | [pageChrome](../modules/pageChrome.md) |
-| Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
-| Outbound | [types_agent](../modules/types_agent.md) |
-| Outbound | [types_iteration](../modules/types_iteration.md) |
-| Outbound | [types_task](../modules/types_task.md) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

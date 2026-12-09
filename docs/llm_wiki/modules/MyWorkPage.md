@@ -15,6 +15,7 @@ The work queues distinguish active, queued, blocked and awaiting-review tasks. I
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/common/Select` | `Select` | — | compiler-dependent |
 | `../components/feedback/LiveWindowStatus` | `LiveWindowStatus` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
@@ -34,6 +35,7 @@ The work queues distinguish active, queued, blocked and awaiting-review tasks. I
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../features/identity/LocalProfilePicker` | `LocalProfilePicker` | — | compiler-dependent |
 | `../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../features/useLiveWindow` | `useLiveWindow` | — | compiler-dependent |
 | `../services/api` | `api` | — | compiler-dependent |
@@ -75,7 +77,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (27) |
+| Outbound | `frontend` (29) |
 
 ### External packages
 
@@ -83,11 +85,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkPage](../entities/WorkPage.md) | Interface | 37 | — | — |
-| [Queue](../entities/Queue.md) | Type alias | 36 | `typeof QUEUES[number]` | — |
+| [WorkPage](../entities/WorkPage.md) | Interface | 39 | — | — |
+| [Queue](../entities/Queue.md) | Type alias | 38 | `typeof QUEUES[number]` | — |

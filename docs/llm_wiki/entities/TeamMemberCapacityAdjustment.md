@@ -1,6 +1,6 @@
 # TeamMemberCapacityAdjustment
 
-**Location:** `backend/app/models/team_member.py:191`
+**Location:** `backend/app/models/team_member.py:204`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [team_member](../modules/team_member.md)
@@ -52,12 +52,12 @@ flowchart LR
     n5["CapacityTransferService._transfer (backend/app/services/capacity_transfers.py)"]
     n6["CapacityTransferService._withdraw (backend/app/services/capacity_transfers.py)"]
     n7["backend/app/services/planning_input_context.py"]
-    n8["backend/tests/migrations/test_capacity_adjustment_migration.py"]
-    n9["test_scheduler_and_capacity_honour_dated_adjustments (backend/tests/test_capacity_adjustments.py)"]
-    n10["backend/tests/test_capacity_transfers.py"]
-    n11["test_manager_closes_once_and_releases_only_remaining_shared_hours (backend/tests/test_iteration_closure.py)"]
-    n12["test_released_hours_count_remaining_dates_of_rows_above_zero (backend/tests/test_iteration_closure.py)"]
-    n13["staffed_iteration (backend/tests/test_iteration_date_move.py)"]
+    n8["backend/app/services/profile_merge_service.py"]
+    n9["backend/tests/migrations/test_capacity_adjustment_migration.py"]
+    n10["test_row_reads_list_active_dated_adjustments_only (backend/tests/test_capacity_adjustments.py)"]
+    n11["test_scheduler_and_capacity_honour_dated_adjustments (backend/tests/test_capacity_adjustments.py)"]
+    n12["backend/tests/test_capacity_transfers.py"]
+    n13["test_closure_read_lists_released_hours_per_row_adding_up_to_the_total (backend/tests/test_iteration_closure.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,12 +79,12 @@ flowchart LR
     click n5 "../modules/capacity_transfers.md"
     click n6 "../modules/capacity_transfers.md"
     click n7 "../modules/planning_input_context.md"
-    click n8 "../modules/test_capacity_adjustment_migration.md"
-    click n9 "../modules/test_capacity_adjustments.md"
-    click n10 "../modules/test_capacity_transfers.md"
-    click n11 "../modules/test_iteration_closure.md"
-    click n12 "../modules/test_iteration_closure.md"
-    click n13 "../modules/test_iteration_date_move.md"
+    click n8 "../modules/profile_merge_service.md"
+    click n9 "../modules/test_capacity_adjustment_migration.md"
+    click n10 "../modules/test_capacity_adjustments.md"
+    click n11 "../modules/test_capacity_adjustments.md"
+    click n12 "../modules/test_capacity_transfers.md"
+    click n13 "../modules/test_iteration_closure.md"
 ```
 
 ### Summary
@@ -109,11 +109,11 @@ flowchart LR
 | `CapacityTransferService._transfer` | call | [capacity_transfers](../modules/capacity_transfers.md) | 1 |
 | `CapacityTransferService._withdraw` | call | [capacity_transfers](../modules/capacity_transfers.md) | 1 |
 | `planning_input_context` | import | [planning_input_context](../modules/planning_input_context.md) | — |
+| `profile_merge_service` | import | [profile_merge_service](../modules/profile_merge_service.md) | — |
 | `test_capacity_adjustment_migration` | import | [test_capacity_adjustment_migration](../modules/test_capacity_adjustment_migration.md) | — |
+| `test_row_reads_list_active_dated_adjustments_only` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 3 |
 | `test_scheduler_and_capacity_honour_dated_adjustments` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 2 |
 | `test_capacity_transfers` | import | [test_capacity_transfers](../modules/test_capacity_transfers.md) | — |
-| `test_manager_closes_once_and_releases_only_remaining_shared_hours` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
-| `test_released_hours_count_remaining_dates_of_rows_above_zero` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
-| `staffed_iteration` | call | [test_iteration_date_move](../modules/test_iteration_date_move.md) | 1 |
+| `test_closure_read_lists_released_hours_per_row_adding_up_to_the_total` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 2 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

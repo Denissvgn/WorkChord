@@ -35,7 +35,20 @@ running this again with the same arguments records nothing new.
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
-*No internal module dependencies detected.*
+```mermaid
+flowchart LR
+    n0["scripts/server/record_release_deployment.py"]
+    n1["scripts/server/write_deployment_record.py"]
+    n1 --> n0
+    click n0 "../modules/record_release_deployment.md"
+    click n1 "../modules/write_deployment_record.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [write_deployment_record](../modules/write_deployment_record.md) |
 
 ## Classes
 

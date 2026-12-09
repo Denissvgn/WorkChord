@@ -2,13 +2,13 @@
 
 **Entry point:** `claim_admin` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [admin_key_usage](../modules/admin_key_usage.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), and 6 more
+**Modules touched:** [admin_key_usage](../modules/admin_key_usage.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), and 6 more
 
 **Complete modules touched:**
 
 - [admin_key_usage](../modules/admin_key_usage.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [demo_mode](../modules/demo_mode.md)
 - [identity_service](../modules/identity_service.md)
@@ -94,7 +94,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/identity_service.py:require_identity_writes` | 4 | [backend/app/config.py](../modules/config.md) | internal | 2 |
-| `backend/app/routers/identity.py:claim_admin` | 1 | [backend/app/authority.py](../modules/authority.md) | internal | 4 |
+| `backend/app/routers/identity.py:claim_admin` | 1 | [backend/app/authority.py](../modules/app_authority.md) | internal | 4 |
 | `backend/app/security.py:admin_api_key_is_valid` | 11 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/security.py:same_secret` | 14 | - | external | 1 |
 | `backend/app/security.py:same_secret` | 14 | - | unresolved | 2 |
@@ -163,14 +163,14 @@ flowchart LR
     b1["mutation db.add"]
     s1 -. "mutation db.add" .-> b1
     click s1 "../modules/routers_identity.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s4 "../modules/identity_service.md"
     click s5 "../modules/config.md"
     click s6 "../modules/config.md"
     click s7 "../modules/app_maintenance.md"
     click s8 "../modules/config.md"
     click s9 "../modules/config.md"
-    click s10 "../modules/authority.md"
+    click s10 "../modules/app_authority.md"
     click s11 "../modules/security.md"
     click s12 "../modules/config.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
@@ -199,30 +199,30 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| claim_admin | db.info.get (backend/app/routers/identity.py:claim_admin) | 364 | `db.info.get('authority')` |
-| claim_admin | AuthorityError | 366 | `AuthorityError('signed_in_person_required', 'Sign in with your own account to claim admin access.')` |
-| claim_admin | require_identity_writes | 367 | `require_identity_writes(data not statically known)` |
+| claim_admin | db.info.get (backend/app/routers/identity.py:claim_admin) | 374 | `db.info.get('authority')` |
+| claim_admin | AuthorityError | 376 | `AuthorityError('signed_in_person_required', 'Sign in with your own account to claim admin access.')` |
+| claim_admin | require_identity_writes | 377 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| claim_admin | get_settings | 368 | `get_settings(data not statically known)` |
-| claim_admin | AuthorityError | 369 | `AuthorityError('admin_key_not_configured', 'This server has no admin key configured.', 503)` |
-| claim_admin | admin_api_key_is_valid | 370 | `admin_api_key_is_valid(data.admin_key)` |
+| claim_admin | get_settings | 378 | `get_settings(data not statically known)` |
+| claim_admin | AuthorityError | 379 | `AuthorityError('admin_key_not_configured', 'This server has no admin key configured.', 503)` |
+| claim_admin | admin_api_key_is_valid | 380 | `admin_api_key_is_valid(data.admin_key)` |
 | admin_api_key_is_valid | get_settings | 24 | `get_settings(data not statically known)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `claim_admin` | 386 |
-| mutation | `db.add` | `claim_admin` | 393 |
+| mutation | `db.add` | `claim_admin` | 396 |
+| mutation | `db.add` | `claim_admin` | 403 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `claim_admin` | `db.info.get` | 364 |
+| unresolved_call | `claim_admin` | `db.info.get` | 374 |
 | step_limit | `claim_admin` | `first 12 steps` | 0 |
 
 ## Behavior

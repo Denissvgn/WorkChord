@@ -1,6 +1,6 @@
 # TaskUpdate
 
-**Location:** `backend/app/schemas/task.py:71`
+**Location:** `backend/app/schemas/task.py:74`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -13,6 +13,7 @@ Schema for updating a task.
 
 | Method | Scope | Fields | Mode | Options |
 |--------|-------|--------|------|---------|
+| `refuse_scheduler_dates` | model | — | before | — |
 | `validate_source_url` | field | source_url | after | — |
 
 ## Attributes
@@ -48,6 +49,7 @@ Schema for updating a task.
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
+| `refuse_scheduler_dates` | `(data: Any) -> Any` | `@model_validator(mode='before')`, `@classmethod` | — |
 | `validate_source_url` | `(value: Optional[str]) -> Optional[str]` | `@field_validator('source_url')`, `@classmethod` | — |
 
 ## Relationships
@@ -101,7 +103,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task](../modules/schemas_task.md) | 1 | `assignee_id`, `brief`, `depends_on`, `description`, `effort_days`, `effort_hours`, `estimate_provenance`, `expected_version`, `external_key`, `is_deferred`, `is_optional`, `max_end_date` |
+| [schemas_task](../modules/schemas_task.md) | 2 | `assignee_id`, `brief`, `depends_on`, `description`, `effort_days`, `effort_hours`, `estimate_provenance`, `expected_version`, `external_key`, `is_deferred`, `is_optional`, `max_end_date` |
 
 ### Structure
 
@@ -127,4 +129,4 @@ flowchart LR
 | `TaskImportService.bulk_update_tasks_from_text` | call | [task_import_service](../modules/task_import_service.md) | 1 |
 | `TaskService.update` | type_reference | [task_service](../modules/task_service.md) | — |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

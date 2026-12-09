@@ -1,6 +1,6 @@
 # AgentTeamActionReceipt
 
-**Location:** `backend/app/schemas/agent_team_setup.py:879`
+**Location:** `backend/app/schemas/agent_team_setup.py:889`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -38,10 +38,11 @@ flowchart LR
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
     n3["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
-    n4["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._receipt_from_record (backend/app/services/agent_team_setup_service.py)"]
+    n4["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
+    n5["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._receipt_from_record (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -49,6 +50,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup_service.md"
@@ -57,6 +59,7 @@ flowchart LR
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/agent_team_setup_service.md"
+    click n8 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -79,6 +82,7 @@ flowchart LR
 | `AgentTeamSetupService._apply_create_or_update` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_disable` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._apply_disable` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._apply_extra_scopes` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_identity_replacement` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 4 |
 | `AgentTeamSetupService._apply_identity_replacement` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_replace_recovery` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 4 |
@@ -86,6 +90,5 @@ flowchart LR
 | `AgentTeamSetupService._execute_action` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 3 |
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._receipt_from_record` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `AgentTeamSetupService._receipt_from_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

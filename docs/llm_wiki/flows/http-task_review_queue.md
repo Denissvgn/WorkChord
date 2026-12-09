@@ -2,12 +2,12 @@
 
 **Entry point:** `task_review_queue` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 7 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 7 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -94,12 +94,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_project` | 9 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 9 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/routers/task_domain.py:task_review_queue` | 1 | - | unresolved | 3 |
 | `backend/app/services/task_review_projection.py:acting_reviewer_contributed` | 24 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 26 | - | unresolved | 10 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 26 | - | external | 4 |
-| `backend/app/services/identity_service.py:local_work_profile` | 29 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 29 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
 > Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -161,7 +161,7 @@ flowchart LR
     s11 -->|"Settings(data not statically known)"| s12
     click s1 "../modules/routers_task_domain.md"
     click s3 "../modules/task_detail_service.md"
-    click s9 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
     click s11 "../modules/config.md"
     click s12 "../modules/config.md"
 ```
@@ -187,16 +187,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_review_queue | db.info.get (backend/app/routers/task_…main.py:task_review_queue) | 207 | `db.info.get('authority')` |
-| task_review_queue | TaskDetailService | 208 | `TaskDetailService(db)` |
-| task_review_queue | service.references().where | 209 | `service.references().where(..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
-| task_review_queue | service.references | 209 | `service.references(data not statically known)` |
-| task_review_queue | Task.canceled_at.is_ | 209 | `Task.canceled_at.is_(None)` |
-| task_review_queue | Task.is_summary.is_ | 209 | `Task.is_summary.is_(False)` |
-| task_review_queue | HTTPException | 211 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
-| task_review_queue | require_project | 214 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| task_review_queue | db.info.get (backend/app/routers/task_…main.py:task_review_queue) | 211 | `db.info.get('authority')` |
+| task_review_queue | TaskDetailService | 212 | `TaskDetailService(db)` |
+| task_review_queue | service.references().where | 213 | `service.references().where(..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
+| task_review_queue | service.references | 213 | `service.references(data not statically known)` |
+| task_review_queue | Task.canceled_at.is_ | 213 | `Task.canceled_at.is_(None)` |
+| task_review_queue | Task.is_summary.is_ | 213 | `Task.is_summary.is_(False)` |
+| task_review_queue | HTTPException | 215 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
+| task_review_queue | require_project | 218 | `require_project(db, project_id)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
 ### Boundary effects
@@ -207,13 +207,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `task_review_queue` | `db.info.get` | 207 |
-| unresolved_call | `task_review_queue` | `service.references().where` | 209 |
-| unresolved_call | `task_review_queue` | `service.references` | 209 |
-| unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 209 |
-| unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 209 |
-| external_call | `task_review_queue` | `HTTPException` | 211 |
-| unresolved_call | `require_project` | `db.info.get` | 98 |
+| unresolved_call | `task_review_queue` | `db.info.get` | 211 |
+| unresolved_call | `task_review_queue` | `service.references().where` | 213 |
+| unresolved_call | `task_review_queue` | `service.references` | 213 |
+| unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 213 |
+| unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 213 |
+| external_call | `task_review_queue` | `HTTPException` | 215 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
 | step_limit | `task_review_queue` | `first 12 steps` | 0 |
 
 ## Behavior

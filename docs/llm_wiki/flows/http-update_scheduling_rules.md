@@ -13,7 +13,7 @@
 sequenceDiagram
     participant p0 as update_scheduling_rules
     participant p1 as get_rules_service
-    participant p2 as service.update_rules
+    participant p2 as service.save_override
     participant p3 as rules.model_dump
     participant p4 as SchedulingRulesResponse
     participant p5 as HTTPException
@@ -22,7 +22,7 @@ sequenceDiagram
     participant p8 as SchedulingRulesService.get_instance
     participant p9 as SchedulingRulesService
     p0->>p1: get_rules_service
-    p0-->>p2: service.update_rules(rules.model_dump(...))
+    p0-->>p2: service.save_override(db, rules.model_dump(...))
     p0-->>p3: rules.model_dump
     p0->>p4: SchedulingRulesResponse
     p0-->>p5: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
@@ -49,18 +49,18 @@ sequenceDiagram
 
 Source steps: 5; effect analysis evaluated: 3, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 10, emitted: 10, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `update_scheduling_rules` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `update_scheduling_rules` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `get_rules_service` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `SchedulingRulesService.get_instance` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `SchedulingRulesService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `service.update_rules` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `service.save_override` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `rules.model_dump` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SchedulingRulesResponse` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -75,7 +75,7 @@ flowchart LR
     s2["2. get_rules_service"]
     s3["3. SchedulingRulesService.get_instance"]
     s4["4. SchedulingRulesService"]
-    s5["5. service.update_rules"]
+    s5["5. service.save_override"]
     s6["6. rules.model_dump"]
     s7["7. SchedulingRulesResponse"]
     s8["8. HTTPException"]
@@ -86,9 +86,9 @@ flowchart LR
     s1 -->|"get_rules_service(data not statically known)"| s2
     s2 -->|"SchedulingRulesService.get_instance(data not statically known)"| s3
     s3 -->|"SchedulingRulesService(config_path)"| s4
-    s1 -. "service.update_rules(rules.model_dump(...))" .-> s5
+    s1 -. "service.save_override(db, rules.model_dump(...))" .-> s5
     s1 -. "rules.model_dump(data not statically known)" .-> s6
-    s1 -->|"SchedulingRulesResponse(rules=rules, source='yaml')"| s7
+    s1 -->|"SchedulingRulesResponse(rules=rules, source='database')"| s7
     s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s8
     s1 -. "str(e)" .-> s9
     s1 -. "logger.error('Failed to update scheduling rules', exc_info=True)" .-> s10
@@ -105,11 +105,11 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `update_scheduling_rules` | `rules: SchedulingRulesSchema` | `status`, `status` | - | `SchedulingRulesResponse(...)` |
+| `update_scheduling_rules` | `rules: SchedulingRulesSchema`, `db: AsyncSession` | `status`, `status` | - | `SchedulingRulesResponse(...)` |
 | `get_rules_service` | - | - | - | `SchedulingRulesService.get_instance(...)` |
 | `SchedulingRulesService.get_instance` | `config_path: Optional[Path]` | `cls._instance`, `cls._instance` | `cls._instance` | `cls._instance` |
 | `SchedulingRulesService` | - | - | - | - |
-| `service.update_rules` | - | - | - | - |
+| `service.save_override` | - | - | - | - |
 | `rules.model_dump` | - | - | - | - |
 | `SchedulingRulesResponse` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -122,17 +122,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_scheduling_rules | get_rules_service | 47 | `get_rules_service(data not statically known)` |
-| get_rules_service | SchedulingRulesService.get_instance | 20 | `SchedulingRulesService.get_instance(data not statically known)` |
-| SchedulingRulesService.get_instance | SchedulingRulesService | 105 | `cls(config_path)` |
-| update_scheduling_rules | service.update_rules | 50 | `service.update_rules(rules.model_dump(...))` |
-| update_scheduling_rules | rules.model_dump | 50 | `rules.model_dump(data not statically known)` |
-| update_scheduling_rules | SchedulingRulesResponse | 51 | `SchedulingRulesResponse(rules=rules, source='yaml')` |
-| update_scheduling_rules | HTTPException | 56 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_scheduling_rules | str | 58 | `str(e)` |
-| update_scheduling_rules | logger.error | 61 | `logger.error('Failed to update scheduling rules', exc_info=True)` |
-| update_scheduling_rules | HTTPException | 62 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
-| update_scheduling_rules | str | 64 | `str(e)` |
+| update_scheduling_rules | get_rules_service | 51 | `get_rules_service(data not statically known)` |
+| get_rules_service | SchedulingRulesService.get_instance | 23 | `SchedulingRulesService.get_instance(data not statically known)` |
+| SchedulingRulesService.get_instance | SchedulingRulesService | 127 | `cls(config_path)` |
+| update_scheduling_rules | service.save_override | 54 | `service.save_override(db, rules.model_dump(...))` |
+| update_scheduling_rules | rules.model_dump | 54 | `rules.model_dump(data not statically known)` |
+| update_scheduling_rules | SchedulingRulesResponse | 55 | `SchedulingRulesResponse(rules=rules, source='database')` |
+| update_scheduling_rules | HTTPException | 60 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_scheduling_rules | str | 62 | `str(e)` |
+| update_scheduling_rules | logger.error | 65 | `logger.error('Failed to update scheduling rules', exc_info=True)` |
+| update_scheduling_rules | HTTPException | 66 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
+| update_scheduling_rules | str | 68 | `str(e)` |
 
 ### Boundary effects
 
@@ -142,11 +142,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_scheduling_rules` | `service.update_rules` | 50 |
-| unresolved_call | `update_scheduling_rules` | `rules.model_dump` | 50 |
-| external_call | `update_scheduling_rules` | `HTTPException` | 56 |
-| unresolved_call | `update_scheduling_rules` | `logger.error` | 61 |
-| external_call | `update_scheduling_rules` | `HTTPException` | 62 |
+| unresolved_call | `update_scheduling_rules` | `service.save_override` | 54 |
+| unresolved_call | `update_scheduling_rules` | `rules.model_dump` | 54 |
+| external_call | `update_scheduling_rules` | `HTTPException` | 60 |
+| unresolved_call | `update_scheduling_rules` | `logger.error` | 65 |
+| external_call | `update_scheduling_rules` | `HTTPException` | 66 |
 
 ## Behavior
 

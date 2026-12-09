@@ -1,6 +1,6 @@
 # TaskMergeApproval
 
-**Location:** `backend/app/models/task_merge_approval.py:20`
+**Location:** `backend/app/models/task_merge_approval.py:26`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [task_merge_approval](../modules/task_merge_approval.md)
@@ -15,8 +15,9 @@ _Auto-generated from `TaskMergeApproval` in `backend/app/models/task_merge_appro
 |------|------|---------|-------------|
 | `id` | `Mapped[int]` | `mapped_column(Integer, primary_key=True)` | — |
 | `task_id` | `Mapped[int]` | `mapped_column(ForeignKey('tasks.id', ondelete='CASCADE'), index=True)` | — |
-| `assignment_id` | `Mapped[int]` | `mapped_column(ForeignKey('agent_task_assignments.id', ondelete='CASCADE'), index=True)` | — |
-| `actor_id` | `Mapped[int]` | `mapped_column(Integer, nullable=False)` | — |
+| `assignment_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('agent_task_assignments.id', ondelete='CASCADE'), index=True, nullable=True)` | — |
+| `actor_id` | `Mapped[int \| None]` | `mapped_column(Integer, nullable=True)` | — |
+| `approver_kind` | `Mapped[str]` | `mapped_column(String(16), nullable=False, default='agent', server_default='agent')` | — |
 | `principal_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('principals.id', ondelete='RESTRICT'), nullable=True)` | — |
 | `reviewed_task_version` | `Mapped[int]` | `mapped_column(Integer, nullable=False)` | — |
 | `brief_revision` | `Mapped[int]` | `mapped_column(Integer, nullable=False)` | — |
@@ -28,6 +29,7 @@ _Auto-generated from `TaskMergeApproval` in `backend/app/models/task_merge_appro
 | `pr_url` | `Mapped[str \| None]` | `mapped_column(String(1024), nullable=True)` | — |
 | `hold_reason` | `Mapped[str]` | `mapped_column(String(64), nullable=False)` | — |
 | `reason` | `Mapped[str \| None]` | `mapped_column(Text, nullable=True)` | — |
+| `override_reason` | `Mapped[str \| None]` | `mapped_column(Text, nullable=True)` | — |
 | `evidence` | `Mapped[dict[str, Any]]` | `mapped_column(JSON, nullable=False)` | — |
 | `observed_model` | `Mapped[str \| None]` | `mapped_column(String(255), nullable=True)` | — |
 | `reviewed_packet_sha256` | `Mapped[str \| None]` | `mapped_column(String(64), nullable=True)` | — |
@@ -53,12 +55,12 @@ flowchart LR
     n5["acceptance_flags (backend/app/services/accepted_prerequisites.py)"]
     n6["awaiting_merge_approval (backend/app/services/accepted_prerequisites.py)"]
     n7["awaiting_merge_approvals (backend/app/services/accepted_prerequisites.py)"]
-    n8["backend/app/services/agent_work_service.py"]
-    n9["approval_event (backend/app/services/merge_approval_service.py)"]
-    n10["latest_for_assignment (backend/app/services/merge_approval_service.py)"]
-    n11["latest_for_task (backend/app/services/merge_approval_service.py)"]
-    n12["receipt (backend/app/services/merge_approval_service.py)"]
-    n13["record_approval (backend/app/services/merge_approval_service.py)"]
+    n8["start_eligible (backend/app/services/accepted_prerequisites.py)"]
+    n9["backend/app/services/agent_work_service.py"]
+    n10["_approver_authority (backend/app/services/merge_approval_service.py)"]
+    n11["approval_event (backend/app/services/merge_approval_service.py)"]
+    n12["close_on_verified_merge (backend/app/services/merge_approval_service.py)"]
+    n13["latest_for_assignment (backend/app/services/merge_approval_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -80,8 +82,8 @@ flowchart LR
     click n5 "../modules/accepted_prerequisites.md"
     click n6 "../modules/accepted_prerequisites.md"
     click n7 "../modules/accepted_prerequisites.md"
-    click n8 "../modules/agent_work_service.md"
-    click n9 "../modules/merge_approval_service.md"
+    click n8 "../modules/accepted_prerequisites.md"
+    click n9 "../modules/agent_work_service.md"
     click n10 "../modules/merge_approval_service.md"
     click n11 "../modules/merge_approval_service.md"
     click n12 "../modules/merge_approval_service.md"
@@ -92,7 +94,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_merge_approval](../modules/task_merge_approval.md) | 0 | `actor_id`, `artifact_revision`, `assignment_id`, `brief_revision`, `candidate_digest`, `closed_at`, `closed_task_version`, `commit_sha`, `created_at`, `evidence`, `hold_reason`, `id` |
+| [task_merge_approval](../modules/task_merge_approval.md) | 0 | `actor_id`, `approver_kind`, `artifact_revision`, `assignment_id`, `brief_revision`, `candidate_digest`, `closed_at`, `closed_task_version`, `commit_sha`, `created_at`, `evidence`, `hold_reason` |
 
 ### Structure
 
@@ -110,11 +112,11 @@ flowchart LR
 | `acceptance_flags` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `awaiting_merge_approval` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `awaiting_merge_approvals` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
+| `start_eligible` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
+| `_approver_authority` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `approval_event` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
+| `close_on_verified_merge` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `latest_for_assignment` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `latest_for_task` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `receipt` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
-| `record_approval` | call | [merge_approval_service](../modules/merge_approval_service.md) | 1 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

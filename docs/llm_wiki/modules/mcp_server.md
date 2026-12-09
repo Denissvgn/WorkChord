@@ -25,6 +25,8 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.maintenance` | `MaintenanceModeError`, `enforce_mcp_access` |
 | `app.models.agent` | `AgentActor` |
 | `app.mutation_versions` | `MissingMutationRevision` |
+| `app.project_access` | `EXPLAINED_STATUSES`, `db_project_access_notice` |
+| `app.refusal_next_steps` | `ReviewRefused` |
 | `app.routers.agent` | `admin_reader_actor` |
 | `app.schemas.agent` | `AgentRetainedOutputAttestation` |
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
@@ -37,7 +39,7 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.services.planning_window_reconciliation` | `reconcile_window` |
 | `app.services.retained_planning_output` | `attest_retained_output` |
 | `app.services.review_evidence` | `record_review_evidence` |
-| `app.services.supplier_quota_service` | `SupplierQuotaError` |
+| `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES`, `SupplierQuotaError`, `require_quota_report_scope` |
 | `app.services.task_service` | `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageConflictError` |
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
@@ -79,8 +81,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (43) |
-| Outbound | `backend` (27) |
+| Inbound | `backend` (45) |
+| Outbound | `backend` (29) |
 
 ### External packages
 
@@ -88,17 +90,17 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 70 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 74 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MCPAuthError](../entities/MCPAuthError.md) | Class | 56 | `PermissionError` | Raised when MCP agent authentication fails. |
-| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 79 | — | Reject untrusted MCP Host/Origin values before database authentication. |
-| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 114 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 160 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 242 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPAuthError](../entities/MCPAuthError.md) | Class | 58 | `PermissionError` | Raised when MCP agent authentication fails. |
+| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 81 | — | Reject untrusted MCP Host/Origin values before database authentication. |
+| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 116 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 162 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 244 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 
@@ -116,7 +118,8 @@ flowchart LR
 | `_skill_bundle_scope_requirement` | `() -> ScopeRequirement` | — | Match MCP skill delivery to the configured REST public/private mode. |
 | `_require_scope_requirement` | `(actor: AgentActor, required: ScopeRequirement) -> None` | — | Require one scope or any scope from an explicit alternative set. |
 | `_agent_context` | *(async)* `(required_scope: ScopeRequirement = None, *, preview = False) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open an authenticated MCP agent DB context. |
-| `_structured_tool_error` | `(exc: Exception) -> str` | — | Return stable, machine-readable conflict and validation errors. |
+| `_reads_as_missing` | `(exc: Exception) -> bool` | — | — |
+| `_structured_tool_error` | `(exc: Exception, *, access_notice: dict[str, Any] \| None = None) -> str` | — | Return stable, machine-readable conflict and validation errors. |
 | `_admin_read_context` | *(async)* `(*routes: str) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open the context of an admin:read read: the agent's own key, read-only, audited per route. |
 | `_admin_read_call` | *(async)* `(routes: tuple[str, ...], func: Callable[[Any, AgentActor], Any]) -> Any` | — | Run an admin:read tool with the same error mapping as every service-backed tool. |
 | `_tool_call` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview = False) -> Any` | — | Run a service-backed MCP tool and return MCP-safe errors. |

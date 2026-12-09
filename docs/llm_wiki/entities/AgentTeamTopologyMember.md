@@ -47,6 +47,7 @@ Installation-local mapping from a portable actor key to one actor.
 | `rejected_runtime_instance_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `ack_attempt_count` | `Mapped[int]` | `mapped_column(Integer, default=0, nullable=False)` | — |
 | `ack_window_started_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
+| `confirmed_privileged_scopes` | `Mapped[str]` | `mapped_column(Text, default='[]', server_default='[]', nullable=False)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `updated_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)` | — |
 | `topology` | `Mapped['AgentTeamTopology']` | `relationship('AgentTeamTopology', back_populates='members')` | — |
@@ -74,7 +75,7 @@ flowchart LR
     n10["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
     n11["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
     n12["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
-    n13["backend/app/services/execution_planning_window.py"]
+    n13["stored_privileged_confirmations (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -101,14 +102,14 @@ flowchart LR
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
     click n12 "../modules/agent_team_setup_service.md"
-    click n13 "../modules/execution_planning_window.md"
+    click n13 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_agent](../modules/models_agent.md) | 0 | `ack_attempt_count`, `ack_window_started_at`, `acknowledged_runtime_instance_id`, `actor`, `actor_id`, `actor_key`, `actor_name`, `assignment_modes`, `created_at`, `credential_delivery_receipt_digest`, `credential_delivery_state`, `credential_ref` |
+| [models_agent](../modules/models_agent.md) | 0 | `ack_attempt_count`, `ack_window_started_at`, `acknowledged_runtime_instance_id`, `actor`, `actor_id`, `actor_key`, `actor_name`, `assignment_modes`, `confirmed_privileged_scopes`, `created_at`, `credential_delivery_receipt_digest`, `credential_delivery_state` |
 
 ### Structure
 
@@ -131,6 +132,6 @@ flowchart LR
 | `AgentTeamSetupService._member_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._runtime_identity_status` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._set_member_contract` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
+| `stored_privileged_confirmations` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

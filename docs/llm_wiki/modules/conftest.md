@@ -30,8 +30,9 @@ Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 | `pytest` | `pytest` |
 | `pytest_asyncio` | `pytest_asyncio` |
 | `socket` | `socket` |
-| `sqlalchemy` | `event` |
+| `sqlalchemy` | `create_engine`, `event` |
 | `sqlalchemy.ext.asyncio` | `AsyncEngine`, `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
+| `sqlalchemy.pool` | `NullPool` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tests.support` | `FailureInjector`, `FrozenClock`, `LegacySQLiteFactory`, `MappedModelFactory`, `PostgresTestDatabase`, `PostgresTestDatabaseManager` |
@@ -148,3 +149,6 @@ flowchart LR
 | `team_member_factory` | *(async)* `(db_session: AsyncSession) -> AsyncIterator[Callable[..., Awaitable[TeamMember]]]` | `@pytest_asyncio.fixture` | Persist deterministic capacity owners with optional profile/iteration links. |
 | `task_factory` | *(async)* `(db_session: AsyncSession) -> AsyncIterator[Callable[..., Awaitable[Task]]]` | `@pytest_asyncio.fixture` | Persist deterministic tasks with an isolated valid calendar/iteration graph. |
 | `postgres_database` | `() -> Iterator[PostgresTestDatabase]` | `@pytest.fixture` | — |
+| `postgres_schema_template` | `() -> Iterator[tuple[PostgresTestDatabaseManager, str]]` | `@pytest.fixture(scope='session')` | One database per test process holding the mapped schema, copied by each test. |
+| `postgres_schema_database` | `(postgres_schema_template: tuple[PostgresTestDatabaseManager, str]) -> Iterator[PostgresTestDatabase]` | `@pytest.fixture` | A fresh PostgreSQL database that already has the ``Base.metadata`` schema. |
+| `pytest_terminal_summary` | `(terminalreporter: Any, exitstatus: int, config: pytest.Config) -> None` | — | Say how many PostgreSQL variants skipped when no PostgreSQL server was configured. |

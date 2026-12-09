@@ -113,4 +113,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `QuickCapture` | <pre><code>&#40;&#123; target&#44; onExpand&#44; listRow &#61; false &#125;&#58; &#123;&#10;    target&#58; QuickCaptureTarget&#59;&#10;    onExpand&#58; &#40;title&#58; string&#41; &#61;&#62; void&#59;&#10;    listRow&#63;&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | One line that captures work from a title and Enter. Tasks are created from the |
+| `QuickCapture` | <pre><code>&#40;&#123; target&#44; onExpand&#44; listRow &#61; false&#44; disabledReason &#125;&#58; &#123;&#10;    target&#58; QuickCaptureTarget&#59;&#10;    onExpand&#58; &#40;title&#58; string&#41; &#61;&#62; void&#59;&#10;    listRow&#63;&#58; boolean&#59;&#10;    disabledReason&#63;&#58; string &#124; null&#59;&#10;&#125;&#41;</code></pre> | — | One line that captures work from a title and Enter. Tasks are created from the |

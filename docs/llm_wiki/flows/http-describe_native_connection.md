@@ -2,11 +2,11 @@
 
 **Entry point:** `describe_native_connection` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [native_session_service](../modules/native_session_service.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [native_session_service](../modules/native_session_service.md), and 2 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [native_session_service](../modules/native_session_service.md)
@@ -133,10 +133,10 @@ flowchart LR
     click s3 "../modules/native_session_service.md"
     click s5 "../modules/config.md"
     click s6 "../modules/config.md"
-    click s7 "../modules/authority.md"
-    click s8 "../modules/authority.md"
-    click s9 "../modules/authority.md"
-    click s10 "../modules/authority.md"
+    click s7 "../modules/app_authority.md"
+    click s8 "../modules/app_authority.md"
+    click s9 "../modules/app_authority.md"
+    click s10 "../modules/app_authority.md"
     click s12 "../modules/native_session_service.md"
 ```
 
@@ -161,7 +161,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| describe_native_connection | NativeSessionService.describe | 121 | `NativeSessionService(db).describe(request_id)` |
+| describe_native_connection | NativeSessionService.describe | 124 | `NativeSessionService(db).describe(request_id)` |
 | NativeSessionService.describe | NativeSessionService.approver | 81 | `self.approver(data not statically known)` |
 | NativeSessionService.approver | self.db.info.get | 33 | `self.db.info.get('authority')` |
 | NativeSessionService.approver | get_settings | 35 | `get_settings(data not statically known)` |
@@ -170,7 +170,7 @@ flowchart LR
 | NativeSessionService.approver | AuthorityError | 39 | `AuthorityError('human_session_required', 'Sign in with a human account to connect a device.', 403)` |
 | NativeSessionService.approver | AuthorityError | 44 | `AuthorityError('human_session_required', 'Sign in with a human account to connect a device.', 403)` |
 | NativeSessionService.describe | internal_authority | 82 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
 | NativeSessionService.describe | NativeSessionService.connection | 83 | `self.connection(request_id)` |
 
 ### Boundary effects
@@ -182,7 +182,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `NativeSessionService.approver` | `self.db.info.get` | 33 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | step_limit | `describe_native_connection` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -2,14 +2,14 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [local_admin_code](../modules/local_admin_code.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_database](../modules/app_database.md), [authority](../modules/authority.md), and 12 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), and 12 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [admin_elevation](../modules/admin_elevation.md)
+- [app_authority](../modules/app_authority.md)
 - [app_database](../modules/app_database.md)
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)

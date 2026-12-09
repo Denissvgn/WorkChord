@@ -1,6 +1,6 @@
 # SystemLanguageProviderProps
 
-**Location:** `frontend/src/i18n/SystemLanguageProvider.tsx:9`
+**Location:** `frontend/src/i18n/SystemLanguageProvider.tsx:4`
 **Kind:** Interface
 **Bases:** —
 **Module:** [SystemLanguageProvider](../modules/SystemLanguageProvider.md)

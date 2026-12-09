@@ -30,17 +30,17 @@ flowchart LR
     n0["ProjectMembership (backend/app/models/identity.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["project_member (backend/app/routers/identity.py)"]
-    n4["backend/app/routers/task_domain.py"]
-    n5["backend/app/services/discussion_service.py"]
-    n6["backend/app/services/execution_planning_window.py"]
-    n7["backend/app/services/identity_service.py"]
-    n8["backend/app/services/manual_provenance_service.py"]
-    n9["backend/app/services/task_domain_service.py"]
-    n10["backend/tests/migrations/test_project_identity.py"]
-    n11["_routed_task (backend/tests/test_agent_dispatchability.py)"]
-    n12["test_scoped_manager_can_restore_another_eligible_person_without_profile_access (backend/tests/test_allocation_recovery.py)"]
-    n13["test_annual_selection_and_forecast_preserve_live_ownership (backend/tests/test_annual_calendar_work_control.py)"]
+    n3["backend/app/project_access.py"]
+    n4["project_member (backend/app/routers/identity.py)"]
+    n5["backend/app/routers/task_domain.py"]
+    n6["backend/app/services/discussion_service.py"]
+    n7["backend/app/services/execution_planning_window.py"]
+    n8["backend/app/services/identity_service.py"]
+    n9["backend/app/services/manual_provenance_service.py"]
+    n10["backend/app/services/task_domain_service.py"]
+    n11["backend/tests/migrations/test_project_identity.py"]
+    n12["_routed_task (backend/tests/test_agent_dispatchability.py)"]
+    n13["backend/tests/test_agent_project_access_notice.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,17 +57,17 @@ flowchart LR
     click n0 "../modules/models_identity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/routers_identity.md"
-    click n4 "../modules/routers_task_domain.md"
-    click n5 "../modules/discussion_service.md"
-    click n6 "../modules/execution_planning_window.md"
-    click n7 "../modules/identity_service.md"
-    click n8 "../modules/manual_provenance_service.md"
-    click n9 "../modules/task_domain_service.md"
-    click n10 "../modules/test_project_identity.md"
-    click n11 "../modules/test_agent_dispatchability.md"
-    click n12 "../modules/test_allocation_recovery.md"
-    click n13 "../modules/test_annual_calendar_work_control.md"
+    click n3 "../modules/app_project_access.md"
+    click n4 "../modules/routers_identity.md"
+    click n5 "../modules/routers_task_domain.md"
+    click n6 "../modules/discussion_service.md"
+    click n7 "../modules/execution_planning_window.md"
+    click n8 "../modules/identity_service.md"
+    click n9 "../modules/manual_provenance_service.md"
+    click n10 "../modules/task_domain_service.md"
+    click n11 "../modules/test_project_identity.md"
+    click n12 "../modules/test_agent_dispatchability.md"
+    click n13 "../modules/test_agent_project_access_notice.md"
 ```
 
 ### Summary
@@ -87,6 +87,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `project_access` | import | [app_project_access](../modules/app_project_access.md) | — |
 | `project_member` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
@@ -96,7 +97,6 @@ flowchart LR
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
 | `test_project_identity` | import | [test_project_identity](../modules/test_project_identity.md) | — |
 | `_routed_task` | call | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) | 1 |
-| `test_scoped_manager_can_restore_another_eligible_person_without_profile_access` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
-| `test_annual_selection_and_forecast_preserve_live_ownership` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
+| `test_agent_project_access_notice` | import | [test_agent_project_access_notice](../modules/test_agent_project_access_notice.md) | — |
 
-> References: showing 12 of 57 logical references; 45 omitted by the 12-row generated summary limit.
+> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.

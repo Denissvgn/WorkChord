@@ -18,75 +18,77 @@ sequenceDiagram
     participant p2 as admin_code_instructions
     participant p3 as demo_environment
     participant p4 as run_directory
-    participant p5 as run
-    participant p6 as wait_ready
-    participant p7 as local_admin_code_shell_command
-    participant p8 as local_admin_code_command
-    participant p9 as argparse.ArgumentParser
-    participant p10 as parser.add_argument
-    participant p11 as __doc__.splitlines
-    participant p12 as parser.parse_args
-    participant p13 as args.data_dir.exists
-    participant p14 as any
-    participant p15 as args.data_dir.iterdir
-    participant p16 as SystemExit (scripts/demo/start_demo_workspace.py:main)
-    participant p17 as args.data_dir.mkdir
-    participant p18 as args.data_dir.resolve
-    participant p19 as Path
-    participant p20 as tempfile.mkdtemp
-    participant p21 as subprocess.run (scripts/demo/start_demo_workspace.py:main)
-    participant p22 as str (scripts/demo/start_demo_workspace.py:main)
-    participant p23 as subprocess.Popen
-    participant p24 as children.append
+    participant p5 as credentials_directory
+    participant p6 as StopRequest
+    participant p7 as run
+    participant p8 as wait_ready
+    participant p9 as monitor
+    participant p10 as local_admin_code_shell_command
+    participant p11 as local_admin_code_command
+    participant p12 as argparse.ArgumentParser
+    participant p13 as parser.add_argument
+    participant p14 as __doc__.splitlines
+    participant p15 as parser.parse_args
+    participant p16 as args.data_dir.exists
+    participant p17 as any (scripts/demo/start_demo_workspace.py:main)
+    participant p18 as args.data_dir.iterdir
+    participant p19 as SystemExit (scripts/demo/start_demo_workspace.py:main)
+    participant p20 as args.data_dir.mkdir
+    participant p21 as args.data_dir.resolve
+    participant p22 as Path
+    participant p23 as tempfile.mkdtemp
+    participant p24 as signal.signal
+    participant p25 as subprocess.run (scripts/demo/start_demo_workspace.py:main)
+    participant p26 as str (scripts/demo/start_demo_workspace.py:main)
     p0->>p1: issue_local_admin_code
     p0->>p2: admin_code_instructions
     p0->>p3: demo_environment
     p0->>p4: run_directory
-    p0->>p5: run
-    p0->>p6: wait_ready
-    p2->>p7: local_admin_code_shell_command
-    p1->>p8: local_admin_code_command
-    p0-->>p9: argparse.ArgumentParser(description=...)
-    p0-->>p10: parser.add_argument('--backend-port', type=int, default=8001)
-    p0-->>p11: __doc__.splitlines
-    p0-->>p10: parser.add_argument('--frontend-port', type=int, default=5173)
-    p0-->>p10: parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')
-    p0-->>p10: parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it default is a temporary one removed on exit.')
-    p0-->>p12: parser.parse_args
-    p0-->>p13: args.data_dir.exists
-    p0-->>p14: any(args.data_dir.iterdir(...))
-    p0-->>p15: args.data_dir.iterdir
-    p0-->>p16: SystemExit (scripts/demo/start_demo_workspace.py:main)(...)
-    p0-->>p17: args.data_dir.mkdir(parents=True, exist_ok=True)
-    p0-->>p18: args.data_dir.resolve
-    p0-->>p19: Path(tempfile.mkdtemp(...))
-    p0-->>p20: tempfile.mkdtemp(prefix='workchord-demo-')
-    p0-->>p21: subprocess.run (scripts/demo/start_demo_workspace.py:main)([...], cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
-    p0-->>p22: str (scripts/demo/start_demo_workspace.py:main)(...)
-    p0-->>p22: str (scripts/demo/start_demo_workspace.py:main)(...)
-    p0-->>p22: str (scripts/demo/start_demo_workspace.py:main)(skills_dir)
-    p0-->>p23: subprocess.Popen([...], cwd=cwd, env=environment)
-    p0-->>p22: str (scripts/demo/start_demo_workspace.py:main)(args.backend_port)
-    p0-->>p24: children.append(backend)
+    p0->>p5: credentials_directory
+    p0->>p6: StopRequest
+    p0->>p7: run
+    p0->>p8: wait_ready
+    p0->>p9: monitor
+    p2->>p10: local_admin_code_shell_command
+    p1->>p11: local_admin_code_command
+    p0-->>p12: argparse.ArgumentParser(description=...)
+    p0-->>p13: parser.add_argument('--backend-port', type=int, default=8001)
+    p0-->>p14: __doc__.splitlines
+    p0-->>p13: parser.add_argument('--frontend-port', type=int, default=5173)
+    p0-->>p13: parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')
+    p0-->>p13: parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it default is a temporary one removed on exit.')
+    p0-->>p15: parser.parse_args
+    p0-->>p16: args.data_dir.exists
+    p0-->>p17: any (scripts/demo/start_demo_workspace.py:main)(args.data_dir.iterdir(...))
+    p0-->>p18: args.data_dir.iterdir
+    p0-->>p19: SystemExit (scripts/demo/start_demo_workspace.py:main)(...)
+    p0-->>p20: args.data_dir.mkdir(parents=True, exist_ok=True)
+    p0-->>p21: args.data_dir.resolve
+    p0-->>p22: Path(tempfile.mkdtemp(...))
+    p0-->>p23: tempfile.mkdtemp(prefix='workchord-demo-')
+    p0-->>p24: signal.signal(signal.SIGINT, request_stop)
+    p0-->>p24: signal.signal(signal.SIGTERM, request_stop)
+    p0-->>p25: subprocess.run (scripts/demo/start_demo_workspace.py:main)([...], cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL)
+    p0-->>p26: str (scripts/demo/start_demo_workspace.py:main)(...)
 ```
 
-> Call sequence diagram shows 30 of 81 interactions; 51 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 92 interactions; 62 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 12 of 42 (30 omitted); unresolved 10 of 29 (19 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 45 (35 omitted); unresolved 9 of 34 (25 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `scripts/demo/start_demo_workspace.py:demo_environment` | 17 | - | external | 5 |
+| `scripts/demo/start_demo_workspace.py:demo_environment` | 17 | - | external | 6 |
 | `scripts/demo/start_demo_workspace.py:demo_environment` | 17 | - | unresolved | 2 |
-| `scripts/demo/start_demo_workspace.py:run_directory` | 25 | - | unresolved | 1 |
-| `scripts/demo/start_demo_workspace.py:run` | 31 | - | external | 1 |
+| `scripts/demo/start_demo_workspace.py:run_directory` | 26 | - | unresolved | 1 |
+| `scripts/demo/start_demo_workspace.py:credentials_directory` | 28 | - | unresolved | 2 |
+| `scripts/demo/start_demo_workspace.py:main` | 1 | - | external | 14 |
+| `scripts/demo/start_demo_workspace.py:run` | 38 | - | external | 1 |
 | `scripts/demo/start_demo_workspace.py:main` | 1 | [scripts/demo/start_demo_workspace.py](../modules/start_demo_workspace.md) | internal | 1 |
-| `scripts/demo/start_demo_workspace.py:wait_ready` | 37 | - | external | 6 |
-| `scripts/demo/start_demo_workspace.py:wait_ready` | 37 | - | unresolved | 1 |
 | `scripts/demo/start_demo_workspace.py:main` | 1 | - | unresolved | 7 |
-> Omission summary shows 8 of 14 groups; 6 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 17 groups; 9 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -97,15 +99,17 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 11; effect analysis evaluated: 10, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 14; effect analysis evaluated: 12, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 11 source steps with known totals: observed: 75, emitted: 67, omitted: 8. Unavailable totals are excluded.
+Collector observations for 13 source steps with known totals: observed: 88, emitted: 76, omitted: 12. Unavailable totals are excluded.
 
+- Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
+- Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `partial` | `available` | `26` | `18` | `8` |
+| `main` | `available` | `partial` | `available` | `30` | `18` | `12` |
 | `argparse.ArgumentParser` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `__doc__.splitlines` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -114,7 +118,7 @@ Collector observations for 11 source steps with known totals: observed: 75, emit
 | `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.parse_args` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `args.data_dir.exists` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `any (scripts/demo/start_demo_workspace.py:main)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `args.data_dir.iterdir` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SystemExit (scripts/demo/start_demo_workspace.py:main)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
@@ -129,7 +133,7 @@ flowchart LR
     s7["7. parser.add_argument"]
     s8["8. parser.parse_args"]
     s9["9. args.data_dir.exists"]
-    s10["10. any"]
+    s10["10. any (scripts/demo/start_demo_workspace.py:main)"]
     s11["11. args.data_dir.iterdir"]
     s12["12. SystemExit (scripts/demo/start_demo_workspace.py:main)"]
     s1 -. "argparse.ArgumentParser(description=...)" .-> s2
@@ -140,7 +144,7 @@ flowchart LR
     s1 -. "parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')" .-> s7
     s1 -. "parser.parse_args(data not statically known)" .-> s8
     s1 -. "args.data_dir.exists(data not statically known)" .-> s9
-    s1 -. "any(args.data_dir.iterdir(...))" .-> s10
+    s1 -. "any (scripts/demo/start_demo_workspace.py:main)(args.data_dir.iterdir(...))" .-> s10
     s1 -. "args.data_dir.iterdir(data not statically known)" .-> s11
     s1 -. "SystemExit (scripts/demo/start_demo_workspace.py:main)(...)" .-> s12
     b0["process subprocess.run"]
@@ -175,7 +179,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | - | `Path`, `sys`, `ROOT`, `ROOT`, `subprocess`, `sys`, `subprocess`, `sys` | - | `1`, `0` |
+| `main` | - | `Path`, `signal`, `signal`, `sys`, `ROOT`, `ROOT`, `subprocess`, `sys` | - | `status`, `0` |
 | `argparse.ArgumentParser` | - | - | - | - |
 | `__doc__.splitlines` | - | - | - | - |
 | `parser.add_argument` | - | - | - | - |
@@ -184,7 +188,7 @@ flowchart LR
 | `parser.add_argument` | - | - | - | - |
 | `parser.parse_args` | - | - | - | - |
 | `args.data_dir.exists` | - | - | - | - |
-| `any` | - | - | - | - |
+| `any (scripts/demo/start_demo_workspace.py:main)` | - | - | - | - |
 | `args.data_dir.iterdir` | - | - | - | - |
 | `SystemExit (scripts/demo/start_demo_workspace.py:main)` | - | - | - | - |
 
@@ -192,46 +196,46 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 129 | `argparse.ArgumentParser(description=...)` |
-| main | __doc__.splitlines | 129 | `__doc__.splitlines(data not statically known)` |
-| main | parser.add_argument | 130 | `parser.add_argument('--backend-port', type=int, default=8001)` |
-| main | parser.add_argument | 131 | `parser.add_argument('--frontend-port', type=int, default=5173)` |
-| main | parser.add_argument | 132 | `parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')` |
-| main | parser.add_argument | 133 | `parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')` |
-| main | parser.parse_args | 134 | `parser.parse_args(data not statically known)` |
-| main | args.data_dir.exists | 137 | `args.data_dir.exists(data not statically known)` |
-| main | any | 137 | `any(args.data_dir.iterdir(...))` |
-| main | args.data_dir.iterdir | 137 | `args.data_dir.iterdir(data not statically known)` |
-| main | SystemExit (scripts/demo/start_demo_workspace.py:main) | 138 | `SystemExit(...)` |
+| main | argparse.ArgumentParser | 179 | `argparse.ArgumentParser(description=...)` |
+| main | __doc__.splitlines | 179 | `__doc__.splitlines(data not statically known)` |
+| main | parser.add_argument | 180 | `parser.add_argument('--backend-port', type=int, default=8001)` |
+| main | parser.add_argument | 181 | `parser.add_argument('--frontend-port', type=int, default=5173)` |
+| main | parser.add_argument | 182 | `parser.add_argument('--no-frontend', action='store_true', help='Run only the backend.')` |
+| main | parser.add_argument | 183 | `parser.add_argument('--data-dir', type=Path, help='Use this new, empty directory and keep it; default is a temporary one removed on exit.')` |
+| main | parser.parse_args | 184 | `parser.parse_args(data not statically known)` |
+| main | args.data_dir.exists | 187 | `args.data_dir.exists(data not statically known)` |
+| main | any (scripts/demo/start_demo_workspace.py:main) | 187 | `any(args.data_dir.iterdir(...))` |
+| main | args.data_dir.iterdir | 187 | `args.data_dir.iterdir(data not statically known)` |
+| main | SystemExit (scripts/demo/start_demo_workspace.py:main) | 188 | `SystemExit(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| process | `subprocess.run` | `main` | 148 |
-| process | `subprocess.Popen` | `main` | 158 |
-| mutation | `children.append` | `main` | 162 |
-| mutation | `children.append` | `main` | 169 |
-| process | `subprocess.Popen` | `main` | 169 |
-| output | `print` | `main` | 175 |
-| output | `print` | `main` | 176 |
-| output | `print` | `main` | 177 |
+| process | `subprocess.run` | `main` | 210 |
+| process | `subprocess.Popen` | `main` | 220 |
+| mutation | `children.append` | `main` | 224 |
+| mutation | `children.append` | `main` | 231 |
+| process | `subprocess.Popen` | `main` | 231 |
+| output | `print` | `main` | 237 |
+| output | `print` | `main` | 238 |
+| output | `print` | `main` | 239 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 129 |
-| external_call | `main` | `__doc__.splitlines` | 129 |
-| unresolved_call | `main` | `parser.add_argument` | 130 |
-| unresolved_call | `main` | `parser.add_argument` | 131 |
-| unresolved_call | `main` | `parser.add_argument` | 132 |
-| unresolved_call | `main` | `parser.add_argument` | 133 |
-| unresolved_call | `main` | `parser.parse_args` | 134 |
-| unresolved_call | `main` | `args.data_dir.exists` | 137 |
-| external_call | `main` | `any` | 137 |
-| unresolved_call | `main` | `args.data_dir.iterdir` | 137 |
-| external_call | `main` | `SystemExit` | 138 |
+| external_call | `main` | `argparse.ArgumentParser` | 179 |
+| external_call | `main` | `__doc__.splitlines` | 179 |
+| unresolved_call | `main` | `parser.add_argument` | 180 |
+| unresolved_call | `main` | `parser.add_argument` | 181 |
+| unresolved_call | `main` | `parser.add_argument` | 182 |
+| unresolved_call | `main` | `parser.add_argument` | 183 |
+| unresolved_call | `main` | `parser.parse_args` | 184 |
+| unresolved_call | `main` | `args.data_dir.exists` | 187 |
+| external_call | `main` | `any` | 187 |
+| unresolved_call | `main` | `args.data_dir.iterdir` | 187 |
+| external_call | `main` | `SystemExit` | 188 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

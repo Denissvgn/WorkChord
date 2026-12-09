@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/features/firstRun/sampleProject.test.tsx`._
 | `../../i18n/i18n` | `changeAppLanguage`, `i18n` | — | compiler-dependent |
 | `../../services/api` | `api` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
+| `../../test/adminAccessMock` | `adminAccess` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../../types/project` | `Project` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
@@ -63,7 +64,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -71,10 +72,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Row](../entities/sampleProject.test_Row.md) | Type alias | 32 | `{ id: number; name?: string; title?: string; [key: string]: unknown }` | — |
+| [Row](../entities/sampleProject.test_Row.md) | Type alias | 33 | `{ id: number; name?: string; title?: string; [key: string]: unknown }` | — |

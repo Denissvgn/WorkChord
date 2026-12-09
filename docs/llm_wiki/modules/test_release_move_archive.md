@@ -11,7 +11,7 @@ and automation selects exactly one eligible release by project and version.
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `http_authority`, `mcp_agent_tools` |
+| `app` | `mcp_agent_tools` |
 | `app.authority` | `Authority` |
 | `app.main` | `app` |
 | `app.mcp_server` | `_structured_tool_error`, `mcp` |
@@ -30,6 +30,7 @@ and automation selects exactly one eligible release by project and version.
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select` |
+| `tests.support.authority` | `as_authority`, `http_authority_override` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 
 ## Local dependency map
@@ -70,7 +71,7 @@ flowchart LR
 | `test_a_move_keeps_the_release_id_dates_notes_links_and_history` | *(async)* `(delivery_store)` | — | — |
 | `test_incompatible_links_are_refused_until_resolved_deliberately` | *(async)* `(delivery_store)` | — | — |
 | `test_an_active_version_conflict_is_refused_and_an_archived_or_canceled_one_is_not` | *(async)* `(delivery_store)` | — | — |
-| `test_a_move_needs_management_in_both_projects` | *(async)* `(delivery_store, monkeypatch)` | — | — |
+| `test_a_move_needs_management_in_both_projects` | *(async)* `(delivery_store)` | `@pytest.mark.usefixtures('http_authority_override')` | — |
 | `test_the_service_refuses_a_move_without_authority_in_the_old_project` | *(async)* `(delivery_store)` | — | — |
 | `test_duplicate_releases_archive_with_provenance_and_automation_selects_one` | *(async)* `(delivery_store)` | — | The pair recreated in two projects: the canceled original and the live replacement. |
 | `test_mcp_moves_archives_and_looks_up_releases_once_per_key` | *(async)* `(delivery_store)` | — | — |

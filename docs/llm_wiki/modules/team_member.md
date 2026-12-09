@@ -44,7 +44,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (99) |
+| Inbound | `backend` (104) |
 | Outbound | `backend` (6) |
 
 ### External packages
@@ -53,7 +53,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 106 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -61,6 +61,6 @@ flowchart LR
 |-------|------|-------|-------------|
 | [TeamMember](../entities/team_member_TeamMember.md) | 19 | `Base` | Team member model with availability and capacity settings. |
 | [TeamMemberProfile](../entities/team_member_TeamMemberProfile.md) | 71 | `Base` | Reusable person profile for durable capability and preference metadata. |
-| [TeamMemberProfileSkill](../entities/team_member_TeamMemberProfileSkill.md) | 128 | `Base` | Structured skill or weakness attached to a reusable team-member profile. |
-| [Vacation](../entities/team_member_Vacation.md) | 170 | `Base` | Vacation period for a team member. |
-| [TeamMemberCapacityAdjustment](../entities/TeamMemberCapacityAdjustment.md) | 191 | `Base` | A dated replacement of one capacity row's availability percentage. |
+| [TeamMemberProfileSkill](../entities/team_member_TeamMemberProfileSkill.md) | 141 | `Base` | Structured skill or weakness attached to a reusable team-member profile. |
+| [Vacation](../entities/team_member_Vacation.md) | 183 | `Base` | Vacation period for a team member. |
+| [TeamMemberCapacityAdjustment](../entities/TeamMemberCapacityAdjustment.md) | 204 | `Base` | A dated replacement of one capacity row's availability percentage. |

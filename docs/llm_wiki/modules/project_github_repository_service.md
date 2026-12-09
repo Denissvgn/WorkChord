@@ -55,7 +55,7 @@ flowchart LR
     n8 --> n0
     n8 --> n6
     n8 --> n7
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/models_github.md"
     click n3 "../modules/models_project.md"
@@ -73,7 +73,7 @@ flowchart LR
 | Inbound | [routers_github](../modules/routers_github.md) |
 | Inbound | [github_webhook_service](../modules/github_webhook_service.md) |
 | Inbound | [test_github_release_publication](../modules/test_github_release_publication.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [models_github](../modules/models_github.md) |
 | Outbound | [models_project](../modules/models_project.md) |

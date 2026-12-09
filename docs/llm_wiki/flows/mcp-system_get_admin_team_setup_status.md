@@ -11,8 +11,8 @@
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -46,28 +46,28 @@ sequenceDiagram
     participant p4 as _admin_read_payload
     participant p5 as _admin_read_context
     participant p6 as AgentTeamSetupService.status
-    participant p7 as get_settings
-    participant p8 as redact_admin_read
-    participant p9 as AgentTeamSetupService._select_status_topology
-    participant p10 as command_transaction
-    participant p11 as AgentTeamSetupService._absent_steps
-    participant p12 as _authenticate_agent_key
-    participant p13 as AgentTeamSetupService._status_for_topology
-    participant p14 as IdentityService.actor_context
-    participant p15 as record_admin_read
-    participant p16 as admin_reader_actor
-    participant p17 as AgentService.authenticate
-    participant p18 as require_identity_writes
-    participant p19 as process_reactivation_checks
-    participant p20 as DeliveryDependencyService.reconcile
-    participant p21 as require_scope
-    participant p22 as check_pending_prerequisites
-    participant p23 as DiscussionService.enqueue
-    participant p24 as _member_contract_outdated
-    participant p25 as AgentTeamSetupService._handoff
-    participant p26 as preset_scopes_held
-    participant p27 as AgentTeamSetupService._runtime_identity_status
-    participant p28 as _canonical_json
+    participant p7 as _structured_tool_error
+    participant p8 as get_settings
+    participant p9 as redact_admin_read
+    participant p10 as AgentTeamSetupService._select_status_topology
+    participant p11 as command_transaction
+    participant p12 as AgentTeamSetupService._absent_steps
+    participant p13 as _authenticate_agent_key
+    participant p14 as AgentTeamSetupService._status_for_topology
+    participant p15 as IdentityService.actor_context
+    participant p16 as record_admin_read
+    participant p17 as admin_reader_actor
+    participant p18 as AgentService.authenticate
+    participant p19 as require_identity_writes
+    participant p20 as process_reactivation_checks
+    participant p21 as DeliveryDependencyService.reconcile
+    participant p22 as require_scope
+    participant p23 as check_pending_prerequisites
+    participant p24 as DiscussionService.enqueue
+    participant p25 as _member_contract_outdated
+    participant p26 as AgentTeamSetupService._handoff
+    participant p27 as preset_scopes_missing
+    participant p28 as unconfirmed_privileged_scopes
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _admin_read_call
@@ -76,35 +76,35 @@ sequenceDiagram
     p2->>p4: _admin_read_payload
     p1->>p5: _admin_read_context
     p2->>p6: AgentTeamSetupService.status
-    p3->>p7: get_settings
-    p4->>p8: redact_admin_read
-    p6->>p9: AgentTeamSetupService._select_status_topology
-    p5->>p10: command_transaction
-    p6->>p11: AgentTeamSetupService._absent_steps
-    p5->>p12: _authenticate_agent_key
-    p6->>p13: AgentTeamSetupService._status_for_topology
-    p5->>p14: IdentityService.actor_context
-    p5->>p15: record_admin_read
-    p5->>p16: admin_reader_actor
-    p12->>p17: AgentService.authenticate
-    p14->>p18: require_identity_writes
-    p10->>p19: process_reactivation_checks
-    p10->>p20: DeliveryDependencyService.reconcile
-    p9->>p21: require_scope
-    p10->>p22: check_pending_prerequisites
-    p10->>p23: DiscussionService.enqueue
-    p13->>p24: _member_contract_outdated
-    p13->>p25: AgentTeamSetupService._handoff
-    p13->>p26: preset_scopes_held
-    p13->>p27: AgentTeamSetupService._runtime_identity_status
-    p13->>p28: _canonical_json
+    p1->>p7: _structured_tool_error
+    p3->>p8: get_settings
+    p4->>p9: redact_admin_read
+    p6->>p10: AgentTeamSetupService._select_status_topology
+    p5->>p11: command_transaction
+    p6->>p12: AgentTeamSetupService._absent_steps
+    p5->>p13: _authenticate_agent_key
+    p6->>p14: AgentTeamSetupService._status_for_topology
+    p5->>p15: IdentityService.actor_context
+    p5->>p16: record_admin_read
+    p5->>p17: admin_reader_actor
+    p13->>p18: AgentService.authenticate
+    p15->>p19: require_identity_writes
+    p11->>p20: process_reactivation_checks
+    p11->>p21: DeliveryDependencyService.reconcile
+    p10->>p22: require_scope
+    p11->>p23: check_pending_prerequisites
+    p11->>p24: DiscussionService.enqueue
+    p14->>p25: _member_contract_outdated
+    p14->>p26: AgentTeamSetupService._handoff
+    p14->>p27: preset_scopes_missing
+    p14->>p28: unconfirmed_privileged_scopes
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, reader)
 ```
 
-> Call sequence diagram shows 30 of 587 interactions; 557 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 613 interactions; 583 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 173 (172 omitted); unresolved 1 of 251 (250 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 186 (185 omitted); unresolved 1 of 254 (253 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 148 groups; 140 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 161 groups; 153 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 164; effect analysis evaluated: 105, partial: 3, unavailable: 56. Counts include steps omitted from the displayed trace.
+Source steps: 174; effect analysis evaluated: 115, partial: 3, unavailable: 56. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 496, emitted: 473, omitted: 23. Unavailable totals are excluded.
+Collector observations for 118 source steps with known totals: observed: 535, emitted: 511, omitted: 24. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_team_setup_status | _admin_read_call | 3026 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 401 | `enforce_mcp_access(None)` |
+| system_get_admin_team_setup_status | _admin_read_call | 3069 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 422 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

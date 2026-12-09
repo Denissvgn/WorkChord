@@ -101,4 +101,4 @@ flowchart LR
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `AgentWorkService._rework_worker_blocker` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.
+> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.

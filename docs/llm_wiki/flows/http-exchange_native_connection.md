@@ -16,34 +16,46 @@ sequenceDiagram
     participant p2 as NativeSessionService
     participant p3 as get_client_ip
     participant p4 as request.headers.get (backend/app/routers/ident…exchange_native_connection)
-    participant p5 as ip_address
-    participant p6 as any
-    participant p7 as ip_network
-    participant p8 as get_settings
-    participant p9 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p10 as forwarded_for.split(…)[…].strip
-    participant p11 as forwarded_for.split
-    participant p12 as real_ip.strip
-    participant p13 as Settings
+    participant p5 as ip_network
+    participant p6 as get_settings
+    participant p7 as _parse_address
+    participant p8 as trusted
+    participant p9 as request.headers.getlist
+    participant p10 as header.split
+    participant p11 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p12 as str
+    participant p13 as reversed
+    participant p14 as Settings
+    participant p15 as ip_address
+    participant p16 as value.strip
+    participant p17 as isinstance
     p0-->>p1: NativeSessionService(…).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))
     p0->>p2: NativeSessionService
     p0->>p3: get_client_ip
     p0-->>p4: request.headers.get (backend/app/routers/ident…exchange_native_connection)('User-Agent')
-    p3-->>p5: ip_address(direct_ip)
-    p3-->>p6: any(...)
-    p3-->>p7: ip_network(network, strict=False)
-    p3->>p8: get_settings
-    p3-->>p9: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')
-    p3-->>p10: forwarded_for.split(…)[…].strip
-    p3-->>p11: forwarded_for.split(',')
-    p3-->>p9: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP')
-    p3-->>p12: real_ip.strip
-    p8->>p13: Settings
+    p3-->>p5: ip_network(network, strict=False)
+    p3->>p6: get_settings
+    p3->>p7: _parse_address
+    p3-->>p8: trusted(peer)
+    p3-->>p9: request.headers.getlist('X-Forwarded-For')
+    p3-->>p10: header.split(',')
+    p3->>p7: _parse_address
+    p3-->>p11: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
+    p3-->>p12: str(real_ip)
+    p3-->>p13: reversed(entries)
+    p3->>p7: _parse_address
+    p3-->>p8: trusted(address)
+    p3-->>p12: str(address)
+    p3-->>p12: str(address)
+    p6->>p14: Settings
+    p7-->>p15: ip_address(value.strip(...))
+    p7-->>p16: value.strip
+    p7-->>p17: isinstance(address, IPv6Address)
 ```
 
-> Call sequence diagram shows 14 of 14 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 22 of 22 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 3 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -54,9 +66,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 5; effect analysis evaluated: 3, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 8; effect analysis evaluated: 6, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 28, emitted: 28, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -66,15 +78,15 @@ Collector observations for 3 source steps with known totals: observed: 11, emitt
 | `exchange_native_connection` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `NativeSessionService(…).exchange` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `NativeSessionService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `get_client_ip` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `ip_address` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `get_client_ip` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `forwarded_for.split(…)[…].strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `forwarded_for.split` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `_parse_address` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `ip_address` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `value.strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `trusted` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -82,30 +94,31 @@ flowchart LR
     s2["2. NativeSessionService(…).exchange"]
     s3["3. NativeSessionService"]
     s4["4. get_client_ip"]
-    s5["5. ip_address"]
-    s6["6. any"]
-    s7["7. ip_network"]
-    s8["8. get_settings"]
-    s9["9. Settings"]
-    s10["10. request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)"]
-    s11["11. forwarded_for.split(…)[…].strip"]
-    s12["12. forwarded_for.split"]
+    s5["5. ip_network"]
+    s6["6. get_settings"]
+    s7["7. Settings"]
+    s8["8. _parse_address"]
+    s9["9. ip_address"]
+    s10["10. value.strip"]
+    s11["11. isinstance"]
+    s12["12. trusted"]
     s1 -. "NativeSessionService(…).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))" .-> s2
     s1 -->|"NativeSessionService(db)"| s3
     s1 -->|"get_client_ip(request)"| s4
-    s4 -. "ip_address(direct_ip)" .-> s5
-    s4 -. "any(...)" .-> s6
-    s4 -. "ip_network(network, strict=False)" .-> s7
-    s4 -->|"get_settings(data not statically known)"| s8
-    s8 -->|"Settings(data not statically known)"| s9
-    s4 -. "request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')" .-> s10
-    s4 -. "forwarded_for.split(…)[…].strip(data not statically known)" .-> s11
-    s4 -. "forwarded_for.split(',')" .-> s12
+    s4 -. "ip_network(network, strict=False)" .-> s5
+    s4 -->|"get_settings(data not statically known)"| s6
+    s6 -->|"Settings(data not statically known)"| s7
+    s4 -->|"_parse_address(direct_ip)"| s8
+    s8 -. "ip_address(value.strip(...))" .-> s9
+    s8 -. "value.strip(data not statically known)" .-> s10
+    s8 -. "isinstance(address, IPv6Address)" .-> s11
+    s4 -. "trusted(peer)" .-> s12
     click s1 "../modules/routers_identity.md"
     click s3 "../modules/native_session_service.md"
     click s4 "../modules/session_service.md"
-    click s8 "../modules/config.md"
-    click s9 "../modules/config.md"
+    click s6 "../modules/config.md"
+    click s7 "../modules/config.md"
+    click s8 "../modules/session_service.md"
 ```
 
 ### Step data
@@ -115,31 +128,31 @@ flowchart LR
 | `exchange_native_connection` | `data: NativeConnectionExchange`, `request: Request`, `response: Response`, `db: Database` | - | `response.headers[...]` | `...` |
 | `NativeSessionService(…).exchange` | - | - | - | - |
 | `NativeSessionService` | - | - | - | - |
-| `get_client_ip` | `request: Request` | - | - | `...`, `real_ip.strip(...)`, `direct_ip` |
-| `ip_address` | - | - | - | - |
-| `any` | - | - | - | - |
+| `get_client_ip` | `request: Request` | - | - | `direct_ip`, `...`, `nearest`, `str(...)`, `nearest` |
 | `ip_network` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
-| `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | - | - | - | - |
-| `forwarded_for.split(…)[…].strip` | - | - | - | - |
-| `forwarded_for.split` | - | - | - | - |
+| `_parse_address` | `value: str` | `IPv6Address` | - | `None`, `address.ipv4_mapped`, `address` |
+| `ip_address` | - | - | - | - |
+| `value.strip` | - | - | - | - |
+| `isinstance` | - | - | - | - |
+| `trusted` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| exchange_native_connection | NativeSessionService(…).exchange | 113 | `NativeSessionService(db).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))` |
-| exchange_native_connection | NativeSessionService | 113 | `NativeSessionService(db)` |
-| exchange_native_connection | get_client_ip | 114 | `get_client_ip(request)` |
-| get_client_ip | ip_address | 52 | `ip_address(direct_ip)` |
-| get_client_ip | any | 53 | `any(...)` |
-| get_client_ip | ip_network | 54 | `ip_network(network, strict=False)` |
-| get_client_ip | get_settings | 55 | `get_settings(data not statically known)` |
+| exchange_native_connection | NativeSessionService(…).exchange | 116 | `NativeSessionService(db).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))` |
+| exchange_native_connection | NativeSessionService | 116 | `NativeSessionService(db)` |
+| exchange_native_connection | get_client_ip | 117 | `get_client_ip(request)` |
+| get_client_ip | ip_network | 68 | `ip_network(network, strict=False)` |
+| get_client_ip | get_settings | 68 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| get_client_ip | request.headers.get (backend/app/services/sess…n_service.py:get_client_ip) | 60 | `request.headers.get('X-Forwarded-For')` |
-| get_client_ip | forwarded_for.split(…)[…].strip | 62 | `forwarded_for.split(',')[0].strip(data not statically known)` |
-| get_client_ip | forwarded_for.split | 62 | `forwarded_for.split(',')` |
+| get_client_ip | _parse_address | 73 | `_parse_address(direct_ip)` |
+| _parse_address | ip_address | 50 | `ip_address(value.strip(...))` |
+| _parse_address | value.strip | 50 | `value.strip(data not statically known)` |
+| _parse_address | isinstance | 53 | `isinstance(address, IPv6Address)` |
+| get_client_ip | trusted | 74 | `trusted(peer)` |
 
 ### Boundary effects
 
@@ -149,13 +162,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `exchange_native_connection` | `NativeSessionService(db).exchange` | 113 |
-| external_call | `get_client_ip` | `ip_address` | 52 |
-| external_call | `get_client_ip` | `any` | 53 |
-| external_call | `get_client_ip` | `ip_network` | 54 |
-| unresolved_call | `get_client_ip` | `request.headers.get` | 60 |
-| unresolved_call | `get_client_ip` | `forwarded_for.split(',')[0].strip` | 62 |
-| unresolved_call | `get_client_ip` | `forwarded_for.split` | 62 |
+| unresolved_call | `exchange_native_connection` | `NativeSessionService(db).exchange` | 116 |
+| external_call | `get_client_ip` | `ip_network` | 68 |
+| external_call | `_parse_address` | `ip_address` | 50 |
+| unresolved_call | `_parse_address` | `value.strip` | 50 |
+| external_call | `_parse_address` | `isinstance` | 53 |
+| unresolved_call | `get_client_ip` | `trusted` | 74 |
 | step_limit | `exchange_native_connection` | `first 12 steps` | 0 |
 
 ## Behavior

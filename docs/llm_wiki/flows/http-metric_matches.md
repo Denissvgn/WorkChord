@@ -2,11 +2,11 @@
 
 **Entry point:** `metric_matches` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [query_limits](../modules/query_limits.md), and 6 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [query_limits](../modules/query_limits.md), and 6 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [query_limits](../modules/query_limits.md)
@@ -190,11 +190,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| metric_matches | HTTPException | 126 | `HTTPException(422, detail=[...])` |
-| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 127 | `sum(...)` |
-| metric_matches | HTTPException | 128 | `HTTPException(422, detail=[...])` |
-| metric_matches | ReleaseService | 132 | `ReleaseService(db)` |
-| metric_matches | ReleaseService.get_by_id | 133 | `releases.get_by_id(release_id)` |
+| metric_matches | HTTPException | 130 | `HTTPException(422, detail=[...])` |
+| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 131 | `sum(...)` |
+| metric_matches | HTTPException | 132 | `HTTPException(422, detail=[...])` |
+| metric_matches | ReleaseService | 136 | `ReleaseService(db)` |
+| metric_matches | ReleaseService.get_by_id | 137 | `releases.get_by_id(release_id)` |
 | ReleaseService.get_by_id | self.db.execute | 162 | `self.db.execute(...)` |
 | ReleaseService.get_by_id | select(…).options(…).where | 163 | `select(Release).options(*self._release_options()).where(...)` |
 | ReleaseService.get_by_id | select(…).options | 163 | `select(Release).options(...)` |
@@ -210,9 +210,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `metric_matches` | `HTTPException` | 126 |
-| external_call | `metric_matches` | `sum` | 127 |
-| external_call | `metric_matches` | `HTTPException` | 128 |
+| external_call | `metric_matches` | `HTTPException` | 130 |
+| external_call | `metric_matches` | `sum` | 131 |
+| external_call | `metric_matches` | `HTTPException` | 132 |
 | unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 162 |
 | unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 163 |
 | unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 163 |

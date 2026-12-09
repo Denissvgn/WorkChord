@@ -42,7 +42,7 @@ flowchart LR
     n6 --> n1
     n6 --> n3
     n6 --> n5
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/models_release.md"
@@ -57,7 +57,7 @@ flowchart LR
 |---|---|
 | Inbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
 | Inbound | [projects](../modules/projects.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [models_release](../modules/models_release.md) |
 | Outbound | [schemas_release](../modules/schemas_release.md) |

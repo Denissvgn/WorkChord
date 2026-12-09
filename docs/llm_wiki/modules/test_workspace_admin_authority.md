@@ -15,10 +15,15 @@ classes and checks each credential against them.
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `Authority` |
+| `app.database` | `request_command_mode` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor` |
+| `app.models.capacity` | `PlanningState` |
 | `app.models.identity` | `CommandAudit`, `Principal`, `ProjectMembership`, `WorkspaceAuthorityState`, `WorkspaceMembership` |
+| `app.models.iteration` | `Iteration` |
+| `app.models.task` | `Task` |
 | `app.models.user_session` | `UserSession` |
+| `app.routers` | `llm` |
 | `app.routers.agent` | `workspace_admin_actor` |
 | `app.services.agent_service` | `acts_as_authenticated_operator`, `is_admin_key_principal`, `is_operator_principal` |
 | `app.services.identity_service` | `digest` |
@@ -27,6 +32,7 @@ classes and checks each credential against them.
 | `httpx` | `httpx` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `starlette.requests` | `Request` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `managed_store` |
 
@@ -49,15 +55,15 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 2 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -90,3 +96,7 @@ flowchart LR
 | `test_disabling_an_admin_follows_the_grant_rules` | *(async)* `(managed_store)` | — | — |
 | `test_a_member_without_a_project_role_cannot_use_the_authoring_helpers` | *(async)* `(managed_store)` | — | — |
 | `test_explain_schedule_does_not_reveal_a_foreign_iteration` | *(async)* `(managed_store)` | — | — |
+| `_schedule_state` | *(async)* `(factory, iteration_id)` | — | — |
+| `test_explaining_a_schedule_changes_no_dates_or_revisions_and_still_audits` | *(async)* `(managed_store)` | — | — |
+| `test_explaining_a_schedule_leaves_nothing_behind_without_the_audit_write` | *(async)* `(managed_store, monkeypatch)` | — | — |
+| `test_only_the_explain_schedule_route_runs_as_a_preview` | *(async)* `(method, path, mode)` | `@pytest.mark.parametrize(('method', 'path', 'mode'), [('POST', '/api/iterations/7/explain-schedule', 'preview'), ('POST', '/api/iterations/7/schedule/preview', 'preview'), ('PATCH', '/api/agent/model-cards/explain-schedule', 'apply'), ('POST', '/api/agent/model-cards/explain-schedule', 'apply'), ('POST', '/api/iterations/7/explain-schedule/extra', 'apply'), ('POST', '/api/iterations/seven/explain-schedule', 'apply')])` | — |

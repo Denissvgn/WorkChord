@@ -12,6 +12,7 @@ Provides project-scoped capture and bounded backlog navigation without inventing
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../components/feedback/LiveWindowStatus` | `LiveWindowStatus` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useLinkScope`, `useScopeLink` | — | compiler-dependent |
 | `../../features/scope/useWorkScope` | `useSetWorkScope` | — | compiler-dependent |
 | `../../features/useLiveWindow` | `useLiveWindow` | — | compiler-dependent |
@@ -19,6 +20,7 @@ Provides project-scoped capture and bounded backlog navigation without inventing
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../utils/taskState` | `stateOf` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `./GuardedTaskDrawer` | `GuardedTaskDrawer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
@@ -51,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -59,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

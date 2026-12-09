@@ -1,6 +1,6 @@
 # RoutingIssue
 
-**Location:** `frontend/src/types/task.ts:520`
+**Location:** `frontend/src/types/task.ts:553`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

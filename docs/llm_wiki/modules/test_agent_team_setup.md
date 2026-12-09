@@ -11,19 +11,20 @@ Contract and service coverage for portable agent-team setup.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app` | `mcp_agent_tools`, `database` |
+| `app` | `mcp_agent_tools` |
 | `app.authority` | `internal_authority`, `internal_authority` |
 | `app.commands` | `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun` |
-| `app.models.identity` | `Principal`, `Principal`, `WorkspaceMembership` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun`, `TaskEvent`, `TaskEvent`, `AgentTeamTopologyMember`, `AgentTeamTopologyMember`, `TaskEvent` |
+| `app.models.identity` | `Principal`, `Principal`, `WorkspaceMembership`, `CommandAudit`, `CommandAudit` |
+| `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
-| `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master` |
+| `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS` |
 | `app.services.agent_routing_policy` | `evaluate_model_envelope` |
-| `app.services.agent_service` | `AgentService`, `hash_api_key` |
+| `app.services.agent_service` | `AgentService`, `hash_api_key`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `_digest` |
 | `app.services.identity_service` | `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane` |
 | `app.utils.time` | `utc_now` |
@@ -34,7 +35,8 @@ Contract and service coverage for portable agent-team setup.
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
-| `sqlalchemy.ext.asyncio` | `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
+| `sqlalchemy.ext.asyncio` | `AsyncSession` |
+| `tests.support.both_databases` | `both_databases`, `both_databases_session_factory` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `typing` | `Any` |
 
@@ -57,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (8) |
-| Outbound | `backend` (17) |
+| Outbound | `backend` (19) |
 
 ### External packages
 
@@ -65,14 +67,14 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 73 | — | — |
-| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 94 | `CapturingCredentialSink` | — |
+| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 74 | — | — |
+| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 95 | `CapturingCredentialSink` | — |
 
 ## Functions
 
@@ -97,7 +99,6 @@ flowchart LR
 | `test_plan_for_another_topology_key_is_an_identity_mismatch_not_a_stale_revision` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_plan_after_a_real_revision_change_is_a_revision_conflict` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_template_on_a_configured_team_names_that_team` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
-| `db_session_factory` | *(async)* `(request, db_session_factory)` | `@pytest.fixture` | — |
 | `_apply_example` | *(async)* `(db_session: AsyncSession, payload: dict[str, Any], key: str)` | — | — |
 | `test_declared_tool_tags_are_optional_validated_and_digest_neutral` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_declared_tool_tags_stay_unverified_until_the_binding_carries_them` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
@@ -110,3 +111,26 @@ flowchart LR
 | `test_plan_without_warnings_keeps_its_digest_without_the_warnings_key` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_plan_changing_unconfirmed_member_stays_blocked` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_plan_depending_on_unconfirmed_member_reference_is_blocked` | *(async)* `(db_session: AsyncSession, reference: str) -> None` | `@both_databases`, `@pytest.mark.asyncio`, `@pytest.mark.parametrize('reference', ['credential_ref', 'runtime_ref'])` | — |
+| `_catalog_for` | *(async)* `(db_session: AsyncSession, manifest: AgentTeamMaster) -> None` | — | — |
+| `test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_an_existing_link_to_a_persons_profile_is_kept_and_named_in_a_plan_warning` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `_worker_actor` | *(async)* `(db_session: AsyncSession, manifest: AgentTeamMaster) -> AgentActor` | — | — |
+| `_grant_extras` | *(async)* `(db_session: AsyncSession, actor: AgentActor, *extras: str) -> None` | — | — |
+| `_renamed_worker` | `(manifest: AgentTeamMaster, name: str) -> AgentTeamMaster` | — | — |
+| `_apply_plan` | *(async)* `(service: AgentTeamSetupService, manifest: AgentTeamMaster, revision: int, key: str, approve: tuple[str, ...], confirm: tuple[str, ...] = ())` | — | — |
+| `_extra_scope_audits` | *(async)* `(db_session: AsyncSession) -> list[tuple[str, list[str], str]]` | — | — |
+| `test_reapply_keeps_non_privileged_extras_and_reports_them_in_the_plan` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_privileged_extras_are_dropped_and_audited_unless_the_plan_confirms_keeping_them` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_extras_are_removed_only_by_the_confirmed_revoke_action` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_keeping_and_revoking_the_same_extras_together_is_refused` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `_member_status_blockers` | *(async)* `(service: AgentTeamSetupService, admin: AgentActor, manifest: AgentTeamMaster, actor_key: str) -> tuple[str, ...]` | — | — |
+| `test_an_unchanged_members_unconfirmed_privileged_extras_are_dropped_by_its_confirmed_update` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `by_operation` | `(plan, actor_key: str) -> set[str]` | — | — |
+| `test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_remembered_until_revoked` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `_controller_with_extras` | *(async)* `(db_session: AsyncSession, manifest: AgentTeamMaster, *extras: str) -> AgentActor` | — | — |
+| `_renamed_controller` | `(manifest: AgentTeamMaster, name: str) -> AgentTeamMaster` | — | — |
+| `test_a_pm_members_work_execute_is_reported_never_offered_for_keeping_and_dropped` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_an_unchanged_pm_member_holding_work_execute_is_reported_and_recovered_by_revoke` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |

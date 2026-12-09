@@ -1,21 +1,21 @@
 # NativeSessionService_approve
 
 **Entry point:** `native_session_service.NativeSessionService.approve`
-**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [native_session_service](../modules/native_session_service.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [identity_service](../modules/identity_service.md), [native_session_service](../modules/native_session_service.md), [time](../modules/time.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `identity_service.require_identity_writes`
-2. `authority.internal_authority`
-3. `authority.AuthorityError`
-4. `authority.AuthorityError`
+2. `app_authority.internal_authority`
+3. `app_authority.AuthorityError`
+4. `app_authority.AuthorityError`
 5. `time.utc_now`
-6. `authority.AuthorityError`
+6. `app_authority.AuthorityError`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [native_session_service](../modules/native_session_service.md)
 - [time](../modules/time.md)

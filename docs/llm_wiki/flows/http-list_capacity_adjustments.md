@@ -147,17 +147,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_capacity_adjustments | CapacityAdjustmentService.list_adjustments | 287 | `CapacityAdjustmentService(db).list_adjustments(member_id, include_withdrawn=include_withdrawn)` |
-| CapacityAdjustmentService.list_adjustments | CapacityAdjustmentService._member | 170 | `self._member(member_id)` |
-| CapacityAdjustmentService._member | (…).scalar_one_or_none | 160 | `(await self.db.execute(select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(TeamMember.id == member_id))).scalar_one_or_none(data not statically known)` |
-| CapacityAdjustmentService._member | self.db.execute | 160 | `self.db.execute(...)` |
-| CapacityAdjustmentService._member | select(…).options(…).where | 161 | `select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(...)` |
-| CapacityAdjustmentService._member | select(…).options | 161 | `select(TeamMember).options(...)` |
-| CapacityAdjustmentService._member | select (backend/app/services/capa…yAdjustmentService._member) | 161 | `select(TeamMember)` |
-| CapacityAdjustmentService._member | selectinload(…).selectinload | 161 | `selectinload(TeamMember.iteration).selectinload(Iteration.calendar)` |
-| CapacityAdjustmentService._member | selectinload | 161 | `selectinload(TeamMember.iteration)` |
-| CapacityAdjustmentService._member | PlanningInputUnavailable | 166 | `PlanningInputUnavailable('Capacity row not found or inaccessible')` |
-| CapacityAdjustmentService.list_adjustments | select(…).where | 172 | `select(adjustment).where(...)` |
+| list_capacity_adjustments | CapacityAdjustmentService.list_adjustments | 331 | `CapacityAdjustmentService(db).list_adjustments(member_id, include_withdrawn=include_withdrawn)` |
+| CapacityAdjustmentService.list_adjustments | CapacityAdjustmentService._member | 186 | `self._member(member_id)` |
+| CapacityAdjustmentService._member | (…).scalar_one_or_none | 176 | `(await self.db.execute(select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(TeamMember.id == member_id))).scalar_one_or_none(data not statically known)` |
+| CapacityAdjustmentService._member | self.db.execute | 176 | `self.db.execute(...)` |
+| CapacityAdjustmentService._member | select(…).options(…).where | 177 | `select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(...)` |
+| CapacityAdjustmentService._member | select(…).options | 177 | `select(TeamMember).options(...)` |
+| CapacityAdjustmentService._member | select (backend/app/services/capa…yAdjustmentService._member) | 177 | `select(TeamMember)` |
+| CapacityAdjustmentService._member | selectinload(…).selectinload | 177 | `selectinload(TeamMember.iteration).selectinload(Iteration.calendar)` |
+| CapacityAdjustmentService._member | selectinload | 177 | `selectinload(TeamMember.iteration)` |
+| CapacityAdjustmentService._member | PlanningInputUnavailable | 182 | `PlanningInputUnavailable('Capacity row not found or inaccessible')` |
+| CapacityAdjustmentService.list_adjustments | select(…).where | 188 | `select(adjustment).where(...)` |
 
 ### Boundary effects
 
@@ -167,14 +167,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `CapacityAdjustmentService._member` | `(await self.db.execute(select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(TeamMember.id == member_id))).scalar_one_or_none` | 160 |
-| unresolved_call | `CapacityAdjustmentService._member` | `self.db.execute` | 160 |
-| unresolved_call | `CapacityAdjustmentService._member` | `select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where` | 161 |
-| unresolved_call | `CapacityAdjustmentService._member` | `select(TeamMember).options` | 161 |
-| external_call | `CapacityAdjustmentService._member` | `select` | 161 |
-| unresolved_call | `CapacityAdjustmentService._member` | `selectinload(TeamMember.iteration).selectinload` | 161 |
-| external_call | `CapacityAdjustmentService._member` | `selectinload` | 161 |
-| unresolved_call | `CapacityAdjustmentService.list_adjustments` | `select(adjustment).where` | 172 |
+| unresolved_call | `CapacityAdjustmentService._member` | `(await self.db.execute(select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where(TeamMember.id == member_id))).scalar_one_or_none` | 176 |
+| unresolved_call | `CapacityAdjustmentService._member` | `self.db.execute` | 176 |
+| unresolved_call | `CapacityAdjustmentService._member` | `select(TeamMember).options(selectinload(TeamMember.iteration).selectinload(Iteration.calendar)).where` | 177 |
+| unresolved_call | `CapacityAdjustmentService._member` | `select(TeamMember).options` | 177 |
+| external_call | `CapacityAdjustmentService._member` | `select` | 177 |
+| unresolved_call | `CapacityAdjustmentService._member` | `selectinload(TeamMember.iteration).selectinload` | 177 |
+| external_call | `CapacityAdjustmentService._member` | `selectinload` | 177 |
+| unresolved_call | `CapacityAdjustmentService.list_adjustments` | `select(adjustment).where` | 188 |
 | step_limit | `list_capacity_adjustments` | `first 12 steps` | 0 |
 
 ## Behavior

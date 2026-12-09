@@ -85,6 +85,7 @@ flowchart LR
     n6 --> n1
     n6 --> n2
     n6 --> n3
+    n6 --> n5
     n7 --> n0
     n7 --> n1
     n7 --> n2
@@ -111,7 +112,7 @@ flowchart LR
     n10 --> n4
     n10 --> n6
     n10 --> n8
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/config.md"
     click n2 "../modules/models_agent.md"
     click n3 "../modules/team_member.md"
@@ -132,7 +133,7 @@ flowchart LR
 | Inbound | [iteration_service](../modules/iteration_service.md) |
 | Inbound | [quota_planning](../modules/quota_planning.md) |
 | Inbound | [test_agent_dispatchability](../modules/test_agent_dispatchability.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [team_member](../modules/team_member.md) |

@@ -1,6 +1,6 @@
 # AgentPermissionError
 
-**Location:** `backend/app/services/agent_service.py:81`
+**Location:** `backend/app/services/agent_service.py:83`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [agent_service](../modules/agent_service.md)
@@ -29,15 +29,15 @@ flowchart LR
     n4["get_execution_usage_summary (backend/app/mcp_agent_tools.py)"]
     n5["_admin_read_context (backend/app/mcp_server.py)"]
     n6["_require_scope_requirement (backend/app/mcp_server.py)"]
-    n7["backend/app/routers/agent.py"]
-    n8["backend/app/routers/agent_planning.py"]
-    n9["AgentModelCatalogService._execute (backend/app/services/agent_model_catalog_service.py)"]
-    n10["AgentModelCatalogService._require_read (backend/app/services/agent_model_catalog_service.py)"]
-    n11["AgentPlanningService._execute (backend/app/services/agent_planning_service.py)"]
-    n12["AgentRoutingService._require_assessment_write (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService._require_read (backend/app/services/agent_routing_service.py)"]
-    n14["AgentRoutingService.preview_task_routing (backend/app/services/agent_routing_service.py)"]
-    n15["AgentRoutingService.validate_assignment_selection (backend/app/services/agent_routing_service.py)"]
+    n7["_refuse_structured (backend/app/routers/agent.py)"]
+    n8["require_agent_scopes (backend/app/routers/agent.py)"]
+    n9["require_agent_write (backend/app/routers/agent.py)"]
+    n10["backend/app/routers/agent_planning.py"]
+    n11["AgentModelCatalogService._execute (backend/app/services/agent_model_catalog_service.py)"]
+    n12["AgentModelCatalogService._require_read (backend/app/services/agent_model_catalog_service.py)"]
+    n13["AgentPlanningService._execute (backend/app/services/agent_planning_service.py)"]
+    n14["AgentRoutingService._require_assessment_write (backend/app/services/agent_routing_service.py)"]
+    n15["AgentRoutingService._require_read (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,12 +60,12 @@ flowchart LR
     click n5 "../modules/mcp_server.md"
     click n6 "../modules/mcp_server.md"
     click n7 "../modules/routers_agent.md"
-    click n8 "../modules/routers_agent_planning.md"
-    click n9 "../modules/agent_model_catalog_service.md"
-    click n10 "../modules/agent_model_catalog_service.md"
-    click n11 "../modules/agent_planning_service.md"
-    click n12 "../modules/agent_routing_service.md"
-    click n13 "../modules/agent_routing_service.md"
+    click n8 "../modules/routers_agent.md"
+    click n9 "../modules/routers_agent.md"
+    click n10 "../modules/routers_agent_planning.md"
+    click n11 "../modules/agent_model_catalog_service.md"
+    click n12 "../modules/agent_model_catalog_service.md"
+    click n13 "../modules/agent_planning_service.md"
     click n14 "../modules/agent_routing_service.md"
     click n15 "../modules/agent_routing_service.md"
 ```
@@ -91,14 +91,14 @@ flowchart LR
 | `get_execution_usage_summary` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_admin_read_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_require_scope_requirement` | call | [mcp_server](../modules/mcp_server.md) | 1 |
-| `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
+| `_refuse_structured` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `require_agent_scopes` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `require_agent_write` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `agent_planning` | import | [routers_agent_planning](../modules/routers_agent_planning.md) | — |
 | `AgentModelCatalogService._execute` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `AgentModelCatalogService._require_read` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `AgentPlanningService._execute` | call | [agent_planning_service](../modules/agent_planning_service.md) | 1 |
 | `AgentRoutingService._require_assessment_write` | call | [agent_routing_service](../modules/agent_routing_service.md) | 2 |
 | `AgentRoutingService._require_read` | call | [agent_routing_service](../modules/agent_routing_service.md) | 1 |
-| `AgentRoutingService.preview_task_routing` | call | [agent_routing_service](../modules/agent_routing_service.md) | 1 |
-| `AgentRoutingService.validate_assignment_selection` | call | [agent_routing_service](../modules/agent_routing_service.md) | 1 |
 
-> References: showing 12 of 53 logical references; 41 omitted by the 12-row generated summary limit.
+> References: showing 12 of 55 logical references; 43 omitted by the 12-row generated summary limit.

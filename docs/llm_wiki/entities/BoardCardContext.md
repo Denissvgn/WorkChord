@@ -1,19 +1,20 @@
 # BoardCardContext
 
-**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx:16`
+**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx:17`
 **Kind:** Interface
 **Bases:** —
 **Module:** [KanbanCard](../modules/KanbanCard.md)
 
 ## Description
 
-What a card needs beyond its task: the task map the state chip reads, shared by every card on the board.
+What a card needs beyond its task, shared by every card on the board.
 
 ## Attributes
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `taskMap` | `Map<number, Task>` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -38,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [KanbanCard](../modules/KanbanCard.md) | 0 | `taskMap` |
+| [KanbanCard](../modules/KanbanCard.md) | 0 | `readOnlyReason`, `taskMap` |
 
 ### References
 

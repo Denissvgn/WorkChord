@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_capabilities_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 22 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 25 more
 
 **Complete modules touched:**
 
@@ -14,8 +14,9 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -25,7 +26,9 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -51,23 +54,23 @@ sequenceDiagram
     participant p9 as AgentTeamSetupService.readiness_gate
     participant p10 as _agent_context
     participant p11 as _agent_skill_bundle_service
-    participant p12 as get_settings
-    participant p13 as AgentTeamSetupService.membership_boundary
-    participant p14 as AgentTeamSetupService._whole_team_readiness
-    participant p15 as command_transaction
-    participant p16 as _authenticate_agent_key
-    participant p17 as _require_scope_requirement
-    participant p18 as IdentityService.actor_context
-    participant p19 as AgentTeamSetupService._project_allows
-    participant p20 as AgentRoutingTopologyReadiness.unavailable
-    participant p21 as AgentRoutingTopologyReadiness.ready
-    participant p22 as require_scope
-    participant p23 as AgentRoutingTopologyReadiness.not_ready
-    participant p24 as AgentService.authenticate
-    participant p25 as require_identity_writes
-    participant p26 as process_reactivation_checks
-    participant p27 as AgentTeamSetupService._status_for_topology
-    participant p28 as IdentityService.context
+    participant p12 as db_project_access_notice
+    participant p13 as _structured_tool_error
+    participant p14 as get_settings
+    participant p15 as project_access_notice
+    participant p16 as AgentTeamSetupService.membership_boundary
+    participant p17 as AgentTeamSetupService._whole_team_readiness
+    participant p18 as command_transaction
+    participant p19 as _authenticate_agent_key
+    participant p20 as _require_scope_requirement
+    participant p21 as IdentityService.actor_context
+    participant p22 as AgentTeamSetupService._project_allows
+    participant p23 as AgentRoutingTopologyReadiness.unavailable
+    participant p24 as with_next_step
+    participant p25 as AgentRoutingTopologyReadiness.ready
+    participant p26 as require_scope
+    participant p27 as AgentRoutingTopologyReadiness.not_ready
+    participant p28 as AgentService.authenticate
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as (…).status
     p0->>p1: _json_resource
@@ -81,30 +84,30 @@ sequenceDiagram
     p5->>p9: AgentTeamSetupService.readiness_gate
     p3->>p10: _agent_context
     p7->>p11: _agent_skill_bundle_service
-    p8->>p12: get_settings
-    p9->>p13: AgentTeamSetupService.membership_boundary
-    p9->>p14: AgentTeamSetupService._whole_team_readiness
-    p10->>p15: command_transaction
-    p10->>p16: _authenticate_agent_key
-    p10->>p17: _require_scope_requirement
-    p10->>p18: IdentityService.actor_context
-    p9->>p19: AgentTeamSetupService._project_allows
-    p9->>p20: AgentRoutingTopologyReadiness.unavailable
-    p14->>p21: AgentRoutingTopologyReadiness.ready
-    p17->>p22: require_scope
-    p14->>p23: AgentRoutingTopologyReadiness.not_ready
-    p16->>p24: AgentService.authenticate
-    p18->>p25: require_identity_writes
-    p15->>p26: process_reactivation_checks
-    p13->>p27: AgentTeamSetupService._status_for_topology
-    p18->>p28: IdentityService.context
+    p3->>p12: db_project_access_notice
+    p3->>p13: _structured_tool_error
+    p8->>p14: get_settings
+    p12->>p15: project_access_notice
+    p9->>p16: AgentTeamSetupService.membership_boundary
+    p9->>p17: AgentTeamSetupService._whole_team_readiness
+    p10->>p18: command_transaction
+    p10->>p19: _authenticate_agent_key
+    p10->>p20: _require_scope_requirement
+    p10->>p21: IdentityService.actor_context
+    p9->>p22: AgentTeamSetupService._project_allows
+    p9->>p23: AgentRoutingTopologyReadiness.unavailable
+    p15->>p24: with_next_step
+    p17->>p25: AgentRoutingTopologyReadiness.ready
+    p20->>p26: require_scope
+    p17->>p27: AgentRoutingTopologyReadiness.not_ready
+    p19->>p28: AgentService.authenticate
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p2-->>p30: (…).status
 ```
 
-> Call sequence diagram shows 30 of 480 interactions; 450 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 500 interactions; 470 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 144 (143 omitted); unresolved 1 of 189 (188 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 150 (149 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +121,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 111 groups; 103 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 124 groups; 116 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +134,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 148; effect analysis evaluated: 96, partial: 3, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 159; effect analysis evaluated: 107, partial: 3, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 99 source steps with known totals: observed: 462, emitted: 431, omitted: 31. Unavailable totals are excluded.
+Collector observations for 110 source steps with known totals: observed: 505, emitted: 473, omitted: 32. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -209,9 +212,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_capabilities_resource | _json_resource | 3095 | `_json_resource(None, ...)` |
-| _json_resource | _tool_call | 448 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_capabilities_resource | _json_resource | 3138 | `_json_resource(None, ...)` |
+| _json_resource | _tool_call | 471 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| patch_planning_task | service.patch_task | 402 | `service.patch_task(task_id, actor, data, command=command)` |
-| patch_planning_task | _handle_agent_error | 409 | `_handle_agent_error(exc)` |
+| patch_planning_task | service.patch_task | 412 | `service.patch_task(task_id, actor, data, command=command)` |
+| patch_planning_task | _handle_agent_error | 419 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `patch_planning_task` | `service.patch_task` | 402 |
+| unresolved_call | `patch_planning_task` | `service.patch_task` | 412 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

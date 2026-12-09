@@ -47,6 +47,7 @@ flowchart LR
     n2 --> n3
     n3 --> n0
     n3 --> n1
+    n3 --> n4
     n3 --> n6
     n3 --> n7
     n6 --> n0
@@ -66,7 +67,7 @@ flowchart LR
     n8 --> n5
     n8 --> n6
     n8 --> n7
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/app_main.md"
     click n3 "../modules/mcp_server.md"
@@ -81,7 +82,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [app_main](../modules/app_main.md) |
 | Outbound | [mcp_server](../modules/mcp_server.md) |
@@ -114,3 +115,4 @@ flowchart LR
 | `test_each_envelope_carries_the_same_next_step_over_rest_and_mcp` | `(code)` | `@pytest.mark.parametrize('code', sorted(NEXT_STEPS))` | — |
 | `test_a_code_without_an_entry_and_an_explicit_next_step_are_left_alone` | `()` | — | — |
 | `test_the_rollout_refusal_keeps_its_readiness_detail_and_gains_the_next_step` | `()` | — | — |
+| `test_identity_migration_refusal_names_the_repairs_only_step` | `()` | — | — |

@@ -1,6 +1,6 @@
 # TaskBulkOutcome
 
-**Location:** `frontend/src/types/task.ts:367`
+**Location:** `frontend/src/types/task.ts:398`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

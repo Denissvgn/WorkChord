@@ -1,6 +1,6 @@
 # FrontendTriageService
 
-**Location:** `frontend/src/services/triageService.ts:47`
+**Location:** `frontend/src/services/triageService.ts:50`
 **Kind:** Interface
 **Bases:** —
 **Module:** [triageService](../modules/triageService.md)

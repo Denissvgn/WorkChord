@@ -2,11 +2,11 @@
 
 **Entry point:** `task_replacement` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [manual_provenance_service](../modules/manual_provenance_service.md), [query_limits](../modules/query_limits.md), and 5 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [manual_provenance_service](../modules/manual_provenance_service.md), [query_limits](../modules/query_limits.md), and 5 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [query_limits](../modules/query_limits.md)
@@ -86,22 +86,22 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/task…askReplacementService.get)(...)
 ```
 
-> Call sequence diagram shows 30 of 146 interactions; 116 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 148 interactions; 118 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 40 (39 omitted); unresolved 1 of 54 (53 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 41 (40 omitted); unresolved 1 of 55 (54 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
-| `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 12 | - | unresolved | 1 |
-| `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 12 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 17 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 17 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/task_replacement_service.py:replaced_by` | 25 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 26 | - | unresolved | 1 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 3 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
+| `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 14 | - | unresolved | 1 |
+| `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 14 | - | external | 3 |
+| `backend/app/authority.py:require_project` | 19 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/task_replacement_service.py:replaced_by` | 27 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 28 | - | unresolved | 1 |
 > Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -117,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 53; effect analysis evaluated: 42, partial: 4, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 46 source steps with known totals: observed: 263, emitted: 254, omitted: 9. Unavailable totals are excluded.
+Collector observations for 46 source steps with known totals: observed: 264, emitted: 255, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -126,7 +126,9 @@ Collector observations for 46 source steps with known totals: observed: 263, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `task_replacement` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -135,8 +137,6 @@ Collector observations for 46 source steps with known totals: observed: 263, emi
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskReplacementService.get` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 
 ```mermaid
 flowchart LR
@@ -147,25 +147,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str"]
     s11["11. HTTPException"]
-    s12["12. TaskReplacementService.get"]
+    s12["12. str"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"TaskReplacementService.get(task_id)"| s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/task_replacement_service.md"
 ```
 
 ### Step data
@@ -173,7 +172,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `task_replacement` | `task_id: int`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -182,24 +183,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `TaskReplacementService.get` | `task_id` | `Task`, `self.db`, `self.db` | - | `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_replacement | domain_result | 383 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_replacement | TaskReplacementService.get | 383 | `TaskReplacementService(db).get(task_id)` |
+| task_replacement | domain_result | 407 | `domain_result(...)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 69 | `str(exc)` |
 
 ### Boundary effects
 
@@ -209,13 +208,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `task_replacement` | `first 12 steps` | 0 |
 | truncated_flow | `task_replacement` | `depth limit` | 0 |
 

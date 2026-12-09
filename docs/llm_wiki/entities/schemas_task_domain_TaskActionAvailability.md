@@ -16,6 +16,8 @@ _Auto-generated from `TaskActionAvailability` in `backend/app/schemas/task_domai
 | `action` | `str` | `action` | Yes | No | — | — | — | — |
 | `allowed` | `bool` | `allowed` | Yes | No | — | — | — | — |
 | `blockers` | `list[TaskActionBlocker]` | `blockers` | No | No | factory: `list` | — | — | — |
+| `holds_for_merge` | `bool` | `holds_for_merge` | No | No | `False` | — | — | accept_review only: the delivery pull request is not verified as merged, so accepting records accepted, awaiting merge; the task stays Implemented and closes when the merge is verified. |
+| `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | accept_review only, with holds_for_merge: why the delivery merge is not verified yet. |
 
 ## Methods
 
@@ -42,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task_domain](../modules/schemas_task_domain.md) | 0 | `action`, `allowed`, `blockers` |
+| [schemas_task_domain](../modules/schemas_task_domain.md) | 0 | `action`, `allowed`, `blockers`, `holds_for_merge`, `merge_hold` |
 
 ### Structure
 

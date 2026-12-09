@@ -1,6 +1,6 @@
 # DuplicateSuggestionGroupProps
 
-**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:80`
+**Location:** `frontend/src/components/triage/TriageSuggestions.tsx:86`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TriageSuggestions](../modules/TriageSuggestions.md)
@@ -18,6 +18,7 @@ _Auto-generated from `DuplicateSuggestionGroupProps` in `frontend/src/components
 | `projectsById` | `Record<number, string>` | Yes | — | — |
 | `iterationsById` | `Record<number, string>` | Yes | — | — |
 | `onMarkSuggestion` | `(suggestion: TriageDuplicateSuggestion) => void` | Yes | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -32,4 +33,4 @@ _Auto-generated from `DuplicateSuggestionGroupProps` in `frontend/src/components
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `iterationsById`, `onMarkSuggestion`, `projectsById`, `suggestions`, `title` |
+| [TriageSuggestions](../modules/TriageSuggestions.md) | 0 | `iterationsById`, `onMarkSuggestion`, `projectsById`, `readOnlyReason`, `suggestions`, `title` |

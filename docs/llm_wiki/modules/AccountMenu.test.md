@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/features/identity/AccountMenu.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `team`, `topBarMocks`, `localWorkspace` |
-| Module calls | `service = hoisted`, `mock`, `team = hoisted`, `mock`, `topBarMocks = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `team = hoisted`, `mock`, `topBarMocks = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe`, `describe` |
 
 ## Local dependency map
 

@@ -14,7 +14,7 @@ _Auto-generated from `SchedulingRulesResponse` in `frontend/src/types/scheduling
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `rules` | `SchedulingRules` | Yes | — | — |
-| `source` | `'yaml' \| 'database' \| 'defaults'` | Yes | — | — |
+| `source` | `'database' \| 'database_invalid' \| 'defaults'` | Yes | — | — |
 
 ## Methods
 

@@ -1,22 +1,22 @@
 # DeliveryDependencyService_reconcile
 
 **Entry point:** `delivery_dependency_service.DeliveryDependencyService.reconcile`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [task_brief_service](../modules/task_brief_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [task_brief_service](../modules/task_brief_service.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.internal_authority`
+1. `app_authority.internal_authority`
 2. `commands.PlanningConflict`
-3. `authority.internal_authority`
-4. `authority.internal_authority`
+3. `app_authority.internal_authority`
+4. `app_authority.internal_authority`
 5. `task_service.TaskService.reserve_task_version`
 6. `task_service.TaskService`
 7. `task_brief_service.clear_execution_evidence`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [task_brief_service](../modules/task_brief_service.md)

@@ -2,12 +2,12 @@
 
 **Entry point:** `formalize_task_draft` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -88,10 +88,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/identity_service.py:local_work_profile` | 10 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 10 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 11 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:local_work_profile` | 10 | - | unresolved | 1 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 7 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 7 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/identity_service.py:require_identity_writes` | 20 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 7 | - | unresolved | 2 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -161,7 +161,7 @@ flowchart LR
     click s4 "../modules/routers_llm.md"
     click s7 "../modules/identity_service.md"
     click s10 "../modules/identity_service.md"
-    click s11 "../modules/authority.md"
+    click s11 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -189,23 +189,23 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| formalize_task_draft | data.title.strip | 172 | `data.title.strip(data not statically known)` |
-| formalize_task_draft | HTTPException | 174 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title is required')` |
-| formalize_task_draft | _record_authoring_call | 179 | `_record_authoring_call(db, 'formalize_draft')` |
-| _record_authoring_call | db.rollback | 54 | `db.rollback(data not statically known)` |
-| _record_authoring_call | db.info.get (backend/app/routers/llm.py:_record_authoring_call) | 55 | `db.info.get('authority')` |
-| _record_authoring_call | acting_principal_id | 56 | `acting_principal_id(db)` |
+| formalize_task_draft | data.title.strip | 173 | `data.title.strip(data not statically known)` |
+| formalize_task_draft | HTTPException | 175 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title is required')` |
+| formalize_task_draft | _record_authoring_call | 180 | `_record_authoring_call(db, 'formalize_draft')` |
+| _record_authoring_call | db.rollback | 55 | `db.rollback(data not statically known)` |
+| _record_authoring_call | db.info.get (backend/app/routers/llm.py:_record_authoring_call) | 56 | `db.info.get('authority')` |
+| _record_authoring_call | acting_principal_id | 57 | `acting_principal_id(db)` |
 | acting_principal_id | db.info.get (backend/app/services/iden…ice.py:acting_principal_id) | 78 | `db.info.get('authority')` |
 | acting_principal_id | getattr | 80 | `getattr(authority, 'principal_id', None)` |
 | acting_principal_id | local_work_profile | 83 | `local_work_profile(db, authority.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 160 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `_record_authoring_call` | 58 |
+| mutation | `db.add` | `_record_authoring_call` | 59 |
 | mutation | `db.add` | `acting_principal_id` | 99 |
 | mutation | `db.add` | `acting_principal_id` | 101 |
 
@@ -213,13 +213,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `formalize_task_draft` | `data.title.strip` | 172 |
-| external_call | `formalize_task_draft` | `HTTPException` | 174 |
-| unresolved_call | `_record_authoring_call` | `db.rollback` | 54 |
-| unresolved_call | `_record_authoring_call` | `db.info.get` | 55 |
+| unresolved_call | `formalize_task_draft` | `data.title.strip` | 173 |
+| external_call | `formalize_task_draft` | `HTTPException` | 175 |
+| unresolved_call | `_record_authoring_call` | `db.rollback` | 55 |
+| unresolved_call | `_record_authoring_call` | `db.info.get` | 56 |
 | unresolved_call | `acting_principal_id` | `db.info.get` | 78 |
 | external_call | `acting_principal_id` | `getattr` | 80 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | step_limit | `formalize_task_draft` | `first 12 steps` | 0 |
 
 ## Behavior

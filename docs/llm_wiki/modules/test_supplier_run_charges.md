@@ -19,14 +19,14 @@ Each agent run changes its supplier account's quota once: estimates, measurement
 | `app.schemas.agent` | `AgentRunCreate` |
 | `app.schemas.execution_usage` | `ExecutionUsageWrite`, `UsagePricingBasis` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierCorrectionCreate` |
-| `app.services` | `execution_usage_service`, `supplier_quota_service`, `supplier_run_service` |
+| `app.services` | `agent_service`, `execution_usage_service`, `supplier_quota_service`, `supplier_run_service` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.execution_usage_service` | `ExecutionUsageService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_quota_service` | `SupplierQuotaService` |
 | `app.services.supplier_run_service` | `SupplierRunService`, `card_estimate`, `linked_model_card` |
 | `app.services.upgrade_service` | `alembic_config` |
-| `app.utils.time` | `as_utc`, `utc_now` |
+| `app.utils.time` | `as_utc` |
 | `asyncio` | `asyncio` |
 | `datetime` | `datetime`, `timedelta` |
 | `decimal` | `Decimal` |
@@ -71,7 +71,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `clock` | `(monkeypatch)` | `@pytest.fixture` | — |
+| `clock` | `(monkeypatch, frozen_clock)` | `@pytest.fixture` | — |
 | `_grant` | *(async)* `(factory, scenario)` | — | — |
 | `_start` | *(async)* `(factory, actor_id, task_id, started_at)` | — | A run as begin creates it, followed by the supplier hook begin calls. |
 | `_end` | *(async)* `(factory, run_id, ended_at, status = 'succeeded')` | — | — |

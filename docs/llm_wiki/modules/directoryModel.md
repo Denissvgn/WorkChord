@@ -21,7 +21,7 @@ Shared helpers other code must reuse: `actorIdentityLabel` and `rosterActorLabel
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `profileBeneath`, `reasoningTierLabel`, `rosterActorLabel`, `rowProfileName`, `statusKnown` |
+| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `HeldRole`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `actorShortLabel`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionKey`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `heldRoles`, `indexTeamStatus`, `modelKey`, `modelName`, `profileBeneath`, `reasoningTierLabel`, `rosterActorLabel`, `rowProfileName`, `sameForAllActors`, `statusKnown` |
 | Constants | `CONTACT_WINDOW_MS`, `ROLE_ORDER`, `ACTOR_ROLES`, `MODE_ROLES`, `CONNECTION_RANK`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `REASONING_TIER_BANDS`, `UNKNOWN_STATUS` |
 
 ## Local dependency map
@@ -57,6 +57,7 @@ flowchart LR
 | [DirectoryActor](../entities/DirectoryActor.md) | Interface | 60 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
 | [DirectoryRow](../entities/DirectoryRow.md) | Interface | 73 | — | — |
 | [ActorIdentity](../entities/ActorIdentity.md) | Interface | 174 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
+| [HeldRole](../entities/HeldRole.md) | Interface | 256 | — | One role held on a row, with every actor that holds it; a PM is grouped by whether it is the current PM. |
 | [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 9 | `'person' \| 'agent' \| 'hybrid'` | What a row is, from its profile's kind: a hybrid profile is a hybrid whether or not its agent is linked and |
 | [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 10 | `'pm' \| 'worker' \| 'reviewer'` | — |
 | [RosterContact](../entities/RosterContact.md) | Type alias | 16 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'waiting' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
@@ -84,4 +85,9 @@ flowchart LR
 | `agentStatus` | `(actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null) -> AgentStatus` | — | The only place a model or connection is read for the directory. The connection comes from the team |
 | `statusKnown` | `(status: AgentStatus \| null) -> status is AgentStatus` | — | True when a status was read from the roster rather than left Unknown. |
 | `distinctRole` | `(row: DirectoryRow, entry: DirectoryActor) -> DirectoryRole \| null` | — | The role that tells this actor apart within its row, or null when it has none or shares it with another actor. |
+| `actorShortLabel` | `(row: DirectoryRow, entry: DirectoryActor) -> { role: DirectoryRole } \| { name: string }` | — | What tells this actor apart within its row, kept short: its role when no other actor shares it, otherwise its |
+| `heldRoles` | `(row: DirectoryRow) -> HeldRole[]` | — | The roles held on a row, each once and in role order, so two Workers on one profile read as one Worker line with a count. |
+| `modelKey` | `(status: AgentStatus)` | — | What a model cell shows, as a value two statuses can be compared by. |
+| `connectionKey` | `(status: AgentStatus)` | — | What a connection cell shows, its state and any runtime identity condition, as a value two statuses can be compared by. |
+| `sameForAllActors` | `(row: DirectoryRow, key: (status: AgentStatus) => string)` | — | Whether every actor of a row shows the same value, so the row can show that value once for all of them. |
 | `buildDirectory` | `(profiles: TeamMemberProfile[], roster: AgentActorRosterItem[], rosterState: RosterState, now: number = Date.now(), team: TeamStatusIndex = null) -> DirectoryRow[]` | — | One list of everyone who can do work. A profile is an agent when its kind says so or when an |

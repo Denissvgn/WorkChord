@@ -1,6 +1,6 @@
 # TaskBatchUpdateItem
 
-**Location:** `backend/app/schemas/task.py:490`
+**Location:** `backend/app/schemas/task.py:515`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -31,12 +31,15 @@ flowchart LR
     n1["BaseModel"]
     n2["backend/app/schemas/gantt.py"]
     n3["test_batch_that_changes_a_fenced_task_prerequisite_ends_the_fence (backend/tests/test_planning_only_edit_fence.py)"]
+    n4["test_every_update_schema_refuses_a_scheduler_date_with_the_schedule_route (backend/tests/test_task_update_scheduler_dates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_task.md"
     click n2 "../modules/schemas_gantt.md"
     click n3 "../modules/test_planning_only_edit_fence.md"
+    click n4 "../modules/test_task_update_scheduler_dates.md"
 ```
 
 ### Summary
@@ -57,3 +60,4 @@ flowchart LR
 |---|---|---|---:|
 | `gantt` | import | [schemas_gantt](../modules/schemas_gantt.md) | — |
 | `test_batch_that_changes_a_fenced_task_prerequisite_ends_the_fence` | call | [test_planning_only_edit_fence](../modules/test_planning_only_edit_fence.md) | 2 |
+| `test_every_update_schema_refuses_a_scheduler_date_with_the_schedule_route` | type_reference | [test_task_update_scheduler_dates](../modules/test_task_update_scheduler_dates.md) | — |

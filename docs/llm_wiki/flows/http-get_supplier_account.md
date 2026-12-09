@@ -2,11 +2,11 @@
 
 **Entry point:** `get_supplier_account` (`http`)
 **Source:** [supplier_accounts](../modules/supplier_accounts.md)
-**Modules touched:** [authority](../modules/authority.md), [supplier_accounts](../modules/supplier_accounts.md), [supplier_limit_service](../modules/supplier_limit_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [supplier_accounts](../modules/supplier_accounts.md), [supplier_limit_service](../modules/supplier_limit_service.md), and 3 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [supplier_accounts](../modules/supplier_accounts.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -163,7 +163,7 @@ flowchart LR
     s5 -. "mutation windows.append" .-> b0
     click s1 "../modules/supplier_accounts.md"
     click s2 "../modules/supplier_quota_service.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s5 "../modules/supplier_quota_service.md"
     click s6 "../modules/time.md"
     click s9 "../modules/time.md"
@@ -193,29 +193,29 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_supplier_account | SupplierQuotaService.get_account | 113 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
-| SupplierQuotaService.get_account | internal_authority | 414 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 415 | `self.account_view(..., access=access)` |
-| SupplierQuotaService.account_view | as_utc | 334 | `as_utc(...)` |
+| get_supplier_account | SupplierQuotaService.get_account | 129 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
+| SupplierQuotaService.get_account | internal_authority | 436 | `internal_authority(self.db)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 437 | `self.account_view(..., access=access)` |
+| SupplierQuotaService.account_view | as_utc | 356 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| SupplierQuotaService.account_view | utc_now | 334 | `utc_now(data not statically known)` |
+| SupplierQuotaService.account_view | utc_now | 356 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| SupplierQuotaService.account_view | SupplierQuotaService._windows | 340 | `self._windows(account.id)` |
-| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 235 | `list(...)` |
+| SupplierQuotaService.account_view | SupplierQuotaService._windows | 362 | `self._windows(account.id)` |
+| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 257 | `list(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 342 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 364 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | external_call | `utc_now` | `datetime.now` | 13 |

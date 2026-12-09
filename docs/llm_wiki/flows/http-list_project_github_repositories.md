@@ -2,11 +2,11 @@
 
 **Entry point:** `list_project_github_repositories` (`http`)
 **Source:** [routers_github](../modules/routers_github.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [language_service](../modules/language_service.md), [project_github_repository_service](../modules/project_github_repository_service.md), and 3 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [language_service](../modules/language_service.md), and 4 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [language_service](../modules/language_service.md)
 - [project_github_repository_service](../modules/project_github_repository_service.md)
@@ -93,7 +93,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_project` | 6 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 6 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 6 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/project_github_repository_service.py:ProjectGitHubRepositoryService.list_for_project` | 2 | - | unresolved | 4 |
 | `backend/app/services/project_github_repository_service.py:ProjectGitHubRepositoryService.list_for_project` | 2 | - | external | 1 |
 | `backend/app/services/language_service.py:normalize_language` | 21 | - | unresolved | 2 |
@@ -162,11 +162,11 @@ flowchart LR
     s6 -->|"AuthorityError(data not statically known)"| s12
     click s1 "../modules/routers_github.md"
     click s2 "../modules/project_github_repository_service.md"
-    click s6 "../modules/authority.md"
+    click s6 "../modules/app_authority.md"
     click s8 "../modules/config.md"
     click s9 "../modules/config.md"
-    click s10 "../modules/authority.md"
-    click s12 "../modules/authority.md"
+    click s10 "../modules/app_authority.md"
+    click s12 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -195,12 +195,12 @@ flowchart LR
 | ProjectGitHubRepositoryService.list_for_project | select(…).where (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id).where(...)` |
 | ProjectGitHubRepositoryService.list_for_project | select (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id)` |
 | ProjectGitHubRepositoryService.list_for_project | require_project | 34 | `require_project(self.db, project_id, 'read')` |
-| require_project | db.info.get | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
 
 ### Boundary effects
 
@@ -213,8 +213,8 @@ flowchart LR
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `self.db.scalar` | 32 |
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `select(Project.id).where` | 32 |
 | external_call | `ProjectGitHubRepositoryService.list_for_project` | `select` | 32 |
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
 | step_limit | `list_project_github_repositories` | `first 12 steps` | 0 |
 | truncated_flow | `list_project_github_repositories` | `depth limit` | 0 |
 

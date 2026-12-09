@@ -9,9 +9,9 @@
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_database](../modules/app_database.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -78,13 +78,13 @@ sequenceDiagram
     participant p19 as AgentTeamSetupService._select_status_topology
     participant p20 as AgentTeamSetupService._require_operator
     participant p21 as parse_agent_team_master
-    participant p22 as AgentTeamSetupService._account_ack_attempt
-    participant p23 as AgentTeamSetupService._skill_catalog
-    participant p24 as AgentTeamSetupService._topology_identity_mismatch
-    participant p25 as AgentTeamSetupService._current_snapshot
-    participant p26 as AgentTeamSetupService._absent_steps
-    participant p27 as AgentTeamSetupService._apply_request_digest
-    participant p28 as reconcile_agent_team_master
+    participant p22 as AgentTeamSetupService._require_workspace_operator_role
+    participant p23 as AgentTeamSetupService._account_ack_attempt
+    participant p24 as AgentTeamSetupService._skill_catalog
+    participant p25 as AgentTeamSetupService._topology_identity_mismatch
+    participant p26 as AgentTeamSetupService._current_snapshot
+    participant p27 as AgentTeamSetupService._absent_steps
+    participant p28 as AgentTeamSetupService._apply_request_digest
     participant p29 as SystemExit
     participant p30 as parser.add_argument
     p0->>p1: _main
@@ -108,20 +108,20 @@ sequenceDiagram
     p11->>p19: AgentTeamSetupService._select_status_topology
     p13->>p20: AgentTeamSetupService._require_operator
     p13->>p21: parse_agent_team_master
-    p16->>p22: AgentTeamSetupService._account_ack_attempt
-    p11->>p23: AgentTeamSetupService._skill_catalog
-    p13->>p24: AgentTeamSetupService._topology_identity_mismatch
-    p13->>p25: AgentTeamSetupService._current_snapshot
-    p15->>p26: AgentTeamSetupService._absent_steps
-    p14->>p27: AgentTeamSetupService._apply_request_digest
-    p13->>p28: reconcile_agent_team_master
+    p14->>p22: AgentTeamSetupService._require_workspace_operator_role
+    p16->>p23: AgentTeamSetupService._account_ack_attempt
+    p11->>p24: AgentTeamSetupService._skill_catalog
+    p13->>p25: AgentTeamSetupService._topology_identity_mismatch
+    p13->>p26: AgentTeamSetupService._current_snapshot
+    p15->>p27: AgentTeamSetupService._absent_steps
+    p14->>p28: AgentTeamSetupService._apply_request_digest
     p0-->>p29: SystemExit(asyncio.run(...))
     p1-->>p30: parser.add_argument('command', choices=[...])
 ```
 
-> Call sequence diagram shows 30 of 775 interactions; 745 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 827 interactions; 797 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 191 (190 omitted); unresolved 1 of 307 (306 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 201 (200 omitted); unresolved 1 of 327 (326 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 2 |
-> Omission summary shows 8 of 148 groups; 140 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 156 groups; 148 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +148,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 278; effect analysis evaluated: 158, partial: 19, unavailable: 101. Counts include steps omitted from the displayed trace.
+Source steps: 300; effect analysis evaluated: 173, partial: 21, unavailable: 106. Counts include steps omitted from the displayed trace.
 
-Collector observations for 177 source steps with known totals: observed: 1161, emitted: 980, omitted: 181. Unavailable totals are excluded.
+Collector observations for 194 source steps with known totals: observed: 1271, emitted: 1067, omitted: 204. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

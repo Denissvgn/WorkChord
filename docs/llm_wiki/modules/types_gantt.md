@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/types/gantt.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AssigneeIdleDays`, `CapacityIssue`, `CapacityIssueIteration`, `DateRule`, `ExplainScheduleDetailLevel`, `ExplainScheduleRequest`, `ExplainScheduleResponse`, `GanttResponse`, `GanttTask`, `IdleGap`, `IdleReason`, `InvertedDependency`, `KeptDatesTask`, `ScheduleDecisionExplanation`, `SchedulePreviewResponse`, `ScheduleResult`, `SchedulingDecision`, `UnscheduledReason`, `UnscheduledTask`, `WaitingOnTask`, `WorkloadAnalysis`, `WorkloadIssue` |
+| Exports | `AssigneeIdleDays`, `CapacityIssue`, `CapacityIssueIteration`, `CapacityIssueTask`, `DateRule`, `ExplainScheduleDetailLevel`, `ExplainScheduleRequest`, `ExplainScheduleResponse`, `GanttResponse`, `GanttTask`, `IdleGap`, `IdleReason`, `InvertedDependency`, `KeptDatesTask`, `ScheduleDecisionExplanation`, `SchedulePreviewResponse`, `ScheduleResult`, `SchedulingDecision`, `UnscheduledReason`, `UnscheduledTask`, `WaitingOnTask`, `WorkloadAnalysis`, `WorkloadIssue` |
 
 ## Local dependency map
 
@@ -57,16 +57,17 @@ flowchart LR
 | [IdleGap](../entities/types_gantt_IdleGap.md) | Interface | 128 | — | Working days an assignee is left idle before the task that follows them on the row. |
 | [AssigneeIdleDays](../entities/types_gantt_AssigneeIdleDays.md) | Interface | 144 | — | An assignee's working days left idle inside the scheduled span, before the row's last work. |
 | [CapacityIssueIteration](../entities/CapacityIssueIteration.md) | Interface | 152 | — | An iteration that shares a person's capacity on the days in conflict. |
-| [CapacityIssue](../entities/CapacityIssue.md) | Interface | 166 | — | — |
-| [ScheduleResult](../entities/types_gantt_ScheduleResult.md) | Interface | 184 | — | — |
-| [SchedulePreviewResponse](../entities/types_gantt_SchedulePreviewResponse.md) | Interface | 197 | — | Server dry-run of sandbox edits through the real scheduler (nothing persisted). |
-| [SchedulingDecision](../entities/types_gantt_SchedulingDecision.md) | Interface | 205 | — | — |
-| [WorkloadIssue](../entities/types_gantt_WorkloadIssue.md) | Interface | 213 | — | — |
-| [ExplainScheduleRequest](../entities/types_gantt_ExplainScheduleRequest.md) | Interface | 221 | — | — |
-| [ScheduleDecisionExplanation](../entities/types_gantt_ScheduleDecisionExplanation.md) | Interface | 225 | — | — |
-| [WorkloadAnalysis](../entities/types_gantt_WorkloadAnalysis.md) | Interface | 232 | — | — |
-| [ExplainScheduleResponse](../entities/types_gantt_ExplainScheduleResponse.md) | Interface | 237 | — | — |
+| [CapacityIssueTask](../entities/CapacityIssueTask.md) | Interface | 167 | — | A task whose saved commitment holds hours on the days a commitment issue names. |
+| [CapacityIssue](../entities/CapacityIssue.md) | Interface | 178 | — | — |
+| [ScheduleResult](../entities/types_gantt_ScheduleResult.md) | Interface | 199 | — | — |
+| [SchedulePreviewResponse](../entities/types_gantt_SchedulePreviewResponse.md) | Interface | 212 | — | Server dry-run of sandbox edits through the real scheduler (nothing persisted). |
+| [SchedulingDecision](../entities/types_gantt_SchedulingDecision.md) | Interface | 220 | — | — |
+| [WorkloadIssue](../entities/types_gantt_WorkloadIssue.md) | Interface | 228 | — | — |
+| [ExplainScheduleRequest](../entities/types_gantt_ExplainScheduleRequest.md) | Interface | 236 | — | — |
+| [ScheduleDecisionExplanation](../entities/types_gantt_ScheduleDecisionExplanation.md) | Interface | 240 | — | — |
+| [WorkloadAnalysis](../entities/types_gantt_WorkloadAnalysis.md) | Interface | 247 | — | — |
+| [ExplainScheduleResponse](../entities/types_gantt_ExplainScheduleResponse.md) | Interface | 252 | — | — |
 | [UnscheduledReason](../entities/types_gantt_UnscheduledReason.md) | Type alias | 84 | <pre><code>&#39;no&#95;assignee&#39; &#124; &#39;assignee&#95;not&#95;in&#95;iteration&#39; &#124; &#39;no&#95;estimate&#39; &#124; &#39;no&#95;capacity&#39;&#10;    &#124; &#39;prerequisites&#95;pending&#39; &#124; &#39;predecessor&#95;unscheduled&#39; &#124; &#39;predecessor&#95;postponed&#39; &#124; &#39;deferred&#39; &#124; &#39;blocked&#39; &#124; &#39;not&#95;placed&#39;</code></pre> | — |
 | [DateRule](../entities/types_gantt_DateRule.md) | Type alias | 93 | `'dates_incomplete' \| 'dates_inverted' \| 'outside_iteration' \| 'before_min_start_date'` | — |
 | [IdleReason](../entities/types_gantt_IdleReason.md) | Type alias | 125 | `'waits_for_prerequisite' \| 'earliest_start' \| 'fixed_dates' \| 'uninterrupted_slot'` | — |
-| [ExplainScheduleDetailLevel](../entities/ExplainScheduleDetailLevel.md) | Type alias | 219 | `'brief' \| 'full'` | — |
+| [ExplainScheduleDetailLevel](../entities/ExplainScheduleDetailLevel.md) | Type alias | 234 | `'brief' \| 'full'` | — |

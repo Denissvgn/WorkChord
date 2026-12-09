@@ -33,7 +33,8 @@ flowchart LR
     n6["backend/app/services/supplier_run_service.py"]
     n7["backend/app/utils/time.py"]
     n8["backend/tests/test_model_cards.py"]
-    n9["backend/tests/test_supplier_run_charges.py"]
+    n9["backend/tests/test_projectless_agent_writes.py"]
+    n10["backend/tests/test_supplier_run_charges.py"]
     n1 --> n2
     n1 --> n3
     n2 --> n0
@@ -53,10 +54,15 @@ flowchart LR
     n8 --> n0
     n8 --> n2
     n8 --> n3
+    n9 --> n0
     n9 --> n2
     n9 --> n3
-    n9 --> n6
+    n9 --> n5
     n9 --> n7
+    n10 --> n2
+    n10 --> n3
+    n10 --> n6
+    n10 --> n7
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_agent.md"
@@ -66,7 +72,8 @@ flowchart LR
     click n6 "../modules/supplier_run_service.md"
     click n7 "../modules/time.md"
     click n8 "../modules/test_model_cards.md"
-    click n9 "../modules/test_supplier_run_charges.md"
+    click n9 "../modules/test_projectless_agent_writes.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Internal neighbors
@@ -78,6 +85,7 @@ flowchart LR
 | Inbound | [model_card_service](../modules/model_card_service.md) |
 | Inbound | [supplier_run_service](../modules/supplier_run_service.md) |
 | Inbound | [test_model_cards](../modules/test_model_cards.md) |
+| Inbound | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) |
 | Inbound | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
@@ -93,5 +101,5 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ModelCard](../entities/models_model_card_ModelCard.md) | 31 | `Base` | One reference card for a model, separate from routing catalog entries. |
-| [ModelCardCatalogLink](../entities/ModelCardCatalogLink.md) | 96 | `Base` | Names one routing catalog entry that a model card describes. |
+| [ModelCard](../entities/models_model_card_ModelCard.md) | 35 | `Base` | One reference card for a model, separate from routing catalog entries. |
+| [ModelCardCatalogLink](../entities/ModelCardCatalogLink.md) | 102 | `Base` | Names one routing catalog entry that a model card describes. |

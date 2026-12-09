@@ -10,11 +10,13 @@ _Auto-generated from `frontend/src/components/projects/ProjectTasksTab.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskDisplayedState` | Declaration | erased |
 | `../../utils/taskState` | `stateOf` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../tasks/GuardedTaskDrawer` | `GuardedTaskDrawer` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState`, `SectionCard`, `StatusSegmentStrip` | — | compiler-dependent |
 | `../ui/tone` | `STATE_TONE`, `STATUS_TONE` | — | compiler-dependent |
@@ -37,73 +39,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/ButtonLink.tsx"]
-    n2["frontend/src/components/projects/ProjectTasksTab.tsx"]
-    n3["frontend/src/components/projects/ProjectTaskTree.test.tsx"]
-    n4["frontend/src/components/projects/ProjectTaskTree.tsx"]
-    n5["frontend/src/components/tasks/GuardedTaskDrawer.tsx"]
-    n6["frontend/src/components/ui/index.ts"]
-    n7["frontend/src/components/ui/tone.ts"]
-    n8["frontend/src/features/scope/useScopeLink.ts"]
-    n9["frontend/src/pages/ProjectDetailPage.tsx"]
-    n10["frontend/src/types/task.ts"]
-    n11["frontend/src/utils/taskState.ts"]
-    n2 --> n0
-    n2 --> n1
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n8
-    n2 --> n10
-    n2 --> n11
-    n3 --> n2
-    n3 --> n4
-    n3 --> n10
-    n4 --> n10
-    n4 --> n11
-    n5 --> n10
-    n7 --> n10
-    n9 --> n0
-    n9 --> n2
-    n9 --> n6
-    n11 --> n10
-    click n0 "../modules/Button.md"
-    click n1 "../modules/ButtonLink.md"
-    click n2 "../modules/ProjectTasksTab.md"
-    click n3 "../modules/ProjectTaskTree.test.md"
-    click n4 "../modules/ProjectTaskTree.md"
-    click n5 "../modules/GuardedTaskDrawer.md"
-    click n6 "../modules/index.md"
-    click n7 "../modules/tone.md"
-    click n8 "../modules/useScopeLink.md"
-    click n9 "../modules/ProjectDetailPage.md"
-    click n10 "../modules/types_task.md"
-    click n11 "../modules/taskState.md"
+    n0["frontend"]
+    n1["frontend/src/components/projects/ProjectTasksTab.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/ProjectTasksTab.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [ProjectTaskTree.test](../modules/ProjectTaskTree.test.md) |
-| Inbound | [ProjectDetailPage](../modules/ProjectDetailPage.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [ButtonLink](../modules/ButtonLink.md) |
-| Outbound | [ProjectTaskTree](../modules/ProjectTaskTree.md) |
-| Outbound | [GuardedTaskDrawer](../modules/GuardedTaskDrawer.md) |
-| Outbound | [index](../modules/index.md) |
-| Outbound | [tone](../modules/tone.md) |
-| Outbound | [useScopeLink](../modules/useScopeLink.md) |
-| Outbound | [types_task](../modules/types_task.md) |
-| Outbound | [taskState](../modules/taskState.md) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (11) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 4 | 0 |
+
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

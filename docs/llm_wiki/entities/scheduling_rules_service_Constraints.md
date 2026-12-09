@@ -1,6 +1,6 @@
 # Constraints
 
-**Location:** `backend/app/services/scheduling_rules_service.py:64`
+**Location:** `backend/app/services/scheduling_rules_service.py:77`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduling_rules_service](../modules/scheduling_rules_service.md)

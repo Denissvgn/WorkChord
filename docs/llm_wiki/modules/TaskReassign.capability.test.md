@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.capability.test
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../test/adminAccessMock` | `adminAccess` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `ModelCard` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
@@ -37,26 +38,29 @@ flowchart LR
     n1["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
     n2["frontend/src/components/tasks/TaskReassign.tsx"]
     n3["frontend/src/i18n/i18n.ts"]
-    n4["frontend/src/test/renderWithProviders.tsx"]
-    n5["frontend/src/types/agent.ts"]
-    n6["frontend/src/types/task.ts"]
-    n0 --> n6
+    n4["frontend/src/test/adminAccessMock.ts"]
+    n5["frontend/src/test/renderWithProviders.tsx"]
+    n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/types/task.ts"]
+    n0 --> n7
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n5
     n1 --> n6
-    n2 --> n6
-    n4 --> n3
-    n5 --> n6
+    n1 --> n7
+    n2 --> n7
+    n5 --> n3
+    n6 --> n7
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskReassign.capability.test.md"
     click n2 "../modules/TaskReassign.md"
     click n3 "../modules/i18n.md"
-    click n4 "../modules/renderWithProviders.md"
-    click n5 "../modules/types_agent.md"
-    click n6 "../modules/types_task.md"
+    click n4 "../modules/adminAccessMock.md"
+    click n5 "../modules/renderWithProviders.md"
+    click n6 "../modules/types_agent.md"
+    click n7 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -66,6 +70,7 @@ flowchart LR
 | Outbound | [taskEditorContract](../modules/taskEditorContract.md) |
 | Outbound | [TaskReassign](../modules/TaskReassign.md) |
 | Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [adminAccessMock](../modules/adminAccessMock.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_task](../modules/types_task.md) |

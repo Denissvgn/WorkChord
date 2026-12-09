@@ -2,11 +2,11 @@
 
 **Entry point:** `task_github_catch_up` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [execution_planning_window](../modules/execution_planning_window.md), and 16 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [execution_planning_window](../modules/execution_planning_window.md), and 16 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
@@ -14,11 +14,11 @@
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [github_status_service](../modules/github_status_service.md)
+- [merge_approval](../modules/merge_approval.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
-- [schemas_agent](../modules/schemas_agent.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
@@ -97,22 +97,22 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 412 interactions; 382 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 414 interactions; 384 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 181 (180 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 91 (90 omitted); unresolved 1 of 182 (181 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 1 |
-| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 13 | - | unresolved | 2 |
-| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 13 | - | external | 2 |
-| `backend/app/authority.py:require_project` | 18 | - | unresolved | 2 |
-| `backend/app/config.py:get_settings` | 20 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 18 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 25 | - | external | 2 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 7 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
+| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 15 | - | unresolved | 2 |
+| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 15 | - | external | 2 |
+| `backend/app/authority.py:require_project` | 20 | - | unresolved | 2 |
+| `backend/app/config.py:get_settings` | 22 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 20 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 27 | - | external | 2 |
 > Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -128,7 +128,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 142; effect analysis evaluated: 105, partial: 3, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 641, emitted: 634, omitted: 7. Unavailable totals are excluded.
+Collector observations for 108 source steps with known totals: observed: 642, emitted: 635, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -137,7 +137,9 @@ Collector observations for 108 source steps with known totals: observed: 641, em
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `task_github_catch_up` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -146,8 +148,6 @@ Collector observations for 108 source steps with known totals: observed: 641, em
 | `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `GitHubReconciliationService.catch_up` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 
 ```mermaid
 flowchart LR
@@ -158,29 +158,24 @@ flowchart LR
     s5["5. HTTPException"]
     s6["6. exc.detail"]
     s7["7. HTTPException"]
-    s8["8. str (backend/app/routers/task_domain.py:domain_result)"]
+    s8["8. exc.detail"]
     s9["9. HTTPException"]
     s10["10. str (backend/app/routers/task_domain.py:domain_result)"]
     s11["11. HTTPException"]
-    s12["12. GitHubReconciliationService.catch_up"]
+    s12["12. str (backend/app/routers/task_domain.py:domain_result)"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
     s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
-    s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "HTTPException(422, detail=exc.detail(...))" .-> s7
+    s2 -. "exc.detail(data not statically known)" .-> s8
+    s2 -. "HTTPException(404, detail=str(...))" .-> s9
     s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"GitHubReconciliationService.catch_up(task_id)"| s12
-    b0["mutation fetched.append"]
-    s12 -. "mutation fetched.append" .-> b0
+    s2 -. "HTTPException(422, detail=[...])" .-> s11
+    s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/github_reconciliation_service.md"
-    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
-    class b0 boundary
 ```
 
 ### Step data
@@ -188,7 +183,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `task_github_catch_up` | `task_id: int`, `db: DB` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed`, `ReviewRefused` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -197,42 +194,39 @@ flowchart LR
 | `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
-| `GitHubReconciliationService.catch_up` | `task_id: int` | `MAX_CATCH_UP_LINKS`, `self.db`, `ExternalLinkValidationError` | - | `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_github_catch_up | domain_result | 406 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_github_catch_up | GitHubReconciliationService.catch_up | 406 | `GitHubReconciliationService(db).catch_up(task_id)` |
+| task_github_catch_up | domain_result | 430 | `domain_result(...)` |
+| domain_result | HTTPException | 60 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 60 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 62 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 62 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 65 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail=str(...))` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 67 | `str(exc)` |
+| domain_result | HTTPException | 69 | `HTTPException(422, detail=[...])` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 69 | `str(exc)` |
 
 ### Boundary effects
 
-| Kind | Target | Step | Line |
-|---|---|---|---:|
-| mutation | `fetched.append` | `GitHubReconciliationService.catch_up` | 264 |
+*No boundary-effect observations were captured in this static trace.*
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| unresolved_call | `domain_result` | `exc.detail` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| unresolved_call | `domain_result` | `exc.detail` | 62 |
 | external_call | `domain_result` | `HTTPException` | 65 |
+| unresolved_call | `domain_result` | `exc.detail` | 65 |
 | external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 69 |
 | step_limit | `task_github_catch_up` | `first 12 steps` | 0 |
 | truncated_flow | `task_github_catch_up` | `depth limit` | 0 |
 

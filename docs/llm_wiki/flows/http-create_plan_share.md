@@ -2,11 +2,11 @@
 
 **Entry point:** `create_plan_share` (`http`)
 **Source:** [plan_shares](../modules/plan_shares.md)
-**Modules touched:** [authority](../modules/authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), [commands](../modules/commands.md), [iteration_service](../modules/iteration_service.md), and 10 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [capacity_adjustments](../modules/capacity_adjustments.md), [commands](../modules/commands.md), [iteration_service](../modules/iteration_service.md), and 10 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [capacity_adjustments](../modules/capacity_adjustments.md)
 - [commands](../modules/commands.md)
 - [iteration_service](../modules/iteration_service.md)
@@ -210,7 +210,7 @@ flowchart LR
 | SnapshotService._validate_reason | SnapshotPathError | 156 | `SnapshotPathError('Snapshot reason must contain only letters, numbers, dots, underscores, and hyphens.')` |
 | SnapshotService.build_snapshot_data | IterationService | 205 | `IterationService(self.db)` |
 | SnapshotService.build_snapshot_data | IterationService.get_by_id | 206 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
 
 ### Boundary effects
 
@@ -224,7 +224,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `SnapshotService._validate_reason` | `str(reason).strip` | 154 |
 | unresolved_call | `SnapshotService._validate_reason` | `SNAPSHOT_REASON_PATTERN.fullmatch` | 155 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
 | step_limit | `create_plan_share` | `first 12 steps` | 0 |
 
 ## Behavior

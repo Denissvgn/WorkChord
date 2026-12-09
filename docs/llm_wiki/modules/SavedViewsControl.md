@@ -87,10 +87,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [PickerItem](../entities/PickerItem.md) | Type alias | 19 | <pre><code>&#124; &#123; kind&#58; &#39;view&#39;&#59; key&#58; string&#59; label&#58; ReactNode&#59; checked&#58; boolean&#59; disabled&#63;&#58; boolean&#59; onSelect&#58; &#40;&#41; &#61;&#62; void &#125;&#10;    &#124; &#123; kind&#58; &#39;action&#39;&#59; key&#58; string&#59; label&#58; ReactNode&#59; icon&#58; ReactNode&#59; disabled&#63;&#58; boolean&#59; tone&#63;&#58; &#39;danger&#39;&#59; onSelect&#58; &#40;&#41; &#61;&#62; void &#125;</code></pre> | — |
+| [PickerItem](../entities/PickerItem.md) | Type alias | 19 | <pre><code>&#124; &#123; kind&#58; &#39;view&#39;&#59; key&#58; string&#59; label&#58; ReactNode&#59; checked&#58; boolean&#59; disabled&#63;&#58; boolean&#59; onSelect&#58; &#40;&#41; &#61;&#62; void &#125;&#10;    &#124; &#123; kind&#58; &#39;action&#39;&#59; key&#58; string&#59; label&#58; ReactNode&#59; icon&#58; ReactNode&#59; disabled&#63;&#58; boolean&#59; tone&#63;&#58; &#39;danger&#39;&#59; onSelect&#58; &#40;&#41; &#61;&#62; void&#59; disabledReason&#63;&#58; string &#124; null &#125;</code></pre> | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `SavedViewPicker` | `({ manager, label }: { manager: SavedViewManager; label: string })` | — | The page title of Tasks: the name of the view shown, opening a menu with every saved view and |
+| `SavedViewPicker` | <pre><code>&#40;&#123; manager&#44; label&#44; readOnlyReason &#125;&#58; &#123;&#10;    manager&#58; SavedViewManager&#59;&#10;    label&#58; string&#59;&#10;    &#47;&#42;&#42; Why this session may save&#44; copy or delete no view &#40;a read&#45;only session&#41;&#59; choosing a view stays open&#46; &#42;&#47;&#10;    readOnlyReason&#63;&#58; string &#124; null&#59;&#10;&#125;&#41;</code></pre> | — | The page title of Tasks: the name of the view shown, opening a menu with every saved view and |

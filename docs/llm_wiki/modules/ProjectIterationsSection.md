@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectIterationsSection.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/usePlanningObservation` | `usePlanningObservation` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
@@ -20,6 +21,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectIterationsSection.
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../iteration/IterationForm` | `IterationForm` | — | compiler-dependent |
@@ -44,6 +46,7 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend"]
     n1["frontend/src/components/projects/ProjectIterationsSection.tsx"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/ProjectIterationsSection.md"
 ```
@@ -54,7 +57,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (13) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -62,14 +66,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ProjectIterationsSectionProps](../entities/ProjectIterationsSectionProps.md) | Interface | 19 | — | — |
-| [IterationEditorState](../entities/IterationEditorState.md) | Type alias | 26 | <pre><code>&#124; &#123; mode&#58; &#39;create&#39;&#59; iteration&#58; null &#125;&#10;    &#124; &#123; mode&#58; &#39;edit&#39;&#59; iteration&#58; Iteration &#125;</code></pre> | — |
+| [ProjectIterationsSectionProps](../entities/ProjectIterationsSectionProps.md) | Interface | 21 | — | — |
+| [IterationEditorState](../entities/IterationEditorState.md) | Type alias | 28 | <pre><code>&#124; &#123; mode&#58; &#39;create&#39;&#59; iteration&#58; null &#125;&#10;    &#124; &#123; mode&#58; &#39;edit&#39;&#59; iteration&#58; Iteration &#125;</code></pre> | — |
 
 ## Functions
 

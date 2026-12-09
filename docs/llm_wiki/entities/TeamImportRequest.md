@@ -1,7 +1,7 @@
 # TeamImportRequest
 
-**Location:** `backend/app/schemas/team.py:379`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/team.py:477`
+**Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

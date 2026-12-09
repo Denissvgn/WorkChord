@@ -1,6 +1,6 @@
 # ConnectIssue
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:360`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:377`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
@@ -17,6 +17,7 @@
 | `reason` | `ConnectIssueReason` | Yes | — | — |
 | `code` | `string` | Yes | — | — |
 | `member` | `string` | No | — | — |
+| `memberKey` | `string` | No | — | — |
 
 ## Methods
 
@@ -41,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `member`, `reason`, `step` |
+| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `member`, `memberKey`, `reason`, `step` |
 
 ### References
 

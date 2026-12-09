@@ -23,7 +23,7 @@ sequenceDiagram
     participant p9 as SchedulingRulesService.get_instance
     participant p10 as SchedulingRulesService
     p0->>p1: get_rules_service
-    p0-->>p2: service.reset_to_defaults
+    p0-->>p2: service.reset_to_defaults(db)
     p0-->>p3: service.get_rules_as_dict
     p0->>p4: SchedulingRulesResponse
     p0->>p5: SchedulingRulesSchema
@@ -49,14 +49,14 @@ sequenceDiagram
 
 Source steps: 6; effect analysis evaluated: 3, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 8, emitted: 8, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `reset_scheduling_rules` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `reset_scheduling_rules` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `get_rules_service` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `SchedulingRulesService.get_instance` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `SchedulingRulesService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -84,7 +84,7 @@ flowchart LR
     s1 -->|"get_rules_service(data not statically known)"| s2
     s2 -->|"SchedulingRulesService.get_instance(data not statically known)"| s3
     s3 -->|"SchedulingRulesService(config_path)"| s4
-    s1 -. "service.reset_to_defaults(data not statically known)" .-> s5
+    s1 -. "service.reset_to_defaults(db)" .-> s5
     s1 -. "service.get_rules_as_dict(data not statically known)" .-> s6
     s1 -->|"SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source='defaults')"| s7
     s1 -->|"SchedulingRulesSchema(**=rules_dict)"| s8
@@ -103,7 +103,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `reset_scheduling_rules` | - | `status` | - | `SchedulingRulesResponse(...)` |
+| `reset_scheduling_rules` | `db: AsyncSession` | `status` | - | `SchedulingRulesResponse(...)` |
 | `get_rules_service` | - | - | - | `SchedulingRulesService.get_instance(...)` |
 | `SchedulingRulesService.get_instance` | `config_path: Optional[Path]` | `cls._instance`, `cls._instance` | `cls._instance` | `cls._instance` |
 | `SchedulingRulesService` | - | - | - | - |
@@ -119,16 +119,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reset_scheduling_rules | get_rules_service | 71 | `get_rules_service(data not statically known)` |
-| get_rules_service | SchedulingRulesService.get_instance | 20 | `SchedulingRulesService.get_instance(data not statically known)` |
-| SchedulingRulesService.get_instance | SchedulingRulesService | 105 | `cls(config_path)` |
-| reset_scheduling_rules | service.reset_to_defaults | 74 | `service.reset_to_defaults(data not statically known)` |
-| reset_scheduling_rules | service.get_rules_as_dict | 75 | `service.get_rules_as_dict(data not statically known)` |
-| reset_scheduling_rules | SchedulingRulesResponse | 77 | `SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source='defaults')` |
-| reset_scheduling_rules | SchedulingRulesSchema | 78 | `SchedulingRulesSchema(**=rules_dict)` |
-| reset_scheduling_rules | logger.error | 82 | `logger.error('Failed to reset scheduling rules', exc_info=True)` |
-| reset_scheduling_rules | HTTPException | 83 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
-| reset_scheduling_rules | str | 85 | `str(e)` |
+| reset_scheduling_rules | get_rules_service | 75 | `get_rules_service(data not statically known)` |
+| get_rules_service | SchedulingRulesService.get_instance | 23 | `SchedulingRulesService.get_instance(data not statically known)` |
+| SchedulingRulesService.get_instance | SchedulingRulesService | 127 | `cls(config_path)` |
+| reset_scheduling_rules | service.reset_to_defaults | 78 | `service.reset_to_defaults(db)` |
+| reset_scheduling_rules | service.get_rules_as_dict | 79 | `service.get_rules_as_dict(data not statically known)` |
+| reset_scheduling_rules | SchedulingRulesResponse | 81 | `SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source='defaults')` |
+| reset_scheduling_rules | SchedulingRulesSchema | 82 | `SchedulingRulesSchema(**=rules_dict)` |
+| reset_scheduling_rules | logger.error | 86 | `logger.error('Failed to reset scheduling rules', exc_info=True)` |
+| reset_scheduling_rules | HTTPException | 87 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
+| reset_scheduling_rules | str | 89 | `str(e)` |
 
 ### Boundary effects
 
@@ -138,10 +138,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `reset_scheduling_rules` | `service.reset_to_defaults` | 74 |
-| unresolved_call | `reset_scheduling_rules` | `service.get_rules_as_dict` | 75 |
-| unresolved_call | `reset_scheduling_rules` | `logger.error` | 82 |
-| external_call | `reset_scheduling_rules` | `HTTPException` | 83 |
+| unresolved_call | `reset_scheduling_rules` | `service.reset_to_defaults` | 78 |
+| unresolved_call | `reset_scheduling_rules` | `service.get_rules_as_dict` | 79 |
+| unresolved_call | `reset_scheduling_rules` | `logger.error` | 86 |
+| external_call | `reset_scheduling_rules` | `HTTPException` | 87 |
 
 ## Behavior
 

@@ -2,12 +2,12 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [installed_wheel_postgresql_qualification](../modules/installed_wheel_postgresql_qualification.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 30 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 30 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [calendar_service](../modules/calendar_service.md)
 - [catalog](../modules/catalog.md)
 - [cli_closeout](../modules/cli_closeout.md)

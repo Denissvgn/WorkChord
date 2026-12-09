@@ -1,6 +1,6 @@
 # TaskCreate
 
-**Location:** `frontend/src/types/task.ts:207`
+**Location:** `frontend/src/types/task.ts:238`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

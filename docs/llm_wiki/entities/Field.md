@@ -1,6 +1,6 @@
 # Field
 
-**Location:** `frontend/src/components/projects/ProjectHeaderFields.tsx:18`
+**Location:** `frontend/src/components/projects/ProjectHeaderFields.tsx:20`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ProjectHeaderFields](../modules/ProjectHeaderFields.md)

@@ -44,8 +44,9 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
 | `app.models.triage` | `TriageItem` |
+| `app.project_access` | `actor_project_access` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.agent` | `declared_harness`, `AgentMergeApprovalReceipt`, `AgentMergeClose`, `AgentMergeCloseResponse`, `AgentActorResponse`, `AgentActorRosterProfile`, `AgentActorUpdate`, `AgentActorRosterProfileSkill`, `AgentDiscoveryTriageCreate`, `AgentDiscoveryTriageResponse`, `AgentProjectUpdateCreate`, `AgentProjectUpdateResponse`, `AgentActorRosterItem`, `AgentCollectionPageMetadata`, `AgentDependencyContext`, `AgentPaginationMetadata`, `AgentRecoveryListResponse`, `AgentReviewVerdict`, `AgentReviewVerdictResponse`, `AgentReworkHandoff`, `AgentReviewQueueResponse`, `AgentRecoveryItem`, `AgentActorDrain`, `AgentActorDrainResponse`, `AgentRecoveryRelease`, `AgentRecoveryReleaseResponse`, `AgentRecoveryRequeue`, `AgentRecoveryRequeueResponse`, `AgentReviewHarnessSessionResponse`, `AgentAssignmentActorSummary`, `AgentHarnessSession`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `AgentAssignmentModelSummary`, `AgentAssignmentReadItem`, `AgentRunResponse`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentResponse`, `AgentTaskAssignmentUpdate`, `AgentTaskContextResponse`, `AgentWorkBegin`, `AgentWorkBeginResponse`, `AgentWorkDecisionResponse`, `AgentWorkItem`, `AgentWorkPaginationMetadata`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `AgentWorkTerminalResponse`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
+| `app.schemas.agent` | `declared_harness`, `AgentMergeApprovalReceipt`, `AgentMergeClose`, `AgentMergeCloseResponse`, `AgentActorResponse`, `AgentActorRosterProfile`, `AgentActorUpdate`, `AgentActorRosterProfileSkill`, `AgentDiscoveryTriageCreate`, `AgentDiscoveryTriageResponse`, `AgentProjectUpdateCreate`, `AgentProjectUpdateResponse`, `AgentActorRosterItem`, `AgentActorWarning`, `AgentCollectionPageMetadata`, `AgentDependencyContext`, `AgentPaginationMetadata`, `AgentRecoveryListResponse`, `AgentReviewVerdict`, `AgentReviewVerdictResponse`, `AgentReworkHandoff`, `AgentReviewQueueResponse`, `AgentRecoveryItem`, `AgentActorDrain`, `AgentActorDrainResponse`, `AgentRecoveryRelease`, `AgentRecoveryReleaseResponse`, `AgentRecoveryRequeue`, `AgentRecoveryRequeueResponse`, `AgentReviewHarnessSessionResponse`, `AgentAssignmentActorSummary`, `AgentHarnessSession`, `MAX_ASSIGNMENT_HARNESS_SESSIONS`, `AgentAssignmentModelSummary`, `AgentAssignmentReadItem`, `AgentRunResponse`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentResponse`, `AgentTaskAssignmentUpdate`, `AgentTaskContextResponse`, `AgentWorkBegin`, `AgentWorkBeginResponse`, `AgentWorkDecisionResponse`, `AgentWorkItem`, `AgentWorkPaginationMetadata`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `AgentWorkTerminalResponse`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.project` | `ProjectUpdateEntryCreate` |
 | `app.schemas.task_brief` | `ProgressWrite` |
@@ -58,7 +59,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutError`, `AgentRoutingRolloutMode`, `AgentRoutingRolloutService`, `AgentRoutingTopologyReadinessStatus` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingService`, `AgentRoutingService`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError`, `AgentRoutingConflictError` |
 | `app.services.agent_run_read_service` | `run_harness_sessions` |
-| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `actor_scopes`, `validate_idempotency_key`, `AgentService` |
+| `app.services.agent_service` | `AGENT_PROFILE_IS_PERSON`, `AGENT_PROFILE_IS_PERSON_WARNING`, `PERSON_PROFILE_KIND`, `PM_HOLDS_WORK_EXECUTE`, `PM_HOLDS_WORK_EXECUTE_WARNING`, `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `actor_scopes`, `holds_refused_execution_scope`, `refuse_person_profile_link`, `refuse_pm_work_execute`, `validate_idempotency_key`, `AgentService` |
 | `app.services.agent_team_setup_service` | `AgentTeamMembershipBoundary`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `AgentTeamSetupService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService`, `DeliveryDependencyService`, `DeliveryDependencyService`, `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold`, `merge_hold`, `require_merged_delivery` |
@@ -66,6 +67,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.maintenance_window_service` | `require_start_admission` |
+| `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.project_service` | `ProjectService` |
 | `app.services.retained_planning_output` | `REQUIRED`, `REQUIRED`, `recovery_attestation_hint`, `REQUIRED`, `recovery_attestation_hint` |
 | `app.services.review_evidence` | `check_supervised_selection`, `check_supervised_selection` |
@@ -73,6 +75,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
+| `app.services.task_approval_service` | `unmet_approval_gates` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_definition_blockers`, `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageService` |
@@ -109,8 +112,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (43) |
-| Outbound | `backend` (48) |
+| Inbound | `backend` (45) |
+| Outbound | `backend` (51) |
 
 ### External packages
 
@@ -118,14 +121,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 86 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 91 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 176 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 236 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 186 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 246 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

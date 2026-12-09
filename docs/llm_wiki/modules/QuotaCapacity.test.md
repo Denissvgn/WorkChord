@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/capacity/QuotaCapacity.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `team`, `iterations`, `overcommitIssue` |
+| Constants | `team`, `iterations`, `subscription`, `account`, `overcommitIssue` |
 | Module calls | `team = hoisted`, `mock`, `iterations = hoisted`, `mock`, `mock`, `beforeEach`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map

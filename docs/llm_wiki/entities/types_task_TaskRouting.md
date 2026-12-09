@@ -1,6 +1,6 @@
 # TaskRouting
 
-**Location:** `frontend/src/types/task.ts:507`
+**Location:** `frontend/src/types/task.ts:540`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -33,17 +33,20 @@ flowchart LR
     n0["TaskRouting (frontend/src/types/task.ts)"]
     n1["frontend/src/components/tasks/TaskReassign.tsx"]
     n2["TaskRoutingSummary (frontend/src/components/tasks/TaskRoutingSummary.tsx)"]
-    n3["routingChangeLines (frontend/src/utils/routingCheck.ts)"]
-    n4["routingShape (frontend/src/utils/routingCheck.ts)"]
+    n3["frontend/src/services/taskService.ts"]
+    n4["routingChangeLines (frontend/src/utils/routingCheck.ts)"]
+    n5["routingShape (frontend/src/utils/routingCheck.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/types_task.md"
     click n1 "../modules/TaskReassign.md"
     click n2 "../modules/TaskRoutingSummary.md"
-    click n3 "../modules/routingCheck.md"
+    click n3 "../modules/taskService.md"
     click n4 "../modules/routingCheck.md"
+    click n5 "../modules/routingCheck.md"
 ```
 
 ### Summary
@@ -58,5 +61,6 @@ flowchart LR
 |---|---|---|---:|
 | `TaskReassign` | import | [TaskReassign](../modules/TaskReassign.md) | — |
 | `TaskRoutingSummary` | type_reference | [TaskRoutingSummary](../modules/TaskRoutingSummary.md) | — |
+| `taskService` | import | [taskService](../modules/taskService.md) | — |
 | `routingChangeLines` | type_reference | [routingCheck](../modules/routingCheck.md) | — |
 | `routingShape` | type_reference | [routingCheck](../modules/routingCheck.md) | — |

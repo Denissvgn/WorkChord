@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_pipeline_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 37 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 40 more
 
 **Complete modules touched:**
 
@@ -13,8 +13,9 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -40,6 +41,8 @@
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
@@ -61,28 +64,28 @@ sequenceDiagram
     participant p4 as AgentService.get_pipeline
     participant p5 as enforce_mcp_access
     participant p6 as _agent_context
-    participant p7 as AgentWorkService.policy_ancestry
-    participant p8 as DeliveryDependencyService.holds
-    participant p9 as merge_hold
-    participant p10 as AgentWorkService._start_blockers
-    participant p11 as AgentWorkService.recovery_signal
-    participant p12 as get_settings
-    participant p13 as DeliveryDependencyService.projection
-    participant p14 as current_submission
-    participant p15 as window_authority_matches
-    participant p16 as command_transaction
-    participant p17 as AgentWorkService._rework_recovery
-    participant p18 as _authenticate_agent_key
-    participant p19 as _hold
-    participant p20 as recovery_attestation_hint
-    participant p21 as _require_scope_requirement
-    participant p22 as IdentityService.actor_context
-    participant p23 as AgentWorkService._resolve_rework_mode
-    participant p24 as AgentWorkService._supervised_handoff
-    participant p25 as AgentWorkService._selection_pending
-    participant p26 as AgentWorkService._is_model_aware_assignment
-    participant p27 as AgentWorkService._rework_worker_blocker
-    participant p28 as SupplierLimitService.blocker
+    participant p7 as db_project_access_notice
+    participant p8 as _structured_tool_error
+    participant p9 as AgentWorkService.policy_ancestry
+    participant p10 as DeliveryDependencyService.holds
+    participant p11 as merge_hold
+    participant p12 as AgentWorkService._start_blockers
+    participant p13 as AgentWorkService.recovery_signal
+    participant p14 as get_settings
+    participant p15 as project_access_notice
+    participant p16 as DeliveryDependencyService.projection
+    participant p17 as current_submission
+    participant p18 as window_authority_matches
+    participant p19 as command_transaction
+    participant p20 as AgentWorkService._rework_recovery
+    participant p21 as _authenticate_agent_key
+    participant p22 as _hold
+    participant p23 as recovery_attestation_hint
+    participant p24 as _require_scope_requirement
+    participant p25 as IdentityService.actor_context
+    participant p26 as AgentWorkService._resolve_rework_mode
+    participant p27 as AgentWorkService._supervised_handoff
+    participant p28 as AgentWorkService._selection_pending
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as task.model_dump
     p0->>p1: _json_resource
@@ -91,35 +94,35 @@ sequenceDiagram
     p2->>p4: AgentService.get_pipeline
     p3->>p5: enforce_mcp_access
     p3->>p6: _agent_context
-    p4->>p7: AgentWorkService.policy_ancestry
-    p4->>p8: DeliveryDependencyService.holds
-    p4->>p9: merge_hold
-    p4->>p10: AgentWorkService._start_blockers
-    p4->>p11: AgentWorkService.recovery_signal
-    p5->>p12: get_settings
-    p8->>p13: DeliveryDependencyService.projection
-    p9->>p14: current_submission
-    p10->>p15: window_authority_matches
-    p6->>p16: command_transaction
-    p11->>p17: AgentWorkService._rework_recovery
-    p6->>p18: _authenticate_agent_key
-    p9->>p19: _hold
-    p10->>p20: recovery_attestation_hint
-    p6->>p21: _require_scope_requirement
-    p6->>p22: IdentityService.actor_context
-    p10->>p23: AgentWorkService._resolve_rework_mode
-    p10->>p24: AgentWorkService._supervised_handoff
-    p10->>p25: AgentWorkService._selection_pending
-    p10->>p26: AgentWorkService._is_model_aware_assignment
-    p10->>p27: AgentWorkService._rework_worker_blocker
-    p10->>p28: SupplierLimitService.blocker
+    p3->>p7: db_project_access_notice
+    p3->>p8: _structured_tool_error
+    p4->>p9: AgentWorkService.policy_ancestry
+    p4->>p10: DeliveryDependencyService.holds
+    p4->>p11: merge_hold
+    p4->>p12: AgentWorkService._start_blockers
+    p4->>p13: AgentWorkService.recovery_signal
+    p5->>p14: get_settings
+    p7->>p15: project_access_notice
+    p10->>p16: DeliveryDependencyService.projection
+    p11->>p17: current_submission
+    p12->>p18: window_authority_matches
+    p6->>p19: command_transaction
+    p13->>p20: AgentWorkService._rework_recovery
+    p6->>p21: _authenticate_agent_key
+    p11->>p22: _hold
+    p12->>p23: recovery_attestation_hint
+    p6->>p24: _require_scope_requirement
+    p6->>p25: IdentityService.actor_context
+    p12->>p26: AgentWorkService._resolve_rework_mode
+    p12->>p27: AgentWorkService._supervised_handoff
+    p12->>p28: AgentWorkService._selection_pending
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p2-->>p30: task.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1094 interactions; 1064 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1154 interactions; 1124 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 263 (262 omitted); unresolved 1 of 559 (558 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 281 (280 omitted); unresolved 1 of 587 (586 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +136,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 238 groups; 230 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 259 groups; 251 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -146,9 +149,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 273; effect analysis evaluated: 213, partial: 11, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 287; effect analysis evaluated: 226, partial: 12, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 224 source steps with known totals: observed: 1443, emitted: 1328, omitted: 115. Unavailable totals are excluded.
+Collector observations for 238 source steps with known totals: observed: 1510, emitted: 1387, omitted: 123. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -224,9 +227,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_pipeline_resource | _json_resource | 3162 | `_json_resource('planning:read', ...)` |
-| _json_resource | _tool_call | 448 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_pipeline_resource | _json_resource | 3205 | `_json_resource('planning:read', ...)` |
+| _json_resource | _tool_call | 471 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

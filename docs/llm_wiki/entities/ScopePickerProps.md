@@ -1,6 +1,6 @@
 # ScopePickerProps
 
-**Location:** `frontend/src/components/layout/ScopePicker.tsx:25`
+**Location:** `frontend/src/components/layout/ScopePicker.tsx:27`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ScopePicker](../modules/ScopePicker.md)

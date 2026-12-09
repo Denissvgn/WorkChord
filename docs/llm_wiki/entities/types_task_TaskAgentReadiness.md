@@ -1,6 +1,6 @@
 # TaskAgentReadiness
 
-**Location:** `frontend/src/types/task.ts:39`
+**Location:** `frontend/src/types/task.ts:41`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -13,6 +13,8 @@ _Auto-generated from `TaskAgentReadiness` in `frontend/src/types/task.ts`._
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `stage` | `TaskReadinessStage \| null` | No | — | — |
+| `stage_reason` | `string \| null` | No | — | — |
 | `blocker_codes` | `string[]` | No | — | — |
 | `is_ready` | `boolean` | Yes | — | — |
 | `definition_ready` | `boolean` | No | — | — |
@@ -44,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `blocker_codes`, `blockers`, `criteria`, `definition_ready`, `is_ready`, `start_ready`, `warnings` |
+| [types_task](../modules/types_task.md) | 0 | `blocker_codes`, `blockers`, `criteria`, `definition_ready`, `is_ready`, `stage`, `stage_reason`, `start_ready`, `warnings` |
 
 ### References
 

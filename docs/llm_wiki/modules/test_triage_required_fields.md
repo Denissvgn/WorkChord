@@ -22,6 +22,8 @@ Filing a triage item requires what is needed to find and plan it.
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.triage_service` | `TriageService` |
 | `app.services.web_intake_service` | `WebIntakeService` |
+| `app.utils.time` | `utc_now` |
+| `datetime` | `timedelta` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
@@ -44,7 +46,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -52,7 +54,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -69,3 +71,5 @@ flowchart LR
 | `test_tool_schema_marks_required_fields` | *(async)* `()` | — | — |
 | `test_imported_and_existing_items_are_accepted_and_report_needs_details` | *(async)* `(delivery_store)` | — | — |
 | `test_web_intake_without_fields_is_accepted_as_needing_details` | *(async)* `(delivery_store)` | — | — |
+| `test_needs_details_filter_pages_through_open_items_on_rest_and_mcp` | *(async)* `(delivery_store)` | — | — |
+| `test_list_tool_schema_offers_the_needs_details_filter` | *(async)* `()` | — | — |

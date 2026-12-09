@@ -1,6 +1,6 @@
 # SchedulingPass
 
-**Location:** `backend/app/services/scheduling_rules_service.py:43`
+**Location:** `backend/app/services/scheduling_rules_service.py:56`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduling_rules_service](../modules/scheduling_rules_service.md)

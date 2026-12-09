@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/components/capacity/QuotaUtilizationPanel.tsx
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
-| `../../types/quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
+| `../../types/quota` | `QuotaUtilization`, `SupplierQuotaIssue`, `SupplierQuotaIssueParams` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |

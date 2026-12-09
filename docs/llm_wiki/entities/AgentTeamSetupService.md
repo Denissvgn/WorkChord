@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:257`
+**Location:** `backend/app/services/agent_team_setup_service.py:384`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -23,17 +23,20 @@ Team status for a topology (`_status_for_topology`): The stored manifest is read
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession, *, credential_sink: AgentTeamCredentialSink \| None = None, skill_bundle_service: AgentSkillBundleService \| None = None)` | — | — |
 | `_require_operator` | `(actor: AgentActor) -> None` | `@staticmethod` | — |
+| `_require_workspace_operator_role` | `() -> None` | — | Refuse a team-setup write by an agent key that is not a workspace operator. |
 | `_principal_key` | `(actor: AgentActor) -> str` | `@staticmethod` | — |
 | `_supported_features` | `() -> frozenset[str]` | `@staticmethod` | — |
 | `_skill_catalog` | `() -> SkillBundleCatalogResponse` | — | — |
 | `_role_package_blocker` | `(member: AgentTeamMemberSpec) -> str \| None` | — | Check one pin against the integrity-checked current and retained catalog. |
 | `_compatibility_blockers` | *(async)* `(manifest: AgentTeamMaster) -> tuple[str, ...]` | — | — |
+| `_person_profile_links` | *(async)* `(manifest: AgentTeamMaster) -> dict[str, bool]` | — | Members whose profile is a person's, by actor key: True when their actor already has that link. |
 | `validate` | *(async)* `(actor: AgentActor, request: AgentTeamManifestRequest) -> AgentTeamValidateResponse` | — | Validate canonical bytes plus current server/package compatibility. |
 | `_topology` | *(async)* `(topology_key: str, *, for_update: bool = False, load_members: bool = False) -> AgentTeamTopology \| None` | — | — |
 | `_current_snapshot` | *(async)* `(manifest: AgentTeamMaster) -> AgentTeamCurrentSnapshot` | — | — |
 | `_action_with` | `(action: AgentTeamPlanAction, **updates: Any) -> AgentTeamPlanAction` | `@staticmethod` | — |
+| `_extra_scope_plan_items` | `(*, manifest: AgentTeamMaster, member: AgentTeamMemberSpec, member_action: AgentTeamPlanAction, actor: AgentActor, confirmed: frozenset[str] = frozenset()) -> tuple[list[AgentTeamPlanAction], list[AgentTeamPlanWarning]]` | `@staticmethod` | Report the actor's scopes beyond its preset and offer what may change them. |
 | `_actor_by_name` | *(async)* `(name: str) -> AgentActor \| None` | — | — |
-| `_actual_member_drift` | `(actor: AgentActor, desired: AgentTeamMemberSpec) -> tuple[tuple[str, ...], bool]` | `@staticmethod` | — |
+| `_actual_member_drift` | `(actor: AgentActor, desired: AgentTeamMemberSpec, confirmed_privileged: frozenset[str] = frozenset()) -> tuple[tuple[str, ...], bool]` | `@staticmethod` | — |
 | `_topology_identity_mismatch` | *(async)* `(manifest: AgentTeamMaster, *, expected_topology_key: str \| None) -> AgentTeamSetupConflictError` | — | — |
 | `plan` | *(async)* `(actor: AgentActor, request: AgentTeamPlanRequest) -> AgentTeamReconciliationPlan` | — | Return the exact current redacted plan without mutating any object. |
 | `_find_apply_run` | *(async)* `(*, principal_key: str, idempotency_key: str) -> AgentTeamApplyRun \| None` | — | — |
@@ -41,20 +44,22 @@ Team status for a topology (`_status_for_topology`): The stored manifest is read
 | `_receipt_from_record` | `(record: AgentTeamActionReceiptRecord) -> AgentTeamActionReceipt` | `@staticmethod` | — |
 | `_replay_apply` | *(async)* `(run: AgentTeamApplyRun, *, request_digest: str) -> AgentTeamApplyResponse \| None` | — | — |
 | `_ensure_topology_for_apply` | *(async)* `(manifest: AgentTeamMaster, run: AgentTeamApplyRun) -> tuple[AgentTeamTopology, bool]` | — | — |
-| `_resolve_profile` | *(async)* `(member: AgentTeamMemberSpec) -> TeamMemberProfile` | — | — |
+| `_resolve_profile` | *(async)* `(member: AgentTeamMemberSpec, *, linked_actor: AgentActor \| None = None) -> TeamMemberProfile` | — | The member's profile; a person's profile only for an actor that is already linked to it. |
 | `_catalog_entries` | *(async)* `(member: AgentTeamMemberSpec) -> dict[str, AgentModelCatalogEntry]` | — | — |
 | `_reconcile_bindings` | *(async)* `(*, topology: AgentTeamTopology, actor: AgentActor, member: AgentTeamMemberSpec, entries: dict[str, AgentModelCatalogEntry], allow_binding_replacement: bool = False) -> dict[str, int]` | — | — |
 | `_upsert_managed_object` | *(async)* `(*, topology: AgentTeamTopology, object_type: str, logical_key: str, object_id: int, object_revision: int, desired_digest: str, allow_object_replacement: bool = False) -> None` | — | — |
 | `_set_member_contract` | `(record: AgentTeamTopologyMember, member: AgentTeamMemberSpec) -> None` | `@staticmethod` | — |
+| `_forget_confirmations_not_held` | *(async)* `(topology_key: str) -> None` | — | Drop stored privileged-scope confirmations the member's actor no longer holds. |
 | `_member_record` | *(async)* `(topology_id: int, actor_key: str, *, for_update: bool = False) -> AgentTeamTopologyMember \| None` | — | — |
 | `_member_has_live_work` | *(async)* `(actor_id: int, *, lock_actor: bool = True) -> bool` | — | — |
 | `_stage_event` | *(async)* `(*, event_type: str, actor_id: int \| None, correlation_id: str, idempotency_key: str \| None, payload: dict[str, Any]) -> None` | — | — |
-| `_apply_create_or_update` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
+| `_apply_create_or_update` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun, kept_privileged_scopes: frozenset[str] = frozenset()) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
 | `_apply_identity_replacement` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
 | `_apply_replace_recovery` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
 | `_apply_disable` | *(async)* `(*, topology: AgentTeamTopology, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
+| `_apply_extra_scopes` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | Apply a confirmed keep_extra_scopes or revoke_extra_scopes action. |
 | `_record_action_receipt` | *(async)* `(run: AgentTeamApplyRun, receipt: AgentTeamActionReceipt) -> None` | — | — |
-| `_execute_action` | *(async)* `(*, manifest: AgentTeamMaster, action: AgentTeamPlanAction, run: AgentTeamApplyRun, confirmed_action_ids: set[str]) -> tuple[AgentTeamActionReceipt, bool, bool]` | — | — |
+| `_execute_action` | *(async)* `(*, manifest: AgentTeamMaster, action: AgentTeamPlanAction, run: AgentTeamApplyRun, confirmed_action_ids: set[str], confirmed_privileged_scopes: dict[str, frozenset[str]] \| None = None) -> tuple[AgentTeamActionReceipt, bool, bool]` | — | — |
 | `_profile_revision` | *(async)* `(actor: AgentActor) -> str` | — | — |
 | `_binding_revisions` | *(async)* `(actor: AgentActor) -> dict[str, int]` | — | — |
 | `_unverified_tool_tags` | *(async)* `(actor: AgentActor \| None, member: AgentTeamMemberSpec) -> dict[str, tuple[str, ...]]` | — | Declared tool tags the binding does not carry yet, per binding key. |
@@ -128,7 +133,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 60 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 65 | — |
 
 ### References
 
@@ -147,4 +152,4 @@ flowchart LR
 | `get_agent_team_setup_service` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 | `get_agent_team_setup_service` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 
-> References: showing 12 of 76 logical references; 64 omitted by the 12-row generated summary limit.
+> References: showing 12 of 80 logical references; 68 omitted by the 12-row generated summary limit.

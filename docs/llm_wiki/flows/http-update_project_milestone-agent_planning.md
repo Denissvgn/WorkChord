@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_project_milestone | service.update_milestone | 331 | `service.update_milestone(project_id, milestone_id, actor, data, command=command)` |
-| update_project_milestone | _handle_agent_error | 339 | `_handle_agent_error(exc)` |
+| update_project_milestone | service.update_milestone | 338 | `service.update_milestone(project_id, milestone_id, actor, data, command=command)` |
+| update_project_milestone | _handle_agent_error | 346 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_project_milestone` | `service.update_milestone` | 331 |
+| unresolved_call | `update_project_milestone` | `service.update_milestone` | 338 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

@@ -1,6 +1,6 @@
 # ModelDomainStrength
 
-**Location:** `backend/app/schemas/model_card.py:108`
+**Location:** `backend/app/schemas/model_card.py:122`
 **Kind:** Pydantic model
 **Bases:** `_CardModel`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)
@@ -14,6 +14,7 @@ _Auto-generated from `ModelDomainStrength` in `backend/app/schemas/model_card.py
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `domain` | `_Domain` | `domain` | Yes | No | — | — | — | — |
+| `title` | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)] \| None` | `title` | No | Yes | `None` | — | — | A readable name for the domain; the domain key stays the filter value. |
 | `role` | `DomainRole` | `role` | Yes | No | — | — | — | — |
 | `note` | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)] \| None` | `note` | No | Yes | `None` | — | — | — |
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_model_card](../modules/schemas_model_card.md) | 0 | `domain`, `note`, `role` |
+| [schemas_model_card](../modules/schemas_model_card.md) | 0 | `domain`, `note`, `role`, `title` |
 
 ### Structure
 

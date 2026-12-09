@@ -139,7 +139,7 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_task.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/authority.md"
+    click n2 "../modules/app_authority.md"
     click n3 "../modules/demo_workspace.md"
     click n4 "../modules/commands.md"
     click n5 "../modules/http_authority.md"
@@ -169,7 +169,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `authority` | import | [authority](../modules/authority.md) | — |
+| `authority` | import | [app_authority](../modules/app_authority.md) | — |
 | `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 3 |
 | `commands` | import | [commands](../modules/commands.md) | — |
 | `http_authority` | import | [http_authority](../modules/http_authority.md) | — |
@@ -182,4 +182,4 @@ flowchart LR
 | `project` | import | [models_project](../modules/models_project.md) | — |
 | `recovery` | import | [recovery](../modules/recovery.md) | — |
 
-> References: showing 12 of 490 logical references; 478 omitted by the 12-row generated summary limit.
+> References: showing 12 of 516 logical references; 504 omitted by the 12-row generated summary limit.

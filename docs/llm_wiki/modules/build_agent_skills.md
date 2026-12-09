@@ -111,8 +111,9 @@ Validate and reproducibly package WorkChord role skills.
 | `_catalog_entry_digest` | `(skill: dict[str, Any]) -> str` | — | Return the immutable content identity for one independently versioned role. |
 | `_catalog_release_digest` | `(catalog: dict[str, Any]) -> str` | — | Return the immutable identity shared by one catalog and plugin version. |
 | `_load_release_baseline` | `(skills_dir: Path) -> dict[str, Any] \| None` | — | Load and strictly validate the append-only published-version baseline. |
-| `_validate_release_baseline` | `(skills_dir: Path, catalog: dict[str, Any], *, require_current: bool) -> None` | — | Prevent published role/version bytes from being changed in place. |
-| `validate_catalog` | `(skills_dir: Path, *, require_frozen: bool = True) -> dict[str, Any]` | — | Validate catalog fields, file coverage, digests, and generated archive metadata. |
+| `_validate_release_baseline` | `(skills_dir: Path, catalog: dict[str, Any], *, require_current: bool, drift: list[str] \| None = None) -> None` | — | Prevent published role/version bytes from being changed in place. |
+| `branch_requires_strict_validation` | `(branch: str \| None) -> bool` | — | Main and release branches always validate against the frozen baseline. |
+| `validate_catalog` | `(skills_dir: Path, *, require_frozen: bool = True, drift: list[str] \| None = None) -> dict[str, Any]` | — | Validate catalog fields, file coverage, digests, and generated archive metadata. |
 | `freeze_release` | `(skills_dir: Path) -> Path` | — | Append each current role/version identity to the immutable baseline. |
 | `_expected_archive_members` | `(catalog: dict[str, Any], folder_name: str) -> dict[str, dict[str, Any]]` | — | — |
 | `_validate_member_names` | `(names: Iterable[str], *, context: str) -> list[str]` | — | — |

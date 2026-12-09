@@ -1,6 +1,6 @@
 # ClosedAcceptanceWrite
 
-**Location:** `backend/app/schemas/task_brief.py:111`
+**Location:** `backend/app/schemas/task_brief.py:115`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_brief](../modules/schemas_task_brief.md)

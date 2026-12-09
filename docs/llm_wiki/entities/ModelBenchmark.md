@@ -1,6 +1,6 @@
 # ModelBenchmark
 
-**Location:** `backend/app/schemas/model_card.py:99`
+**Location:** `backend/app/schemas/model_card.py:113`
 **Kind:** Pydantic model
 **Bases:** `_CardModel`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)
@@ -18,7 +18,7 @@ _Auto-generated from `ModelBenchmark` in `backend/app/schemas/model_card.py`._
 | `unit` | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]` | `unit` | Yes | No | — | StringConstraints(strip_whitespace=True, min_length=1, max_length=40) | — | — |
 | `rank` | `int \| None` | `rank` | No | Yes | `None` | ge=1 | — | — |
 | `source_kind` | `BenchmarkSource` | `source_kind` | Yes | No | — | — | — | — |
-| `as_of` | `date` | `as_of` | Yes | No | — | — | — | — |
+| `as_of` | `date \| None` | `as_of` | No | Yes | `None` | — | — | When the score was measured; null when the source states no date. |
 
 ## Methods
 

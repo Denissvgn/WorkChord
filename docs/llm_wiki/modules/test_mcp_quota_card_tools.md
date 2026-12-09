@@ -17,6 +17,7 @@ MCP tools for supplier quota, model capacity and model cards: same content and a
 | `app.models.supplier_quota` | `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
 | `app.schemas.agent_team_setup` | `ROLE_SCOPE_PRESET_BY_ROLE`, `ROLE_SCOPE_PRESETS` |
 | `app.services.agent_service` | `hash_api_key` |
+| `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES` |
 | `datetime` | `timedelta` |
 | `decimal` | `Decimal` |
 | `json` | `json` |
@@ -39,39 +40,47 @@ flowchart LR
     n4["backend/app/models/supplier_quota.py"]
     n5["backend/app/schemas/agent_team_setup.py"]
     n6["backend/app/services/agent_service.py"]
-    n7["backend/tests/test_delivery_scenarios.py"]
-    n8["backend/tests/test_mcp_quota_card_tools.py"]
-    n9["backend/tests/test_supplier_cost_limits.py"]
-    n10["backend/tests/test_supplier_quota.py"]
+    n7["backend/app/services/supplier_quota_service.py"]
+    n8["backend/tests/test_delivery_scenarios.py"]
+    n9["backend/tests/test_mcp_quota_card_tools.py"]
+    n10["backend/tests/test_supplier_cost_limits.py"]
+    n11["backend/tests/test_supplier_quota.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
     n2 --> n3
     n2 --> n6
+    n2 --> n7
     n6 --> n0
     n6 --> n3
+    n7 --> n3
+    n7 --> n4
     n7 --> n6
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n3
-    n8 --> n4
-    n8 --> n5
     n8 --> n6
-    n8 --> n7
-    n8 --> n9
-    n8 --> n10
     n9 --> n0
+    n9 --> n1
+    n9 --> n2
     n9 --> n3
     n9 --> n4
+    n9 --> n5
     n9 --> n6
     n9 --> n7
+    n9 --> n8
     n9 --> n10
+    n9 --> n11
     n10 --> n0
     n10 --> n3
     n10 --> n4
     n10 --> n6
     n10 --> n7
+    n10 --> n8
+    n10 --> n11
+    n11 --> n0
+    n11 --> n3
+    n11 --> n4
+    n11 --> n6
+    n11 --> n7
+    n11 --> n8
     click n0 "../modules/config.md"
     click n1 "../modules/app_maintenance.md"
     click n2 "../modules/mcp_server.md"
@@ -79,10 +88,11 @@ flowchart LR
     click n4 "../modules/models_supplier_quota.md"
     click n5 "../modules/agent_team_setup.md"
     click n6 "../modules/agent_service.md"
-    click n7 "../modules/test_delivery_scenarios.md"
-    click n8 "../modules/test_mcp_quota_card_tools.md"
-    click n9 "../modules/test_supplier_cost_limits.md"
-    click n10 "../modules/test_supplier_quota.md"
+    click n7 "../modules/supplier_quota_service.md"
+    click n8 "../modules/test_delivery_scenarios.md"
+    click n9 "../modules/test_mcp_quota_card_tools.md"
+    click n10 "../modules/test_supplier_cost_limits.md"
+    click n11 "../modules/test_supplier_quota.md"
 ```
 
 ### Internal neighbors
@@ -96,6 +106,7 @@ flowchart LR
 | Outbound | [models_supplier_quota](../modules/models_supplier_quota.md) |
 | Outbound | [agent_team_setup](../modules/agent_team_setup.md) |
 | Outbound | [agent_service](../modules/agent_service.md) |
+| Outbound | [supplier_quota_service](../modules/supplier_quota_service.md) |
 | Outbound | [test_delivery_scenarios](../modules/test_delivery_scenarios.md) |
 | Outbound | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) |
 | Outbound | [test_supplier_quota](../modules/test_supplier_quota.md) |
@@ -122,6 +133,7 @@ flowchart LR
 | `test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_capacity_as_http` | *(async)* `(mcp_store, clock, operator_key)` | — | — |
 | `test_a_bad_measurement_is_refused_with_the_http_code` | *(async)* `(mcp_store, clock, operator_key)` | — | — |
 | `test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mutation` | *(async)* `(mcp_store, clock, operator_key, monkeypatch)` | — | — |
+| `test_rest_and_mcp_make_the_same_usage_report_decision` | *(async)* `(mcp_store, clock, operator_key, scopes)` | `@pytest.mark.parametrize('scopes', [(), ('tasks:read',), ('planning:read', 'team:read'), ('verification:read',)] + [(scope,) for scope in QUOTA_REPORT_SCOPES], ids=lambda scopes: '+'.join(scopes) or 'none')` | — |
 | `test_quota_and_capacity_reads_name_the_missing_scope` | *(async)* `(mcp_store, clock, operator_key)` | — | — |
 | `test_cards_are_created_and_read_with_the_http_content_and_filters` | *(async)* `(mcp_store, operator_key)` | — | — |
 | `test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_refuses` | *(async)* `(mcp_store, operator_key)` | — | — |

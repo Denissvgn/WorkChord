@@ -13,28 +13,30 @@
 sequenceDiagram
     participant p0 as get_scheduling_rules
     participant p1 as get_rules_service
-    participant p2 as service.get_rules_as_dict
-    participant p3 as SchedulingRulesResponse
-    participant p4 as SchedulingRulesSchema
-    participant p5 as logger.error
-    participant p6 as HTTPException
-    participant p7 as str
-    participant p8 as SchedulingRulesService.get_instance
-    participant p9 as SchedulingRulesService
+    participant p2 as service.refresh
+    participant p3 as service.get_rules_as_dict
+    participant p4 as SchedulingRulesResponse
+    participant p5 as SchedulingRulesSchema
+    participant p6 as logger.error
+    participant p7 as HTTPException
+    participant p8 as str
+    participant p9 as SchedulingRulesService.get_instance
+    participant p10 as SchedulingRulesService
     p0->>p1: get_rules_service
-    p0-->>p2: service.get_rules_as_dict
-    p0->>p3: SchedulingRulesResponse
-    p0->>p4: SchedulingRulesSchema
-    p0-->>p5: logger.error('Failed to load scheduling rules', exc_info=True)
-    p0-->>p6: HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)
-    p0-->>p7: str(e)
-    p1->>p8: SchedulingRulesService.get_instance
-    p8->>p9: SchedulingRulesService
+    p0-->>p2: service.refresh(db)
+    p0-->>p3: service.get_rules_as_dict
+    p0->>p4: SchedulingRulesResponse
+    p0->>p5: SchedulingRulesSchema
+    p0-->>p6: logger.error('Failed to load scheduling rules', exc_info=True)
+    p0-->>p7: HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)
+    p0-->>p8: str(e)
+    p1->>p9: SchedulingRulesService.get_instance
+    p9->>p10: SchedulingRulesService
 ```
 
-> Call sequence diagram shows 9 of 9 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 10 of 10 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 2 of 2 (0 omitted); unresolved 2 of 2 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 2 (0 omitted); unresolved 3 of 3 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -47,17 +49,18 @@ sequenceDiagram
 
 Source steps: 6; effect analysis evaluated: 3, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 8, emitted: 8, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `get_scheduling_rules` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `get_scheduling_rules` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `get_rules_service` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `SchedulingRulesService.get_instance` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `SchedulingRulesService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `service.refresh` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.get_rules_as_dict` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SchedulingRulesResponse` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `SchedulingRulesSchema` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -71,37 +74,40 @@ flowchart LR
     s2["2. get_rules_service"]
     s3["3. SchedulingRulesService.get_instance"]
     s4["4. SchedulingRulesService"]
-    s5["5. service.get_rules_as_dict"]
-    s6["6. SchedulingRulesResponse"]
-    s7["7. SchedulingRulesSchema"]
-    s8["8. logger.error"]
-    s9["9. HTTPException"]
-    s10["10. str"]
+    s5["5. service.refresh"]
+    s6["6. service.get_rules_as_dict"]
+    s7["7. SchedulingRulesResponse"]
+    s8["8. SchedulingRulesSchema"]
+    s9["9. logger.error"]
+    s10["10. HTTPException"]
+    s11["11. str"]
     s1 -->|"get_rules_service(data not statically known)"| s2
     s2 -->|"SchedulingRulesService.get_instance(data not statically known)"| s3
     s3 -->|"SchedulingRulesService(config_path)"| s4
-    s1 -. "service.get_rules_as_dict(data not statically known)" .-> s5
-    s1 -->|"SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source=source)"| s6
-    s1 -->|"SchedulingRulesSchema(**=rules_dict)"| s7
-    s1 -. "logger.error('Failed to load scheduling rules', exc_info=True)" .-> s8
-    s1 -. "HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)" .-> s9
-    s1 -. "str(e)" .-> s10
+    s1 -. "service.refresh(db)" .-> s5
+    s1 -. "service.get_rules_as_dict(data not statically known)" .-> s6
+    s1 -->|"SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source=source)"| s7
+    s1 -->|"SchedulingRulesSchema(**=rules_dict)"| s8
+    s1 -. "logger.error('Failed to load scheduling rules', exc_info=True)" .-> s9
+    s1 -. "HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)" .-> s10
+    s1 -. "str(e)" .-> s11
     click s1 "../modules/routers_scheduling_rules.md"
     click s2 "../modules/routers_scheduling_rules.md"
     click s3 "../modules/scheduling_rules_service.md"
     click s4 "../modules/scheduling_rules_service.md"
-    click s6 "../modules/schemas_scheduling_rules.md"
     click s7 "../modules/schemas_scheduling_rules.md"
+    click s8 "../modules/schemas_scheduling_rules.md"
 ```
 
 ### Step data
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `get_scheduling_rules` | - | `status` | - | `SchedulingRulesResponse(...)` |
+| `get_scheduling_rules` | `db: AsyncSession` | `status` | - | `SchedulingRulesResponse(...)` |
 | `get_rules_service` | - | - | - | `SchedulingRulesService.get_instance(...)` |
 | `SchedulingRulesService.get_instance` | `config_path: Optional[Path]` | `cls._instance`, `cls._instance` | `cls._instance` | `cls._instance` |
 | `SchedulingRulesService` | - | - | - | - |
+| `service.refresh` | - | - | - | - |
 | `service.get_rules_as_dict` | - | - | - | - |
 | `SchedulingRulesResponse` | - | - | - | - |
 | `SchedulingRulesSchema` | - | - | - | - |
@@ -113,15 +119,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_scheduling_rules | get_rules_service | 26 | `get_rules_service(data not statically known)` |
-| get_rules_service | SchedulingRulesService.get_instance | 20 | `SchedulingRulesService.get_instance(data not statically known)` |
-| SchedulingRulesService.get_instance | SchedulingRulesService | 105 | `cls(config_path)` |
-| get_scheduling_rules | service.get_rules_as_dict | 29 | `service.get_rules_as_dict(data not statically known)` |
-| get_scheduling_rules | SchedulingRulesResponse | 32 | `SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source=source)` |
-| get_scheduling_rules | SchedulingRulesSchema | 33 | `SchedulingRulesSchema(**=rules_dict)` |
-| get_scheduling_rules | logger.error | 37 | `logger.error('Failed to load scheduling rules', exc_info=True)` |
-| get_scheduling_rules | HTTPException | 38 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
-| get_scheduling_rules | str | 40 | `str(e)` |
+| get_scheduling_rules | get_rules_service | 29 | `get_rules_service(data not statically known)` |
+| get_rules_service | SchedulingRulesService.get_instance | 23 | `SchedulingRulesService.get_instance(data not statically known)` |
+| SchedulingRulesService.get_instance | SchedulingRulesService | 127 | `cls(config_path)` |
+| get_scheduling_rules | service.refresh | 32 | `service.refresh(db)` |
+| get_scheduling_rules | service.get_rules_as_dict | 33 | `service.get_rules_as_dict(data not statically known)` |
+| get_scheduling_rules | SchedulingRulesResponse | 36 | `SchedulingRulesResponse(rules=SchedulingRulesSchema(...), source=source)` |
+| get_scheduling_rules | SchedulingRulesSchema | 37 | `SchedulingRulesSchema(**=rules_dict)` |
+| get_scheduling_rules | logger.error | 41 | `logger.error('Failed to load scheduling rules', exc_info=True)` |
+| get_scheduling_rules | HTTPException | 42 | `HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=...)` |
+| get_scheduling_rules | str | 44 | `str(e)` |
 
 ### Boundary effects
 
@@ -131,9 +138,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_scheduling_rules` | `service.get_rules_as_dict` | 29 |
-| unresolved_call | `get_scheduling_rules` | `logger.error` | 37 |
-| external_call | `get_scheduling_rules` | `HTTPException` | 38 |
+| unresolved_call | `get_scheduling_rules` | `service.refresh` | 32 |
+| unresolved_call | `get_scheduling_rules` | `service.get_rules_as_dict` | 33 |
+| unresolved_call | `get_scheduling_rules` | `logger.error` | 41 |
+| external_call | `get_scheduling_rules` | `HTTPException` | 42 |
 
 ## Behavior
 

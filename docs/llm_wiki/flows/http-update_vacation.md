@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_vacation | service.update_vacation | 640 | `service.update_vacation(vacation_id, actor, data, command=command)` |
-| update_vacation | _handle_agent_error | 647 | `_handle_agent_error(exc)` |
+| update_vacation | service.update_vacation | 660 | `service.update_vacation(vacation_id, actor, data, command=command)` |
+| update_vacation | _handle_agent_error | 667 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_vacation` | `service.update_vacation` | 640 |
+| unresolved_call | `update_vacation` | `service.update_vacation` | 660 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

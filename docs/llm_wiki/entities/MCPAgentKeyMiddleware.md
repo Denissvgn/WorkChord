@@ -1,6 +1,6 @@
 # MCPAgentKeyMiddleware
 
-**Location:** `backend/app/mcp_server.py:114`
+**Location:** `backend/app/mcp_server.py:116`
 **Kind:** Class
 **Bases:** —
 **Module:** [mcp_server](../modules/mcp_server.md)

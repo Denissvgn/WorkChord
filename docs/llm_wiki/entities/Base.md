@@ -1,6 +1,6 @@
 # Base
 
-**Location:** `backend/app/database.py:37`
+**Location:** `backend/app/database.py:38`
 **Kind:** Class
 **Bases:** `DeclarativeBase`
 **Module:** [app_database](../modules/app_database.md)
@@ -86,7 +86,7 @@ flowchart LR
     click n11 "../modules/models_agent.md"
     click n12 "../modules/models_agent.md"
     click n13 "../modules/models_agent.md"
-    click n14 "../modules/authority.md"
+    click n14 "../modules/app_authority.md"
     click n15 "../modules/catalog.md"
     click n16 "../modules/migrations_env.md"
     click n17 "../modules/models_agent.md"
@@ -128,7 +128,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `authority` | import | [authority](../modules/authority.md) | — |
+| `authority` | import | [app_authority](../modules/app_authority.md) | — |
 | `catalog` | import | [catalog](../modules/catalog.md) | — |
 | `env` | import | [migrations_env](../modules/migrations_env.md) | — |
 | `agent` | import | [models_agent](../modules/models_agent.md) | — |
@@ -141,4 +141,4 @@ flowchart LR
 | `discussion` | import | [models_discussion](../modules/models_discussion.md) | — |
 | `execution_usage` | import | [models_execution_usage](../modules/models_execution_usage.md) | — |
 
-> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.
+> References: showing 12 of 58 logical references; 46 omitted by the 12-row generated summary limit.

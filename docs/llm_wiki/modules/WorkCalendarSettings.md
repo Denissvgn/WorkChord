@@ -11,6 +11,7 @@ Settings hosts work-calendar editing. The selected calendar and draft generation
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/usePlanningObservation` | `usePlanningObservation` | — | compiler-dependent |
 | `../../i18n/dateLocale` | `dateFnsLocale` | — | compiler-dependent |
 | `../../services/calendarService` | `calendarService` | — | compiler-dependent |
@@ -19,6 +20,8 @@ Settings hosts work-calendar editing. The selected calendar and draft generation
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../calendar/InteractiveCalendar` | `CalendarPeriodNavigator`, `InteractiveCalendar` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../common/UnsavedLeaveGuard` | `UnsavedLeaveGuard` | — | compiler-dependent |
@@ -63,7 +66,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (17) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -71,15 +74,15 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CalendarDraft](../entities/CalendarDraft.md) | Interface | 47 | — | — |
-| [DateListProps](../entities/DateListProps.md) | Interface | 932 | — | — |
-| [DateChipProps](../entities/DateChipProps.md) | Interface | 993 | — | — |
+| [CalendarDraft](../entities/CalendarDraft.md) | Interface | 50 | — | — |
+| [DateListProps](../entities/DateListProps.md) | Interface | 950 | — | — |
+| [DateChipProps](../entities/DateChipProps.md) | Interface | 1011 | — | — |
 
 ## Functions
 

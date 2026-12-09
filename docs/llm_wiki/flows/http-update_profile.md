@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_profile | service.update_profile | 546 | `service.update_profile(profile_id, actor, data, command=command)` |
-| update_profile | _handle_agent_error | 553 | `_handle_agent_error(exc)` |
+| update_profile | service.update_profile | 562 | `service.update_profile(profile_id, actor, data, command=command)` |
+| update_profile | _handle_agent_error | 569 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_profile` | `service.update_profile` | 546 |
+| unresolved_call | `update_profile` | `service.update_profile` | 562 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

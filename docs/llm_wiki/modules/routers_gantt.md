@@ -20,7 +20,7 @@ Gantt API router.
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.calendar_service` | `CalendarService` |
 | `app.services.dependency_order` | `inverted_saved_dependencies` |
-| `app.services.iteration_service` | `IterationService` |
+| `app.services.iteration_service` | `IterationService`, `stored_released_hours` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.team_service` | `TeamService` |

@@ -15,7 +15,7 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
-| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `ModelCard` | Declaration | erased |
+| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `ModelCard`, `ModelCardPricing` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -25,8 +25,9 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./directoryModel` | `actorName` | — | compiler-dependent |
 | `./modelCardsModel` | `CardAgent`, `ModelCardFilters` | Specifier | compiler-dependent |
-| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `filterCards`, `formatPrice` | — | compiler-dependent |
+| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
+| `i18next` | `TFunction` | Declaration | erased |
 | `react` | `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -64,7 +65,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 3 | 0 |
+| typescript | 4 | 0 |
 
 > All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
@@ -72,7 +73,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 30 | — | The model and agent a person picked in the view. |
+| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 32 | — | The model and agent a person picked in the view. |
 
 ## Functions
 

@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectTaskTree.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../utils/taskState` | `stateOf` | — | compiler-dependent |
@@ -55,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -63,14 +64,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ProjectTaskSection](../entities/ProjectTaskSection.md) | Interface | 19 | — | — |
-| [ProjectTaskTreeProps](../entities/ProjectTaskTreeProps.md) | Interface | 25 | — | — |
+| [ProjectTaskSection](../entities/ProjectTaskSection.md) | Interface | 20 | — | — |
+| [ProjectTaskTreeProps](../entities/ProjectTaskTreeProps.md) | Interface | 26 | — | — |
 
 ## Functions
 

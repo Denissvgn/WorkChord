@@ -13,9 +13,12 @@ directory, upgrades and seeds it (``app.cli.demo_workspace``), then runs the
 backend and, when ``frontend/node_modules`` exists, the frontend dev server. Once
 the backend is ready it issues a local admin code against the demo database
 (``app.cli.local_admin_code``) and prints it with the command that issues a fresh
-one. It never reads ``backend/.env`` values for the database or the admin key:
+one. It also creates a mode-0700 ``credentials`` folder in the data directory and points
+``AGENT_TEAM_CREDENTIAL_SINK_DIR`` at it, so Connect can deliver a one-time agent key
+there; the seed itself stores no credential. It never reads ``backend/.env`` values for the database or the admin key:
 every setting that decides what the server is, is set here. Press Ctrl-C to stop
-both and remove the data.
+both and remove the data. If the backend or frontend stops on its own, the data is
+kept and its path is printed.
 
 ## Imports
 
@@ -28,6 +31,7 @@ both and remove the data.
 | `pathlib` | `Path` |
 | `shlex` | `shlex` |
 | `shutil` | `shutil` |
+| `signal` | `signal` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tempfile` | `tempfile` |
@@ -60,6 +64,12 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 1 |
 
+## Classes
+
+| Class | Line | Bases | Description |
+|-------|------|-------|-------------|
+| [StopRequest](../entities/StopRequest.md) | 149 | — | A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread. |
+
 ## Functions
 
 | Function | Signature | Decorators | Description |
@@ -69,7 +79,9 @@ flowchart LR
 | `local_admin_code_shell_command` | `(environment: dict, cwd: Path) -> str` | — | The same command as one line to copy into a terminal. |
 | `issue_local_admin_code` | `(environment: dict, cwd: Path) -> tuple[str, datetime]` | — | Issue a code with the server's own command and return it with its expiry. |
 | `admin_code_instructions` | `(code: str, expires: datetime, browser_address: Optional[str], environment: dict, cwd: Path) -> str` | — | What the start command prints about the code: the code, its expiry, where it goes and how to get another. |
+| `credentials_directory` | `(data_dir: Path) -> Path` | — | The folder that receives one-time agent keys: owner-only, whatever the process mask or the parent's mode. |
 | `run_directory` | `(data_dir: Path) -> Path` | — | Where backend processes run: settings read ``.env`` from the working directory, and this one has none. |
 | `run` | `(command: list[str], environment: dict, cwd: Path, **extra: object) -> None` | — | — |
 | `wait_ready` | `(url: str, process: subprocess.Popen, seconds: float = 60) -> None` | — | — |
+| `monitor` | `(children: list[subprocess.Popen], stop: StopRequest) -> int` | — | Wait until a stop is requested (0) or a child exits on its own (1). |
 | `main` | `() -> int` | — | — |

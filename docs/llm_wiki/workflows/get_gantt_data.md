@@ -25,6 +25,7 @@ on one async session. Vacation dates still use O(1) set lookups.
 11. `accepted_prerequisites.annotate`
 12. `schemas_gantt.GanttResponse`
 13. `schemas_iteration.IterationResponse`
+14. `iteration_service.stored_released_hours`
 
 ## Touches
 

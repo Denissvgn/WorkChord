@@ -12,11 +12,11 @@ Supplier accounts: agent quota measurements, admin commands and reads for operat
 |--------|---------|
 | `app.database` | `get_db` |
 | `app.models.agent` | `AgentActor` |
-| `app.routers.agent` | `get_agent_actor` |
+| `app.routers.agent` | `get_agent_actor`, `require_agent_scopes` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountResponse`, `SupplierAccountUpdate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierCorrectionCreate`, `SupplierCostLimits`, `SupplierLedgerPage`, `SupplierMeasurementResponse`, `SupplierModelSettingUpdate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierResolution`, `SupplierRunPage`, `SupplierWindowUpdate` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `SupplierQuotaError`, `SupplierQuotaService`, `read_access`, `require_admin` |
+| `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES`, `SupplierQuotaError`, `SupplierQuotaService`, `quota_report_scope_refusal`, `read_access`, `require_admin` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `Request`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
@@ -101,16 +101,17 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Database](../entities/supplier_accounts_Database.md) | Type alias | 37 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [Database](../entities/supplier_accounts_Database.md) | Type alias | 44 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_refuse` | `(exc: Exception) -> NoReturn` | — | — |
+| `_refuse_quota_scope` | `(_exc: Exception) -> NoReturn` | — | Refuse a measurement before its body is read with the service's own refusal and next step. |
 | `_access` | `(request: Request) -> str` | — | — |
 | `_admin` | `(request: Request) -> None` | — | — |
-| `record_supplier_quota_measurement` | *(async)* `(data: SupplierQuotaMeasurement, actor: Annotated[AgentActor, Depends(get_agent_actor)], db: Database)` | `@router.post('/agent/supplier-quota/measurements', response_model=SupplierMeasurementResponse)` | Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit. |
+| `record_supplier_quota_measurement` | *(async)* `(data: SupplierQuotaMeasurement, actor: Annotated[AgentActor, Depends(get_agent_actor)], db: Database)` | `@router.post('/agent/supplier-quota/measurements', response_model=SupplierMeasurementResponse, dependencies=[Depends(require_agent_scopes(*QUOTA_REPORT_SCOPES, on_refusal=_refuse_quota_scope))])` | Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit. |
 | `list_supplier_accounts` | *(async)* `(request: Request, db: Database)` | `@router.get('/supplier-accounts', response_model=list[SupplierAccountResponse])` | Every supplier account with its windows (used, remaining, reset time, source, age, stale) and actors. |
 | `resolve_supplier_account` | *(async)* `(request: Request, db: Database, actor_id: Optional[int] = Query(default=None, gt=0), catalog_key: Optional[str] = Query(default=None, min_length=1, max_length=120))` | `@router.get('/supplier-accounts/resolve', response_model=SupplierResolution)` | The one account an actor or catalog model draws on, or why none (not set, ambiguous, local model). |
 | `create_supplier_account` | *(async)* `(data: SupplierAccountCreate, db: Database)` | `@router.post('/supplier-accounts', response_model=SupplierAccountResponse, status_code=status.HTTP_201_CREATED, dependencies=[Admin])` | Create an account; API accounts need the month limit a person sets and its currency. |

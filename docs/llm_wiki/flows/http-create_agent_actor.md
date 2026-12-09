@@ -23,10 +23,10 @@ sequenceDiagram
     participant p9 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p10 as service.create_actor
     participant p11 as _actor_response(…).model_dump
-    participant p12 as getattr
-    participant p13 as str
-    participant p14 as HTTPException
-    participant p15 as exc.detail
+    participant p12 as exc.detail
+    participant p13 as getattr
+    participant p14 as str
+    participant p15 as HTTPException
     p0->>p1: require_scope
     p0->>p2: _actor_response
     p0->>p3: _handle_agent_error
@@ -38,30 +38,30 @@ sequenceDiagram
     p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p0-->>p10: service.create_actor(data, principal=actor)
     p0-->>p11: _actor_response(…).model_dump
-    p3-->>p12: getattr(exc, 'code', 'agent_permission_denied')
-    p3-->>p13: str(exc)
-    p3-->>p13: str(exc)
-    p3-->>p14: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
+    p3-->>p12: exc.detail
+    p3-->>p13: getattr(exc, 'code', 'agent_permission_denied')
+    p3-->>p14: str(exc)
+    p3-->>p14: str(exc)
+    p3-->>p15: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p14: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p15: exc.detail
+    p3-->>p15: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p12: exc.detail
     p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p3-->>p14: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p15: exc.detail
+    p3-->>p15: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p12: exc.detail
     p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p3-->>p14: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p15: exc.detail
+    p3-->>p15: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p12: exc.detail
     p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
-    p3-->>p13: str(exc)
-    p3-->>p13: str(exc)
-    p3-->>p14: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
-    p3-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, LookupError)
-    p3-->>p13: str(exc)
+    p3-->>p14: str(exc)
+    p3-->>p14: str(exc)
+    p3-->>p15: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
 ```
 
-> Call sequence diagram shows 30 of 39 interactions; 9 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 45 interactions; 15 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 17 of 25 (8 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 16 of 29 (13 omitted); unresolved 6 of 7 (1 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -69,7 +69,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/agent_service.py:actor_has_scope` | 3 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 4 | - | external | 2 |
-| `backend/app/routers/agent.py:_handle_agent_error` | 9 | - | external | 6 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 9 | - | external | 11 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 9 | - | unresolved | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -82,7 +83,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 10; effect analysis evaluated: 6, partial: 1, unavailable: 3. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 35, emitted: 31, omitted: 4. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 38, emitted: 31, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -98,10 +99,10 @@ Collector observations for 7 source steps with known totals: observed: 35, emitt
 | `isinstance (backend/app/services/agent_service.py:actor_scopes)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AgentPermissionError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.create_actor` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_handle_agent_error` | `available` | `partial` | `available` | `14` | `10` | `4` |
+| `_handle_agent_error` | `available` | `partial` | `available` | `17` | `10` | `7` |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -115,8 +116,8 @@ flowchart LR
     s8["8. service.create_actor"]
     s9["9. _handle_agent_error"]
     s10["10. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
-    s11["11. getattr"]
-    s12["12. str"]
+    s11["11. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
+    s12["12. exc.detail"]
     s1 -->|"require_scope(actor, 'admin')"| s2
     s2 -->|"actor_has_scope(actor, scope)"| s3
     s3 -->|"actor_scopes(actor)"| s4
@@ -126,8 +127,8 @@ flowchart LR
     s1 -. "service.create_actor(data, principal=actor)" .-> s8
     s1 -->|"_handle_agent_error(exc)"| s9
     s9 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)" .-> s10
-    s9 -. "getattr(exc, 'code', 'agent_permission_denied')" .-> s11
-    s9 -. "str(exc)" .-> s12
+    s9 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)" .-> s11
+    s9 -. "exc.detail(data not statically known)" .-> s12
     click s1 "../modules/routers_agent.md"
     click s2 "../modules/agent_service.md"
     click s3 "../modules/agent_service.md"
@@ -148,26 +149,26 @@ flowchart LR
 | `isinstance (backend/app/services/agent_service.py:actor_scopes)` | - | - | - | - |
 | `AgentPermissionError` | - | - | - | - |
 | `service.create_actor` | - | - | - | - |
-| `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError`, `status` | - | - |
+| `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `AgentTeamSetupPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError` | - | - |
 | `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
-| `getattr` | - | - | - | - |
-| `str` | - | - | - | - |
+| `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_actor | require_scope | 776 | `require_scope(actor, 'admin')` |
-| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
-| create_agent_actor | service.create_actor | 777 | `service.create_actor(data, principal=actor)` |
-| create_agent_actor | _handle_agent_error | 782 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 405 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 407 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 407 | `str(exc)` |
+| create_agent_actor | require_scope | 868 | `require_scope(actor, 'admin')` |
+| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
+| create_agent_actor | service.create_actor | 869 | `service.create_actor(data, principal=actor)` |
+| create_agent_actor | _handle_agent_error | 874 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 484 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 486 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 488 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -177,11 +178,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 93 |
-| external_call | `actor_scopes` | `isinstance` | 96 |
-| unresolved_call | `create_agent_actor` | `service.create_actor` | 777 |
-| external_call | `_handle_agent_error` | `isinstance` | 405 |
-| external_call | `_handle_agent_error` | `getattr` | 407 |
+| external_call | `actor_scopes` | `json.loads` | 142 |
+| external_call | `actor_scopes` | `isinstance` | 145 |
+| unresolved_call | `create_agent_actor` | `service.create_actor` | 869 |
+| external_call | `_handle_agent_error` | `isinstance` | 484 |
+| external_call | `_handle_agent_error` | `isinstance` | 486 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 488 |
 | step_limit | `create_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -67,8 +67,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_capacity_adjustment | CapacityAdjustmentService(…).apply | 315 | `CapacityAdjustmentService(db).apply(member_id, data)` |
-| apply_capacity_adjustment | CapacityAdjustmentService | 315 | `CapacityAdjustmentService(db)` |
+| apply_capacity_adjustment | CapacityAdjustmentService(…).apply | 359 | `CapacityAdjustmentService(db).apply(member_id, data)` |
+| apply_capacity_adjustment | CapacityAdjustmentService | 359 | `CapacityAdjustmentService(db)` |
 
 ### Boundary effects
 
@@ -78,7 +78,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_capacity_adjustment` | `CapacityAdjustmentService(db).apply` | 315 |
+| unresolved_call | `apply_capacity_adjustment` | `CapacityAdjustmentService(db).apply` | 359 |
 
 ## Behavior
 

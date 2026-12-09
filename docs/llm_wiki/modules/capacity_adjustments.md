@@ -73,7 +73,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [DatedAvailability](../entities/DatedAvailability.md) | 33 | — | The effective availability percentage of capacity rows on each date. |
-| [CapacityAdjustmentService](../entities/CapacityAdjustmentService.md) | 153 | — | Record, withdraw, preview and list dated capacity adjustments. |
+| [CapacityAdjustmentService](../entities/CapacityAdjustmentService.md) | 169 | — | Record, withdraw, preview and list dated capacity adjustments. |
 
 ## Functions
 
@@ -81,6 +81,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `load_dated_availability` | *(async)* `(db, member_ids)` | — | Read active adjustments of rows the caller already holds; return only dates and percentages. |
 | `active_adjustment_rows` | *(async)* `(db, member_ids)` | — | Return active adjustment rows by capacity row for a recovery snapshot. |
+| `active_adjustment_responses` | *(async)* `(db, member_ids)` | — | Return the active adjustments the caller may read, by capacity row, in date order. |
 | `restore_adjustments` | *(async)* `(db, member, saved, snapshot_name)` | — | Make a restored row's active adjustments match its snapshot, keeping every prior record. |
 | `_response` | `(row, *, persisted = True)` | — | — |
 | `_days` | `(start, end)` | — | — |

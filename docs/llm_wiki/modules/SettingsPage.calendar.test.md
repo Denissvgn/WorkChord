@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/pages/SettingsPage.calendar.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./SettingsPage` | `SettingsPage` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor` | — | compiler-dependent |
@@ -20,7 +21,7 @@ _Auto-generated from `frontend/src/pages/SettingsPage.calendar.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `it`, `it` |
+| Module calls | `api = hoisted`, `mock`, `it`, `it`, `it.each([['observe', true], ['full', false]] as const)` |
 
 ## Local dependency map
 
@@ -29,12 +30,15 @@ _Auto-generated from `frontend/src/pages/SettingsPage.calendar.test.tsx`._
 flowchart LR
     n0["frontend/src/pages/SettingsPage.calendar.test.tsx"]
     n1["frontend/src/pages/SettingsPage.tsx"]
-    n2["frontend/src/test/renderWithProviders.tsx"]
+    n2["frontend/src/test/identityFixtures.ts"]
+    n3["frontend/src/test/renderWithProviders.tsx"]
     n0 --> n1
     n0 --> n2
+    n0 --> n3
     click n0 "../modules/SettingsPage.calendar.test.md"
     click n1 "../modules/SettingsPage.md"
-    click n2 "../modules/renderWithProviders.md"
+    click n2 "../modules/identityFixtures.md"
+    click n3 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -42,6 +46,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [SettingsPage](../modules/SettingsPage.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages

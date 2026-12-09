@@ -1,6 +1,6 @@
 # RequestSourceLinksPanelProps
 
-**Location:** `frontend/src/components/requestSources/RequestSourceLinksPanel.tsx:22`
+**Location:** `frontend/src/components/requestSources/RequestSourceLinksPanel.tsx:23`
 **Kind:** Interface
 **Bases:** —
 **Module:** [RequestSourceLinksPanel](../modules/RequestSourceLinksPanel.md)
@@ -19,6 +19,7 @@ _Auto-generated from `RequestSourceLinksPanelProps` in `frontend/src/components/
 | `title` | `string` | No | — | — |
 | `compact` | `boolean` | No | — | — |
 | `onChanged` | `() => void` | No | — | — |
+| `readOnlyReason` | `string \| null` | No | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [RequestSourceLinksPanel](../modules/RequestSourceLinksPanel.md) | 0 | `compact`, `initialCount`, `onChanged`, `targetId`, `targetType`, `title` |
+| [RequestSourceLinksPanel](../modules/RequestSourceLinksPanel.md) | 0 | `compact`, `initialCount`, `onChanged`, `readOnlyReason`, `targetId`, `targetType`, `title` |
 
 ### References
 

@@ -133,8 +133,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_profile | service.create_profile | 524 | `service.create_profile(actor, data, command=command)` |
-| create_profile | _handle_agent_error | 530 | `_handle_agent_error(exc)` |
+| create_profile | service.create_profile | 539 | `service.create_profile(actor, data, command=command)` |
+| create_profile | _handle_agent_error | 545 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 | _handle_agent_error | str | 112 | `str(exc)` |
@@ -153,7 +153,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_profile` | `service.create_profile` | 524 |
+| unresolved_call | `create_profile` | `service.create_profile` | 539 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | external_call | `_handle_agent_error` | `isinstance` | 113 |

@@ -6760,3 +6760,44 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 310
 - Moved entities: none
+
+## 2026-12-09
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.2.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:518db66769eea3ff7b395edb6a6c2e984c62d1158cf6dbad951ef1f7f6c087f2`
+- Pages created: 151
+- Pages updated: 1738
+- Pages metadata-only: 8
+- Pages skipped (unchanged): 3049
+- Pages deprecated: 0
+- Semantic fields preserved: 92
+- Moved entities: `AgentMergeApprovalReceipt` (backend/app/schemas/agent.py → backend/app/schemas/merge_approval.py)
+- Flow pages initialized: 10 (http=8, mcp=2)
+- Workflow pages created: 11
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 5
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 10
+
+## 2026-12-09
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.2.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:518db66769eea3ff7b395edb6a6c2e984c62d1158cf6dbad951ef1f7f6c087f2`
+- Pages created: 0
+- Pages updated: 6
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4935
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none

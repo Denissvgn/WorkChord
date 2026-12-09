@@ -14,7 +14,7 @@
 - [agent_routing_service](../modules/agent_routing_service.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -110,7 +110,7 @@ sequenceDiagram
     p1-->>p30: _EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)
 ```
 
-> Call sequence diagram shows 30 of 815 interactions; 785 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 818 interactions; 788 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 258 (257 omitted); unresolved 1 of 411 (410 omitted). These counts cover the captured static trace.
 
@@ -119,14 +119,14 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | - | external | 21 |
-| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/http_authority.py](../modules/http_authority.md) | internal | 1 |
-| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/http_authority.py](../modules/http_authority.md) | internal | 2 |
+| `backend/app/http_authority.py:local_integrity_refusal` | 9 | [backend/app/http_authority.py](../modules/http_authority.md) | internal | 1 |
+| `backend/app/http_authority.py:request_integrity_refusal` | 10 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:require_operator` | 6 | - | unresolved | 1 |
-| `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 12 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
-| `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
-| `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/services/agent_service.py:actor_scopes` | 17 | - | external | 2 |
-> Omission summary shows 8 of 172 groups; 164 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 15 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
+| `backend/app/services/agent_service.py:is_operator_principal` | 16 | - | unresolved | 1 |
+> Omission summary shows 8 of 174 groups; 166 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +139,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 147; effect analysis evaluated: 102, partial: 10, unavailable: 35. Counts include steps omitted from the displayed trace.
+Source steps: 150; effect analysis evaluated: 104, partial: 10, unavailable: 36. Counts include steps omitted from the displayed trace.
 
-Collector observations for 112 source steps with known totals: observed: 706, emitted: 633, omitted: 73. Unavailable totals are excluded.
+Collector observations for 114 source steps with known totals: observed: 718, emitted: 645, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -157,10 +157,10 @@ Collector observations for 112 source steps with known totals: observed: 706, em
 | `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `local_integrity_refusal` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `request_integrity_refusal` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `acts_as_authenticated_operator` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 
 ```mermaid
 flowchart LR
@@ -172,10 +172,10 @@ flowchart LR
     s6["6. require_operator"]
     s7["7. require_workspace_admin_authority"]
     s8["8. is_workspace_admin"]
-    s9["9. AuthorityError"]
-    s10["10. AuthorityError"]
-    s11["11. db.info.get (backend/app/authority.py:require_operator)"]
-    s12["12. acts_as_authenticated_operator"]
+    s9["9. local_integrity_refusal"]
+    s10["10. request_integrity_refusal"]
+    s11["11. AuthorityError"]
+    s12["12. AuthorityError"]
     s1 -->|"reconcile_window(…)"| s2
     s2 -. "isinstance (backend/app/services/plan…ation.py:reconcile_window)(expected_evidence_digest, str)" .-> s3
     s2 -. "_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)" .-> s4
@@ -183,10 +183,10 @@ flowchart LR
     s2 -->|"require_operator(db)"| s6
     s6 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s7
     s7 -->|"is_workspace_admin(authority, write=write)"| s8
-    s7 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s9
-    s7 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s10
-    s6 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s11
-    s2 -->|"acts_as_authenticated_operator(actor, principal)"| s12
+    s7 -->|"local_integrity_refusal(authority)"| s9
+    s9 -->|"request_integrity_refusal(reason, origin, own_origin=True)"| s10
+    s10 -->|"AuthorityError('request_integrity_required', ..., extra={...})"| s11
+    s10 -->|"AuthorityError('request_integrity_required', #34;This change did not carry your session's request token. Reload your session before submitting it.#34;, extra={...})"| s12
     b0["mutation db.add"]
     s2 -. "mutation db.add" .-> b0
     b1["mutation result.update"]
@@ -195,12 +195,13 @@ flowchart LR
     s2 -. "mutation db.add" .-> b2
     click s1 "../modules/agent_catalog.md"
     click s2 "../modules/planning_window_reconciliation.md"
-    click s6 "../modules/authority.md"
+    click s6 "../modules/app_authority.md"
     click s7 "../modules/http_authority.md"
     click s8 "../modules/http_authority.md"
-    click s9 "../modules/authority.md"
-    click s10 "../modules/authority.md"
-    click s12 "../modules/agent_service.md"
+    click s9 "../modules/http_authority.md"
+    click s10 "../modules/http_authority.md"
+    click s11 "../modules/app_authority.md"
+    click s12 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -219,26 +220,26 @@ flowchart LR
 | `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
 | `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
 | `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
+| `local_integrity_refusal` | `authority` | `CSRF_MISSING` | - | `request_integrity_refusal(...)` |
+| `request_integrity_refusal` | `reason`, `origin`, `own_origin` | `ORIGIN_NOT_ALLOWED`, `ECHOED_ORIGIN_LIMIT`, `ORIGIN_NOT_ALLOWED`, `CSRF_MISSING` | - | `AuthorityError(...)`, `AuthorityError(...)` |
 | `AuthorityError` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
-| `acts_as_authenticated_operator` | `actor: AgentActor`, `authority` | `ADMIN_KEY_PRINCIPAL_NAME` | - | `False`, `...`, `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reconcile_task_planning_window | reconcile_window | 163 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| reconcile_task_planning_window | reconcile_window | 182 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | reconcile_window | isinstance (backend/app/services/plan…ation.py:reconcile_window) | 318 | `isinstance(expected_evidence_digest, str)` |
 | reconcile_window | _EVIDENCE_DIGEST.fullmatch | 319 | `_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)` |
 | reconcile_window | ValueError (backend/app/services/plan…ation.py:reconcile_window) | 321 | `ValueError(INVALID_EVIDENCE_DIGEST_MESSAGE)` |
 | reconcile_window | require_operator | 322 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 114 | `db.info.get('authority')` |
-| reconcile_window | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, principal)` |
+| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 
 ### Boundary effects
 
@@ -255,7 +256,6 @@ flowchart LR
 | external_call | `reconcile_window` | `isinstance` | 318 |
 | unresolved_call | `reconcile_window` | `_EVIDENCE_DIGEST.fullmatch` | 319 |
 | external_call | `reconcile_window` | `ValueError` | 321 |
-| unresolved_call | `require_operator` | `db.info.get` | 114 |
 | step_limit | `reconcile_task_planning_window` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_task_planning_window` | `depth limit` | 0 |
 

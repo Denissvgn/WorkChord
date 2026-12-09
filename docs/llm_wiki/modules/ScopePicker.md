@@ -57,7 +57,7 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [ScopePickerOption](../entities/ScopePickerOption.md) | Interface | 7 | — | — |
-| [ScopePickerProps](../entities/ScopePickerProps.md) | Interface | 25 | — | — |
+| [ScopePickerProps](../entities/ScopePickerProps.md) | Interface | 27 | — | — |
 
 ## Functions
 

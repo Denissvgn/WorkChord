@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/components/team/modelCardsModel.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `filterCards`, `formatPrice`, `taskCardDomain` |
+| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `taskCardDomain` |
 | Constants | `EMPTY_CARD_FILTERS`, `CAPABILITY_DOMAINS` |
 
 ## Local dependency map
@@ -61,7 +61,7 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [ModelCardFilters](../entities/ModelCardFilters.md) | Interface | 10 | — | — |
-| [CardAgent](../entities/CardAgent.md) | Interface | 49 | — | — |
+| [CardAgent](../entities/CardAgent.md) | Interface | 58 | — | — |
 
 ## Functions
 
@@ -69,6 +69,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `filterCards` | `(cards: ModelCard[], filters: ModelCardFilters) -> ModelCard[]` | — | A card with no price states none, so a price limit leaves it out rather than treating it as free. |
 | `distinctCardValues` | `(cards: ModelCard[], pick: (card: ModelCard) => string[])` | — | — |
+| `domainTitle` | `(cards: ModelCard[], domain: string) -> string` | — | The readable name a card gives a domain key, else the key itself. |
 | `taskCardDomain` | `(task: Pick<Task, 'tags'>) -> string` | — | The domain a task asks for: an explicit `domain:` label, else the one its capability label implies. |
 | `cardAgents` | `(card: ModelCard, bindings: AgentModelBinding[], actors: AgentActorRosterItem[]) -> CardAgent[]` | — | The agents bound to the routing entries a card describes, with what each can still take. |
 | `capacityFigures` | `(capacity: SupplierCapacity \| null)` | — | Hours and percent are all a planning reader may see of capacity; money amounts are never read here. |

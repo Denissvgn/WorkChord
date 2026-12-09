@@ -1,0 +1,49 @@
+# Schema
+
+**Location:** `frontend/src/test/apiContract.ts:12`
+**Kind:** Type alias
+**Bases:** —
+**Module:** [apiContract](../modules/apiContract.md)
+**Target:**
+
+```typescript
+{
+    $ref?: string;
+    type?: string;
+    enum?: unknown[];
+    anyOf?: Schema[];
+    oneOf?: Schema[];
+    allOf?: Schema[];
+    properties?: Record<string, Schema>;
+    required?: string[];
+    additionalProperties?: boolean | Schema;
+    items?: Schema;
+}
+```
+
+## Description
+
+Checks a request the API client sends against a client contract that the backend exports
+(`scripts/generate_client_contract.py`): the route and method exist, path and query parameters are
+declared, and the body names every required field and no field the route does not accept. A body
+field the server does not declare is reported, so a misspelt revision such as `revision` in place of
+`expected_revision` fails instead of being dropped or refused at run time.
+
+## Attributes
+
+*See the alias definition for its member types.*
+
+## Methods
+
+*See the alias definition for callable and member types.*
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+*No generated relationships detected.*
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [apiContract](../modules/apiContract.md) | 0 | — |

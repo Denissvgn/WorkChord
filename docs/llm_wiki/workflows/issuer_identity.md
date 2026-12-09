@@ -1,7 +1,7 @@
 # issuer_identity
 
 **Entry point:** `review_evidence._issuer_identity`
-**Modules involved:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [services_review_evidence](../modules/services_review_evidence.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [services_review_evidence](../modules/services_review_evidence.md)
 
 > Read the issuing principal's current authority and attributable identities inside the server.
 
@@ -9,14 +9,14 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.current_command`
-2. `authority.internal_authority`
+2. `app_authority.internal_authority`
 3. `config.get_settings`
 4. `agent_service.actor_has_scope`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [services_review_evidence](../modules/services_review_evidence.md)

@@ -1,6 +1,6 @@
 # WorkMetricName
 
-**Location:** `frontend/src/services/taskService.ts:289`
+**Location:** `frontend/src/services/taskService.ts:295`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [taskService](../modules/taskService.md)

@@ -13,6 +13,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../components/admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/common/FullscreenWorkspace` | `FullscreenWorkspace` | — | compiler-dependent |
 | `../components/common/Input` | `Input` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
@@ -42,6 +43,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../features/firstRun/useFirstRunProgress` | `useFirstRunProgress` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/overview/overviewTaskThread` | `OVERVIEW_TASK_ORIGIN`, `OVERVIEW_TASK_ORIGIN_PARAM`, `OVERVIEW_TASK_PARAM`, `OVERVIEW_TASK_RETURN_PARAM`, `OVERVIEW_TASK_THREAD_PARAM`, `overviewTaskThreadSource`, `positiveTaskId` | — | compiler-dependent |
 | `../features/planningMasters/planningReturn` | `PLANNING_RETURN_STEP_PARAM` | — | compiler-dependent |
 | `../features/planningMasters/planningTaskIssues` | `PLANNING_ITERATION_PARAM`, `PLANNING_TASK_ISSUE_PARAM`, `parsePlanningIterationId`, `parsePlanningTaskIssue` | — | compiler-dependent |
@@ -99,7 +101,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (50) |
+| Outbound | `frontend` (52) |
 
 ### External packages
 
@@ -107,10 +109,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ViewMode](../entities/ViewMode.md) | Type alias | 100 | `'list' \| 'board' \| 'pipeline'` | — |
+| [ViewMode](../entities/ViewMode.md) | Type alias | 102 | `'list' \| 'board' \| 'pipeline'` | — |

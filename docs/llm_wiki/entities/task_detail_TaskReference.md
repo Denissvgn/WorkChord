@@ -1,6 +1,6 @@
 # TaskReference
 
-**Location:** `backend/app/schemas/task_detail.py:10`
+**Location:** `backend/app/schemas/task_detail.py:11`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [task_detail](../modules/task_detail.md)

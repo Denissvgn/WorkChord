@@ -1,6 +1,6 @@
 # CapacityAdjustmentService
 
-**Location:** `backend/app/services/capacity_adjustments.py:153`
+**Location:** `backend/app/services/capacity_adjustments.py:169`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_adjustments](../modules/capacity_adjustments.md)

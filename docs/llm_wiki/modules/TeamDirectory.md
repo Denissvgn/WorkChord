@@ -14,6 +14,8 @@ Agent connection cells show the shared state from the team status where it cover
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/useWaitingAgents` | `useWaitingAgents` | — | compiler-dependent |
 | `../../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
+| `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
@@ -26,9 +28,9 @@ Agent connection cells show the shared state from the team status where it cover
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryConnection`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
-| `./directoryModel` | `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName`, `profileBeneath`, `rosterActorLabel` | — | compiler-dependent |
+| `./directoryModel` | `actorShortLabel`, `buildDirectory`, `connectionKey`, `connectionLabelKey`, `heldRoles`, `indexTeamStatus`, `modelKey`, `modelName`, `profileBeneath`, `rosterActorLabel`, `sameForAllActors` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
-| `lucide-react` | `Bot`, `User` | — | compiler-dependent |
+| `lucide-react` | `AlertTriangle`, `Bot`, `User` | — | compiler-dependent |
 | `react` | `ReactNode`, `RefObject` | Specifier | compiler-dependent |
 | `react` | `useEffect`, `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -38,7 +40,7 @@ Agent connection cells show the shared state from the team status where it cover
 | Signal | Values |
 |--------|--------|
 | Exports | `DrawerTarget`, `TeamDirectory` |
-| Constants | `MAX_CHIPS`, `CLOCK_TICK_MS` |
+| Constants | `MAX_CHIPS`, `PM_HOLDS_WORK_EXECUTE`, `CLOCK_TICK_MS` |
 
 ## Local dependency map
 
@@ -61,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -69,13 +71,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 53 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
+| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 58 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
 
 ## Functions
 

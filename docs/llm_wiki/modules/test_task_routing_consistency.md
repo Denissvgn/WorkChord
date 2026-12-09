@@ -10,7 +10,7 @@ A task's first rung, escalation and reviewer stay consistent with its assignee a
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `mcp_agent_tools` |
+| `app` | `mcp_agent_tools`, `mcp_agent_tools` |
 | `app.authority` | `Authority`, `AuthorityError` |
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
@@ -20,11 +20,13 @@ A task's first rung, escalation and reviewer stay consistent with its assignee a
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
 | `app.services.manual_provenance_service` | `EVENT_TYPE`, `SCHEMA`, `recorded_provenances` |
+| `app.services.task_brief_service` | `brief_definition_blockers` |
 | `app.services.task_routing_service` | `parse_text_routing` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select`, `update` |
+| `sqlalchemy.orm.attributes` | `flag_modified` |
 | `tests.test_acceptance_attribution` | `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 
@@ -45,7 +47,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -53,7 +55,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -90,3 +92,6 @@ flowchart LR
 | `test_removing_routing_during_a_reassignment_is_an_issue_under_the_policy` | *(async)* `(delivery_store)` | — | — |
 | `test_routing_conflict_mode_is_an_operator_setting` | *(async)* `(delivery_store)` | — | — |
 | `test_mcp_tools_check_and_convert_routing` | *(async)* `(delivery_store)` | — | — |
+| `test_a_stored_routing_that_no_longer_validates_still_reads_with_a_note` | *(async)* `(delivery_store)` | — | — |
+| `test_a_proposed_routing_and_assignee_are_checked_together_without_writing` | *(async)* `(delivery_store)` | — | — |
+| `test_the_check_of_an_invalid_stored_routing_names_the_issue` | *(async)* `(delivery_store)` | — | — |

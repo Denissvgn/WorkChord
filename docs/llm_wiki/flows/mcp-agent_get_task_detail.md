@@ -2,26 +2,30 @@
 
 **Entry point:** `agent_get_task_detail` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 36 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_readiness](../modules/agent_readiness.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [discussion_service](../modules/discussion_service.md)
+- [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
+- [merge_approval](../modules/merge_approval.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
@@ -29,7 +33,9 @@
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
@@ -54,66 +60,66 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as TaskDetailService.detail
     participant p5 as _agent_context
-    participant p6 as get_settings
-    participant p7 as command_transaction
-    participant p8 as _authenticate_agent_key
-    participant p9 as _require_scope_requirement
-    participant p10 as IdentityService.actor_context
-    participant p11 as require_project
-    participant p12 as TaskService.load_owner_names
-    participant p13 as TaskService.task_to_response
-    participant p14 as TaskDetailService._policy_flags
-    participant p15 as routing_check_on_read
-    participant p16 as merge_hold
-    participant p17 as TaskDetailService.page
-    participant p18 as TaskDetailService.references
-    participant p19 as postponement_record
-    participant p20 as current_submission
-    participant p21 as require_scope
-    participant p22 as GitHubReconciliationService._pull_links
-    participant p23 as AgentService.authenticate
-    participant p24 as require_identity_writes
-    participant p25 as _hold
-    participant p26 as displayed_state_expression
-    participant p27 as task_signals
-    participant p28 as check_routing
+    participant p6 as db_project_access_notice
+    participant p7 as _structured_tool_error
+    participant p8 as get_settings
+    participant p9 as project_access_notice
+    participant p10 as command_transaction
+    participant p11 as _authenticate_agent_key
+    participant p12 as _require_scope_requirement
+    participant p13 as IdentityService.actor_context
+    participant p14 as require_project
+    participant p15 as TaskService.load_owner_names
+    participant p16 as TaskService.task_to_response
+    participant p17 as TaskDetailService._policy_flags
+    participant p18 as routing_check_on_read
+    participant p19 as merge_hold
+    participant p20 as receipt
+    participant p21 as awaiting_merge_approval
+    participant p22 as TaskDetailService.page
+    participant p23 as TaskDetailService.references
+    participant p24 as postponement_record
+    participant p25 as TaskApprovalService.read
+    participant p26 as with_next_step
+    participant p27 as current_submission
+    participant p28 as stale_reasons
     participant p29 as ToolError
-    participant p30 as func
+    participant p30 as detail.model_dump
     p0->>p1: _tool_call
     p0->>p2: get_task_detail
     p1->>p3: enforce_mcp_access
     p2->>p4: TaskDetailService.detail
     p1->>p5: _agent_context
-    p3->>p6: get_settings
-    p5->>p7: command_transaction
-    p5->>p8: _authenticate_agent_key
-    p5->>p9: _require_scope_requirement
-    p5->>p10: IdentityService.actor_context
-    p4->>p11: require_project
-    p4->>p12: TaskService.load_owner_names
-    p4->>p13: TaskService.task_to_response
-    p4->>p14: TaskDetailService._policy_flags
-    p4->>p15: routing_check_on_read
-    p4->>p16: merge_hold
-    p4->>p17: TaskDetailService.page
-    p4->>p18: TaskDetailService.references
-    p4->>p19: postponement_record
-    p16->>p20: current_submission
-    p9->>p21: require_scope
-    p16->>p22: GitHubReconciliationService._pull_links
-    p8->>p23: AgentService.authenticate
-    p10->>p24: require_identity_writes
-    p16->>p25: _hold
-    p18->>p26: displayed_state_expression
-    p13->>p27: task_signals
-    p15->>p28: check_routing
+    p1->>p6: db_project_access_notice
+    p1->>p7: _structured_tool_error
+    p3->>p8: get_settings
+    p6->>p9: project_access_notice
+    p5->>p10: command_transaction
+    p5->>p11: _authenticate_agent_key
+    p5->>p12: _require_scope_requirement
+    p5->>p13: IdentityService.actor_context
+    p4->>p14: require_project
+    p4->>p15: TaskService.load_owner_names
+    p4->>p16: TaskService.task_to_response
+    p4->>p17: TaskDetailService._policy_flags
+    p4->>p18: routing_check_on_read
+    p4->>p19: merge_hold
+    p4->>p20: receipt
+    p4->>p21: awaiting_merge_approval
+    p4->>p22: TaskDetailService.page
+    p4->>p23: TaskDetailService.references
+    p4->>p24: postponement_record
+    p4->>p25: TaskApprovalService.read
+    p9->>p26: with_next_step
+    p19->>p27: current_submission
+    p20->>p28: stale_reasons
     p1-->>p29: ToolError(_structured_tool_error(...))
-    p1-->>p30: func(db, actor)
+    p2-->>p30: detail.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 822 interactions; 792 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 937 interactions; 907 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 216 (215 omitted); unresolved 1 of 383 (382 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 243 (242 omitted); unresolved 1 of 434 (433 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,7 +133,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 226 groups; 218 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 275 groups; 267 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +146,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 224; effect analysis evaluated: 160, partial: 4, unavailable: 60. Counts include steps omitted from the displayed trace.
+Source steps: 261; effect analysis evaluated: 194, partial: 4, unavailable: 63. Counts include steps omitted from the displayed trace.
 
-Collector observations for 164 source steps with known totals: observed: 838, emitted: 818, omitted: 20. Unavailable totals are excluded.
+Collector observations for 198 source steps with known totals: observed: 1008, emitted: 984, omitted: 24. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -217,8 +223,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_detail | _tool_call | 1368 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_detail | _tool_call | 1391 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

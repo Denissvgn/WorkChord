@@ -1,6 +1,6 @@
 # AgentTeamMaster
 
-**Location:** `frontend/src/types/agent.ts:888`
+**Location:** `frontend/src/types/agent.ts:903`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -41,10 +41,10 @@ flowchart LR
     n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
     n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
     n8["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["recoveryMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["buildRecoveryManifest (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["recoveryMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -90,9 +90,9 @@ flowchart LR
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `buildRecoveryManifest` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `currentPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `recoveryMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

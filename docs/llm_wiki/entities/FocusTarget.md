@@ -1,6 +1,6 @@
 # FocusTarget
 
-**Location:** `frontend/src/components/planning/PlanShareSection.tsx:16`
+**Location:** `frontend/src/components/planning/PlanShareSection.tsx:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [PlanShareSection](../modules/PlanShareSection.md)

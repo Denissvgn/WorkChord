@@ -1,6 +1,6 @@
 # TaskBriefService
 
-**Location:** `backend/app/services/task_brief_service.py:212`
+**Location:** `backend/app/services/task_brief_service.py:249`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_brief_service](../modules/task_brief_service.md)
@@ -20,10 +20,11 @@ _Auto-generated from `TaskBriefService` in `backend/app/services/task_brief_serv
 | `__init__` | `(db)` | — | — |
 | `tasks` | `()` | `@property` | — |
 | `apply_brief` | *(async)* `(task: Task, brief: TaskBrief, *, provenance = 'structured', enforce = True, resolve_routing = True) -> bool` | — | Apply one canonical representation under the task command's existing fence. |
+| `_record_gate_change` | *(async)* `(task, payload, provenance)` | — | — |
 | `restore_brief` | *(async)* `(task, snapshot)` | — | Keep restored legacy images inside an already adopted canonical boundary. |
 | `write` | *(async)* `(task_id, data)` | `@atomic_command` | — |
 | `conversion` | *(async)* `(task_id, data)` | — | — |
-| `routing_check` | *(async)* `(task_id, assignee_id = None, *, use_current_assignee = True)` | — | Check the task's routing for its current or a proposed assignee without changing anything. |
+| `routing_check` | *(async)* `(task_id, assignee_id = None, *, use_current_assignee = True, routing = None)` | — | Check a routing for the task's current or a proposed assignee without changing anything. |
 | `routing_conversion` | *(async)* `(task_id, data)` | — | Preview or apply moving routing that a brief carries as text into its structured routing. |
 | `_locked` | *(async)* `(task_id, version)` | — | — |
 | `write_progress` | *(async)* `(task_id: int, data: ProgressWrite, *, fenced_submission = False, candidate = None)` | `@atomic_command` | — |
@@ -31,7 +32,10 @@ _Auto-generated from `TaskBriefService` in `backend/app/services/task_brief_serv
 | `record_review` | *(async)* `(task, *, reviewed_task_version, verdict, reason, evidence = '')` | — | — |
 | `owner_accept` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite)` | — | Accept one resolved task as an owner override of publisher independence. |
 | `_owner_accept` | *(async)* `(task_id, data, reason)` | `@atomic_command` | — |
-| `review` | *(async)* `(task_id: int, data: TaskReviewWrite)` | `@atomic_command` | — |
+| `review` | *(async)* `(task_id: int, data: TaskReviewWrite)` | — | Accept or reject resolved work; an accept waits on no merge hold here and is refused by one. |
+| `held_acceptance_approver` | `() -> tuple[str, str \| None]` | — | Who records accepted, awaiting merge: the independent reviewer, or an operator with a recorded reason. |
+| `require_held_acceptance` | *(async)* `(task: Task, *, defer_prerequisites: bool = False) -> tuple[str, str \| None]` | — | Every acceptance check except the delivery merge, for a person's or operator's accept on a merge hold. |
+| `review_or_hold` | *(async)* `(task_id: int, data: TaskReviewWrite, *, hold_on_merge: bool = True)` | `@atomic_command` | Review resolved work; with ``hold_on_merge`` an accept on a merge hold records accepted, awaiting merge. |
 | `record_closed_acceptance` | *(async)* `(task_id: int, data: ClosedAcceptanceWrite)` | — | Record an acceptance that was really given for work that is already closed. |
 | `_record_closed_acceptance` | *(async)* `(task_id, data, reason, accountable)` | `@atomic_command` | — |
 
@@ -44,15 +48,15 @@ flowchart LR
     n1["check_task_routing (backend/app/mcp_agent_tools.py)"]
     n2["convert_task_routing (backend/app/mcp_agent_tools.py)"]
     n3["write_task_brief (backend/app/mcp_agent_tools.py)"]
-    n4["check_task_routing (backend/app/routers/task_domain.py)"]
-    n5["convert_task_brief (backend/app/routers/task_domain.py)"]
-    n6["convert_task_routing (backend/app/routers/task_domain.py)"]
-    n7["owner_accept_task (backend/app/routers/task_domain.py)"]
-    n8["record_closed_acceptance (backend/app/routers/task_domain.py)"]
-    n9["record_task_progress (backend/app/routers/task_domain.py)"]
-    n10["review_task (backend/app/routers/task_domain.py)"]
-    n11["write_task_brief (backend/app/routers/task_domain.py)"]
-    n12["_close_as_review (backend/app/routers/tasks.py)"]
+    n4["check_proposed_task_routing (backend/app/routers/task_domain.py)"]
+    n5["check_task_routing (backend/app/routers/task_domain.py)"]
+    n6["convert_task_brief (backend/app/routers/task_domain.py)"]
+    n7["convert_task_routing (backend/app/routers/task_domain.py)"]
+    n8["owner_accept_task (backend/app/routers/task_domain.py)"]
+    n9["record_closed_acceptance (backend/app/routers/task_domain.py)"]
+    n10["record_task_progress (backend/app/routers/task_domain.py)"]
+    n11["review_task (backend/app/routers/task_domain.py)"]
+    n12["write_task_brief (backend/app/routers/task_domain.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -77,14 +81,14 @@ flowchart LR
     click n9 "../modules/routers_task_domain.md"
     click n10 "../modules/routers_task_domain.md"
     click n11 "../modules/routers_task_domain.md"
-    click n12 "../modules/tasks.md"
+    click n12 "../modules/routers_task_domain.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_brief_service](../modules/task_brief_service.md) | 17 | — |
+| [task_brief_service](../modules/task_brief_service.md) | 21 | — |
 
 ### References
 
@@ -93,6 +97,7 @@ flowchart LR
 | `check_task_routing` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_task_routing` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `write_task_brief` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `check_proposed_task_routing` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `check_task_routing` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `convert_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `convert_task_routing` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
@@ -101,6 +106,5 @@ flowchart LR
 | `record_task_progress` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `review_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `write_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
-| `_close_as_review` | call | [tasks](../modules/tasks.md) | 1 |
 
-> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.

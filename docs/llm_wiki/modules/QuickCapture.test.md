@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/components/tasks/QuickCapture.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `beforeEach`, `it`, `it`, `it`, `it`, `it` |
 
 ## Local dependency map
 

@@ -1,7 +1,7 @@
 # TaskService_create
 
 **Entry point:** `task_service.TaskService.create`
-**Modules involved:** [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), [commands](../modules/commands.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_service](../modules/task_service.md)
 
 > Create a new task.
 
@@ -11,7 +11,7 @@
 1. `commands.lock_iterations`
 2. `commands.lock_backlog_project`
 3. `backlog_snapshot_service.BacklogSnapshotService`
-4. `authority.require_project`
+4. `app_authority.require_project`
 5. `task_domain_service.nominal_day_hours`
 6. `task_domain_service.normalize_effort`
 7. `task_domain_service.require_owner`
@@ -25,7 +25,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [backlog_snapshot_service](../modules/backlog_snapshot_service.md)
 - [commands](../modules/commands.md)
 - [models_task](../modules/models_task.md)

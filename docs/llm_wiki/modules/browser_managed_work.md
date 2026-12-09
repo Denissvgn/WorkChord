@@ -17,9 +17,7 @@ _Auto-generated from `scripts/ci/browser_managed_work.mjs`._
 | `playwright` | `chromium` |
 | Unresolved `dynamic-import` | — (line 454; deferred) |
 | Unresolved `dynamic-import` | — (line 480; deferred) |
-| Unresolved `dynamic-import` | — (line 483; deferred) |
-| Unresolved `dynamic-import` | — (line 488; deferred) |
-| Unresolved `dynamic-import` | — (line 530) |
+| Unresolved `dynamic-import` | — (line 536) |
 
 ## Module Signals
 

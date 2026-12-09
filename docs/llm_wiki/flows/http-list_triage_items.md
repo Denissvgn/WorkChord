@@ -13,7 +13,7 @@
 sequenceDiagram
     participant p0 as list_triage_items
     participant p1 as service.list_items
-    p0-->>p1: service.list_items(active=active, statuses=statuses, q=q, source=source, limit=limit, offset=offset)
+    p0-->>p1: service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)
 ```
 
 > Call sequence diagram shows 1 of 1 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
@@ -31,13 +31,13 @@ sequenceDiagram
 
 Source steps: 1; effect analysis evaluated: 1, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 8, emitted: 8, omitted: 0. Unavailable totals are excluded.
+Collector observations for 1 source steps with known totals: observed: 9, emitted: 9, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
     s1["1. list_triage_items"]
     s2["2. service.list_items"]
-    s1 -. "service.list_items(active=active, statuses=statuses, q=q, source=source, limit=limit, offset=offset)" .-> s2
+    s1 -. "service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)" .-> s2
     click s1 "../modules/routers_triage.md"
 ```
 
@@ -45,14 +45,14 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `list_triage_items` | `service: Annotated[TriageService, Depends(get_triage_service)]`, `active: Annotated[Optional[bool], Query()]`, `statuses: Annotated[Optional[list[TriageItemStatus]], Query(alias='status')]`, `q: Optional[str]`, `source: Optional[str]`, `limit: int`, `offset: int` | - | - | `...` |
+| `list_triage_items` | `service: Annotated[TriageService, Depends(get_triage_service)]`, `active: Annotated[Optional[bool], Query()]`, `statuses: Annotated[Optional[list[TriageItemStatus]], Query(alias='status')]`, `q: Optional[str]`, `source: Optional[str]`, `needs_details: Optional[bool]`, `limit: int`, `offset: int` | - | - | `...` |
 | `service.list_items` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_triage_items | service.list_items | 92 | `service.list_items(active=active, statuses=statuses, q=q, source=source, limit=limit, offset=offset)` |
+| list_triage_items | service.list_items | 99 | `service.list_items(active=active, statuses=statuses, q=q, source=source, needs_details=needs_details, limit=limit, offset=offset)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_triage_items` | `service.list_items` | 92 |
+| unresolved_call | `list_triage_items` | `service.list_items` | 99 |
 
 ## Behavior
 

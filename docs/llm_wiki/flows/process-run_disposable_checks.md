@@ -53,19 +53,19 @@ sequenceDiagram
     p0-->>p16: run.run('python-version', [...], cwd=scratch, env=env, timeout=30)
     p0-->>p16: run.run('contract', [...], cwd=scratch, env=env, timeout=120)
     p0-->>p12: str(...)
+    p0-->>p16: run.run('admin-contract', [...], cwd=scratch, env=env, timeout=120)
+    p0-->>p12: str(...)
     p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
     p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
     p0-->>p12: str(...)
     p0-->>p16: run.run(scope, [...], cwd=scratch, env=env, timeout=args.timeout_seconds, check=False)
     p0-->>p19: map(str, targets)
     p0-->>p14: run.validators.append (scripts/ci/run_disposable_checks.py:main)(require_schema_diff)
-    p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
-    p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
 ```
 
-> Call sequence diagram shows 30 of 110 interactions; 80 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 116 interactions; 86 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 15 of 40 (25 omitted); unresolved 9 of 64 (55 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 15 of 43 (28 omitted); unresolved 9 of 67 (58 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -92,13 +92,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 7; effect analysis evaluated: 6, partial: 1, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 54, emitted: 42, omitted: 12. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 60, emitted: 42, omitted: 18. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `main` | `available` | `partial` | `available` | `33` | `21` | `12` |
+| `main` | `available` | `partial` | `available` | `39` | `21` | `18` |
 | `parse_args` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `argparse.ArgumentParser` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `parser.add_argument` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -150,8 +150,8 @@ flowchart LR
     s1 -. "filesystem_write shutil.copyfile" .-> b5
     b6["filesystem_write shutil.copyfile"]
     s1 -. "filesystem_write shutil.copyfile" .-> b6
-    b7["mutation app_env.update"]
-    s1 -. "mutation app_env.update" .-> b7
+    b7["filesystem_write shutil.copyfile"]
+    s1 -. "filesystem_write shutil.copyfile" .-> b7
     click s1 "../modules/run_disposable_checks.md"
     click s2 "../modules/run_disposable_checks.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
@@ -169,7 +169,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `main` | - | `source_digest`, `PLAYWRIGHT_VERSION`, `ROOT`, `sys`, `sys`, `ROOT`, `ROOT`, `sys` | `run.data[...]`, `run.data[...]`, `env[...]`, `app_env[...]` | `run.exit_code` |
+| `main` | - | `source_digest`, `PLAYWRIGHT_VERSION`, `ROOT`, `sys`, `sys`, `ROOT`, `sys`, `ROOT` | `run.data[...]`, `run.data[...]`, `env[...]`, `app_env[...]` | `run.exit_code` |
 | `parse_args` | - | `Path`, `positive_seconds` | - | `(...)` |
 | `argparse.ArgumentParser` | - | - | - | - |
 | `parser.add_argument` | - | - | - | - |
@@ -204,12 +204,12 @@ flowchart LR
 |---|---|---|---:|
 | mutation | `run.cleanups.append` | `main` | 164 |
 | mutation | `run.validators.append` | `main` | 165 |
-| mutation | `run.validators.append` | `main` | 194 |
-| filesystem_write | `shutil.copytree` | `main` | 197 |
-| filesystem_write | `shutil.copyfile` | `main` | 203 |
-| filesystem_write | `shutil.copyfile` | `main` | 219 |
-| filesystem_write | `shutil.copyfile` | `main` | 221 |
-| mutation | `app_env.update` | `main` | 227 |
+| mutation | `run.validators.append` | `main` | 195 |
+| filesystem_write | `shutil.copytree` | `main` | 198 |
+| filesystem_write | `shutil.copyfile` | `main` | 206 |
+| filesystem_write | `shutil.copyfile` | `main` | 210 |
+| filesystem_write | `shutil.copyfile` | `main` | 214 |
+| filesystem_write | `shutil.copyfile` | `main` | 230 |
 
 ### Static analysis gaps
 

@@ -48,6 +48,7 @@ Work delivered through a pull request stays Implemented until WorkChord verifies
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_delivery_merge_gate.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_delivery_merge_gate.md"
 ```
@@ -58,6 +59,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (24) |
 
 ### External packages
@@ -66,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -89,7 +91,7 @@ flowchart LR
 | `test_concurrent_closes_from_one_approval_close_once` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch)` | `@databases` | — |
 | `test_merge_before_review_closes_on_the_verdict_and_a_rejection_is_never_held` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch)` | `@databases` | — |
 | `test_a_rejection_while_the_pull_request_is_open_returns_the_work` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch)` | `@databases` | — |
-| `test_people_cannot_close_or_accept_before_the_merge` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch)` | `@databases` | — |
+| `test_people_cannot_close_before_the_merge_and_their_accept_waits_for_it` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, profile_factory, monkeypatch)` | `@databases` | — |
 | `test_owner_acceptance_waits_for_the_merge` | *(async)* `(managed_store)` | — | — |
 | `test_a_premature_closure_returns_to_implemented_with_its_history` | *(async)* `(db_session, db_session_factory, task_factory, actor_factory, monkeypatch)` | `@databases` | — |
 | `test_the_pipeline_shows_the_merge_hold_and_the_contract_names_the_receipt` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |

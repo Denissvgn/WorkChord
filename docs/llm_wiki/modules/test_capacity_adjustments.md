@@ -30,6 +30,7 @@ Dated capacity adjustments change capacity on their dates only and leave issued 
 | `app.services.identity_service` | `IdentityService`, `initialize_control_plane` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.team_service` | `TeamService` |
+| `app.utils.time` | `utc_now` |
 | `asyncio` | `asyncio` |
 | `contextlib` | `asynccontextmanager` |
 | `datetime` | `date`, `timedelta` |
@@ -37,7 +38,7 @@ Dated capacity adjustments change capacity on their dates only and leave issued 
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select` |
-| `tests.test_iteration_date_move` | `human` |
+| `tests.test_iteration_date_move` | `human`, `human` |
 | `tests.test_review_provenance` | `database_engines` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
 | `types` | `SimpleNamespace` |
@@ -60,8 +61,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (4) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -69,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -90,4 +91,5 @@ flowchart LR
 | `test_restoring_the_prior_snapshot_withdraws_the_adjustment_and_keeps_its_record` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
 | `test_a_reduction_waits_for_a_concurrent_lock_on_the_rows_tasks` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@pytest.mark.parametrize('db_session_factory', [pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.allow_network])], indirect=True)` | Issuing work locks its task row first, so the reduction locks the same rows before reading assignments. |
 | `test_viewers_and_managers_of_other_projects_cannot_adjust_capacity` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
+| `test_row_reads_list_active_dated_adjustments_only` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
 | `test_saved_commitments_spread_by_the_percentage_on_each_date` | `()` | — | — |

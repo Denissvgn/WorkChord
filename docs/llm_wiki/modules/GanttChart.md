@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/planningTaskIssues` | `planningIssueTasksHref` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../i18n/dateLocale` | `dateFnsLocale` | — | compiler-dependent |
@@ -19,6 +20,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.tsx`._
 | `../../utils/taskState` | `isEndedState`, `isStoppedState`, `STOPPED_STATES` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../tasks/TaskAssigneeDisplay` | `TaskAssigneeDisplay` | — | compiler-dependent |
 | `../ui` | `FilterBar`, `OverflowMenu`, `PageToolbar` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenuItem` | Declaration | erased |
@@ -61,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -69,18 +71,18 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [GanttChartProps](../entities/GanttChartProps.md) | Interface | 25 | — | — |
-| [FlattenedTask](../entities/GanttChart_FlattenedTask.md) | Interface | 72 | `GanttTask` | — |
-| [TaskTimelineDates](../entities/TaskTimelineDates.md) | Interface | 105 | — | — |
-| [GanttGroupBy](../entities/GanttGroupBy.md) | Type alias | 77 | `typeof GROUP_OPTIONS[number]` | — |
-| [GanttStatusFilter](../entities/GanttStatusFilter.md) | Type alias | 78 | `'' \| 'planned' \| 'active' \| 'resolved' \| 'closed' \| 'postponed' \| 'canceled' \| 'superseded'` | — |
-| [GanttRow](../entities/GanttRow.md) | Type alias | 79 | <pre><code>&#124; &#123; kind&#58; &#39;task&#39;&#59; task&#58; FlattenedTask &#125;&#10;    &#124; &#123; kind&#58; &#39;group&#39;&#59; key&#58; string&#59; label&#58; string&#59; count&#58; number&#59; unassigned&#58; number&#59; start&#58; string &#124; null&#59; end&#58; string &#124; null &#125;</code></pre> | — |
+| [GanttChartProps](../entities/GanttChartProps.md) | Interface | 27 | — | — |
+| [FlattenedTask](../entities/GanttChart_FlattenedTask.md) | Interface | 74 | `GanttTask` | — |
+| [TaskTimelineDates](../entities/TaskTimelineDates.md) | Interface | 107 | — | — |
+| [GanttGroupBy](../entities/GanttGroupBy.md) | Type alias | 79 | `typeof GROUP_OPTIONS[number]` | — |
+| [GanttStatusFilter](../entities/GanttStatusFilter.md) | Type alias | 80 | `'' \| 'planned' \| 'active' \| 'resolved' \| 'closed' \| 'postponed' \| 'canceled' \| 'superseded'` | — |
+| [GanttRow](../entities/GanttRow.md) | Type alias | 81 | <pre><code>&#124; &#123; kind&#58; &#39;task&#39;&#59; task&#58; FlattenedTask &#125;&#10;    &#124; &#123; kind&#58; &#39;group&#39;&#59; key&#58; string&#59; label&#58; string&#59; count&#58; number&#59; unassigned&#58; number&#59; start&#58; string &#124; null&#59; end&#58; string &#124; null &#125;</code></pre> | — |
 
 ## Functions
 

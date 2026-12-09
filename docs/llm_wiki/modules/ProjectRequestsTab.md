@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectRequestsTab.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../requestSources/RequestSourceLinksPanel` | `RequestSourceLinksPanel` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -26,12 +27,16 @@ _Auto-generated from `frontend/src/components/projects/ProjectRequestsTab.tsx`._
 flowchart LR
     n0["frontend/src/components/projects/ProjectRequestsTab.tsx"]
     n1["frontend/src/components/requestSources/RequestSourceLinksPanel.tsx"]
-    n2["frontend/src/pages/ProjectDetailPage.tsx"]
+    n2["frontend/src/features/identity/useReadOnly.ts"]
+    n3["frontend/src/pages/ProjectDetailPage.tsx"]
     n0 --> n1
-    n2 --> n0
+    n0 --> n2
+    n3 --> n0
+    n3 --> n2
     click n0 "../modules/ProjectRequestsTab.md"
     click n1 "../modules/RequestSourceLinksPanel.md"
-    click n2 "../modules/ProjectDetailPage.md"
+    click n2 "../modules/useReadOnly.md"
+    click n3 "../modules/ProjectDetailPage.md"
 ```
 
 ### Internal neighbors
@@ -40,6 +45,7 @@ flowchart LR
 |---|---|
 | Inbound | [ProjectDetailPage](../modules/ProjectDetailPage.md) |
 | Outbound | [RequestSourceLinksPanel](../modules/RequestSourceLinksPanel.md) |
+| Outbound | [useReadOnly](../modules/useReadOnly.md) |
 
 ### External packages
 

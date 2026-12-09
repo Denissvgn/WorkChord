@@ -5,6 +5,13 @@
 
 > Return aggregate constraints without exposing private work or changing existing plans.
 
+``before`` is the ``commitments`` an earlier check of the same command recorded before a
+publish. Saved commitments that already exceeded productive capacity on a date, and that
+the publish does not increase there, then do not refuse it: they are reported as the
+advisory ``committed_capacity_preexisting``. Overflow the publish adds still refuses.
+``baseline_overrides`` maps task ids to the baseline dates a publish would save, so that
+a preview checks the commitments the publish will check.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->

@@ -20,7 +20,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `require_project` |
+| `app.authority` | `require_project`, `internal_authority` |
 | `app.commands` | `atomic_command`, `commit_or_flush`, `lock_planning`, `schedule_input_command`, `PlanningConflict`, `lock_iterations` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentTaskAssignment` |
@@ -31,7 +31,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_ITERATION_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate`, `UndispatchableAgentRow` |
+| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate`, `ReleasedHoursRow`, `UndispatchableAgentRow` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
 | `app.services.agent_definition_gaps` | `agent_definition_gaps` |
 | `app.services.agent_dispatchability` | `agent_row_dispatchability`, `requesting_dispatch_team` |
@@ -78,7 +78,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (34) |
+| Inbound | `backend` (35) |
 | Outbound | `backend` (31) |
 
 ### External packages
@@ -87,11 +87,17 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 62 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 40 | — | Computed iteration row for a series create request. |
-| [IterationService](../entities/IterationService.md) | 47 | — | Service for iteration operations. |
+| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 41 | — | Computed iteration row for a series create request. |
+| [IterationService](../entities/IterationService.md) | 56 | — | Service for iteration operations. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `stored_released_hours` | `(iteration: Iteration) -> float \| None` | — | The one source of released hours for both iteration reads: the value recorded at the close. |

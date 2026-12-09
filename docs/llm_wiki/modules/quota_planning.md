@@ -38,6 +38,11 @@ dated inside the current window instance needs more than the window has left,
 read is ``supplier_quota_unknown``. Drift and unknown quota are advisory: they
 never refuse a schedule.
 
+Each finding carries a ``message_key`` and its ``params`` for clients that word
+it themselves, and a ``message`` in the reader's (workspace) language. Its
+``percent_base`` names what 100% of its quota amounts stands for: one weekly
+window of a subscription account (API amounts are money).
+
 Days remain the layout of quota rows: the scheduler places their work at the
 row's pace (calendar hours × (1 − operational utilization) × coefficient), with
 the availability percentage ignored. The day-based shared-profile checks do not
@@ -63,7 +68,7 @@ instance that contains its 12:00 UTC.
 | `app.services.capacity_adjustments` | `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService` |
 | `app.services.iteration_service` | `IterationService` |
-| `app.services.language_service` | `supplier_quota_issue_text`, `supplier_quota_issue_text`, `supplier_quota_issue_text` |
+| `app.services.language_service` | `QUOTA_PERCENT_BASE_WEEKLY_WINDOW`, `resolve_runtime_ui_language`, `supplier_quota_issue_params`, `supplier_quota_issue_text` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `_applies`, `_applies`, `_applies` |
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WEEK`, `ZERO`, `_amount`, `month_bounds`, `read_access` |
 | `app.services.team_service` | `TeamService` |
@@ -110,17 +115,18 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [QuotaBasis](../entities/QuotaBasis.md) | 110 | — | Why a profile's rows plan by quota: the agent, its account and its default model. |
-| [QuotaPlan](../entities/QuotaPlan.md) | 122 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 186 | — | — |
-| [_Window](../entities/Window.md) | 194 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 201 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 633 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [QuotaBasis](../entities/QuotaBasis.md) | 127 | — | Why a profile's rows plan by quota: the agent, its account and its default model. |
+| [QuotaPlan](../entities/QuotaPlan.md) | 139 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
+| [_Instance](../entities/Instance.md) | 203 | — | — |
+| [_Window](../entities/Window.md) | 211 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 218 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 655 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `percent_base` | `(quota_unit: Optional[str]) -> Optional[str]` | — | What 100% stands for in an issue's quota amounts: one weekly window of a subscription; API quota is money. |
 | `blocking` | `(issues: Iterable[dict[str, Any]]) -> list[dict[str, Any]]` | — | The capacity issues that refuse a schedule commitment (advisory quota findings left out). |
 | `_number` | `(value: Optional[Decimal]) -> Optional[float]` | — | — |
 | `_hours` | `(value: Decimal) -> Decimal` | — | — |

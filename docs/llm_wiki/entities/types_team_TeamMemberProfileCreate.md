@@ -1,6 +1,6 @@
 # TeamMemberProfileCreate
 
-**Location:** `frontend/src/types/team.ts:89`
+**Location:** `frontend/src/types/team.ts:137`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_team](../modules/types_team.md)

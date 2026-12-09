@@ -1,6 +1,6 @@
 # WorkspaceRole
 
-**Location:** `frontend/src/features/identity/identityService.ts:43`
+**Location:** `frontend/src/features/identity/identityService.ts:45`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [identityService](../modules/identityService.md)

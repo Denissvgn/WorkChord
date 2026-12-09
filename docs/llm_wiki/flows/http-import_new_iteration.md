@@ -2,13 +2,13 @@
 
 **Entry point:** `import_new_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 30 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [app_authority](../modules/app_authority.md), and 32 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [allocation_removal](../modules/allocation_removal.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [capacity_transfers](../modules/capacity_transfers.md)
 - [commands](../modules/commands.md)
@@ -29,6 +29,7 @@
 - [models_task](../modules/models_task.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [planning_input_context](../modules/planning_input_context.md)
+- [profile_merge_service](../modules/profile_merge_service.md)
 - [schemas_common](../modules/schemas_common.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
 - [schemas_team](../modules/schemas_team.md)
@@ -111,9 +112,9 @@ sequenceDiagram
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 865 interactions; 835 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 869 interactions; 839 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 269 (268 omitted); unresolved 1 of 402 (401 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 269 (268 omitted); unresolved 1 of 405 (404 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -127,7 +128,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | unresolved | 4 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | external | 15 |
 | `backend/app/services/import_review_service.py:apply_reviewed_import` | 53 | [backend/app/services/import_review_service.py](../modules/import_review_service.md) | internal | 5 |
-> Omission summary shows 8 of 182 groups; 174 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 183 groups; 175 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +141,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 195; effect analysis evaluated: 126, partial: 8, unavailable: 61. Counts include steps omitted from the displayed trace.
+Source steps: 196; effect analysis evaluated: 128, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 134 source steps with known totals: observed: 721, emitted: 688, omitted: 33. Unavailable totals are excluded.
+Collector observations for 136 source steps with known totals: observed: 725, emitted: 692, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

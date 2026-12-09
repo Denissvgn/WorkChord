@@ -33,7 +33,7 @@ flowchart LR
     n1["BaseModel"]
     n2["_issues (backend/app/services/task_routing_service.py)"]
     n3["check_routing (backend/app/services/task_routing_service.py)"]
-    n4["routing_check_on_read (backend/app/services/task_routing_service.py)"]
+    n4["stored_routing_invalid_check (backend/app/services/task_routing_service.py)"]
     n5["suggest_routing (backend/app/services/task_routing_service.py)"]
     n0 --> n1
     n2 --> n0
@@ -65,6 +65,6 @@ flowchart LR
 |---|---|---|---:|
 | `_issues` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `check_routing` | call | [task_routing_service](../modules/task_routing_service.md) | 2 |
-| `routing_check_on_read` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
+| `stored_routing_invalid_check` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
 | `suggest_routing` | call | [task_routing_service](../modules/task_routing_service.md) | 2 |
 | `suggest_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |

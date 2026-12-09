@@ -1,6 +1,6 @@
 # AgentTeamMemberSpec
 
-**Location:** `frontend/src/types/agent.ts:872`
+**Location:** `frontend/src/types/agent.ts:887`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -45,10 +45,10 @@ flowchart LR
     n6["frontend/src/components/team/TeamProfileManager.tsx"]
     n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
     n8["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["credentialFilename (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
+    n9["buildRecoveryManifest (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["credentialFilename (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -73,7 +73,7 @@ flowchart LR
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
     click n11 "../modules/connectAgent.md"
-    click n12 "../modules/runtimeOfMember.test.md"
+    click n12 "../modules/connectAgent.md"
 ```
 
 ### Summary
@@ -94,7 +94,9 @@ flowchart LR
 | `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `buildRecoveryManifest` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `credentialFilename` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `handoffModels` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `runtimeOfMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `runtimeOfMember.test` | import | [runtimeOfMember.test](../modules/runtimeOfMember.test.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

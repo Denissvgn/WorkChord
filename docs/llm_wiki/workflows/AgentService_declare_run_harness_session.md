@@ -1,7 +1,7 @@
 # AgentService_declare_run_harness_session
 
 **Entry point:** `agent_service.AgentService.declare_run_harness_session`
-**Modules involved:** [agent_run_read_service](../modules/agent_run_read_service.md), [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_run_read_service](../modules/agent_run_read_service.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Record a runtime session the owning actor works in while its run is running.
 
@@ -13,7 +13,7 @@ lock serializes the read, deduplication and append.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.internal_authority`
+1. `app_authority.internal_authority`
 2. `time.as_utc`
 3. `time.as_utc`
 4. `time.utc_now`
@@ -26,7 +26,7 @@ lock serializes the read, deduplication and append.
 
 - [agent_run_read_service](../modules/agent_run_read_service.md)
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [models_agent](../modules/models_agent.md)
 - [schemas_agent](../modules/schemas_agent.md)

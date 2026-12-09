@@ -11,6 +11,7 @@ The Team tabs share the current URL: Members opens the people and agent director
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../components/planning/PlanReturnBar` | `PlanReturnBar` | — | compiler-dependent |
 | `../components/team/AgentModelAdministration` | `ModelHeaderActions` | Specifier | compiler-dependent |
 | `../components/team/AgentModelAdministration` | `AgentModelAdministration` | — | compiler-dependent |
@@ -20,6 +21,7 @@ The Team tabs share the current URL: Members opens the people and agent director
 | `../components/team/TeamDirectory` | `DrawerTarget` | Specifier | compiler-dependent |
 | `../components/team/TeamDirectory` | `TeamDirectory` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout` | — | compiler-dependent |
+| `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `Plus` | — | compiler-dependent |
 | `react` | `useRef`, `useState` | — | compiler-dependent |
@@ -54,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (8) |
+| Outbound | `frontend` (10) |
 
 ### External packages
 
@@ -62,10 +64,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TeamTab](../entities/TeamTab.md) | Type alias | 16 | `(typeof TEAM_TABS)[number]` | — |
+| [TeamTab](../entities/TeamTab.md) | Type alias | 18 | `(typeof TEAM_TABS)[number]` | — |

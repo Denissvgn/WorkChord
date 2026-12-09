@@ -2,12 +2,12 @@
 
 **Entry point:** `formalize_task` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 5 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 5 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -100,7 +100,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | external | 8 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 9 | [backend/app/query_limits.py](../modules/query_limits.md) | internal | 1 |
 | `backend/app/services/identity_service.py:acting_principal_id` | 64 | - | external | 4 |
-| `backend/app/services/identity_service.py:local_work_profile` | 67 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 67 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 68 | - | unresolved | 1 |
 > Omission summary shows 8 of 12 groups; 4 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -195,8 +195,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| formalize_task | TaskService | 228 | `TaskService(db)` |
-| formalize_task | TaskService.get_by_id | 229 | `task_service.get_by_id(task_id)` |
+| formalize_task | TaskService | 229 | `TaskService(db)` |
+| formalize_task | TaskService.get_by_id | 230 | `task_service.get_by_id(task_id)` |
 | TaskService.get_by_id | (…).first | 616 | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first(data not statically known)` |
 | TaskService.get_by_id | self.db.execute (backend/app/services/task…e.py:TaskService.get_by_id) | 616 | `self.db.execute(...)` |
 | TaskService.get_by_id | select(…).where (backend/app/services/task…e.py:TaskService.get_by_id) | 616 | `select(Task.iteration_id, Task.project_id).where(...)` |

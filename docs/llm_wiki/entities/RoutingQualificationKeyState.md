@@ -1,6 +1,6 @@
 # RoutingQualificationKeyState
 
-**Location:** `frontend/src/types/agent.ts:391`
+**Location:** `frontend/src/types/agent.ts:396`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

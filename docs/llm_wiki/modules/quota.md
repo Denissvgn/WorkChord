@@ -10,7 +10,7 @@
 
 | Signal | Values |
 |--------|--------|
-| Exports | `IterationModelTargetUpdate`, `QuotaDecimal`, `QuotaUtilization`, `SupplierQuotaIssue`, `SupplierQuotaIssueCode` |
+| Exports | `IterationModelTargetUpdate`, `QuotaDecimal`, `QuotaUtilization`, `SupplierQuotaIssue`, `SupplierQuotaIssueCode`, `SupplierQuotaIssueParams`, `SupplierQuotaMessageKey`, `SupplierQuotaPercentBase` |
 
 ## Local dependency map
 
@@ -93,7 +93,10 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [QuotaUtilization](../entities/quota_QuotaUtilization.md) | Interface | 5 | — | One supplier model's planned utilization in an iteration whose agent rows plan by supplier quota. |
-| [SupplierQuotaIssue](../entities/SupplierQuotaIssue.md) | Interface | 43 | — | A supplier quota finding as planning readiness reports it; money is null for planning readers. |
-| [IterationModelTargetUpdate](../entities/quota_IterationModelTargetUpdate.md) | Interface | 69 | — | — |
+| [SupplierQuotaIssueParams](../entities/SupplierQuotaIssueParams.md) | Interface | 52 | — | The values a finding is worded from: raw numbers and ISO 8601 times, formatted by the reader's locale. |
+| [SupplierQuotaIssue](../entities/quota_SupplierQuotaIssue.md) | Interface | 75 | — | A supplier quota finding as planning readiness reports it; money is null for planning readers. |
+| [IterationModelTargetUpdate](../entities/quota_IterationModelTargetUpdate.md) | Interface | 107 | — | — |
 | [QuotaDecimal](../entities/QuotaDecimal.md) | Type alias | 2 | `string \| number` | Amounts arrive as decimal strings (exact on every database); numbers are accepted too. |
 | [SupplierQuotaIssueCode](../entities/SupplierQuotaIssueCode.md) | Type alias | 38 | <pre><code>&#124; &#39;supplier&#95;quota&#95;overcommitted&#39; &#124; &#39;supplier&#95;quota&#95;shared&#95;overcommit&#39;&#10;    &#124; &#39;supplier&#95;quota&#95;drift&#39; &#124; &#39;supplier&#95;quota&#95;unknown&#39;</code></pre> | — |
+| [SupplierQuotaMessageKey](../entities/SupplierQuotaMessageKey.md) | Type alias | 43 | `SupplierQuotaIssueCode \| 'supplier_quota_overcommitted_account'` | How a finding is worded: its code, with the over-commitment of the iteration's models together told apart. |
+| [SupplierQuotaPercentBase](../entities/SupplierQuotaPercentBase.md) | Type alias | 49 | `'weekly_window'` | What 100% of a finding's quota amounts stands for: one weekly window of a subscription account. Null when the |

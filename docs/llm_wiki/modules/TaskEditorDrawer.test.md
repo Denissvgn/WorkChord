@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEditorDrawer.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../../types/task` | `TaskDetail` | Declaration | erased |
 | `./TaskEditorDrawer` | `TaskEditorDrawer` | — | compiler-dependent |
@@ -21,7 +22,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskEditorDrawer.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `mock`, `mock`, `mock`, `it`, `it.each(['labels', 'brief', 'effort'])`, `it` |
+| Module calls | `api = hoisted`, `mock`, `mock`, `mock`, `mock`, `it`, `it.each(['labels', 'brief', 'effort'])`, `it`, `it`, `it` |
 
 ## Local dependency map
 
@@ -32,16 +33,19 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/tasks/TaskEditorDrawer.test.tsx"]
     n1["frontend/src/components/tasks/TaskEditorDrawer.tsx"]
-    n2["frontend/src/test/renderWithProviders.tsx"]
-    n3["frontend/src/types/task.ts"]
+    n2["frontend/src/test/identityFixtures.ts"]
+    n3["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/types/task.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n1 --> n3
+    n0 --> n4
+    n1 --> n4
     click n0 "../modules/TaskEditorDrawer.test.md"
     click n1 "../modules/TaskEditorDrawer.md"
-    click n2 "../modules/renderWithProviders.md"
-    click n3 "../modules/types_task.md"
+    click n2 "../modules/identityFixtures.md"
+    click n3 "../modules/renderWithProviders.md"
+    click n4 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [TaskEditorDrawer](../modules/TaskEditorDrawer.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 

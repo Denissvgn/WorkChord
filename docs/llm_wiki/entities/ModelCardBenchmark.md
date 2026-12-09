@@ -1,6 +1,6 @@
 # ModelCardBenchmark
 
-**Location:** `frontend/src/types/agent.ts:251`
+**Location:** `frontend/src/types/agent.ts:253`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -18,7 +18,7 @@ _Auto-generated from `ModelCardBenchmark` in `frontend/src/types/agent.ts`._
 | `unit` | `string` | Yes | — | — |
 | `rank` | `number \| null` | No | — | — |
 | `source_kind` | `'independent' \| 'vendor'` | Yes | — | — |
-| `as_of` | `string` | Yes | — | — |
+| `as_of` | `string \| null` | No | — | — |
 
 ## Methods
 

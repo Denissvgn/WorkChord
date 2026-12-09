@@ -23,12 +23,12 @@
 - [team_member](../modules/team_member.md)
 - [user_session](../modules/user_session.md)
 
-**Related modules:** [app_database](../modules/app_database.md), [authority](../modules/authority.md), [capacity_service](../modules/capacity_service.md), [delivery](../modules/delivery.md), and 12 more
+**Related modules:** [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), [capacity_service](../modules/capacity_service.md), [delivery](../modules/delivery.md), and 12 more
 
 **Complete related modules:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_database](../modules/app_database.md)
-- [authority](../modules/authority.md)
 - [capacity_service](../modules/capacity_service.md)
 - [delivery](../modules/delivery.md)
 - [delivery_metrics_service](../modules/delivery_metrics_service.md)

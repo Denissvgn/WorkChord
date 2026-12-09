@@ -1,6 +1,6 @@
 # DateRange
 
-**Location:** `frontend/src/components/projects/RoadmapView.tsx:55`
+**Location:** `frontend/src/components/projects/RoadmapView.tsx:57`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [RoadmapView](../modules/RoadmapView.md)

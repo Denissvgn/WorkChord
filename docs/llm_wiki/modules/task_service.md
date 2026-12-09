@@ -44,7 +44,7 @@ Generic task events reserve the review evidence issue and revocation names for t
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.planning_issues` | `LIVE_EXECUTION_ASSIGNMENT_STATES` |
 | `app.services.snapshot_service` | `SnapshotService` |
-| `app.services.task_brief_service` | `clear_execution_evidence`, `TaskBriefService`, `TaskBriefService`, `render_brief`, `clear_acceptance`, `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence` |
+| `app.services.task_brief_service` | `clear_execution_evidence`, `TaskBriefService`, `TaskBriefService`, `render_brief`, `clear_acceptance`, `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence`, `tolerant_brief_for_read` |
 | `app.services.task_domain_service` | `require_owner`, `normalize_effort`, `require_owner`, `nominal_day_hours`, `normalize_effort`, `require_owner`, `require_owner`, `nominal_day_hours` |
 | `app.services.task_hierarchy_service` | `TaskHierarchyService`, `TaskTreeIntegrityError` |
 | `app.services.task_import_service` | `TaskImportService` |
@@ -79,7 +79,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (85) |
+| Inbound | `backend` (89) |
 | Inbound | `scripts` (2) |
 | Outbound | `backend` (32) |
 
@@ -89,7 +89,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 109 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 113 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

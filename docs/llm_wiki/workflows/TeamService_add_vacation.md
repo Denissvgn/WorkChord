@@ -1,7 +1,7 @@
 # TeamService_add_vacation
 
 **Entry point:** `team_service.TeamService.add_vacation`
-**Modules involved:** [authority](../modules/authority.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [team_member](../modules/team_member.md), [team_service](../modules/team_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [capacity_service](../modules/capacity_service.md), [commands](../modules/commands.md), [team_member](../modules/team_member.md), [team_service](../modules/team_service.md)
 
 > Add a vacation, optionally leaving commit ownership to the caller.
 
@@ -11,11 +11,11 @@
 1. `team_member.Vacation`
 2. `capacity_service.CapacityService`
 3. `commands.commit_or_flush`
-4. `authority.internal_authority`
+4. `app_authority.internal_authority`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [capacity_service](../modules/capacity_service.md)
 - [commands](../modules/commands.md)
 - [team_member](../modules/team_member.md)

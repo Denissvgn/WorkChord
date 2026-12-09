@@ -1,7 +1,7 @@
 # reserve_restored_task_version
 
 **Entry point:** `task_recovery_service.reserve_restored_task_version`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [task_recovery_service](../modules/task_recovery_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [task_recovery_service](../modules/task_recovery_service.md), [task_service](../modules/task_service.md)
 
 > Restore strictly above every retained fence inside the scope's locked command.
 
@@ -9,14 +9,14 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.current_command`
-2. `authority.internal_authority`
-3. `authority.AuthorityError`
+2. `app_authority.internal_authority`
+3. `app_authority.AuthorityError`
 4. `task_service.TaskService.reserve_task_version`
 5. `task_service.TaskService`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [task_recovery_service](../modules/task_recovery_service.md)
 - [task_service](../modules/task_service.md)

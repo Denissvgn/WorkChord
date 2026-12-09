@@ -1,6 +1,6 @@
 # EditingComment
 
-**Location:** `frontend/src/components/tasks/TaskDiscussion.tsx:15`
+**Location:** `frontend/src/components/tasks/TaskDiscussion.tsx:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskDiscussion](../modules/TaskDiscussion.md)

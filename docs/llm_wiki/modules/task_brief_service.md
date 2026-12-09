@@ -22,17 +22,19 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.models.autonomy` | `AgentWorkPackage` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
+| `app.refusal_next_steps` | `ReviewRefused` |
 | `app.schemas.task_brief` | `ClosedAcceptanceWrite`, `TaskBrief`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `BriefCriterion` |
 | `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT`, `TaskRouting` |
+| `app.services` | `merge_approval_service`, `merge_approval_service` |
 | `app.services.accepted_prerequisites` | `require_closed_prerequisites` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
-| `app.services.delivery_merge_gate` | `require_merged_delivery` |
+| `app.services.delivery_merge_gate` | `require_merged_delivery`, `merge_hold` |
 | `app.services.identity_service` | `acting_principal_id` |
 | `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required`, `different_publisher_required` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_replacement_service` | `require_acceptable`, `require_acceptable` |
 | `app.services.task_review_projection` | `acting_reviewer_contributed` |
-| `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `convert_text_routing` |
+| `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `resolve_routing`, `stored_routing_invalid_check`, `convert_text_routing` |
 | `app.services.task_service` | `TaskService` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `copy` |
@@ -59,8 +61,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (37) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (41) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -68,13 +70,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 212 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 249 | — | — |
 
 ## Functions
 
@@ -83,8 +85,9 @@ flowchart LR
 | `_render_rung` | `(rung: dict) -> str` | — | — |
 | `render_routing` | `(routing: dict \| None) -> str` | — | Render the structured routing as the brief's Routing section body. |
 | `evidence_brief` | `(brief: dict \| None) -> dict \| None` | — | The part of a stored brief that the brief revision and criterion evidence bind to. |
-| `brief_payload` | `(brief: TaskBrief) -> dict` | — | The stored JSON form; a brief without routing keeps the shape it had before routing existed. |
+| `brief_payload` | `(brief: TaskBrief) -> dict` | — | The stored JSON form; a brief without routing or a start gate keeps the shape it had before they existed. |
 | `render_brief` | `(brief: TaskBrief \| dict) -> str` | — | Derive Markdown from canonical fields without projecting progress as acceptance. |
+| `tolerant_brief_for_read` | `(brief: dict \| None) -> tuple[dict \| None, list[str]]` | — | The stored brief as a read may show it, with notes for what could not be shown. |
 | `brief_definition_blockers` | `(brief: dict) -> list[str]` | — | Shared structured definition requirements for every agent projection. |
 | `import_legacy_brief` | `(task_id: int, description: str \| None) -> tuple[TaskBrief, list[str]]` | — | Conservatively parse supported headings and preserve every unparsed line. |
 | `clear_acceptance` | `(task: Task) -> None` | — | Invalidate the current projection while immutable verdict history remains. |

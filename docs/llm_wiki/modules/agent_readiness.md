@@ -41,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (8) |
 | Outbound | `backend` (6) |
 
 ### External packages
@@ -50,7 +50,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -58,5 +58,5 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `_dependency_task` | `(dependency: TaskDependency) -> Optional[Task]` | — | Return loaded dependency target without triggering lazy IO. |
 | `_description_is_actionable` | `(description: Optional[str]) -> tuple[bool, str]` | — | Return whether task description gives enough execution/verification context. |
-| `_add_criterion` | `(criteria: list[TaskAgentReadinessCriterion], blockers: list[str], *, key: str, label: str, passed: bool, reason: str) -> None` | — | Append one criterion and record failed reasons as blockers. |
+| `_add_criterion` | `(criteria: list[TaskAgentReadinessCriterion], blockers: list[str], *, key: str, label: str, passed: bool, reason: str, blocking: bool = True) -> None` | — | Append one criterion and record failed reasons as blockers (unless it only describes the stage). |
 | `evaluate_agent_readiness` | `(task: Task, *, tags: Iterable[str], children: Sequence[Task], dependencies: Sequence[TaskDependency], now: Optional[datetime] = None, current_actor_id: Optional[int] = None, capability_slugs: Optional[set[str]] = None, effective_deferred: Optional[bool] = None) -> TaskAgentReadiness` | — | Evaluate whether a task is ready for explicit agent execution. |

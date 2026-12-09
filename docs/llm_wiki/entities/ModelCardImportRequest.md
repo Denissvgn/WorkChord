@@ -1,6 +1,6 @@
 # ModelCardImportRequest
 
-**Location:** `backend/app/schemas/model_card.py:306`
+**Location:** `backend/app/schemas/model_card.py:330`
 **Kind:** Pydantic model
 **Bases:** `_CardModel`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)
@@ -29,13 +29,16 @@ flowchart LR
     n1["_CardModel (backend/app/schemas/model_card.py)"]
     n2["import_model_cards (backend/app/routers/agent_catalog.py)"]
     n3["ModelCardService.import_cards (backend/app/services/model_card_service.py)"]
+    n4["test_a_catalog_author_writes_cards_with_the_layer_engaged_on_both_dialects (backend/tests/test_projectless_agent_writes.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_model_card.md"
     click n1 "../modules/schemas_model_card.md"
     click n2 "../modules/agent_catalog.md"
     click n3 "../modules/model_card_service.md"
+    click n4 "../modules/test_projectless_agent_writes.md"
 ```
 
 ### Summary
@@ -56,3 +59,4 @@ flowchart LR
 |---|---|---|---:|
 | `import_model_cards` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `ModelCardService.import_cards` | type_reference | [model_card_service](../modules/model_card_service.md) | — |
+| `test_a_catalog_author_writes_cards_with_the_layer_engaged_on_both_dialects` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |

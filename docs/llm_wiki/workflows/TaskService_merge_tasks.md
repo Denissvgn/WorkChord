@@ -1,7 +1,7 @@
 # TaskService_merge_tasks
 
 **Entry point:** `task_service.TaskService.merge_tasks`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [models_task](../modules/models_task.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [models_task](../modules/models_task.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md)
 
 > Merge multiple leaf tasks under a new parent task.
 
@@ -15,14 +15,14 @@
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.lock_iterations`
 2. `snapshot_service.SnapshotService`
-3. `authority.require_project`
+3. `app_authority.require_project`
 4. `models_task.Task`
 5. `commands.commit_or_flush`
 6. `commands.commit_or_flush`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [models_task](../modules/models_task.md)
 - [snapshot_service](../modules/snapshot_service.md)

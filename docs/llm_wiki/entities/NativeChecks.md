@@ -1,6 +1,6 @@
 # NativeChecks
 
-**Location:** `scripts/ci/tests/test_native_runtimes.py:179`
+**Location:** `scripts/ci/tests/test_native_runtimes.py:185`
 **Kind:** Class
 **Bases:** `unittest.TestCase`
 **Module:** [test_native_runtimes](../modules/test_native_runtimes.md)
@@ -28,6 +28,7 @@ _Auto-generated from `NativeChecks` in `scripts/ci/tests/test_native_runtimes.py
 | `test_remote_database_is_rejected_before_any_command` | `()` | — | — |
 | `test_sqlite_scope_needs_no_postgresql_server` | `()` | — | — |
 | `test_frontend_scope_does_not_run_backend_checks` | `()` | — | — |
+| `test_frontend_workspace_holds_the_shared_files_tests_read` | `()` | — | — |
 | `test_browser_scope_does_not_repeat_unit_suites` | `()` | — | — |
 
 ## Relationships
@@ -45,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_native_runtimes](../modules/test_native_runtimes.md) | 12 | — |
+| [test_native_runtimes](../modules/test_native_runtimes.md) | 13 | — |
 
 ### Structure
 

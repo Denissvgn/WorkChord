@@ -20,6 +20,7 @@ the same audited command and read-model paths.
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord` |
 | `app.models.task_brief` | `TaskProgressRecord` |
 | `app.mutation_versions` | `require_mutation_revision` |
+| `app.project_access` | `db_project_access_notice`, `with_access_notice` |
 | `app.routers.gantt` | `get_gantt_data` |
 | `app.routers.task_domain` | `brief_history_page` |
 | `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentHarnessSession`, `AgentHarnessSession`, `AgentMergeClose` |
@@ -40,6 +41,7 @@ the same audited command and read-model paths.
 | `app.schemas.supplier_quota` | `SupplierAccountResponse`, `SupplierCapacityRead`, `SupplierMeasurementResponse`, `SupplierQuotaMeasurement` |
 | `app.schemas.system_settings` | `SystemSettingsResponse` |
 | `app.schemas.task` | `TaskCreate` |
+| `app.schemas.task_approval` | `TaskApprovalsResponse`, `TaskApprovalRecord`, `TaskApprovalWrite` |
 | `app.schemas.task_brief` | `BriefWrite` |
 | `app.schemas.task_domain` | `TaskActionRequest` |
 | `app.schemas.task_postponement` | `TaskPostponementResponse`, `TaskPostponeRequest`, `TaskReactivateRequest` |
@@ -79,6 +81,7 @@ the same audited command and read-model paths.
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
 | `app.services.supplier_quota_service` | `SupplierQuotaService`, `read_access` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
+| `app.services.task_approval_service` | `TaskApprovalService`, `TaskApprovalService` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `TaskBriefService` |
 | `app.services.task_context_revision_service` | `TaskContextVersionConflictError`, `lock_task_context` |
 | `app.services.task_detail_service` | `TaskDetailService` |
@@ -128,7 +131,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (29) |
-| Outbound | `backend` (79) |
+| Outbound | `backend` (82) |
 
 ### External packages
 
@@ -136,7 +139,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 108 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 111 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -203,6 +206,8 @@ flowchart LR
 | `get_task_replacement` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: read the replacement or supersession disposition a task takes part in. |
 | `record_task_replacement` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: replace an unaccepted task with a fresh one under a recorded owner decision. |
 | `record_manual_provenance` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: record who executed resolved work delivered outside recorded runs. |
+| `get_task_approvals` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: GET /api/tasks/{task_id}/approvals. |
+| `record_owner_approval` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], reason: str) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/approvals; ``reason`` is the command reason when the payload has none. |
 | `get_task_postponement` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: GET /api/tasks/{task_id}/postponement, with each requirement and whether it is met. |
 | `postpone_task` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/postpone as an audited planning command. |
 | `reactivate_task` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: POST /api/tasks/{task_id}/reactivate as an audited planning command. |
@@ -290,7 +295,7 @@ flowchart LR
 | `list_project_updates` | *(async)* `(db: AsyncSession, project_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list append-only project status updates. |
 | `create_agent_project_update` | *(async)* `(db: AsyncSession, actor: AgentActor, project_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: append an attributed, evidence-backed project update. |
 | `list_project_tasks` | *(async)* `(db: AsyncSession, project_id: int, status: Optional[str] = None) -> list[dict[str, Any]] \| None` | — | MCP handler: list tasks linked to a project, or those shown in one state. |
-| `list_triage_items` | *(async)* `(db: AsyncSession, active: Optional[bool] = True, statuses: Optional[list[str]] = None, q: Optional[str] = None, source: Optional[str] = None, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]` | — | MCP handler: list triage items. |
+| `list_triage_items` | *(async)* `(db: AsyncSession, active: Optional[bool] = True, statuses: Optional[list[str]] = None, q: Optional[str] = None, source: Optional[str] = None, limit: int = 50, offset: int = 0, needs_details: Optional[bool] = None) -> list[dict[str, Any]]` | — | MCP handler: list triage items, with the same filters as GET /triage. |
 | `get_triage_item` | *(async)* `(db: AsyncSession, triage_item_id: int) -> dict[str, Any] \| None` | — | MCP handler: get a triage item. |
 | `create_triage_item` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: idempotently create a PM-controlled triage item. |
 | `classify_triage_item` | *(async)* `(db: AsyncSession, actor: AgentActor, triage_item_id: int, *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: idempotently persist one advisory classification receipt. |

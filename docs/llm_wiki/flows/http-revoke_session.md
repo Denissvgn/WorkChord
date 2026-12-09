@@ -143,16 +143,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | revoke_session (backend/app/routers/session.py) | revoke_session (backend/app/services/session_service.py) | 43 | `session_service.revoke_session(db, current_session, response)` |
-| revoke_session (backend/app/services/session_service.py) | utc_now | 234 | `utc_now(data not statically known)` |
+| revoke_session (backend/app/services/session_service.py) | utc_now | 264 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| revoke_session (backend/app/services/session_service.py) | commit_or_flush | 235 | `commit_or_flush(db)` |
+| revoke_session (backend/app/services/session_service.py) | commit_or_flush | 265 | `commit_or_flush(db)` |
 | commit_or_flush | current_command | 104 | `current_command(db)` |
 | current_command | getattr | 98 | `getattr(db, 'info', None)` |
 | current_command | isinstance | 99 | `isinstance(info, dict)` |
 | current_command | info.get | 99 | `info.get('command')` |
 | commit_or_flush | db.flush | 105 | `db.flush(data not statically known)` |
 | commit_or_flush | db.commit | 107 | `db.commit(data not statically known)` |
-| revoke_session (backend/app/services/session_service.py) | _cookie_options | 236 | `_cookie_options(data not statically known)` |
+| revoke_session (backend/app/services/session_service.py) | _cookie_options | 266 | `_cookie_options(data not statically known)` |
 
 ### Boundary effects
 

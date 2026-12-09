@@ -1,6 +1,6 @@
 # AgentTeamActionReceiptStatus
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:180`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:191`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

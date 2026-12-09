@@ -14,12 +14,15 @@ Comment drafts checkpoint uncertainty before writing and retain input through mi
 |--------|---------|-----------|------------------|
 | `../../components/feedback/LiveWindowStatus` | `LiveWindowStatus` | — | compiler-dependent |
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/useLiveWindow` | `useLiveWindow` | — | compiler-dependent |
 | `../../services/discussionService` | `TaskComment` | Declaration | erased |
 | `../../services/discussionService` | `discussionService` | — | compiler-dependent |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
+| `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
 | `@tanstack/react-query` | `useInfiniteQuery`, `useMutation`, `useQuery` | — | compiler-dependent |
@@ -53,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (9) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
@@ -61,13 +64,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [EditingComment](../entities/EditingComment.md) | Type alias | 15 | `Pick<TaskComment, 'id' \| 'version'>` | — |
+| [EditingComment](../entities/EditingComment.md) | Type alias | 18 | `Pick<TaskComment, 'id' \| 'version'>` | — |
 
 ## Functions
 

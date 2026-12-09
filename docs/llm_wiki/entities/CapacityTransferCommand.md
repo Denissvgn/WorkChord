@@ -1,7 +1,7 @@
 # CapacityTransferCommand
 
-**Location:** `backend/app/schemas/team.py:509`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/team.py:615`
+**Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

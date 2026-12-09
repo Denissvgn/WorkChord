@@ -2,12 +2,12 @@
 
 **Entry point:** `get_task_replacement` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [config](../modules/config.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 6 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 6 more
 
 **Complete modules touched:**
 
 - [agent_service](../modules/agent_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [query_limits](../modules/query_limits.md)
@@ -99,8 +99,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 9 | - | unresolved | 2 |
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 9 | - | external | 3 |
 | `backend/app/authority.py:require_project` | 14 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 14 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/task_replacement_service.py:replaced_by` | 22 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 14 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/task_replacement_service.py:replaced_by` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 23 | - | unresolved | 1 |
 | `backend/app/services/task_replacement_service.py:replaced_by` | 22 | - | unresolved | 2 |
 > Omission summary shows 8 of 33 groups; 25 further groups are not expanded here. Counts above include all omitted interactions.
@@ -194,14 +194,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 423 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
-| get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1277 | `require_scope(actor, 'planning:read')` |
-| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
-| get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1278 | `TaskReplacementService(db).get(task_id)` |
+| get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 433 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
+| get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1278 | `require_scope(actor, 'planning:read')` |
+| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
+| get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1279 | `TaskReplacementService(db).get(task_id)` |
 | TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
 | TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |
 | TaskReplacementService.get | select (backend/app/services/task…askReplacementService.get) | 240 | `select(Task)` |
@@ -214,8 +214,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 93 |
-| external_call | `actor_scopes` | `isinstance` | 96 |
+| external_call | `actor_scopes` | `json.loads` | 142 |
+| external_call | `actor_scopes` | `isinstance` | 145 |
 | unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 240 |
 | unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 240 |
 | external_call | `TaskReplacementService.get` | `select` | 240 |

@@ -1,6 +1,6 @@
 # ColumnId
 
-**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx:59`
+**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx:61`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [KanbanBoard](../modules/KanbanBoard.md)

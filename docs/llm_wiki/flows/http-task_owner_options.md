@@ -2,7 +2,7 @@
 
 **Entry point:** `task_owner_options` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md)
 
 ## Call sequence
 
@@ -79,7 +79,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_project` | 2 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 26 | - | unresolved | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -139,11 +139,11 @@ flowchart LR
     s1 -. "TeamMemberProfile.display_name.label('name')" .-> s11
     s1 -. "db.info.get (backend/app/routers/task_…main.py:task_owner_options)('authority')" .-> s12
     click s1 "../modules/routers_task_domain.md"
-    click s2 "../modules/authority.md"
+    click s2 "../modules/app_authority.md"
     click s4 "../modules/config.md"
     click s5 "../modules/config.md"
-    click s6 "../modules/authority.md"
-    click s8 "../modules/authority.md"
+    click s6 "../modules/app_authority.md"
+    click s8 "../modules/app_authority.md"
 ```
 
 ### Step data
@@ -167,17 +167,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_owner_options | require_project | 181 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 98 | `db.info.get('authority')` |
-| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| task_owner_options | require_project | 185 | `require_project(db, project_id)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
+| require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
-| task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 182 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
-| task_owner_options | select | 182 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
-| task_owner_options | TeamMemberProfile.display_name.label | 182 | `TeamMemberProfile.display_name.label('name')` |
-| task_owner_options | db.info.get (backend/app/routers/task_…main.py:task_owner_options) | 183 | `db.info.get('authority')` |
+| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 186 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
+| task_owner_options | select | 186 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
+| task_owner_options | TeamMemberProfile.display_name.label | 186 | `TeamMemberProfile.display_name.label('name')` |
+| task_owner_options | db.info.get (backend/app/routers/task_…main.py:task_owner_options) | 187 | `db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -187,12 +187,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_project` | `db.info.get` | 98 |
-| unresolved_call | `require_project` | `authority.allows` | 103 |
-| unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 182 |
-| external_call | `task_owner_options` | `select` | 182 |
-| unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 182 |
-| unresolved_call | `task_owner_options` | `db.info.get` | 183 |
+| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 186 |
+| external_call | `task_owner_options` | `select` | 186 |
+| unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 186 |
+| unresolved_call | `task_owner_options` | `db.info.get` | 187 |
 | step_limit | `task_owner_options` | `first 12 steps` | 0 |
 
 ## Behavior

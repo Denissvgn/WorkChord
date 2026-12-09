@@ -2,12 +2,12 @@
 
 **Entry point:** `get_gantt_data` (`http`)
 **Source:** [routers_gantt](../modules/routers_gantt.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [calendar_service](../modules/calendar_service.md), and 18 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [calendar_rules](../modules/calendar_rules.md), and 19 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [calendar_service](../modules/calendar_service.md)
 - [commands](../modules/commands.md)
@@ -52,19 +52,19 @@ sequenceDiagram
     participant p13 as _overdue_task_ids
     participant p14 as GanttResponse
     participant p15 as IterationResponse
-    participant p16 as included_work_ids
-    participant p17 as TaskService._task_graph_query
-    participant p18 as task_signals
-    participant p19 as TaskService._load_iteration_tree
-    participant p20 as TeamService._attach_assignee_profiles
-    participant p21 as awaiting_merge_approvals
-    participant p22 as acceptance_flags
-    participant p23 as TaskHierarchyService._load_iteration_tree
-    participant p24 as working_today
-    participant p25 as _current
-    participant p26 as stale_reasons
-    participant p27 as task_context
-    participant p28 as current_submission
+    participant p16 as stored_released_hours
+    participant p17 as included_work_ids
+    participant p18 as TaskService._task_graph_query
+    participant p19 as task_signals
+    participant p20 as TaskService._load_iteration_tree
+    participant p21 as TeamService._attach_assignee_profiles
+    participant p22 as awaiting_merge_approvals
+    participant p23 as acceptance_flags
+    participant p24 as TaskHierarchyService._load_iteration_tree
+    participant p25 as working_today
+    participant p26 as _current
+    participant p27 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p28 as stale_reasons
     participant p29 as HTTPException
     participant p30 as IterationProjectSummary.model_validate
     p0->>p1: TaskService.get_by_iteration
@@ -82,26 +82,26 @@ sequenceDiagram
     p0->>p13: _overdue_task_ids
     p0->>p14: GanttResponse
     p0->>p15: IterationResponse
-    p6->>p16: included_work_ids
-    p1->>p17: TaskService._task_graph_query
-    p5->>p18: task_signals
-    p1->>p19: TaskService._load_iteration_tree
-    p2->>p20: TeamService._attach_assignee_profiles
-    p7->>p21: awaiting_merge_approvals
-    p7->>p22: acceptance_flags
-    p19->>p23: TaskHierarchyService._load_iteration_tree
-    p18->>p24: working_today
-    p21->>p25: _current
-    p25->>p26: stale_reasons
-    p26->>p27: task_context
-    p26->>p28: current_submission
+    p0->>p16: stored_released_hours
+    p6->>p17: included_work_ids
+    p1->>p18: TaskService._task_graph_query
+    p5->>p19: task_signals
+    p1->>p20: TaskService._load_iteration_tree
+    p2->>p21: TeamService._attach_assignee_profiles
+    p7->>p22: awaiting_merge_approvals
+    p7->>p23: acceptance_flags
+    p20->>p24: TaskHierarchyService._load_iteration_tree
+    p19->>p25: working_today
+    p22->>p26: _current
+    p22->>p27: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p26->>p28: stale_reasons
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: IterationProjectSummary.model_validate(iteration.project)
 ```
 
-> Call sequence diagram shows 30 of 342 interactions; 312 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 346 interactions; 316 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 172 (171 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 172 (171 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | external | 8 |
 | `backend/app/services/task_service.py:TaskService.get_by_iteration` | 14 | - | external | 2 |
 | `backend/app/services/task_service.py:TaskService.get_by_iteration` | 14 | [backend/app/query_limits.py](../modules/query_limits.md) | internal | 1 |
-> Omission summary shows 8 of 72 groups; 64 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 75 groups; 67 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 63; effect analysis evaluated: 41, partial: 0, unavailable: 22. Counts include steps omitted from the displayed trace.
+Source steps: 66; effect analysis evaluated: 44, partial: 0, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 41 source steps with known totals: observed: 200, emitted: 200, omitted: 0. Unavailable totals are excluded.
+Collector observations for 44 source steps with known totals: observed: 210, emitted: 210, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -216,38 +216,38 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_gantt_data | IterationService | 137 | `IterationService(db)` |
-| get_gantt_data | TaskService | 138 | `TaskService(db)` |
-| get_gantt_data | TeamService | 139 | `TeamService(db)` |
-| get_gantt_data | IterationService.get_by_id | 144 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 346 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 347 | `selectinload(Iteration.project)` |
+| get_gantt_data | IterationService | 139 | `IterationService(db)` |
+| get_gantt_data | TaskService | 140 | `TaskService(db)` |
+| get_gantt_data | TeamService | 141 | `TeamService(db)` |
+| get_gantt_data | IterationService.get_by_id | 146 | `iteration_service.get_by_id(iteration_id)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 356 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 357 | `selectinload(Iteration.project)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `gantt_tasks.append` | `get_gantt_data` | 179 |
-| mutation | `pending.pop` | `get_gantt_data` | 188 |
-| mutation | `pending.extend` | `get_gantt_data` | 190 |
-| mutation | `vacation_dates.update` | `get_gantt_data` | 211 |
+| mutation | `gantt_tasks.append` | `get_gantt_data` | 181 |
+| mutation | `pending.pop` | `get_gantt_data` | 190 |
+| mutation | `pending.extend` | `get_gantt_data` | 192 |
+| mutation | `vacation_dates.update` | `get_gantt_data` | 213 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
-| external_call | `IterationService.get_by_id` | `select` | 344 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
+| external_call | `IterationService.get_by_id` | `select` | 354 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 357 |
 | step_limit | `get_gantt_data` | `first 12 steps` | 0 |
 | truncated_flow | `get_gantt_data` | `depth limit` | 0 |
 

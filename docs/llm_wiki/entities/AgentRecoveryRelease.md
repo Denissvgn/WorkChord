@@ -1,6 +1,6 @@
 # AgentRecoveryRelease
 
-**Location:** `backend/app/schemas/agent.py:1469`
+**Location:** `backend/app/schemas/agent.py:1460`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

@@ -15,6 +15,7 @@ The workspace factory owns both query freshness and planning invalidation. Accou
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../services/api` | `setSessionIntegrity`, `IDENTITY_EXPIRED_EVENT` | — | compiler-dependent |
 | `../../services/stepUp` | `ELEVATION_COMPLETE_PATH` | — | compiler-dependent |
 | `../../utils/agentAccess` | `clearAgentApiKey`, `AGENT_API_KEY_CHANGED_EVENT` | — | compiler-dependent |
@@ -24,6 +25,7 @@ The workspace factory owns both query freshness and planning invalidation. Accou
 | `../scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../workspaceQueryPolicy` | `createWorkspaceQueryClient`, `installWorkspaceQueryPolicy` | — | compiler-dependent |
 | `./ElevationComplete` | `ElevationComplete` | — | compiler-dependent |
+| `./IdentityBanners` | `IdentityBanners` | — | compiler-dependent |
 | `./StepUpPrompt` | `StepUpPrompt` | — | compiler-dependent |
 | `./credentialRemount` | `markCredentialRemount` | — | compiler-dependent |
 | `./identityContext` | `IdentityContext` | — | compiler-dependent |
@@ -62,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (5) |
-| Outbound | `frontend` (14) |
+| Inbound | `frontend` (7) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -71,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

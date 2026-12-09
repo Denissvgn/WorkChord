@@ -1,6 +1,6 @@
 # AgentTeamApplyRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:850`
+**Location:** `backend/app/schemas/agent_team_setup.py:860`
 **Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -46,12 +46,12 @@ flowchart LR
     n5["AgentTeamSetupService._apply_request_digest (backend/app/services/agent_team_setup_service.py)"]
     n6["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
     n7["_apply_example (backend/tests/test_agent_team_setup.py)"]
-    n8["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
-    n9["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
-    n10["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n11["test_uncertain_delivery_requires_explicit_new_reference_recovery (backend/tests/test_agent_team_setup.py)"]
-    n12["test_unrelated_unconfirmed_delivery_warns_without_blocking (backend/tests/test_agent_team_setup.py)"]
-    n13["apply_manifest (backend/tests/test_agent_team_setup_qualification.py)"]
+    n8["_apply_plan (backend/tests/test_agent_team_setup.py)"]
+    n9["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
+    n10["test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones (backend/tests/test_agent_team_setup.py)"]
+    n11["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
+    n12["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n13["test_uncertain_delivery_requires_explicit_new_reference_recovery (backend/tests/test_agent_team_setup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -78,7 +78,7 @@ flowchart LR
     click n10 "../modules/test_agent_team_setup.md"
     click n11 "../modules/test_agent_team_setup.md"
     click n12 "../modules/test_agent_team_setup.md"
-    click n13 "../modules/test_agent_team_setup_qualification.md"
+    click n13 "../modules/test_agent_team_setup.md"
 ```
 
 ### Summary
@@ -103,11 +103,11 @@ flowchart LR
 | `AgentTeamSetupService._apply_request_digest` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `_apply_example` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `_apply_plan` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `team_with_unconfirmed_delivery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_confirmed_identity_replacement_disables_old_actor` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_uncertain_delivery_requires_explicit_new_reference_recovery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
-| `test_unrelated_unconfirmed_delivery_warns_without_blocking` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `apply_manifest` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

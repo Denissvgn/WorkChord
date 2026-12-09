@@ -2,12 +2,12 @@
 
 **Entry point:** `project_member` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 2 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -122,14 +122,14 @@ flowchart LR
     b1["mutation db.add"]
     s1 -. "mutation db.add" .-> b1
     click s1 "../modules/routers_identity.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s4 "../modules/identity_service.md"
     click s5 "../modules/config.md"
     click s6 "../modules/config.md"
     click s7 "../modules/app_maintenance.md"
     click s8 "../modules/config.md"
-    click s9 "../modules/authority.md"
-    click s10 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
+    click s10 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -156,32 +156,32 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| project_member | authority.allows | 482 | `authority.allows(project_id, 'manage')` |
-| project_member | AuthorityError | 483 | `AuthorityError(data not statically known)` |
-| project_member | require_identity_writes | 484 | `require_identity_writes(data not statically known)` |
+| project_member | authority.allows | 492 | `authority.allows(project_id, 'manage')` |
+| project_member | AuthorityError | 493 | `AuthorityError(data not statically known)` |
+| project_member | require_identity_writes | 494 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| project_member | AuthorityError | 486 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
-| project_member | internal_authority | 488 | `internal_authority(db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| project_member | db.get | 489 | `db.get(Principal, principal_id)` |
+| project_member | AuthorityError | 496 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
+| project_member | internal_authority | 498 | `internal_authority(db)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| project_member | db.get | 499 | `db.get(Principal, principal_id)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `project_member` | 498 |
-| mutation | `db.add` | `project_member` | 499 |
+| mutation | `db.add` | `project_member` | 508 |
+| mutation | `db.add` | `project_member` | 509 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `project_member` | `authority.allows` | 482 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `project_member` | `db.get` | 489 |
+| unresolved_call | `project_member` | `authority.allows` | 492 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `project_member` | `db.get` | 499 |
 | step_limit | `project_member` | `first 12 steps` | 0 |
 
 ## Behavior

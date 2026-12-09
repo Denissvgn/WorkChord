@@ -41,9 +41,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (31) |
+| Inbound | `backend` (33) |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -63,11 +63,11 @@ flowchart LR
 | [RoutingTermsRefusedError](../entities/RoutingTermsRefusedError.md) | Class | 492 | `ValueError` | Routing terms that pass request validation but name something the server refuses. |
 | [UnknownRoutingKeyError](../entities/UnknownRoutingKeyError.md) | Class | 499 | `RoutingTermsRefusedError` | A key is neither a built-in routing skill key nor a declared qualification key. |
 | [ReasonCodeRule](../entities/ReasonCodeRule.md) | Class | 535 | — | Minimum band/review requirements attached to one governed reason. |
-| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 640 | — | Secret-free profile evidence used by compatibility decisions. |
-| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 652 | — | Separated authority/compatibility evidence for one candidate. |
-| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 725 | — | Deterministic required-skill evidence for one profile. |
-| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 740 | — | Deterministic binding/catalog capability evidence for one candidate. |
-| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1331 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
+| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 650 | — | Secret-free profile evidence used by compatibility decisions. |
+| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 662 | — | Separated authority/compatibility evidence for one candidate. |
+| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 735 | — | Deterministic required-skill evidence for one profile. |
+| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 750 | — | Deterministic binding/catalog capability evidence for one candidate. |
+| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1341 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
 
 ## Functions
 

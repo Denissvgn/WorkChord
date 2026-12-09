@@ -18,7 +18,9 @@ The Advanced manifest workflow: edit, validate, dry-run plan and apply a team ma
 | `../../components/settings/AgentTeamManifestPreview` | `AgentTeamManifestPreview` | — | compiler-dependent |
 | `../../components/settings/AgentTeamStepList` | `AgentTeamStepList` | — | compiler-dependent |
 | `../../components/ui/MasterProgress` | `MasterProgress` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `buildRecoveryManifest` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `parseAgentTeamMasterEditor` | — | compiler-dependent |
+| `../../features/agentTeamSetup/manifestCodes` | `useManifestCodeText` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifestLocations` | `EditorIssue` | Declaration | erased |
 | `../../features/agentTeamSetup/manifestLocations` | `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS`, `stateTone` | — | compiler-dependent |
@@ -41,7 +43,7 @@ The Advanced manifest workflow: edit, validate, dry-run plan and apply a team ma
 | Signal | Values |
 |--------|--------|
 | Exports | `default` |
-| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES`, `STARTER_MANIFEST` |
+| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `EXTRA_SCOPE_WARNING_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES`, `STARTER_MANIFEST` |
 
 ## Local dependency map
 
@@ -64,7 +66,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (18) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -72,14 +74,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 183 | — | — |
-| [PlanConflict](../entities/PlanConflict.md) | Type alias | 66 | <pre><code>&#124; &#123; kind&#58; &#39;identity&#39;&#59; editor&#58; string&#59; draftKey&#58; string&#59; teamKey&#58; string &#124; null &#125;&#10;    &#124; &#123; kind&#58; &#39;revision&#39;&#59; editor&#58; string&#59; expected&#58; number &#124; null&#59; current&#58; number &#124; null &#125;</code></pre> | Why a dry run was refused before planning. A draft for another topology cannot be |
-| [StatusTone](../entities/StatusTone.md) | Type alias | 113 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
-| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 180 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
-| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 181 | `'plan' \| 'receipt'` | — |
+| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 194 | — | — |
+| [PlanConflict](../entities/PlanConflict.md) | Type alias | 68 | <pre><code>&#124; &#123; kind&#58; &#39;identity&#39;&#59; editor&#58; string&#59; draftKey&#58; string&#59; teamKey&#58; string &#124; null &#125;&#10;    &#124; &#123; kind&#58; &#39;revision&#39;&#59; editor&#58; string&#59; expected&#58; number &#124; null&#59; current&#58; number &#124; null &#125;</code></pre> | Why a dry run was refused before planning. A draft for another topology cannot be |
+| [StatusTone](../entities/StatusTone.md) | Type alias | 115 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
+| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 191 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
+| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 192 | `'plan' \| 'receipt'` | — |

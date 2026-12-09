@@ -1,6 +1,6 @@
 # AgentDefinitionCriterion
 
-**Location:** `backend/app/schemas/iteration.py:168`
+**Location:** `backend/app/schemas/iteration.py:171`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

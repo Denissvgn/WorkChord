@@ -10,6 +10,8 @@ _Auto-generated from `frontend/src/components/layout/shellViewport.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
+| `../../test/adminSession` | `grantTestAdmin`, `revokeTestAdmin` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `./AppSidebar` | `AppSidebar` | — | compiler-dependent |
@@ -35,18 +37,26 @@ flowchart LR
     n1["frontend/src/components/layout/AppSidebar.tsx"]
     n2["frontend/src/components/layout/AppTopNav.tsx"]
     n3["frontend/src/components/layout/shellViewport.test.tsx"]
-    n4["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/i18n/i18n.ts"]
+    n5["frontend/src/test/adminSession.ts"]
+    n6["frontend/src/test/renderWithProviders.tsx"]
     n2 --> n0
     n2 --> n1
     n3 --> n0
     n3 --> n1
     n3 --> n2
     n3 --> n4
+    n3 --> n5
+    n3 --> n6
+    n6 --> n4
+    n6 --> n5
     click n0 "../modules/Button.md"
     click n1 "../modules/AppSidebar.md"
     click n2 "../modules/AppTopNav.md"
     click n3 "../modules/shellViewport.test.md"
-    click n4 "../modules/renderWithProviders.md"
+    click n4 "../modules/i18n.md"
+    click n5 "../modules/adminSession.md"
+    click n6 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -56,6 +66,8 @@ flowchart LR
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [AppSidebar](../modules/AppSidebar.md) |
 | Outbound | [AppTopNav](../modules/AppTopNav.md) |
+| Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [adminSession](../modules/adminSession.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages
@@ -68,4 +80,4 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Viewport](../entities/Viewport.md) | Type alias | 32 | `{ width: number; height: number }` | — |
+| [Viewport](../entities/Viewport.md) | Type alias | 34 | `{ width: number; height: number }` | — |

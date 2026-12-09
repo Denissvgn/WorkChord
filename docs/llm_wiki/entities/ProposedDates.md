@@ -1,6 +1,6 @@
 # ProposedDates
 
-**Location:** `frontend/src/components/projects/SetDatesPopover.tsx:25`
+**Location:** `frontend/src/components/projects/SetDatesPopover.tsx:26`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [SetDatesPopover](../modules/SetDatesPopover.md)

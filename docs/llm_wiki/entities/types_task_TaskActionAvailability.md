@@ -1,6 +1,6 @@
 # TaskActionAvailability
 
-**Location:** `frontend/src/types/task.ts:612`
+**Location:** `frontend/src/types/task.ts:671`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -16,6 +16,8 @@ _Auto-generated from `TaskActionAvailability` in `frontend/src/types/task.ts`._
 | `action` | `string` | Yes | — | — |
 | `allowed` | `boolean` | Yes | — | — |
 | `blockers` | `{ code: string; message: string; next_step?: RefusalNextStep \| null; root_blocker?: RootBlocker \| null }[]` | Yes | — | — |
+| `holds_for_merge` | `boolean` | No | — | — |
+| `merge_hold` | `TaskMergeHold \| null` | No | — | — |
 
 ## Methods
 
@@ -30,4 +32,4 @@ _Auto-generated from `TaskActionAvailability` in `frontend/src/types/task.ts`._
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `action`, `allowed`, `blockers` |
+| [types_task](../modules/types_task.md) | 0 | `action`, `allowed`, `blockers`, `holds_for_merge`, `merge_hold` |

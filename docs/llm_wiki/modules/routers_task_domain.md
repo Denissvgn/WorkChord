@@ -17,18 +17,21 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.models.team_member` | `TeamMemberProfile` |
+| `app.refusal_next_steps` | `ReviewRefused` |
 | `app.schemas.delivery_metrics` | `DeliveryMetricsResponse` |
 | `app.schemas.execution_usage` | `ExecutionUsageSummary` |
 | `app.schemas.github` | `GitHubReconciliationResponse` |
 | `app.schemas.manual_provenance` | `ManualProvenanceResponse`, `ManualProvenanceWrite` |
 | `app.schemas.planning_inputs` | `PlanningInputContext`, `MemberPlanningIntent` |
 | `app.schemas.task` | `TaskCreate`, `TaskResponse` |
+| `app.schemas.task_approval` | `TaskApprovalRecord`, `TaskApprovalsResponse`, `TaskApprovalWrite` |
 | `app.schemas.task_brief` | `BriefWrite`, `BriefConvert`, `ClosedAcceptanceWrite`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `TaskReviewResponse`, `CurrentTaskReviewResponse` |
 | `app.schemas.task_detail` | `TaskDetailResponse`, `TaskReferencePage`, `HumanWorkResponse` |
 | `app.schemas.task_domain` | `BacklogRestoreRequest`, `TaskActionRequest`, `TaskActionsResponse` |
 | `app.schemas.task_postponement` | `OwnerDecisionRequest`, `TaskPostponeRequest`, `TaskPostponementResponse`, `TaskReactivateRequest` |
 | `app.schemas.task_replacement` | `TaskReplacementCreate`, `TaskReplacementResponse`, `TaskSupersessionCreate` |
-| `app.schemas.task_routing` | `RoutingCheck`, `RoutingConvert`, `RoutingConvertResponse` |
+| `app.schemas.task_routing` | `RoutingCheck`, `RoutingCheckRequest`, `RoutingConvert`, `RoutingConvertResponse` |
+| `app.services` | `merge_approval_service` |
 | `app.services.accepted_prerequisites` | `PrerequisitesNotClosed`, `with_acceptance_state` |
 | `app.services.backlog_snapshot_service` | `BacklogSnapshotService`, `BacklogSnapshotService` |
 | `app.services.delivery_metrics_service` | `DeliveryMetricsService` |
@@ -37,6 +40,7 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.services.manual_provenance_service` | `ManualProvenanceService` |
 | `app.services.planning_input_context` | `observe_planning_input`, `observe_planning_input` |
 | `app.services.release_service` | `ReleaseService` |
+| `app.services.task_approval_service` | `TaskApprovalService`, `TaskApprovalService` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_detail_service` | `TaskDetailService` |
 | `app.services.task_domain_service` | `TaskDomainService`, `domain_capabilities` |
@@ -72,7 +76,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (36) |
+| Outbound | `backend` (40) |
 
 ### External packages
 
@@ -80,15 +84,15 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 45 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [DB](../entities/routers_task_domain_DB.md) | Type alias | 28 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
-| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 101 | `BaseModel` | — |
-| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 110 | `BaseModel` | — |
+| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 105 | `BaseModel` | — |
+| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 114 | `BaseModel` | — |
 
 ## Functions
 
@@ -113,9 +117,10 @@ flowchart LR
 | `write_task_brief` | *(async)* `(task_id: int, data: BriefWrite, db: DB)` | `@router.put('/tasks/{task_id}/brief', response_model=TaskResponse)`, `@with_acceptance_state` | — |
 | `convert_task_brief` | *(async)* `(task_id: int, data: BriefConvert, db: DB)` | `@router.post('/tasks/{task_id}/brief/convert')` | — |
 | `check_task_routing` | *(async)* `(task_id: int, db: DB, assignee_id: int \| None = Query(default=None, ge=1, description='A proposed assignee row; the current assignee when omitted.'))` | `@router.get('/tasks/{task_id}/routing/check', response_model=RoutingCheck)` | Check the brief's structured routing against an assignee and the project's review policy. |
+| `check_proposed_task_routing` | *(async)* `(task_id: int, data: RoutingCheckRequest, db: DB)` | `@router.post('/tasks/{task_id}/routing/check', response_model=RoutingCheck)` | Check a proposed routing together with a proposed assignee. Nothing is written and the task version stays. |
 | `convert_task_routing` | *(async)* `(task_id: int, data: RoutingConvert, db: DB)` | `@router.post('/tasks/{task_id}/routing/convert', response_model=RoutingConvertResponse)` | Preview or apply moving routing named in the brief's text into its structured routing. |
 | `record_task_progress` | *(async)* `(task_id: int, data: ProgressWrite, db: DB)` | `@router.post('/tasks/{task_id}/progress', response_model=TaskResponse)`, `@with_acceptance_state` | — |
-| `review_task` | *(async)* `(task_id: int, data: TaskReviewWrite, db: DB)` | `@router.post('/tasks/{task_id}/review', response_model=TaskResponse)`, `@with_acceptance_state` | — |
+| `review_task` | *(async)* `(task_id: int, data: TaskReviewWrite, db: DB)` | `@router.post('/tasks/{task_id}/review', response_model=TaskResponse)`, `@with_acceptance_state` | Accept or reject resolved work. |
 | `owner_accept_task` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/owner-acceptance', response_model=TaskResponse)`, `@with_acceptance_state` | Accept resolved work as a signed-in owner while the different-publisher policy stays on. |
 | `record_closed_acceptance` | *(async)* `(task_id: int, data: ClosedAcceptanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/acceptance', response_model=TaskResponse)`, `@with_acceptance_state` | Record the acceptance that was given for closed work whose acceptance is unknown. |
 | `task_reviews` | *(async)* `(task_id: int, db: DB, limit: int = Query(default=50, ge=1, le=100), after_id: int = Query(default=0, ge=0))` | `@router.get('/tasks/{task_id}/reviews', response_model=list[TaskReviewResponse])` | — |
@@ -129,6 +134,8 @@ flowchart LR
 | `task_github_reconciliation` | *(async)* `(task_id: int, db: DB)` | `@router.get('/tasks/{task_id}/github-reconciliation', response_model=GitHubReconciliationResponse)` | Compare the commits a task submitted with its linked pull requests as last observed. |
 | `task_github_catch_up` | *(async)* `(task_id: int, db: DB)` | `@router.post('/tasks/{task_id}/github-reconciliation/catch-up', response_model=GitHubReconciliationResponse)` | Read this task's own pull requests from GitHub for events a webhook never delivered. |
 | `record_manual_provenance` | *(async)* `(task_id: int, data: ManualProvenanceWrite, db: DB)` | `@router.post('/tasks/{task_id}/manual-provenance', response_model=ManualProvenanceResponse, status_code=201)` | Record who executed resolved work delivered outside recorded runs, and its exact candidate. |
+| `task_approvals` | *(async)* `(task_id: int, db: DB)` | `@router.get('/tasks/{task_id}/approvals', response_model=TaskApprovalsResponse)` | Read the owner's approvals recorded on this task, newest first, and whether its brief makes one a start gate. |
+| `record_task_approval` | *(async)* `(task_id: int, data: TaskApprovalWrite, db: DB)` | `@router.post('/tasks/{task_id}/approvals', response_model=TaskApprovalRecord, status_code=201)` | Record the owner's approval of this task, on the owner's instruction. |
 | `record_task_replacement` | *(async)* `(task_id: int, data: TaskReplacementCreate, db: DB)` | `@router.post('/tasks/{task_id}/replacement', response_model=TaskReplacementResponse, status_code=201)` | Replace this unaccepted task with a fresh one; only the project's PM or an operator may decide. |
 | `record_task_supersession` | *(async)* `(task_id: int, data: TaskSupersessionCreate, db: DB)` | `@router.post('/tasks/{task_id}/supersession', response_model=TaskReplacementResponse, status_code=201)` | Record that a closed or accepted task already delivered this task's work; neither task is reopened. |
 | `task_postponement` | *(async)* `(task_id: int, db: DB)` | `@router.get('/tasks/{task_id}/postponement', response_model=TaskPostponementResponse)` | Read the task's open postponement, or its most recent one, with its reactivation requirements. |

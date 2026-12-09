@@ -1,6 +1,6 @@
 # BrokenLinks
 
-**Location:** `scripts/ci/tests/test_check_markdown_links.py:11`
+**Location:** `scripts/ci/tests/test_check_markdown_links.py:16`
 **Kind:** Class
 **Bases:** `unittest.TestCase`
 **Module:** [test_check_markdown_links](../modules/test_check_markdown_links.md)

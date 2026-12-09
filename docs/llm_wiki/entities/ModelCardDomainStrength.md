@@ -1,6 +1,6 @@
 # ModelCardDomainStrength
 
-**Location:** `frontend/src/types/agent.ts:260`
+**Location:** `frontend/src/types/agent.ts:263`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -14,6 +14,7 @@ _Auto-generated from `ModelCardDomainStrength` in `frontend/src/types/agent.ts`.
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `domain` | `string` | Yes | — | — |
+| `title` | `string \| null` | No | — | — |
 | `role` | `'ceiling' \| 'default' \| 'subagent' \| 'open_weights'` | Yes | — | — |
 | `note` | `string \| null` | No | — | — |
 
@@ -30,4 +31,4 @@ _Auto-generated from `ModelCardDomainStrength` in `frontend/src/types/agent.ts`.
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `domain`, `note`, `role` |
+| [types_agent](../modules/types_agent.md) | 0 | `domain`, `note`, `role`, `title` |

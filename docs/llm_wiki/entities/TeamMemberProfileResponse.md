@@ -30,6 +30,8 @@ Schema for reusable team-member profile responses.
 | `profile_kind` | `str` | `profile_kind` | No | No | `'human'` | — | — | — |
 | `assignment_modes` | `list[str]` | `assignment_modes` | No | No | factory: `list` | — | — | — |
 | `skills` | `list[TeamMemberProfileSkillResponse]` | `skills` | No | No | factory: `list` | — | — | — |
+| `merged_into_profile_id` | `Optional[int]` | `merged_into_profile_id` | No | Yes | `None` | — | — | Set on a merged profile: the profile it was merged into. A merged profile takes no new work or links. |
+| `merged_at` | `Optional[datetime]` | `merged_at` | No | Yes | `None` | — | — | — |
 | `created_at` | `datetime` | `created_at` | Yes | No | — | — | — | — |
 | `updated_at` | `datetime` | `updated_at` | Yes | No | — | — | — | — |
 
@@ -79,7 +81,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_team](../modules/schemas_team.md) | 0 | `assignment_modes`, `automation_enabled`, `created_at`, `display_name`, `email`, `headline`, `id`, `notes`, `profile_kind`, `seed_key`, `skills`, `summary` |
+| [schemas_team](../modules/schemas_team.md) | 0 | `assignment_modes`, `automation_enabled`, `created_at`, `display_name`, `email`, `headline`, `id`, `merged_at`, `merged_into_profile_id`, `notes`, `profile_kind`, `seed_key` |
 
 ### Structure
 

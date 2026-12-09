@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/planning/PlanIterationCheckpoint.t
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/planningMasters/useIterationPanels` | `useIterationPanels` | — | compiler-dependent |
 | `../../features/planningMasters/usePlanningNavigationSummary` | `planningNavigationSummaryKey` | — | compiler-dependent |
 | `../../services/calendarService` | `calendarService` | — | compiler-dependent |
@@ -17,7 +18,9 @@ _Auto-generated from `frontend/src/components/planning/PlanIterationCheckpoint.t
 | `../../types/iteration` | `Iteration`, `IterationClosure`, `IterationPlanningReadinessSummary` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
+| `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
@@ -35,63 +38,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
+    n0["frontend"]
     n1["frontend/src/components/planning/PlanIterationCheckpoint.tsx"]
-    n2["frontend/src/features/planningMasters/useIterationPanels.ts"]
-    n3["frontend/src/features/planningMasters/usePlanningNavigationSummary.ts"]
-    n4["frontend/src/pages/PlanPage.tsx"]
-    n5["frontend/src/services/calendarService.ts"]
-    n6["frontend/src/services/iterationService.ts"]
-    n7["frontend/src/types/iteration.ts"]
-    n8["frontend/src/utils/apiError.ts"]
-    n9["frontend/src/utils/formatDate.ts"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n1 --> n3
-    n1 --> n5
-    n1 --> n6
-    n1 --> n7
-    n1 --> n8
-    n1 --> n9
-    n3 --> n6
-    n3 --> n7
-    n4 --> n0
-    n4 --> n1
-    n4 --> n3
-    n4 --> n7
-    n4 --> n9
-    n6 --> n7
-    click n0 "../modules/Button.md"
     click n1 "../modules/PlanIterationCheckpoint.md"
-    click n2 "../modules/useIterationPanels.md"
-    click n3 "../modules/usePlanningNavigationSummary.md"
-    click n4 "../modules/PlanPage.md"
-    click n5 "../modules/calendarService.md"
-    click n6 "../modules/iterationService.md"
-    click n7 "../modules/types_iteration.md"
-    click n8 "../modules/apiError.md"
-    click n9 "../modules/formatDate.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [PlanPage](../modules/PlanPage.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [useIterationPanels](../modules/useIterationPanels.md) |
-| Outbound | [usePlanningNavigationSummary](../modules/usePlanningNavigationSummary.md) |
-| Outbound | [calendarService](../modules/calendarService.md) |
-| Outbound | [iterationService](../modules/iterationService.md) |
-| Outbound | [types_iteration](../modules/types_iteration.md) |
-| Outbound | [apiError](../modules/apiError.md) |
-| Outbound | [formatDate](../modules/formatDate.md) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (11) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

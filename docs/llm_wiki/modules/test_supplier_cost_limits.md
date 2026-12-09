@@ -32,7 +32,7 @@ Supplier limits: API cost totals and per-agent allocations, reservations at run 
 | `app.utils` | `time` |
 | `app.utils.time` | `as_utc` |
 | `asyncio` | `asyncio` |
-| `datetime` | `UTC`, `datetime`, `timedelta` |
+| `datetime` | `timedelta` |
 | `decimal` | `Decimal` |
 | `importlib` | `importlib` |
 | `pytest` | `pytest` |

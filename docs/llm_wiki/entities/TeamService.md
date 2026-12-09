@@ -1,6 +1,6 @@
 # TeamService
 
-**Location:** `backend/app/services/team_service.py:45`
+**Location:** `backend/app/services/team_service.py:46`
 **Kind:** Class
 **Bases:** —
 **Module:** [team_service](../modules/team_service.md)
@@ -25,15 +25,17 @@ Service for team member operations.
 | `_get_profile_by_id` | *(async)* `(profile_id: int) -> TeamMemberProfile \| None` | — | Load a reusable profile by id. |
 | `_require_profile_not_assigned_to_iteration` | *(async)* `(profile_id: int, iteration_id: int \| None, *, exclude_member_id: int \| None = None) -> None` | — | Ensure a profile has at most one capacity row in an iteration. |
 | `_resolve_profile_for_member` | *(async)* `(*, name: str, email: str \| None, profile_id: int \| None, create_if_missing: bool = True) -> TeamMemberProfile \| None` | — | Resolve explicit or inferred reusable profile for a team member. |
-| `list_profiles` | *(async)* `() -> Sequence[TeamMemberProfile]` | — | List reusable capability profiles. |
+| `list_profiles` | *(async)* `() -> Sequence[TeamMemberProfile]` | — | List reusable capability profiles; a merged profile is read by its id only. |
 | `get_profile` | *(async)* `(profile_id: int) -> TeamMemberProfile \| None` | — | Get a reusable capability profile by id. |
 | `create_profile` | *(async)* `(data: TeamMemberProfileCreate, *, commit: bool = True) -> TeamMemberProfile` | — | Create a profile, optionally leaving commit ownership to the caller. |
+| `_refuse_person_kind_with_linked_agent` | *(async)* `(profile_id: int) -> None` | — | Refuse making a profile a person's while an agent actor, enabled or not, is linked to it. |
 | `update_profile` | *(async)* `(profile_id: int, data: TeamMemberProfileUpdate, *, commit: bool = True) -> TeamMemberProfile \| None` | `@schedule_input_command('profile')` | Update profile metadata, optionally deferring the commit. |
 | `bind_profile_seed_key` | *(async)* `(profile_id: int, data: TeamMemberProfileSeedKeyBind, *, commit: bool = True) -> TeamMemberProfile \| None` | `@atomic_command` | Bind a seed key once to an existing unkeyed profile, in place. |
 | `delete_profile` | *(async)* `(profile_id: int) -> bool` | `@schedule_input_command('profile')` | Delete a reusable profile and detach linked team members. |
 | `add_profile_skill` | *(async)* `(profile_id: int, data: TeamMemberProfileSkillCreate) -> TeamMemberProfileSkill \| None` | `@schedule_input_command('profile')` | Add a skill or weakness to a profile. |
 | `update_profile_skill` | *(async)* `(profile_id: int, skill_id: int, data: TeamMemberProfileSkillUpdate) -> TeamMemberProfileSkill \| None` | `@schedule_input_command('profile')` | Update a profile skill or weakness. |
 | `delete_profile_skill` | *(async)* `(profile_id: int, skill_id: int) -> bool` | `@schedule_input_command('profile')` | Delete one profile skill or weakness. |
+| `attach_active_adjustments` | *(async)* `(members: Sequence[TeamMember]) -> None` | — | Give each row its dated adjustments that are not withdrawn, read under the caller's authority. |
 | `get_by_iteration` | *(async)* `(iteration_id: int) -> Sequence[TeamMember]` | — | Get all team members for an iteration. |
 | `get_all_unique_members` | *(async)* `() -> list[dict]` | — | Get unique members by name across all iterations (for reuse). |
 | `list_member_options` | *(async)* `() -> list[TeamMemberOptionResponse]` | — | List all team members with enough context for owner selectors. |
@@ -99,7 +101,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [team_service](../modules/team_service.md) | 32 | — |
+| [team_service](../modules/team_service.md) | 34 | — |
 
 ### References
 
@@ -118,4 +120,4 @@ flowchart LR
 | `add_vacation` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `bind_team_member_profile_seed_key` | type_reference | [routers_team](../modules/routers_team.md) | — |
 
-> References: showing 12 of 78 logical references; 66 omitted by the 12-row generated summary limit.
+> References: showing 12 of 82 logical references; 70 omitted by the 12-row generated summary limit.

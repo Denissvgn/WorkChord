@@ -48,6 +48,7 @@ flowchart LR
     n1 --> n5
     n1 --> n8
     n3 --> n2
+    n4 --> n1
     n5 --> n0
     n5 --> n1
     n5 --> n2
@@ -82,7 +83,7 @@ flowchart LR
     n9 --> n2
     n9 --> n10
     n10 --> n2
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/models_task.md"
     click n3 "../modules/models_triage.md"
@@ -100,7 +101,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [task_service](../modules/task_service.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [commands](../modules/commands.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [models_triage](../modules/models_triage.md) |

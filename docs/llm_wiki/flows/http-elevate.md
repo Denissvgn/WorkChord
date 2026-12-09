@@ -2,12 +2,12 @@
 
 **Entry point:** `elevate` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [authority](../modules/authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), and 5 more
+**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), and 5 more
 
 **Complete modules touched:**
 
 - [admin_elevation](../modules/admin_elevation.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
@@ -33,27 +33,27 @@ sequenceDiagram
     participant p7 as IdentityService
     participant p8 as record
     participant p9 as recent_failures
-    participant p10 as refuse
-    participant p11 as _rate_limited
-    participant p12 as _count
-    participant p13 as _refusals
-    participant p14 as now
-    participant p15 as Settings
-    participant p16 as is_workspace_admin
-    participant p17 as _token_digest
-    participant p18 as as_utc
-    participant p19 as utc_now
-    participant p20 as _local_session
-    participant p21 as internal_authority
-    participant p22 as CommandAudit
-    participant p23 as RedirectResponse
-    participant p24 as db.info.get (backend/app/routers/identity.py:elevate)
-    participant p25 as request.cookies.get
-    participant p26 as IdentityService(…).begin_login
-    participant p27 as response.set_cookie
-    participant p28 as _SESSION_TOKEN_PATTERN.fullmatch
-    participant p29 as db.execute
-    participant p30 as select(…).where
+    participant p10 as local_integrity_refusal
+    participant p11 as refuse
+    participant p12 as _rate_limited
+    participant p13 as request_integrity_refusal
+    participant p14 as _count
+    participant p15 as _refusals
+    participant p16 as now
+    participant p17 as Settings
+    participant p18 as is_workspace_admin
+    participant p19 as _token_digest
+    participant p20 as as_utc
+    participant p21 as utc_now
+    participant p22 as _local_session
+    participant p23 as internal_authority
+    participant p24 as CommandAudit
+    participant p25 as RedirectResponse
+    participant p26 as db.info.get (backend/app/routers/identity.py:elevate)
+    participant p27 as request.cookies.get
+    participant p28 as IdentityService(…).begin_login
+    participant p29 as response.set_cookie
+    participant p30 as _SESSION_TOKEN_PATTERN.fullmatch
     p0->>p1: get_settings
     p0->>p2: _get_session_by_token
     p0->>p3: require_workspace_admin_authority
@@ -63,46 +63,46 @@ sequenceDiagram
     p0->>p7: IdentityService
     p0->>p8: record
     p4->>p9: recent_failures
-    p4->>p10: refuse
-    p4->>p11: _rate_limited
-    p9->>p12: _count
-    p9->>p13: _refusals
-    p13->>p14: now
-    p1->>p15: Settings
-    p3->>p16: is_workspace_admin
-    p2->>p17: _token_digest
-    p2->>p18: as_utc
-    p2->>p19: utc_now
-    p9->>p20: _local_session
-    p12->>p21: internal_authority
-    p8->>p22: CommandAudit
-    p0-->>p23: RedirectResponse(url, status_code=303, headers={...})
-    p0-->>p24: db.info.get (backend/app/routers/identity.py:elevate)('authority')
-    p0-->>p25: request.cookies.get(settings.session_cookie_name)
-    p0-->>p26: IdentityService(…).begin_login(return_to, elevate_session_id=authority.session_id)
-    p0-->>p27: response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])
-    p2-->>p28: _SESSION_TOKEN_PATTERN.fullmatch(token)
-    p2-->>p29: db.execute(...)
-    p2-->>p30: select(…).where(...)
+    p3->>p10: local_integrity_refusal
+    p4->>p11: refuse
+    p4->>p12: _rate_limited
+    p10->>p13: request_integrity_refusal
+    p9->>p14: _count
+    p9->>p15: _refusals
+    p15->>p16: now
+    p1->>p17: Settings
+    p3->>p18: is_workspace_admin
+    p2->>p19: _token_digest
+    p2->>p20: as_utc
+    p2->>p21: utc_now
+    p9->>p22: _local_session
+    p14->>p23: internal_authority
+    p8->>p24: CommandAudit
+    p0-->>p25: RedirectResponse(url, status_code=303, headers={...})
+    p0-->>p26: db.info.get (backend/app/routers/identity.py:elevate)('authority')
+    p0-->>p27: request.cookies.get(settings.session_cookie_name)
+    p0-->>p28: IdentityService(…).begin_login(return_to, elevate_session_id=authority.session_id)
+    p0-->>p29: response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])
+    p2-->>p30: _SESSION_TOKEN_PATTERN.fullmatch(token)
 ```
 
-> Call sequence diagram shows 30 of 60 interactions; 30 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 63 interactions; 33 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 6 (5 omitted); unresolved 7 of 23 (16 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 6 (5 omitted); unresolved 5 of 23 (18 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/services/session_service.py:_get_session_by_token` | 6 | - | unresolved | 3 |
 | `backend/app/services/session_service.py:_get_session_by_token` | 6 | - | external | 1 |
 | `backend/app/services/session_service.py:_token_digest` | 11 | - | unresolved | 2 |
 | `backend/app/services/session_service.py:_token_digest` | 11 | - | external | 1 |
-| `backend/app/services/session_service.py:_get_session_by_token` | 6 | - | unresolved | 1 |
 | `backend/app/utils/time.py:as_utc` | 16 | - | unresolved | 2 |
 | `backend/app/utils/time.py:utc_now` | 19 | - | external | 1 |
-| `backend/app/routers/identity.py:elevate` | 1 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/http_authority.py:require_workspace_admin_authority` | 23 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-> Omission summary shows 8 of 21 groups; 13 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/identity.py:elevate` | 1 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/http_authority.py:request_integrity_refusal` | 26 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
+> Omission summary shows 8 of 22 groups; 14 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -113,9 +113,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 32; effect analysis evaluated: 24, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
+Source steps: 35; effect analysis evaluated: 26, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 24 source steps with known totals: observed: 92, emitted: 92, omitted: 0. Unavailable totals are excluded.
+Collector observations for 26 source steps with known totals: observed: 104, emitted: 104, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -163,7 +163,7 @@ flowchart LR
     click s1 "../modules/routers_identity.md"
     click s3 "../modules/config.md"
     click s4 "../modules/config.md"
-    click s5 "../modules/authority.md"
+    click s5 "../modules/app_authority.md"
     click s6 "../modules/session_service.md"
     click s11 "../modules/session_service.md"
 ```
@@ -189,16 +189,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| elevate | db.info.get (backend/app/routers/identity.py:elevate) | 265 | `db.info.get('authority')` |
-| elevate | get_settings | 266 | `get_settings(data not statically known)` |
+| elevate | db.info.get (backend/app/routers/identity.py:elevate) | 275 | `db.info.get('authority')` |
+| elevate | get_settings | 276 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| elevate | AuthorityError | 268 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
-| elevate | _get_session_by_token | 270 | `_get_session_by_token(db, request.cookies.get(...))` |
-| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 73 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
-| _get_session_by_token | db.execute | 75 | `db.execute(...)` |
-| _get_session_by_token | select(…).where | 76 | `select(UserSession).where(...)` |
-| _get_session_by_token | select (backend/app/services/sess…e.py:_get_session_by_token) | 76 | `select(UserSession)` |
-| _get_session_by_token | _token_digest | 76 | `_token_digest(token)` |
+| elevate | AuthorityError | 278 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
+| elevate | _get_session_by_token | 280 | `_get_session_by_token(db, request.cookies.get(...))` |
+| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 103 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
+| _get_session_by_token | db.execute | 105 | `db.execute(...)` |
+| _get_session_by_token | select(…).where | 106 | `select(UserSession).where(...)` |
+| _get_session_by_token | select (backend/app/services/sess…e.py:_get_session_by_token) | 106 | `select(UserSession)` |
+| _get_session_by_token | _token_digest | 106 | `_token_digest(token)` |
 | _token_digest | hashlib.sha256(…).hexdigest | 29 | `hashlib.sha256(token.encode('utf-8')).hexdigest(data not statically known)` |
 
 ### Boundary effects
@@ -209,11 +209,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `elevate` | `db.info.get` | 265 |
-| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 73 |
-| unresolved_call | `_get_session_by_token` | `db.execute` | 75 |
-| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 76 |
-| external_call | `_get_session_by_token` | `select` | 76 |
+| unresolved_call | `elevate` | `db.info.get` | 275 |
+| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 103 |
+| unresolved_call | `_get_session_by_token` | `db.execute` | 105 |
+| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 106 |
+| external_call | `_get_session_by_token` | `select` | 106 |
 | unresolved_call | `_token_digest` | `hashlib.sha256(token.encode('utf-8')).hexdigest` | 29 |
 | step_limit | `elevate` | `first 12 steps` | 0 |
 

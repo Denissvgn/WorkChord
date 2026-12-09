@@ -1,6 +1,6 @@
 # KanbanCardProps
 
-**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx:20`
+**Location:** `frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx:24`
 **Kind:** Interface
 **Bases:** —
 **Module:** [KanbanCard](../modules/KanbanCard.md)

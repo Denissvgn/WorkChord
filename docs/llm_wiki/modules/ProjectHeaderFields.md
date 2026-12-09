@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectHeaderFields.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedPlanningInput` | Declaration | erased |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
@@ -19,6 +20,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectHeaderFields.tsx`.
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/teamMemberLabels` | `formatPortfolioOwnerLabel`, `formatTeamMemberProfileLabel` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../planning/PlanningInputBoundary` | `PlanningInputBoundary` | — | compiler-dependent |
 | `./projectDetailShared` | `healthLabelKeys`, `projectStatusLabelKeys` | — | compiler-dependent |
@@ -56,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -64,13 +66,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Field](../entities/Field.md) | Type alias | 18 | `'status' \| 'health' \| 'dates' \| 'owner'` | — |
+| [Field](../entities/Field.md) | Type alias | 20 | `'status' \| 'health' \| 'dates' \| 'owner'` | — |
 
 ## Functions
 

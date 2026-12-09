@@ -11,7 +11,7 @@ Delivery contracts and strict reproductions of unresolved behavior.
 | Source | Symbols |
 |--------|---------|
 | `app.commands` | `command_transaction` |
-| `app.database` | `Base`, `get_db`, `request_command_mode` |
+| `app.database` | `get_db`, `request_command_mode` |
 | `app.main` | `app` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember` |
@@ -45,7 +45,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (103) |
+| Inbound | `backend` (115) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -54,7 +54,7 @@ flowchart LR
 |---|---:|---:|
 | python | 5 | 2 |
 
-> All 112 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 124 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

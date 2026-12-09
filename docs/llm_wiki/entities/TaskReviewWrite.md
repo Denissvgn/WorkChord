@@ -1,6 +1,6 @@
 # TaskReviewWrite
 
-**Location:** `backend/app/schemas/task_brief.py:84`
+**Location:** `backend/app/schemas/task_brief.py:88`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_brief](../modules/schemas_task_brief.md)
@@ -40,15 +40,15 @@ flowchart LR
     n2["review_task (backend/app/routers/task_domain.py)"]
     n3["_close_as_review (backend/app/routers/tasks.py)"]
     n4["TaskBriefService.review (backend/app/services/task_brief_service.py)"]
-    n5["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
-    n6["test_local_executor_identity_on_review_and_release (backend/tests/test_acceptance_attribution.py)"]
-    n7["test_operator_acceptance_records_the_operator_only_with_an_accountable_override (backend/tests/test_acceptance_attribution.py)"]
-    n8["test_signed_in_acceptance_records_the_signed_in_person (backend/tests/test_acceptance_attribution.py)"]
-    n9["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n10["test_one_command_that_accepts_a_dependency_chain_keeps_acceptance (backend/tests/test_planning_only_edit_fence.py)"]
-    n11["test_workload_follows_review_and_reopen (backend/tests/test_planning_read_models.py)"]
-    n12["test_backlog_manual_execution_independent_review_and_reopen (backend/tests/test_task_domain.py)"]
-    n13["test_rework_requires_fresh_progress_and_preserves_prior_evidence (backend/tests/test_task_domain.py)"]
+    n5["TaskBriefService.review_or_hold (backend/app/services/task_brief_service.py)"]
+    n6["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
+    n7["test_local_executor_identity_on_review_and_release (backend/tests/test_acceptance_attribution.py)"]
+    n8["test_operator_acceptance_records_the_operator_only_with_an_accountable_override (backend/tests/test_acceptance_attribution.py)"]
+    n9["test_signed_in_acceptance_records_the_signed_in_person (backend/tests/test_acceptance_attribution.py)"]
+    n10["accepted_work (backend/tests/test_delivery_metrics.py)"]
+    n11["_operator_hold (backend/tests/test_held_acceptance.py)"]
+    n12["test_an_operator_holds_only_with_the_override_and_a_written_reason (backend/tests/test_held_acceptance.py)"]
+    n13["test_one_command_that_accepts_a_dependency_chain_keeps_acceptance (backend/tests/test_planning_only_edit_fence.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,15 +66,15 @@ flowchart LR
     click n2 "../modules/routers_task_domain.md"
     click n3 "../modules/tasks.md"
     click n4 "../modules/task_brief_service.md"
-    click n5 "../modules/test_acceptance_attribution.md"
+    click n5 "../modules/task_brief_service.md"
     click n6 "../modules/test_acceptance_attribution.md"
     click n7 "../modules/test_acceptance_attribution.md"
     click n8 "../modules/test_acceptance_attribution.md"
-    click n9 "../modules/test_delivery_metrics.md"
-    click n10 "../modules/test_planning_only_edit_fence.md"
-    click n11 "../modules/test_planning_read_models.md"
-    click n12 "../modules/test_task_domain.md"
-    click n13 "../modules/test_task_domain.md"
+    click n9 "../modules/test_acceptance_attribution.md"
+    click n10 "../modules/test_delivery_metrics.md"
+    click n11 "../modules/test_held_acceptance.md"
+    click n12 "../modules/test_held_acceptance.md"
+    click n13 "../modules/test_planning_only_edit_fence.md"
 ```
 
 ### Summary
@@ -96,14 +96,14 @@ flowchart LR
 | `review_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `_close_as_review` | call | [tasks](../modules/tasks.md) | 1 |
 | `TaskBriefService.review` | type_reference | [task_brief_service](../modules/task_brief_service.md) | — |
+| `TaskBriefService.review_or_hold` | type_reference | [task_brief_service](../modules/task_brief_service.md) | — |
 | `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_operator_acceptance_records_the_operator_only_with_an_accountable_override` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 | `test_signed_in_acceptance_records_the_signed_in_person` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
+| `_operator_hold` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
+| `test_an_operator_holds_only_with_the_override_and_a_written_reason` | call | [test_held_acceptance](../modules/test_held_acceptance.md) | 1 |
 | `test_one_command_that_accepts_a_dependency_chain_keeps_acceptance` | call | [test_planning_only_edit_fence](../modules/test_planning_only_edit_fence.md) | 1 |
-| `test_workload_follows_review_and_reopen` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
-| `test_backlog_manual_execution_independent_review_and_reopen` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
-| `test_rework_requires_fresh_progress_and_preserves_prior_evidence` | call | [test_task_domain](../modules/test_task_domain.md) | 2 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

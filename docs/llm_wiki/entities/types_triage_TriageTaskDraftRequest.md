@@ -1,6 +1,6 @@
 # TriageTaskDraftRequest
 
-**Location:** `frontend/src/types/triage.ts:116`
+**Location:** `frontend/src/types/triage.ts:118`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

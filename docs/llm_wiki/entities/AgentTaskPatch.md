@@ -1,7 +1,7 @@
 # AgentTaskPatch
 
-**Location:** `backend/app/schemas/agent.py:299`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent.py:301`
+**Kind:** Class
 **Bases:** `TaskUpdate`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
@@ -34,6 +34,7 @@ flowchart LR
     n5["AgentPlanningService.patch_task (backend/app/services/agent_planning_service.py)"]
     n6["AgentService.patch_task (backend/app/services/agent_service.py)"]
     n7["test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite (backend/tests/test_start_on_accepted_prerequisite.py)"]
+    n8["test_every_update_schema_refuses_a_scheduler_date_with_the_schedule_route (backend/tests/test_task_update_scheduler_dates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -41,6 +42,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/schemas_agent.md"
     click n1 "../modules/schemas_task.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -49,6 +51,7 @@ flowchart LR
     click n5 "../modules/agent_planning_service.md"
     click n6 "../modules/agent_service.md"
     click n7 "../modules/test_start_on_accepted_prerequisite.md"
+    click n8 "../modules/test_task_update_scheduler_dates.md"
 ```
 
 ### Summary
@@ -73,3 +76,4 @@ flowchart LR
 | `AgentPlanningService.patch_task` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentService.patch_task` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite` | call | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) | 1 |
+| `test_every_update_schema_refuses_a_scheduler_date_with_the_schedule_route` | type_reference | [test_task_update_scheduler_dates](../modules/test_task_update_scheduler_dates.md) | — |

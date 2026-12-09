@@ -1,12 +1,12 @@
 # HierarchyRepairService_repair
 
 **Entry point:** `hierarchy_repair_service.HierarchyRepairService.repair`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [hierarchy_repair_service](../modules/hierarchy_repair_service.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [hierarchy_repair_service](../modules/hierarchy_repair_service.md), [snapshot_service](../modules/snapshot_service.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.require_operator`
+1. `app_authority.require_operator`
 2. `commands.AggregateVersionConflict`
 3. `commands.lock_iterations`
 4. `task_service.TaskService`
@@ -18,7 +18,7 @@
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [hierarchy_repair_service](../modules/hierarchy_repair_service.md)
 - [snapshot_service](../modules/snapshot_service.md)

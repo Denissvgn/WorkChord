@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:195`
+**Location:** `backend/app/services/supplier_quota_service.py:217`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)

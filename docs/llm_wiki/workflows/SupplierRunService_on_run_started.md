@@ -1,7 +1,7 @@
 # SupplierRunService_on_run_started
 
 **Entry point:** `supplier_run_service.SupplierRunService.on_run_started`
-**Modules involved:** [authority](../modules/authority.md), [execution_usage_service](../modules/execution_usage_service.md), [supplier_limit_service](../modules/supplier_limit_service.md), [supplier_quota_service](../modules/supplier_quota_service.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [execution_usage_service](../modules/execution_usage_service.md), [supplier_limit_service](../modules/supplier_limit_service.md), [supplier_quota_service](../modules/supplier_quota_service.md), [supplier_run_service](../modules/supplier_run_service.md), [time](../modules/time.md)
 
 > Start the run's charge: its estimate (subscription) or reservation (API) counts from now.
 
@@ -13,7 +13,7 @@ the smallest reservation (API).
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `supplier_quota_service.lock_actors`
-2. `authority.internal_authority`
+2. `app_authority.internal_authority`
 3. `supplier_quota_service.lock_supplier_account`
 4. `time.utc_now`
 5. `supplier_limit_service.SupplierLimitService`
@@ -23,7 +23,7 @@ the smallest reservation (API).
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [execution_usage_service](../modules/execution_usage_service.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)

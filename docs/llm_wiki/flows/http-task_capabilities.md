@@ -2,7 +2,7 @@
 
 **Entry point:** `task_capabilities` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md), [task_domain_service](../modules/task_domain_service.md)
+**Modules touched:** [app_authority](../modules/app_authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md), [task_domain_service](../modules/task_domain_service.md)
 
 ## Call sequence
 
@@ -92,7 +92,7 @@ flowchart LR
     s2 -->|"get_settings(data not statically known)"| s11
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/task_domain_service.md"
-    click s3 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
     click s9 "../modules/config.md"
     click s10 "../modules/config.md"
     click s11 "../modules/config.md"
@@ -118,9 +118,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_capabilities | domain_capabilities | 162 | `domain_capabilities(db)` |
+| task_capabilities | domain_capabilities | 166 | `domain_capabilities(db)` |
 | domain_capabilities | internal_authority | 57 | `internal_authority(db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
 | domain_capabilities | db.scalar | 58 | `db.scalar(...)` |
 | domain_capabilities | select(…).where(…).limit | 58 | `select(Task.id).where(Task.domain_backfill_version < 1).limit(1)` |
 | domain_capabilities | select(…).where | 58 | `select(Task.id).where(...)` |
@@ -137,7 +137,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `domain_capabilities` | `db.scalar` | 58 |
 | unresolved_call | `domain_capabilities` | `select(Task.id).where(Task.domain_backfill_version < 1).limit` | 58 |
 | unresolved_call | `domain_capabilities` | `select(Task.id).where` | 58 |

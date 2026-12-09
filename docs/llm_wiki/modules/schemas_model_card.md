@@ -34,6 +34,7 @@ flowchart LR
     n3["backend/app/schemas/model_card.py"]
     n4["backend/app/services/model_card_service.py"]
     n5["backend/tests/test_model_card_explorer_converter.py"]
+    n6["backend/tests/test_projectless_agent_writes.py"]
     n0 --> n2
     n0 --> n3
     n0 --> n4
@@ -44,12 +45,15 @@ flowchart LR
     n4 --> n2
     n4 --> n3
     n5 --> n3
+    n6 --> n3
+    n6 --> n4
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/agent_catalog.md"
     click n2 "../modules/agent_routing.md"
     click n3 "../modules/schemas_model_card.md"
     click n4 "../modules/model_card_service.md"
     click n5 "../modules/test_model_card_explorer_converter.md"
+    click n6 "../modules/test_projectless_agent_writes.md"
 ```
 
 ### Internal neighbors
@@ -60,6 +64,7 @@ flowchart LR
 | Inbound | [agent_catalog](../modules/agent_catalog.md) |
 | Inbound | [model_card_service](../modules/model_card_service.md) |
 | Inbound | [test_model_card_explorer_converter](../modules/test_model_card_explorer_converter.md) |
+| Inbound | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) |
 | Outbound | [agent_routing](../modules/agent_routing.md) |
 
 ### External packages
@@ -82,20 +87,20 @@ flowchart LR
 | [_CardModel](../entities/CardModel.md) | Pydantic model | 54 | `BaseModel` | — |
 | [ModelPriceCliff](../entities/ModelPriceCliff.md) | Pydantic model | 58 | `_CardModel` | Rates that apply once a request passes a token threshold. |
 | [ModelPricing](../entities/ModelPricing.md) | Pydantic model | 67 | `_CardModel` | Prices per million tokens in one currency. |
-| [ModelSpeed](../entities/ModelSpeed.md) | Pydantic model | 86 | `_CardModel` | How fast the model answers and how long a typical task takes. |
-| [ModelBenchmark](../entities/ModelBenchmark.md) | Pydantic model | 99 | `_CardModel` | — |
-| [ModelDomainStrength](../entities/ModelDomainStrength.md) | Pydantic model | 108 | `_CardModel` | — |
-| [ModelSource](../entities/ModelSource.md) | Pydantic model | 114 | `_CardModel` | — |
-| [_CardFields](../entities/CardFields.md) | Pydantic model | 137 | `_CardModel` | Validators shared by the create and update bodies. |
-| [ModelCardCreate](../entities/ModelCardCreate.md) | Pydantic model | 201 | `_CardFields` | A new card. The key is the card's stable name and never changes. |
-| [ModelCardUpdate](../entities/ModelCardUpdate.md) | Pydantic model | 258 | `_CardFields` | Replace the named fields of a card. A list is replaced whole; null clears an optional field. |
-| [ModelCardRetire](../entities/ModelCardRetire.md) | Pydantic model | 293 | `_CardModel` | — |
-| [ModelCardImportItem](../entities/ModelCardImportItem.md) | Pydantic model | 297 | `ModelCardCreate` | One card of a batch: created when new, replaced when the key exists. |
-| [ModelCardImportRequest](../entities/ModelCardImportRequest.md) | Pydantic model | 306 | `_CardModel` | — |
-| [ModelCardFieldError](../entities/ModelCardFieldError.md) | Pydantic model | 311 | `_CardModel` | — |
-| [ModelCardImportRefusal](../entities/ModelCardImportRefusal.md) | Pydantic model | 316 | `_CardModel` | — |
-| [ModelCardImportReport](../entities/ModelCardImportReport.md) | Pydantic model | 324 | `_CardModel` | — |
-| [ModelCardResponse](../entities/ModelCardResponse.md) | Pydantic model | 333 | `_CardModel` | — |
+| [ModelSpeed](../entities/ModelSpeed.md) | Pydantic model | 100 | `_CardModel` | How fast the model answers and how long a typical task takes. |
+| [ModelBenchmark](../entities/ModelBenchmark.md) | Pydantic model | 113 | `_CardModel` | — |
+| [ModelDomainStrength](../entities/ModelDomainStrength.md) | Pydantic model | 122 | `_CardModel` | — |
+| [ModelSource](../entities/ModelSource.md) | Pydantic model | 131 | `_CardModel` | — |
+| [_CardFields](../entities/CardFields.md) | Pydantic model | 154 | `_CardModel` | Validators shared by the create and update bodies. |
+| [ModelCardCreate](../entities/ModelCardCreate.md) | Pydantic model | 225 | `_CardFields` | A new card. The key is the card's stable name and never changes. |
+| [ModelCardUpdate](../entities/ModelCardUpdate.md) | Pydantic model | 282 | `_CardFields` | Replace the named fields of a card. A list is replaced whole; null clears an optional field. |
+| [ModelCardRetire](../entities/ModelCardRetire.md) | Pydantic model | 317 | `_CardModel` | — |
+| [ModelCardImportItem](../entities/ModelCardImportItem.md) | Pydantic model | 321 | `ModelCardCreate` | One card of a batch: created when new, replaced when the key exists. |
+| [ModelCardImportRequest](../entities/ModelCardImportRequest.md) | Pydantic model | 330 | `_CardModel` | — |
+| [ModelCardFieldError](../entities/ModelCardFieldError.md) | Pydantic model | 335 | `_CardModel` | — |
+| [ModelCardImportRefusal](../entities/ModelCardImportRefusal.md) | Pydantic model | 340 | `_CardModel` | — |
+| [ModelCardImportReport](../entities/ModelCardImportReport.md) | Pydantic model | 348 | `_CardModel` | — |
+| [ModelCardResponse](../entities/ModelCardResponse.md) | Pydantic model | 357 | `_CardModel` | — |
 
 ## Functions
 

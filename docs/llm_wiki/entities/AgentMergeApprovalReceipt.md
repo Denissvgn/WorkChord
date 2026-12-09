@@ -1,9 +1,9 @@
 # AgentMergeApprovalReceipt
 
-**Location:** `backend/app/schemas/agent.py:1348`
+**Location:** `backend/app/schemas/merge_approval.py:9`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
-**Module:** [schemas_agent](../modules/schemas_agent.md)
+**Module:** [merge_approval](../modules/merge_approval.md)
 
 ## Description
 
@@ -15,11 +15,14 @@ A non-closing independent approval of one exact submitted candidate, waiting for
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `id` | `int` | `id` | Yes | No | — | — | — | — |
 | `task_id` | `int` | `task_id` | Yes | No | — | — | — | — |
-| `assignment_id` | `int` | `assignment_id` | Yes | No | — | — | — | — |
-| `actor_id` | `int` | `actor_id` | Yes | No | — | — | — | — |
+| `approver_kind` | `Literal['agent', 'person', 'operator']` | `approver_kind` | No | No | `'agent'` | — | — | agent: an assigned verifier, which closes the task from this receipt after the merge. person: the independent reviewer. operator: an accountable review override with its recorded reason. A person's or operator's approval closes the task when WorkChord verifies the merge; work that depends on it starts only after that. |
+| `assignment_id` | `Optional[int]` | `assignment_id` | No | Yes | `None` | — | — | The review assignment of an agent's approval. |
+| `actor_id` | `Optional[int]` | `actor_id` | No | Yes | `None` | — | — | The verifier actor of an agent's approval. |
+| `principal_id` | `Optional[int]` | `principal_id` | No | Yes | `None` | — | — | The principal the approval is attributed to. |
+| `override_reason` | `Optional[str]` | `override_reason` | No | Yes | `None` | — | — | An operator's recorded reason for the override. |
 | `state` | `Literal['pending', 'closed', 'stale']` | `state` | Yes | No | — | — | — | pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval. |
 | `stale_reasons` | `list[str]` | `stale_reasons` | No | No | factory: `list` | — | — | — |
-| `close_ready` | `bool` | `close_ready` | Yes | No | — | — | — | The reviewer can close the task from this receipt now. |
+| `close_ready` | `bool` | `close_ready` | Yes | No | — | — | — | The task can close from this receipt now. |
 | `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge. |
 | `reviewed_task_version` | `int` | `reviewed_task_version` | Yes | No | — | — | — | — |
 | `brief_revision` | `int` | `brief_revision` | Yes | No | — | — | — | — |
@@ -42,18 +45,18 @@ A non-closing independent approval of one exact submitted candidate, waiting for
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["AgentMergeApprovalReceipt (backend/app/schemas/agent.py)"]
+    n0["AgentMergeApprovalReceipt (backend/app/schemas/merge_approval.py)"]
     n1["BaseModel"]
-    n2["get_my_merge_approval (backend/app/routers/agent.py)"]
-    n3["AgentWorkService.get_merge_approval (backend/app/services/agent_work_service.py)"]
+    n2["backend/app/schemas/agent.py"]
+    n3["backend/app/schemas/task.py"]
     n4["receipt (backend/app/services/merge_approval_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
-    click n0 "../modules/schemas_agent.md"
-    click n2 "../modules/routers_agent.md"
-    click n3 "../modules/agent_work_service.md"
+    click n0 "../modules/merge_approval.md"
+    click n2 "../modules/schemas_agent.md"
+    click n3 "../modules/schemas_task.md"
     click n4 "../modules/merge_approval_service.md"
 ```
 
@@ -61,7 +64,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_agent](../modules/schemas_agent.md) | 0 | `actor_id`, `artifact_revision`, `assignment_id`, `brief_revision`, `candidate_digest`, `close_ready`, `closed_at`, `closed_task_version`, `commit_sha`, `created_at`, `hold_reason`, `id` |
+| [merge_approval](../modules/merge_approval.md) | 0 | `actor_id`, `approver_kind`, `artifact_revision`, `assignment_id`, `brief_revision`, `candidate_digest`, `close_ready`, `closed_at`, `closed_task_version`, `commit_sha`, `created_at`, `hold_reason` |
 
 ### Structure
 
@@ -73,7 +76,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `get_my_merge_approval` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `AgentWorkService.get_merge_approval` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `agent` | import | [schemas_agent](../modules/schemas_agent.md) | — |
+| `task` | import | [schemas_task](../modules/schemas_task.md) | — |
 | `receipt` | call | [merge_approval_service](../modules/merge_approval_service.md) | 1 |
 | `receipt` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |

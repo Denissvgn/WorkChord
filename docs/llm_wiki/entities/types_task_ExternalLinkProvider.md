@@ -1,6 +1,6 @@
 # ExternalLinkProvider
 
-**Location:** `frontend/src/types/task.ts:56`
+**Location:** `frontend/src/types/task.ts:61`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

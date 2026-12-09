@@ -25,6 +25,7 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.models.user_session` | `UserSession` |
 | `app.security` | `ADMIN_API_KEY_HEADER`, `admin_api_key_is_valid`, `require_admin_api_key` |
+| `app.services.agent_team_credentials` | `FilesystemAgentTeamCredentialSink` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.identity_service` | `digest` |
 | `app.utils.time` | `utc_now` |
@@ -32,15 +33,22 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `fastapi` | `Depends`, `FastAPI`, `Request` |
 | `httpx` | `httpx` |
 | `importlib.util` | `importlib.util` |
-| `os` | `os` |
+| `os` | `os`, `os`, `os`, `os`, `os` |
 | `pathlib` | `Path` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `pytest_asyncio` | `pytest_asyncio` |
 | `shlex` | `shlex` |
+| `shutil` | `shutil` |
+| `signal` | `signal`, `signal`, `signal` |
+| `socket` | `socket` |
 | `sqlalchemy` | `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `async_sessionmaker`, `create_async_engine` |
-| `subprocess` | `subprocess`, `subprocess` |
+| `stat` | `stat`, `stat` |
+| `subprocess` | `subprocess`, `subprocess`, `subprocess`, `subprocess` |
+| `sys` | `sys`, `sys` |
+| `threading` | `threading` |
+| `time` | `time`, `time` |
 
 ## Local dependency map
 
@@ -59,7 +67,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -67,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 2 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -85,8 +93,17 @@ flowchart LR
 | `test_the_key_check_rejects_the_demo_credential_when_demo_mode_is_off` | `(monkeypatch)` | — | — |
 | `test_an_admin_route_serves_the_demo_credential_only_in_demo_mode` | *(async)* `(monkeypatch)` | — | — |
 | `test_the_start_command_fixes_the_settings_that_choose_data_and_keys` | `(monkeypatch, tmp_path)` | — | — |
+| `test_the_demo_gets_an_owner_only_credential_folder_for_connect` | `(monkeypatch, tmp_path)` | — | — |
 | `test_a_backend_env_file_does_not_reach_the_demo_server` | `(tmp_path)` | — | — |
 | `test_init_db_requires_the_marker_in_demo_mode` | *(async)* `(demo_session, monkeypatch)` | — | — |
 | `start_command_module` | `()` | — | — |
 | `test_the_start_command_says_where_the_code_goes_and_how_to_get_another` | `(monkeypatch, tmp_path)` | — | — |
 | `test_the_start_command_issues_codes_that_confirm_a_demo_browser` | *(async)* `(monkeypatch, tmp_path)` | `@pytest.mark.sqlite` | — |
+| `free_port` | `() -> int` | — | — |
+| `process_is_alive` | `(pid: int) -> bool` | — | — |
+| `running_demo` | `(tmp_path)` | `@pytest.fixture` | The start command running for real without the frontend, with the ids of what it started. |
+| `wait_until_gone` | `(pids: list[int], seconds: float = 15) -> None` | — | — |
+| `test_the_running_demo_has_an_empty_owner_only_credential_folder` | `(running_demo)` | — | — |
+| `test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup` | `(running_demo)` | — | — |
+| `test_a_demo_process_that_dies_on_its_own_keeps_the_data_and_exits_with_status_one` | `(running_demo)` | — | — |
+| `test_the_stop_flag_decides_the_status_of_the_monitor` | `()` | — | — |

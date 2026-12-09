@@ -1,6 +1,6 @@
 # CapacityService
 
-**Location:** `backend/app/services/capacity_service.py:127`
+**Location:** `backend/app/services/capacity_service.py:135`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_service](../modules/capacity_service.md)
@@ -18,8 +18,9 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `__init__` | `(db)` | — | — |
-| `require_owner` | `(profile_id)` | — | — |
+| `require_owner` | `(profile_id, *, write = True)` | — | This person or an operator manages a person's availability. |
 | `require_visible` | *(async)* `(profile_id)` | — | — |
+| `refuse_merged` | *(async)* `(profile_id)` | — | A merged profile's availability lives on the profile that replaced it; refuse edits here. |
 | `calendar_for` | *(async)* `(member)` | — | Use durable rules; retain a flagged local fallback until conflicts are reconciled. |
 | `coverage_for` | *(async)* `(member)` | — | A profile owner's selection is authoritative; otherwise use this iteration's rules. |
 | `calendar_status` | *(async)* `(member)` | — | — |
@@ -30,9 +31,11 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | `save_absence` | *(async)* `(profile_id, start, end, *, absence_id = None, expected_version = None, deleted = False)` | `@atomic_command` | — |
 | `projection` | *(async)* `(profile_id, start, end)` | — | — |
 | `capacity_basis` | *(async)* `(profile_id)` | — | Whether the profile's rows plan by days or by supplier quota, and the quota they draw on. |
-| `_projection` | *(async)* `(profile_id, start, end)` | — | — |
-| `schedule_issues` | *(async)* `(iteration, members)` | — | Return aggregate constraints without exposing private work or changing existing plans. |
-| `_overallocation_context` | *(async)* `(profile_id, dates, iteration)` | — | Name the profile, the conflicting day ranges and the iterations that share the profile on them. |
+| `_projection` | *(async)* `(profile_id, start, end, baseline_overrides = None)` | — | Project one profile's days; ``baseline_overrides`` maps task ids to the baseline dates to count instead. |
+| `schedule_issues` | *(async)* `(iteration, members, *, before = None, baseline_overrides = None)` | — | Return aggregate constraints without exposing private work or changing existing plans. |
+| `_commitment_issue` | *(async)* `(code, profile_id, days, iteration, baseline_overrides, *, publishing)` | — | Name the person, the days, the iterations sharing them and the tasks whose saved commitments |
+| `_commitment_holders` | *(async)* `(profile_id, days, baseline_overrides = None)` | — | The open tasks whose saved commitment holds hours on any of ``days``. |
+| `_overallocation_context` | *(async)* `(profile_id, dates, iteration, *, offer_close = True)` | — | Name the profile, the conflicting day ranges and the iterations that share the profile on them. |
 | `_finished_iterations` | *(async)* `(iterations)` | — | Return the iterations whose applicable work exists and is all closed or canceled. |
 
 ## Relationships
@@ -84,7 +87,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [capacity_service](../modules/capacity_service.md) | 17 | — |
+| [capacity_service](../modules/capacity_service.md) | 20 | — |
 
 ### References
 
@@ -103,4 +106,4 @@ flowchart LR
 | `IterationDateMoveService._row_hours` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 | `IterationDateMoveService.preview` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.

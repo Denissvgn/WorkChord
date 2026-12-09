@@ -41,7 +41,7 @@ flowchart LR
     n10["backend/app/services/import_review_service.py"]
     n11["backend/app/services/project_service.py"]
     n12["backend/app/services/snapshot_service.py"]
-    n13["TaskReplacementService._move_dependents (backend/app/services/task_replacement_service.py)"]
+    n13["backend/app/services/task_approval_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,7 +68,7 @@ flowchart LR
     click n10 "../modules/import_review_service.md"
     click n11 "../modules/project_service.md"
     click n12 "../modules/snapshot_service.md"
-    click n13 "../modules/task_replacement_service.md"
+    click n13 "../modules/task_approval_service.md"
 ```
 
 ### Summary
@@ -98,6 +98,6 @@ flowchart LR
 | `import_review_service` | import | [import_review_service](../modules/import_review_service.md) | — |
 | `project_service` | import | [project_service](../modules/project_service.md) | — |
 | `snapshot_service` | import | [snapshot_service](../modules/snapshot_service.md) | — |
-| `TaskReplacementService._move_dependents` | call | [task_replacement_service](../modules/task_replacement_service.md) | 1 |
+| `task_approval_service` | import | [task_approval_service](../modules/task_approval_service.md) | — |
 
-> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

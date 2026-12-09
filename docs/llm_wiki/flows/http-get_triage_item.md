@@ -186,9 +186,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_triage_item | service.get_by_id | 125 | `service.get_by_id(triage_item_id)` |
-| get_triage_item | HTTPException | 127 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_triage_item | _not_found_detail | 129 | `_not_found_detail(service, triage_item_id)` |
+| get_triage_item | service.get_by_id | 133 | `service.get_by_id(triage_item_id)` |
+| get_triage_item | HTTPException | 135 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_triage_item | _not_found_detail | 137 | `_not_found_detail(service, triage_item_id)` |
 | _not_found_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
@@ -206,8 +206,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_triage_item` | `service.get_by_id` | 125 |
-| external_call | `get_triage_item` | `HTTPException` | 127 |
+| unresolved_call | `get_triage_item` | `service.get_by_id` | 133 |
+| external_call | `get_triage_item` | `HTTPException` | 135 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `get_triage_item` | `first 12 steps` | 0 |

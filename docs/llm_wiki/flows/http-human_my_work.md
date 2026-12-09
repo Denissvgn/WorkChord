@@ -2,7 +2,7 @@
 
 **Entry point:** `human_my_work` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 43 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 44 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,7 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -40,6 +40,7 @@
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
@@ -75,20 +76,20 @@ sequenceDiagram
     participant p12 as acceptance_exists
     participant p13 as DeliveryDependencyService.ready
     participant p14 as action_projection
-    participant p15 as TaskRootBlockerService.root_blocker
-    participant p16 as replaced_by
-    participant p17 as replacing
-    participant p18 as TaskBriefService.require_review
-    participant p19 as TaskDomainService._hold_for_merge_availability
-    participant p20 as postponement_actions
-    participant p21 as AgentWorkService._start_blockers
-    participant p22 as provenance_blockers
-    participant p23 as next_step_for
-    participant p24 as resolve_runtime_ui_language
-    participant p25 as window_authority_matches
-    participant p26 as require_provenance_recorder
-    participant p27 as DeliveryDependencyService.projection
-    participant p28 as require_acceptable
+    participant p15 as unmet_approval_gates
+    participant p16 as TaskRootBlockerService.root_blocker
+    participant p17 as replaced_by
+    participant p18 as replacing
+    participant p19 as TaskBriefService.require_review
+    participant p20 as TaskBriefService.require_held_acceptance
+    participant p21 as TaskDomainService._hold_for_merge_availability
+    participant p22 as postponement_actions
+    participant p23 as AgentWorkService._start_blockers
+    participant p24 as provenance_blockers
+    participant p25 as recorder_blockers
+    participant p26 as next_step_for
+    participant p27 as resolve_runtime_ui_language
+    participant p28 as TaskBriefService.held_acceptance_approver
     participant p29 as HTTPException
     participant p30 as self.db.info.get (backend/app/services/task…TaskDetailService.my_work)
     p0->>p1: TaskDetailService.my_work
@@ -105,33 +106,33 @@ sequenceDiagram
     p4->>p12: acceptance_exists
     p8->>p13: DeliveryDependencyService.ready
     p8->>p14: action_projection
-    p8->>p15: TaskRootBlockerService.root_blocker
-    p8->>p16: replaced_by
-    p8->>p17: replacing
-    p8->>p18: TaskBriefService.require_review
-    p8->>p19: TaskDomainService._hold_for_merge_availability
-    p8->>p20: postponement_actions
-    p8->>p21: AgentWorkService._start_blockers
-    p8->>p22: provenance_blockers
-    p8->>p23: next_step_for
-    p15->>p24: resolve_runtime_ui_language
-    p21->>p25: window_authority_matches
-    p22->>p26: require_provenance_recorder
-    p13->>p27: DeliveryDependencyService.projection
-    p18->>p28: require_acceptable
+    p8->>p15: unmet_approval_gates
+    p8->>p16: TaskRootBlockerService.root_blocker
+    p8->>p17: replaced_by
+    p8->>p18: replacing
+    p8->>p19: TaskBriefService.require_review
+    p8->>p20: TaskBriefService.require_held_acceptance
+    p8->>p21: TaskDomainService._hold_for_merge_availability
+    p8->>p22: postponement_actions
+    p8->>p23: AgentWorkService._start_blockers
+    p8->>p24: provenance_blockers
+    p8->>p25: recorder_blockers
+    p8->>p26: next_step_for
+    p16->>p27: resolve_runtime_ui_language
+    p20->>p28: TaskBriefService.held_acceptance_approver
     p0-->>p29: HTTPException(422, detail=[...])
     p1-->>p30: self.db.info.get (backend/app/services/task…TaskDetailService.my_work)('authority')
 ```
 
-> Call sequence diagram shows 30 of 1262 interactions; 1232 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1325 interactions; 1295 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 280 (279 omitted); unresolved 1 of 641 (640 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 289 (288 omitted); unresolved 1 of 673 (672 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/identity_service.py:local_work_profile` | 4 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 4 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 5 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:local_work_profile` | 4 | - | unresolved | 1 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.my_work` | 2 | - | unresolved | 28 |
@@ -139,7 +140,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 18 | - | external | 1 |
-> Omission summary shows 8 of 293 groups; 285 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 317 groups; 309 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -152,9 +153,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 342; effect analysis evaluated: 269, partial: 11, unavailable: 62. Counts include steps omitted from the displayed trace.
+Source steps: 364; effect analysis evaluated: 281, partial: 12, unavailable: 71. Counts include steps omitted from the displayed trace.
 
-Collector observations for 280 source steps with known totals: observed: 1712, emitted: 1629, omitted: 83. Unavailable totals are excluded.
+Collector observations for 293 source steps with known totals: observed: 1783, emitted: 1691, omitted: 92. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -205,7 +206,7 @@ flowchart LR
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/task_detail_service.md"
     click s4 "../modules/identity_service.md"
-    click s5 "../modules/authority.md"
+    click s5 "../modules/app_authority.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
 ```
@@ -231,11 +232,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| human_my_work | TaskDetailService.my_work | 169 | `TaskDetailService(db).my_work(limit=limit, after_id=after_id, project_id=project_id, iteration_id=iteration_id, backlog_only=backlog_only)` |
+| human_my_work | TaskDetailService.my_work | 173 | `TaskDetailService(db).my_work(limit=limit, after_id=after_id, project_id=project_id, iteration_id=iteration_id, backlog_only=backlog_only)` |
 | TaskDetailService.my_work | self.db.info.get (backend/app/services/task…TaskDetailService.my_work) | 118 | `self.db.info.get('authority')` |
 | TaskDetailService.my_work | local_work_profile | 126 | `local_work_profile(self.db, authority.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 160 | `db.info.get('authority_internal', False)` |
 | local_work_profile | db.get (backend/app/services/iden…ice.py:local_work_profile) | 64 | `db.get(TeamMemberProfile, profile_id)` |
 | TaskDetailService.my_work | select(…).where (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id).where(...)` |
 | TaskDetailService.my_work | select (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id)` |
@@ -254,7 +255,7 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `TaskDetailService.my_work` | `self.db.info.get` | 118 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `local_work_profile` | `db.get` | 64 |
 | unresolved_call | `TaskDetailService.my_work` | `select(TeamMember.id).where` | 132 |
 | external_call | `TaskDetailService.my_work` | `select` | 132 |

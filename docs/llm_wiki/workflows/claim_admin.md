@@ -1,7 +1,7 @@
 # claim_admin
 
 **Entry point:** `identity.claim_admin`
-**Modules involved:** [admin_key_usage](../modules/admin_key_usage.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md), [security](../modules/security.md), [time](../modules/time.md)
+**Modules involved:** [admin_key_usage](../modules/admin_key_usage.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md), [security](../modules/security.md), [time](../modules/time.md)
 
 > Become the workspace owner by presenting the admin key from your own session.
 
@@ -13,24 +13,24 @@ never in the header, so the request carries one identity: the caller's.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `authority.AuthorityError`
+1. `app_authority.AuthorityError`
 2. `identity_service.require_identity_writes`
 3. `config.get_settings`
-4. `authority.AuthorityError`
+4. `app_authority.AuthorityError`
 5. `security.admin_api_key_is_valid`
-6. `authority.AuthorityError`
+6. `app_authority.AuthorityError`
 7. `time.utc_now`
-8. `authority.internal_authority`
+8. `app_authority.internal_authority`
 9. `admin_key_usage.admin_key_client_kind`
-10. `authority.AuthorityError`
-11. `authority.AuthorityError`
+10. `app_authority.AuthorityError`
+11. `app_authority.AuthorityError`
 12. `models_identity.WorkspaceMembership`
 13. `models_identity.CommandAudit`
 
 ## Touches
 
 - [admin_key_usage](../modules/admin_key_usage.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)

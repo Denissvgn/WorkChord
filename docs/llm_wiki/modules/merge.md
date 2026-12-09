@@ -59,7 +59,7 @@ flowchart LR
     n9 --> n4
     n9 --> n7
     n9 --> n8
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/models_agent.md"
     click n2 "../modules/github_reconciliation_service.md"
     click n3 "../modules/github_links.md"
@@ -80,7 +80,7 @@ flowchart LR
 | Inbound | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) |
 | Inbound | [test_scoped_review_evidence](../modules/test_scoped_review_evidence.md) |
 | Inbound | [test_task_replacement](../modules/test_task_replacement.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [github_reconciliation_service](../modules/github_reconciliation_service.md) |
 | Outbound | [github_links](../modules/github_links.md) |

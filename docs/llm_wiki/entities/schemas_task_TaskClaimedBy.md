@@ -1,6 +1,6 @@
 # TaskClaimedBy
 
-**Location:** `backend/app/schemas/task.py:143`
+**Location:** `backend/app/schemas/task.py:158`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

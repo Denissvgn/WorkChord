@@ -1,7 +1,7 @@
 # TeamMemberCreate
 
 **Location:** `backend/app/schemas/team.py:86`
-**Kind:** Pydantic model
+**Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 
@@ -102,4 +102,4 @@ flowchart LR
 | `test_operator_rest_restore_reconciles_exact_allocation_membership` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
 | `test_snapshot_refuses_reused_profile_lifetime` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

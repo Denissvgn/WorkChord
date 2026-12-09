@@ -40,6 +40,7 @@ flowchart LR
     n5 --> n6
     n7 --> n2
     n7 --> n5
+    n7 --> n6
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_label.md"

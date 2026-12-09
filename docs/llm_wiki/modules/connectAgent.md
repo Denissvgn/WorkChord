@@ -24,7 +24,7 @@ Handoff support: `credentialFilename`, `runtimeSnippet`, `runtimeAdapterFolder`,
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `IntendedModel`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `currentPM`, `handoffModels`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers`, `withIntendedModel` |
+| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `IntendedModel`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `buildRecoveryManifest`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `currentPM`, `handoffModels`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers`, `withIntendedModel` |
 | Constants | `AGENT_RUNTIMES`, `RUNTIME_PRODUCT_NAMES`, `runtimeRecordNames`, `roleRecordNames`, `runtimeSpellings`, `NEXT_ACTION`, `RESUMABLE`, `REPO_BLOB_URL`, `SETUP_GUIDE_URL`, `CONNECT_STEPS`, `STEP_INDEX`, `CREDENTIAL_FOLDER_CODE`, `DELIVERY_UNCONFIRMED_CODE` |
 | Module calls | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 
@@ -48,7 +48,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (10) |
+| Inbound | `frontend` (11) |
 | Outbound | `frontend` (2) |
 
 ### External packages
@@ -57,26 +57,27 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [MemberConnection](../entities/MemberConnection.md) | Interface | 98 | — | — |
-| [IntendedModel](../entities/IntendedModel.md) | Interface | 311 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 360 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
+| [IntendedModel](../entities/IntendedModel.md) | Interface | 328 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 377 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
 | [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
 | [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 85 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;delivery&#95;unconfirmed&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
 | [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 90 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. |
 | [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 96 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 357 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 374 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `buildConnectedMember` | `(points: { current: AgentTeamMaster \| null; template: AgentTeamMaster }, status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string, previousAttempt?: string) -> { manifest: AgentTeamMaster; member: AgentTeamMemberSpec }` | — | Builds the manifest the server would hold after adding one member: the current |
+| `buildRecoveryManifest` | `(current: AgentTeamMaster, actorKey: string) -> { manifest: AgentTeamMaster; member: AgentTeamMemberSpec } \| null` | — | The manifest that recovers one member's key delivery: the stored manifest unchanged except that the named member |
 | `credentialFilename` | *(async)* `(member: Pick<AgentTeamMemberSpec, 'credential_ref' \| 'actor_key'>) -> Promise<string>` | — | The name the server's filesystem credential sink gives this member's file: |
 | `runtimeSnippet` | `(runtime: AgentRuntime, server: string, filename: string) -> string` | — | Shell setup for the runtime host: the key is read from the delivered file, never written here. |
 | `withIntendedModel` | `(runtime: AgentRuntime, snippet: string, model: IntendedModel \| null) -> string` | — | A runtime setup from `runtimeSnippet` with a comment that names the intended model, placed before the start |

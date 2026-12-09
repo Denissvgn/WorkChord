@@ -12,6 +12,7 @@ In direct mode the drawer opens `TaskReadView` (Brief, Work & review, Activity) 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskUpdate` | Declaration | erased |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -58,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -66,13 +67,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerCopy](../entities/DrawerCopy.md) | Type alias | 21 | `ReactNode \| ((task: Task \| null) => ReactNode)` | — |
+| [DrawerCopy](../entities/DrawerCopy.md) | Type alias | 22 | `ReactNode \| ((task: Task \| null) => ReactNode)` | — |
 
 ## Functions
 

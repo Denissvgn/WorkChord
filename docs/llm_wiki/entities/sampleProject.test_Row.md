@@ -1,6 +1,6 @@
 # Row
 
-**Location:** `frontend/src/features/firstRun/sampleProject.test.tsx:32`
+**Location:** `frontend/src/features/firstRun/sampleProject.test.tsx:33`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [sampleProject.test](../modules/sampleProject.test.md)

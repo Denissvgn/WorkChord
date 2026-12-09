@@ -2,14 +2,14 @@
 
 **Entry point:** `workchord_worker_role` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 12 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 14 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -18,6 +18,8 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -41,24 +43,24 @@ sequenceDiagram
     participant p8 as get_settings
     participant p9 as require_scope
     participant p10 as AgentService.authenticate
-    participant p11 as require_identity_writes
-    participant p12 as process_reactivation_checks
-    participant p13 as DeliveryDependencyService.reconcile
-    participant p14 as check_pending_prerequisites
-    participant p15 as DiscussionService.enqueue
-    participant p16 as actor_has_scope
-    participant p17 as ReactivationService.evaluate_waiting
-    participant p18 as _refuse_open_prerequisites
-    participant p19 as AgentService._runtime_instance_refused
-    participant p20 as commit_or_flush
-    participant p21 as DeliveryDependencyService.validate_cycles
-    participant p22 as DiscussionService.recipient_authorized
-    participant p23 as TaskService.reserve_task_version
-    participant p24 as clear_execution_evidence
-    participant p25 as _current_agent_key
-    participant p26 as MCPAuthError
-    participant p27 as _open_db_session
-    participant p28 as IdentityService
+    participant p11 as require_quota_report_scope
+    participant p12 as require_identity_writes
+    participant p13 as process_reactivation_checks
+    participant p14 as DeliveryDependencyService.reconcile
+    participant p15 as check_pending_prerequisites
+    participant p16 as DiscussionService.enqueue
+    participant p17 as actor_has_scope
+    participant p18 as quota_report_scope_refusal
+    participant p19 as ReactivationService.evaluate_waiting
+    participant p20 as _refuse_open_prerequisites
+    participant p21 as AgentService._runtime_instance_refused
+    participant p22 as commit_or_flush
+    participant p23 as DeliveryDependencyService.validate_cycles
+    participant p24 as DiscussionService.recipient_authorized
+    participant p25 as TaskService.reserve_task_version
+    participant p26 as clear_execution_evidence
+    participant p27 as _current_agent_key
+    participant p28 as MCPAuthError
     participant p29 as isinstance (backend/app/mcp_server.py…require_scope_requirement)
     participant p30 as _http_agent_key.get
     p0->>p1: _skill_bundle_prompt
@@ -71,45 +73,45 @@ sequenceDiagram
     p5->>p8: get_settings
     p6->>p9: require_scope
     p5->>p10: AgentService.authenticate
-    p7->>p11: require_identity_writes
-    p4->>p12: process_reactivation_checks
-    p4->>p13: DeliveryDependencyService.reconcile
-    p4->>p14: check_pending_prerequisites
-    p4->>p15: DiscussionService.enqueue
-    p9->>p16: actor_has_scope
-    p12->>p17: ReactivationService.evaluate_waiting
-    p14->>p18: _refuse_open_prerequisites
-    p10->>p19: AgentService._runtime_instance_refused
-    p10->>p20: commit_or_flush
-    p13->>p21: DeliveryDependencyService.validate_cycles
-    p15->>p22: DiscussionService.recipient_authorized
-    p13->>p23: TaskService.reserve_task_version
-    p13->>p24: clear_execution_evidence
-    p2->>p25: _current_agent_key
-    p2->>p26: MCPAuthError
-    p2->>p27: _open_db_session
-    p2->>p28: IdentityService
+    p6->>p11: require_quota_report_scope
+    p7->>p12: require_identity_writes
+    p4->>p13: process_reactivation_checks
+    p4->>p14: DeliveryDependencyService.reconcile
+    p4->>p15: check_pending_prerequisites
+    p4->>p16: DiscussionService.enqueue
+    p9->>p17: actor_has_scope
+    p11->>p18: quota_report_scope_refusal
+    p13->>p19: ReactivationService.evaluate_waiting
+    p15->>p20: _refuse_open_prerequisites
+    p10->>p21: AgentService._runtime_instance_refused
+    p10->>p22: commit_or_flush
+    p14->>p23: DeliveryDependencyService.validate_cycles
+    p16->>p24: DiscussionService.recipient_authorized
+    p14->>p25: TaskService.reserve_task_version
+    p14->>p26: clear_execution_evidence
+    p2->>p27: _current_agent_key
+    p2->>p28: MCPAuthError
     p6-->>p29: isinstance (backend/app/mcp_server.py…require_scope_requirement)(required, str)
-    p25-->>p30: _http_agent_key.get
+    p27-->>p30: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 259 interactions; 229 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 266 interactions; 236 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 53 (52 omitted); unresolved 1 of 125 (124 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 126 (125 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/mcp_server.py:_current_agent_key` | 4 | - | external | 1 |
+| `backend/app/mcp_server.py:_agent_context` | 3 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 8 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 8 | - | external | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 11 | - | unresolved | 14 |
-> Omission summary shows 8 of 76 groups; 68 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 82; effect analysis evaluated: 57, partial: 0, unavailable: 25. Counts include steps omitted from the displayed trace.
+Source steps: 87; effect analysis evaluated: 61, partial: 0, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 57 source steps with known totals: observed: 221, emitted: 221, omitted: 0. Unavailable totals are excluded.
+Collector observations for 61 source steps with known totals: observed: 236, emitted: 236, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -216,23 +218,23 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_worker_role | _skill_bundle_prompt | 3262 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
-| _skill_bundle_prompt | _agent_context | 454 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 311 | `_current_agent_key(data not statically known)` |
-| _current_agent_key | _http_agent_key.get | 209 | `_http_agent_key.get(data not statically known)` |
-| _current_agent_key | os.getenv | 209 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 313 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 314 | `_open_db_session(data not statically known)` |
-| _open_db_session | _session_factory | 190 | `_session_factory(data not statically known)` |
-| _open_db_session | hasattr | 191 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 315 | `command_transaction(db, mode=...)` |
+| workchord_worker_role | _skill_bundle_prompt | 3305 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
+| _skill_bundle_prompt | _agent_context | 477 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 313 | `_current_agent_key(data not statically known)` |
+| _current_agent_key | _http_agent_key.get | 211 | `_http_agent_key.get(data not statically known)` |
+| _current_agent_key | os.getenv | 211 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _agent_context | MCPAuthError | 315 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 316 | `_open_db_session(data not statically known)` |
+| _open_db_session | _session_factory | 192 | `_session_factory(data not statically known)` |
+| _open_db_session | hasattr | 193 | `hasattr(session_context, '__aenter__')` |
+| _agent_context | command_transaction | 317 | `command_transaction(db, mode=...)` |
 | command_transaction | current_command | 112 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.getenv` | `_current_agent_key` | 209 |
+| environment_read | `os.getenv` | `_current_agent_key` | 211 |
 | mutation | `db.info.pop` | `command_transaction` | 140 |
 | mutation | `db.info.pop` | `command_transaction` | 153 |
 | mutation | `db.info.pop` | `command_transaction` | 154 |
@@ -242,8 +244,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_open_db_session` | `_session_factory` | 190 |
-| external_call | `_open_db_session` | `hasattr` | 191 |
+| unresolved_call | `_open_db_session` | `_session_factory` | 192 |
+| external_call | `_open_db_session` | `hasattr` | 193 |
 | step_limit | `workchord_worker_role` | `first 12 steps` | 0 |
 | truncated_flow | `workchord_worker_role` | `depth limit` | 0 |
 

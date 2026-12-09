@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_actions` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 45 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 48 more
 
 **Complete modules touched:**
 
@@ -13,8 +13,9 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
+- [app_project_access](../modules/app_project_access.md)
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
@@ -42,8 +43,10 @@
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
+- [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
@@ -68,29 +71,29 @@ sequenceDiagram
     participant p3 as enforce_mcp_access
     participant p4 as _agent_context
     participant p5 as TaskDomainService.allowed_actions
-    participant p6 as get_settings
-    participant p7 as TaskDomainService._policy_task
-    participant p8 as command_transaction
-    participant p9 as _authenticate_agent_key
-    participant p10 as _require_scope_requirement
-    participant p11 as IdentityService.actor_context
-    participant p12 as DeliveryDependencyService.ready
-    participant p13 as action_projection
-    participant p14 as TaskRootBlockerService.root_blocker
-    participant p15 as replaced_by
-    participant p16 as replacing
-    participant p17 as TaskBriefService.require_review
-    participant p18 as TaskDomainService._hold_for_merge_availability
-    participant p19 as postponement_actions
-    participant p20 as AgentWorkService._start_blockers
-    participant p21 as provenance_blockers
-    participant p22 as next_step_for
-    participant p23 as resolve_runtime_ui_language
-    participant p24 as window_authority_matches
-    participant p25 as require_provenance_recorder
-    participant p26 as require_scope
-    participant p27 as DeliveryDependencyService.projection
-    participant p28 as require_acceptable
+    participant p6 as db_project_access_notice
+    participant p7 as _structured_tool_error
+    participant p8 as get_settings
+    participant p9 as project_access_notice
+    participant p10 as TaskDomainService._policy_task
+    participant p11 as command_transaction
+    participant p12 as _authenticate_agent_key
+    participant p13 as _require_scope_requirement
+    participant p14 as IdentityService.actor_context
+    participant p15 as DeliveryDependencyService.ready
+    participant p16 as action_projection
+    participant p17 as unmet_approval_gates
+    participant p18 as TaskRootBlockerService.root_blocker
+    participant p19 as replaced_by
+    participant p20 as replacing
+    participant p21 as TaskBriefService.require_review
+    participant p22 as TaskBriefService.require_held_acceptance
+    participant p23 as TaskDomainService._hold_for_merge_availability
+    participant p24 as postponement_actions
+    participant p25 as AgentWorkService._start_blockers
+    participant p26 as provenance_blockers
+    participant p27 as recorder_blockers
+    participant p28 as with_next_step
     participant p29 as ToolError
     participant p30 as (…).model_dump
     p0->>p1: _tool_call
@@ -98,36 +101,36 @@ sequenceDiagram
     p1->>p3: enforce_mcp_access
     p1->>p4: _agent_context
     p2->>p5: TaskDomainService.allowed_actions
-    p3->>p6: get_settings
-    p5->>p7: TaskDomainService._policy_task
-    p4->>p8: command_transaction
-    p4->>p9: _authenticate_agent_key
-    p4->>p10: _require_scope_requirement
-    p4->>p11: IdentityService.actor_context
-    p5->>p12: DeliveryDependencyService.ready
-    p5->>p13: action_projection
-    p5->>p14: TaskRootBlockerService.root_blocker
-    p5->>p15: replaced_by
-    p5->>p16: replacing
-    p5->>p17: TaskBriefService.require_review
-    p5->>p18: TaskDomainService._hold_for_merge_availability
-    p5->>p19: postponement_actions
-    p5->>p20: AgentWorkService._start_blockers
-    p5->>p21: provenance_blockers
-    p5->>p22: next_step_for
-    p14->>p23: resolve_runtime_ui_language
-    p20->>p24: window_authority_matches
-    p21->>p25: require_provenance_recorder
-    p10->>p26: require_scope
-    p12->>p27: DeliveryDependencyService.projection
-    p17->>p28: require_acceptable
+    p1->>p6: db_project_access_notice
+    p1->>p7: _structured_tool_error
+    p3->>p8: get_settings
+    p6->>p9: project_access_notice
+    p5->>p10: TaskDomainService._policy_task
+    p4->>p11: command_transaction
+    p4->>p12: _authenticate_agent_key
+    p4->>p13: _require_scope_requirement
+    p4->>p14: IdentityService.actor_context
+    p5->>p15: DeliveryDependencyService.ready
+    p5->>p16: action_projection
+    p5->>p17: unmet_approval_gates
+    p5->>p18: TaskRootBlockerService.root_blocker
+    p5->>p19: replaced_by
+    p5->>p20: replacing
+    p5->>p21: TaskBriefService.require_review
+    p5->>p22: TaskBriefService.require_held_acceptance
+    p5->>p23: TaskDomainService._hold_for_merge_availability
+    p5->>p24: postponement_actions
+    p5->>p25: AgentWorkService._start_blockers
+    p5->>p26: provenance_blockers
+    p5->>p27: recorder_blockers
+    p9->>p28: with_next_step
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: (…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 1471 interactions; 1441 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1548 interactions; 1518 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 344 (343 omitted); unresolved 1 of 719 (718 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 358 (357 omitted); unresolved 1 of 752 (751 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -141,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 344 groups; 336 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 379 groups; 371 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -154,9 +157,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 409; effect analysis evaluated: 315, partial: 12, unavailable: 82. Counts include steps omitted from the displayed trace.
+Source steps: 439; effect analysis evaluated: 334, partial: 13, unavailable: 92. Counts include steps omitted from the displayed trace.
 
-Collector observations for 327 source steps with known totals: observed: 1920, emitted: 1824, omitted: 96. Unavailable totals are excluded.
+Collector observations for 347 source steps with known totals: observed: 2024, emitted: 1918, omitted: 106. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -231,8 +234,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_actions | _tool_call | 1363 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_actions | _tool_call | 1386 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 438 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

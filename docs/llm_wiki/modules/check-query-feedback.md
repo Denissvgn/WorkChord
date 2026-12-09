@@ -20,13 +20,26 @@ _Auto-generated from `frontend/scripts/check-query-feedback.mjs`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `REVIEWED_HOOK_COUNTS`, `HOOK_KINDS`, `REVIEWED_HOOK_FINGERPRINTS`, `isMain` |
-| Module calls | `HOOK_KINDS = Map` |
+| Constants | `HOOK_KINDS`, `defaultBaselinePath`, `MAX_CALL_TEXT`, `isMain` |
+| Module calls | `HOOK_KINDS = Map`, `defaultBaselinePath = join` |
 
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
-*No internal module dependencies detected.*
+```mermaid
+flowchart LR
+    n0["frontend/scripts/check-query-feedback.mjs"]
+    n1["frontend/scripts/check-query-feedback.test.mjs"]
+    n1 --> n0
+    click n0 "../modules/check-query-feedback.md"
+    click n1 "../modules/check-query-feedback.test.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [check-query-feedback.test](../modules/check-query-feedback.test.md) |
 
 ### External packages
 
@@ -39,6 +52,10 @@ _Auto-generated from `frontend/scripts/check-query-feedback.mjs`._
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `findHookCalls` | `(source, fileName = 'source.tsx')` | — | Locate React Query hooks through the TypeScript AST so generics, multiline |
-| `hookInventoryFingerprint` | `(source, fileName = 'source.tsx')` | — | — |
+| `loadBaseline` | `(baselinePath = defaultBaselinePath)` | — | The reviewed baseline lives in query-feedback-baseline.json. Each file entry |
+| `saveBaseline` | `(files, baselinePath = defaultBaselinePath)` | — | — |
 | `validateNewHookAnnotations` | `(source)` | — | — |
-| `checkQueryFeedback` | `(root)` | — | — |
+| `baselineEntry` | `(calls)` | — | — |
+| `checkQueryFeedback` | `(root, baseline = loadBaseline())` | — | — |
+| `updateBaseline` | `(root, baseline = loadBaseline())` | — | Recompute the baseline entries of reviewed files whose hooks changed and |
+| `formatChanges` | `(changes)` | — | — |

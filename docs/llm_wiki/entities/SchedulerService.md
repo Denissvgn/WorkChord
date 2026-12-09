@@ -18,7 +18,9 @@ Service for automatic task scheduling.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession)` | — | — |
-| `schedule_iteration` | *(async)* `(iteration_id: int, *, commit: bool = True, expected_revision: int \| None = None, expected_planning_revision: int \| None = None, commit_baseline: bool = False, protect_issued: bool = False, rebaseline_reason: str \| None = None, follow_date: date \| None = None, anchor_task_id: int \| None = None) -> ScheduleResult` | `@atomic_command` | Schedule an iteration, optionally leaving commit ownership to the caller. |
+| `refresh_rules` | *(async)* `() -> None` | — | Pick up the stored scheduling rules override before planning. |
+| `schedule_iteration` | *(async)* `(iteration_id: int, *, commit: bool = True, expected_revision: int \| None = None, expected_planning_revision: int \| None = None, commit_baseline: bool = False, protect_issued: bool = False, rebaseline_reason: str \| None = None, follow_date: date \| None = None, anchor_task_id: int \| None = None, check_publish: bool = False) -> ScheduleResult` | `@atomic_command` | Schedule an iteration, optionally leaving commit ownership to the caller. |
+| `_with_commitment_issues` | `(issues: list[dict], published: list[dict]) -> list[dict]` | `@classmethod` | Replace the saved-commitment findings of the check before the run with those of its publish. |
 | `follow_actual_dates` | *(async)* `(task: Task, today: date, *, started: bool = False) -> list[int]` | — | Move planned work to what really happened after ``task`` started or finished. |
 | `_date_rule_violation` | `(task: Task, saved: tuple[date \| None, date \| None], iteration: Iteration) -> str \| None` | `@staticmethod` | The first rule the saved dates break for this iteration, or None when they are valid. |
 | `_date_rule_message` | `(rule: str, task: Task, iteration_dates: tuple[date, date] \| None = None) -> str` | — | — |
@@ -87,7 +89,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [scheduler_service](../modules/scheduler_service.md) | 26 | — |
+| [scheduler_service](../modules/scheduler_service.md) | 28 | — |
 
 ### References
 
@@ -106,4 +108,4 @@ flowchart LR
 | `IncrementalScheduler.__init__` | type_reference | [scheduler_service](../modules/scheduler_service.md) | — |
 | `test_capacity_scheduler_and_profile_owner_use_each_selected_day` | call | [test_annual_calendar_coverage](../modules/test_annual_calendar_coverage.md) | 1 |
 
-> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.
+> References: showing 12 of 76 logical references; 64 omitted by the 12-row generated summary limit.

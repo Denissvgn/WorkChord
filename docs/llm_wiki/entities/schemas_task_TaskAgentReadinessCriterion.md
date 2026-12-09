@@ -1,6 +1,6 @@
 # TaskAgentReadinessCriterion
 
-**Location:** `backend/app/schemas/task.py:176`
+**Location:** `backend/app/schemas/task.py:191`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

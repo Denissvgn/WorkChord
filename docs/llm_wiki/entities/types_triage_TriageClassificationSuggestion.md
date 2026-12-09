@@ -1,6 +1,6 @@
 # TriageClassificationSuggestion
 
-**Location:** `frontend/src/types/triage.ts:95`
+**Location:** `frontend/src/types/triage.ts:97`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

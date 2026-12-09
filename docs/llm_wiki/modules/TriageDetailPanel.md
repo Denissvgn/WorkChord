@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/components/triage/TriageDetailPanel.tsx`._
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/safeUrl` | `sourceLinkHref` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../requestSources/RequestSourceLinksPanel` | `RequestSourceLinksPanel` | — | compiler-dependent |
 | `../ui` | `OverflowMenu` | — | compiler-dependent |
 | `./StatusPill` | `StatusPill` | — | compiler-dependent |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
@@ -60,17 +61,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 2 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TriageDetailPanelProps](../entities/TriageDetailPanelProps.md) | Interface | 27 | — | — |
+| [TriageDetailPanelProps](../entities/TriageDetailPanelProps.md) | Interface | 28 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TriageDetailPanel` | <pre><code>&#40;&#123;&#10;    item&#44;&#10;    projectsById&#44;&#10;    iterationsById&#44;&#10;    canConvert&#44;&#10;    onAction&#44;&#10;    onMarkSuggestion&#44;&#10;    onConvert&#44;&#10;    onRequestLinksChanged&#44;&#10;&#125;&#58; TriageDetailPanelProps&#41;</code></pre> | — | — |
+| `TriageDetailPanel` | <pre><code>&#40;&#123;&#10;    item&#44;&#10;    projectsById&#44;&#10;    iterationsById&#44;&#10;    canConvert&#44;&#10;    onAction&#44;&#10;    onMarkSuggestion&#44;&#10;    onConvert&#44;&#10;    onRequestLinksChanged&#44;&#10;    readOnlyReason&#44;&#10;&#125;&#58; TriageDetailPanelProps&#41;</code></pre> | — | — |
 | `InfoBlock` | `({ label, value }: { label: string; value: string })` | — | — |

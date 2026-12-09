@@ -2,11 +2,11 @@
 
 **Entry point:** `list_supplier_runs` (`http`)
 **Source:** [supplier_accounts](../modules/supplier_accounts.md)
-**Modules touched:** [authority](../modules/authority.md), [models_supplier_quota](../modules/models_supplier_quota.md), [supplier_accounts](../modules/supplier_accounts.md), and 4 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [models_supplier_quota](../modules/models_supplier_quota.md), [supplier_accounts](../modules/supplier_accounts.md), and 4 more
 
 **Complete modules touched:**
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [models_supplier_quota](../modules/models_supplier_quota.md)
 - [supplier_accounts](../modules/supplier_accounts.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
@@ -94,10 +94,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:internal_authority` | 4 | - | unresolved | 1 |
 | `backend/app/services/supplier_run_service.py:SupplierRunService.sweep` | 7 | - | unresolved | 2 |
-| `backend/app/services/supplier_run_service.py:SupplierRunService.sweep` | 7 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/supplier_run_service.py:SupplierRunService.sweep` | 7 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/supplier_quota_service.py:lock_supplier_account` | 10 | - | unresolved | 12 |
 | `backend/app/services/supplier_quota_service.py:lock_supplier_account` | 10 | - | external | 4 |
-| `backend/app/services/supplier_quota_service.py:lock_supplier_account` | 10 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/supplier_quota_service.py:lock_supplier_account` | 10 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/utils/time.py:utc_now` | 28 | - | external | 1 |
 | `backend/app/services/supplier_run_service.py:SupplierRunService._sweep` | 30 | - | unresolved | 7 |
 > Omission summary shows 8 of 47 groups; 39 further groups are not expanded here. Counts above include all omitted interactions.
@@ -165,10 +165,10 @@ flowchart LR
     s2 -. "mutation items.append" .-> b0
     click s1 "../modules/supplier_accounts.md"
     click s2 "../modules/supplier_run_service.md"
-    click s3 "../modules/authority.md"
-    click s4 "../modules/authority.md"
+    click s3 "../modules/app_authority.md"
+    click s4 "../modules/app_authority.md"
     click s7 "../modules/supplier_run_service.md"
-    click s9 "../modules/authority.md"
+    click s9 "../modules/app_authority.md"
     click s10 "../modules/supplier_quota_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
@@ -195,17 +195,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_runs | SupplierRunService.list_runs | 254 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
+| list_supplier_runs | SupplierRunService.list_runs | 270 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
 | SupplierRunService.list_runs | AuthorityError | 637 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
 | SupplierRunService.list_runs | internal_authority | 639 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
 | SupplierRunService.list_runs | self.quota._account | 640 | `self.quota._account(account_id)` |
 | SupplierRunService.list_runs | SupplierRunService.sweep | 641 | `self.sweep(account_id)` |
 | SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 616 | `self.db.flush(data not statically known)` |
 | SupplierRunService.sweep | internal_authority | 617 | `internal_authority(self.db)` |
 | SupplierRunService.sweep | lock_supplier_account | 618 | `lock_supplier_account(self.db, account_id)` |
-| lock_supplier_account | db.flush | 127 | `db.flush(data not statically known)` |
-| lock_supplier_account | db.scalar | 129 | `db.scalar(...)` |
+| lock_supplier_account | db.flush | 149 | `db.flush(data not statically known)` |
+| lock_supplier_account | db.scalar | 151 | `db.scalar(...)` |
 
 ### Boundary effects
 
@@ -217,11 +217,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 160 |
 | unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 640 |
 | unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 616 |
-| unresolved_call | `lock_supplier_account` | `db.flush` | 127 |
-| unresolved_call | `lock_supplier_account` | `db.scalar` | 129 |
+| unresolved_call | `lock_supplier_account` | `db.flush` | 149 |
+| unresolved_call | `lock_supplier_account` | `db.scalar` | 151 |
 | step_limit | `list_supplier_runs` | `first 12 steps` | 0 |
 | truncated_flow | `list_supplier_runs` | `depth limit` | 0 |
 

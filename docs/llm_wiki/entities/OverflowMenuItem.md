@@ -13,6 +13,8 @@
     onSelect: () => void;
     tone?: 'default' | 'danger';
     disabled?: boolean;
+    /** Why the action is unavailable, such as a read-only session: it disables the item and becomes its tooltip and description. */
+    disabledReason?: string | null;
 }
 ```
 

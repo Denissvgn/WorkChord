@@ -1,6 +1,6 @@
 # SupplierQuotaError
 
-**Location:** `backend/app/services/supplier_quota_service.py:65`
+**Location:** `backend/app/services/supplier_quota_service.py:71`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -35,10 +35,9 @@ flowchart LR
     n7["SupplierLimitService.list_allocations (backend/app/services/supplier_limit_service.py)"]
     n8["SupplierLimitService.remove_allocation (backend/app/services/supplier_limit_service.py)"]
     n9["SupplierLimitService.set_allocation (backend/app/services/supplier_limit_service.py)"]
-    n10["SupplierQuotaService._apply_measured_window (backend/app/services/supplier_quota_service.py)"]
-    n11["SupplierQuotaService._auto_account (backend/app/services/supplier_quota_service.py)"]
-    n12["SupplierQuotaService._check_revision (backend/app/services/supplier_quota_service.py)"]
-    n13["SupplierQuotaService._key_free (backend/app/services/supplier_quota_service.py)"]
+    n10["quota_report_scope_refusal (backend/app/services/supplier_quota_service.py)"]
+    n11["SupplierQuotaService._apply_measured_window (backend/app/services/supplier_quota_service.py)"]
+    n12["SupplierQuotaService._auto_account (backend/app/services/supplier_quota_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -51,7 +50,6 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
-    n13 --> n0
     click n0 "../modules/supplier_quota_service.md"
     click n2 "../modules/mcp_server.md"
     click n3 "../modules/supplier_accounts.md"
@@ -64,7 +62,6 @@ flowchart LR
     click n10 "../modules/supplier_quota_service.md"
     click n11 "../modules/supplier_quota_service.md"
     click n12 "../modules/supplier_quota_service.md"
-    click n13 "../modules/supplier_quota_service.md"
 ```
 
 ### Summary
@@ -91,9 +88,9 @@ flowchart LR
 | `SupplierLimitService.list_allocations` | call | [supplier_limit_service](../modules/supplier_limit_service.md) | 1 |
 | `SupplierLimitService.remove_allocation` | call | [supplier_limit_service](../modules/supplier_limit_service.md) | 1 |
 | `SupplierLimitService.set_allocation` | call | [supplier_limit_service](../modules/supplier_limit_service.md) | 4 |
+| `quota_report_scope_refusal` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
+| `quota_report_scope_refusal` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierQuotaService._apply_measured_window` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 | `SupplierQuotaService._auto_account` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
-| `SupplierQuotaService._check_revision` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
-| `SupplierQuotaService._key_free` | call | [supplier_quota_service](../modules/supplier_quota_service.md) | 1 |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

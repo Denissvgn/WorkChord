@@ -37,7 +37,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
+| Inbound | `backend` (30) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (2) |
 
@@ -47,7 +47,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -55,12 +55,12 @@ flowchart LR
 |-------|------|-------|-------------|
 | [BriefCriterion](../entities/schemas_task_brief_BriefCriterion.md) | 12 | `BaseModel` | — |
 | [TaskBrief](../entities/schemas_task_brief_TaskBrief.md) | 27 | `BaseModel` | — |
-| [BriefWrite](../entities/BriefWrite.md) | 48 | `BaseModel` | — |
-| [BriefConvert](../entities/BriefConvert.md) | 54 | `BaseModel` | — |
-| [CriterionProgress](../entities/schemas_task_brief_CriterionProgress.md) | 60 | `BaseModel` | — |
-| [ProgressWrite](../entities/ProgressWrite.md) | 68 | `BaseModel` | — |
-| [TaskReviewWrite](../entities/TaskReviewWrite.md) | 84 | `BaseModel` | — |
-| [OwnerAcceptanceWrite](../entities/OwnerAcceptanceWrite.md) | 94 | `BaseModel` | An owner's acceptance of one resolved task without a verified review publisher. |
-| [ClosedAcceptanceWrite](../entities/ClosedAcceptanceWrite.md) | 111 | `BaseModel` | An acceptance that was given for already closed work, recorded without changing its status. |
-| [TaskReviewResponse](../entities/TaskReviewResponse.md) | 129 | `BaseModel` | — |
-| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 145 | `BaseModel` | — |
+| [BriefWrite](../entities/BriefWrite.md) | 52 | `BaseModel` | — |
+| [BriefConvert](../entities/BriefConvert.md) | 58 | `BaseModel` | — |
+| [CriterionProgress](../entities/schemas_task_brief_CriterionProgress.md) | 64 | `BaseModel` | — |
+| [ProgressWrite](../entities/ProgressWrite.md) | 72 | `BaseModel` | — |
+| [TaskReviewWrite](../entities/TaskReviewWrite.md) | 88 | `BaseModel` | — |
+| [OwnerAcceptanceWrite](../entities/OwnerAcceptanceWrite.md) | 98 | `BaseModel` | An owner's acceptance of one resolved task without a verified review publisher. |
+| [ClosedAcceptanceWrite](../entities/ClosedAcceptanceWrite.md) | 115 | `BaseModel` | An acceptance that was given for already closed work, recorded without changing its status. |
+| [TaskReviewResponse](../entities/TaskReviewResponse.md) | 133 | `BaseModel` | — |
+| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 149 | `BaseModel` | — |

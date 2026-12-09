@@ -40,13 +40,15 @@ Routing consistency of one task for one assignee, with a consistent replacement.
 flowchart LR
     n0["RoutingCheck (backend/app/schemas/task_routing.py)"]
     n1["BaseModel"]
-    n2["check_task_routing (backend/app/routers/task_domain.py)"]
-    n3["backend/app/schemas/task.py"]
-    n4["check_routing (backend/app/services/task_routing_service.py)"]
-    n5["enforce_routing (backend/app/services/task_routing_service.py)"]
-    n6["routing_check_for (backend/app/services/task_routing_service.py)"]
-    n7["routing_check_on_read (backend/app/services/task_routing_service.py)"]
-    n8["RoutingConsistencyConflict.__init__ (backend/app/services/task_routing_service.py)"]
+    n2["check_proposed_task_routing (backend/app/routers/task_domain.py)"]
+    n3["check_task_routing (backend/app/routers/task_domain.py)"]
+    n4["backend/app/schemas/task.py"]
+    n5["check_routing (backend/app/services/task_routing_service.py)"]
+    n6["enforce_routing (backend/app/services/task_routing_service.py)"]
+    n7["routing_check_for (backend/app/services/task_routing_service.py)"]
+    n8["routing_check_on_read (backend/app/services/task_routing_service.py)"]
+    n9["RoutingConsistencyConflict.__init__ (backend/app/services/task_routing_service.py)"]
+    n10["stored_routing_invalid_check (backend/app/services/task_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -55,14 +57,18 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/task_routing.md"
     click n2 "../modules/routers_task_domain.md"
-    click n3 "../modules/schemas_task.md"
-    click n4 "../modules/task_routing_service.md"
+    click n3 "../modules/routers_task_domain.md"
+    click n4 "../modules/schemas_task.md"
     click n5 "../modules/task_routing_service.md"
     click n6 "../modules/task_routing_service.md"
     click n7 "../modules/task_routing_service.md"
     click n8 "../modules/task_routing_service.md"
+    click n9 "../modules/task_routing_service.md"
+    click n10 "../modules/task_routing_service.md"
 ```
 
 ### Summary
@@ -81,12 +87,14 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `check_proposed_task_routing` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `check_task_routing` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task` | import | [schemas_task](../modules/schemas_task.md) | — |
 | `check_routing` | call | [task_routing_service](../modules/task_routing_service.md) | 2 |
 | `check_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `enforce_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `routing_check_for` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
-| `routing_check_on_read` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
 | `routing_check_on_read` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `RoutingConsistencyConflict.__init__` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
+| `stored_routing_invalid_check` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
+| `stored_routing_invalid_check` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |

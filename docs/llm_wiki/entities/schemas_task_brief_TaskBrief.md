@@ -34,6 +34,7 @@ _Auto-generated from `TaskBrief` in `backend/app/schemas/task_brief.py`._
 | `verification` | `str` | `verification` | No | No | `''` | max_length=12000 | — | — |
 | `artifact_expectations` | `str` | `artifact_expectations` | No | No | `''` | max_length=12000 | — | — |
 | `routing` | `TaskRouting \| None` | `routing` | No | Yes | `None` | — | — | First rung, escalation and reviewer as catalog entries; the brief text renders a Routing section from it. |
+| `owner_approval_gate` | `bool` | `owner_approval_gate` | No | No | `False` | — | — | Work that depends on this task starts only after the owner's approval of it is recorded (POST /api/tasks/{task_id}/approvals). A writer that leaves it out keeps it. Like routing, it does not change what is accepted, so it leaves the brief revision and criterion evidence as they are. |
 
 ## Methods
 
@@ -89,7 +90,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task_brief](../modules/schemas_task_brief.md) | 1 | `acceptance_criteria`, `artifact_expectations`, `context`, `exclusions`, `goal`, `routing`, `schema_version`, `scope`, `verification` |
+| [schemas_task_brief](../modules/schemas_task_brief.md) | 1 | `acceptance_criteria`, `artifact_expectations`, `context`, `exclusions`, `goal`, `owner_approval_gate`, `routing`, `schema_version`, `scope`, `verification` |
 
 ### Structure
 

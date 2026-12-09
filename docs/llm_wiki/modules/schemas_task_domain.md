@@ -11,7 +11,7 @@ Explicit task commands and typed action availability.
 | Source | Symbols |
 |--------|---------|
 | `pydantic` | `BaseModel`, `ConfigDict`, `Field`, `model_validator` |
-| `typing` | `Literal` |
+| `typing` | `Any`, `Literal`, `Optional` |
 
 ## Local dependency map
 
@@ -32,7 +32,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (20) |
+| Inbound | `backend` (21) |
 | Inbound | `scripts` (1) |
 
 ### External packages
@@ -41,7 +41,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -53,5 +53,5 @@ flowchart LR
 | [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 40 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
 | [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 50 | `BaseModel` | — |
 | [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 57 | `BaseModel` | — |
-| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 63 | `BaseModel` | — |
-| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 72 | `BaseModel` | — |
+| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 68 | `BaseModel` | — |
+| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 77 | `BaseModel` | — |

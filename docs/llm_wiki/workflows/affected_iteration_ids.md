@@ -1,7 +1,7 @@
 # affected_iteration_ids
 
 **Entry point:** `planning_input_context.affected_iteration_ids`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [planning_input_context](../modules/planning_input_context.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [planning_input_context](../modules/planning_input_context.md)
 
 > Resolve one complete scope for both read observations and atomic writes.
 
@@ -9,16 +9,16 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `config.get_settings`
-2. `authority.require_operator`
-3. `authority.require_project`
-4. `authority.internal_authority`
+2. `app_authority.require_operator`
+3. `app_authority.require_project`
+4. `app_authority.internal_authority`
 5. `commands.PlanningConflict`
-6. `authority.AuthorityError`
-7. `authority.AuthorityError`
+6. `app_authority.AuthorityError`
+7. `app_authority.AuthorityError`
 
 ## Touches
 
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [planning_input_context](../modules/planning_input_context.md)

@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | `../../pages/OverviewPage` | `OverviewPage` | — | compiler-dependent |
 | `../../pages/PlanPage` | `PlanPage` | — | compiler-dependent |
 | `../../pages/TasksPage` | `TasksPage` | — | compiler-dependent |
+| `../../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `PlanCheckpoint` | Declaration | erased |
 | `../../types/project` | `Project` | Declaration | erased |
@@ -59,7 +60,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (17) |
+| Outbound | `frontend` (18) |
 
 ### External packages
 
@@ -67,10 +68,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [User](../entities/User.md) | Type alias | 238 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [User](../entities/User.md) | Type alias | 239 | `ReturnType<typeof renderWorkspace>['user']` | — |

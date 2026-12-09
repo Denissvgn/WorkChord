@@ -2,12 +2,12 @@
 
 **Entry point:** `suggest_existing_task` (`http`)
 **Source:** [routers_llm](../modules/routers_llm.md)
-**Modules touched:** [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 5 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [config](../modules/config.md), [identity_service](../modules/identity_service.md), and 5 more
 
 **Complete modules touched:**
 
+- [app_authority](../modules/app_authority.md)
 - [app_maintenance](../modules/app_maintenance.md)
-- [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -195,8 +195,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| suggest_existing_task | TaskService | 280 | `TaskService(db)` |
-| suggest_existing_task | TaskService.get_by_id | 281 | `task_service.get_by_id(task_id)` |
+| suggest_existing_task | TaskService | 281 | `TaskService(db)` |
+| suggest_existing_task | TaskService.get_by_id | 282 | `task_service.get_by_id(task_id)` |
 | TaskService.get_by_id | (…).first | 616 | `(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first(data not statically known)` |
 | TaskService.get_by_id | self.db.execute (backend/app/services/task….py:TaskService.get_by_id) | 616 | `self.db.execute(...)` |
 | TaskService.get_by_id | select(…).where (backend/app/services/task….py:TaskService.get_by_id) | 616 | `select(Task.iteration_id, Task.project_id).where(...)` |

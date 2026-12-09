@@ -114,4 +114,4 @@ flowchart LR
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 
-> References: showing 12 of 92 logical references; 80 omitted by the 12-row generated summary limit.
+> References: showing 12 of 97 logical references; 85 omitted by the 12-row generated summary limit.

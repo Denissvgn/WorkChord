@@ -25,11 +25,11 @@ sequenceDiagram
     participant p11 as _iso
     participant p12 as MaintenanceWindowService._running_runs
     participant p13 as isinstance
-    participant p14 as receipts.get
+    participant p14 as exc.detail
     participant p15 as getattr
-    participant p16 as str
-    participant p17 as HTTPException
-    participant p18 as exc.detail
+    participant p16 as receipts.get
+    participant p17 as str
+    participant p18 as HTTPException
     p0->>p1: MaintenanceWindowService.current_for_actor
     p0->>p2: MaintenanceWindowService
     p0->>p3: _handle_agent_error
@@ -43,28 +43,28 @@ sequenceDiagram
     p5->>p11: _iso
     p4->>p12: MaintenanceWindowService._running_runs
     p3-->>p13: isinstance(exc, AgentPermissionError)
-    p1-->>p14: receipts.get(_owner_key(...))
+    p3-->>p14: exc.detail
+    p3-->>p13: isinstance(exc, AgentTeamSetupPermissionError)
     p3-->>p15: getattr(exc, 'code', 'agent_permission_denied')
-    p3-->>p16: str(exc)
-    p3-->>p16: str(exc)
-    p3-->>p17: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p1-->>p16: receipts.get(_owner_key(...))
+    p3-->>p17: str(exc)
+    p3-->>p17: str(exc)
+    p3-->>p18: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p13: isinstance(exc, AgentRoutingConflictError)
-    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p18: exc.detail
+    p3-->>p18: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p14: exc.detail
     p3-->>p13: isinstance(exc, AgentTeamSetupConflictError)
-    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p18: exc.detail
+    p3-->>p18: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p14: exc.detail
     p3-->>p13: isinstance(exc, TaskVersionConflictError)
-    p3-->>p17: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p18: exc.detail
+    p3-->>p18: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p14: exc.detail
     p3-->>p13: isinstance(exc, AgentConflictError)
-    p3-->>p16: str(exc)
-    p3-->>p16: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 72 interactions; 42 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 78 interactions; 48 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 14 of 30 (16 omitted); unresolved 4 of 25 (21 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 13 of 34 (21 omitted); unresolved 5 of 27 (22 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -78,7 +78,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/maintenance_window_service.py:MaintenanceWindowService._live_claims` | 15 | - | unresolved | 8 |
 | `backend/app/services/maintenance_window_service.py:MaintenanceWindowService._live_claims` | 15 | - | external | 2 |
 | `backend/app/services/maintenance_window_service.py:MaintenanceWindowService._running_runs` | 24 | - | unresolved | 6 |
-> Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 14 groups; 6 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -91,7 +91,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 18; effect analysis evaluated: 16, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 17 source steps with known totals: observed: 61, emitted: 57, omitted: 4. Unavailable totals are excluded.
+Collector observations for 17 source steps with known totals: observed: 64, emitted: 57, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -165,7 +165,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1189 | `MaintenanceWindowService(db).current_for_actor(actor)` |
+| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1304 | `MaintenanceWindowService(db).current_for_actor(actor)` |
 | MaintenanceWindowService.current_for_actor | open_window | 409 | `open_window(self.db)` |
 | open_window | select(…).where (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow).where(...)` |
 | open_window | select (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow)` |

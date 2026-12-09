@@ -149,17 +149,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_model_catalog_entry | service.get_catalog | 296 | `service.get_catalog(actor, ...)` |
-| get_agent_model_catalog_entry | catalog_key.strip().lower | 296 | `catalog_key.strip().lower(data not statically known)` |
-| get_agent_model_catalog_entry | catalog_key.strip | 296 | `catalog_key.strip(data not statically known)` |
-| get_agent_model_catalog_entry | _handle_model_error | 298 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 175 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 176 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 178 | `exc.detail(data not statically known)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 180 | `isinstance(exc, LookupError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 181 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 185 | `str(exc)` |
-| _handle_model_error | _handle_agent_error | 188 | `_handle_agent_error(exc)` |
+| get_agent_model_catalog_entry | service.get_catalog | 316 | `service.get_catalog(actor, ...)` |
+| get_agent_model_catalog_entry | catalog_key.strip().lower | 316 | `catalog_key.strip().lower(data not statically known)` |
+| get_agent_model_catalog_entry | catalog_key.strip | 316 | `catalog_key.strip(data not statically known)` |
+| get_agent_model_catalog_entry | _handle_model_error | 318 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 194 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 195 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 197 | `exc.detail(data not statically known)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 199 | `isinstance(exc, LookupError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 204 | `str(exc)` |
+| _handle_model_error | _handle_agent_error | 207 | `_handle_agent_error(exc)` |
 
 ### Boundary effects
 
@@ -169,14 +169,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_model_catalog_entry` | `service.get_catalog` | 296 |
-| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip().lower` | 296 |
-| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip` | 296 |
-| external_call | `_handle_model_error` | `isinstance` | 175 |
-| external_call | `_handle_model_error` | `HTTPException` | 176 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 178 |
-| external_call | `_handle_model_error` | `isinstance` | 180 |
-| external_call | `_handle_model_error` | `HTTPException` | 181 |
+| unresolved_call | `get_agent_model_catalog_entry` | `service.get_catalog` | 316 |
+| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip().lower` | 316 |
+| unresolved_call | `get_agent_model_catalog_entry` | `catalog_key.strip` | 316 |
+| external_call | `_handle_model_error` | `isinstance` | 194 |
+| external_call | `_handle_model_error` | `HTTPException` | 195 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 197 |
+| external_call | `_handle_model_error` | `isinstance` | 199 |
+| external_call | `_handle_model_error` | `HTTPException` | 200 |
 | step_limit | `get_agent_model_catalog_entry` | `first 12 steps` | 0 |
 
 ## Behavior

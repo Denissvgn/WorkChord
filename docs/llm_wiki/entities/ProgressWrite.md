@@ -1,6 +1,6 @@
 # ProgressWrite
 
-**Location:** `backend/app/schemas/task_brief.py:68`
+**Location:** `backend/app/schemas/task_brief.py:72`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_brief](../modules/schemas_task_brief.md)

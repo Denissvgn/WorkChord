@@ -70,7 +70,7 @@ flowchart LR
     n10 --> n2
     n10 --> n3
     n10 --> n8
-    click n0 "../modules/authority.md"
+    click n0 "../modules/app_authority.md"
     click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/models_agent.md"
     click n3 "../modules/models_execution_usage.md"
@@ -91,7 +91,7 @@ flowchart LR
 | Inbound | [routers_agent](../modules/routers_agent.md) |
 | Inbound | [agent_service](../modules/agent_service.md) |
 | Inbound | [agent_work_service](../modules/agent_work_service.md) |
-| Outbound | [authority](../modules/authority.md) |
+| Outbound | [app_authority](../modules/app_authority.md) |
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [models_execution_usage](../modules/models_execution_usage.md) |
 | Outbound | [schemas_agent](../modules/schemas_agent.md) |

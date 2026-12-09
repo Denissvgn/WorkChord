@@ -1,6 +1,6 @@
 # BacklogRestoreRequest
 
-**Location:** `backend/app/schemas/task_domain.py:72`
+**Location:** `backend/app/schemas/task_domain.py:77`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_domain](../modules/schemas_task_domain.md)

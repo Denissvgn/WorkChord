@@ -1,7 +1,7 @@
 # AgentTeamSetupService__apply_create_or_update
 
 **Entry point:** `agent_team_setup_service.AgentTeamSetupService._apply_create_or_update`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_credentials](../modules/agent_team_credentials.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md)
+**Modules involved:** [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [agent_team_credentials](../modules/agent_team_credentials.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md)
 
 ## Sequence
 
@@ -17,11 +17,14 @@
 9. `models_agent.AgentTeamTopologyMember`
 10. `agent_team_setup.load_stored_agent_team_member`
 11. `agent_service.actor_scopes`
-12. `commands.commit_or_flush`
-13. `agent_team_setup.AgentTeamActionReceipt`
+12. `admin_read.record_admin_read_grant`
+13. `agent_service.actor_scopes`
+14. `commands.commit_or_flush`
+15. `agent_team_setup.AgentTeamActionReceipt`
 
 ## Touches
 
+- [admin_read](../modules/admin_read.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_team_credentials](../modules/agent_team_credentials.md)
 - [agent_team_setup](../modules/agent_team_setup.md)

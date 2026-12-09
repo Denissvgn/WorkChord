@@ -103,7 +103,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [OverflowMenuItem](../entities/OverflowMenuItem.md) | Type alias | 9 | <pre><code>&#123;&#10;    label&#58; ReactNode&#59;&#10;    icon&#63;&#58; ReactNode&#59;&#10;    onSelect&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    tone&#63;&#58; &#39;default&#39; &#124; &#39;danger&#39;&#59;&#10;    disabled&#63;&#58; boolean&#59;&#10;&#125;</code></pre> | — |
+| [OverflowMenuItem](../entities/OverflowMenuItem.md) | Type alias | 9 | <pre><code>&#123;&#10;    label&#58; ReactNode&#59;&#10;    icon&#63;&#58; ReactNode&#59;&#10;    onSelect&#58; &#40;&#41; &#61;&#62; void&#59;&#10;    tone&#63;&#58; &#39;default&#39; &#124; &#39;danger&#39;&#59;&#10;    disabled&#63;&#58; boolean&#59;&#10;    &#47;&#42;&#42; Why the action is unavailable&#44; such as a read&#45;only session&#58; it disables the item and becomes its tooltip and description&#46; &#42;&#47;&#10;    disabledReason&#63;&#58; string &#124; null&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

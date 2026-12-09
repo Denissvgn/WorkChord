@@ -36,8 +36,8 @@ flowchart LR
     n9["CapacityTransferWithdrawal (backend/app/schemas/team.py)"]
     n10["TeamImportRequest (backend/app/schemas/team.py)"]
     n11["TeamMemberCreate (backend/app/schemas/team.py)"]
-    n12["TeamMemberProfileSkillCreate (backend/app/schemas/team.py)"]
-    n13["TeamMemberProfileSkillUpdate (backend/app/schemas/team.py)"]
+    n12["TeamMemberProfileMerge (backend/app/schemas/team.py)"]
+    n13["TeamMemberProfileSkillCreate (backend/app/schemas/team.py)"]
     n14["backend/app/schemas/calendar.py"]
     n15["backend/app/schemas/iteration.py"]
     n16["backend/app/schemas/project.py"]
@@ -102,8 +102,8 @@ flowchart LR
 | Subclass | `CapacityTransferWithdrawal` | [schemas_team](../modules/schemas_team.md) |
 | Subclass | `TeamImportRequest` | [schemas_team](../modules/schemas_team.md) |
 | Subclass | `TeamMemberCreate` | [schemas_team](../modules/schemas_team.md) |
+| Subclass | `TeamMemberProfileMerge` | [schemas_team](../modules/schemas_team.md) |
 | Subclass | `TeamMemberProfileSkillCreate` | [schemas_team](../modules/schemas_team.md) |
-| Subclass | `TeamMemberProfileSkillUpdate` | [schemas_team](../modules/schemas_team.md) |
 
 ### References
 

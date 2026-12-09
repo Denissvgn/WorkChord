@@ -66,5 +66,5 @@ flowchart LR
 | `assert_safe_test_database_url` | call | [support_database](../modules/support_database.md) | 6 |
 | `PostgresTestDatabaseManager.__init__` | call | [support_database](../modules/support_database.md) | 5 |
 | `PostgresTestDatabaseManager._drop_name` | call | [support_database](../modules/support_database.md) | 1 |
-| `PostgresTestDatabaseManager.create` | call | [support_database](../modules/support_database.md) | 9 |
+| `PostgresTestDatabaseManager.create` | call | [support_database](../modules/support_database.md) | 10 |
 | `PostgresTestDatabaseManager.drop` | call | [support_database](../modules/support_database.md) | 1 |

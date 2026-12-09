@@ -2,12 +2,12 @@
 
 **Entry point:** `preview_prerequisite_policy` (`http`)
 **Source:** [iterations](../modules/iterations.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), and 16 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [authority](../modules/authority.md)
+- [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
@@ -47,21 +47,21 @@ sequenceDiagram
     participant p11 as DeliveryDependencyService._hold
     participant p12 as has_current_acceptance
     participant p13 as _current
-    participant p14 as delivering_leaves
-    participant p15 as worker_submission_receipt
-    participant p16 as parse_github_url
-    participant p17 as GitHubReconciliationService._pull_links
-    participant p18 as current_link_observation
-    participant p19 as stale_reasons
-    participant p20 as ExternalLinkService.iter_task_pull_links
-    participant p21 as acceptance_exists
-    participant p22 as _commit
-    participant p23 as candidate_version
-    participant p24 as current_window
-    participant p25 as current_submission
-    participant p26 as qualifying_acceptance
-    participant p27 as pull_request_key
-    participant p28 as AuthorityError
+    participant p14 as start_eligible (backend/app/services/accepted_prerequisites.py)
+    participant p15 as delivering_leaves
+    participant p16 as worker_submission_receipt
+    participant p17 as parse_github_url
+    participant p18 as GitHubReconciliationService._pull_links
+    participant p19 as current_link_observation
+    participant p20 as stale_reasons
+    participant p21 as ExternalLinkService.iter_task_pull_links
+    participant p22 as acceptance_exists
+    participant p23 as _commit
+    participant p24 as candidate_version
+    participant p25 as current_window
+    participant p26 as current_submission
+    participant p27 as qualifying_acceptance
+    participant p28 as pull_request_key
     participant p29 as HTTPException
     participant p30 as (…).all (backend/app/routers/itera…eview_prerequisite_policy)
     p0->>p1: require_project
@@ -77,26 +77,26 @@ sequenceDiagram
     p2->>p11: DeliveryDependencyService._hold
     p7->>p12: has_current_acceptance
     p9->>p13: _current
-    p7->>p14: delivering_leaves
-    p8->>p15: worker_submission_receipt
-    p8->>p16: parse_github_url
-    p8->>p17: GitHubReconciliationService._pull_links
-    p8->>p18: current_link_observation
-    p13->>p19: stale_reasons
-    p17->>p20: ExternalLinkService.iter_task_pull_links
-    p12->>p21: acceptance_exists
-    p16->>p22: _commit
-    p15->>p23: candidate_version
-    p23->>p24: current_window
-    p19->>p25: current_submission
-    p21->>p26: qualifying_acceptance
-    p20->>p27: pull_request_key
-    p1->>p28: AuthorityError
+    p9->>p14: start_eligible (backend/app/services/accepted_prerequisites.py)
+    p7->>p15: delivering_leaves
+    p8->>p16: worker_submission_receipt
+    p8->>p17: parse_github_url
+    p8->>p18: GitHubReconciliationService._pull_links
+    p8->>p19: current_link_observation
+    p13->>p20: stale_reasons
+    p18->>p21: ExternalLinkService.iter_task_pull_links
+    p12->>p22: acceptance_exists
+    p17->>p23: _commit
+    p16->>p24: candidate_version
+    p24->>p25: current_window
+    p20->>p26: current_submission
+    p22->>p27: qualifying_acceptance
+    p21->>p28: pull_request_key
     p0-->>p29: HTTPException(status_code=404, detail='Iteration not found')
     p0-->>p30: (…).all (backend/app/routers/itera…eview_prerequisite_policy)
 ```
 
-> Call sequence diagram shows 30 of 365 interactions; 335 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 367 interactions; 337 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
 
@@ -108,11 +108,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 2 | - | external | 3 |
 | `backend/app/authority.py:require_project` | 13 | - | unresolved | 2 |
 | `backend/app/config.py:get_settings` | 15 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 13 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 13 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 30 | - | unresolved | 24 |
-> Omission summary shows 8 of 82 groups; 74 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 81; effect analysis evaluated: 60, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 83; effect analysis evaluated: 62, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
 
-Collector observations for 61 source steps with known totals: observed: 336, emitted: 330, omitted: 6. Unavailable totals are excluded.
+Collector observations for 63 source steps with known totals: observed: 341, emitted: 335, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,14 +200,14 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | preview_prerequisite_policy | IterationService.get_by_id | 189 | `IterationService(db).get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 356 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 362 | `result.scalar_one_or_none(data not statically known)` |
 | preview_prerequisite_policy | IterationService | 189 | `IterationService(db)` |
 | preview_prerequisite_policy | HTTPException | 191 | `HTTPException(status_code=404, detail='Iteration not found')` |
 
@@ -219,14 +219,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
-| external_call | `IterationService.get_by_id` | `select` | 344 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
+| external_call | `IterationService.get_by_id` | `select` | 354 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 357 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 362 |
 | external_call | `preview_prerequisite_policy` | `HTTPException` | 191 |
 | step_limit | `preview_prerequisite_policy` | `first 12 steps` | 0 |
 | truncated_flow | `preview_prerequisite_policy` | `depth limit` | 0 |

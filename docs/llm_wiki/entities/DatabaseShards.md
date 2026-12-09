@@ -18,6 +18,7 @@ _Auto-generated from `DatabaseShards` in `scripts/ci/tests/test_database_shards.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `test_shards_cover_the_unsharded_marker_selection_once` | `()` | — | — |
+| `test_a_shard_refuses_parallel_workers` | `()` | — | — |
 
 ## Relationships
 
@@ -34,7 +35,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_database_shards](../modules/test_database_shards.md) | 1 | — |
+| [test_database_shards](../modules/test_database_shards.md) | 2 | — |
 
 ### Structure
 

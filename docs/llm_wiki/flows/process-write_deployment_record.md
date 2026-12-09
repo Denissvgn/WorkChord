@@ -23,22 +23,23 @@ sequenceDiagram
     participant p9 as container_service
     participant p10 as image_identity
     participant p11 as database_volumes
-    participant p12 as release_version
-    participant p13 as parse_json_lines
-    participant p14 as git
-    participant p15 as docker
-    participant p16 as Path (scripts/server/write_deployment_record.py:main)
-    participant p17 as parser().parse_args
-    participant p18 as args.folder.resolve
-    participant p19 as print
-    participant p20 as argparse.ArgumentParser
-    participant p21 as Path(…).resolve
-    participant p22 as Path (scripts/server/write_depl…nt_record.py:write_record)
-    participant p23 as argument_parser.add_argument
-    participant p24 as Path (scripts/server/write_depl…nt_record.py:build_record)
-    participant p25 as destination.parent.mkdir
-    participant p26 as str (scripts/server/write_depl…nt_record.py:build_record)
-    participant p27 as destination.is_file (scripts/server/write_depl…nt_record.py:write_record)
+    participant p12 as acceptance_receipt_identity
+    participant p13 as release_version
+    participant p14 as parse_json_lines
+    participant p15 as git
+    participant p16 as docker
+    participant p17 as Path (scripts/server/write_deployment_record.py:main)
+    participant p18 as parser().parse_args
+    participant p19 as args.folder.resolve
+    participant p20 as print
+    participant p21 as argparse.ArgumentParser
+    participant p22 as Path(…).resolve
+    participant p23 as Path (scripts/server/write_depl…nt_record.py:write_record)
+    participant p24 as argument_parser.add_argument
+    participant p25 as Path (scripts/server/write_depl…nt_record.py:build_record)
+    participant p26 as destination.parent.mkdir
+    participant p27 as str (scripts/server/write_depl…nt_record.py:build_record)
+    participant p28 as destination.is_file (scripts/server/write_depl…nt_record.py:write_record)
     p0->>p1: build_record
     p0->>p2: parser
     p0->>p3: write_record
@@ -50,44 +51,44 @@ sequenceDiagram
     p5->>p9: container_service
     p5->>p10: image_identity
     p1->>p11: database_volumes
-    p1->>p12: release_version
-    p5->>p13: parse_json_lines
-    p6->>p14: git
-    p4->>p15: docker
-    p0-->>p16: Path (scripts/server/write_deployment_record.py:main)(destination)
-    p0-->>p17: parser().parse_args(argv)
-    p0-->>p18: args.folder.resolve
-    p0-->>p19: print(...)
-    p2-->>p20: argparse.ArgumentParser(description=__doc__)
-    p1-->>p21: Path(…).resolve
-    p3-->>p22: Path (scripts/server/write_depl…nt_record.py:write_record)(destination)
-    p2-->>p23: argument_parser.add_argument('--folder', type=Path, default=ROOT, help='The instance folder (the release checkout)')
-    p1-->>p24: Path (scripts/server/write_depl…nt_record.py:build_record)(args.folder)
-    p3-->>p25: destination.parent.mkdir(parents=True, exist_ok=True)
-    p2-->>p23: argument_parser.add_argument('--project', default='workchord-server')
-    p1-->>p26: str (scripts/server/write_depl…nt_record.py:build_record)(...)
-    p3-->>p27: destination.is_file (scripts/server/write_depl…nt_record.py:write_record)
-    p2-->>p23: argument_parser.add_argument('--env-file', type=Path)
-    p1-->>p26: str (scripts/server/write_depl…nt_record.py:build_record)(Path(...))
+    p1->>p12: acceptance_receipt_identity
+    p1->>p13: release_version
+    p5->>p14: parse_json_lines
+    p6->>p15: git
+    p4->>p16: docker
+    p0-->>p17: Path (scripts/server/write_deployment_record.py:main)(destination)
+    p0-->>p18: parser().parse_args(argv)
+    p0-->>p19: args.folder.resolve
+    p0-->>p20: print(...)
+    p2-->>p21: argparse.ArgumentParser(description=__doc__)
+    p1-->>p22: Path(…).resolve
+    p3-->>p23: Path (scripts/server/write_depl…nt_record.py:write_record)(destination)
+    p2-->>p24: argument_parser.add_argument('--folder', type=Path, default=ROOT, help='The instance folder (the release checkout)')
+    p1-->>p25: Path (scripts/server/write_depl…nt_record.py:build_record)(args.folder)
+    p3-->>p26: destination.parent.mkdir(parents=True, exist_ok=True)
+    p2-->>p24: argument_parser.add_argument('--project', default='workchord-server')
+    p1-->>p27: str (scripts/server/write_depl…nt_record.py:build_record)(...)
+    p3-->>p28: destination.is_file (scripts/server/write_depl…nt_record.py:write_record)
+    p2-->>p24: argument_parser.add_argument('--env-file', type=Path)
 ```
 
-> Call sequence diagram shows 30 of 128 interactions; 98 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 145 interactions; 115 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 40 (33 omitted); unresolved 8 of 64 (56 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 48 (42 omitted); unresolved 8 of 72 (64 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `scripts/server/write_deployment_record.py:parser` | 3 | - | unresolved | 8 |
-| `scripts/server/write_deployment_record.py:build_record` | 18 | - | external | 9 |
-| `scripts/server/write_deployment_record.py:database_volumes` | 24 | - | unresolved | 1 |
-| `scripts/server/write_deployment_record.py:project_volumes` | 26 | - | unresolved | 1 |
-| `scripts/server/write_deployment_record.py:docker` | 28 | - | unresolved | 1 |
-| `scripts/server/write_deployment_record.py:docker` | 28 | - | external | 1 |
-| `scripts/server/write_deployment_record.py:project_volumes` | 26 | - | external | 1 |
-| `scripts/server/write_deployment_record.py:parse_json_lines` | 33 | - | unresolved | 4 |
-> Omission summary shows 8 of 33 groups; 25 further groups are not expanded here. Counts above include all omitted interactions.
+| `scripts/server/write_deployment_record.py:parser` | 3 | - | unresolved | 9 |
+| `scripts/server/write_deployment_record.py:build_record` | 19 | - | external | 10 |
+| `scripts/server/write_deployment_record.py:database_volumes` | 25 | - | unresolved | 1 |
+| `scripts/server/write_deployment_record.py:project_volumes` | 27 | - | unresolved | 1 |
+| `scripts/server/write_deployment_record.py:docker` | 29 | - | unresolved | 1 |
+| `scripts/server/write_deployment_record.py:docker` | 29 | - | external | 1 |
+| `scripts/server/write_deployment_record.py:project_volumes` | 27 | - | external | 1 |
+| `scripts/server/write_deployment_record.py:parse_json_lines` | 34 | - | unresolved | 4 |
+> Omission summary shows 8 of 35 groups; 27 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -98,9 +99,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis evaluated.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 25; effect analysis evaluated: 25, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 26; effect analysis evaluated: 26, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 25 source steps with known totals: observed: 83, emitted: 83, omitted: 0. Unavailable totals are excluded.
+Collector observations for 26 source steps with known totals: observed: 87, emitted: 87, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -125,8 +126,8 @@ flowchart LR
     s3 -. "argument_parser.add_argument('--compose-file', action='append', default=None, help='Relative to the folder; repeatable')" .-> s8
     s3 -. "argument_parser.add_argument('--credential-sink', type=Path)" .-> s9
     s3 -. "argument_parser.add_argument('--output', type=Path)" .-> s10
-    s3 -. "argument_parser.add_argument('--operator')" .-> s11
-    s3 -. "argument_parser.add_argument('--replaces-project', help='Compose project of the deployment being replaced (read-only inspection)')" .-> s12
+    s3 -. "argument_parser.add_argument('--receipt', type=Path, help='The accepted acceptance receipt this record belongs to; its digest is verified and named')" .-> s11
+    s3 -. "argument_parser.add_argument('--operator')" .-> s12
     b0["output print"]
     s1 -. "output print" .-> b0
     click s1 "../modules/write_deployment_record.md"
@@ -141,7 +142,7 @@ flowchart LR
 |---|---|---|---|---|
 | `main` | `argv` | `RECORD_NAME` | `args.env_file`, `args.compose_file`, `args.credential_sink` | - |
 | `parser().parse_args` | - | - | - | - |
-| `parser` | - | `Path`, `ROOT`, `Path`, `Path`, `Path`, `Path` | - | `argument_parser` |
+| `parser` | - | `Path`, `ROOT`, `Path`, `Path`, `Path`, `Path`, `Path` | - | `argument_parser` |
 | `argparse.ArgumentParser` | - | - | - | - |
 | `argument_parser.add_argument` | - | - | - | - |
 | `argument_parser.add_argument` | - | - | - | - |
@@ -156,38 +157,38 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parser().parse_args | 192 | `parser().parse_args(argv)` |
-| main | parser | 192 | `parser(data not statically known)` |
-| parser | argparse.ArgumentParser | 176 | `argparse.ArgumentParser(description=__doc__)` |
-| parser | argument_parser.add_argument | 177 | `argument_parser.add_argument('--folder', type=Path, default=ROOT, help='The instance folder (the release checkout)')` |
-| parser | argument_parser.add_argument | 178 | `argument_parser.add_argument('--project', default='workchord-server')` |
-| parser | argument_parser.add_argument | 179 | `argument_parser.add_argument('--env-file', type=Path)` |
-| parser | argument_parser.add_argument | 180 | `argument_parser.add_argument('--compose-file', action='append', default=None, help='Relative to the folder; repeatable')` |
-| parser | argument_parser.add_argument | 181 | `argument_parser.add_argument('--credential-sink', type=Path)` |
-| parser | argument_parser.add_argument | 182 | `argument_parser.add_argument('--output', type=Path)` |
-| parser | argument_parser.add_argument | 183 | `argument_parser.add_argument('--operator')` |
-| parser | argument_parser.add_argument | 184 | `argument_parser.add_argument('--replaces-project', help='Compose project of the deployment being replaced (read-only inspection)')` |
+| main | parser().parse_args | 214 | `parser().parse_args(argv)` |
+| main | parser | 214 | `parser(data not statically known)` |
+| parser | argparse.ArgumentParser | 197 | `argparse.ArgumentParser(description=__doc__)` |
+| parser | argument_parser.add_argument | 198 | `argument_parser.add_argument('--folder', type=Path, default=ROOT, help='The instance folder (the release checkout)')` |
+| parser | argument_parser.add_argument | 199 | `argument_parser.add_argument('--project', default='workchord-server')` |
+| parser | argument_parser.add_argument | 200 | `argument_parser.add_argument('--env-file', type=Path)` |
+| parser | argument_parser.add_argument | 201 | `argument_parser.add_argument('--compose-file', action='append', default=None, help='Relative to the folder; repeatable')` |
+| parser | argument_parser.add_argument | 202 | `argument_parser.add_argument('--credential-sink', type=Path)` |
+| parser | argument_parser.add_argument | 203 | `argument_parser.add_argument('--output', type=Path)` |
+| parser | argument_parser.add_argument | 204 | `argument_parser.add_argument('--receipt', type=Path, help='The accepted acceptance receipt this record belongs to; its digest is verified and named')` |
+| parser | argument_parser.add_argument | 205 | `argument_parser.add_argument('--operator')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 202 |
+| output | `print` | `main` | 224 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `parser().parse_args` | 192 |
-| external_call | `parser` | `argparse.ArgumentParser` | 176 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 177 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 178 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 179 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 180 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 181 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 182 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 183 |
-| unresolved_call | `parser` | `argument_parser.add_argument` | 184 |
+| unresolved_call | `main` | `parser().parse_args` | 214 |
+| external_call | `parser` | `argparse.ArgumentParser` | 197 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 198 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 199 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 200 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 201 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 202 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 203 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 204 |
+| unresolved_call | `parser` | `argument_parser.add_argument` | 205 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

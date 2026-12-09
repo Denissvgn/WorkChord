@@ -1,6 +1,6 @@
 # IterationService
 
-**Location:** `backend/app/services/iteration_service.py:47`
+**Location:** `backend/app/services/iteration_service.py:56`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_service](../modules/iteration_service.md)
@@ -38,7 +38,7 @@ Calendar reassignment refreshes nominal workday and derived effort-day values un
 | `create` | *(async)* `(data: IterationCreate, *, commit: bool = True) -> Iteration` | `@atomic_command` | Create an iteration, optionally leaving commit ownership to the caller. |
 | `create_series` | *(async)* `(data: IterationSeriesCreate) -> list[Iteration]` | `@atomic_command` | Create multiple back-to-back iterations as one operation. |
 | `closure_status` | *(async)* `(iteration: Iteration, included = None) -> IterationClosure` | — | — |
-| `_released_hours` | *(async)* `(iteration: Iteration, effective: date) -> float \| None` | — | Booked person-hours on released dates, after absences and dated adjustments. |
+| `_released_hours` | *(async)* `(iteration: Iteration, effective: date) -> tuple[float \| None, list[ReleasedHoursRow]]` | — | Booked person-hours on released dates, after absences and dated adjustments, in total and per row. |
 | `close` | *(async)* `(iteration_id: int) -> IterationClosure` | `@atomic_command` | — |
 | `update` | *(async)* `(iteration_id: int, data: IterationUpdate, *, commit: bool = True) -> Iteration \| None` | `@schedule_input_command('iteration')` | Update an iteration, optionally leaving commit ownership to the caller. |
 | `delete` | *(async)* `(iteration_id: int) -> bool` | `@schedule_input_command('iteration')` | Delete an iteration. |
@@ -116,4 +116,4 @@ flowchart LR
 | `preview_iteration_schedule` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 | `schedule_iteration` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 
-> References: showing 12 of 94 logical references; 82 omitted by the 12-row generated summary limit.
+> References: showing 12 of 95 logical references; 83 omitted by the 12-row generated summary limit.

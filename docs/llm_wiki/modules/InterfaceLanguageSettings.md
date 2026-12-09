@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/settings/InterfaceLanguageSettings
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../i18n/i18n` | `changeAppLanguage` | — | compiler-dependent |
 | `../../services/systemSettingsService` | `systemSettingsService` | — | compiler-dependent |
 | `../../types/systemSettings` | `AppRuntimeSettingsUpdate`, `LanguageCode`, `RuntimeSettingSource`, `SystemSettings` | Declaration | erased |
@@ -38,64 +39,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/Select.tsx"]
-    n2["frontend/src/components/feedback/QueryState.tsx"]
-    n3["frontend/src/components/feedback/toast.ts"]
-    n4["frontend/src/components/settings/InterfaceLanguageSettings.tsx"]
-    n5["frontend/src/components/settings/SettingsUnsavedBar.tsx"]
-    n6["frontend/src/i18n/i18n.ts"]
-    n7["frontend/src/pages/SettingsPage.tsx"]
-    n8["frontend/src/services/systemSettingsService.ts"]
-    n9["frontend/src/types/systemSettings.ts"]
-    n10["frontend/src/utils/adminAccess.ts"]
-    n2 --> n0
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n4 --> n5
-    n4 --> n6
-    n4 --> n8
-    n4 --> n9
-    n4 --> n10
-    n5 --> n0
-    n7 --> n0
-    n7 --> n4
-    n8 --> n9
-    click n0 "../modules/Button.md"
-    click n1 "../modules/Select.md"
-    click n2 "../modules/QueryState.md"
-    click n3 "../modules/toast.md"
-    click n4 "../modules/InterfaceLanguageSettings.md"
-    click n5 "../modules/SettingsUnsavedBar.md"
-    click n6 "../modules/i18n.md"
-    click n7 "../modules/SettingsPage.md"
-    click n8 "../modules/systemSettingsService.md"
-    click n9 "../modules/systemSettings.md"
-    click n10 "../modules/adminAccess.md"
+    n0["frontend"]
+    n1["frontend/src/components/settings/InterfaceLanguageSettings.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/InterfaceLanguageSettings.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [SettingsPage](../modules/SettingsPage.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [Select](../modules/Select.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [toast](../modules/toast.md) |
-| Outbound | [SettingsUnsavedBar](../modules/SettingsUnsavedBar.md) |
-| Outbound | [i18n](../modules/i18n.md) |
-| Outbound | [systemSettingsService](../modules/systemSettingsService.md) |
-| Outbound | [systemSettings](../modules/systemSettings.md) |
-| Outbound | [adminAccess](../modules/adminAccess.md) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (10) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 4 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

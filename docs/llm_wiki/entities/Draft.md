@@ -1,6 +1,6 @@
 # Draft
 
-**Location:** `frontend/src/components/tasks/TimeEntriesPanel.tsx:23`
+**Location:** `frontend/src/components/tasks/TimeEntriesPanel.tsx:26`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TimeEntriesPanel](../modules/TimeEntriesPanel.md)

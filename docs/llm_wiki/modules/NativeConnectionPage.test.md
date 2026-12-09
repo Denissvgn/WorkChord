@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/pages/NativeConnectionPage.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
+| `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./NativeConnectionPage` | `NativeConnectionPage` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
@@ -21,7 +22,7 @@ _Auto-generated from `frontend/src/pages/NativeConnectionPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `request` |
-| Module calls | `service = hoisted`, `mock`, `request = repeat`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `request = repeat`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -31,16 +32,19 @@ flowchart LR
     n0["frontend/src/features/identity/identityContext.ts"]
     n1["frontend/src/pages/NativeConnectionPage.test.tsx"]
     n2["frontend/src/pages/NativeConnectionPage.tsx"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
+    n3["frontend/src/test/identityFixtures.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
+    n1 --> n4
     n2 --> n0
-    n3 --> n0
+    n4 --> n0
     click n0 "../modules/identityContext.md"
     click n1 "../modules/NativeConnectionPage.test.md"
     click n2 "../modules/NativeConnectionPage.md"
-    click n3 "../modules/renderWithProviders.md"
+    click n3 "../modules/identityFixtures.md"
+    click n4 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -49,6 +53,7 @@ flowchart LR
 |---|---|
 | Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [NativeConnectionPage](../modules/NativeConnectionPage.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages

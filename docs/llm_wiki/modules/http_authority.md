@@ -58,7 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (16) |
+| Inbound | `backend` (15) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -67,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -85,6 +85,9 @@ flowchart LR
 | `require_step_up` | `(request, authority, relative)` | — | Refuse a sensitive admin write from a session without a live elevation. |
 | `require_workspace_admin` | *(async)* `(request: Request)` | — | Route dependency: admin reads for GET and HEAD, admin writes for every other method. |
 | `public_capability` | `(path, method)` | — | — |
-| `local_request_integrity` | `(request, session)` | — | Whether a write from a confirmed trusted-local session carries its CSRF token. |
+| `request_integrity_reason` | `(request, session, *, own_origin = False)` | — | Why a cookie-session write fails the request-integrity check, or None when it passes. |
+| `request_integrity_refusal` | `(reason, origin, *, own_origin = False)` | — | The request_integrity_required refusal, naming which half of the check failed. |
+| `local_integrity_refusal` | `(authority)` | — | The refusal for a confirmed trusted-local admin write that failed the integrity check. |
+| `local_request_integrity` | `(request, session)` | — | Why a write from a confirmed trusted-local session is not an admin write, or None. |
 | `resolve_http_identity` | *(async)* `(request, db)` | — | — |
 | `enforce_http_authority` | *(async)* `(request: Request, db: Annotated[object, Depends(get_db, scope='function')])` | — | — |
