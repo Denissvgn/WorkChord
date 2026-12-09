@@ -13,6 +13,20 @@ from app.services.llm_service import LLMProviderError, LLMService
 FAKE_KEY = "sk-fake-provider-key-for-tests"
 
 
+@pytest.fixture
+def provider_log(caplog):
+    """Capture the service's warnings even when an earlier migration run disabled its logger.
+
+    Alembic's env.py calls logging.config.fileConfig, which disables every logger that already
+    exists; a migration test earlier in the same process would otherwise leave this one silent.
+    """
+    logger = logging.getLogger(llm_service.__name__)
+    disabled = logger.disabled
+    logger.disabled = False
+    yield caplog
+    logger.disabled = disabled
+
+
 def service(provider="openai", **values):
     settings = SimpleNamespace(
         llm_provider=provider, llm_api_key=FAKE_KEY,
@@ -99,13 +113,12 @@ async def test_any_other_failure_sends_exactly_one_request(monkeypatch, answer):
     assert len(fake.requests) == 1
 
 
-async def test_a_failed_call_logs_the_providers_error_without_credentials(monkeypatch, caplog):
+async def test_a_failed_call_logs_the_providers_error_without_credentials(monkeypatch, provider_log):
     echoed = f"Incorrect API key provided: {FAKE_KEY}. Authorization: Bearer {FAKE_KEY}"
     FakeProvider(monkeypatch, (401, {"error": {"message": echoed, "code": "invalid_api_key"}}))
-    caplog.set_level(logging.WARNING, logger=llm_service.__name__)
     result = await service().improve_description("Fix the login page")
     assert result.improved_description == "Fix the login page"
-    text = "\n".join(record.getMessage() for record in caplog.records) + caplog.text
+    text = "\n".join(record.getMessage() for record in provider_log.records) + provider_log.text
     assert "HTTP 401" in text and "invalid_api_key" in text and "Incorrect API key provided" in text
     assert FAKE_KEY not in text
     assert "Bearer sk-" not in text and "Authorization: Bearer [redacted]" in text
@@ -126,11 +139,11 @@ async def test_a_suggestion_cut_by_the_token_limit_is_truncated(monkeypatch):
     assert result.finish_reason == "length" and result.is_truncated is True
 
 
-async def test_classification_with_a_failing_provider_falls_back(monkeypatch, caplog):
+async def test_classification_with_a_failing_provider_falls_back(monkeypatch, provider_log):
     FakeProvider(monkeypatch, (503, {"error": {"message": "Service unavailable", "code": "overloaded"}}))
-    caplog.set_level(logging.WARNING, logger=llm_service.__name__)
     result = await service().classify_triage_item(
         {"id": 7, "title": "Login page fails", "body": "The login page returns an error."},
         label_groups=[], projects=[], assignees=[], duplicate_candidates=[])
     assert result.is_fallback is True
-    assert "HTTP 503" in caplog.text and "Service unavailable" in caplog.text and FAKE_KEY not in caplog.text
+    assert "HTTP 503" in provider_log.text and "Service unavailable" in provider_log.text
+    assert FAKE_KEY not in provider_log.text
