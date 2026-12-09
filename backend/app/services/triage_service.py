@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from typing import Any, Optional, Sequence
 
-from sqlalchemy import Select, and_, case, func, or_, select, update
+from sqlalchemy import Select, and_, case, func, not_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -39,7 +39,7 @@ from app.services.task_service import TaskService
 from app.services.request_source_service import RequestSourceService
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
 from app.services.llm_service import LLMService
-from app.sql_semantics import portable_contains
+from app.sql_semantics import json_array_has_text, portable_contains
 from app.utils.source_link_policy import evaluate_source_link, normalize_source_link
 from app.utils.text_similarity import BM25Similarity, SimilarityDocument, normalize_text
 from app.utils.time import as_utc, utc_now
@@ -55,6 +55,12 @@ class TriageDraftNotFoundError(Exception):
 
 class TriageService:
     """Service for triage CRUD, inbox filtering, lifecycle actions, and conversion."""
+
+    OPEN_STATUSES = (
+        TriageItemStatus.NEW.value,
+        TriageItemStatus.ACCEPTED.value,
+        TriageItemStatus.SNOOZED.value,
+    )
 
     LIFECYCLE_UPDATE_FIELDS = {
         "status",
@@ -171,6 +177,7 @@ class TriageService:
         statuses: Optional[Sequence[TriageItemStatus | str]] = None,
         q: Optional[str] = None,
         source: Optional[str] = None,
+        needs_details: Optional[bool] = None,
     ) -> Select:
         """Build a triage list query without ordering or pagination."""
         query = self._query()
@@ -206,7 +213,26 @@ class TriageService:
         if source:
             query = query.where(TriageItem.source == source)
 
+        if needs_details is not None:
+            condition = self._needs_details_condition()
+            query = query.where(condition if needs_details else not_(condition))
+
         return query
+
+    @staticmethod
+    def _needs_details_condition():
+        """An open item that lacks a project, a non-blank label or a priority.
+
+        Matches ``missing_filing_fields`` for the open statuses (new, accepted and snoozed).
+        """
+        return and_(
+            TriageItem.status.in_(TriageService.OPEN_STATUSES),
+            or_(
+                TriageItem.project_hint_id.is_(None),
+                TriageItem.priority_hint.is_(None),
+                not_(json_array_has_text(TriageItem.labels)),
+            ),
+        )
 
     async def count_items(
         self,
@@ -214,6 +240,7 @@ class TriageService:
         statuses: Optional[Sequence[TriageItemStatus | str]] = None,
         q: Optional[str] = None,
         source: Optional[str] = None,
+        needs_details: Optional[bool] = None,
     ) -> int:
         """Count triage items using the same filters as the list endpoint."""
         query = self._filtered_list_query(
@@ -221,6 +248,7 @@ class TriageService:
             statuses=statuses,
             q=q,
             source=source,
+            needs_details=needs_details,
         )
         result = await self.db.execute(
             select(func.count()).select_from(query.subquery())
@@ -233,6 +261,7 @@ class TriageService:
         statuses: Optional[Sequence[TriageItemStatus | str]] = None,
         q: Optional[str] = None,
         source: Optional[str] = None,
+        needs_details: Optional[bool] = None,
         limit: int = 100,
         offset: int = 0,
     ) -> Sequence[TriageItem]:
@@ -242,6 +271,7 @@ class TriageService:
             statuses=statuses,
             q=q,
             source=source,
+            needs_details=needs_details,
         )
 
         query = query.options(*self._response_options())

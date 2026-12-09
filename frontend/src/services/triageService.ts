@@ -33,6 +33,9 @@ const buildTriageListQuery = (params?: TriageListParams) => {
     if (params.source?.trim()) {
         searchParams.set('source', params.source.trim());
     }
+    if (params.needsDetails !== undefined) {
+        searchParams.set('needs_details', String(params.needsDetails));
+    }
     if (params.limit !== undefined) {
         searchParams.set('limit', String(params.limit));
     }

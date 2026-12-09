@@ -11,6 +11,7 @@ Use this reference to move uncertain requests through Triage and turn accepted o
 - [Write the complete task brief](#write-the-complete-task-brief)
 - [Assess difficulty and routing requirements](#assess-difficulty-and-routing-requirements)
 - [Check definition and start readiness](#check-definition-and-start-readiness)
+- [Record an owner's approval](#record-an-owners-approval)
 - [Complete phase contracts](#complete-phase-contracts)
 
 ## Run Triage
@@ -28,9 +29,15 @@ vocabulary (`workspace_list_labels` or `GET /api/labels`), `priority_hint` (1 to
 10) and `source` (the run or review that produced it). Send `assignee_hint` and
 `iteration_hint_id` when you know them. A refusal names every missing field and
 lists the valid projects and labels; correct the request instead of resending it.
-Imported, mirrored and discovery items are accepted without these fields: read
-`needs_details` and `missing_details` on listed items and complete them before a
-disposition.
+Imported, mirrored and discovery items are accepted without these fields. To
+find them all, list with `needs_details=true`
+(`workspace_list_triage_items(needs_details=true)` or
+`GET /api/triage?needs_details=true`). It returns only open items (new,
+accepted and snoozed) that lack a project, a non-blank label or a priority.
+The filter applies before `limit` and `offset`, so page with `offset` until a
+page comes back empty. Add `active=false` to include snoozed items that are not
+due yet. With the default `active=true` the list keeps only new, accepted and due snoozed items; `needs_details=false` returns every other item of that list, and with `active=false` closed ones too.
+Each item's `missing_details` names what to complete before a disposition.
 
 Do not invent a `clarify` status. Use an update plus `new`, or use `snoozed` with a follow-up time and reason.
 
@@ -291,6 +298,37 @@ Require definition readiness to remain true, then require:
 - rejection or recovery evidence plus an explicit owner for active rework/recovery.
 
 Re-read `agent_readiness.criteria`, blockers, warnings, task version, schedule, dependencies, claim, and assignment immediately before dispatch.
+
+Readiness also names the stage of work that is past planning. `agent_readiness.stage` is `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or `postponed`; it reads `waiting_on_merge` for accepted work that only awaits its merge. For `active`, `in_review`, `waiting_on_merge`, `done` and `canceled`, `stage_reason` says where the task is. The `status` criterion is still listed as not met, but it adds no blocker (other failed criteria, such as `claim`, are still listed), and `start_ready` and `is_ready` stay `false`. Never read a short or empty `blocker_codes` as permission to start; only `start_ready` allows that. Planned and postponed tasks keep their blockers as before.
+
+## Record an Owner's Approval
+
+An owner sometimes approves a design or a decision outside WorkChord. Agent keys
+cannot post task comments, so record the approval on the task. A workspace
+operator or the project's PM agent records it, on the owner's instruction; a
+worker or verifier agent may not.
+
+1. Read the task and its current `brief_revision` and `artifact_revision`.
+   Record on leaf work, not on a summary.
+2. Send `POST /api/tasks/{task_id}/approvals` (MCP `agent_record_owner_approval`
+   with `task_id`, `payload` and `reason`). Give the reason in the
+   `X-Command-Reason` header or as `reason` in the body. The payload names
+   `approver_name` (or `approver_principal_id`), the task's current
+   `brief_revision` and `artifact_revision`, and optionally `approved_on` (never
+   in the future) and `note`. A stale revision is refused with
+   `approval_revision_stale`: read the task again and confirm the owner approved
+   its current state. The record says that you recorded it on the owner's
+   instruction.
+3. The record is advisory. It never resolves, closes or accepts work, and it is
+   never a review. Never use it in place of the independent verifier.
+4. To make dependants wait for an approval, set `owner_approval_gate: true` in
+   the gate task's brief. A dependant then refuses to start with
+   `owner_approval_required`, in every start route, until an approval is
+   recorded. Without the flag the approval is advisory only.
+5. Read `GET /api/tasks/{task_id}/approvals` (MCP `agent_get_task_approvals`).
+   `approvals` lists the records newest first, each with `current` (recorded at
+   the task's present revisions), and `waiting_on` lists the gates the task waits
+   on. Detect support with the server feature `recorded-owner-approvals-v1`.
 
 ## Complete Phase Contracts
 

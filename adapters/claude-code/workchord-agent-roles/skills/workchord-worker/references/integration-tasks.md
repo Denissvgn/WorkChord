@@ -60,9 +60,10 @@ Decide each conflict by what the file is, in this order:
 - **Generated fixtures** (API contract fixtures, client contracts, snapshot
   files, fingerprints a script computes): do not hand-merge. Regenerate them
   from the merged source with the repository's generator and commit the
-  result. For a computed fingerprint, recompute it with the script's own
-  function, and accept the new value only when the policy it guards is the same
-  as on both sides.
+  result. For a computed fingerprint, recompute it with the project's documented
+  update command, which rewrites only the entries that changed and prints the
+  differences. Read that output, commit the baseline file it writes, and accept
+  the new value only when the policy it guards is the same as on both sides.
 - **Translation catalogs**: keep both sides' keys, with no duplicates, and keep
   every language in step.
 - **Real code**: keep both sides' intent. Read both members' descriptions and

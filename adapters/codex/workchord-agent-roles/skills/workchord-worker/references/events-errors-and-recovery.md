@@ -123,11 +123,17 @@ Do not create replacement tasks or self-assign discovery work.
 | --- | --- |
 | `401` | Stop; obtain corrected credentials through the secret-management path |
 | `403` | Stop; request corrected least-privilege actor policy; do not seek a broader key |
+| `403` on an agent write route | The scope check runs before request validation, so a missing scope is refused even when the request is also malformed. Fix the credential's scope (ask the operator) before you correct the payload |
+| `403 human_identity_required` on a task comment | Agent keys cannot post task comments. Do not retry or seek another key. Put the evidence in the submission, in the run events and final report, or in a triage item, and tell the PM which comment a person must post. A design or decision the owner approved elsewhere is recorded by the PM or an operator as an owner approval record; never by you |
+| `403` or `404` with `access_notice` code `no_project_membership` | Your principal holds no project role. Stop; give the PM or the owner the notice's `principal_id` and wait for a role |
+| `409 owner_approval_required` | A prerequisite waits for the owner's approval. Only the PM or an operator records it. Report it; do not work around it |
 | `404` | Refetch identity/work/context; stop if the authoritative object is gone |
 | assignment/claim/version/fence `409` | Refetch full work and context; re-evaluate; never blind-retry |
 | pagination `409 stale_cursor` | Discard the opaque cursor and restart the same read from its first page |
 | `409 maintenance_window_admission_closed` | Start nothing new; keep renewing and submit or fail live work; retry the start after the window closes |
 | `supplier_quota_exhausted`, `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | Stop; do not retry. Report the refusal detail to the PM; a weekly hold ends at its `resets_at` |
+| `403 agent_permission_denied` on a usage or quota report | Your key holds none of the scopes the refusal names (the REST route and the MCP tool refuse alike). Follow its `next_step` (`grant_quota_report_scope`): report it to the PM, who names the agent and the scope to the operator (neither of you changes scopes); do not retry or seek another key |
+| `403 request_integrity_required` | Read `reason`. `origin_not_allowed` comes with the received `origin`: it is not in the server's allowed origins (`CORS_ORIGINS`), so the operator adds it and restarts the server. `csrf_missing`: reload the session and send its `X-CSRF-Token`. Calls with an agent key do not meet this check; only a run that drives a browser session does. Report it; do not retry unchanged |
 | `step_up_required` | A person must confirm in the browser; report it and do not retry |
 | `400`/`422` validation | Correct the request or escalate; never retry unchanged |
 | `429` | Honor retry timing; reuse the same key only for an identical idempotent request |

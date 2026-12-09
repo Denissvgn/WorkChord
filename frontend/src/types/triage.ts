@@ -50,6 +50,8 @@ export interface TriageListParams {
     statuses?: TriageItemStatus[];
     q?: string;
     source?: string;
+    /** true: open items missing a project, a label or a priority; false: every other item. */
+    needsDetails?: boolean;
     limit?: number;
     offset?: number;
 }

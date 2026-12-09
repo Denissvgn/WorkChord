@@ -85,6 +85,13 @@ async def list_triage_items(
     statuses: Annotated[Optional[list[TriageItemStatus]], Query(alias="status")] = None,
     q: Optional[str] = Query(None, min_length=1),
     source: Optional[str] = Query(None, min_length=1, max_length=100),
+    needs_details: Optional[bool] = Query(
+        None,
+        description=(
+            "true: only open items (new, accepted, snoozed) missing a project, a label or a priority; "
+            "false: every other item. Combines with the other filters before limit and offset."
+        ),
+    ),
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
 ):
@@ -94,6 +101,7 @@ async def list_triage_items(
         statuses=statuses,
         q=q,
         source=source,
+        needs_details=needs_details,
         limit=limit,
         offset=offset,
     )

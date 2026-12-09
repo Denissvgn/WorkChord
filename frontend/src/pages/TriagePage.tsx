@@ -43,7 +43,7 @@ import { TriageActionModal } from '../components/triage/TriageActionModal';
 import { TriageDetailPanel } from '../components/triage/TriageDetailPanel';
 import { TriageList } from '../components/triage/TriageList';
 import { TriageToolbar } from '../components/triage/TriageToolbar';
-import { AGENT_SOURCE_LABEL_KEYS, needsDetailsOpen, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, triageFiltersFromSavedView, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
+import { AGENT_SOURCE_LABEL_KEYS, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, triageFiltersFromSavedView, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
 type ActionMutationInput =
     | { type: 'accept'; itemId: number; payload: TriageActionRequest }
     | { type: 'decline'; itemId: number; payload: TriageActionRequest }
@@ -128,8 +128,9 @@ const TriagePage = () => {
         if (statusFilter) filters.statuses = [statusFilter];
         if (search.trim()) filters.q = search.trim();
         if (sourceFilter) filters.source = sourceFilter;
+        if (needsDetailsOnly) filters.needsDetails = true;
         return filters;
-    }, [activeOnly, search, sourceFilter, statusFilter]);
+    }, [activeOnly, needsDetailsOnly, search, sourceFilter, statusFilter]);
 
     const { data: triageItems = [], isLoading, error: listError, refetch: refetchTriageItems } = useQuery({
         queryKey: ['triage', triageFilters],
@@ -155,8 +156,7 @@ const TriagePage = () => {
     const projectsById = useMemo(() => makeLookup(projects), [projects]);
     const iterationsById = useMemo(() => makeLookup(iterations), [iterations]);
     const visibleItems = useMemo(() => triageItems
-        .filter(item => !labelFilter || item.labels.includes(labelFilter))
-        .filter(item => !needsDetailsOnly || needsDetailsOpen(item)), [triageItems, labelFilter, needsDetailsOnly]);
+        .filter(item => !labelFilter || item.labels.includes(labelFilter)), [triageItems, labelFilter]);
     const selectedItem = useMemo(() => visibleItems.find(item => item.id === selectedId) ?? visibleItems[0] ?? null, [selectedId, visibleItems]);
     const effectiveSelectedId = selectedItem?.id ?? null;
     const sources = useMemo(() => Array.from(new Set([

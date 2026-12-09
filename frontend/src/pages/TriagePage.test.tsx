@@ -189,23 +189,28 @@ describe('Triage shared page parts', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expectPageChrome(container);
     });
-    it('filters the list to the requests the server flags as needing details and marks them', async () => {
+    it('asks the server for the requests needing details and marks them', async () => {
         const base = api.get.getMockImplementation()!;
+        const needing = { ...item, needs_details: true };
         const closed = { ...secondItem, id: 9, title: 'Old request', status: 'converted' as const, needs_details: true };
-        api.get.mockImplementation(async (path: string) => path.startsWith('/triage?')
-            ? { data: [{ ...item, needs_details: true }, { ...secondItem, needs_details: false }, closed] }
-            : base(path));
+        api.get.mockImplementation(async (path: string) => {
+            if (!path.startsWith('/triage?')) return base(path);
+            // The server applies the filter before paging, so the page shows only what it returns.
+            if (new URLSearchParams(path.slice('/triage?'.length)).get('needs_details') === 'true') return { data: [needing] };
+            return { data: [needing, { ...secondItem, needs_details: false }, closed] };
+        });
         const { user } = renderWithProviders(<TriagePage />);
         await screen.findByRole('heading', { name: item.title });
         expect(within(screen.getByRole('row', { name: /Import holidays/ })).getByText('Needs details')).toBeInTheDocument();
         expect(screen.getByRole('row', { name: /Improve search/ })).toBeInTheDocument();
         expect(within(screen.getByRole('row', { name: /Old request/ })).queryByText('Needs details')).not.toBeInTheDocument();
         await user.selectOptions(screen.getByRole('combobox', { name: 'Details' }), 'needs');
-        expect(screen.queryByRole('row', { name: /Improve search/ })).not.toBeInTheDocument();
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/triage?active=true&needs_details=true&limit=100'));
+        await waitFor(() => expect(screen.queryByRole('row', { name: /Improve search/ })).not.toBeInTheDocument());
         expect(screen.queryByRole('row', { name: /Old request/ })).not.toBeInTheDocument();
         expect(screen.getByRole('row', { name: /Import holidays/ })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Remove filter Details: Needs details' }));
-        expect(screen.getByRole('row', { name: /Improve search/ })).toBeInTheDocument();
+        expect(await screen.findByRole('row', { name: /Improve search/ })).toBeInTheDocument();
     });
     it('names the missing fields when a new task is sent to triage, and sends them when present', async () => {
         const { user } = renderWithProviders(<TaskForm iterationId={null} onSuccess={vi.fn()} onCancel={vi.fn()} />);

@@ -25,7 +25,17 @@ same rules.
 4. Stop on an unreadable capability response, an `api_contract` other than
    `workchord-agent/v1`, a disabled actor, a role other than your own, or a missing
    scope. Treat `401` and `403` as stop conditions; never look for broader credentials.
-5. Read capabilities again at the start of each session and after a server
+5. When the capability response or `GET /api/auth/me` carries `access_notice`
+   with the code `no_project_membership` (REST responses also send the header
+   `X-WorkChord-Notice: no_project_membership`), the key's principal holds no
+   project role on this managed server. Empty lists and `403` or `404` on
+   project records are then expected. Stop: do not retry, and do not report the
+   work as missing. Give the PM or the owner the `principal_id` from the notice.
+   A workspace owner or operator gives the role. The
+   server never grants one itself, and you never grant a role to your own
+   principal. The PM grants the roles of other agents ahead of the owner's
+   switch to managed sign-in, so that this does not happen.
+6. Read capabilities again at the start of each session and after a server
    upgrade. Never copy one server's capability list to another.
 
 <!-- WORKCHORD-RUNNER-OPERATIONS -->
@@ -145,6 +155,7 @@ Rules for both paths:
 | `404` with `agent_resource_not_found` on an advertised route | The record is missing | Re-read the queue or receipt; do not change the review path |
 | `400` or `422` | The request failed validation | Correct the request; reuse the same key only for an exact retry |
 | `401` or `403` | Wrong key, role or scope | Stop and tell the operator |
+| `403` on an agent write route | The scope check runs before request validation, so a missing scope is refused even when the request is also malformed | Fix the credential's scope (ask the operator) before you correct the payload |
 
 ## Runner Commands
 

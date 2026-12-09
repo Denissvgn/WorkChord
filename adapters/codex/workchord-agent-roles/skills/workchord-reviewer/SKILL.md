@@ -42,7 +42,12 @@ in everything people read.
    [When No Key Is Present](references/api-and-mcp.md#when-no-key-is-present);
    never ask for a key in chat.
 3. Read the live capability response: actor identity, role, scopes,
-   server/API contract, and feature keys.
+   server/API contract, and feature keys. When the response carries
+   `access_notice` with the code `no_project_membership` (REST responses also send
+   the header `X-WorkChord-Notice`), your principal holds no project role on this
+   managed server, so empty queues and `404` are expected. Do not retry or report
+   the work as missing: give the PM or the owner the `principal_id` from the notice
+   and wait for a role. Never grant a role yourself.
 4. Confirm the actor role is `verifier` and the scopes include
    `verification:read` and `verification:write`.
 5. Use assigned mode only when the server advertises every feature below.
@@ -129,6 +134,13 @@ in the receipt before reporting the verdict to the PM.
   submission again. Use these only when the server lists `merge-approval-receipt-v1`,
   and follow
   [Close After The Merge](references/review-packet-and-verdict.md#close-after-the-merge).
+- **A person may hold an accept too.** A person who reviews independently, and an
+  operator who gives a written reason with `X-Review-Override: true`, can accept
+  work whose pull request is not merged yet with `POST /api/tasks/{task_id}/review`.
+  The task stays Implemented. WorkChord closes it itself when it verifies the
+  merge of exactly that delivery, and the response carries `merge_approval` with
+  `approver_kind` `person` or `operator`. Never merge-close such an approval:
+  merge-close is only for your own assignment's approval.
 - **Request changes** when any criterion fails, evidence is missing or cannot be
   trusted, the delivery trace is missing or does not match, or the work went
   outside its scope. Name each failed criterion, what
@@ -163,6 +175,10 @@ in the receipt before reporting the verdict to the PM.
   When the harness stops you at a short session limit, send
   `session_limited_until` with the reset time, stop, and say so to the PM, who
   restarts you then.
+- For a diff that adds or changes MCP tools, confirm that each new or changed
+  write or removal tool requires a mutating scope, and run the project's runtime
+  boundary test on the candidate yourself. A passing CI log alone is not
+  enough; a tool without a mutating scope is a change request.
 - To file a finding as Triage when you hold `triage:write`, send
   `project_hint_id`, at least one `labels` entry from the existing vocabulary
   (`workspace_list_labels`), `priority_hint` (1 to 10) and `source` (the review
@@ -177,6 +193,12 @@ in the receipt before reporting the verdict to the PM.
 - Treat `independent_review_required`, `verification_actor_not_independent`,
   and `verification_profile_not_independent` as final: you cannot review this
   work. Report the code to the PM, who routes the review to another reviewer.
+- Treat `owner_approval_required` as the PM's or an operator's step: a prerequisite
+  waits for the owner's approval. Report it; never work around it.
+- Treat a refused accept, named by its own code (`review_requires_resolved_leaf`,
+  `task_replaced`, `brief_evidence_stale`, `criterion_evidence_missing`,
+  `delivery_prerequisites_not_accepted`), as a wait on the step it names, as in
+  [Accept](references/review-packet-and-verdict.md#accept).
 - Correct validation failures before retrying; reuse the same idempotency key,
   rationale, and correlation ID only for an exact retry.
 

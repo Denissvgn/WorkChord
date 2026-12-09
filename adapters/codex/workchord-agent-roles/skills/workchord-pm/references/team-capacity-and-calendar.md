@@ -148,6 +148,8 @@ or move dates, before you add the row; when it is already refused, the refusal's
 `capacity_issues` names the profile, the days and the iterations (see [When a
 transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused)).
 
+A publish can also refuse with `committed_capacity_exceeded`. That code is about saved commitments, not rows: it means the commitments that this publish would save add overflow to a person's days, beyond that person's productive capacity on those days. Use the remedies in [When a transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused), step 4.
+
 ### Rows for agents
 
 An agent carries planned work the same way a person does: through the capacity row of its profile.
@@ -195,6 +197,8 @@ For every prospective capacity owner:
 4. Investigate yellow or red workload before assigning more work.
 5. Compare task effort, constraints, dependencies, and iteration dates with the free capacity.
 6. Re-run scheduling and re-read workload after assignment or effort changes.
+
+A capacity row read (`GET /api/team-members/{id}` or `GET /api/iterations/{id}/team`) lists the row's active dated adjustments in `active_adjustments`. Each one replaces `availability_percent` on its dates only, so read it before you compare a row's base percentage with its hours. After an iteration closes, its closure (the close response, or `closure` in planning readiness) lists `released_hours_by_row`. Those rows are recomputed on every read from the current rows. When a row changed after the close, they can differ from `released_hours`, which is the value recorded at the close.
 
 Until the live capabilities contract states that aggregate iteration capacity and member vacation calculations are reconciled, use per-member capacity and workload detail for assignment decisions. Record any difference from the iteration summary rather than choosing the more convenient number.
 
