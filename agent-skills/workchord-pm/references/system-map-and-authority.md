@@ -166,9 +166,9 @@ Follow these rules when you record them:
   `owner_approval_required` until the owner's approval is recorded on the gate
   task with `POST /api/tasks/{task_id}/approvals`. Record the approval besides
   the accepting review when you close it.
-- **Know what the operator's credential cannot do.** It cannot post task
-  comments or task events, so a coordinator run leaves no progress events on the
-  task. Put progress and evidence in the review reason and evidence, the project
+- **Know what the admin key cannot do.** It cannot post task comments or task
+  events, so a coordinator run that writes with it leaves no progress events on
+  the task. Put progress and evidence in the review reason and evidence, the project
   update and the run journal instead. Agent keys cannot post task comments
   either.
 - **Keep a durable run journal.** Keep one journal per run outside the
