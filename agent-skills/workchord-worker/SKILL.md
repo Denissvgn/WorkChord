@@ -296,6 +296,9 @@ pull request, and the merge. In any server mode:
   results, gaps, and each defect or friction you noticed in WorkChord itself
   (server, interface, role skills, workflow) with what you observed, as
   candidate Triage items.
+- Start that report with your model and harness, the head commit and the
+  commit range of your work (base and head), so the coordinator can record
+  them on the task.
 
 An integration task combines already-reviewed member branches into one batch
 branch. Follow [integration-tasks.md](references/integration-tasks.md) for the

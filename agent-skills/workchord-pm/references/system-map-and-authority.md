@@ -126,6 +126,54 @@ Select supervised v0 when any required feature is absent. Apply all of these con
 
 Do not call a global ready-list result an actor assignment. Do not direct unattended parallel workers from supervised v0.
 
+### Run as a coordinator
+
+In a coordinator run, the coordinator keeps the WorkChord state for workers and
+reviewers that it starts as subagents. When those subagents hold no agent keys,
+the server records nothing about them by itself, so the coordinator records the
+facts below for every task. It records status changes and reviews with the
+operator's credential, used in the coordinator's own process; a PM agent never
+holds that credential and hands these writes to the operator.
+
+Record these five facts for each task:
+
+| Fact | What to write | Where |
+| --- | --- | --- |
+| Implementer model | The model and harness that did the work, as the worker reported it. | The `reason` of the review call (below), and the run journal. |
+| Reviewer model | The model and harness of the independent reviewer, as it reported it. | The `reason` of the review call, and the run journal. |
+| Commit range | The base and head commits of the reviewed work, and the pull request when there is one. | The `evidence` of the review call; the pull request or commit as a task link with `workspace_create_task_github_link` (`POST /api/tasks/{task_id}/external-links/github`); and the run journal. |
+| Verdict | The reviewer's verdict per acceptance criterion and its reason. | The review call `POST /api/tasks/{task_id}/review` with `verdict`, `reason` and `evidence`, and the run journal. |
+| Decisions | Each decision taken for the task: scope or plan changes, waivers, owner approvals, follow-ups filed. | An owner's approval: `POST /api/tasks/{task_id}/approvals` (MCP `agent_record_owner_approval`), as in [Record an owner's approval](intake-planning-and-task-briefs.md#record-an-owners-approval). Other decisions: the decisions of a project update, `POST /api/agent/projects/{project_id}/updates` (MCP `agent_create_project_update`) with the PM agent's own key, or Projects → select a project → Post update for a person. Both: the run journal. |
+
+Follow these rules when you record them:
+
+- **Write the reviewer's verdict and both models into the review reason.** The
+  review call made with the operator's credential carries no model field and
+  needs `X-Review-Override: true` and `X-Command-Reason`. Write in `reason` the
+  reviewer's verdict, the reviewer's model and the implementer's model, so the
+  task history shows who reviewed what.
+- **Do not count an override as an independent verdict.** Release acceptance
+  does not count a review recorded with an operator override as an independent
+  verdict. Report such tasks in the project update as accepted by an operator
+  override on an independent reviewer's verdict, and do not describe them as
+  independently accepted.
+- **Record the owner's approval on a start-gate task.** When a task's brief
+  sets `owner_approval_gate`, the accepting review alone does not release the
+  tasks that wait for it: they are refused a start with
+  `owner_approval_required` until the owner's approval is recorded on the gate
+  task with `POST /api/tasks/{task_id}/approvals`. Record the approval besides
+  the accepting review when you close it.
+- **Know what the operator's credential cannot do.** It cannot post task
+  comments or task events, so a coordinator run leaves no progress events on the
+  task. Put progress and evidence in the review reason and evidence, the project
+  update and the run journal instead. Agent keys cannot post task comments
+  either.
+- **Keep a durable run journal.** Keep one journal per run outside the
+  repository and outside any scratch or temporary directory that a reboot or
+  cleanup removes: the `workchord-iteration` journal file, or a file the
+  operator names. Write each fact when it happens, not at the end of the run,
+  so a restarted coordinator can continue from it.
+
 ## Enforce Role Ownership
 
 | Decision or transition | Owner |

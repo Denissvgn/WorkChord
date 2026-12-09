@@ -181,6 +181,8 @@ Otherwise use supervised mode (`supervised v0`). It names the server mode only; 
 4. Track partial failures and reconcile each independent state explicitly.
 5. Keep verification, rework dispatch, stale-work recovery, and final closure human-controlled. The person or coordinator closes through `POST /api/tasks/{task_id}/review`, never through a status change.
 
+A coordinator whose subagents hold no agent keys records, for every task, the implementer model, the reviewer model, the commit range, the verdict and the decisions, in the places and the durable run journal named in [Run as a coordinator](references/system-map-and-authority.md#run-as-a-coordinator).
+
 Never simulate a missing assignment, queue, fence, review, or atomic transaction in prose. Stop and request the missing server or human action.
 
 Model-aware routing is additive inside assigned-work v1. Read the explicit

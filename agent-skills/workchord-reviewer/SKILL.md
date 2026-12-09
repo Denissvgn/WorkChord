@@ -68,7 +68,10 @@ Assigned mode (`assigned-work v1`) requires every one of these live features; th
 
 5. Otherwise review only one task explicitly handed to you by a PM or person,
    and return your findings to them as a report. Never record a verdict without
-   the typed review operation.
+   the typed review operation. When a coordinator records the review for you,
+   start your report with your model and harness, the head commit you reviewed
+   and the commit range (base and head), then your verdict per criterion, so
+   the coordinator can record them on the task.
 6. Stop on an incompatible contract, disabled identity, missing verification
    scope, ambiguous actor, or a role other than `verifier`.
 
