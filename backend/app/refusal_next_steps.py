@@ -327,6 +327,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
         " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
         {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+    # POST /api/agent/runs stays published for admin callers; every other agent uses the atomic begin.
+    "legacy_run_start_disabled": _step(
+        "use_atomic_begin", AUTHORITY_EXECUTOR,
+        "Start assigned work with the atomic begin, which claims the task and starts its run in one step; the legacy run"
+        " start is kept only for admin callers.",
+        {"rest": "POST /api/agent/me/work/begin", "mcp": "agent_begin_my_work"}),
     # An agent key changes project roles only for other principals and only within its own role on that project.
     "project_role_self_change": _step(
         "ask_owner_for_own_project_role", AUTHORITY_OWNER_OPERATOR,

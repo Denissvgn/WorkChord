@@ -27,7 +27,7 @@ CODE_SHAPE = re.compile(
     r"""|(?:owner_approval_required)|(?:approval_(?:recorder|reason)_required)|(?:approval_revision_stale)|(?:approval_requires_leaf_work)"""
     r"""|(?:agent_profile_is_person)|(?:profile_kind_person_agent_linked)|(?:pm_work_execute_refused)"""
     r"""|(?:approval_record_limit)|(?:identity_migration_required)|(?:workspace_role_required)|(?:no_project_membership)|(?:brief_unreadable)|(?:dates_set_by_scheduler)"""
-    r"""|(?:project_role_(?:self_change|above_own)))["']""")
+    r"""|(?:project_role_(?:self_change|above_own))|(?:legacy_run_start_disabled))["']""")
 REQUIRED = {
     "verification_publisher_unverifiable", "verification_candidate_unverifiable", "verification_independence_unverifiable",
     "verified_publisher_review_required", "accountable_review_required", "independent_review_required",
@@ -41,6 +41,7 @@ REQUIRED = {
     "pm_work_execute_refused", "identity_migration_required", "workspace_role_required", "no_project_membership",
     "owner_approval_required", "approval_recorder_required", "approval_reason_required", "approval_revision_stale",
     "brief_unreadable", "project_role_self_change", "project_role_above_own",
+    "legacy_run_start_disabled",
 }
 
 
