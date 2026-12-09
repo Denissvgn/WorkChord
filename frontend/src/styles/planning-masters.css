@@ -279,6 +279,16 @@
 .wc .tasks-workbench-content {
   min-height: 0;
 }
+/* Below 640px the header and the toolbar scroll away above the list: the list region keeps the
+   full height of the page area, and the list scrolls inside it once it fills the screen. */
+@media (max-width: 639px) {
+  .wc .tasks-workbench-shell { overflow-x: hidden; overflow-y: auto; }
+  .wc .tasks-workbench-shell > .tasks-workbench-content { flex: 0 0 100%; min-height: 240px; }
+  /* While tasks are selected the bulk bar alone stays at the top, in place of the toolbar. */
+  .wc .tasks-toolbar-wrap:has(.tasks-selection-slot > *) { position: sticky; top: 0; z-index: 20; background: var(--bg, var(--panel)); }
+  .wc .tasks-toolbar-wrap:has(.tasks-selection-slot > *) .wc-page-toolbar-frame { display: none; }
+  .wc .tasks-toolbar-wrap .tasks-selection-slot { position: static; }
+}
 
 .wc .wc-master {
   display: grid;
@@ -2436,6 +2446,18 @@
 }
 .wc .banner.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
 .wc .banner.accent { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+/* The read-only agent session banner: in full from 640px; below that its title and a Details control. */
+.wc .agent-admin-session-banner-detail { display: contents; }
+.wc .agent-admin-session-banner-toggle { display: none; }
+@media (max-width: 639px) {
+  .wc .agent-admin-session-banner { position: relative; flex-wrap: wrap; padding-block: 6px; }
+  .wc .agent-admin-session-banner > strong { flex: 1 1 0; min-width: 0; }
+  .wc .agent-admin-session-banner-toggle { display: inline-flex; min-height: 32px; align-items: center; margin-inline-start: auto; }
+  .wc .agent-admin-session-banner[data-expanded="false"] .agent-admin-session-banner-detail {
+    display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .wc .agent-admin-session-banner[data-expanded="true"] .agent-admin-session-banner-detail { display: block; flex-basis: 100%; order: 1; }
+}
 .wc .banner.done { background: var(--done-soft); border-color: var(--done-line); color: var(--done-ink); }
 
 /* ── Data rows ───────────────────────────────────────────────────────────── */

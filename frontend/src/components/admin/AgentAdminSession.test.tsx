@@ -1,3 +1,7 @@
+/// <reference types="node" />
+
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderHook } from '@testing-library/react';
@@ -46,6 +50,27 @@ describe('an agent read-only admin session in the browser', () => {
         expect(banner).toHaveTextContent('agent Coordinator');
         expect(banner).toHaveTextContent('the server turns away every change');
         expect(banner).toHaveTextContent(/It ends at .*UTC and is not renewed\./);
+    });
+
+    it('keeps only its title and a Details control on a narrow screen, with the rest one tap away', async () => {
+        const { user } = renderWithProviders(<AgentAdminSessionBanner />);
+        const banner = screen.getByRole('status');
+        const details = within(banner).getByRole('button', { name: copy.showDetails });
+        expect(details).toHaveAttribute('aria-expanded', 'false');
+        expect(banner).toHaveAttribute('data-expanded', 'false');
+        // Screen readers still get the whole text while it is folded away.
+        expect(banner).toHaveTextContent('the server turns away every change');
+        await user.click(details);
+        expect(banner).toHaveAttribute('data-expanded', 'true');
+        expect(within(banner).getByRole('button', { name: copy.hideDetails })).toHaveAttribute('aria-expanded', 'true');
+
+        // The control only shows below 640px; there the folded text is visually hidden, not removed.
+        const css = readFileSync(resolve(process.cwd(), 'src/styles/planning-masters.css'), 'utf8');
+        expect(css).toMatch(/\.wc \.agent-admin-session-banner-toggle \{ display: none; \}/);
+        const narrow = /@media \(max-width: 639px\) \{\s*\.wc \.agent-admin-session-banner \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+        expect(narrow).toMatch(/\.agent-admin-session-banner-toggle \{ display: inline-flex;/);
+        expect(narrow).toMatch(/\[data-expanded="false"\] \.agent-admin-session-banner-detail \{\s*display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\)/);
+        expect(narrow).not.toMatch(/display: none/);
     });
 
     it('keeps its full height inside the full-height app shell', () => {
