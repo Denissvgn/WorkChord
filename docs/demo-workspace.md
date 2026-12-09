@@ -105,7 +105,8 @@ or production server anywhere for this.
   request is still open. An independent verifier's approval is waiting for the
   merge, so the task detail shows the merge hold and a pending approval that is
   not stale. The pull request is a recorded observation only: the demo never
-  calls GitHub.
+  calls GitHub, and its GitHub API address points at a name that does not
+  resolve, so catch-up cannot reach GitHub in the demo.
 - Two open triage items that need details: one without a project, and one without
   a priority and a label. Filter the triage list by needs details to find them.
 - One agent team with a member in each connection state: connected, acknowledged

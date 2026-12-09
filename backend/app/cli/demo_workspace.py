@@ -60,7 +60,7 @@ from app.services.agent_team_setup_service import AgentTeamSetupService
 from app.schemas.task_brief import TaskBrief
 from app.services import merge_approval_service
 from app.services.delivery_merge_gate import merge_hold
-from app.services.identity_service import initialize_control_plane
+from app.services.identity_service import IdentityService, initialize_control_plane
 from app.services.task_brief_service import render_brief
 from app.utils.github_links import parse_github_url
 from app.utils.time import utc_now
@@ -339,7 +339,8 @@ async def _seed_planning(db: AsyncSession) -> None:
 DELIVERY_TASK_TITLE = "Draft the new step order"
 DELIVERY_REPOSITORY = "https://github.com/demo-org/harbor-booking"
 DELIVERY_PULL_REQUEST = f"{DELIVERY_REPOSITORY}/pull/12"
-DELIVERY_COMMIT = f"{DELIVERY_REPOSITORY}/commit/" + "d3m0" * 10
+DELIVERY_SHA = hashlib.sha1(b"demo-workspace-delivery").hexdigest()
+DELIVERY_COMMIT = f"{DELIVERY_REPOSITORY}/commit/{DELIVERY_SHA}"
 DELIVERY_APPROVER_KEY = "reviewer-waiting"
 DELIVERY_AUTHOR_KEY = "builder-ready"
 
@@ -384,27 +385,39 @@ async def _seed_delivery(db: AsyncSession) -> None:
                            artifact_revision=1, payload=task.progress),
     ])
     run = AgentRun(task_id=task.id, actor_id=author.id, status="succeeded", pr_url=DELIVERY_PULL_REQUEST,
-                   commit_url=DELIVERY_COMMIT, summary="Wrote the new step order.", ended_at=utc_now())
+                   commit_url=DELIVERY_COMMIT, summary="Wrote the new step order.",
+                   started_at=utc_now() - timedelta(hours=2), ended_at=utc_now() - timedelta(hours=1))
     link = parse_github_url(DELIVERY_PULL_REQUEST)
     db.add_all([run, ExternalLink(
         entity_type="task", entity_id=task.id, provider="github", external_key=link.external_key, url=link.url,
         title="Write the new booking step order", status="open",
-        metadata_json={**link.metadata_json, "head_sha": DELIVERY_COMMIT.rsplit("/", 1)[1], "base_ref": "main"},
+        metadata_json={**link.metadata_json, "head_sha": DELIVERY_SHA, "base_ref": "main"},
     )])
     assignment = AgentTaskAssignment(task_id=task.id, actor_id=verifier.id, purpose="verification", state="queued",
                                      task_version=task.version)
     db.add(assignment)
     await db.flush()
     hold = await merge_hold(db, task)
-    await merge_approval_service.record_approval(
-        db, task=task, assignment=assignment, actor=verifier,
-        data=SimpleNamespace(expected_task_version=task.version, reason="Both criteria hold for the open pull request.",
-                             evidence={"pull_request": DELIVERY_PULL_REQUEST}, observed_model=None,
-                             reviewed_packet_sha256=None),
-        candidate={"digest": hashlib.sha256(DELIVERY_COMMIT.encode()).hexdigest(), "run_id": run.id,
-                   "pr_url": DELIVERY_PULL_REQUEST},
-        submitted_run=run, hold=hold,
-    )
+    # The approval is recorded as the verifier's own request would record it, under the agent's principal.
+    previous = db.info.get("authority")
+    db.info["authority"] = await IdentityService(db).actor_context(verifier)
+    try:
+        await merge_approval_service.record_approval(
+            db, task=task, assignment=assignment, actor=verifier,
+            data=SimpleNamespace(expected_task_version=task.version,
+                                 reason="Both criteria hold for the open pull request.",
+                                 evidence={"pull_request": DELIVERY_PULL_REQUEST}, observed_model=None,
+                                 reviewed_packet_sha256=None),
+            candidate={"digest": hashlib.sha256(DELIVERY_COMMIT.encode()).hexdigest(), "run_id": run.id,
+                       "pr_url": DELIVERY_PULL_REQUEST},
+            submitted_run=run, hold=hold,
+        )
+        await db.flush()
+    finally:
+        if previous is None:
+            db.info.pop("authority", None)
+        else:
+            db.info["authority"] = previous
     await db.commit()
 
 

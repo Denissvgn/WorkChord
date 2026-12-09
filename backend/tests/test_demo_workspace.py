@@ -541,6 +541,14 @@ async def test_the_seed_holds_a_task_awaiting_merge_and_triage_items_that_need_d
         assert (approval["state"], approval["approver_kind"], approval["stale_reasons"]) == ("pending", "agent", [])
         assert approval["pr_url"] == demo_workspace.DELIVERY_PULL_REQUEST
         assert task["merge_hold"]["reason"] == "open"
+        assert approval["commit_sha"] == task["merge_hold"]["submitted_sha"] == demo_workspace.DELIVERY_SHA
+        assert len(demo_workspace.DELIVERY_SHA) == 40
+        from app.models.identity import Principal
+        from app.models.task_merge_approval import TaskMergeApproval
+
+        stored = await demo_session.scalar(select(TaskMergeApproval).where(TaskMergeApproval.task_id == task_id))
+        principal = await demo_session.get(Principal, stored.principal_id)
+        assert principal.kind == "agent" and principal.agent_actor_id == stored.actor_id
         assert task["merge_hold"]["pull_request"] == demo_workspace.DELIVERY_PULL_REQUEST
 
         needing = await client.get("/api/triage", params={"needs_details": "true"}, headers=headers)
@@ -550,3 +558,17 @@ async def test_the_seed_holds_a_task_awaiting_merge_and_triage_items_that_need_d
         complete = await client.get("/api/triage", params={"needs_details": "false"}, headers=headers)
         assert complete.status_code == 200, complete.text
         assert not titles & {item["title"] for item in complete.json()}
+
+
+def test_the_demo_cannot_reach_a_public_github_host(monkeypatch, tmp_path):
+    from urllib.parse import urlparse
+
+    from app.utils.url_policy import normalize_provider_api_url
+
+    monkeypatch.setenv("GITHUB_API_URL", "https://api.github.com")
+    monkeypatch.setenv("GITHUB_TOKEN", "a-private-token")
+    environment = start_command_module().demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    assert environment["GITHUB_TOKEN"] == ""
+    host = urlparse(environment["GITHUB_API_URL"]).hostname
+    assert host.endswith(".invalid") and host != "api.github.com"
+    assert normalize_provider_api_url(environment["GITHUB_API_URL"])  # the server still accepts the setting

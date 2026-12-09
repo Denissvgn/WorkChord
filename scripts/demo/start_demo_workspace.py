@@ -41,6 +41,7 @@ from app.demo_mode import DEMO_ADMIN_API_KEY  # noqa: E402
 
 CREDENTIALS_DIRECTORY = "credentials"
 REEXEC_GUARD = "WORKCHORD_DEMO_REEXEC"
+DEMO_GITHUB_API_URL = "https://github-api.demo.invalid"  # a reserved name that never resolves
 
 
 def find_uv() -> Optional[str]:
@@ -95,6 +96,9 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "WORKCHORD_AUTH_MODE": "trusted_local",
         "WORKCHORD_AGENT_SKILL_ARTIFACTS_DIR": str(skills_dir),
         "AGENT_TEAM_CREDENTIAL_SINK_DIR": str(data_dir / CREDENTIALS_DIRECTORY),
+        # The seed holds a placeholder pull request; GitHub catch-up must not reach a real host or send a token.
+        "GITHUB_API_URL": DEMO_GITHUB_API_URL,
+        "GITHUB_TOKEN": "",
         "CORS_ORIGINS": f'["http://localhost:{frontend_port}","http://127.0.0.1:{frontend_port}"]',
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
