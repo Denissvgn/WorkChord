@@ -596,6 +596,7 @@ NOT_TOOL_NAMES = {
     "agent_team_ack_runtime_instance_missing", "agent_team_actor_outside_topology", "agent_working_no_capacity",
     "agent_cost_allocation_missing", "agent_cost_allocation_reached", "agent_rows_not_dispatchable",
     "agent_profile_is_person", "agent_permission_denied", "agent_actor_id", "workspace_role_required",
+    "agent_validation_error",
 }
 
 
@@ -711,7 +712,8 @@ async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
     tools = {tool.name: tool for tool in await mcp.list_tools()}
     assert set(tools["agent_apply_task_command"].inputSchema["properties"]) == {"task_id", "payload"}
     for text in (recovery, api):
-        assert "agent_apply_task_command" in text and "work:execute" in text
+        assert "agent_apply_task_command" in text and "planning:write" in text and "manager role" in text
+        assert "does not need `work:execute`" in text
     for field in ("hold.command.payload", "hold.command.mcp_arguments", "expected_version"):
         assert field in recovery, field
 

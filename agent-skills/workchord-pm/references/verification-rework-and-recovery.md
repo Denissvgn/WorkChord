@@ -442,9 +442,14 @@ request needs no reopen. When the hold still stands:
    `hold.command.mcp_arguments`). The payload is the task command `reopen` at the
    `expected_version` the hold was read at, with a `reason`. Read the hold again
    when the task's version has changed.
-2. Reopening needs project manage permission, and an agent credential also needs
-   `work:execute`. A PM agent never holds `work:execute`, so hand the command to a
-   person with project manage permission. It clears the task's acceptance and returns it to `active`.
+2. Reopening needs project manage permission: the project's manager role, and
+   for an agent key also `planning:write` (or `admin`). It does not need
+   `work:execute`, so the project's PM agent with the manager role sends the
+   command itself. It clears the task's acceptance and returns it to `active`.
+   When the task is a subtask whose summary parent is closed, reopening it would
+   also change the parent's derived status, and that is still refused to a PM
+   agent: hand that case to a person or operator with project manage
+   permission.
 3. Resubmit the work, have the independent reviewer accept it again, and wait for
    the merge to count (see [Wait for the merge before
    acceptance](#wait-for-the-merge-before-acceptance)). A person who reopened

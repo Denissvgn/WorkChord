@@ -291,7 +291,9 @@ describes. Always look for:
   `/api`) into your browser, or call the route by a same-origin fetch from a page
   of the workspace. Confirm the "Read-only admin view (agent)" banner before a
   screenshot. The session lasts 30 minutes, is never renewed and can only read;
-  sign out with `POST /api/auth/logout` when done.
+  sign out with `POST /api/auth/logout` when done. Send that session cookie on
+  its own: a request that carries it together with your agent key or another
+  credential is refused with `401 conflicting_credentials`.
 - A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
   with a `data-surface` name and an "is hidden" heading: it is locked, not
   missing.

@@ -236,7 +236,7 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | Before (trusted-local) | After (managed) |
 | --- | --- |
 | A browser that chose a person profile ("local, not verified") | Signs in through Dex. The owner links the new account to the same profile. The local choice is not carried over. |
-| Agent API keys (REST `X-Agent-API-Key`, MCP `Authorization: Bearer`) | Keep working with the same key, but see only projects their principal is a member of. Grant each approved agent's principal a project role (the principal id is in `/api/auth/me` with the agent key). Remote agents use the canonical origin; MCP is under `/api/mcp`. |
+| Agent API keys (REST `X-Agent-API-Key`, MCP `Authorization: Bearer`) | Keep working with the same key, but see only projects their principal is a member of. Grant each approved agent's principal a project role (the principal id is in `/api/auth/me` with the agent key). The owner or an operator grants the PM agent `manager` first; its key can then grant the other agents' roles, never its own. Remote agents use the canonical origin; MCP is under `/api/mcp`. |
 | Observers (dashboards) paired from a local browser | Stop working (`authentication_required`). Pair them again from a signed-in person; they then read what that person can read. |
 | A browser confirmed as a workspace admin with a local admin code | Local admin codes apply only in `trusted_local`. Admins are now the signed-in owner and operators, who confirm sensitive changes by signing in again at Dex. |
 | Admin key | Unchanged, as the break-glass and automation credential. It works from any address that can reach the server, so it must never leave the host: send it only from the host itself, never from a browser or another machine. |

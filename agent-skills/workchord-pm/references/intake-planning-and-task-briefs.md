@@ -38,6 +38,10 @@ The filter applies before `limit` and `offset`, so page with `offset` until a
 page comes back empty. Add `active=false` to include snoozed items that are not
 due yet. With the default `active=true` the list keeps only new, accepted and due snoozed items; `needs_details=false` returns every other item of that list, and with `active=false` closed ones too.
 Each item's `missing_details` names what to complete before a disposition.
+To list items by label, the server filters for you: repeat the `label` query
+parameter of `GET /api/triage`, or pass `labels` to `workspace_list_triage_items`.
+An item must hold every label named, compared exactly, and the filter applies
+before `limit` and `offset`.
 
 Do not invent a `clarify` status. Use an update plus `new`, or use `snoozed` with a follow-up time and reason.
 
@@ -361,7 +365,10 @@ worker or verifier agent may not.
    Record on leaf work, not on a summary.
 2. Send `POST /api/tasks/{task_id}/approvals` (MCP `agent_record_owner_approval`
    with `task_id`, `payload` and `reason`). Give the reason in the
-   `X-Command-Reason` header or as `reason` in the body. The payload names
+   `X-Command-Reason` header or as `reason` in the body. A header reason with
+   characters outside Latin-1 (Russian, for example) goes as `utf-8''` followed by its percent-encoded
+   UTF-8 bytes; either way it must be one line of printable text, or it is
+   refused with `400 command_reason_malformed`. The payload names
    `approver_name` (or `approver_principal_id`), the task's current
    `brief_revision` and `artifact_revision`, and optionally `approved_on` (never
    in the future) and `note`. A stale revision is refused with

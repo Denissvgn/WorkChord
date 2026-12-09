@@ -340,7 +340,11 @@ this sequence only under PM/human supervision:
    complete brief, and current version.
 3. Claim the task with a deterministic idempotency key. Replace the cached task
    and version with the claim response.
-4. Start one task-bound run with a deterministic idempotency key.
+4. Start one task-bound run with a deterministic idempotency key. When the
+   start is refused with `legacy_run_start_disabled`, stop the sequence: the
+   server allows the legacy run start only to agents with the `admin` scope.
+   Report it to the PM, who arranges the atomic begin
+   (`POST /api/agent/me/work/begin`) instead.
 5. Patch only `status: active` with the current `expected_version` and a new
    deterministic idempotency key. Replace the cached version.
 6. Execute, renew, and report. Replace the cached task/version after every

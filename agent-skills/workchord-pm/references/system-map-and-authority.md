@@ -271,8 +271,9 @@ Read these rules before you change an actor, a profile or a project role.
   or the local person's; name it for them.
   On a managed server `admin` is not enough; see [Switch to managed
   sign-in](#switch-to-managed-sign-in).
-- **Never grant a project role to your own principal.** A role change is the
-  owner's. You grant project roles to other agents' principals only while you
+- **Never grant a project role to your own principal.** The server refuses it
+  with `project_role_self_change`, and a grant beyond your own project role with
+  `project_role_above_own`. A role change is the owner's. You grant project roles to other agents' principals only while you
   prepare the owner's switch to managed sign-in, with the mapping in [Before the
   switch](#before-the-switch). Any other role change is the owner's; name it for
   the owner instead of making it.
@@ -303,8 +304,8 @@ Read these rules before you change an actor, a profile or a project role.
   only by the confirmed `revoke_extra_scopes` action, which also forgets the
   confirmation. Keep and revoke for one member are never approved together.
   Report the notes to the operator; the plan surfaces are operator-only.
-- **On a managed server an agent key needs the operator workspace role** to apply
-  a team setup or to settle a member's runtime identity change. Without it the
+- **On a managed server an agent key needs the operator workspace role** to plan
+  or apply a team setup, or to settle a member's runtime identity change. Without it the
   server refuses with `workspace_role_required` and names the `principal_id`.
   Ask the workspace owner to give that principal the role, then repeat the
   command.
@@ -356,17 +357,21 @@ no agent loses its work at the switch.
 3. **Grant the roles after the owner approves the list.** Send
    `PUT /api/auth/project-members/{project_id}/{principal_id}` with
    `{"role": "<project role>", "reason": "<why>"}`; the reason needs at least
-   eight characters. Your own key makes this grant on a trusted-local workspace
-   when it holds `planning:write` or `admin`. Grant roles only to other agents'
-   principals. Never grant one to your own principal: list it, with the role
-   you need (`manager`), for the owner to grant. Each grant is audited. People
+   eight characters. `planning:write` alone is not enough: first the owner or
+   an operator grants your own principal the `manager` role on each project.
+   Only then does your key grant the other agents' roles there. An agent key
+   with the `manager` role grants, changes and revokes any role of another
+   principal; an agent with another project role may grant only that role.
+   An agent key cannot change its own project role (`403
+   project_role_self_change`), and a change beyond its own role is refused with
+   `403 project_role_above_own`. Each grant is audited. People
    have no accounts until they sign in after the switch, so their roles wait
    for the owner.
 4. **Confirm the grants.** Each agent's `GET /api/auth/me` now lists the
    project and role in `projects`. On a trusted-local workspace the roster shows
    `project_access: true` for every agent, so it proves nothing yet.
-5. **List what only the owner can give.** An agent that applies team setup or
-   settles runtime identity changes needs the `operator` workspace role on a
+5. **List what only the owner can give.** An agent that plans or applies team
+   setup, or settles runtime identity changes, needs the `operator` workspace role on a
    managed server. With the `admin` scope alone it is refused with
    `workspace_role_required`. Only an owner or the admin key grants that role,
    with `PUT /api/auth/workspace-members/{principal_id}`. Name these agents for
@@ -403,7 +408,7 @@ no agent loses its work at the switch.
      migration step; the refusal names it. You do not run it: report the
      refusal to the owner, then repeat the request once the repair is done.
    - `workspace_role_required`: an agent with the `admin` scope but without the
-     `operator` workspace role tried to apply team setup or settle a runtime
+     `operator` workspace role tried to plan or apply team setup, or to settle a runtime
      identity change. The refusal names the `principal_id`. Report it to the
      owner, who decides on `PUT /api/auth/workspace-members/{principal_id}`.
 4. **Leave people to the owner.** Observers paired from a local browser stop

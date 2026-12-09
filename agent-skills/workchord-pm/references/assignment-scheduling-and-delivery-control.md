@@ -148,7 +148,9 @@ reported before you assign or schedule agent work.
    `catalog:write` (`agent_create_model_card`). A benchmark may omit `as_of` when
    its source gives no date; read it as undated, and weigh it below dated scores.
    A price may carry `effective_until` (its last day, for example a promotion);
-   check it before you rely on the price for a cost estimate. A domain strength
+   check it before you rely on the price for a cost estimate. A run that starts
+   after that day is not charged at the card's price: its charge is
+   provisional, with the reason `card_price_expired`. A domain strength
    may carry a readable `title`; filter by the `domain` key, not the title.
 5. **Refusals and holds.** The dispatcher holds work with
    `supplier_quota_exhausted` when the model has no quota left, and begin refuses
@@ -425,10 +427,12 @@ calculation needs and calculate again.
    For an iteration in progress, the check starts at today's date in the project's
    time zone, which can differ from your own date (just after midnight UTC, for
    example, the project may already be on the next day). A listed day that is
-   already past where you are may still be today for the server. Once the project's
-   date moves past it, the day is no longer checked, so wait for that and preview
-   again. For an iteration that has ended or not started, every day from its start
-   is checked and waiting does not help. Then choose a remedy and preview again:
+   already past where you are may still be today for the server. Days before
+   today are never checked again, so once the project's date moves past a listed
+   day it no longer refuses; wait for that and preview again. For an iteration
+   that has not started, every day from its start is checked and waiting does not
+   help; an iteration that has ended checks no day. Then choose a remedy and
+   preview again:
    - Move the new work to other days, for example with an earliest start date.
    - Publish with `{"rebaseline_reason": "..."}` (at least 8 characters) so that
      already committed tasks take their new dates.
@@ -439,8 +443,14 @@ calculation needs and calculate again.
    and its closed tasks already count nothing. Overflow that predates the publish
    and is not increased by it does not refuse. It is listed as the advisory
    `committed_capacity_preexisting`. The REST schedule preview
-   (`/api/iterations/{id}/schedule/preview`) reports the same outcome as the
-   publish.
+   (`/api/iterations/{id}/schedule/preview`) and the agent schedule preview
+   (`agent_preview_schedule`, `POST /api/agent/planning/iterations/{id}/schedule/preview`)
+   run the same check as the publish and list `committed_capacity_exceeded` and
+   `committed_capacity_preexisting` in `capacity_issues` without refusing.
+   `workchord-iteration dispatch` holds a lane on saved-commitment overflow with
+   `committed_capacity_exceeded`, and its `capacity_hold` names the profile, the
+   days, the iterations and the tasks; `shared_capacity_overallocated` there
+   means allocations, not commitments, exceed the day.
 5. A person can change a scheduling input of the task through the iteration batch
    update (`POST /api/iterations/{iteration_id}/tasks/batch-update`; send
    `expected_revision`; it has no agent tool). It calculates the schedule again
