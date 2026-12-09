@@ -363,6 +363,12 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "Ask a workspace owner to give you a workspace role (the principal_id in the refusal names you); a project role"
         " alone does not admit you. Then repeat the request.",
         {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+    # Work reads, such as the agent assignments, admit a project role as well as a workspace role.
+    "ask_for_project_or_workspace_role": _step(
+        "ask_for_project_or_workspace_role", AUTHORITY_WORKSPACE_OWNER,
+        "Ask a workspace owner, or the manager of the project whose work you need, to give you a role on that project or a"
+        " workspace role (the principal_id in the refusal names you). Then repeat the request.",
+        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
     "ask_for_workspace_admin": _step(
         "ask_for_workspace_admin", AUTHORITY_WORKSPACE_OWNER,
         "Ask a workspace owner to give you the owner or operator workspace role (the principal_id in the refusal names"
