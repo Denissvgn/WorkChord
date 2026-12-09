@@ -9,7 +9,7 @@ import { act } from '@testing-library/react';
 import { planningNavigationSummaryKey } from '../planningMasters/usePlanningNavigationSummary';
 import { useEffect } from 'react';
 import { useScopeStore } from '../scope/scopeStore';
-import i18n, { ensureLanguageResources } from '../../i18n/i18n';
+import i18n, { changeAppLanguage, ensureLanguageResources } from '../../i18n/i18n';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn() }));
 vi.mock('./identityService', () => ({ identityService: service }));
@@ -112,6 +112,38 @@ describe('signed-out navigation', () => {
         await act(async () => { await outer.invalidateQueries({ queryKey: ['workspaceIdentity'] }); });
         await screen.findByText('Grace');
         await waitFor(() => expect(useScopeStore.getState()).toMatchObject({ project: null, iteration: null }));
+    });
+});
+
+describe('workspace language', () => {
+    beforeEach(async () => {
+        vi.resetAllMocks();
+        sessionStorage.clear();
+        await changeAppLanguage('en');
+    });
+    afterEach(async () => { await changeAppLanguage('en'); });
+
+    it('shows a signed-in non-admin session in the workspace language', async () => {
+        service.get.mockResolvedValue({ mode: 'managed', authenticated: true, configured: true, admin: false, ui_language: 'ru',
+            principal: { id: 9, kind: 'human', display_name: 'Mia' }, profile: null,
+            workspace_role: 'member', projects: { 1: 'viewer' }, csrf_token: 'csrf' });
+        renderWithProviders(<IdentityProvider><p>content</p></IdentityProvider>);
+        await screen.findByText('content');
+        await waitFor(() => expect(i18n.resolvedLanguage).toBe('ru'));
+    });
+
+    it('uses the workspace language on the locked sign-in screen', async () => {
+        service.get.mockResolvedValue({ mode: 'managed', authenticated: false, configured: true, ui_language: 'ru',
+            principal: null, profile: null, workspace_role: null, projects: {}, csrf_token: null });
+        renderWithProviders(<IdentityProvider><p>content</p></IdentityProvider>);
+        expect(await screen.findByRole('heading', { name: 'Вход в WorkChord' })).toBeInTheDocument();
+    });
+
+    it('keeps English when the workspace language is English or not reported', async () => {
+        service.get.mockResolvedValue({ mode: 'managed', authenticated: false, configured: true,
+            principal: null, profile: null, workspace_role: null, projects: {}, csrf_token: null });
+        renderWithProviders(<IdentityProvider><p>content</p></IdentityProvider>);
+        expect(await screen.findByRole('heading', { name: 'Sign in to WorkChord' })).toBeInTheDocument();
     });
 });
 

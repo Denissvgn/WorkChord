@@ -31,6 +31,8 @@ export const ensureLanguageResources = async (language: string) => {
 
 export const changeAppLanguage = async (language: string) => {
     const normalized = await ensureLanguageResources(language);
+    // Two callers can ask for the same language at once; only a real change switches it.
+    if (i18n.language === normalized) return;
     await i18n.changeLanguage(normalized);
 };
 

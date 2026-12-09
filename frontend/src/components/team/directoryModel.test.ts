@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile } from '../../types/team';
-import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, reasoningTierLabel, statusKnown } from './directoryModel';
+import {
+    UNKNOWN_STATUS, actorIdentityLabel, actorShortLabel, agentStatus, buildDirectory, catalogModelName, connectionKey, connectionLabelKey, heldRoles, indexTeamStatus,
+    modelKey, modelName, reasoningTierLabel, sameForAllActors, statusKnown,
+} from './directoryModel';
 import { englishResources } from '../../i18n/resources.en';
 import { russianResources } from '../../i18n/resources.ru';
 
@@ -81,6 +84,49 @@ describe('team directory model', () => {
         const rows = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second' })], 'loaded', NOW);
         expect(rows).toHaveLength(1);
         expect(rows[0].actors.map(entry => entry.actor.id)).toEqual([9, 11]);
+    });
+
+    it('groups the roles of a shared profile once each, with the actors that hold them', () => {
+        const reviewer = actor({ id: 13, name: 'reviewer', display_name: 'Reviewer Actor', role: 'verifier' });
+        const [row] = buildDirectory([profile({})], [actor({}), reviewer, actor({ id: 11, name: 'second', display_name: 'Second' })], 'loaded', NOW);
+
+        expect(heldRoles(row).map(group => [group.role, group.entries.map(entry => entry.actor.id)])).toEqual([['worker', [9, 11]], ['reviewer', [13]]]);
+    });
+
+    it('keeps a current PM and another PM actor on separate role lines', () => {
+        const team = indexTeamStatus({ members: [{ actor_id: 21, role: 'pm', configured: true }] } as unknown as AgentTeamStatus);
+        const [row] = buildDirectory([profile({})], [actor({ id: 21, role: 'pm' }), actor({ id: 22, name: 'pm-two', role: 'pm' })], 'loaded', NOW, team);
+
+        expect(heldRoles(row).map(group => [group.controller, group.entries.length])).toEqual([['current', 1], ['not_current', 1]]);
+    });
+
+    it('names an actor within its row by its role, then its display name, then its stable name', () => {
+        const reviewer = actor({ id: 13, name: 'reviewer', display_name: 'Reviewer Actor', role: 'verifier' });
+        const [mixed] = buildDirectory([profile({})], [actor({}), reviewer], 'loaded', NOW);
+        expect(mixed.actors.map(entry => actorShortLabel(mixed, entry))).toEqual([{ role: 'worker' }, { role: 'reviewer' }]);
+
+        const [twoWorkers] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second', display_name: 'Second' })], 'loaded', NOW);
+        expect(twoWorkers.actors.map(entry => actorShortLabel(twoWorkers, entry))).toEqual([{ name: 'Worker Actor' }, { name: 'Second' }]);
+
+        const [sameName] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second' })], 'loaded', NOW);
+        expect(sameName.actors.map(entry => actorShortLabel(sameName, entry))).toEqual([{ name: 'worker' }, { name: 'second' }]);
+    });
+
+    it('says a model or connection is shared only when every actor of the row shows the same one', () => {
+        const [same] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second', eligible_model_bindings: [binding(11, 'claude-sonnet-5-5')] })], 'loaded', NOW);
+        expect(sameForAllActors(same, modelKey)).toBe(true);
+        expect(sameForAllActors(same, connectionKey)).toBe(true);
+
+        const [differ] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second', last_seen_at: null, eligible_model_bindings: [binding(11, 'claude-opus-5-5')] })], 'loaded', NOW);
+        expect(sameForAllActors(differ, modelKey)).toBe(false);
+        expect(sameForAllActors(differ, connectionKey)).toBe(false);
+
+        // No model and an Unknown model are different values; an unreadable roster makes every actor Unknown alike.
+        const [noModel] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second', eligible_model_bindings: [] })], 'loaded', NOW);
+        expect(noModel.actors.map(entry => modelKey(entry.status))).toEqual(['model:claude-sonnet-5-5', 'none']);
+        const [unknown] = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second', eligible_model_bindings: [] })], 'unavailable', NOW);
+        expect(sameForAllActors(unknown, modelKey)).toBe(true);
+        expect(modelKey(unknown.actors[0].status)).toBe('unknown');
     });
 
     it('lists an actor whose profile is not in the list on its own row', () => {

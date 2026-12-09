@@ -462,6 +462,8 @@ export interface AgentActorRosterItem extends AgentActor {
     queued_assignments: number;
     accepted_assignments: number;
     running_runs: number;
+    /** False on a managed server while the actor's principal holds no project role: it then sees nothing. */
+    project_access?: boolean;
     /** Kept conditions the server reports, such as `agent_profile_is_person`; absent from older servers. */
     warnings?: AgentActorWarning[];
 }

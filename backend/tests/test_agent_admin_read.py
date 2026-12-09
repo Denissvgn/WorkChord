@@ -170,6 +170,12 @@ async def test_an_agent_with_the_scope_reads_every_listed_route_and_without_it_i
     assert "[redacted]" in text
 
 
+def same_agent(body):
+    """A refusal as any agent without a project role gets it: the notice names each agent's own principal."""
+    notice = body.get("access_notice") if isinstance(body, dict) else None
+    return {**body, "access_notice": {**notice, "principal_id": None}} if notice else body
+
+
 async def test_the_scope_never_satisfies_a_write(managed_store):
     """Every route of the app with a method other than GET refuses an agent that holds only admin:read.
 
@@ -220,7 +226,7 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
                                    and result.status_code in {404, 422})
                 assert public or handler_checked, case
                 baseline = await scopeless.request(method, path, json={})
-                assert (baseline.status_code, baseline.json()) == (result.status_code, result.json()), case
+                assert (baseline.status_code, same_agent(baseline.json())) == (result.status_code, same_agent(result.json())), case
                 deferred.append((method, template))
     assert attempted > 100
     assert authority_refusals > len(deferred) / 2, deferred
