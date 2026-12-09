@@ -2765,6 +2765,7 @@ export const englishResources = {
                 openMenu: 'Open navigation menu',
                 navigationMenu: 'Navigation',
                 sidebar: 'Sidebar',
+                currentPage: 'Current page',
                 counters: {
                     requestsWaiting_one: '{{count}} request waiting',
                     requestsWaiting_other: '{{count}} requests waiting',

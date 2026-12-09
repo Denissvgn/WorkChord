@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { OPEN_SETUP_GUIDE_EVENT } from '../../components/layout/setupGuideEvents';
 import { projectService } from '../../services/projectService';
 import { consumeCredentialRemount } from '../identity/credentialRemount';
+import { useScopeStore } from '../scope/scopeStore';
 import { useGetStartedVisibility } from './getStartedVisibility';
 import { useSetupReturn } from './setupReturn';
 
@@ -26,6 +27,9 @@ export const FirstRunLanding = () => {
     const navigationType = useNavigationType();
     const firstLocation = useRef(location.key);
     const movedOn = useRef(false);
+    // While the redirect to Overview has not landed: the address it left, and how often it may still be sent again.
+    const redirectedFrom = useRef<string | null>(null);
+    const redirectsLeft = useRef(0);
     // A rebuild after a key was saved or cleared is not a fresh visit: the page stays.
     const decided = useRef(consumeCredentialRemount());
     // A page that rewrites its own address (scope parameters, a renamed path) replaces it; only
@@ -51,9 +55,27 @@ export const FirstRunLanding = () => {
         if (!projects.data) return;
         decided.current = true;
         if (projects.data.length === 0 && location.pathname !== OVERVIEW_PATH && !opensOnEmptyWorkspace(location.pathname)) {
+            // A project and iteration this browser remembers name nothing in an empty workspace.
+            const { project, iteration } = useScopeStore.getState();
+            if (project !== null || iteration !== null) useScopeStore.getState().remember({ project: null, iteration: null });
+            redirectedFrom.current = location.key;
+            redirectsLeft.current = 2;
             navigate(OVERVIEW_PATH, { replace: true });
         }
     }, [location.key, location.pathname, navigate, projects.data, projects.isError]);
+
+    // A page that learned its data in the same moment can still rewrite its own address in place
+    // (the scope parameters) with the path it was rendered at, which undoes the redirect. Such a
+    // rewrite is not someone moving on, so the redirect is sent again; a new entry ends it.
+    useEffect(() => {
+        if (redirectsLeft.current === 0 || location.key === redirectedFrom.current) return;
+        if (location.pathname === OVERVIEW_PATH || navigationType !== 'REPLACE' || opensOnEmptyWorkspace(location.pathname)) {
+            redirectsLeft.current = 0;
+            return;
+        }
+        redirectsLeft.current -= 1;
+        navigate(OVERVIEW_PATH, { replace: true });
+    }, [location.key, location.pathname, navigate, navigationType]);
 
     useEffect(() => {
         const open = () => {
