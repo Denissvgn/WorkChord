@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, ExternalLink, RefreshCw, Share2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { buttonClassName } from '../common/buttonStyles';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
@@ -20,6 +22,7 @@ export const PlanShareSection = ({ iterationId }: { iterationId: number }) => {
     const { t, i18n } = useTranslation();
     const queryClient = useQueryClient();
     const toast = useToast();
+    const readOnly = useReadOnly();
     const { requestConfirmation, confirmationDialog, confirmationOpen } = useConfirmDialog();
     const [focusTarget, setFocusTarget] = useState<FocusTarget>(null);
     const readyHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -104,10 +107,14 @@ export const PlanShareSection = ({ iterationId }: { iterationId: number }) => {
                         </h3>
                         <p>{t('plan.master.readyToShareBody')}</p>
                     </div>
-                    <Button variant="secondary" disabled={pending} onClick={() => createShare.mutate('create')}>
-                        <Share2 aria-hidden="true" size={14} />
-                        {createShare.isPending ? t('plan.master.creatingShareLink') : t('plan.master.createShareLink')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason} disabled={pending}>
+                        {props => (
+                            <Button {...props} variant="secondary" onClick={() => createShare.mutate('create')}>
+                                <Share2 aria-hidden="true" size={14} />
+                                {createShare.isPending ? t('plan.master.creatingShareLink') : t('plan.master.createShareLink')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 </section>
             );
         }
@@ -151,13 +158,21 @@ export const PlanShareSection = ({ iterationId }: { iterationId: number }) => {
                         <ExternalLink aria-hidden="true" size={14} />
                         {t('plan.master.openSharedPlan')}
                     </a>
-                    <Button variant="ghost" disabled={pending} onClick={() => createShare.mutate('refresh')}>
-                        <RefreshCw aria-hidden="true" size={14} />
-                        {t('plan.master.refreshShareSnapshot')}
-                    </Button>
-                    <Button variant="ghost" disabled={pending} onClick={requestRevoke}>
-                        {t('plan.master.revokeShareLink')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason} disabled={pending}>
+                        {props => (
+                            <Button {...props} variant="ghost" onClick={() => createShare.mutate('refresh')}>
+                                <RefreshCw aria-hidden="true" size={14} />
+                                {t('plan.master.refreshShareSnapshot')}
+                            </Button>
+                        )}
+                    </DisabledControl>
+                    <DisabledControl reason={readOnly.reason} disabled={pending}>
+                        {props => (
+                            <Button {...props} variant="ghost" onClick={requestRevoke}>
+                                {t('plan.master.revokeShareLink')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 </div>
             </section>
         );

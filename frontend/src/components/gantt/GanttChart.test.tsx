@@ -5,6 +5,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import type { GanttTask, SchedulePreviewResponse, ScheduleResult } from '../../types/gantt';
 import { formatDate } from '../../utils/formatDate';
 import { GanttChart } from './GanttChart';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const ganttServiceMock = vi.hoisted(() => ({
     previewSchedule: vi.fn(),
@@ -177,6 +178,16 @@ describe('GanttChart clarity states', () => {
         // No summary above the chart, so no "Assign N tasks" prompt for work that will not be scheduled.
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: /Assign \d+ task/ })).not.toBeInTheDocument();
+    });
+
+    it('offers Add task on an empty iteration as a disabled button with the reason in a read-only session', () => {
+        renderWithProviders(<GanttChart iterationId={42} iterationRevision={1} startDate="2026-01-05" endDate="2026-01-16" tasks={[]}
+            weekends={[]} holidays={[]} memberVacations={{}} sandboxMode={false} />, { identity: memberIdentity({ access: 'observe' }) });
+        expect(screen.queryByRole('link', { name: i18n.t('gantt.addTask') })).not.toBeInTheDocument();
+        const add = screen.getByRole('button', { name: i18n.t('gantt.addTask') });
+        expect(add).toBeDisabled();
+        expect(add).toHaveAccessibleDescription('This session is read-only.');
+        expect(screen.getByText('This session is read-only.')).toBeVisible();
     });
 
     it('distinguishes an empty iteration from an empty filtered result', async () => {

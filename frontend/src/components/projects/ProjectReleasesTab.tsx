@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import {
     SectionCard
@@ -81,6 +83,7 @@ export const ProjectReleasesTab = ({
     isLoading: boolean;
     onCreate: () => void;
 }) => {
+    const readOnlyReason = useReadOnly().reason;
     // Canceled and archived records are history: they never sit beside the live release they may duplicate.
     const live = releases.filter(release => !isHistoricalRelease(release));
     const upcoming = live.filter(release => (
@@ -95,10 +98,12 @@ export const ProjectReleasesTab = ({
             title={t('surfaces.projectDetail.releases')}
             count={<span className="rounded-full bg-surface-subtle px-1.5 text-wc-micro font-bold tabular-nums text-content-secondary">{releases.length}</span>}
             actions={(
-                <Button size="sm" variant="secondary" onClick={onCreate}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t('surfaces.projectDetail.newRelease')}
-                </Button>
+                <DisabledControl reason={readOnlyReason}>
+                    {props => <Button {...props} size="sm" variant="secondary" onClick={onCreate}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        {t('surfaces.projectDetail.newRelease')}
+                    </Button>}
+                </DisabledControl>
             )}
         >
             {isLoading ? (

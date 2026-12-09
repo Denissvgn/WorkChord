@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
+import { memberIdentity } from '../test/identityFixtures';
 import TriagePage from './TriagePage';
 import { sourceLinkHref } from '../utils/safeUrl';
 import { TaskForm } from '../components/tasks/TaskForm';
@@ -309,5 +310,63 @@ describe('request action details', () => {
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ title: 'Drafted task', brief: expect.objectContaining({
             goal: 'Drafted task', context: expect.stringContaining('Drafted context'), acceptance_criteria: [expect.objectContaining({ text: 'Verified result' })],
         }) }));
+    });
+});
+
+describe('Triage in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const withSuggestion = () => {
+        const get = api.get.getMockImplementation()!;
+        api.get.mockImplementation(async (path: string) => path.includes('/duplicate-suggestions')
+            ? { data: { triage_item_id: 7, triage_items: [{ ...secondItem, target_type: 'triage', target_id: 8, score: 0.9, signals: [] }], tasks: [] } }
+            : get(path));
+    };
+
+    it('disables every action that changes a request and says why', async () => {
+        withSuggestion();
+        const { user, container } = renderWithProviders(<TriagePage />, { identity: memberIdentity({ access: 'observe' }) });
+        await screen.findByRole('heading', { name: item.title });
+
+        const newRequest = within(container).getByRole('button', { name: 'New request' });
+        expect(newRequest).toBeDisabled();
+        expect(newRequest).toHaveAccessibleDescription(READ_ONLY);
+        const capture = container.querySelector('form')!;
+        expect(within(capture).getByRole('textbox')).toBeDisabled();
+        expect(within(capture).getByText(READ_ONLY)).toBeVisible();
+        for (const name of ['Convert', 'Accept', 'Classify', 'Link request']) {
+            const button = screen.getByRole('button', { name });
+            expect(button, name).toBeDisabled();
+            expect(button, name).toHaveAccessibleDescription(READ_ONLY);
+        }
+        const mark = await screen.findByRole('button', { name: 'Mark' });
+        expect(mark).toBeDisabled();
+        expect(mark).toHaveAccessibleDescription(READ_ONLY);
+
+        await user.click(screen.getByRole('button', { name: 'More actions' }));
+        for (const name of ['Snooze', 'Ask for clarification', 'Mark duplicate', 'Decline']) {
+            const action = screen.getByRole('menuitem', { name });
+            expect(action, name).toHaveAttribute('aria-disabled', 'true');
+            expect(action, name).toHaveAccessibleDescription(READ_ONLY);
+        }
+        await user.click(screen.getByRole('menuitem', { name: 'Decline' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('leaves the same actions working in an editable session', async () => {
+        withSuggestion();
+        const { user, container } = renderWithProviders(<TriagePage />, { identity: memberIdentity({ access: 'full' }) });
+        await screen.findByRole('heading', { name: item.title });
+
+        expect(within(container).getByRole('button', { name: 'New request' })).toBeEnabled();
+        expect(within(container.querySelector('form')!).getByRole('textbox')).toBeEnabled();
+        for (const name of ['Convert', 'Accept', 'Classify', 'Link request']) {
+            expect(screen.getByRole('button', { name }), name).toBeEnabled();
+        }
+        expect(await screen.findByRole('button', { name: 'Mark' })).toBeEnabled();
+        expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'More actions' }));
+        await user.click(screen.getByRole('menuitem', { name: 'Decline' }));
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
 });

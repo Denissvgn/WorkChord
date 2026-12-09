@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import clsx from 'clsx';
 import { Button } from '../components/common/Button';
+import { DisabledReason } from '../components/common/DisabledReason';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { QueryErrorState, QueryLoadingState } from '../components/feedback/QueryState';
 import { CapacitySection } from '../components/capacity/CapacitySection';
 import { PlanIterationCheckpoint } from '../components/planning/PlanIterationCheckpoint';
@@ -333,6 +335,7 @@ const PlanCheckpoints = () => {
     const scopeLink = useScopeLink();
     const setupProgress = useFirstRunProgress();
     const queryClient = useQueryClient();
+    const readOnly = useReadOnly();
     const [refreshStatus, setRefreshStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const [refreshing, setRefreshing] = useState(false);
     // Opening or closing a section by hand wins over the default for the rest of the visit to that
@@ -555,6 +558,8 @@ const PlanCheckpoints = () => {
         <PageLayout variant="wide" className="plan-page">
             {header}
             <SetupReturnBar />
+            {/* Said once for the page; each control that would change the plan carries it too. */}
+            <DisabledReason reason={readOnly.reason} />
             {noIteration && !setupFirst && !iterationIsNext && (
                 <NextStepEmptyState
                     title={t('emptyStates.plan.title')}

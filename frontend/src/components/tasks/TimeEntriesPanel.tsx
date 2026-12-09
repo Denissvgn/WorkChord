@@ -7,6 +7,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { Input } from '../common/Input';
 import { CollapsibleSection } from '../common/CollapsibleSection';
 import { QueryErrorState } from '../feedback/QueryState';
@@ -60,6 +63,8 @@ const TimeEntriesContent = ({ projectId, taskId, start, end, disabled = false, s
     const isActive = useActiveMount();
     const formId = `${id}-time-form`;
     const { identity } = useTimeEntries();
+    // A read-only session lists the entries but records, corrects and voids none.
+    const readOnly = useReadOnly();
     const queryClient = useQueryClient();
     const key = storageKey;
     const [baseline, setBaseline] = useState(() => emptyDraft(taskId));
@@ -134,9 +139,11 @@ const TimeEntriesContent = ({ projectId, taskId, start, end, disabled = false, s
                 {!taskId && <p className="text-sm text-content-secondary">{row.task_title ?? t('timeEntries.projectWork')}</p>}
                 {row.note && <p className="whitespace-pre-wrap wrap-break-word text-sm">{row.note}</p>}
                 <div className="flex flex-wrap gap-2">
-                    {!row.voided && <Button type="button" variant="ghost" size="sm" disabled={dirty || disabled || pending} onClick={() => {
-                        setDraft({ ...emptyDraft(taskId), ...row, minutes: String(row.minutes), task: row.task_id ? String(row.task_id) : '', reason: '', editing: { id: row.id, version: row.version } }); setCurrent(null); save.reset();
-                    }}>{t('timeEntries.edit')}</Button>}
+                    {!row.voided && <DisabledControl reason={readOnly.reason} disabled={dirty || disabled || pending}>
+                        {props => <Button {...props} type="button" variant="ghost" size="sm" onClick={() => {
+                            setDraft({ ...emptyDraft(taskId), ...row, minutes: String(row.minutes), task: row.task_id ? String(row.task_id) : '', reason: '', editing: { id: row.id, version: row.version } }); setCurrent(null); save.reset();
+                        }}>{t('timeEntries.edit')}</Button>}
+                    </DisabledControl>}
                     <Button type="button" variant="ghost" size="sm" onClick={() => setHistoryId(historyId === row.id ? null : row.id)}>{t('timeEntries.history')}</Button>
                 </div>
                 {historyId === row.id && <div className="space-y-2 bg-surface-muted p-3">
@@ -148,8 +155,10 @@ const TimeEntriesContent = ({ projectId, taskId, start, end, disabled = false, s
             </li>)}</ul>
             {entries.hasNextPage && <Button type="button" variant="secondary" size="sm" disabled={entries.isFetchingNextPage} onClick={() => void entries.fetchNextPage()}>{t('timeEntries.more')}</Button>}
         </>}
-        <fieldset form={formId} disabled={disabled || pending || privateUnavailable || !draft.editing && !canCreate} className="space-y-3">
+        <fieldset form={formId} disabled={readOnly.readOnly || disabled || pending || privateUnavailable || !draft.editing && !canCreate} className="space-y-3"
+            aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} title={readOnly.reason ?? undefined}>
             <legend className="mb-2 font-medium">{t(draft.editing ? 'timeEntries.edit' : 'timeEntries.save')}</legend>
+            <DisabledReason id={`${id}-read-only`} reason={readOnly.reason} />
             <p className="text-sm text-content-secondary">{t('timeEntries.help')}</p>
             {taskId === undefined && !draft.editing && <>
                 <Input form={formId} onKeyDown={preventParentSubmit} label={t('timeEntries.search')} value={search} maxLength={200} onChange={event => setSearch(event.target.value)} />
@@ -176,7 +185,7 @@ const TimeEntriesContent = ({ projectId, taskId, start, end, disabled = false, s
             </div>
         </fieldset>
         {dirty && <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={discard}>{t('timeEntries.discard')}</Button>}
-        {!canCreate && !draft.editing && <p className="text-sm text-content-secondary">{t('timeEntries.createDenied')}</p>}
+        {!canCreate && !draft.editing && !readOnly.readOnly && <p className="text-sm text-content-secondary">{t('timeEntries.createDenied')}</p>}
         {validation && <p role="alert" className="text-sm text-feedback-danger-foreground">{validation}</p>}
         {(save.isError || reload.isError) && <div role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
             <p>{getApiErrorMessage(save.error ?? reload.error, t('timeEntries.failed'))}</p>

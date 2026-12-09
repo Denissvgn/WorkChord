@@ -7,6 +7,7 @@ import { iterationService } from '../../services/iterationService';
 import { planningInputService, type ObservedRevisions } from '../../services/planningInputService';
 import { exportService } from '../../services/exportService';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { useIterationStore } from '../../store/iterationStore';
 import type { Iteration } from '../../types/iteration';
@@ -22,9 +23,11 @@ interface IterationListProps {
     onEdit: (iteration: Iteration) => void;
     /** Lists only this project's iterations; every iteration when omitted. */
     projectId?: number;
+    /** Why iterations cannot be edited or deleted (a read-only session); Edit and Delete say it. Open and Export stay. */
+    readOnlyReason?: string | null;
 }
 
-export const IterationList = ({ onOpen, onEdit, projectId }: IterationListProps) => {
+export const IterationList = ({ onOpen, onEdit, projectId, readOnlyReason }: IterationListProps) => {
     const queryClient = useQueryClient();
     const { selectedIterationId, setSelectedIterationId } = useIterationStore();
     const { iteration: scopeIteration } = useWorkScope();
@@ -158,14 +161,19 @@ export const IterationList = ({ onOpen, onEdit, projectId }: IterationListProps)
                             >
                                 {t('iterations.open')}
                             </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => onEdit(iteration)}
-                                aria-label={t('iterations.editNamed', { name: iteration.name })}
-                            >
-                                {t('actions.edit')}
-                            </Button>
+                            <DisabledControl reason={readOnlyReason}>
+                                {props => (
+                                    <Button
+                                        {...props}
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => onEdit(iteration)}
+                                        aria-label={t('iterations.editNamed', { name: iteration.name })}
+                                    >
+                                        {t('actions.edit')}
+                                    </Button>
+                                )}
+                            </DisabledControl>
                             <Button
                                 variant="ghost"
                                 size="sm"
@@ -175,16 +183,21 @@ export const IterationList = ({ onOpen, onEdit, projectId }: IterationListProps)
                                 <Download aria-hidden="true" className="h-4 w-4" />
                                 {t('iterations.export')}
                             </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => void openDelete(iteration.id)}
-                                aria-label={t('iterations.deleteNamed', { name: iteration.name })}
-                                className="ml-auto text-feedback-danger-foreground hover:bg-feedback-danger-muted"
-                            >
-                                <Trash2 aria-hidden="true" className="h-4 w-4" />
-                                {t('actions.delete')}
-                            </Button>
+                            <DisabledControl reason={readOnlyReason} className="ml-auto">
+                                {props => (
+                                    <Button
+                                        {...props}
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => void openDelete(iteration.id)}
+                                        aria-label={t('iterations.deleteNamed', { name: iteration.name })}
+                                        className="ml-auto text-feedback-danger-foreground hover:bg-feedback-danger-muted"
+                                    >
+                                        <Trash2 aria-hidden="true" className="h-4 w-4" />
+                                        {t('actions.delete')}
+                                    </Button>
+                                )}
+                            </DisabledControl>
                         </div>
                     </li>
                 ))}

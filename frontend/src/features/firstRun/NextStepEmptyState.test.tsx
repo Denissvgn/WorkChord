@@ -98,6 +98,27 @@ describe('NextStepEmptyState', () => {
         expect(onCreateProject).toHaveBeenCalledTimes(1);
     });
 
+    it('turns off a button that would create something with a stated reason, and leaves a link a link', async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn();
+        setNextStep(null);
+        const { container, unmount } = renderWithProviders(
+            <NextStepEmptyState description="Nothing yet." fallback={{ label: 'Add request', onClick }} disabledReason="This session is read-only." />,
+        );
+        const [button] = actionsIn(container);
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(button);
+        expect(onClick).not.toHaveBeenCalled();
+        unmount();
+
+        setNextStep('iteration');
+        const { container: linked } = renderWithProviders(
+            <NextStepEmptyState description="Nothing yet." fallback={{ label: 'Add request', onClick }} disabledReason="This session is read-only." />,
+        );
+        expect(actionsIn(linked)[0].tagName).toBe('A');
+    });
+
     it('never links to a path that redirects (AC3)', () => {
         const hrefs: string[] = [];
         for (const nextId of [null, 'profile', ...FIRST_RUN_STEP_IDS.filter(id => id !== 'profile')] as const) {

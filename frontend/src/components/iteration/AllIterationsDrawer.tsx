@@ -6,6 +6,8 @@ import { Upload } from 'lucide-react';
 import { projectService } from '../../services/projectService';
 import type { Iteration } from '../../types/iteration';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { SlideOverDrawer } from '../ui';
 import { IterationImportDialog } from './IterationImportDialog';
 import { IterationList } from './IterationList';
@@ -21,6 +23,7 @@ interface AllIterationsDrawerProps {
 /** Every iteration of the project in scope, with Open, Edit, Export and Delete per row and Import in the header. */
 export const AllIterationsDrawer = ({ projectId, onOpen, onEdit, onClose }: AllIterationsDrawerProps) => {
     const { t } = useTranslation();
+    const readOnly = useReadOnly();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [importFile, setImportFile] = useState<File | null>(null);
     // feedback-policy: query loading,error,retry,empty - the subtitle falls back to a generic sentence without the project name.
@@ -45,14 +48,18 @@ export const AllIterationsDrawer = ({ projectId, onOpen, onEdit, onClose }: AllI
                 actions={(
                     <>
                         <input type="file" ref={fileInputRef} className="hidden" accept=".json" onChange={handleImport} aria-label={t('iterations.importJson')} />
-                        <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
-                            <Upload aria-hidden="true" className="h-4 w-4" />
-                            {t('actions.import')}
-                        </Button>
+                        <DisabledControl reason={readOnly.reason}>
+                            {props => (
+                                <Button {...props} variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+                                    <Upload aria-hidden="true" className="h-4 w-4" />
+                                    {t('actions.import')}
+                                </Button>
+                            )}
+                        </DisabledControl>
                     </>
                 )}
             >
-                <IterationList projectId={projectId} onOpen={onOpen} onEdit={onEdit} />
+                <IterationList projectId={projectId} onOpen={onOpen} onEdit={onEdit} readOnlyReason={readOnly.reason} />
             </SlideOverDrawer>
             {importFile && <IterationImportDialog file={importFile} onClose={() => setImportFile(null)} />}
         </>

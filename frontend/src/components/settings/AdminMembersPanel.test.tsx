@@ -47,6 +47,22 @@ describe('AdminMembersPanel', () => {
         expect(await screen.findByText('Access changed for Pavel Peer.')).toBeVisible();
     });
 
+    it('keeps the access choice and Change off with the reason for an owner reading through a read-only session', async () => {
+        renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity({ access: 'observe', admin: false }) });
+        await screen.findByText('Pavel Peer');
+        expect(screen.getByLabelText('Access: Pavel Peer')).toBeDisabled();
+        const change = screen.getByRole('button', { name: 'Change access: Pavel Peer' });
+        expect(change).toBeDisabled();
+        expect(change).toHaveAccessibleDescription('This session is read-only.');
+    });
+
+    it('leaves the access choice open to an owner in an editable session', async () => {
+        renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity({ access: 'full' }) });
+        await screen.findByText('Pavel Peer');
+        expect(screen.getByLabelText('Access: Pavel Peer')).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Change access: Pavel Peer' })).not.toHaveAccessibleDescription('This session is read-only.');
+    });
+
     it('revokes admin to member with a confirmation that says what stays', async () => {
         const set = vi.spyOn(identityService, 'setWorkspaceRole').mockResolvedValue({ principal_id: 13, role: 'member' });
         const { user } = renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity() });

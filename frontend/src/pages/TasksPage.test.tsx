@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 import { Button } from '../components/common/Button';
 const iterationServiceMock = vi.hoisted(() => ({
@@ -189,6 +190,36 @@ describe('TasksPage', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('button', { name: 'New task' })).toHaveFocus();
+    });
+
+    it('keeps New task, Import and Text mode off in a read-only session and says why', async () => {
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'], identity: memberIdentity({ access: 'observe' }) });
+
+        await screen.findByText(/Task list/);
+        const newTask = screen.getByRole('button', { name: 'New task' });
+        expect(newTask).toBeDisabled();
+        expect(newTask).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(screen.getByRole('button', { name: 'More actions' }));
+        for (const name of ['Import', 'Text mode']) {
+            const item = screen.getByRole('menuitem', { name });
+            expect(item).toHaveAttribute('aria-disabled', 'true');
+            expect(item).toHaveAccessibleDescription('This session is read-only.');
+        }
+    });
+
+    it('opens no create form from a link in a read-only session and says why instead', async () => {
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'], identity: memberIdentity({ access: 'observe' }) });
+
+        await screen.findByText(/Task list/);
+        expect(screen.getByText('This session is read-only.', { selector: 'p' })).toBeInTheDocument();
+        expect(screen.queryByRole('dialog', { name: 'Create new task' })).not.toBeInTheDocument();
+    });
+
+    it('opens the create form from the same link in an editable session', async () => {
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'], identity: memberIdentity({ access: 'full' }) });
+
+        expect(await screen.findByRole('dialog', { name: 'Create new task' })).toBeInTheDocument();
+        expect(screen.queryByText('This session is read-only.', { selector: 'p' })).not.toBeInTheDocument();
     });
 
     it('moves focus to New task when a drawer opened from another page closes', async () => {

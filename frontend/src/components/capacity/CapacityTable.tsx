@@ -34,7 +34,7 @@ const QuotaHours = ({ item }: { item: QuotaUtilization }) => {
     </div>;
 };
 
-export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove, removing, iterationId, quota, editingTarget, onEditTarget }: {
+export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove, removing, iterationId, quota, editingTarget, onEditTarget, readOnlyReason }: {
     members: TeamMember[]; workloads: UseQueryResult<MemberWorkload>[];
     onEdit: (member: TeamMember) => void; onTimeOff: (id: number) => void;
     onRemove: (member: TeamMember) => void; removing: boolean;
@@ -44,6 +44,8 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
     /** The supplier model whose target is open for editing (see ``quotaKey``). */
     editingTarget?: string | null;
     onEditTarget?: (key: string | null) => void;
+    /** Why a row cannot be edited, given time off or removed (a read-only session); each row action says it. */
+    readOnlyReason?: string | null;
 }) => {
     const { t, i18n } = useTranslation();
     return <table className="w-full table-fixed text-left text-sm">
@@ -110,9 +112,9 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                     </td>
                     <td className="px-2 py-3">
                         <OverflowMenu label={t('capacity.memberActions', { name: member.name })} items={[
-                            { label: t('actions.edit'), onSelect: () => onEdit(member) },
-                            { label: t('capacity.timeOff'), onSelect: () => onTimeOff(member.id) },
-                            { label: t('capacity.remove'), tone: 'danger', disabled: removing, onSelect: () => onRemove(member) },
+                            { label: t('actions.edit'), onSelect: () => onEdit(member), disabledReason: readOnlyReason },
+                            { label: t('capacity.timeOff'), onSelect: () => onTimeOff(member.id), disabledReason: readOnlyReason },
+                            { label: t('capacity.remove'), tone: 'danger', disabled: removing, onSelect: () => onRemove(member), disabledReason: readOnlyReason },
                         ]} />
                     </td>
                 </tr>

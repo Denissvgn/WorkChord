@@ -11,6 +11,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { DisabledReason } from '../components/common/DisabledReason';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { QueryErrorState } from '../components/feedback/QueryState';
 import { useToast } from '../components/feedback/toast';
@@ -48,6 +51,8 @@ const ProjectDetailPage = () => {
     const { projectId } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation();
+    // A read-only session reads every tab; each control that would change the project is off with the reason.
+    const readOnly = useReadOnly();
     const queryClient = useQueryClient();
     const numericProjectId = Number(projectId);
     // The roadmap links here with ?action=edit or ?action=add-milestone.
@@ -61,7 +66,8 @@ const ProjectDetailPage = () => {
         return `?${next}`;
     };
     const requestedAction = searchParams.get('action');
-    const [isEditing, setIsEditing] = useState(requestedAction === 'edit');
+    // A read-only session never gets a writable form from a link (?action=edit, ?action=add-milestone); the header says why.
+    const [isEditing, setIsEditing] = useState(requestedAction === 'edit' && !readOnly.readOnly);
     const [showCreateRelease, setShowCreateRelease] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showDetachConfirm, setShowDetachConfirm] = useState(false);
@@ -332,8 +338,8 @@ const ProjectDetailPage = () => {
     const [handledAction, setHandledAction] = useState<string | null>(null);
     if(requestedAction && handledAction !== requestedAction) {
         setHandledAction(requestedAction);
-        if(requestedAction === 'edit') setIsEditing(true);
-        if(requestedAction === 'add-milestone') openCreateMilestone();
+        if(requestedAction === 'edit' && !readOnly.readOnly) setIsEditing(true);
+        if(requestedAction === 'add-milestone' && !readOnly.readOnly) openCreateMilestone();
     }
     if(!requestedAction && handledAction) setHandledAction(null);
     useEffect(() => {
@@ -474,10 +480,14 @@ const ProjectDetailPage = () => {
             <PageHeader
                 title={project.name}
                 purpose={t('projectTabs.purpose')}
-                meta={<ProjectHeaderFields key={project.id} project={project} />}
-                primaryAction={<Button onClick={() => setPostUpdateOpen(true)}><Send className="mr-2 h-4 w-4" />{t('surfaces.projectDetail.postUpdate')}</Button>}
-                secondaryActions={<Button variant="secondary" onClick={() => setIsEditing(true)}><Edit className="mr-2 h-4 w-4" />{t('surfaces.projectDetail.edit')}</Button>}
-                overflowItems={[{ label: t('surfaces.projectDetail.deleteProject'), icon: <Trash2 className="h-3.5 w-3.5" />, tone: 'danger', onSelect: () => void observeDelete() }]}
+                meta={<><ProjectHeaderFields key={project.id} project={project} /><DisabledReason reason={readOnly.reason} /></>}
+                primaryAction={<DisabledControl reason={readOnly.reason}>
+                    {props => <Button {...props} onClick={() => setPostUpdateOpen(true)}><Send className="mr-2 h-4 w-4" />{t('surfaces.projectDetail.postUpdate')}</Button>}
+                </DisabledControl>}
+                secondaryActions={<DisabledControl reason={readOnly.reason}>
+                    {props => <Button {...props} variant="secondary" onClick={() => setIsEditing(true)}><Edit className="mr-2 h-4 w-4" />{t('surfaces.projectDetail.edit')}</Button>}
+                </DisabledControl>}
+                overflowItems={[{ label: t('surfaces.projectDetail.deleteProject'), icon: <Trash2 className="h-3.5 w-3.5" />, tone: 'danger', onSelect: () => void observeDelete(), disabledReason: readOnly.reason }]}
             />
             {deleteError && !showDeleteConfirm && !showDetachConfirm && <p role="alert" className="text-feedback-danger-foreground">{deleteError}</p>}
             <div aria-label={t('projectTabs.navigation')} className="flex flex-wrap gap-1 border-b border-border" role="tablist" tabIndex={-1} onKeyDown={event => {

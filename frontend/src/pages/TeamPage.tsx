@@ -4,6 +4,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { PageHeader, PageLayout } from '../components/ui';
 import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
@@ -21,6 +23,7 @@ const parseTab = (value: string | null): TeamTab => (
 
 const TeamPage = () => {
     const { t } = useTranslation();
+    const readOnly = useReadOnly();
     const [searchParams, setSearchParams] = useSearchParams();
     const [drawer, setDrawer] = useState<DrawerTarget>(null);
     const [modelActions, setModelActions] = useState<ModelHeaderActions | null>(null);
@@ -53,10 +56,12 @@ const TeamPage = () => {
                 title={t('teamPage.title')}
                 purpose={t('teamPage.purpose')}
                 primaryAction={activeTab === 'models' ? modelActions?.primaryAction : activeTab === 'members' && !membersEmpty && (
-                    <Button type="button" onClick={() => { openTab('members'); setDrawer({ mode: 'add' }); }}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        {t('teamPage.addPerson')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} type="button" onClick={() => { openTab('members'); setDrawer({ mode: 'add' }); }}>
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            {t('teamPage.addPerson')}
+                        </Button>}
+                    </DisabledControl>
                 )}
                 overflowItems={activeTab === 'models' ? modelActions?.overflowItems : undefined}
                 secondaryActions={activeTab !== 'connect' && (

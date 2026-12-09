@@ -8,6 +8,7 @@ import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types/iteration';
 import api from '../services/api';
 import PlanPage from './PlanPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 const services = vi.hoisted(() => ({
     iterations: { getAll: vi.fn(), getPlanningReadiness: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
@@ -255,6 +256,41 @@ describe('Plan manages iterations', () => {
             await waitFor(() => expect(services.iterations.getPlanningReadiness).toHaveBeenCalledWith(31));
             await waitFor(() => expect(screen.getByTestId('plan-section-iteration')).toHaveAttribute('data-state', 'done'));
             expect(screen.getByText('1 of 6')).toBeVisible();
+        });
+    });
+
+    describe('iteration forms in a read-only session', () => {
+        const READ_ONLY = 'This session is read-only.';
+        const renderAs = async (entry: string, access: 'observe' | 'full') => {
+            const view = renderWithProviders(<><ScopeBar /><PlanPage /><LocationProbe /></>,
+                { initialEntries: [entry], identity: memberIdentity({ access, workspace_role: 'operator' }) });
+            await waitFor(() => expect(screen.getByTestId('scope-bar')).not.toHaveTextContent('Loading'));
+            await settle();
+            return view;
+        };
+
+        it.each(['create=1', 'edit=21'])('opens no iteration form from a link with %s; the page says why', async param => {
+            await renderAs(`/plan?project=2&iteration=21&${param}`, 'observe');
+            expect(screen.getAllByText(READ_ONLY).some(element => element.tagName === 'P')).toBe(true);
+            expect(formDialog()).not.toBeInTheDocument();
+            expect(formDialog('Edit iteration')).not.toBeInTheDocument();
+        });
+
+        it('lists New iteration in the scope bar as off with the reason, and choosing it opens nothing', async () => {
+            const { user } = await renderAs('/plan?project=2&iteration=21', 'observe');
+            await user.click(screen.getByRole('combobox', { name: 'Iteration' }));
+            const option = await screen.findByRole('option', { name: /New iteration/ });
+            expect(option).toHaveAttribute('aria-disabled', 'true');
+            expect(option).toHaveTextContent(READ_ONLY);
+            await user.click(option);
+            await settle();
+            expect(locationText()).not.toContain('create=1');
+            expect(formDialog()).not.toBeInTheDocument();
+        });
+
+        it('opens the form from the same link in an editable session', async () => {
+            await renderAs('/plan?project=2&iteration=21&create=1', 'full');
+            expect(await screen.findByRole('dialog', { name: 'Create new iteration' })).toBeInTheDocument();
         });
     });
 

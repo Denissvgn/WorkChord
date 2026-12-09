@@ -5,6 +5,7 @@ import { changeAppLanguage } from '../i18n/i18n';
 import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
+import { memberIdentity } from '../test/identityFixtures';
 import { useScopeStore } from '../features/scope/scopeStore';
 import { useSetWorkScope } from '../features/scope/useWorkScope';
 import type { TeamMember, TeamMemberCreate, TeamMemberProfile } from '../types/team';
@@ -1691,5 +1692,128 @@ describe('refresh inside Plan', () => {
         await waitFor(() => expect(within(hoursTable()).getByText('52 h')).toBeVisible());
         expect(within(hoursTable()).queryByText('40 h')).not.toBeInTheDocument();
         expect(await screen.findByText('Planning data updated.')).toBeVisible();
+    });
+});
+
+describe('Plan in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const observer = memberIdentity({ access: 'observe' });
+    const editor = memberIdentity({ access: 'full' });
+    const openClosure = { can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {} };
+    type Area = {
+        area: string; entry: string; setup: () => void;
+        buttons: string[]; fields?: RegExp[];
+        menus?: { trigger: string; items: string[] }[];
+    };
+    const AREAS: Area[] = [
+        { area: 'iteration', entry: '/plan?step=iteration&project=1&iteration=1',
+            setup: () => services.iterations.getPlanningReadiness.mockResolvedValue({ ...FIXTURES.empty, closure: openClosure }),
+            buttons: ['Close iteration', 'Edit iteration', 'New iteration'] },
+        { area: 'capacity', entry: '/plan?step=team&project=1&iteration=1', setup: () => { capacityWorkspace([capacityRow(1, 'human')]); },
+            buttons: ['Add capacity', 'Connect an agent'],
+            menus: [{ trigger: 'Capacity actions', items: ['Import capacity', 'Import CSV'] },
+                { trigger: 'Actions for Person 1', items: ['Edit', 'Time off', 'Remove'] }] },
+        { area: 'work', entry: '/plan?step=work&project=1&iteration=1', setup: () => { workWorkspace([]); },
+            buttons: ['New task', 'Add from backlog', 'Import tasks'] },
+        { area: 'blockers', entry: BLOCKERS_ENTRY,
+            setup: () => { workWorkspace([plannedTask(1), plannedTask(2, { effort_days: null, effort_hours: null })]); },
+            buttons: ['Preview assignments'], fields: [/Assignee for Code/, /Work item 2.*Effort \(hours\)/] },
+        { area: 'schedule', entry: PLAN_ENTRY, setup: () => { scheduleWorkspace(); }, buttons: ['Calculate schedule'] },
+        { area: 'review', entry: '/plan?step=review&project=1&iteration=1',
+            setup: () => services.iterations.getPlanningReadiness.mockResolvedValue(FIXTURES.sixOfSix), buttons: ['Create share link'] },
+    ];
+    const renderAs = (entry: string, identity: ReturnType<typeof memberIdentity>) =>
+        renderWithProviders(<><PlanPage /><LocationProbe /></>, { initialEntries: [entry], identity });
+
+    it.each(AREAS)('disables the $area controls and says why', async ({ entry, setup, buttons, fields = [], menus = [] }) => {
+        setup();
+        const { user } = renderAs(entry, observer);
+        for (const name of buttons) {
+            const button = await screen.findByRole('button', { name });
+            expect(button, name).toBeDisabled();
+            expect(button, name).toHaveAccessibleDescription(READ_ONLY);
+        }
+        for (const name of fields) {
+            const field = await screen.findByLabelText(name);
+            expect(field, String(name)).toBeDisabled();
+            expect(field, String(name)).toHaveAccessibleDescription(expect.stringContaining(READ_ONLY));
+        }
+        for (const menu of menus) {
+            await user.click(screen.getByRole('button', { name: menu.trigger }));
+            for (const name of menu.items) {
+                const item = screen.getByRole('menuitem', { name });
+                expect(item, name).toHaveAttribute('aria-disabled', 'true');
+                expect(item, name).toHaveAccessibleDescription(READ_ONLY);
+            }
+            await user.keyboard('{Escape}');
+        }
+        // Said once on the page as well as on each control.
+        expect(screen.getAllByText(READ_ONLY).some(element => element.tagName === 'P')).toBe(true);
+        expect(services.team.create).not.toHaveBeenCalled();
+        expect(services.gantt.previewSchedule).not.toHaveBeenCalled();
+        expect(services.tasks.runBulkOperation).not.toHaveBeenCalled();
+        expect(services.share.create).not.toHaveBeenCalled();
+    });
+
+    it.each(AREAS)('leaves the $area controls working in an editable session', async ({ entry, setup, buttons, fields = [], menus = [] }) => {
+        setup();
+        const { user } = renderAs(entry, editor);
+        for (const name of buttons) {
+            const button = await screen.findByRole('button', { name });
+            await waitFor(() => expect(button, name).toBeEnabled());
+            expect(button, name).not.toHaveAccessibleDescription(READ_ONLY);
+        }
+        for (const name of fields) expect(await screen.findByLabelText(name), String(name)).toBeEnabled();
+        for (const menu of menus) {
+            await user.click(screen.getByRole('button', { name: menu.trigger }));
+            for (const name of menu.items) expect(screen.getByRole('menuitem', { name }), name).not.toHaveAttribute('aria-disabled');
+            await user.keyboard('{Escape}');
+        }
+        expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    });
+
+    it.each([[observer, false], [editor, true]] as const)('opens the Connect an agent drawer from a link only in an editable session (%#)', async (identity, opens) => {
+        capacityWorkspace([capacityRow(1, 'human')]);
+        renderAs('/plan?step=team&project=1&iteration=1&connect=1', identity);
+        await screen.findByRole('button', { name: 'Add capacity' });
+        if (opens) expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toBeInTheDocument();
+        else expect(screen.queryByRole('dialog', { name: 'Connect an agent' })).not.toBeInTheDocument();
+    });
+
+    it('gives the reason in Russian', async () => {
+        await changeAppLanguage('ru');
+        try {
+            workWorkspace([]);
+            renderAs('/plan?step=work&project=1&iteration=1', observer);
+            const newTask = await screen.findByRole('button', { name: 'Новая задача' });
+            expect(newTask).toBeDisabled();
+            expect(newTask).toHaveAccessibleDescription('Этот сеанс только для чтения.');
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
+
+    it('keeps an existing share link readable but its refresh and revoke off', async () => {
+        services.iterations.getPlanningReadiness.mockResolvedValue(FIXTURES.sixOfSix);
+        services.share.getCurrent.mockResolvedValue({ id: 3, iteration_id: 1, public_id: 'abc', created_at: '2026-08-01T10:00:00Z' });
+        renderAs('/plan?step=review&project=1&iteration=1', observer);
+        expect(await screen.findByRole('button', { name: 'Copy link' })).toBeEnabled();
+        for (const name of ['Refresh snapshot', 'Revoke link']) {
+            const button = screen.getByRole('button', { name });
+            expect(button, name).toBeDisabled();
+            expect(button, name).toHaveAccessibleDescription(READ_ONLY);
+        }
+    });
+
+    it('lists every iteration but keeps Import, Edit and Delete off', async () => {
+        renderAs('/plan?project=1&iteration=1&panel=iterations', observer);
+        const drawer = await screen.findByRole('dialog', { name: /Iterations of|All iterations/ });
+        expect(await within(drawer).findByRole('button', { name: 'Open August plan' })).toBeEnabled();
+        expect(within(drawer).getByRole('button', { name: 'Export August plan' })).toBeEnabled();
+        for (const name of ['Import', 'Edit August plan', 'Delete August plan']) {
+            const button = within(drawer).getByRole('button', { name });
+            expect(button, name).toBeDisabled();
+            expect(button, name).toHaveAccessibleDescription(READ_ONLY);
+        }
     });
 });

@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { IdentityContext } from '../features/identity/identityContext';
 import NativeConnectionPage from './NativeConnectionPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../services/api', () => ({ default: service }));
@@ -110,5 +111,39 @@ describe('native connection consent', () => {
         await screen.findByText('Your device will sign in as Ada.');
         expect(screen.getByRole('checkbox')).not.toBeChecked();
         expect(screen.getByRole('button', { name: 'Approve connection' })).toBeDisabled();
+    });
+});
+
+describe('native connection consent in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const session = (access: 'observe' | 'full') => memberIdentity({ access, principal: { id: 1, kind: 'human', display_name: 'Sam' } });
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        service.get.mockResolvedValue({ data: { verification_code: 'ABCD-EFGH', expires_at: new Date(Date.now() + 5 * 60_000).toISOString(), approved: false } });
+        service.post.mockResolvedValue({ data: { approved: true } });
+    });
+
+    it('keeps Approve and Deny off and says why, even after the code is confirmed', async () => {
+        const { user } = renderWithProviders(<NativeConnectionPage />, { initialEntries: [`/mobile/connect?request=${request}`], identity: session('observe') });
+        await screen.findByText('ABCD-EFGH');
+        await user.click(screen.getByRole('checkbox'));
+        for (const name of ['Approve connection', 'Deny']) {
+            const button = screen.getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        expect(screen.getByText(READ_ONLY, { selector: 'p' })).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Deny' }));
+        expect(service.post).not.toHaveBeenCalled();
+    });
+
+    it('leaves both open in an editable session', async () => {
+        const { user } = renderWithProviders(<NativeConnectionPage />, { initialEntries: [`/mobile/connect?request=${request}`], identity: session('full') });
+        await screen.findByText('ABCD-EFGH');
+        await user.click(screen.getByRole('checkbox'));
+        expect(screen.getByRole('button', { name: 'Approve connection' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Deny' })).toBeEnabled();
+        expect(screen.queryByText(READ_ONLY)).toBeNull();
     });
 });

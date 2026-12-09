@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityContext } from '../../features/identity/identityContext';
 import { TaskDiscussion } from './TaskDiscussion';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const service = vi.hoisted(() => ({ list: vi.fn(), mentions: vi.fn(), save: vi.fn(), history: vi.fn(), subscription: vi.fn(), subscribe: vi.fn() }));
 vi.mock('../../services/discussionService', () => ({ discussionService: service }));
@@ -84,5 +85,51 @@ describe('task discussion', () => {
         expect(await screen.findByRole('button', { name: 'Edit' })).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'New comment' })).toBeInTheDocument();
         expect(service.subscription).not.toHaveBeenCalled();
+    });
+});
+
+describe('task discussion in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const session = (access: 'observe' | 'full') => memberIdentity({ access, principal: { id: 1, kind: 'human', display_name: 'Sam' }, projects: { '2': 'editor' } });
+    const render = (access: 'observe' | 'full') => renderWithProviders(
+        <TaskDiscussion taskId={42} draftKey={null} disabled={false} onDirty={vi.fn()} onPending={vi.fn()} />, { identity: session(access) });
+
+    beforeEach(() => {
+        sessionStorage.clear();
+        vi.resetAllMocks();
+        service.list.mockResolvedValue({ items: [comment()], has_more: false });
+        service.subscription.mockResolvedValue({ version: 0, enabled: true, events: ['discussion', 'mention'] });
+        service.mentions.mockResolvedValue({ items: [], has_more: false });
+        service.history.mockResolvedValue({ items: [], has_more: false });
+    });
+
+    it('reads the comments and history but disables writing, editing, removing and the notification choice, saying why', async () => {
+        const { user } = render('observe');
+        expect(await screen.findByText('Original question')).toBeInTheDocument();
+        for (const name of ['Edit', 'Remove', 'Post comment']) {
+            const button = screen.getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        const body = screen.getByRole('textbox', { name: 'New comment' });
+        expect(body).toBeDisabled();
+        expect(body).toHaveAccessibleDescription(READ_ONLY);
+        expect(screen.getByRole('textbox', { name: 'Mention a person: search by name' })).toBeDisabled();
+        const subscribe = await screen.findByRole('checkbox', { name: 'Follow this task' });
+        expect(subscribe).toBeDisabled();
+        expect(screen.getByRole('group', { name: 'Notifications' })).toHaveAccessibleDescription(READ_ONLY);
+        await user.click(subscribe);
+        expect(service.subscribe).not.toHaveBeenCalled();
+        expect(screen.getAllByRole('button', { name: /history/i })[0]).toBeEnabled();
+    });
+
+    it('leaves the same controls working in an editable session', async () => {
+        render('full');
+        expect(await screen.findByText('Original question')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Remove' })).toBeEnabled();
+        expect(screen.getByRole('textbox', { name: 'New comment' })).toBeEnabled();
+        expect(await screen.findByRole('checkbox', { name: 'Follow this task' })).toBeEnabled();
+        expect(screen.queryByText(READ_ONLY)).toBeNull();
     });
 });

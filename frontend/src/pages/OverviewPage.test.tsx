@@ -3,6 +3,7 @@ import { adminAccess, keylessReader } from '../test/adminAccessMock';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
+import { memberIdentity } from '../test/identityFixtures';
 import { expectPageChrome } from '../test/pageChrome';
 import { useScopeStore } from '../features/scope/scopeStore';
 import { useGetStartedVisibility } from '../features/firstRun/getStartedVisibility';
@@ -632,6 +633,28 @@ describe('Overview', () => {
         expect(await screen.findByRole('heading', { level: 2, name: i18n.t('overview.workNow') })).toBeInTheDocument();
         const header = screen.getByTestId('page-header');
         expect(within(header).getByRole('link', { name: i18n.t('tasks.newTask') })).toBeVisible();
+    });
+
+    it('offers New task as a disabled button that says why in a read-only session', async () => {
+        const { user } = renderWithProviders(<><OverviewPage /><LocationProbe /></>,
+            { initialEntries: ['/?project=1&iteration=12'], identity: memberIdentity({ access: 'observe' }) });
+        expect(await screen.findByRole('heading', { level: 2, name: i18n.t('overview.workNow') })).toBeInTheDocument();
+        const header = screen.getByTestId('page-header');
+        expect(within(header).queryByRole('link', { name: i18n.t('tasks.newTask') })).not.toBeInTheDocument();
+        const newTask = within(header).getByRole('button', { name: i18n.t('tasks.newTask') });
+        expect(newTask).toBeDisabled();
+        expect(newTask).toHaveAccessibleDescription(i18n.t('disabledReasons.readOnlySession'));
+        await user.click(newTask);
+        expect(searchOf().get('create')).toBeNull();
+    });
+
+    it('keeps New task a link in an editable session', async () => {
+        renderWithProviders(<><OverviewPage /><LocationProbe /></>,
+            { initialEntries: ['/?project=1&iteration=12'], identity: memberIdentity({ access: 'full' }) });
+        expect(await screen.findByRole('heading', { level: 2, name: i18n.t('overview.workNow') })).toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).getByRole('link', { name: i18n.t('tasks.newTask') }))
+            .toHaveAttribute('href', '/tasks?create=1&project=1&iteration=12');
+        expect(screen.queryByText(i18n.t('disabledReasons.readOnlySession'))).not.toBeInTheDocument();
     });
 
     it('opens New task on the Backlog as a backlog task of the scope project, with no iteration', async () => {

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Bot, User } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { Modal } from '../common/Modal';
 import { QueryErrorState } from '../feedback/QueryState';
 import { teamService } from '../../services/teamService';
@@ -11,7 +12,10 @@ import type { TeamMember } from '../../types/team';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { addCapacityRows, refreshCapacity } from './capacityMutations';
 
-export const PlanQuickAddCapacity = ({ iteration, members, primary = true }: { iteration: Iteration; members: TeamMember[]; primary?: boolean }) => {
+/** Adds capacity rows for existing profiles. `disabledReason` (such as a read-only session's) turns the button off and says why. */
+export const PlanQuickAddCapacity = ({ iteration, members, primary = true, disabledReason }: {
+    iteration: Iteration; members: TeamMember[]; primary?: boolean; disabledReason?: string | null;
+}) => {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [open, setOpen] = useState(false);
@@ -36,7 +40,9 @@ export const PlanQuickAddCapacity = ({ iteration, members, primary = true }: { i
     });
     const close = () => { if (!add.isPending) setOpen(false); };
     return <>
-        <Button variant={primary ? 'primary' : 'secondary'} onClick={() => { setOpen(true); setSelected([]); add.reset(); }}>{t('plan.quickCapacity.add')}</Button>
+        <DisabledControl reason={disabledReason}>
+            {props => <Button {...props} variant={primary ? 'primary' : 'secondary'} onClick={() => { setOpen(true); setSelected([]); add.reset(); }}>{t('plan.quickCapacity.add')}</Button>}
+        </DisabledControl>
         {open && <Modal open title={t('plan.quickCapacity.add')} onClose={close} closeLabel={t('actions.close')} closeDisabled={add.isPending}
             footer={<div className="flex justify-end gap-2">
                 <Button variant="secondary" onClick={close} disabled={add.isPending}>{t('actions.cancel')}</Button>

@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { ProjectTaskTree } from './ProjectTaskTree';
 import { GuardedTaskDrawer } from '../tasks/GuardedTaskDrawer';
 import type { Task, TaskDisplayedState } from '../../types/task';
@@ -27,6 +29,7 @@ export const ProjectTasksTab = ({ tasks, summary, projectId: numericProjectId, i
     const navigate = useNavigate();
     const scopeLink = useScopeLink();
     const [newBacklogTask, setNewBacklogTask] = useState(false);
+    const readOnly = useReadOnly();
     const PROJECT_TASK_PREVIEW = 10;
     const statusCounts = summary?.status_counts || {};
     // The first ten root tasks, grouped by status in working order; the rest open in Tasks.
@@ -43,13 +46,15 @@ export const ProjectTasksTab = ({ tasks, summary, projectId: numericProjectId, i
             count={<span className="text-xs text-content-secondary">· {tasks.length} {t('surfaces.projectDetail.rootTasks')}</span>}
             actions={(
                 <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" size="sm" onClick={() => setNewBacklogTask(true)}>{t('projectTabs.newTask')}</Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" size="sm" onClick={() => setNewBacklogTask(true)}>{t('projectTabs.newTask')}</Button>}
+                    </DisabledControl>
                     <Button variant="secondary" size="sm" onClick={() => navigate(scopeLink(`/tasks?layout=list&project=${numericProjectId}`, { project: numericProjectId }))}>{t('projectTabs.openTasks')}</Button>
                 </div>
             )}
         >
 
-            {newBacklogTask && <GuardedTaskDrawer title={t('projectTabs.newTask')} closeLabel={t('common.close')}
+            {newBacklogTask && !readOnly.readOnly && <GuardedTaskDrawer title={t('projectTabs.newTask')} closeLabel={t('common.close')}
                 iterationId={null} parentProjectId={numericProjectId} onClose={() => setNewBacklogTask(false)} />}
             <StatusSegmentStrip
                 className="mb-4"
@@ -71,10 +76,12 @@ export const ProjectTasksTab = ({ tasks, summary, projectId: numericProjectId, i
                     title={t('surfaces.projectDetail.noTasksLinkedYet')}
                     actions={(
                         <>
-                            <Button size="sm" variant="secondary" onClick={() => setNewBacklogTask(true)}>
-                                <Plus className="mr-1.5 h-3.5 w-3.5" />
-                                {t('surfaces.projectDetail.createTask')}
-                            </Button>
+                            <DisabledControl reason={readOnly.reason}>
+                                {props => <Button {...props} size="sm" variant="secondary" onClick={() => setNewBacklogTask(true)}>
+                                    <Plus className="mr-1.5 h-3.5 w-3.5" />
+                                    {t('surfaces.projectDetail.createTask')}
+                                </Button>}
+                            </DisabledControl>
                             <Button size="sm" variant="outline" onClick={() => navigate('/triage')}>
                                 {t('surfaces.projectDetail.pullFromTriage')}
                             </Button>

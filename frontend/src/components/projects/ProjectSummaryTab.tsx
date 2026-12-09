@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import i18n from '../../i18n/i18n';
 import type { Project } from '../../types/project';
 
@@ -31,6 +33,7 @@ export const ProjectSummaryTab = ({ project, summary, updates: projectUpdates, m
     milestones: ComponentProps<typeof MilestonesSection>; onPostUpdate: () => void;
 }) => {
     const { t } = useTranslation();
+    const readOnlyReason = useReadOnly().reason;
     const metricScope = { project_id: project.id };
     const latestUpdate = summary?.latest_update ?? projectUpdates[0] ?? null;
     const latestUpdateAge = summary?.latest_update
@@ -106,10 +109,12 @@ export const ProjectSummaryTab = ({ project, summary, updates: projectUpdates, m
                         <InlineEmptyState
                             title={t('surfaces.projectDetail.noProjectUpdatesYet')}
                             actions={(
-                                <Button size="sm" variant="secondary" onClick={onPostUpdate}>
-                                    <Send className="mr-1.5 h-3.5 w-3.5" />
-                                    {t('surfaces.projectDetail.postFirstUpdate')}
-                                </Button>
+                                <DisabledControl reason={readOnlyReason}>
+                                    {props => <Button {...props} size="sm" variant="secondary" onClick={onPostUpdate}>
+                                        <Send className="mr-1.5 h-3.5 w-3.5" />
+                                        {t('surfaces.projectDetail.postFirstUpdate')}
+                                    </Button>}
+                                </DisabledControl>
                             )}
                         />
                     )}

@@ -10,6 +10,7 @@ import type {
 } from '../../types/triage';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { QueryErrorState } from '../feedback/QueryState';
 
 import { formatSuggestionScore, t } from './triageUtils';
@@ -22,6 +23,8 @@ interface DuplicateSuggestionsPanelProps {
     projectsById: Record<number, string>;
     iterationsById: Record<number, string>;
     onMarkSuggestion: (suggestion: TriageDuplicateSuggestion) => void;
+    /** Why marking a duplicate is off (a read-only session); each Mark button says it. */
+    readOnlyReason?: string | null;
 }
 
 export const DuplicateSuggestionsPanel = ({
@@ -33,6 +36,7 @@ export const DuplicateSuggestionsPanel = ({
     projectsById,
     iterationsById,
     onMarkSuggestion,
+    readOnlyReason,
 }: DuplicateSuggestionsPanelProps) => {
     const triageSuggestions = suggestions?.triage_items ?? [];
     const taskSuggestions = suggestions?.tasks ?? [];
@@ -65,6 +69,7 @@ export const DuplicateSuggestionsPanel = ({
                 projectsById={projectsById}
                 iterationsById={iterationsById}
                 onMarkSuggestion={onMarkSuggestion}
+                readOnlyReason={readOnlyReason}
             />
             <DuplicateSuggestionGroup
                 title={t('surfaces.triagePage.tasks')}
@@ -72,6 +77,7 @@ export const DuplicateSuggestionsPanel = ({
                 projectsById={projectsById}
                 iterationsById={iterationsById}
                 onMarkSuggestion={onMarkSuggestion}
+                readOnlyReason={readOnlyReason}
             />
         </section>
     );
@@ -83,6 +89,7 @@ interface DuplicateSuggestionGroupProps {
     projectsById: Record<number, string>;
     iterationsById: Record<number, string>;
     onMarkSuggestion: (suggestion: TriageDuplicateSuggestion) => void;
+    readOnlyReason?: string | null;
 }
 
 const DuplicateSuggestionGroup = ({
@@ -91,6 +98,7 @@ const DuplicateSuggestionGroup = ({
     projectsById,
     iterationsById,
     onMarkSuggestion,
+    readOnlyReason,
 }: DuplicateSuggestionGroupProps) => {
     if (suggestions.length === 0) {
         return null;
@@ -116,10 +124,14 @@ const DuplicateSuggestionGroup = ({
                                     {project ? ` / ${project}` : ''}
                                 </p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={() => onMarkSuggestion(suggestion)}>
-                                <CopyCheck className="mr-1 h-4 w-4" />
-                                {t('surfaces.triagePage.mark')}
-                            </Button>
+                            <DisabledControl reason={readOnlyReason} className="shrink-0">
+                                {props => (
+                                    <Button {...props} size="sm" variant="outline" onClick={() => onMarkSuggestion(suggestion)}>
+                                        <CopyCheck className="mr-1 h-4 w-4" />
+                                        {t('surfaces.triagePage.mark')}
+                                    </Button>
+                                )}
+                            </DisabledControl>
                         </div>
                         {suggestion.signals.length > 0 && (
                             <div className="mt-2 flex flex-wrap gap-1">
@@ -146,6 +158,8 @@ interface ClassificationPanelProps {
     onClassify: () => void;
     isClassifying: boolean;
     classifyError: string | null;
+    /** Why classifying is off (a read-only session: it records a suggestion); the Classify button says it. */
+    readOnlyReason?: string | null;
 }
 
 export const ClassificationPanel = ({
@@ -157,6 +171,7 @@ export const ClassificationPanel = ({
     onClassify,
     isClassifying,
     classifyError,
+    readOnlyReason,
 }: ClassificationPanelProps) => {
     const latest = suggestions?.[0] ?? null;
     const earlierCount = Math.max(0, (suggestions?.length ?? 0) - 1);
@@ -169,10 +184,14 @@ export const ClassificationPanel = ({
                 </h3>
                 <div className="flex items-center gap-2">
                     {isLoading && <Loader2 className="h-4 w-4 animate-spin text-content-tertiary" />}
-                    <Button size="sm" variant="secondary" onClick={onClassify} isLoading={isClassifying}>
-                        <Sparkles className="mr-1 h-4 w-4" />
-                        {t('surfaces.triagePage.classify')}
-                    </Button>
+                    <DisabledControl reason={readOnlyReason}>
+                        {props => (
+                            <Button {...props} size="sm" variant="secondary" onClick={onClassify} isLoading={isClassifying}>
+                                <Sparkles className="mr-1 h-4 w-4" />
+                                {t('surfaces.triagePage.classify')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 </div>
             </div>
 

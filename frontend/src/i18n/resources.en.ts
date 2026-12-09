@@ -1371,6 +1371,7 @@ export const englishResources = {
                 previewFirst: 'Preview the file before importing it.',
                 validateFirst: 'Validate the manifest first; a plan needs a valid one.',
                 fixManifest: 'Fix the manifest problems below, then validate again.',
+                readOnlySession: 'This session is read-only.',
             },
             quickCapture: {
                 taskLabel: 'Quick add a task',

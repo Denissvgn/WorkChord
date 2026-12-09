@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus } from '../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../types/team';
 import { grantTestAdmin, revokeTestAdmin, testAdminIdentity } from '../test/adminSession';
-import { localIdentity } from '../test/identityFixtures';
+import { localIdentity, memberIdentity } from '../test/identityFixtures';
 import { identityService } from '../features/identity/identityService';
 import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
 import { CONTACT_WINDOW_MS } from '../components/team/directoryModel';
@@ -485,6 +485,34 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('button', { name: 'Add person or agent' }));
         expect(await screen.findByRole('dialog', { name: 'Add person' })).toBeVisible();
+    });
+
+    it.each([['observe', true], ['full', false]] as const)('in a session with %s access, adding a person and changing a profile are off with the reason: %s', async (access, off) => {
+        const READ_ONLY = 'This session is read-only.';
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team'], identity: memberIdentity({ access }) });
+        await screen.findByRole('button', { name: 'Open Ada Lovelace' });
+        const add = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Add person or agent' });
+        await user.click(screen.getByRole('button', { name: 'Open Ada Lovelace' }));
+        const drawer = await screen.findByRole('dialog', { name: 'Ada Lovelace' });
+        await waitFor(() => expect(within(drawer).getByLabelText('Display name')).toHaveValue('Ada Lovelace'));
+        const save = within(drawer).getByRole('button', { name: 'Save' });
+        const remove = within(drawer).getByRole('button', { name: 'Delete' });
+        const addSkill = within(drawer).getByRole('button', { name: 'Add capability' });
+        if (off) {
+            for (const button of [add, save, remove, addSkill]) {
+                expect(button).toBeDisabled();
+                expect(button).toHaveAccessibleDescription(READ_ONLY);
+            }
+            expect(within(drawer).getByLabelText('Display name')).toBeDisabled();
+            expect(within(drawer).getByRole('button', { name: 'Edit Cryptography' })).toBeDisabled();
+            expect(within(drawer).getAllByText(READ_ONLY).some(element => element.tagName === 'P')).toBe(true);
+            await user.click(save);
+            expect(screen.getByRole('dialog', { name: 'Ada Lovelace' })).toBeInTheDocument();
+        } else {
+            for (const button of [add, save, remove, addSkill]) expect(button).toBeEnabled();
+            expect(within(drawer).getByLabelText('Display name')).toBeEnabled();
+            expect(within(drawer).queryByText(READ_ONLY)).not.toBeInTheDocument();
+        }
     });
 
     it('lists an agent that has no profile yet', async () => {

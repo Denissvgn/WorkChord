@@ -54,6 +54,8 @@ import { GuardedTaskDrawer } from '../components/tasks/GuardedTaskDrawer';
 import { TaskEditorDrawer } from '../components/tasks/TaskEditorDrawer';
 import { TASK_FIELD_PARAM } from '../components/tasks/taskStateChip';
 import { QuickCapture } from '../components/tasks/QuickCapture';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { ImportTasksModal } from '../components/tasks/ImportTasksModal';
 import { TaskFiltersBar } from '../components/tasks/TaskFiltersBar';
 import { TaskTextEditorModal } from '../components/tasks/TaskTextEditorModal';
@@ -196,8 +198,11 @@ const TasksPage = () => {
     // On the Backlog a new task goes to the scope's project with no iteration; All projects names no project.
     const backlogProjectId = isBacklogView && typeof project === 'number' ? project : null;
     const canCreateTask = isBacklogView ? backlogProjectId !== null : selectedIterationId > 0;
-    const isCreateModalOpen = requestedTaskId === null
+    const readOnly = useReadOnly();
+    // A read-only session never gets the create form, not even from a link (?create=1): the page says why instead.
+    const isCreateModalOpen = requestedTaskId === null && !readOnly.readOnly
         && (isCreating || (createTaskRequested && canCreateTask));
+    const createRefused = readOnly.readOnly && requestedTaskId === null && createTaskRequested;
     const queryClient = useQueryClient();
     const { t } = useTranslation();
     const activeFilterCount = countActiveFilters(filters);
@@ -473,19 +478,24 @@ const TasksPage = () => {
         updateSearchParams(next => writeViewToSearchParams(next, requestedSavedView));
     }, [requestedSavedView, requestedSavedViewId, searchParams, updateSearchParams]);
 
+    const createRefusedNote = createRefused && <p role="status" className="tasks-view-state">{readOnly.reason}</p>;
     const header = (title: ReactNode, ready: boolean) => {
         const { modified, canMutateSelected, selectedView, statusMessage, statusIsError } = savedViewManager;
         const secondaryAction = ready && modified
             ? (canMutateSelected
                 ? (
-                    <Button variant="secondary" onClick={() => void savedViewManager.saveChanges()} isLoading={savedViewManager.isSaving}>
-                        {t('teamwork.saveChanges')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" onClick={() => void savedViewManager.saveChanges()} isLoading={savedViewManager.isSaving}>
+                            {t('teamwork.saveChanges')}
+                        </Button>}
+                    </DisabledControl>
                 )
                 : (
-                    <Button variant="secondary" onClick={savedViewManager.openSaveAs}>
-                        {t('teamwork.saveAs')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" onClick={savedViewManager.openSaveAs}>
+                            {t('teamwork.saveAs')}
+                        </Button>}
+                    </DisabledControl>
                 ))
             : undefined;
         // A failed save is shown on its own line, so the Modified view notice never hides it.
@@ -499,8 +509,8 @@ const TasksPage = () => {
         const statusNote = statusMessage && (statusIsError
             ? <p role="alert" className="tasks-view-state is-error">{statusMessage}</p>
             : !modifiedNotice && <p role="status" className="tasks-view-state">{statusMessage}</p>);
-        const meta = modifiedNotice || statusNote
-            ? <>{modifiedNotice}{statusNote}</>
+        const meta = modifiedNotice || statusNote || createRefusedNote
+            ? <>{createRefusedNote}{modifiedNotice}{statusNote}</>
             : undefined;
         return (
             <PageHeader
@@ -508,16 +518,20 @@ const TasksPage = () => {
                 purpose={t('tasks.description')}
                 meta={meta}
                 primaryAction={(
-                    <Button
-                        ref={newTaskButtonRef}
-                        className="tasks-primary-action"
-                        onClick={() => setIsCreating(true)}
-                        // Stays enabled while the drawer is open, so closing the drawer can return focus to it.
-                        disabled={!ready || !canCreateTask}
-                    >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        {t('tasks.newTask')}
-                    </Button>
+                    // Stays enabled while the drawer is open, so closing the drawer can return focus to it.
+                    <DisabledControl reason={readOnly.reason} disabled={!ready || !canCreateTask}>
+                        {props => (
+                            <Button
+                                {...props}
+                                ref={newTaskButtonRef}
+                                className="tasks-primary-action"
+                                onClick={() => setIsCreating(true)}
+                            >
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                {t('tasks.newTask')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 )}
                 secondaryActions={secondaryAction}
                 overflowItems={[
@@ -526,12 +540,14 @@ const TasksPage = () => {
                         icon: <Upload className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => setIsImporting(true),
                         disabled: !ready || selectedIterationId === 0,
+                        disabledReason: readOnly.reason,
                     },
                     {
                         label: t('taskFilters.textMode'),
                         icon: <FileText className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => setIsTextEditorOpen(true),
                         disabled: !ready || selectedIterationId === 0,
+                        disabledReason: readOnly.reason,
                     },
                     {
                         label: t('actions.enterFullScreen'),
@@ -583,6 +599,7 @@ const TasksPage = () => {
         return <PageLayout>
             {/* Leaving the backlog changes only the scope, so it replaces this entry; Iterations is a new page. */}
             <PageHeader title={t('tasks.title')} purpose={t('teamwork.backlogHelp')}
+                meta={createRefusedNote || undefined}
                 secondaryActions={beforeFirstProject ? undefined : <ButtonLink variant="secondary" replace={iterationTasksScope !== undefined} to={iterationTasksScope ? scopeLink('/tasks', iterationTasksScope) : scopeLink(firstRunPlanHref('iteration'))}>{t(iterations?.length ? 'teamwork.iterationTasks' : 'firstRun.steps.iteration.title')}</ButtonLink>} />
             <PageToolbar compact label={t('tasks.toolbar')} viewSwitch={viewSwitch} />
             {beforeFirstProject ? (
@@ -618,7 +635,7 @@ const TasksPage = () => {
                     returnActionRef={overviewReturnActionRef}
                 />
                 <div className="tasks-workbench-header-wrap shrink-0">
-                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} />, true)}
+                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} readOnlyReason={readOnly.reason} />, true)}
                 </div>
 
                 <div ref={toolbarRef} className="tasks-toolbar-wrap shrink-0">
@@ -752,6 +769,7 @@ const TasksPage = () => {
                                         selectionBarHost={selectionBarHost}
                                         leadingRow={(
                                             <QuickCapture listRow target={{ kind: 'task', iterationId: selectedIterationId }}
+                                                disabledReason={readOnly.reason}
                                                 onExpand={title => { setCreateTitle(title); setIsCreating(true); }} />
                                         )}
                                         hasActiveFilters={listHasActiveFilters}

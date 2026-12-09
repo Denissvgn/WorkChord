@@ -37,6 +37,7 @@ import { iterationService } from '../../services/iterationService';
 import { useSetWorkScope } from '../../features/scope/useWorkScope';
 import type { ScopeProject, ScopeIteration } from '../../features/scope/workScope';
 import { useLinkScope, useScopeLink } from '../../features/scope/useScopeLink';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import { Button } from '../../components/common/Button';
 type CommandGroup = 'results' | 'tasks' | 'current' | 'navigate' | 'suggested';
@@ -54,6 +55,8 @@ interface CommandAction {
     picker?: 'project' | 'iteration';
     project?: ScopeProject;
     iteration?: ScopeIteration;
+    /** Why the command cannot run here, such as a read-only session: it stays listed, says it, and does nothing. */
+    disabledReason?: string | null;
 }
 
 // Destinations that keep their established command ids (recent commands and suggestions refer to them) and wording.
@@ -172,6 +175,8 @@ export const CommandMenu = () => {
         setEnabled: setSingleKeyShortcutsEnabled,
     } = useSingleKeyShortcutPreference();
     const inTasksWorkspace = isTasksWorkspacePath(location.pathname);
+    // New task opens a form that saves; a read-only session sees it off with the reason, by click or by N.
+    const readOnlyReason = useReadOnly().reason;
     const taskParams = inTasksWorkspace
         ? new URLSearchParams(location.search)
         : null;
@@ -189,6 +194,7 @@ export const CommandMenu = () => {
             shortcut: 'N',
             ariaShortcut: 'N',
             to: withTaskCommand(location, 'create', '1'),
+            disabledReason: readOnlyReason,
         },
         {
             id: 'task-filters',
@@ -272,7 +278,7 @@ export const CommandMenu = () => {
             label: t(kind === 'project' ? 'commandMenu.switchProject' : 'commandMenu.switchIteration'),
             description: t('commandMenu.chooseScope'), icon: ArrowUpDown, to: '', picker: kind,
         })),
-    ], [isBoardView, isTaskFullscreen, location, t]);
+    ], [isBoardView, isTaskFullscreen, location, t, readOnlyReason]);
 
     const contextualCommands = useMemo<CommandAction[]>(() => {
         const isWorkspaceHome = location.pathname === currentWorkspace.defaultPath;
@@ -458,6 +464,7 @@ export const CommandMenu = () => {
     }, []);
 
     const runCommand = (command: CommandAction) => {
+        if (command.disabledReason) return;
         if (command.picker) {
             setPicker(command.picker);
             setQuery('');
@@ -513,6 +520,7 @@ export const CommandMenu = () => {
             const command = commands.find(item => item.shortcut === shortcut);
             if (!command) return;
             event.preventDefault();
+            if (command.disabledReason) return;
             rememberCommand(command.id);
             navigate(scopeLink(command.to));
         };
@@ -683,6 +691,8 @@ export const CommandMenu = () => {
                                                 className="command-menu-item"
                                                 data-active={active || undefined}
                                                 aria-selected={active}
+                                                aria-disabled={command.disabledReason ? true : undefined}
+                                                title={command.disabledReason ?? undefined}
                                                 aria-keyshortcuts={
                                                     singleKeyShortcutsEnabled
                                                         ? command.ariaShortcut
@@ -696,7 +706,7 @@ export const CommandMenu = () => {
                                                 </span>
                                                 <span className="command-menu-item-copy">
                                                     <strong>{command.label}</strong>
-                                                    <span>{command.description}</span>
+                                                    <span>{command.disabledReason ?? command.description}</span>
                                                 </span>
                                                 {singleKeyShortcutsEnabled && command.shortcut && (
                                                     <kbd aria-hidden="true">{command.shortcut}</kbd>

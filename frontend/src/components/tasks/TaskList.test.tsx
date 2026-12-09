@@ -8,6 +8,7 @@ import { TaskList } from './TaskList';
 import { taskDetailResponse } from '../../test/fixtures/taskDetail';
 import type { TaskFilters } from './TaskFiltersBar';
 import { changeAppLanguage } from '../../i18n/i18n';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const taskServiceMock = vi.hoisted(() => ({
     getByIteration: vi.fn(),
@@ -646,5 +647,96 @@ describe('TaskList empty states', () => {
         expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'New task' }));
         expect(onCreateTask).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('TaskList in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const observer = memberIdentity({ access: 'observe', projects: {} });
+    const editor = memberIdentity({ access: 'full' });
+
+    beforeEach(() => {
+        Object.values(taskServiceMock).forEach(mock => mock.mockReset());
+        teamMock.getByIteration.mockResolvedValue([{ id: 5, name: 'Ada' }]);
+        taskServiceMock.getDetail.mockImplementation(async (id: number) => taskDetailResponse({ ...task(id), status: 'resolved' }, null));
+        labelServiceMock.getGroups.mockReset();
+        labelServiceMock.getGroups.mockResolvedValue([]);
+        taskServiceMock.getByIteration.mockResolvedValue([task(1), task(2)]);
+    });
+
+    it('disables the status, assignee and selection controls of each row and says why', async () => {
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />, { identity: observer });
+        await screen.findByRole('button', { name: 'Task 1' });
+
+        const status = screen.getByRole('button', { name: 'Status: Planned: Task 1' });
+        expect(status).toBeDisabled();
+        expect(status).toHaveAccessibleDescription(READ_ONLY);
+        expect(status).not.toHaveAttribute('aria-haspopup');
+        const assignee = await screen.findByRole('combobox', { name: 'Assignee: Task 1' });
+        expect(assignee).toBeDisabled();
+        expect(assignee).toHaveAccessibleDescription(READ_ONLY);
+        const select = screen.getByRole('checkbox', { name: 'Select: Task 1' });
+        expect(select).toBeDisabled();
+        expect(select).toHaveAccessibleDescription(READ_ONLY);
+
+        await user.click(status);
+        await user.click(select);
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Selected tasks/)).not.toBeInTheDocument();
+        expect(taskServiceMock.changeStatus).not.toHaveBeenCalled();
+        expect(taskServiceMock.update).not.toHaveBeenCalled();
+    });
+
+    it('keeps the row menu readable but disables its changes with the reason', async () => {
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="priority" />, { identity: observer });
+        await screen.findByRole('button', { name: 'Task 1' });
+        hover(rowOf('Task 1'));
+        await user.click(screen.getByRole('button', { name: 'Actions for Task 1' }));
+
+        for (const name of ['Edit task', 'Add subtask', 'Delete']) {
+            const item = screen.getByRole('menuitem', { name });
+            expect(item).toHaveAttribute('aria-disabled', 'true');
+            expect(item).toHaveAccessibleDescription(READ_ONLY);
+        }
+        expect(screen.getByRole('menuitem', { name: /Details/ })).not.toHaveAttribute('aria-disabled');
+        await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(taskServiceMock.delete).not.toHaveBeenCalled();
+    });
+
+    it('shows the manual order with a disabled drag handle', async () => {
+        renderWithProviders(<TaskList iterationId={1} sortKey="sort_order" />, { identity: observer });
+        await screen.findByRole('button', { name: 'Task 1' });
+        hover(rowOf('Task 1'));
+        const handle = screen.getByRole('button', { name: 'Drag: Task 1' });
+        expect(handle).toBeDisabled();
+        expect(handle).toHaveAccessibleDescription(READ_ONLY);
+    });
+
+    it('does not preselect work for a bulk hand-off', async () => {
+        renderWithProviders(<TaskList iterationId={1} sortKey="priority" requestedMode="bulk" preselectAllInBulk />, { identity: observer });
+        await screen.findByRole('button', { name: 'Task 1' });
+        expect(screen.queryByText(/Selected tasks/)).not.toBeInTheDocument();
+    });
+
+    it('leaves every inline control working in an editable session', async () => {
+        taskServiceMock.changeStatus.mockResolvedValue({ ...task(1), status: 'active' });
+        const { user } = renderWithProviders(<TaskList iterationId={1} sortKey="sort_order" />, { identity: editor });
+        await screen.findByRole('button', { name: 'Task 1' });
+
+        expect(await screen.findByRole('combobox', { name: 'Assignee: Task 1' })).toBeEnabled();
+        const select = screen.getByRole('checkbox', { name: 'Select: Task 1' });
+        expect(select).toBeEnabled();
+        expect(select).not.toHaveAccessibleDescription(READ_ONLY);
+        hover(rowOf('Task 1'));
+        expect(screen.getByRole('button', { name: 'Drag: Task 1' })).toBeEnabled();
+        await user.click(screen.getByRole('button', { name: 'Actions for Task 1' }));
+        for (const name of ['Add subtask', 'Delete']) expect(screen.getByRole('menuitem', { name })).not.toHaveAttribute('aria-disabled');
+        await user.keyboard('{Escape}');
+        const status = screen.getByRole('button', { name: 'Status: Planned: Task 1' });
+        expect(status).toBeEnabled();
+        await user.click(status);
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+        expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
     });
 });

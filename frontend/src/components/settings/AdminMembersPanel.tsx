@@ -8,6 +8,8 @@ import { identityService } from '../../features/identity/identityService';
 import type { WorkspacePrincipal, WorkspaceRole } from '../../features/identity/identityService';
 import { getApiErrorMessage, normalizeApiError } from '../../utils/apiError';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { Modal } from '../common/Modal';
 import { Select } from '../common/Select';
 import { Textarea } from '../common/Textarea';
@@ -34,6 +36,8 @@ export const AdminMembersPanel = () => {
     const queryClient = useQueryClient();
     const ids = useId();
     const owner = identity?.principal?.kind === 'human' && identity.workspace_role === 'owner';
+    // An owner reading through a read-only session sees the members but changes no one's access.
+    const readOnly = useReadOnly();
     const operator = identity?.principal?.kind === 'human' && identity.workspace_role === 'operator';
     const [choices, setChoices] = useState<Record<number, GrantableRole | ''>>({});
     const [change, setChange] = useState<Change | null>(null);
@@ -110,14 +114,17 @@ export const AdminMembersPanel = () => {
                                         label={t('adminView.members.newAccess')}
                                         aria-label={`${t('adminView.members.newAccess')}: ${person.display_name}`}
                                         value={choice}
+                                        disabled={readOnly.readOnly}
                                         onChange={event => setChoices(current => ({ ...current, [person.id]: event.target.value as GrantableRole | '' }))}
                                     >
                                         <option value="">{t('adminView.members.chooseAccess')}</option>
                                         {transitionsFrom(person.workspace_role).map(role => <option key={role} value={role}>{t(`adminView.members.roles.${role}`)}</option>)}
                                     </Select>
-                                    <Button type="button" variant="secondary" disabled={!choice}
-                                        aria-label={`${t('adminView.members.change')}: ${person.display_name}`}
-                                        onClick={() => choice && open(person, choice)}>{t('adminView.members.change')}</Button>
+                                    <DisabledControl reason={readOnly.reason} disabled={!choice}>
+                                        {props => <Button {...props} type="button" variant="secondary"
+                                            aria-label={`${t('adminView.members.change')}: ${person.display_name}`}
+                                            onClick={() => choice && open(person, choice)}>{t('adminView.members.change')}</Button>}
+                                    </DisabledControl>
                                 </div>
                             </li>;
                         })}

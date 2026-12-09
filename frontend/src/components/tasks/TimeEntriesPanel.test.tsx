@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityContext } from '../../features/identity/identityContext';
 import { TimeEntriesPanel } from './TimeEntriesPanel';
+import { memberIdentity } from '../../test/identityFixtures';
 
 import { Button } from '../../components/common/Button';
 const service = vi.hoisted(() => ({ capabilities: vi.fn(), list: vi.fn(), create: vi.fn(), correct: vi.fn(), void: vi.fn(), get: vi.fn(), history: vi.fn() }));
@@ -125,4 +126,25 @@ it('keeps standalone draft keys compatible with principal-scoped account cleanup
     const keys = Object.keys(sessionStorage);
     expect(keys).toHaveLength(1);
     expect(keys[0].startsWith('workchord-draft:1:')).toBe(true);
+});
+it.each([['observe', true], ['full', false]] as const)('in a session with %s access, recording and correcting time is off with the reason: %s', async (access, off) => {
+    const { user } = renderWithProviders(<TimeEntriesPanel projectId={2} taskId={42} draftKey={null} onDirty={vi.fn()} onPending={vi.fn()} />,
+        { identity: memberIdentity({ access, principal: { id: 1, kind: 'human', display_name: 'Sam' }, projects: { '2': 'manager' } }) });
+    await user.click(await screen.findByRole('button', { name: 'Time entries' }));
+    expect(await screen.findByText('Private saved note')).toBeInTheDocument();
+    const minutes = screen.getByRole('spinbutton', { name: 'Minutes' });
+    const correct = screen.getByRole('button', { name: 'Correct entry' });
+    if (off) {
+        expect(minutes).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Record time' })).toBeDisabled();
+        expect(correct).toBeDisabled();
+        expect(correct).toHaveAccessibleDescription('This session is read-only.');
+        expect(minutes.closest('fieldset')).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(correct);
+        expect(service.create).not.toHaveBeenCalled();
+    } else {
+        expect(minutes).toBeEnabled();
+        expect(correct).toBeEnabled();
+        expect(screen.queryByText('This session is read-only.')).toBeNull();
+    }
 });

@@ -12,6 +12,7 @@ import clsx from 'clsx';
 import { RequestSourceLinksPanel } from '../requestSources/RequestSourceLinksPanel';
 import { formatDateTime } from '../../utils/formatDate';
 import { useProjectEditAccess } from '../../features/identity/useProjectEditAccess';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import { Button } from '../../components/common/Button';
 const t = i18n.t.bind(i18n);
@@ -142,6 +143,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
     const [refreshingLinkId, setRefreshingLinkId] = useState<number | null>(null);
     const queryClient = useQueryClient();
     const { canEdit } = useProjectEditAccess(task.project_id);
+    const readOnly = useReadOnly();
 
     // feedback-policy: query loading,error,retry,empty - explicit history loading and retry.
     const timelineQuery = useInfiniteQuery({
@@ -294,6 +296,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                     title={t('surfaces.taskTimeline.requestSources')}
                     compact
                     onChanged={handleRequestLinksChanged}
+                    readOnlyReason={readOnly.reason}
                 />
 
                 <div className="rounded-md border border-border bg-surface-card p-3">

@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
 import { projectService } from '../../services/projectService';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { GuardedTaskDrawer } from './GuardedTaskDrawer';
 import { useLinkScope, useScopeLink } from '../../features/scope/useScopeLink';
@@ -27,6 +29,7 @@ export const BacklogPanel = () => {
     const { setProject } = useSetWorkScope();
     const chooseProject = (value: string) => setProject(value ? Number(value) : 'all');
     const [creating, setCreating] = useState(false);
+    const readOnly = useReadOnly();
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
     const projects = useQuery({ queryKey: ['projects'], queryFn: projectService.getAll });
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
@@ -38,7 +41,9 @@ export const BacklogPanel = () => {
         <div className="flex flex-wrap items-end gap-3"><div className="min-w-0 flex-1"><label className="field-lbl" htmlFor={`${id}-project`}>{t('teamwork.project')}</label>
             <Select id={`${id}-project`} className="input w-full" value={projectId ?? ''} onChange={event => chooseProject(event.target.value)}>
                 <option value="">{t('teamwork.allProjects')}</option>{projects.data?.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-            </Select></div><Button disabled={!projectId || !projects.data?.some(project => project.id === projectId)} onClick={() => setCreating(true)}>{t('teamwork.captureTask')}</Button></div>
+            </Select></div><DisabledControl reason={readOnly.reason} disabled={!projectId || !projects.data?.some(project => project.id === projectId)}>
+                {props => <Button {...props} onClick={() => setCreating(true)}>{t('teamwork.captureTask')}</Button>}
+            </DisabledControl></div>
         {!projectId && <p className="text-sm text-content-secondary">{t('teamwork.chooseProject')}</p>}
         {projects.isLoading && <p role="status">{t('common.loading')}</p>}
         {projects.isError && <QueryErrorState error={projects.error} fallback={t('teamwork.loadFailed')} onRetry={() => void projects.refetch()} />}
@@ -51,7 +56,7 @@ export const BacklogPanel = () => {
         })}</ul>
         {tasks.isSuccess && tasks.data.pages.every(page => page.items.length === 0) && <p className="text-sm text-content-secondary">{t('teamwork.emptyBacklog')}</p>}
         {tasks.hasNextPage && <Button variant="secondary" disabled={tasks.isFetchingNextPage} onClick={() => void tasks.fetchNextPage()}>{t('teamwork.loadMore')}</Button>}
-        {creating && projectId && <GuardedTaskDrawer title={t('teamwork.captureTask')} closeLabel={t('actions.close')} iterationId={null} parentProjectId={projectId}
+        {creating && projectId && !readOnly.readOnly && <GuardedTaskDrawer title={t('teamwork.captureTask')} closeLabel={t('actions.close')} iterationId={null} parentProjectId={projectId}
             onClose={() => { setCreating(false); void tasks.refetch(); }} />}
     </section>;
 };

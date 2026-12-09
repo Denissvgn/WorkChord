@@ -8,7 +8,7 @@ import { writeTaskDraft } from '../components/tasks/taskDraftStorage';
 import type { Task } from '../types/task';
 import { useLocation } from 'react-router-dom';
 import { expectPageChrome } from '../test/pageChrome';
-import { confirmedLocalIdentity } from '../test/identityFixtures';
+import { confirmedLocalIdentity, memberIdentity } from '../test/identityFixtures';
 import { taskDetailResponse } from '../test/fixtures/taskDetail';
 import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
@@ -490,4 +490,66 @@ it('bases the loaded-so-far message for a stopped state on the stopped list, not
     await screen.findByRole('button', { name: /· Live work$/ });
     fireEvent.change(screen.getByRole('combobox', { name: 'State' }), { target: { value: 'postponed' } });
     expect(screen.getByText('Nothing in this queue is Postponed.')).toBeInTheDocument();
+});
+
+describe('My Work in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const session = (access: 'observe' | 'full') => memberIdentity({ access, profile: { id: 9, display_name: 'Mia Member' } });
+    const leaf = { id: 1, iteration_id: 1, project_id: null, parent_id: null, title: 'Task 1', priority: 2, effort_days: 1, effort_hours: 8,
+        assignee: null, status: 'planned', is_overdue: false, is_delayed: false, is_composite: false, is_optional: false, is_deferred: false,
+        tags: [], sort_order: 1, external_links: [], request_count: 0, version: 1, children: [], dependencies: [],
+        agent_readiness: { is_ready: true, blockers: [], warnings: [], criteria: [] } };
+    const arrange = () => {
+        api.get.mockReset(); api.put.mockReset(); api.post.mockReset();
+        api.get.mockImplementation(async (path: string) => {
+            if (path === '/tasks/my-work') return { data: { state: 'ready', has_more: false, next_after_id: null,
+                queues: { active: [{ id: 1, title: 'Task 1', status: 'planned', version: 1, iteration_id: 1, project_id: null, parent_id: null }], queued: [], blocked: [], awaiting_review: [] } } };
+            if (path === '/iterations/1/tasks') return { data: [leaf] };
+            if (path === '/iterations/1/team') return { data: [{ id: 5, name: 'Ada', profile_id: 50, profile: { id: 50, profile_kind: 'human', agent_connected: false } }] };
+            if (path === '/notifications') return { data: { items: [{ id: 3, task_id: 1, title: 'Task 1', event_type: 'mention', read: false, created_at: '2026-12-01T10:00:00Z' }], has_more: false, next_after_id: null } };
+            if (path === '/notifications/deliveries') return { data: { items: [{ id: 4, task_id: 1, title: 'Task 1', status: 'failed', attempt_count: 3, max_attempts: 3 }], has_more: false, next_after_id: null } };
+            if (path === '/tasks/review-queue') return { data: { items: [], has_more: false } };
+            return { data: [] };
+        });
+    };
+
+    it('turns off marking a notification read and retrying a delivery, and says why', async () => {
+        arrange();
+        renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work?queue=inbox'], identity: session('observe') });
+        const mark = await screen.findByRole('button', { name: 'Mark read' });
+        expect(mark).toBeDisabled();
+        expect(mark).toHaveAccessibleDescription(READ_ONLY);
+        fireEvent.click(screen.getByText('Notification delivery'));
+        const retry = await screen.findByRole('button', { name: 'Retry' });
+        expect(retry).toBeDisabled();
+        expect(retry).toHaveAccessibleDescription(READ_ONLY);
+        fireEvent.click(mark);
+        fireEvent.click(retry);
+        expect(api.put).not.toHaveBeenCalled();
+        expect(api.post).not.toHaveBeenCalled();
+    });
+
+    it('keeps the work rows readable with their status, assignee and selection off', async () => {
+        arrange();
+        renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work?queue=active'], identity: session('observe') });
+        const row = (await screen.findByRole('button', { name: '#1 · Task 1' })).closest<HTMLElement>('[data-task-row]')!;
+        const assignee = await within(row).findByRole('combobox', { name: 'Assignee: Task 1' });
+        expect(assignee).toBeDisabled();
+        expect(assignee).toHaveAccessibleDescription(READ_ONLY);
+        const status = within(row).getByRole('button', { name: /^Status: Planned/ });
+        expect(status).toBeDisabled();
+        expect(status).toHaveAccessibleDescription(READ_ONLY);
+    });
+
+    it('leaves the same actions working in an editable session', async () => {
+        arrange();
+        renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work?queue=inbox'], identity: session('full') });
+        const mark = await screen.findByRole('button', { name: 'Mark read' });
+        expect(mark).toBeEnabled();
+        fireEvent.click(screen.getByText('Notification delivery'));
+        expect(await screen.findByRole('button', { name: 'Retry' })).toBeEnabled();
+        api.put.mockResolvedValue({ data: {} });
+        fireEvent.click(mark);
+        await waitFor(() => expect(api.put).toHaveBeenCalledWith('/notifications/3', { read: true }));
+    });
 });

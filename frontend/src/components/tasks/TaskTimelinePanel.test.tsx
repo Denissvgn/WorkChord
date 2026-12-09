@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { TaskTimelinePanel } from './TaskTimelinePanel';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const taskServiceMock = vi.hoisted(() => ({
     getTimelinePage: vi.fn(),
@@ -20,7 +21,7 @@ vi.mock('../../services/taskService', () => ({
 }));
 
 vi.mock('../requestSources/RequestSourceLinksPanel', () => ({
-    RequestSourceLinksPanel: () => <div>Request sources</div>,
+    RequestSourceLinksPanel: ({ readOnlyReason }: { readOnlyReason?: string | null }) => <div data-read-only-reason={readOnlyReason ?? ''}>Request sources</div>,
 }));
 
 const task: Task = {
@@ -133,5 +134,17 @@ describe('TaskTimelinePanel', () => {
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Refresh.*pull request/i })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Delete.*pull request/i })).not.toBeInTheDocument();
+    });
+});
+
+describe('TaskTimelinePanel request sources in a read-only session', () => {
+    beforeEach(() => {
+        taskServiceMock.getTimelinePage.mockResolvedValue({ task_id: 42, items: [], has_more: false, next_cursor: null });
+        taskServiceMock.getExternalLinks.mockResolvedValue([]);
+    });
+
+    it.each([['observe', 'This session is read-only.'], ['full', '']] as const)('hands the %s session reason to the request links: "%s"', async (sessionAccess, reason) => {
+        renderWithProviders(<TaskTimelinePanel task={task} />, { identity: memberIdentity({ access: sessionAccess }) });
+        expect(await screen.findByText('Request sources')).toHaveAttribute('data-read-only-reason', reason);
     });
 });

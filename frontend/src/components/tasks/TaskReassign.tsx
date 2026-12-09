@@ -6,6 +6,8 @@ import { taskService } from '../../services/taskService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { routingCheckFromError, routingNeedsResolution, routingShape } from '../../utils/routingCheck';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
 import { Modal } from '../common/Modal';
 import { ModelCardsView, type ModelCardChoice } from '../team/ModelCardsView';
 import { taskCardDomain } from '../team/modelCardsModel';
@@ -21,9 +23,11 @@ import { useAssigneeOptions } from './useTaskRowEdits';
  * suggested reviewer are shown first; the person then reassigns with the suggestion, or, where
  * the project only warns, without it.
  */
-export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onTaskUpdated, onPending, onSaved }: {
+export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMount = false, onTaskUpdated, onPending, onSaved }: {
     task: Task;
     disabled?: boolean;
+    /** Why this session may reassign nothing (a read-only session); the assignee choice and the picker say it. */
+    readOnlyReason?: string | null;
     onTaskUpdated: (task: Task) => void;
     onPending: (pending: boolean) => void;
     /** Put focus on the assignee control when this mounts, after a save that replaced the view. */
@@ -137,7 +141,8 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
                 <label className="flex flex-col gap-1 text-xs text-content-secondary">
                     {t('taskReassign.reassignTo')}
                     <AssigneeSelect aria-label={t('taskReassign.reassignTo')} value={choice === undefined ? task.assignee?.id ?? null : choice}
-                        options={options} emptyLabel={t('common.unassigned')} disabled={disabled || save.isPending || task.iteration_id === null}
+                        options={options} emptyLabel={t('common.unassigned')} disabled={disabled || Boolean(readOnlyReason) || save.isPending || task.iteration_id === null}
+                        title={readOnlyReason ?? undefined}
                         className="h-9 min-w-48 rounded-md border border-border-strong bg-surface-card px-2 text-sm text-content-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                         onChange={choose} />
                 </label>
@@ -169,7 +174,10 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
                 </div>
             )}
             <div>
-                <Button type="button" size="sm" variant="secondary" disabled={disabled || save.isPending || task.iteration_id === null} onClick={() => setPickerOpen(true)}>{t('taskReassign.chooseByCapability')}</Button>
+                <DisabledControl reason={readOnlyReason} disabled={disabled || save.isPending || task.iteration_id === null}>
+                    {props => <Button {...props} type="button" size="sm" variant="secondary" onClick={() => setPickerOpen(true)}>{t('taskReassign.chooseByCapability')}</Button>}
+                </DisabledControl>
+                <DisabledReason reason={readOnlyReason} className="mt-1" />
             </div>
             {refusedMessage && <p role="alert" className="text-sm text-feedback-danger-foreground">{refusedMessage}</p>}
         </form>

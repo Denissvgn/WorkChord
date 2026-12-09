@@ -9,6 +9,7 @@ import { expectPageChrome } from '../test/pageChrome';
 import type { SavedView } from '../types/savedView';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 const workScopeMock = vi.hoisted(() => ({ iteration: 1 as number | 'backlog', setIteration: vi.fn() }));
 const iterationServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), getById: vi.fn() }));
@@ -385,6 +386,26 @@ describe('Tasks header and toolbar', () => {
         const payload = savedViewServiceMock.create.mock.calls[0][0];
         expect(payload.filters_json).toMatchObject({ status: 'active', needsAttention: true });
         expect(await screen.findByText('Saved view created')).toBeInTheDocument();
+    });
+
+    it('keeps saving, copying and deleting views off in a read-only session, while choosing a view stays open', async () => {
+        const READ_ONLY = 'This session is read-only.';
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?status=active&attention=yes'], identity: memberIdentity({ access: 'observe' }) });
+
+        const saveAs = await screen.findByRole('button', { name: 'Save as…' });
+        expect(saveAs).toBeDisabled();
+        expect(saveAs).toHaveAccessibleDescription(READ_ONLY);
+        await user.click(screen.getByRole('button', { name: 'All tasks' }));
+        const menu = screen.getByRole('menu', { name: 'Saved views' });
+        await waitFor(() => expect(within(menu).getByRole('menuitemradio', { name: /Ana planned/ })).not.toHaveAttribute('aria-disabled'));
+        for (const name of ['Save as…', 'Save changes', 'Duplicate', 'Delete']) {
+            const item = within(menu).getByRole('menuitem', { name });
+            expect(item).toHaveAttribute('aria-disabled', 'true');
+            expect(item).toHaveAccessibleDescription(READ_ONLY);
+        }
+        await user.click(within(menu).getByRole('menuitem', { name: 'Save as…' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(savedViewServiceMock.create).not.toHaveBeenCalled();
     });
 
     it('narrows the visible list while typing in search and restores it when search is cleared', async () => {

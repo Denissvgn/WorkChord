@@ -60,3 +60,16 @@ it('hands a request title to the full form on Enter, since a request needs its p
     expect(services.triage.create).not.toHaveBeenCalled();
     expect(services.task.create).not.toHaveBeenCalled();
 });
+
+it('turns off and says why when a reason is given, such as a read-only session', async () => {
+    const onExpand = vi.fn();
+    renderWithProviders(<QuickCapture target={{ kind: 'task', iterationId: 3 }} onExpand={onExpand} disabledReason="This session is read-only." />);
+    const input = screen.getByRole('textbox', { name: 'Quick add a task' });
+    expect(input).toBeDisabled();
+    expect(input).toHaveAccessibleDescription('This session is read-only.');
+    const more = screen.getByRole('button', { name: 'More fields' });
+    expect(more).toBeDisabled();
+    expect(more).toHaveAccessibleDescription('This session is read-only.');
+    expect(screen.getByText('This session is read-only.')).toBeVisible();
+    expect(services.task.create).not.toHaveBeenCalled();
+});

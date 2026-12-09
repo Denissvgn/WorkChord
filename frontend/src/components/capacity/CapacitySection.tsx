@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 import { OverflowMenu } from '../ui/OverflowMenu';
 import { VacationCsvImport } from '../team/VacationCsvImport';
@@ -16,6 +17,7 @@ import { TeamForm } from './TeamForm';
 import { PlanQuickAddCapacity } from './PlanQuickAddCapacity';
 import { addCapacityRows, refreshCapacity } from './capacityMutations';
 import { useIdentity } from '../../features/identity/identityContext';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { ConnectAgentSteps } from '../team/ConnectAgentSteps';
 import { UndispatchableAgentRows } from './UndispatchableAgentRows';
 import { QuotaUtilizationPanel } from './QuotaUtilizationPanel';
@@ -36,6 +38,9 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
 }) => {
     const { t } = useTranslation();
     const client = useQueryClient();
+    const readOnly = useReadOnly();
+    // A read-only session sees the model targets as a reader does, without the edit buttons.
+    const mayEditTargets = canManage && !readOnly.readOnly;
     const [editing, setEditing] = useState<TeamMember | null>(null);
     const [editingTarget, setEditingTarget] = useState<string | null>(null);
     const quotaRows = useMemo(() => quotaByMember(quota), [quota]);
@@ -90,28 +95,35 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
     });
     return <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-            <PlanQuickAddCapacity iteration={iteration} members={members} primary={primary} />
-            {me && !meOnIteration && <Button variant="secondary" onClick={() => addMe.mutate(me)} disabled={addMe.isPending} isLoading={addMe.isPending}>{t('identity.addMe')}</Button>}
-            <Button variant="secondary" onClick={() => setConnecting(true)}>{t('teamPage.connectAgent')}</Button>
-            {previous && <Button variant="secondary" onClick={() => copy.mutate()} disabled={copy.isPending} isLoading={copy.isPending}>{t('capacity.copyPrevious')}</Button>}
+            <PlanQuickAddCapacity iteration={iteration} members={members} primary={primary} disabledReason={readOnly.reason} />
+            {me && !meOnIteration && <DisabledControl reason={readOnly.reason} disabled={addMe.isPending}>
+                {props => <Button {...props} variant="secondary" onClick={() => addMe.mutate(me)} isLoading={addMe.isPending}>{t('identity.addMe')}</Button>}
+            </DisabledControl>}
+            <DisabledControl reason={readOnly.reason}>
+                {props => <Button {...props} variant="secondary" onClick={() => setConnecting(true)}>{t('teamPage.connectAgent')}</Button>}
+            </DisabledControl>
+            {previous && <DisabledControl reason={readOnly.reason} disabled={copy.isPending}>
+                {props => <Button {...props} variant="secondary" onClick={() => copy.mutate()} isLoading={copy.isPending}>{t('capacity.copyPrevious')}</Button>}
+            </DisabledControl>}
             <OverflowMenu className="ml-auto" label={t('capacity.sectionActions')} alwaysMenu items={[
-                { label: t('teamPage.importCapacity'), onSelect: () => setImporting(true) },
-                { label: t('teamVacations.importCsv'), onSelect: () => setImportingVacations(true) },
+                { label: t('teamPage.importCapacity'), onSelect: () => setImporting(true), disabledReason: readOnly.reason },
+                { label: t('teamVacations.importCsv'), onSelect: () => setImportingVacations(true), disabledReason: readOnly.reason },
             ]} />
         </div>
         {addMe.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(addMe.error, t('plan.quickCapacity.addFailed'))}</p>}
         {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
         <UndispatchableAgentRows rows={undispatchable} />
-        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={canManage ? setEditingTarget : undefined} />
+        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
         {importingVacations && <VacationCsvImport iterationId={iteration.id} onSuccess={() => { setImportingVacations(false); void refreshCapacity(client); }} />}
-        <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table"
-            quota={quotaRows} editingTarget={editingTarget} onEditTarget={canManage ? setEditingTarget : undefined} />
+        <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table" readOnlyReason={readOnly.reason}
+            quota={quotaRows} editingTarget={editingTarget} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
         {editing && <SlideOverDrawer open title={t('teamPage.editCapacity')} subtitle={editing.name} closeDisabled={formState.pending} onClose={() => setEditing(null)}>
             <div className="p-5"><TeamForm iterationId={iteration.id} initialData={editing} onStateChange={setFormState}
                 onCancel={() => setEditing(null)} onSuccess={() => { setEditing(null); void refreshCapacity(client); }} /></div>
         </SlideOverDrawer>}
-        {connecting && <SlideOverDrawer open title={t('teamPage.connectAgent')} onClose={closeConnect}>
+        {/* A link (?connect=1) does not open the drawer in a read-only session; Plan says why under its header. */}
+        {connecting && !readOnly.readOnly && <SlideOverDrawer open title={t('teamPage.connectAgent')} onClose={closeConnect}>
             <div className="p-5"><ConnectAgentSteps showTitle={false} origin={{ project: iteration.project?.name, iteration: iteration.name }} /></div>
         </SlideOverDrawer>}
         {importing && <ImportTeamModal iterationId={iteration.id} onClose={() => setImporting(false)} onSuccess={() => { setImporting(false); void refreshCapacity(client); }} />}

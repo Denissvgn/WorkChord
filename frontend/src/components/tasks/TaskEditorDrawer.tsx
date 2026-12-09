@@ -15,6 +15,7 @@ import { TaskForm } from './TaskForm';
 import { TaskReadView } from './TaskReadView';
 import { useTaskViewSession } from './taskViewSession';
 import { useIdentity } from '../../features/identity/identityContext';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import { TASK_FIELD_PARAM } from './taskStateChip';
 
@@ -132,10 +133,12 @@ const TaskEditorDrawerContent = ({
     );
     const resolvedIterationId = iterationId ?? editorTask?.iteration_id ?? null;
     // Direct mode opens read-first; "Edit all fields" switches to the full form.
-    // A link that names a field (such as a readiness reason) opens the full form at that field.
+    // A link that names a field (such as a readiness reason) opens the full form at that field. A read-only
+    // session never gets a writable form: it stays on the read view, whose edit actions are off with the reason.
+    const readOnly = useReadOnly().readOnly;
     const requestedField = params.get(TASK_FIELD_PARAM);
     const focusField = (['labels', 'brief', 'effort'] as const).find(field => field === requestedField);
-    const [editAll, setEditAll] = useState(mode === 'sandbox' || focusField !== undefined);
+    const [editAll, setEditAll] = useState(mode === 'sandbox' || (focusField !== undefined && !readOnly));
     const identity = useIdentity();
     const draftScope = identity?.identity?.principal?.id ?? (identity?.identity?.mode === 'trusted_local' ? 'local' : null);
     const draftKey = draftScope === null || !editorTask ? null

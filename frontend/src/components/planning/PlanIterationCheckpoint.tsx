@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { planningNavigationSummaryKey } from '../../features/planningMasters/usePlanningNavigationSummary';
 import { useIterationPanels } from '../../features/planningMasters/useIterationPanels';
 import { calendarService } from '../../services/calendarService';
@@ -19,6 +21,7 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
     const { t, i18n } = useTranslation();
     const panels = useIterationPanels();
     const client = useQueryClient();
+    const readOnly = useReadOnly();
     // feedback-policy: mutation pending,inline - disable a repeat close and show the refusal beside the action.
     const close = useMutation({
         mutationFn: ({ id, revision }: { id: number; revision: number }) => iterationService.close(id, revision),
@@ -106,14 +109,22 @@ export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOuts
                 : <Link className="plan-evidence-link" to={`/settings?tab=work_calendar&create=1${missingYear ? `&year=${missingYear}` : ''}`}>{t('plan.page.createCoveringCalendar')}</Link>}</p>}
             <div className="plan-section-owner flex flex-wrap items-center gap-2">
                 {iteration && closure?.can_manage && !closure.closed_on &&
-                    <Button variant="secondary" disabled={blockers.length > 0 || close.isPending}
-                        onClick={() => close.mutate({ id: iteration.id, revision: closure.revision })}>
-                        {t('plan.page.closeIteration')}
-                    </Button>}
+                    <DisabledControl reason={readOnly.reason} disabled={blockers.length > 0 || close.isPending}>
+                        {props => (
+                            <Button {...props} variant="secondary"
+                                onClick={() => close.mutate({ id: iteration.id, revision: closure.revision })}>
+                                {t('plan.page.closeIteration')}
+                            </Button>
+                        )}
+                    </DisabledControl>}
                 {iteration ? (
-                    <Button variant="secondary" onClick={() => panels.openEdit(iteration.id)}>{t('iterations.editIteration')}</Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" onClick={() => panels.openEdit(iteration.id)}>{t('iterations.editIteration')}</Button>}
+                    </DisabledControl>
                 ) : null}
-                <Button variant={primary ? 'primary' : 'secondary'} onClick={panels.openCreate}>{t('iterations.newIteration')}</Button>
+                <DisabledControl reason={readOnly.reason}>
+                    {props => <Button {...props} variant={primary ? 'primary' : 'secondary'} onClick={panels.openCreate}>{t('iterations.newIteration')}</Button>}
+                </DisabledControl>
                 {hasIterations && <Button variant="secondary" onClick={panels.openList}>{t('iterations.allIterations')}</Button>}
             </div>
         </>

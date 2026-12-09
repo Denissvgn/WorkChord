@@ -74,6 +74,8 @@ import {
 } from '../features/overview/overviewSignals';
 
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 type OverviewLocationState = {
     returnFocusId?: string;
 };
@@ -145,6 +147,7 @@ const OverviewPage = () => {
     const { project, iteration: scopeIteration } = useWorkScope();
     const navigation = usePlanningNavigationSummary();
     const getStarted = useGetStarted();
+    const readOnly = useReadOnly();
     const [today] = useState(localToday);
 
     const iterations = navigation.iterations;
@@ -345,7 +348,17 @@ const OverviewPage = () => {
                     </span>
                 )}
                 purpose={purpose}
-                primaryAction={(
+                primaryAction={readOnly.reason ? (
+                    // A link cannot be disabled, so a read-only session gets the same action as a disabled button.
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => (
+                            <Button {...props} variant={getStarted.visible ? 'secondary' : 'primary'}>
+                                <Plus aria-hidden="true" className="h-4 w-4" />
+                                {t('tasks.newTask')}
+                            </Button>
+                        )}
+                    </DisabledControl>
+                ) : (
                     // While Get started shows, its next step is the page's one primary action.
                     <ButtonLink to={scopeLink('/tasks?create=1')} variant={getStarted.visible ? 'secondary' : 'primary'}>
                         <Plus aria-hidden="true" className="h-4 w-4" />

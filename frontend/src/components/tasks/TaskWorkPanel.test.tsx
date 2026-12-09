@@ -5,6 +5,7 @@ import type { Task } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { TaskWorkPanel } from './TaskWorkPanel';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), reviews: vi.fn().mockResolvedValue([]), approvals: vi.fn().mockResolvedValue({ task_id: 42, approval_gate: false, approvals: [], waiting_on: [], advisory: true }), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
@@ -376,4 +377,36 @@ it('shows shared submitted evidence and verifier in the Work panel', async () =>
     expect(screen.getByRole('link', { name: fixture.progress[1].payload.candidate.commit_url })).toBeInTheDocument();
     expect(await screen.findByText(/Review principal: 102/)).toBeInTheDocument();
     expect(screen.getByText('Changes requested')).toBeInTheDocument();
+});
+
+describe('work and review in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const renderAs = (access: 'observe' | 'full') => renderWithProviders(<TaskWorkPanel task={task} disabled={false} draftKey={null}
+        onNavigate={vi.fn()} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />, { identity: memberIdentity({ access }) });
+
+    beforeEach(() => {
+        sessionStorage.clear();
+        vi.clearAllMocks();
+        service.actions.mockResolvedValue({ task_id: 42, version: 3, actions: [], claim_generation: 0, running_run_ids: [], live_assignment_ids: [] });
+    });
+
+    it('shows the progress but records none of it, and says why once', async () => {
+        const { user } = renderAs('observe');
+        const state = screen.getByLabelText('Inspect the result');
+        expect(state).toBeDisabled();
+        expect(screen.getByRole('textbox', { name: 'Evidence' })).toBeDisabled();
+        const save = screen.getByRole('button', { name: 'Save progress' });
+        expect(save).toBeDisabled();
+        expect(state.closest('fieldset')).toHaveAccessibleDescription(READ_ONLY);
+        expect(screen.getByText(READ_ONLY)).toBeVisible();
+        await user.click(save);
+        expect(service.progress).not.toHaveBeenCalled();
+    });
+
+    it('leaves progress open in an editable session', async () => {
+        renderAs('full');
+        expect(screen.getByLabelText('Inspect the result')).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Save progress' })).toBeEnabled();
+        expect(screen.queryByText(READ_ONLY)).toBeNull();
+    });
 });

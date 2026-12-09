@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { PersonCapacity } from './PersonCapacity';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
 vi.mock('../../services/api', () => ({ default: api }));
@@ -131,4 +132,27 @@ it('drops the saved confirmation when a later removal fails', async () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Your draft is still here.');
     expect(screen.queryByText('Absence saved.')).not.toBeInTheDocument();
     expect(screen.queryByText('Absence removed.')).not.toBeInTheDocument();
+});
+
+it.each([
+    ['observe', true],
+    ['full', false],
+] as const)('in a session with %s access, the calendar and absence controls are off with the reason: %s', async (access, off) => {
+    const view = renderWithProviders(<PersonCapacity profileId={42} manage />, { identity: memberIdentity({ access }) });
+    await view.user.click(screen.getByText('My availability'));
+    const calendar = await screen.findByRole('combobox');
+    const absenceStart = screen.getByLabelText('Absent from');
+    if (off) {
+        expect(calendar).toBeDisabled();
+        expect(absenceStart).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Add absence' })).toBeDisabled();
+        expect(calendar.closest('fieldset')).toHaveAccessibleDescription('This session is read-only.');
+        expect(screen.getByText('This session is read-only.')).toBeVisible();
+    } else {
+        expect(calendar).toBeEnabled();
+        expect(absenceStart).toBeEnabled();
+        expect(screen.queryByText('This session is read-only.')).toBeNull();
+    }
+    // The reading part stays open either way.
+    expect(screen.getByLabelText('From')).toBeEnabled();
 });

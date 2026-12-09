@@ -9,6 +9,9 @@ import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { Input } from '../common/Input';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { QueryErrorState } from '../feedback/QueryState';
@@ -550,6 +553,8 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const skills: TeamMemberProfileSkill[] = current?.resource.skills ?? [];
     const agent = row ? row.kind !== 'person' : false;
     const { hasAdminAccess } = useAdminAccess();
+    // A read-only session reads the profile; saving, deleting and changing capabilities are off with the reason.
+    const readOnly = useReadOnly();
     const [mergeOpen, setMergeOpen] = useState(false);
     const [mergedNotice, setMergedNotice] = useState<string | null>(null);
     const saving = context.loading;
@@ -789,17 +794,21 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                     {profileId !== null && <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>}
                     <div className="flex justify-between gap-2">
                         {profileId !== null ? (
-                            <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
-                                <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                {t('actions.delete')}
-                            </Button>
+                            <DisabledControl reason={readOnly.reason}>
+                                {props => <Button {...props} type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                    {t('actions.delete')}
+                                </Button>}
+                            </DisabledControl>
                         ) : <span />}
                         <div className="flex gap-2">
                             <Button type="button" variant="ghost" aria-describedby={profileId !== null ? 'team-drawer-footer-scope' : undefined} onClick={guard.requestClose}>{t('actions.cancel')}</Button>
-                            <Button type="submit" form={formId} disabled={saving}
-                                isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
-                                {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
-                            </Button>
+                            <DisabledControl reason={readOnly.reason} disabled={saving}>
+                                {props => <Button {...props} type="submit" form={formId}
+                                    isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
+                                    {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
+                                </Button>}
+                            </DisabledControl>
                         </div>
                     </div>
                 </div>
@@ -821,9 +830,11 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                     </div>
                 )}
 
+                <DisabledReason reason={readOnly.reason} />
                 {agent && row && <AgentSection row={row} />}
 
                 <form id={formId} onSubmit={submitProfile} className="space-y-3" aria-label={t('teamProfiles.profile')}>
+                    <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="m-0 min-w-0 space-y-3 border-0 p-0">
                     <h3 className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
                     {profileId !== null && <p className="-mt-2 text-xs text-content-tertiary">{t('teamProfiles.profileSavesWithFooter')}</p>}
                     <Input
@@ -895,6 +906,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         </label>
                         <p id="profile-automation-help" className="mt-1 text-xs text-content-tertiary">{t('teamProfiles.automationEligibilityHelp')}</p>
                     </div>
+                    </fieldset>
                 </form>
 
                 {profileId !== null && (
@@ -902,10 +914,12 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <div className="flex items-center justify-between gap-2">
                             <h3 id="team-drawer-capabilities" className="text-sm font-semibold text-content-primary">{t('teamProfiles.capabilities')}</h3>
                             {!skillFormOpen && (
-                                <Button type="button" size="sm" variant="secondary" ref={addSkillButton} onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
-                                    <Plus className="h-4 w-4" aria-hidden="true" />
-                                    {t('teamProfiles.addSkill')}
-                                </Button>
+                                <DisabledControl reason={readOnly.reason}>
+                                    {props => <Button {...props} type="button" size="sm" variant="secondary" ref={addSkillButton} onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
+                                        <Plus className="h-4 w-4" aria-hidden="true" />
+                                        {t('teamProfiles.addSkill')}
+                                    </Button>}
+                                </DisabledControl>
                             )}
                         </div>
                         <p className="-mt-1 text-xs text-content-tertiary">{t('teamProfiles.capabilitiesSaveImmediately')}</p>
@@ -952,7 +966,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                                         <div className="text-sm font-medium text-content-primary">{skill.skill_name}</div>
                                         <div className="text-xs text-content-secondary">{summaryLine(skill)}</div>
                                     </div>
-                                    <div className="flex gap-1">
+                                    <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="m-0 flex min-w-0 gap-1 border-0 p-0">
                                         <Button type="button" size="sm" variant="ghost" aria-label={`${t('actions.edit')} ${skill.skill_name}`}
                                             ref={node => { if (node) skillEditButtons.current.set(skill.id, node); else skillEditButtons.current.delete(skill.id); }}
                                             onClick={() => editSkill(skill)}>{t('actions.edit')}</Button>
@@ -960,7 +974,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                                             aria-label={`${t('actions.delete')} ${skill.skill_name}`} onClick={() => void confirmSkillDelete(skill)}>
                                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                                         </Button>
-                                    </div>
+                                    </fieldset>
                                 </li>
                             ))}
                             {skills.length === 0 && <li className="text-sm text-content-tertiary">{t('teamProfiles.noSkills')}</li>}

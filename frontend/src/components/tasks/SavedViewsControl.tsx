@@ -18,17 +18,23 @@ const sortScopeLabel = (scope: SavedViewScope) => {
 
 type PickerItem =
     | { kind: 'view'; key: string; label: ReactNode; checked: boolean; disabled?: boolean; onSelect: () => void }
-    | { kind: 'action'; key: string; label: ReactNode; icon: ReactNode; disabled?: boolean; tone?: 'danger'; onSelect: () => void };
+    | { kind: 'action'; key: string; label: ReactNode; icon: ReactNode; disabled?: boolean; tone?: 'danger'; onSelect: () => void; disabledReason?: string | null };
 
 /**
  * The page title of Tasks: the name of the view shown, opening a menu with every saved view and
  * the actions on the current one. Put it in PageHeader's `title`.
  */
-export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager; label: string }) => {
+export const SavedViewPicker = ({ manager, label, readOnlyReason }: {
+    manager: SavedViewManager;
+    label: string;
+    /** Why this session may save, copy or delete no view (a read-only session); choosing a view stays open. */
+    readOnlyReason?: string | null;
+}) => {
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const menuId = useId();
+    const reasonId = useId();
     const { selectedView, savedViews, modified, canMutateSelected } = manager;
 
     const closeMenu = (restoreFocus = true) => {
@@ -66,10 +72,10 @@ export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager;
             disabled: !view.is_valid,
             onSelect: () => manager.chooseView(view.id),
         })),
-        { kind: 'action', key: 'save-as', label: t('teamwork.saveAs'), icon: <Save aria-hidden="true" className="h-4 w-4" />, onSelect: manager.openSaveAs },
+        { kind: 'action', key: 'save-as', label: t('teamwork.saveAs'), icon: <Save aria-hidden="true" className="h-4 w-4" />, onSelect: manager.openSaveAs, disabledReason: readOnlyReason },
         {
             kind: 'action', key: 'save', label: t('teamwork.saveChanges'), icon: <Check aria-hidden="true" className="h-4 w-4" />,
-            disabled: !canMutateSelected || !modified || manager.isSaving, onSelect: () => void manager.saveChanges(),
+            disabled: !canMutateSelected || !modified || manager.isSaving, onSelect: () => void manager.saveChanges(), disabledReason: readOnlyReason,
         },
         ...(selectedView && modified ? [{
             kind: 'action' as const, key: 'reset', label: t('teamwork.resetView'), icon: <RotateCcw aria-hidden="true" className="h-4 w-4" />,
@@ -77,11 +83,11 @@ export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager;
         }] : []),
         {
             kind: 'action', key: 'duplicate', label: t('surfaces.savedViews.duplicate'), icon: <Copy aria-hidden="true" className="h-4 w-4" />,
-            disabled: !selectedView || !selectedView.is_valid, onSelect: manager.openDuplicate,
+            disabled: !selectedView || !selectedView.is_valid, onSelect: manager.openDuplicate, disabledReason: readOnlyReason,
         },
         {
             kind: 'action', key: 'delete', label: t('surfaces.savedViews.delete'), icon: <Trash2 aria-hidden="true" className="h-4 w-4" />,
-            tone: 'danger', disabled: !canMutateSelected || manager.isDeleting, onSelect: manager.requestDelete,
+            tone: 'danger', disabled: !canMutateSelected || manager.isDeleting, onSelect: manager.requestDelete, disabledReason: readOnlyReason,
         },
     ];
 
@@ -124,18 +130,23 @@ export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager;
                                 {t('tasks.savedViewsLoadFailed')}
                             </span>
                         )}
-                        {items.map((item, index) => (
-                            <span key={item.key} className={clsx('block', index === firstActionIndex && 'tasks-view-picker-divider')}>
+                        {items.map((item, index) => {
+                            const reason = item.kind === 'action' ? item.disabledReason : null;
+                            const unavailable = Boolean(item.disabled || reason);
+                            return (
+                            <span key={item.key} className={clsx('block', index === firstActionIndex && 'tasks-view-picker-divider')} title={reason ?? undefined}>
                                 <Button
                                     data-page-chrome-control="button"
                                     ref={node => { itemRefs.current[index] = node; }}
                                     type="button"
                                     role={item.kind === 'view' ? 'menuitemradio' : 'menuitem'}
                                     aria-checked={item.kind === 'view' ? item.checked : undefined}
-                                    aria-disabled={item.disabled || undefined}
-                                    className={clsx('ofm-item', item.disabled && 'cursor-not-allowed opacity-60', item.kind === 'action' && item.tone === 'danger' && 'text-feedback-danger-foreground')}
+                                    aria-disabled={unavailable || undefined}
+                                    aria-describedby={reason ? reasonId : undefined}
+                                    title={reason ?? undefined}
+                                    className={clsx('ofm-item', unavailable && 'cursor-not-allowed opacity-60', item.kind === 'action' && item.tone === 'danger' && 'text-feedback-danger-foreground')}
                                     onClick={() => {
-                                        if (item.disabled) return;
+                                        if (unavailable) return;
                                         closeMenu();
                                         item.onSelect();
                                     }}
@@ -147,13 +158,16 @@ export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager;
                                     {item.label}
                                 </Button>
                             </span>
-                        ))}
+                            );
+                        })}
                         {manager.loadError && (
                             <span className="block px-1 pt-1">
                                 <Button variant="ghost" size="sm" onClick={manager.retryLoad}>{t('queryFeedback.retry')}</Button>
                             </span>
                         )}
                     </span>
+                    {/* Outside the menu, so the reason never becomes part of an item's name. */}
+                    {readOnlyReason && <span id={reasonId} className="sr-only">{readOnlyReason}</span>}
                 </>
             )}
         </span>

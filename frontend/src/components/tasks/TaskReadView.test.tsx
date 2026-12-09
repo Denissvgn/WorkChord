@@ -5,6 +5,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskReadView } from './TaskReadView';
+import { memberIdentity } from '../../test/identityFixtures';
 
 const service = vi.hoisted(() => ({ writeBrief: vi.fn(), actions: vi.fn(), command: vi.fn(), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
@@ -177,5 +178,40 @@ describe('task view for stopped work', () => {
         link.focus();
         await user.keyboard('{Enter}');
         expect(screen.getByTestId('location')).toHaveTextContent('task=77');
+    });
+});
+
+describe('read-first task view in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const renderAs = (access: 'observe' | 'full', onEditAll = vi.fn()) => renderWithProviders(
+        <TaskReadView task={task} draftKey={null} onTaskUpdated={vi.fn()} onEditAll={onEditAll} onDirty={vi.fn()} onPending={vi.fn()} onReload={vi.fn()} />,
+        { initialEntries: ['/tasks?task=312'], identity: memberIdentity({ access }) });
+
+    it('reads the whole brief but turns off every action that would change the task, saying why', async () => {
+        const onEditAll = vi.fn();
+        const { user } = renderAs('observe', onEditAll);
+        expect(screen.getByText('Load a year of holidays from a CSV file.')).toBeInTheDocument();
+        for (const name of ['Submit for review', 'Edit brief', 'Edit planning', 'Edit all fields', 'Choose by capability']) {
+            const button = screen.getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        expect(screen.getByRole('combobox', { name: 'Reassign to' })).toBeDisabled();
+        await user.click(screen.getByRole('button', { name: 'Edit all fields' }));
+        await user.click(screen.getByRole('button', { name: 'Edit brief' }));
+        expect(onEditAll).not.toHaveBeenCalled();
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+        // Reading the other parts stays open.
+        await user.click(screen.getByRole('button', { name: 'Work & review · 1 of 2 criteria' }));
+        expect(screen.getByText('Work panel')).toBeInTheDocument();
+    });
+
+    it('leaves the same actions open in an editable session', async () => {
+        renderAs('full');
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Submit for review' })).toBeEnabled());
+        for (const name of ['Edit brief', 'Edit planning', 'Edit all fields', 'Choose by capability']) {
+            expect(screen.getByRole('button', { name })).toBeEnabled();
+        }
+        expect(screen.queryByText(READ_ONLY)).toBeNull();
     });
 });
