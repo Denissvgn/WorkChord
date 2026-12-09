@@ -256,6 +256,13 @@ test before you submit, and report its result in the evidence.
    task's `WC-<task-id>` key in commit and pull-request text, as in
    [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
    A task that changes no repository states why in `delivery_trace.none`.
+   When every acceptance criterion already holds at the base commit, the
+   outcome is **already true, verified**: check each criterion at the base,
+   submit one completed criterion entry per criterion with the base SHA, the
+   check and the observed result as its evidence, claim no commit, pull
+   request or other delivery link, give the reason in `delivery_trace.none`,
+   and never report it as an implementation. Follow
+   [Already True, Verified](references/claim-run-and-task-state.md#already-true-verified).
 4. On failure or cancellation, use the typed terminal action so the run,
    release, and PM recovery signal remain consistent.
 5. In supervised v0, use the documented multi-call sequence and surface every

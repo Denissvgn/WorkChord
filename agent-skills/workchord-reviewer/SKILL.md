@@ -129,6 +129,11 @@ in the receipt before reporting the verdict to the PM.
   and match the diff you reviewed (or the task states why it changed no
   repository), and no unaccepted risk remains. Follow
   [Check The Delivery Trace](references/review-packet-and-verdict.md#check-the-delivery-trace).
+- **Judge a verification-only submission on its evidence.** A submission that
+  reports "already true, verified" claims no change: repeat each criterion's
+  check at the base commit it names and accept only when every criterion holds
+  there and `delivery_trace.none` gives that reason. A submission that also
+  claims a commit, or calls the work implemented, is a Request changes.
 - **When the response carries `merge_approval`,** the task's delivery pull
   request is not verified as merged. Your pass is recorded as a non-closing
   approval and the task stays Implemented, so it is not accepted yet. Keep the

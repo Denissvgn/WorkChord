@@ -318,6 +318,38 @@ Re-read `agent_readiness.criteria`, blockers, warnings, task version, schedule, 
 
 Readiness also names the stage of work that is past planning. `agent_readiness.stage` is `planned`, `active`, `in_review`, `waiting_on_merge`, `done`, `canceled` or `postponed`; it reads `waiting_on_merge` for accepted work that only awaits its merge. For `active`, `in_review`, `waiting_on_merge`, `done` and `canceled`, `stage_reason` says where the task is. The `status` criterion is still listed as not met, but it adds no blocker (other failed criteria, such as `claim`, are still listed), and `start_ready` and `is_ready` stay `false`. Never read a short or empty `blocker_codes` as permission to start; only `start_ready` allows that. Planned and postponed tasks keep their blockers as before.
 
+## Check the briefs before dispatch
+
+Readiness says a brief is complete, not that it is right. Before you dispatch a
+set of tasks, such as the subtasks of a batch or the tasks of an iteration, read
+their briefs together against the base commit the work starts from, and make
+these five checks:
+
+1. **Criteria and scope agree.** Every acceptance criterion can be met inside
+   the scope, nothing in scope is excluded elsewhere, and no two briefs claim
+   the same change.
+2. **Everything named exists.** Every screen, route, file, section, field and
+   command a brief names exists at the base commit, under that name. Correct a
+   pointer that moved; rewrite a brief whose subject is gone.
+3. **The outcome is not already true.** Check that the work is still to be
+   done at the base commit. When the outcome is already true, do not dispatch
+   it as implementation work: when another task delivered it, record a
+   supersession, as in [Supersede work another task already
+   delivered](verification-rework-and-recovery.md#supersede-work-another-task-already-delivered);
+   otherwise say in the brief that the task is a verification of the current
+   state. A worker who finds the outcome true submits "already true, verified".
+4. **Each dependency is needed.** Keep a dependency only when the dependent
+   task needs the other's result for its work, or for the merge order of files
+   both change. Remove the others, so work is not held back for nothing.
+5. **Every instruction can be followed with the assignee's credentials.** Each
+   step the brief asks for is something the assignee's key, scopes and tools
+   allow: an agent cannot post task comments, use the admin key, or save a
+   screenshot when its runtime cannot. Move such a step to the person or
+   coordinator who can do it, and name them in the brief.
+
+Fix a brief that fails a check before dispatch, and re-read readiness after the
+patch.
+
 ## Record an Owner's Approval
 
 An owner sometimes approves a design or a decision outside WorkChord. Agent keys

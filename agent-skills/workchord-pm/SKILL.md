@@ -92,7 +92,7 @@ Set availability, utilization, and vacations on each row, and re-read capacity a
 
 ### Phases 4–5: Triage, Define, and Assess Work
 
-Keep uncertain requests in Triage. Check duplicates and sources; classify, clarify, accept, decline, snooze, mark duplicate, or convert explicitly. Convert only into an iteration-scoped leaf task with a complete typed brief. When model-aware routing reports an effective `shadow` or `enforced` mode, read the bounded assessment history and create exactly one immutable current five-axis difficulty and routing assessment for the task version before candidate selection. Follow [intake-planning-and-task-briefs.md](references/intake-planning-and-task-briefs.md).
+Keep uncertain requests in Triage. Check duplicates and sources; classify, clarify, accept, decline, snooze, mark duplicate, or convert explicitly. Convert only into an iteration-scoped leaf task with a complete typed brief. When model-aware routing reports an effective `shadow` or `enforced` mode, read the bounded assessment history and create exactly one immutable current five-axis difficulty and routing assessment for the task version before candidate selection. Before dispatch, read the briefs together against the base commit and make the five checks in [Check the briefs before dispatch](references/intake-planning-and-task-briefs.md#check-the-briefs-before-dispatch). Follow [intake-planning-and-task-briefs.md](references/intake-planning-and-task-briefs.md).
 
 ### Phase 6: Route, Assign, Order, and Schedule
 
