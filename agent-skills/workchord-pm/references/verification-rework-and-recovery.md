@@ -664,7 +664,9 @@ merge gate.
    the batch. Until the merge, that pass is a held approval, not acceptance.
 2. **Hand out shared numbers.** When members add entries to a shared ordered
    sequence, such as database migrations, give each worker its number in member
-   order when it asks, so the chain is already close to linear.
+   order when it asks, so the chain is already close to linear. Take the
+   numbers from those you handed out at planning for the whole release (see
+   [Several batches in one release](#several-batches-in-one-release)).
 3. **Order the members.** Put prerequisites first, and a member that others
    build on before them. Keep the order of the chain entries you handed out.
 4. **Assign the integration as a task.** It is a worker task, not a new role:
