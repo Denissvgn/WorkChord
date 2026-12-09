@@ -67,6 +67,8 @@ TRIAGE_FILTER_DEFAULTS: dict[str, Any] = {
     "statuses": [],
     "q": "",
     "source": "",
+    "labels": [],
+    "needs_details": None,
 }
 TRIAGE_STATUS_VALUES = {"new", "accepted", "declined", "duplicate", "snoozed", "converted"}
 
@@ -355,6 +357,10 @@ class SavedViewService:
                 normalized["q"] = self._normalize_string(filters["q"], "q")
             if "source" in filters:
                 normalized["source"] = self._normalize_string(filters["source"], "source")
+            if "labels" in filters:
+                normalized["labels"] = self._normalize_string_list(filters["labels"], "labels")
+            if "needs_details" in filters:
+                normalized["needs_details"] = self._normalize_nullable_bool(filters["needs_details"], "needs_details")
         except ValueError as exc:
             return {}, False, str(exc)
 
@@ -737,6 +743,8 @@ class SavedViewService:
             statuses=filters.get("statuses") or None,
             q=filters.get("q") or None,
             source=filters.get("source") or None,
+            needs_details=filters.get("needs_details"),
+            labels=filters.get("labels") or None,
         )
 
     async def _dashboard_count(

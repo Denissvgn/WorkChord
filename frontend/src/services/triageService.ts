@@ -36,6 +36,7 @@ const buildTriageListQuery = (params?: TriageListParams) => {
     if (params.needsDetails !== undefined) {
         searchParams.set('needs_details', String(params.needsDetails));
     }
+    params.labels?.forEach(label => searchParams.append('label', label));
     if (params.limit !== undefined) {
         searchParams.set('limit', String(params.limit));
     }

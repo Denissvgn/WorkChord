@@ -50,6 +50,9 @@ export const triageFiltersFromSavedView = (view: SavedView) => {
         status: statuses[0] ?? '',
         q: typeof raw.q === 'string' ? raw.q : '',
         source: typeof raw.source === 'string' ? raw.source : '',
+        // The page filters by one label; a view that names several opens on the first.
+        label: Array.isArray(raw.labels) ? raw.labels.find((label): label is string => typeof label === 'string') ?? '' : '',
+        needsDetails: raw.needs_details === true,
     };
 };
 

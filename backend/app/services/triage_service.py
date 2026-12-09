@@ -39,7 +39,7 @@ from app.services.task_service import TaskService
 from app.services.request_source_service import RequestSourceService
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
 from app.services.llm_service import LLMService
-from app.sql_semantics import json_array_has_text, portable_contains
+from app.sql_semantics import json_array_contains_text, json_array_has_text, portable_contains
 from app.utils.source_link_policy import evaluate_source_link, normalize_source_link
 from app.utils.text_similarity import BM25Similarity, SimilarityDocument, normalize_text
 from app.utils.time import as_utc, utc_now
@@ -178,6 +178,7 @@ class TriageService:
         q: Optional[str] = None,
         source: Optional[str] = None,
         needs_details: Optional[bool] = None,
+        labels: Optional[Sequence[str]] = None,
     ) -> Select:
         """Build a triage list query without ordering or pagination."""
         query = self._query()
@@ -217,6 +218,10 @@ class TriageService:
             condition = self._needs_details_condition()
             query = query.where(condition if needs_details else not_(condition))
 
+        # An item must hold every named label, compared exactly; matched before limit and offset.
+        for label in dict.fromkeys(labels or ()):
+            query = query.where(json_array_contains_text(TriageItem.labels, label))
+
         return query
 
     @staticmethod
@@ -241,6 +246,7 @@ class TriageService:
         q: Optional[str] = None,
         source: Optional[str] = None,
         needs_details: Optional[bool] = None,
+        labels: Optional[Sequence[str]] = None,
     ) -> int:
         """Count triage items using the same filters as the list endpoint."""
         query = self._filtered_list_query(
@@ -249,6 +255,7 @@ class TriageService:
             q=q,
             source=source,
             needs_details=needs_details,
+            labels=labels,
         )
         result = await self.db.execute(
             select(func.count()).select_from(query.subquery())
@@ -262,6 +269,7 @@ class TriageService:
         q: Optional[str] = None,
         source: Optional[str] = None,
         needs_details: Optional[bool] = None,
+        labels: Optional[Sequence[str]] = None,
         limit: int = 100,
         offset: int = 0,
     ) -> Sequence[TriageItem]:
@@ -272,6 +280,7 @@ class TriageService:
             q=q,
             source=source,
             needs_details=needs_details,
+            labels=labels,
         )
 
         query = query.options(*self._response_options())

@@ -97,3 +97,36 @@ def _postgresql_json_array_has_text(element, compiler, **kwargs):
         " THEN {column} ELSE CAST('[]' AS JSONB) END) AS json_element(value)"
         " WHERE btrim(json_element.value, {blank}) <> '')"
     ).format(column=column, blank=_BLANK_CHARS.format(fn="chr"))
+
+
+class json_array_contains_text(FunctionElement):
+    """True when a JSON array column holds an element equal to the given text, compared exactly.
+
+    A value that is not an array holds nothing. Usage: ``json_array_contains_text(column, "defect")``.
+    """
+    type = Boolean()
+    name = "json_array_contains_text"
+    inherit_cache = True
+
+
+def _array_and_text(element, compiler, **kwargs):
+    column, text = list(element.clauses)
+    return compiler.process(column, **kwargs), compiler.process(text, **kwargs)
+
+
+@compiles(json_array_contains_text, "sqlite")
+def _sqlite_json_array_contains_text(element, compiler, **kwargs):
+    column, text = _array_and_text(element, compiler, **kwargs)
+    return (
+        "EXISTS (SELECT 1 FROM json_each(CASE WHEN json_type({column}) = 'array' THEN {column} ELSE '[]' END)"
+        " AS json_element WHERE json_element.type = 'text' AND json_element.value = {text})"
+    ).format(column=column, text=text)
+
+
+@compiles(json_array_contains_text, "postgresql")
+def _postgresql_json_array_contains_text(element, compiler, **kwargs):
+    column, text = _array_and_text(element, compiler, **kwargs)
+    column = "CAST({} AS JSONB)".format(column)
+    return (
+        "(jsonb_typeof({column}) = 'array' AND {column} @> jsonb_build_array(CAST({text} AS TEXT)))"
+    ).format(column=column, text=text)
