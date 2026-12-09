@@ -3590,7 +3590,7 @@ export const russianResources = {
                 },
                 labelGroups: {
                     group_type: { name: 'Тип', description: 'Метки классификации работы.' },
-                    group_area: { name: 'Область', description: 'Метки продукта или инженерной области.' },
+                    group_area: { name: 'Область', description: 'Метки продуктовой или инженерной области.' },
                     group_risk: { name: 'Риск', description: 'Метки рисков поставки и проверки.' },
                     group_source: { name: 'Источник', description: 'Метки происхождения входящих запросов.' },
                     group_capability: { name: 'Компетенция', description: 'Метки компетенций агентов.' },
