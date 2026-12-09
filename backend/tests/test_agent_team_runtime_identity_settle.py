@@ -442,19 +442,15 @@ async def test_an_admin_agent_key_without_a_workspace_role_cannot_apply_a_team(m
 
 @pytest.mark.postgresql
 @pytest.mark.allow_network
-async def test_a_concurrent_duplicate_replays_the_receipt(postgres_database) -> None:
+async def test_a_concurrent_duplicate_replays_the_receipt(postgres_schema_database) -> None:
     """Two requests with one idempotency key: the second waits on the member lock and replays the first's receipt."""
 
     import asyncio
 
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-    from app.database import Base
-
-    engine = create_async_engine(postgres_database.url)
+    engine = create_async_engine(postgres_schema_database.url)
     try:
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
         factory = async_sessionmaker(engine, expire_on_commit=False)
         async with factory() as db:
             _, _, handoff, _ = await changed_team(db)

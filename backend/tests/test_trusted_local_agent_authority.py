@@ -202,6 +202,7 @@ BARE_LOCAL_ALLOWED = {
     ("app/routers/llm.py", "_writes_some_project"): 1,
     ("app/routers/task_domain.py", "task_owner_options"): 1,
     ("app/routers/task_domain.py", "task_review_queue"): 1,
+    ("app/services/capacity_service.py", "CapacityService._commitment_holders"): 1,  # names other iterations' commitments: a workspace-wide read
     ("app/services/capacity_service.py", "CapacityService._overallocation_context"): 1,
     ("app/services/capacity_service.py", "CapacityService._projection"): 2,
     ("app/services/capacity_service.py", "CapacityService.require_owner"): 1,  # reading availability only

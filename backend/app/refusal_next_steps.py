@@ -75,6 +75,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "rewrite_brief", AUTHORITY_ANY,
         "Write the task's structured brief again with a full update of the task, because the stored brief no longer passes"
         " validation and agents would see no brief.", {"rest": "PUT /api/tasks/{task_id}"}),
+    # Scheduler-owned dates: a task update never sets them.
+    "dates_set_by_scheduler": _step(
+        "use_schedule_route", AUTHORITY_TEAM_MANAGER,
+        "Start and end dates are set only by the scheduler, so this update is refused and nothing changed. Change the task's"
+        " effort, dependencies or capacity inputs instead, then run the schedule route of its iteration.",
+        {"rest": "POST /api/iterations/{iteration_id}/schedule", "mcp": "agent_apply_schedule"}),
     # A review needs resolved leaf work that is not replaced.
     "review_requires_resolved_leaf": _step(
         "resolve_work_first", AUTHORITY_ANY,

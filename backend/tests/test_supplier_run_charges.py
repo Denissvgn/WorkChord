@@ -31,14 +31,14 @@ from app.schemas.supplier_quota import (
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
 )
-from app.services import execution_usage_service, supplier_quota_service, supplier_run_service
+from app.services import agent_service, execution_usage_service, supplier_quota_service, supplier_run_service
 from app.services.agent_service import AgentService
 from app.services.execution_usage_service import ExecutionUsageService
 from app.services.supplier_quota_service import SupplierQuotaService
 from app.services.supplier_limit_service import SupplierLimitService
 from app.services.supplier_run_service import SupplierRunService, card_estimate, linked_model_card
 from app.services.upgrade_service import alembic_config
-from app.utils.time import as_utc, utc_now
+from app.utils.time import as_utc
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_supplier_quota import PM, _measurement, _store
 
@@ -47,17 +47,16 @@ SCOPES = '["runs:write","tasks:read"]'
 
 
 @pytest.fixture
-def clock(monkeypatch):
-    state = {"now": NOW}
-    for module in (supplier_quota_service, supplier_run_service, execution_usage_service):
-        monkeypatch.setattr(module, "utc_now", lambda: state["now"])
+def clock(monkeypatch, frozen_clock):
+    frozen_clock.current = NOW
+    for module in (agent_service, supplier_quota_service, supplier_run_service, execution_usage_service):
+        monkeypatch.setattr(module, "utc_now", frozen_clock.now)
 
     def move(**delta):
-        state["now"] = state["now"] + timedelta(**delta)
-        return state["now"]
+        return frozen_clock.advance(timedelta(**delta))
 
-    move.now = lambda: state["now"]
-    move.set = lambda value: state.update(now=value)
+    move.now = frozen_clock.now
+    move.set = lambda value: setattr(frozen_clock, "current", value)
     return move
 
 
@@ -154,9 +153,7 @@ async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight
     await _store(factory, scenario)
     await _grant(factory, scenario)
     worker = scenario.actors[0]
-    # Begin stamps the run with the real time, so this test runs on the real clock.
-    base = utc_now().replace(microsecond=0)
-    clock.set(base)
+    base = clock.now()
     resets = base + timedelta(days=3)
 
     async def measure(used, observed):

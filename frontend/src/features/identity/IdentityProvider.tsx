@@ -19,6 +19,7 @@ import type { WorkspaceIdentity } from './identityService';
 import { IdentityContext } from './identityContext';
 import { MutationSuccessFeedback } from '../MutationSuccessFeedback';
 import { StepUpPrompt } from './StepUpPrompt';
+import { IdentityBanners } from './IdentityBanners';
 import { ElevationComplete } from './ElevationComplete';
 import { ELEVATION_COMPLETE_PATH } from '../../services/stepUp';
 
@@ -35,6 +36,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     const queryClient = useQueryClient();
     const [expired, setExpired] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [bannerHosts, setBannerHosts] = useState(0);
     const [credentialEpoch, setCredentialEpoch] = useState(0);
     const [verified, setVerified] = useState<{ resolved?: WorkspaceIdentity; lastAuthenticated: WorkspaceIdentity | null }>({ lastAuthenticated: null });
     const previous = useRef(sessionStorage.getItem('workchord-principal-scope'));
@@ -122,6 +124,11 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
         const event = new CustomEvent('workchord-before-signout', { cancelable: true, detail: () => { void performSignOut(); } });
         if (window.dispatchEvent(event)) await performSignOut();
     };
+    const claimBanners = useCallback(() => {
+        setBannerHosts(count => count + 1);
+        return () => setBannerHosts(count => count - 1);
+    }, []);
+    const bannersClaimed = bannerHosts > 0;
     const login = `/api/auth/login?return_to=${encodeURIComponent(location.pathname + location.search)}`;
     const publicRoute = location.pathname === '/welcome' || location.pathname.startsWith('/plan/share/');
     const mayEnter = identity?.mode === 'trusted_local' || identity?.authenticated || expiredSession && lastAuthenticated !== null;
@@ -134,21 +141,24 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
                 {identityQuery.isPending ? <p role="status">{t('common.loading')}</p> : <>
                     <p className="text-content-secondary">{t(identity?.configured ? 'identity.signInBody' : 'identity.setupRequired')}</p>
                     {identityQuery.isError && <p role="alert">{getApiErrorMessage(identityQuery.error, t('identity.unavailable'))}</p>}
-                    {identity?.configured && <a className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-4 py-2 font-medium text-content-inverse" href={login}>
-                        <LogIn aria-hidden="true" className="h-4 w-4" />{t('identity.signIn')}
-                    </a>}
-                    <Button variant="secondary" onClick={() => { void identityQuery.refetch(); }}>{t('taskEditor.retry')}</Button>
+                    <div className="flex flex-wrap items-center gap-3">
+                        {identity?.configured && <a className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-4 py-2 font-medium text-content-inverse" href={login}>
+                            <LogIn aria-hidden="true" className="h-4 w-4" />{t('identity.signIn')}
+                        </a>}
+                        <Button variant="secondary" onClick={() => { void identityQuery.refetch(); }}>{t('taskEditor.retry')}</Button>
+                    </div>
                 </>}
             </section>
         </main>;
     }
-    return <IdentityContext.Provider value={{ identity, refresh: () => { void identityQuery.refetch(); }, signOut }}>
-        {(expired || expiredSession) && <div role="alert" className="wc border-b border-feedback-warning-border bg-feedback-warning-muted px-4 py-3 text-feedback-warning-foreground">
-            {t('identity.expired')} <a className="font-semibold underline" href={login}>{t('identity.signIn')}</a>
-        </div>}
-        {error && <p role="alert" className="wc p-3 text-feedback-danger">{error}</p>}
-        {identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && !identity.agent_admin_session &&
-            <p role="status" className="wc border-b border-border bg-surface-muted px-4 py-3 text-sm text-content-secondary">{t('identity.membershipMissing')}</p>}
+    const banners = {
+        expired: expired || expiredSession,
+        error,
+        membershipMissing: Boolean(identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && !identity.agent_admin_session),
+        signInHref: login,
+    };
+    return <IdentityContext.Provider value={{ identity, refresh: () => { void identityQuery.refetch(); }, signOut, banners, claimBanners }}>
+        {!bannersClaimed && <IdentityBanners />}
         <QueryClientProvider client={workClient}><MutationSuccessFeedback /><StepUpPrompt /><div key={accessKey}>{children}</div></QueryClientProvider>
     </IdentityContext.Provider>;
 };

@@ -34,9 +34,13 @@ const opus = (overrides: Partial<QuotaUtilization> = {}): QuotaUtilization => ({
     planned_units: '80', planned_percent: '58.2', unknown_effort_task_count: 0, pace_hours: '120', limited_by: 'quota', ...overrides,
 });
 
+const subscription = { supplier: 'Claude subscription', quota_unit: 'percent' as const, percent_base: 'weekly_window' as const };
+const account = { account_id: 3, account_key: 'claude-sub', account_name: 'Claude subscription' };
 const overcommitIssue: SupplierQuotaIssue = {
-    code: 'supplier_quota_overcommitted', account_id: 3, account_key: 'claude-sub', account_name: 'Claude subscription',
-    catalog_key: 'claude-opus', quota_unit: 'percent', planned_hours: 60, available_hours: 55, planned_units: 120, available_units: 110,
+    code: 'supplier_quota_overcommitted', message_key: 'supplier_quota_overcommitted', ...account,
+    catalog_key: 'claude-opus', quota_unit: 'percent', percent_base: 'weekly_window', planned_hours: 60, available_hours: 55,
+    planned_units: 120, available_units: 110,
+    params: { ...subscription, model: 'claude-opus', planned_hours: 60, available_hours: 55, planned_units: 120, available_units: 110 },
 };
 
 beforeEach(() => {
@@ -195,36 +199,53 @@ describe('supplier quota findings', () => {
         expect(panel).toHaveTextContent('Claude subscription');
         expect(panel).toHaveTextContent('claude-opus');
         expect(panel).toHaveTextContent('60 h planned of 55 h available · 5 h over');
-        expect(panel).toHaveTextContent('More is planned than supplier Claude subscription allows for claude-opus: 60 h planned, 55 h available at the target. (120% planned, 110% available)');
+        // Each quota percentage names its base: one weekly window of the subscription.
+        expect(panel).toHaveTextContent('More is planned than supplier Claude subscription allows for claude-opus: 60 h planned, 55 h available at the target. (120% of a weekly window planned, 110% of a weekly window available)');
         expect(panel).toHaveTextContent('Next: Reduce the model\'s work in this iteration, or raise its target.');
         // The next action opens the target editor on the capacity row.
         await view.user.click(within(panel).getAllByRole('button', { name: 'Edit the target for claude-opus' })[1]);
         expect(await screen.findByRole('form', { name: 'Target for claude-opus' })).toBeInTheDocument();
+        view.unmount();
+
+        await changeAppLanguage('ru');
+        try {
+            renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
+                iterations={[]} members={[]} primary quota={[opus({ planned_hours: '60' })]} quotaIssues={[overcommitIssue]} />);
+            const ru = await screen.findByRole('status', { name: /Квота поставщика/ });
+            expect(ru).toHaveTextContent('запланировано 60 ч, доступно 55 ч при цели. (запланировано 120% недельного окна, доступно 110% недельного окна)');
+        } finally {
+            await changeAppLanguage('en');
+        }
     });
 
     it('names the iterations, the tasks at risk and the unknown quota, in Russian too', async () => {
+        const window = { window: 'weekly', resets_at: '2026-01-12T00:00:00Z' };
         const issues: SupplierQuotaIssue[] = [
-            { code: 'supplier_quota_shared_overcommit', account_id: 3, account_key: 'claude-sub', account_name: 'Claude subscription', quota_unit: 'percent',
+            { code: 'supplier_quota_shared_overcommit', message_key: 'supplier_quota_shared_overcommit', ...account, quota_unit: 'percent',
                 window_key: 'weekly', instance_resets_at: '2026-01-12T00:00:00Z', planned_units: 160, available_units: 137.5, hidden_iteration_count: 1,
+                params: { ...subscription, ...window, planned_units: 160, available_units: 137.5, planned_percent: 116.4,
+                    iterations: ['Sprint 4', 'Sprint 5'], hidden_iteration_count: 1 },
                 iterations: [{ iteration_id: 9, name: 'Sprint 4', start_date: '2026-01-01', end_date: '2026-01-31', is_current: true, planned_units: 80 },
                     { iteration_id: 10, name: 'Sprint 5', start_date: '2026-01-05', end_date: '2026-01-30', is_current: false, planned_units: 80 }] },
-            { code: 'supplier_quota_drift', account_id: 3, account_key: 'claude-sub', account_name: 'Claude subscription', quota_unit: 'percent',
+            { code: 'supplier_quota_drift', message_key: 'supplier_quota_drift', ...account, quota_unit: 'percent',
                 window_key: 'weekly', instance_resets_at: '2026-01-12T00:00:00Z', planned_units: 90, available_units: 60,
+                params: { ...subscription, ...window, planned_units: 90, available_units: 60, task_ids: [77] },
                 tasks_at_risk: [{ task_id: 77, title: 'Port the importer', catalog_key: 'claude-opus', start_date: '2026-01-08', planned_units: 30 }] },
-            { code: 'supplier_quota_unknown', account_id: 3, account_key: 'claude-sub', account_name: 'Claude subscription', catalog_key: 'claude-haiku',
-                quota_unit: 'percent', reason: 'quota_not_measured' },
+            { code: 'supplier_quota_unknown', message_key: 'supplier_quota_unknown', ...account, catalog_key: 'claude-haiku',
+                quota_unit: 'percent', reason: 'quota_not_measured',
+                params: { ...subscription, model: 'claude-haiku', reason: 'quota_not_measured' } },
         ];
         const render = () => renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
             iterations={[]} members={[]} primary quota={[opus()]} quotaIssues={issues} />);
         const view = render();
         const panel = await screen.findByRole('status', { name: /Supplier quota/ });
         expect(panel).toHaveTextContent('Open iterations together plan more than supplier Claude subscription has in its weekly window');
-        expect(panel).toHaveTextContent('160% planned, 137.5% available.');
+        expect(panel).toHaveTextContent('160% of a weekly window planned, 137.5% of a weekly window available.');
         expect(within(panel).getByRole('link', { name: 'Sprint 5' })).toHaveAttribute('href', expect.stringContaining('/plan'));
         expect(panel).toHaveTextContent('Sprint 4 (this iteration)');
         expect(panel).toHaveTextContent('1 more iterations you cannot read are involved.');
         expect(panel).toHaveTextContent('#77 Port the importer · claude-opus · starts');
-        expect(panel).toHaveTextContent('90% planned, 60% available.');
+        expect(panel).toHaveTextContent('90% of a weekly window planned, 60% of a weekly window available.');
         expect(panel).toHaveTextContent('Move these tasks to after the reset');
         expect(panel).toHaveTextContent('The quota of supplier Claude subscription for claude-haiku is unknown: the supplier quota has not been measured yet.');
         expect(within(panel).getByRole('link', { name: /Open Team/ })).toBeInTheDocument();
@@ -235,6 +256,8 @@ describe('supplier quota findings', () => {
             render();
             const ru = await screen.findByRole('status', { name: /Квота поставщика/ });
             expect(ru).toHaveTextContent('Открытые итерации вместе планируют больше квоты поставщика Claude subscription');
+            expect(ru).toHaveTextContent('запланировано 160% недельного окна, доступно 137,5% недельного окна.');
+            expect(ru).toHaveTextContent('запланировано 90% недельного окна, доступно 60% недельного окна.');
             expect(ru).toHaveTextContent('Дальше: Перенесите эти задачи на время после сброса');
             expect(ru).toHaveTextContent('Квота поставщика Claude subscription для claude-haiku неизвестна: квота поставщика ещё не измерена.');
         } finally {
@@ -243,13 +266,32 @@ describe('supplier quota findings', () => {
     });
 
     it('hides money from planning readers: no units, only hours, and the section stays absent without quota rows', async () => {
-        const money: SupplierQuotaIssue = { ...overcommitIssue, quota_unit: 'cost', planned_units: null, available_units: null };
+        const money: SupplierQuotaIssue = { ...overcommitIssue, quota_unit: 'cost', percent_base: null, planned_units: null, available_units: null,
+            params: { ...overcommitIssue.params, quota_unit: 'cost', percent_base: null, currency: 'USD', planned_units: null, available_units: null } };
         const view = renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
             iterations={[]} members={[]} primary quota={[opus({ account_kind: 'api', quota_unit: 'cost', currency: 'USD', weight_per_hour: null })]} quotaIssues={[money]} />);
         const panel = await screen.findByRole('status', { name: /Supplier quota/ });
         expect(panel).toHaveTextContent('60 h planned, 55 h available at the target.');
         expect(panel).not.toHaveTextContent('$');
         view.unmount();
+
+        // The iteration over what the month has: with the money hidden, the planned share of the window is the quantity.
+        const accountWide: SupplierQuotaIssue = { code: 'supplier_quota_overcommitted', message_key: 'supplier_quota_overcommitted_account',
+            ...account, quota_unit: 'cost', planned_percent: 128.4, window_key: 'month',
+            params: { supplier: 'Claude subscription', quota_unit: 'cost', percent_base: null, currency: 'USD', window: 'month',
+                resets_at: '2026-02-01T00:00:00Z', planned_units: null, available_units: null, planned_percent: 128.4 } };
+        const wide = renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
+            iterations={[]} members={[]} primary quota={[opus({ account_kind: 'api', quota_unit: 'cost', currency: 'USD', weight_per_hour: null })]} quotaIssues={[accountWide]} />);
+        const widePanel = await screen.findByRole('status', { name: /Supplier quota/ });
+        expect(widePanel).toHaveTextContent('Over-committed across models');
+        expect(widePanel).toHaveTextContent('128.4% of what the window has is planned.');
+        await changeAppLanguage('ru');
+        try {
+            expect(await screen.findByRole('status', { name: /Квота поставщика/ })).toHaveTextContent('запланировано 128,4% доступного в окне.');
+        } finally {
+            await changeAppLanguage('en');
+        }
+        wide.unmount();
         renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
             iterations={[]} members={[]} primary />);
         await screen.findByRole('row', { name: /Opus agent/ });

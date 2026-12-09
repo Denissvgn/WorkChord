@@ -1,7 +1,7 @@
 """Iteration schemas."""
 
 from app.schemas.planning_inputs import PlanningInputRevisions, WorkingZone
-from app.schemas.supplier_quota import QuotaUtilization
+from app.schemas.supplier_quota import QuotaUtilization, SupplierQuotaIssue
 
 from app.schemas.work_metrics import WorkMetricSummary
 from datetime import date
@@ -114,6 +114,9 @@ class IterationResponse(BaseModel):
     prerequisite_repository: Optional[str] = None
     prerequisite_branch: Optional[str] = None
     working_days: int = 0  # Computed field
+    released_hours: float | None = Field(default=None, description=(
+        "Released hours recorded when the iteration closed, the same value the closure read reports. Null while "
+        "the iteration is open; null on a closed iteration means the value is unknown, never 0."))
 
     class Config:
         from_attributes = True
@@ -198,12 +201,25 @@ class UndispatchableAgentRow(BaseModel):
     open_task_count: int
 
 
+class ReleasedHoursRow(BaseModel):
+    """The hours one capacity row released when its iteration closed."""
+    team_member_id: int
+    row_name: str
+    hours: float | None = Field(description=(
+        "Calendar hours from the closing date to the planned end, after absences and dated adjustments; "
+        "null when the row's calendar misses a year on those dates."))
+
+
 class IterationClosure(BaseModel):
     revision: int
     can_manage: bool
     blocking_tasks: dict[str, int]
     closed_on: date | None
     released_hours: float | None
+    released_hours_by_row: list[ReleasedHoursRow] = Field(default_factory=list, description=(
+        "For a closed iteration, released hours per capacity row, computed on read from the rows, absences "
+        "and dated adjustments as they are now. Unchanged inputs add up to released_hours, the value "
+        "recorded at the close; a later change to them can make the rows differ from it. Empty while open."))
 
 
 class IterationPlanningReadinessSummary(BaseModel):
@@ -238,7 +254,7 @@ class IterationPlanningReadinessSummary(BaseModel):
     # Agent rows that plan by supplier quota: planned utilization per supplier and model, and the quota
     # findings (over-commitment, sharing with other iterations, drift with the tasks at risk, unknown quota).
     quota_utilization: list[QuotaUtilization] = Field(default_factory=list)
-    supplier_quota_issues: list[dict] = Field(default_factory=list)
+    supplier_quota_issues: list[SupplierQuotaIssue] = Field(default_factory=list)
     has_schedule: bool
     risk_count: int
     # Saved dependency pairs placed out of order; a schedule preview shows the corrected dates.

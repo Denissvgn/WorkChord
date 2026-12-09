@@ -7,7 +7,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.external_link import ExternalLinkResponse
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
@@ -15,6 +15,8 @@ from app.schemas.team import AssigneeRecommendationResponse
 from app.utils.source_link_policy import SourceLinkRefused, normalize_source_link
 
 MAX_TASK_TEXT_IMPORT_CHARS = 200_000
+# Dates the schedule owns; a task update that names one is refused.
+SCHEDULER_DATE_FIELDS = ("start_date", "end_date")
 
 
 def _normalize_optional_url(value: Optional[str]) -> Optional[str]:
@@ -97,6 +99,18 @@ class TaskUpdate(BaseModel):
     routing_resolution: RoutingResolution = Field(default="check", description=(
         "How an assignee or routing change treats the brief's structured routing: check it against the assignee and the "
         "project's review policy (refused or warned as the project is configured), or save the suggested consistent routing."))
+
+    @model_validator(mode="before")
+    @classmethod
+    def refuse_scheduler_dates(cls, data: Any) -> Any:
+        # Every task update path (REST, batch, agent and MCP patches) validates through this model, so a date
+        # the scheduler owns is refused on all of them instead of being dropped. Scheduler writes bypass this model.
+        if isinstance(data, dict) and any(field in data for field in SCHEDULER_DATE_FIELDS):
+            from app.commands import PlanningConflict
+            raise PlanningConflict(
+                "dates_set_by_scheduler",
+                "Start and end dates are set by the scheduler; a task update cannot set them.")
+        return data
 
     @field_validator("source_url")
     @classmethod

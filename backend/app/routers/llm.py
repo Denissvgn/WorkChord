@@ -47,8 +47,9 @@ async def require_authoring_access(request: Request) -> None:
 async def _record_authoring_call(db: AsyncSession, operation: str, *, project_id=None, task_id=None, iteration_id=None) -> None:
     """Audit one authoring call under the caller, then end the transaction before the slow provider call.
 
-    Whatever the route computed in its transaction (explain-schedule runs the
-    scheduler) is rolled back first; only the audit row is kept.
+    Whatever the route computed in its transaction is rolled back first; only
+    the audit row is kept. Explain-schedule runs the scheduler in a preview
+    transaction, so it leaves nothing for this rollback to undo beyond its locks.
     """
     from app.services.identity_service import acting_principal_id
     await db.rollback()
@@ -305,9 +306,11 @@ async def explain_schedule(
         )
     project_id = iteration.project_id
     require_project(db, project_id, "edit")
-    # First, run scheduling to get decisions
+    # The request owns a preview transaction (see request_command_mode): the
+    # decisions are computed without committing, and what the scheduler wrote or
+    # reserved is rolled back before the audit row is recorded.
     scheduler_service = SchedulerService(db)
-    schedule_result = await scheduler_service.schedule_iteration(iteration_id)
+    schedule_result = await scheduler_service.schedule_iteration(iteration_id, commit=False)
 
     if not schedule_result.success:
         raise HTTPException(

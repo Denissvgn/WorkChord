@@ -17,15 +17,6 @@ npm ci --prefix frontend
 cp .env.example backend/.env
 ```
 
-On Apple Silicon, use the following command for the runtime dependency install.
-macOS reports `arm64` for the architecture. This selects the `greenlet` wheel
-that SQLAlchemy needs for async sessions, using the version and hashes in the lockfile.
-
-```bash
-sed "/^greenlet==/s/'aarch64'/'arm64'/" backend/requirements.lock |
-  .venv/bin/pip install --require-hashes -r /dev/stdin
-```
-
 To look at seeded data without configuring anything, use the [demo workspace](demo-workspace.md).
 
 ## Configure access

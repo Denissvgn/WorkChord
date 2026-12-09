@@ -4,15 +4,19 @@ import type { TFunction } from 'i18next';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../common/Button';
 import { useScopeLink } from '../../features/scope/useScopeLink';
-import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
+import type { QuotaUtilization, SupplierQuotaIssue, SupplierQuotaIssueParams } from '../../types/quota';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
 import { accountShare, currentEffect, PLANNED_SHARE_WARNING_PERCENT, quotaKey, quotaNumber } from './quotaPlanning';
 
-/** An amount of supplier quota: a percentage of a weekly window, or money for a reader allowed to see it. */
-const units = (value: number | null | undefined, unit: 'percent' | 'cost', currency: string | null | undefined, locale: string) => {
+/** An amount of supplier quota with its base: a percentage of a weekly window, or money for a reader allowed to see it. */
+const units = (value: number | null | undefined, params: SupplierQuotaIssueParams, currency: string | null | undefined,
+    locale: string, t: TFunction) => {
     if (value === null || value === undefined) return null;
-    if (unit === 'percent') return `${formatDecimal(value, locale, 1)}%`;
+    if (params.quota_unit === 'percent') {
+        const percent = formatDecimal(value, locale, 1);
+        return params.percent_base === 'weekly_window' ? t('capacity.quota.issue.percentOfWeeklyWindow', { percent }) : `${percent}%`;
+    }
     try {
         return new Intl.NumberFormat(locale, { style: 'currency', currency: currency ?? 'USD' }).format(value);
     } catch {
@@ -20,42 +24,48 @@ const units = (value: number | null | undefined, unit: 'percent' | 'cost', curre
     }
 };
 
-const hoursText = (value: number | null | undefined, locale: string) => `${formatDecimal(value ?? 0, locale, 1)} h`;
+const hoursText = (value: number | null | undefined, locale: string, t: TFunction) =>
+    t('capacity.quota.hours', { hours: formatDecimal(value ?? 0, locale, 1) });
 
-/** One finding in words: which supplier, which model, the quantities and what to do next. */
+/** One finding in words, from its message key and values: which supplier, which model, the quantities and what to do next. */
 const IssueItem = ({ issue, quota, onEditTarget }: {
     issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget?: (key: string) => void;
 }) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const locale = i18n.resolvedLanguage ?? i18n.language;
-    const currency = quota.find(item => item.account_id === issue.account_id)?.currency;
-    const amount = (value: number | null | undefined) => units(value, issue.quota_unit, currency, locale);
-    const supplier = issue.account_name || issue.account_key;
-    const model = issue.catalog_key ?? '';
-    const planned = amount(issue.planned_units);
-    const available = amount(issue.available_units);
-    const quantities = planned !== null && available !== null ? t('capacity.quota.issue.quantities', { planned, available }) : null;
-    const resets = issue.instance_resets_at ? formatDate(issue.instance_resets_at, i18n.language) : '';
+    const params = issue.params;
+    const currency = params.currency ?? quota.find(item => item.account_id === issue.account_id)?.currency;
+    const amount = (value: number | null | undefined) => units(value, params, currency, locale, t);
+    const supplier = params.supplier || issue.account_name || issue.account_key;
+    const model = params.model ?? '';
+    const planned = amount(params.planned_units);
+    const available = amount(params.available_units);
+    // Money hidden from a planning reader: the planned share of what the window has still states the quantity.
+    const quantities = planned !== null && available !== null ? t('capacity.quota.issue.quantities', { planned, available })
+        : params.planned_percent !== null && params.planned_percent !== undefined
+            ? t('capacity.quota.issue.plannedShareOfWindow', { percent: formatDecimal(params.planned_percent, locale, 1) }) : null;
+    const resets = params.resets_at ? formatDate(params.resets_at, i18n.language) : '';
     const match = quota.find(item => item.account_id === issue.account_id && item.catalog_key === model);
     const base = `capacity.quota.issue.${issue.code}`;
-    const title = issue.code === 'supplier_quota_overcommitted' && !model ? t(`${base}.accountTitle`) : t(`${base}.title`);
-    const action = issue.code === 'supplier_quota_overcommitted' && !model ? t(`${base}.accountAction`) : t(`${base}.action`);
+    const accountWide = issue.message_key === 'supplier_quota_overcommitted_account';
+    const title = accountWide ? t(`${base}.accountTitle`) : t(`${base}.title`);
+    const action = accountWide ? t(`${base}.accountAction`) : t(`${base}.action`);
     let body: string;
-    if (issue.code === 'supplier_quota_overcommitted' && model) {
+    if (issue.message_key === 'supplier_quota_overcommitted') {
         body = t(`${base}.body`, {
-            supplier, model, planned: hoursText(issue.planned_hours, locale), available: hoursText(issue.available_hours, locale),
+            supplier, model, planned: hoursText(params.planned_hours, locale, t), available: hoursText(params.available_hours, locale, t),
         }) + (quantities ? ` (${quantities})` : '');
-    } else if (issue.code === 'supplier_quota_overcommitted') {
+    } else if (accountWide) {
         body = t(`${base}.accountBody`, { supplier }) + (quantities ? ` ${quantities}.` : '');
-    } else if (issue.code === 'supplier_quota_shared_overcommit') {
-        const hidden = issue.hidden_iteration_count ?? 0;
-        body = t(`${base}.body`, { supplier, window: issue.window_key, resets }) + (quantities ? ` ${quantities}.` : '')
+    } else if (issue.message_key === 'supplier_quota_shared_overcommit') {
+        const hidden = params.hidden_iteration_count ?? 0;
+        body = t(`${base}.body`, { supplier, window: params.window, resets }) + (quantities ? ` ${quantities}.` : '')
             + (hidden ? ` ${t(`${base}.hidden`, { count: hidden })}` : '');
-    } else if (issue.code === 'supplier_quota_drift') {
-        body = t(`${base}.body`, { supplier, window: issue.window_key, resets }) + (quantities ? ` ${quantities}.` : '');
+    } else if (issue.message_key === 'supplier_quota_drift') {
+        body = t(`${base}.body`, { supplier, window: params.window, resets }) + (quantities ? ` ${quantities}.` : '');
     } else {
-        body = t(`${base}.body`, { supplier, model, reason: t(`capacity.quota.reason.${issue.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) });
+        body = t(`${base}.body`, { supplier, model, reason: t(`capacity.quota.reason.${params.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) });
     }
     return (
         <li className="space-y-1 py-3">
@@ -110,7 +120,7 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
                     <span className={`absolute inset-y-0 left-0 rounded-full ${effect.overHours > 0 ? 'bg-feedback-danger' : 'bg-action'}`} style={{ width: `${width}%` }} />
                 </div>
                 <p className={`text-sm tabular-nums ${effect.overHours > 0 ? 'text-feedback-danger-foreground' : ''}`}>
-                    {t('capacity.quota.plannedOfAvailable', { planned: hoursText(effect.plannedHours, locale), available: hoursText(effect.availableHours, locale) })}
+                    {t('capacity.quota.plannedOfAvailable', { planned: hoursText(effect.plannedHours, locale, t), available: hoursText(effect.availableHours, locale, t) })}
                     {effect.overHours > 0 && <>{' · '}{t('teamCapacity.hoursOver', { hours: formatDecimal(effect.overHours, locale, 1) })}</>}
                 </p>
                 {item.unknown_effort_task_count > 0 && <p className="text-xs text-content-secondary">{t('capacity.quota.unknownEffort', { count: item.unknown_effort_task_count })}</p>}
