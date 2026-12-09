@@ -213,7 +213,11 @@ Read these rules before you change an actor, a profile or a project role.
   `admin` it acts as a workspace operator there, and for the full quota view.
   No agent key, whatever its scopes, records an owner's decision, acts under the
   local browser's chosen profile or binds a profile seed key: the server refuses
-  agents for those, so ask the owner or an operator.
+  agents for those. The PM agent never records the workspace owner's
+  `owner_decision` (a postponement) itself. It may record an owner approval
+  record where the [API and MCP reference](api-and-mcp.md) allows it. Owner
+  decisions are the workspace owner's only. Seed-key binding is the operator's
+  or the local person's; name it for them.
   On a managed server `admin` is not enough; see [Switch to managed
   sign-in](#switch-to-managed-sign-in).
 - **Never grant a project role to your own principal.** A role change is the

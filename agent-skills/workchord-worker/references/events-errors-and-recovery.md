@@ -123,6 +123,7 @@ Do not create replacement tasks or self-assign discovery work.
 | --- | --- |
 | `401` | Stop; obtain corrected credentials through the secret-management path |
 | `403` | Stop; request corrected least-privilege actor policy; do not seek a broader key |
+| `403` on an agent write route | The scope check runs before request validation, so a missing scope is refused even when the request is also malformed. Fix the credential's scope (ask the operator) before you correct the payload |
 | `403 human_identity_required` on a task comment | Agent keys cannot post task comments. Do not retry or seek another key. Put the evidence in the submission, in the run events and final report, or in a triage item, and tell the PM which comment a person must post. A design or decision the owner approved elsewhere is recorded by the PM or an operator as an owner approval record; never by you |
 | `403` or `404` with `access_notice` code `no_project_membership` | Your principal holds no project role. Stop; give the PM or the owner the notice's `principal_id` and wait for a role |
 | `409 owner_approval_required` | A prerequisite waits for the owner's approval. Only the PM or an operator records it. Report it; do not work around it |

@@ -155,6 +155,7 @@ Rules for both paths:
 | `404` with `agent_resource_not_found` on an advertised route | The record is missing | Re-read the queue or receipt; do not change the review path |
 | `400` or `422` | The request failed validation | Correct the request; reuse the same key only for an exact retry |
 | `401` or `403` | Wrong key, role or scope | Stop and tell the operator |
+| `403` on an agent write route | The scope check runs before request validation, so a missing scope is refused even when the request is also malformed | Fix the credential's scope (ask the operator) before you correct the payload |
 
 ## Runner Commands
 

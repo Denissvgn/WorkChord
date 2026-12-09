@@ -444,7 +444,7 @@ request needs no reopen. When the hold still stands:
    when the task's version has changed.
 2. Reopening needs project manage permission, and an agent credential also needs
    `work:execute`. A PM agent never holds `work:execute`, so hand the command to a
-   person who has both. It clears the task's acceptance and returns it to `active`.
+   person with project manage permission. It clears the task's acceptance and returns it to `active`.
 3. Resubmit the work, have the independent reviewer accept it again, and wait for
    the merge to count (see [Wait for the merge before
    acceptance](#wait-for-the-merge-before-acceptance)). A person who reopened
