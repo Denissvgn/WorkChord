@@ -79,15 +79,20 @@ class SupplierQuotaError(RuntimeError):
         return {"code": self.code, "message": str(self), **self.context}
 
 
+def quota_report_scope_refusal() -> SupplierQuotaError:
+    """The refusal of an agent that holds none of QUOTA_REPORT_SCOPES, the same over REST and MCP."""
+    return SupplierQuotaError(
+        "agent_permission_denied",
+        f"Missing required scope; expected one of: {', '.join(QUOTA_REPORT_SCOPES)}",
+        403,
+        next_step=next_step_for("agent_permission_denied", variant="report_quota_scope"),
+    )
+
+
 def require_quota_report_scope(actor: AgentActor) -> None:
     """Refuse an agent that holds none of QUOTA_REPORT_SCOPES, with the same code over REST and MCP."""
     if not any(actor_has_scope(actor, scope) for scope in QUOTA_REPORT_SCOPES):
-        raise SupplierQuotaError(
-            "agent_permission_denied",
-            f"Missing required scope; expected one of: {', '.join(QUOTA_REPORT_SCOPES)}",
-            403,
-            next_step=next_step_for("agent_permission_denied", variant="report_quota_scope"),
-        )
+        raise quota_report_scope_refusal()
 
 
 def _slug(value: str) -> str:

@@ -1,6 +1,7 @@
 """Agent integration API router."""
 import json
 import logging
+from collections.abc import Callable
 from typing import Annotated, Any, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
@@ -13,7 +14,7 @@ from app.database import get_db
 from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
 from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
-from app.authority import AuthorityError
+from app.authority import AGENT_TASK_WRITE_SCOPES, AuthorityError
 from app.http_authority import is_workspace_admin
 from app.refusal_next_steps import next_step_for
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
@@ -113,6 +114,7 @@ from app.services.agent_service import (
 )
 from app.services.agent_work_service import AgentWorkService
 from app.services.agent_routing_service import (
+    _ROUTING_READ_SCOPES,
     AgentRoutingConflictError,
     AgentRoutingService,
 )
@@ -133,7 +135,7 @@ from app.services.agent_team_setup_service import (
 from app.routers.agent_skill_bundles import get_agent_skill_bundle_service
 from app.services.task_service import TaskVersionConflictError
 from app.schemas.execution_usage import ExecutionUsageResponse, ExecutionUsageWrite
-from app.services.execution_usage_service import ExecutionUsageService
+from app.services.execution_usage_service import EXECUTION_USAGE_WRITE_SCOPES, ExecutionUsageService
 from app.schemas.runtime_observation import (
     AgentRuntimeObservationCleanupResponse,
     AgentRuntimeObservationCreate,
@@ -208,6 +210,56 @@ async def get_agent_actor(
             detail="Invalid or disabled agent API key",
         )
     return actor
+
+
+def require_agent_scopes(
+    *scopes: str,
+    on_refusal: Callable[[AgentPermissionError], NoReturn] | None = None,
+) -> Callable[[Request], Any]:
+    """A route dependency that refuses an agent credential holding none of ``scopes``.
+
+    FastAPI runs route dependencies before it validates the request body, the
+    path and the headers, so an agent that may not use the route gets 403 even
+    when its request is empty or invalid. ``admin`` satisfies every scope, as in
+    the services. Only an agent authority is checked: a signed-in person, the
+    trusted-local browser, the admin key and the bootstrap key pass unchanged
+    and their own checks still decide. The service keeps its scope check; this
+    makes the same decision earlier. ``on_refusal`` maps the refusal the way the
+    route maps the service's own (``_handle_agent_error`` by default).
+    """
+    required = frozenset(scopes)
+    if not required:
+        raise ValueError("Name at least one scope")
+    names = sorted(required)
+    message = (
+        f"Missing required scope: {names[0]}"
+        if len(names) == 1
+        else f"Missing required scope; expected one of: {', '.join(names)}"
+    )
+
+    async def refuse_agent_without_scope(request: Request) -> None:
+        authority = getattr(request.state, "authority", None)
+        if authority is None or authority.kind != "agent":
+            return
+        if "admin" in authority.scopes or authority.scopes & required:
+            return
+        (on_refusal or _handle_agent_error)(AgentPermissionError(message))
+
+    refuse_agent_without_scope.agent_scopes = required
+    return refuse_agent_without_scope
+
+
+def require_agent_write(
+    on_refusal: Callable[[AgentPermissionError], NoReturn] | None = None,
+) -> Callable[[Request], Any]:
+    """Refuse an agent that holds no task write scope, as the task and planning-task writes do."""
+    return require_agent_scopes(
+        *(scope for scope in AGENT_TASK_WRITE_SCOPES if scope != "admin"), on_refusal=on_refusal
+    )
+
+
+def _refuse_structured(exc: AgentPermissionError) -> NoReturn:
+    _handle_agent_error(exc, structured=True)
 
 
 def _admin_header_actor() -> AgentActor:
@@ -590,6 +642,7 @@ async def get_agent_capabilities(
 @router.post(
     "/agent/team-setup/validate",
     response_model=AgentTeamValidateResponse,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
 )
 async def validate_agent_team_master(
     data: AgentTeamManifestRequest,
@@ -608,6 +661,7 @@ async def validate_agent_team_master(
 @router.post(
     "/agent/team-setup/plan",
     response_model=AgentTeamReconciliationPlan,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
 )
 async def plan_agent_team_reconciliation(
     data: AgentTeamPlanRequest,
@@ -626,6 +680,7 @@ async def plan_agent_team_reconciliation(
 @router.post(
     "/agent/team-setup/apply",
     response_model=AgentTeamApplyResponse,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
 )
 async def apply_agent_team_reconciliation(
     data: AgentTeamApplyRequest,
@@ -735,6 +790,7 @@ async def get_agent_team_setup_report(
 @router.post(
     "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     response_model=AgentTeamRuntimeIdentityChangeReceipt,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
 )
 async def acknowledge_agent_team_runtime_identity_change(
     actor_key: str,
@@ -795,6 +851,7 @@ async def acknowledge_agent_team_runtime(
     "/agent/actors",
     response_model=AgentActorCreatedResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def create_agent_actor(
     data: AgentActorCreate,
@@ -846,7 +903,11 @@ async def list_agent_actors(
         _handle_agent_error(exc, structured=True)
 
 
-@router.patch("/agent/actors/{actor_id}", response_model=AgentActorResponse)
+@router.patch(
+    "/agent/actors/{actor_id}",
+    response_model=AgentActorResponse,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
 async def update_agent_actor(
     actor_id: int,
     data: AgentActorUpdate,
@@ -872,6 +933,7 @@ async def update_agent_actor(
 @router.post(
     "/agent/tasks/{task_id}/routing-preview",
     response_model=AgentRoutingPreviewResponse,
+    dependencies=[Depends(require_agent_scopes(*_ROUTING_READ_SCOPES, on_refusal=_refuse_structured))],
 )
 async def preview_task_routing(
     task_id: int,
@@ -890,6 +952,7 @@ async def preview_task_routing(
     "/agent/assignments",
     response_model=AgentTaskAssignmentResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("assignments:write", on_refusal=_refuse_structured))],
 )
 async def create_agent_assignment(
     data: ModelAwareAgentTaskAssignmentCreate | AgentTaskAssignmentCreate,
@@ -986,6 +1049,7 @@ async def list_agent_assignments(
 @router.patch(
     "/agent/assignments/{assignment_id}",
     response_model=AgentTaskAssignmentResponse,
+    dependencies=[Depends(require_agent_scopes("assignments:write", on_refusal=_refuse_structured))],
 )
 async def update_agent_assignment(
     assignment_id: int,
@@ -1118,7 +1182,11 @@ async def get_agent_task_context(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/work/begin", response_model=AgentWorkBeginResponse)
+@router.post(
+    "/agent/me/work/begin",
+    response_model=AgentWorkBeginResponse,
+    dependencies=[Depends(require_agent_scopes("work:execute", on_refusal=_refuse_structured))],
+)
 async def begin_my_agent_work(
     data: ModelAwareAgentWorkBegin | AgentWorkBegin,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1136,7 +1204,11 @@ async def begin_my_agent_work(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/work/submit", response_model=AgentWorkTerminalResponse)
+@router.post(
+    "/agent/me/work/submit",
+    response_model=AgentWorkTerminalResponse,
+    dependencies=[Depends(require_agent_scopes("work:execute", on_refusal=_refuse_structured))],
+)
 async def submit_my_agent_work(
     data: AgentWorkSubmit,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1154,7 +1226,10 @@ async def submit_my_agent_work(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/runs/{run_id}/attest-retained-output")
+@router.post(
+    "/agent/me/runs/{run_id}/attest-retained-output",
+    dependencies=[Depends(require_agent_scopes("work:execute", on_refusal=_refuse_structured))],
+)
 async def attest_my_retained_output(
     run_id: int, data: AgentRetainedOutputAttestation,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1172,6 +1247,7 @@ async def attest_my_retained_output(
 @router.post(
     "/agent/me/runs/{run_id}/harness-sessions",
     response_model=AgentRunHarnessSessionResponse,
+    dependencies=[Depends(require_agent_scopes("runs:write", on_refusal=_refuse_structured))],
 )
 async def declare_my_run_harness_session(
     run_id: int,
@@ -1191,7 +1267,11 @@ async def declare_my_run_harness_session(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/work/renew", response_model=AgentWorkBeginResponse)
+@router.post(
+    "/agent/me/work/renew",
+    response_model=AgentWorkBeginResponse,
+    dependencies=[Depends(require_agent_scopes("work:execute", on_refusal=_refuse_structured))],
+)
 async def renew_my_agent_work(
     data: AgentWorkRenew,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1251,7 +1331,11 @@ async def record_maintenance_notice_receipt(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/work/fail", response_model=AgentWorkTerminalResponse)
+@router.post(
+    "/agent/me/work/fail",
+    response_model=AgentWorkTerminalResponse,
+    dependencies=[Depends(require_agent_scopes("work:execute", on_refusal=_refuse_structured))],
+)
 async def fail_my_agent_work(
     data: AgentWorkTerminal,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1286,6 +1370,7 @@ async def get_my_agent_reviews(
 @router.post(
     "/agent/me/reviews/{assignment_id}/harness-sessions",
     response_model=AgentReviewHarnessSessionResponse,
+    dependencies=[Depends(require_agent_scopes("verification:write", on_refusal=_refuse_structured))],
 )
 async def declare_my_review_harness_session(
     assignment_id: int,
@@ -1307,6 +1392,7 @@ async def declare_my_review_harness_session(
 @router.post(
     "/agent/me/reviews/verdict",
     response_model=AgentReviewVerdictResponse,
+    dependencies=[Depends(require_agent_scopes("verification:write", on_refusal=_refuse_structured))],
 )
 async def submit_my_agent_review_verdict(
     data: AgentReviewVerdict,
@@ -1342,7 +1428,11 @@ async def get_my_merge_approval(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/me/reviews/merge-close", response_model=AgentMergeCloseResponse)
+@router.post(
+    "/agent/me/reviews/merge-close",
+    response_model=AgentMergeCloseResponse,
+    dependencies=[Depends(require_agent_scopes("verification:write", on_refusal=_refuse_structured))],
+)
 async def close_my_review_after_merge(
     data: AgentMergeClose,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1377,6 +1467,7 @@ async def list_agent_recovery_tasks(
 @router.post(
     "/agent/recovery/{task_id}/requeue",
     response_model=AgentRecoveryRequeueResponse,
+    dependencies=[Depends(require_agent_scopes("recovery:write", on_refusal=_refuse_structured))],
 )
 async def requeue_agent_recovery_task(
     task_id: int,
@@ -1404,6 +1495,7 @@ async def requeue_agent_recovery_task(
 @router.post(
     "/agent/recovery/{task_id}/release",
     response_model=AgentRecoveryReleaseResponse,
+    dependencies=[Depends(require_agent_scopes("recovery:write", on_refusal=_refuse_structured))],
 )
 async def release_agent_recovery_task(
     task_id: int,
@@ -1431,6 +1523,7 @@ async def release_agent_recovery_task(
 @router.post(
     "/agent/actors/{actor_id}/drain",
     response_model=AgentActorDrainResponse,
+    dependencies=[Depends(require_agent_scopes("recovery:write", on_refusal=_refuse_structured))],
 )
 async def drain_agent_actor(
     actor_id: int,
@@ -1459,6 +1552,7 @@ async def drain_agent_actor(
     "/agent/projects/{project_id}/updates",
     response_model=AgentProjectUpdateResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("reports:write", on_refusal=_refuse_structured))],
 )
 async def create_agent_project_update(
     project_id: int,
@@ -1487,6 +1581,7 @@ async def create_agent_project_update(
     "/agent/discoveries",
     response_model=AgentDiscoveryTriageResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("triage:write", on_refusal=_refuse_structured))],
 )
 async def report_agent_discovery(
     data: AgentDiscoveryTriageCreate,
@@ -1505,7 +1600,11 @@ async def report_agent_discovery(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/tasks/{task_id}/claim", response_model=TaskClaimResponse)
+@router.post(
+    "/agent/tasks/{task_id}/claim",
+    response_model=TaskClaimResponse,
+    dependencies=[Depends(require_agent_scopes("tasks:write"))],
+)
 async def claim_task(
     task_id: int,
     data: TaskClaimRequest,
@@ -1523,7 +1622,11 @@ async def claim_task(
     return _claim_response(service, task)
 
 
-@router.post("/agent/tasks/{task_id}/renew", response_model=TaskClaimResponse)
+@router.post(
+    "/agent/tasks/{task_id}/renew",
+    response_model=TaskClaimResponse,
+    dependencies=[Depends(require_agent_scopes("tasks:write"))],
+)
 async def renew_task_claim(
     task_id: int,
     data: TaskClaimRequest,
@@ -1541,7 +1644,11 @@ async def renew_task_claim(
     return _claim_response(service, task)
 
 
-@router.post("/agent/tasks/{task_id}/release", response_model=TaskResponse)
+@router.post(
+    "/agent/tasks/{task_id}/release",
+    response_model=TaskResponse,
+    dependencies=[Depends(require_agent_scopes("tasks:write"))],
+)
 @with_acceptance_state
 async def release_task_claim(
     task_id: int,
@@ -1563,6 +1670,7 @@ async def release_task_claim(
     "/agent/tasks",
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_write())],
 )
 @with_acceptance_state
 async def create_agent_task(
@@ -1580,7 +1688,11 @@ async def create_agent_task(
     return task
 
 
-@router.patch("/agent/tasks/{task_id}", response_model=TaskResponse)
+@router.patch(
+    "/agent/tasks/{task_id}",
+    response_model=TaskResponse,
+    dependencies=[Depends(require_agent_write())],
+)
 @with_acceptance_state
 async def patch_agent_task(
     task_id: int,
@@ -1599,7 +1711,11 @@ async def patch_agent_task(
     return task
 
 
-@router.post("/agent/tasks/{task_id}/events", response_model=TaskEventResponse)
+@router.post(
+    "/agent/tasks/{task_id}/events",
+    response_model=TaskEventResponse,
+    dependencies=[Depends(require_agent_scopes("events:write"))],
+)
 async def append_task_event(
     task_id: int,
     data: TaskEventCreate,
@@ -1633,6 +1749,7 @@ async def append_task_event(
     "/agent/runs",
     response_model=AgentRunResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("runs:write"))],
 )
 async def start_agent_run(
     data: AgentRunCreate,
@@ -1648,7 +1765,11 @@ async def start_agent_run(
     return _run_response(service, run)
 
 
-@router.post("/agent/runs/{run_id}/events", response_model=AgentRunEventResponse)
+@router.post(
+    "/agent/runs/{run_id}/events",
+    response_model=AgentRunEventResponse,
+    dependencies=[Depends(require_agent_scopes("runs:write"))],
+)
 async def append_agent_run_event(
     run_id: int,
     data: AgentRunEventCreate,
@@ -1676,7 +1797,11 @@ async def append_agent_run_event(
     )
 
 
-@router.post("/agent/runs/{run_id}/finish", response_model=AgentRunResponse)
+@router.post(
+    "/agent/runs/{run_id}/finish",
+    response_model=AgentRunResponse,
+    dependencies=[Depends(require_agent_scopes("runs:write"))],
+)
 async def finish_agent_run(
     run_id: int,
     data: AgentRunFinish,
@@ -1840,7 +1965,11 @@ async def get_execution_usage(run_id: int, actor: Annotated[AgentActor, Depends(
         _handle_agent_error(exc, structured=True)
 
 
-@router.post("/agent/runs/{run_id}/usage", response_model=ExecutionUsageResponse)
+@router.post(
+    "/agent/runs/{run_id}/usage",
+    response_model=ExecutionUsageResponse,
+    dependencies=[Depends(require_agent_scopes(*EXECUTION_USAGE_WRITE_SCOPES, on_refusal=_refuse_structured))],
+)
 async def record_execution_usage(run_id: int, data: ExecutionUsageWrite, actor: Annotated[AgentActor, Depends(get_agent_actor)],
     db: Annotated[AsyncSession, Depends(get_db, scope="function")]):
     try:
@@ -1858,10 +1987,19 @@ def _refuse_agents(service_db, agent_api_key) -> None:
         )
 
 
+async def refuse_agent_observers(
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+    agent_api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
+) -> None:
+    """Refuse an agent before an observation's body is read; no agent scope admits one."""
+    _refuse_agents(db, agent_api_key)
+
+
 @router.post(
     "/agent/observations",
     response_model=AgentRuntimeObservationResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(refuse_agent_observers)],
 )
 async def record_runtime_observation(
     data: AgentRuntimeObservationCreate,

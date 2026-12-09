@@ -175,18 +175,19 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
 
     The refusal is 401 or 403 wherever the server decides authority before it
     reads the request (or 404 resource_unavailable, where the authority check
-    hides a task outside the credential's projects). Two kinds of route decide later, and for them the reader
-    must get exactly what an agent with no scopes at all gets, so the scope
-    adds nothing:
+    hides a task outside the credential's projects). Agent protocol routes
+    under /api/agent/ check the scope their service needs before the body, so
+    they refuse here with 403 too. Two kinds of route decide later, and for them
+    the reader must get exactly what an agent with no scopes at all gets, so the
+    scope adds nothing:
 
     - public capabilities (native connection pairing, web intake, the GitHub
       webhook) need no credential and refuse a malformed request with 400/422;
-    - agent protocol routes under /api/agent/ authorize the actor inside the
-      handler, after FastAPI has validated the body and path, so an empty body
-      is refused with 422 (and a missing path row with 404) before any
-      authorization decision is reached.
+    - the few agent routes no scope governs (AGENT_WRITE_ROUTES_WITHOUT_SCOPE)
+      refuse an empty body with 422 (and a missing path row with 404).
     """
     from app.http_authority import AGENT_ADMIN_SESSION_ROUTE, public_capability
+    from tests.test_agent_write_route_authority import AGENT_WRITE_ROUTES_WITHOUT_SCOPE
 
     factory, scenario, _, _ = managed_store
     reader_id, reader_key = await create_agent("write-probe", [ADMIN_READ_SCOPE])
@@ -215,7 +216,8 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
                     authority_refusals += 1
                     continue
                 public = public_capability(path[len(prefix):], method)
-                handler_checked = template.startswith(prefix + "/agent/") and result.status_code in {404, 422}
+                handler_checked = ((method, template[len(prefix):]) in AGENT_WRITE_ROUTES_WITHOUT_SCOPE
+                                   and result.status_code in {404, 422})
                 assert public or handler_checked, case
                 baseline = await scopeless.request(method, path, json={})
                 assert (baseline.status_code, baseline.json()) == (result.status_code, result.json()), case

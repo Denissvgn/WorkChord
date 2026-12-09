@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.agent import AgentActor
-from app.routers.agent import get_agent_actor
+from app.routers.agent import get_agent_actor, require_agent_scopes
 from app.schemas.supplier_quota import (
     SupplierAccountCreate,
     SupplierAccountMerge,
@@ -29,7 +29,14 @@ from app.schemas.supplier_quota import (
     SupplierWindowUpdate,
 )
 from app.services.supplier_capacity_service import SupplierCapacityService
-from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, read_access, require_admin
+from app.services.supplier_quota_service import (
+    QUOTA_REPORT_SCOPES,
+    SupplierQuotaError,
+    SupplierQuotaService,
+    quota_report_scope_refusal,
+    read_access,
+    require_admin,
+)
 from app.services.supplier_limit_service import SupplierLimitService
 from app.services.supplier_run_service import SupplierRunService
 
@@ -46,6 +53,11 @@ def _refuse(exc: Exception) -> NoReturn:
     raise exc
 
 
+def _refuse_quota_scope(_exc: Exception) -> NoReturn:
+    """Refuse a measurement before its body is read with the service's own refusal and next step."""
+    _refuse(quota_report_scope_refusal())
+
+
 def _access(request: Request) -> str:
     return read_access(getattr(request.state, "authority", None))
 
@@ -57,7 +69,11 @@ def _admin(request: Request) -> None:
 Admin = Depends(_admin)
 
 
-@router.post("/agent/supplier-quota/measurements", response_model=SupplierMeasurementResponse)
+@router.post(
+    "/agent/supplier-quota/measurements",
+    response_model=SupplierMeasurementResponse,
+    dependencies=[Depends(require_agent_scopes(*QUOTA_REPORT_SCOPES, on_refusal=_refuse_quota_scope))],
+)
 async def record_supplier_quota_measurement(
     data: SupplierQuotaMeasurement,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
