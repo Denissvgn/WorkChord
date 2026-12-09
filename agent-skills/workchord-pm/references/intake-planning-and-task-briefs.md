@@ -295,7 +295,7 @@ Require all of these before routing or scheduling:
 - Require only evidence the assignee can produce and the reviewer can open; for
   an agent's rendered check, name the page text or accessibility tree, the
   computed values, the steps taken, and the observed result per width and
-  language, not a screenshot.
+  language, instead of a screenshot, unless the assignee can save one.
 - For model-aware routing, persist a current assessment for the exact task
   version; otherwise record that selection will remain supervised and cannot be
   described as model-aware.
