@@ -276,4 +276,3 @@ async def test_running_and_future_iterations_check_from_today_or_their_start(
     [issue] = await checked_commitment_issues(db_session_factory, current.iteration_id)
     assert issue["code"] == "committed_capacity_exceeded"
     assert issue["dates"] == [day.isoformat() for day in expected]
-
