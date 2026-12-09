@@ -46,10 +46,10 @@ from app.schemas.team import (
     CapacityTransferResult,
     CapacityTransferWithdrawal,
     TeamMemberCreate,
+    TeamMemberDetailResponse,
     TeamMemberProfileCreate,
     TeamMemberProfileResponse,
     TeamMemberProfileUpdate,
-    TeamMemberResponse,
     TeamMemberUpdate,
     VacationCreate,
     VacationResponse,
@@ -731,7 +731,8 @@ class AgentPlanningService:
             loaded = await self.team.get_by_id(member.id)
             if loaded is None:
                 raise RuntimeError("Created team member could not be reloaded")
-            result = TeamMemberResponse.model_validate(loaded).model_dump(mode="json")
+            await self.team.attach_active_adjustments([loaded])
+            result = TeamMemberDetailResponse.model_validate(loaded).model_dump(mode="json")
             return member.id, result
 
         return await self._execute(
@@ -762,7 +763,8 @@ class AgentPlanningService:
             loaded = await self.team.get_by_id(member.id)
             if loaded is None:
                 raise RuntimeError("Updated team member could not be reloaded")
-            result = TeamMemberResponse.model_validate(loaded).model_dump(mode="json")
+            await self.team.attach_active_adjustments([loaded])
+            result = TeamMemberDetailResponse.model_validate(loaded).model_dump(mode="json")
             return member.id, result
 
         return await self._execute(
@@ -1469,6 +1471,8 @@ class AgentPlanningService:
                     schedule = await self.scheduler.schedule_iteration(
                         iteration_id,
                         commit=False,
+                        # The preview reports the commitment check a publish makes.
+                        check_publish=True,
                     )
                     tasks = await self._iteration_tasks_for_update(iteration_id)
                     result = self._schedule_result_payload(

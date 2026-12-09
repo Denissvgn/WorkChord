@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import mcp_agent_tools
 from app.database import get_db
+from app.utils.not_found import is_plain_lookup_error
 from app.models.agent import AgentActor
 from app.routers.agent import get_agent_actor, require_agent_scopes
 from app.schemas.agent import AgentTaskCreate, AgentTaskPatch
@@ -118,7 +119,7 @@ def _handle_agent_error(exc: Exception) -> NoReturn:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
     if isinstance(exc, TriageConflictError):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
-    if isinstance(exc, LookupError):
+    if is_plain_lookup_error(exc):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
     if isinstance(exc, SourceLinkRefused):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=exc.detail())

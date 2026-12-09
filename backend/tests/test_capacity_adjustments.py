@@ -325,6 +325,66 @@ async def test_mcp_planning_tools_preview_and_apply_one_receipt(
 
 
 @database_engines
+async def test_agent_team_reads_and_results_carry_active_adjustments_like_the_rest_list(
+    db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch
+):
+    from app.utils.time import utc_now
+
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    monkeypatch.setattr(mcp_server, "_session_factory", db_session_factory)
+    _, projects, (pi_row, _) = await shared_person(db, profile_factory, team_member_factory)
+    pm = await actor_factory(role="pm", scopes=json.dumps(["team:write", "team:read", "planning:read"]),
+                             api_key_hash=hash_api_key("capacity-list-pm"))
+    identity = await IdentityService(db).actor_context(pm)
+    db.add(WorkspaceMembership(principal_id=identity.principal_id, role="operator"))
+    db.add_all([ProjectMembership(project_id=project.id, principal_id=identity.principal_id, role="manager")
+                for project in projects])
+    db.add(TeamMemberCapacityAdjustment(team_member_id=pi_row.id, start_date=FIRST, end_date=SECOND,
+        availability_percent=0, base_availability_percent=100, reason="Conference", group_token="d" * 36))
+    db.add(TeamMemberCapacityAdjustment(team_member_id=pi_row.id, start_date=date(2027, 1, 11), end_date=date(2027, 1, 11),
+        availability_percent=10, base_availability_percent=100, reason="Withdrawn plan", group_token="e" * 36,
+        withdrawn_at=utc_now(), withdrawal_reason="No longer needed"))
+    await db.commit()
+    mid, iteration_id = pi_row.id, pi_row.iteration_id
+    server = mcp_server.create_mcp_server()
+    application = mcp_server.MCPAgentKeyMiddleware(server.streamable_http_app())
+    async with server.session_manager.run(), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=application), base_url="http://localhost:8001"
+    ) as mcp_api, client() as api:
+        async def call(name, arguments):
+            response = await mcp_api.post("/", headers={"X-Agent-API-Key": "capacity-list-pm",
+                                                         "Accept": "application/json, text/event-stream"},
+                                          json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                                "params": {"name": name, "arguments": arguments}})
+            assert response.status_code == 200, response.text
+            result = response.json()["result"]
+            assert not result["isError"], result
+            if name.startswith("workspace_list"):
+                return [json.loads(part["text"]) for part in result["content"]]
+            return json.loads(result["content"][0]["text"])
+
+        listed = await call("workspace_list_iteration_team", {"iteration_id": iteration_id})
+        rest = await api.get(f"/api/iterations/{iteration_id}/team", headers=headers())
+        assert rest.status_code == 200, rest.text
+        assert listed == rest.json()
+        [row] = listed
+        assert [(item["start_date"], item["end_date"], item["availability_percent"], item["reason"])
+                for item in row["active_adjustments"]] == [(str(FIRST), str(SECOND), 0.0, "Conference")]
+
+        updated = await call("agent_update_team_member", {
+            "member_id": mid, "payload": {"position": "Lead"}, "idempotency_key": "row-update",
+            "rationale": "Rename the role", "correlation_id": "row-update"})
+        assert updated["result"]["position"] == "Lead"
+        assert updated["result"]["active_adjustments"] == row["active_adjustments"]
+
+        created = await call("agent_create_team_member", {
+            "iteration_id": iteration_id, "payload": {"name": "Neon", "position": "Dev"},
+            "idempotency_key": "row-create", "rationale": "Add a row", "correlation_id": "row-create"})
+        assert created["result"]["active_adjustments"] == []
+
+
+@database_engines
 async def test_adjustment_bounds_and_unused_allocation_removal(
     db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
 ):

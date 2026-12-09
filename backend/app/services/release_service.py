@@ -1,5 +1,6 @@
 """Release service for project-scoped shipping records."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import PlanningConflict, commit_or_flush
 from dataclasses import dataclass
 from datetime import datetime
@@ -213,7 +214,7 @@ class ReleaseService:
         missing_ids = [task_id for task_id in task_ids if task_id not in tasks_by_id]
         if missing_ids:
             missing_text = ", ".join(str(task_id) for task_id in missing_ids)
-            raise ValueError(f"Task IDs not found: {missing_text}")
+            raise NotFoundError(f"Task IDs not found: {missing_text}")
 
         invalid_project_ids = [
             task_id

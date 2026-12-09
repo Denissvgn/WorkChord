@@ -1,5 +1,6 @@
 """Agent integration services."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 import hashlib
 import json
@@ -337,7 +338,7 @@ class AgentService:
         if data.profile_id is not None:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
-                raise ValueError("Team member profile not found")
+                raise NotFoundError("Team member profile not found")
             refuse_merged_profile(profile)
             refuse_person_profile_link(profile)
         catalog: AgentModelCatalogEntry | None = None

@@ -7,6 +7,7 @@ import sys
 from contextlib import asynccontextmanager, redirect_stdout
 from contextvars import ContextVar
 from decimal import Decimal
+from collections.abc import Mapping
 from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
@@ -324,9 +325,16 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
 def _reads_as_missing(exc: Exception) -> bool:
     if isinstance(exc, AuthorityError):
         return exc.status in EXPLAINED_STATUSES
-    if isinstance(exc, LookupError):
-        return True
-    return isinstance(exc, ValueError) and not isinstance(exc, PydanticValidationError) and "not found" in str(exc).lower()
+    return isinstance(exc, LookupError)
+
+
+def _validation_error_entry(error: Mapping[str, Any]) -> dict[str, Any]:
+    """One refused field: the type, location and reason text REST gives, and nothing else."""
+    return {
+        "type": error.get("type", "value_error"),
+        "loc": list(error.get("loc", ())),
+        "msg": error.get("msg", "Request validation failed"),
+    }
 
 
 def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | None = None) -> str:
@@ -334,9 +342,9 @@ def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | No
 
     ``access_notice`` explains a refusal that reads as missing or denied to an agent
     whose principal holds no project role, as a REST 403 or 404 does: an authority
-    refusal with one of those statuses, a lookup error, or a value error that names
-    something not found (tools report a project resource it cannot read that way).
-    Every other error keeps its envelope.
+    refusal with one of those statuses or a lookup error (a ``NotFoundError`` is one:
+    tools report a project resource the agent cannot read that way). The type decides,
+    never the message. Every other error keeps its envelope.
     """
     from app.commands import AggregateVersionConflict, HierarchyScopeError
     explained = access_notice is not None and _reads_as_missing(exc)
@@ -371,13 +379,7 @@ def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | No
         payload = {
             "code": "agent_validation_error",
             "message": "Request validation failed",
-            "errors": [
-                {
-                    "type": error.get("type", "value_error"),
-                    "loc": list(error.get("loc", ())),
-                }
-                for error in exc.errors(include_url=False, include_context=False)
-            ],
+            "errors": [_validation_error_entry(error) for error in exc.errors(include_url=False)],
         }
     else:
         payload = {"code": "agent_validation_error", "message": str(exc)}
@@ -1411,9 +1413,18 @@ def create_mcp_server() -> FastMCP:
         return await _tool_call("tasks:write", lambda db, actor: mcp_agent_tools.write_task_brief(db, actor, task_id, payload))
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
-    async def agent_get_task_routing_check(task_id: int, assignee_id: Optional[int] = None) -> dict[str, Any]:
-        """Check a brief's routing against an assignee and the review policy; offers a consistent routing."""
-        return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.check_task_routing(db, actor, task_id, assignee_id))
+    async def agent_get_task_routing_check(
+        task_id: int, assignee_id: Optional[int] = None, routing: Optional[dict[str, Any]] = None
+    ) -> dict[str, Any]:
+        """Check a brief's routing against an assignee and the review policy; offers a consistent routing.
+
+        Pass routing (the structured routing of the brief) to preview a proposed one together with the
+        assignee; the stored routing is checked without it. Nothing is written either way.
+        """
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.check_task_routing(db, actor, task_id, assignee_id, routing),
+        )
 
     @mcp.tool(annotations=WRITE_TOOL)
     async def agent_convert_task_routing(task_id: int, payload: dict[str, Any]) -> dict[str, Any]:

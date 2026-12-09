@@ -4,6 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from sqlalchemy import or_, select
 
+from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import atomic_command, lock_iterations
 from app.config import get_settings
@@ -234,7 +235,7 @@ class TaskDomainService:
     async def allowed_actions(self, task_id, *, root_blocker=False):
         task = await self._policy_task(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         assignments, runs = await self.ownership(task.id)
         from app.models.task import TaskDependency
         edge, target = TaskDependency.__table__, Task.__table__.alias("action_dependency")
@@ -360,7 +361,7 @@ class TaskDomainService:
             raise PlanningConflict("task_ancestry_invalid", "Reload or repair this task's ancestry before executing work.") from exc
         task = await self._policy_task(task_id)
         if task is None:
-            raise ValueError("Task not found or inaccessible")
+            raise NotFoundError("Task not found or inaccessible")
         self.tasks.ensure_expected_version(task, data.expected_version)
         available = await self.allowed_actions(task.id)
         selected = next(item for item in available.actions if item.action == data.action)

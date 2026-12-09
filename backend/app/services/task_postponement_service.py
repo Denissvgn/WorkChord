@@ -15,6 +15,7 @@ started and records no requirements.
 
 from sqlalchemy import or_, select
 
+from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import PlanningConflict, atomic_command
 from app.models.task import Task, TaskStatus
@@ -317,7 +318,7 @@ class TaskPostponementService:
                     raise ValueError("A postponed task cannot wait for itself")
                 target = await self.db.scalar(select(Task).where(Task.id == item.task_id))
                 if target is None:
-                    raise ValueError(f"Task {item.task_id} is not found or inaccessible")
+                    raise NotFoundError(f"Task {item.task_id} is not found or inaccessible")
                 if target.canceled_at is not None:
                     raise ValueError(f"Task {item.task_id} is canceled and can never complete this requirement")
                 if item.kind == "predecessor_accepted" and is_accepted(target):
@@ -327,7 +328,7 @@ class TaskPostponementService:
             if item.triage_item_id is not None:
                 triage_status = await self.db.scalar(select(TriageItem.status).where(TriageItem.id == item.triage_item_id))
                 if triage_status is None:
-                    raise ValueError(f"Triage item {item.triage_item_id} is not found or inaccessible")
+                    raise NotFoundError(f"Triage item {item.triage_item_id} is not found or inaccessible")
                 if triage_status in RESOLVED_TRIAGE_STATUSES:
                     raise ValueError(f"Triage item {item.triage_item_id} is already resolved")
             if item.on_date is not None and item.on_date <= working_today(await self._timezone(task)):
