@@ -196,6 +196,14 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   your name in the task's Activity, and leaves the task version unchanged. Only
   the PM or a person removes the block. A blocker on a run event stays attempt
   evidence and does not mark the task. Do not silently choose replacement work.
+- When your own runtime refuses an action (a permission prompt that is denied,
+  a sandbox or safety check), do not retry it another way, such as through
+  another command, tool, script or transport, and do not ask another agent or
+  session to do it for you. Stop that step and report a blocker that names the
+  exact action you tried and quotes the refusal text. Under a supervising
+  coordinator, put the same two facts in your report to it. Continue only with
+  work that does not depend on the refused action. See
+  [When your runtime refuses an action](references/events-errors-and-recovery.md#when-your-runtime-refuses-an-action).
 - Distinguish reasoning/context/tool insufficiency from access, dependency,
   credential, scheduling, and external-service blockers. Report observed facts;
   do not request or perform a model-tier change yourself.

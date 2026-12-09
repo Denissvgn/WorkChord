@@ -216,6 +216,7 @@ never dispatch to an actor visible only in a manifest or an older receipt.
 - Retry timeout, `429`, or `5xx` responses only when the operation supports idempotency. Reuse the same idempotency key for the same logical request.
 - Read current state before retrying an ambiguous terminal mutation.
 - Escalate split-brain task/assignment/claim/run state instead of choosing a convenient interpretation.
+- Never perform an action that a worker or reviewer reports as refused by its runtime (a permission or safety check), and never hand it to another agent to perform. Pass the reported action and refusal text to the accountable person, who decides whether and how it is done.
 
 ## Report System Defects
 

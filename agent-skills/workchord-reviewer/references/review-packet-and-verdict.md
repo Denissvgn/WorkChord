@@ -436,3 +436,13 @@ Stop without a verdict and report to the PM when:
 - the server returns `401`, `403`, `independent_review_required`,
   `verification_actor_not_independent`, or
   `verification_profile_not_independent`.
+
+When your own runtime refuses an action (a permission prompt is denied, or a
+sandbox or safety check blocks a command, a file read or a network call), the
+refusal is final for you. Do not retry the action another way, and do not ask
+another agent or session to perform it. Report the exact action you tried and
+quote the refusal text to the PM in your review result. When the refused action
+was the check for an acceptance criterion and you still record a verdict, write
+in that criterion's evidence that it could not be checked and why, and never
+count it as passing. When the refusal stops the whole review, stop
+without a verdict as above.

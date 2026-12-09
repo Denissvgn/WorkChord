@@ -201,6 +201,12 @@ in the receipt before reporting the verdict to the PM.
   [Accept](references/review-packet-and-verdict.md#accept).
 - Correct validation failures before retrying; reuse the same idempotency key,
   rationale, and correlation ID only for an exact retry.
+- When your own runtime refuses an action (a denied permission prompt, a
+  sandbox or safety check), do not retry it another way and do not ask another
+  agent or session to do it. Report the exact action and the quoted refusal
+  text to the PM in your review result, and, when the refused check was
+  evidence for a criterion, in that criterion's evidence in the verdict, as in
+  [Stop Rules](references/review-packet-and-verdict.md#stop-rules).
 
 ## Choose The Transport
 
