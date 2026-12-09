@@ -11,12 +11,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
 import { QueryErrorState } from '../components/feedback/QueryState';
 import { PageHeader, PageLayout } from '../components/ui';
 import { firstRunPlanHref } from '../features/firstRun/firstRunSteps';
 import type { MutationFeedbackMeta } from '../features/mutationFeedback';
 import { feedbackMessage } from '../features/mutationFeedback';
 import { useScopeLink } from '../features/scope/useScopeLink';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { iterationService } from '../services/iterationService';
 import { projectService } from '../services/projectService';
 import { savedViewService } from '../services/savedViewService';
@@ -56,6 +58,7 @@ interface ConvertMutationInput {
 const TriagePage = () => {
     const { t } = useTranslation();
     const scopeLink = useScopeLink();
+    const readOnly = useReadOnly();
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
     const { selectedIterationId } = useIterationStore();
@@ -326,10 +329,14 @@ const TriagePage = () => {
                 title={t('surfaces.triagePage.triageIntake')}
                 purpose={t('surfaces.triagePage.reviewRawIntakeAndConvertAcceptedWorkIntoPlannedTasks')}
                 primaryAction={(
-                    <Button onClick={() => startNewIntake()}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        {t('surfaces.triagePage.newIntake')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => (
+                            <Button {...props} onClick={() => startNewIntake()}>
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                {t('surfaces.triagePage.newIntake')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 )}
             />
 
@@ -405,7 +412,8 @@ const TriagePage = () => {
             <div className={clsx('grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto lg:overflow-hidden', (visibleItems.length > 0 || selectedItem) && 'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]')}>
                 <TriageList items={visibleItems} selectedId={effectiveSelectedId} projectsById={projectsById} iterationsById={iterationsById}
                     listErrorMessage={listErrorMessage} isLoading={isLoading} activeFilterCount={activeFilterCount}
-                    onRetry={() => void refetchTriageItems()} onSelect={setSelectedId} onCreate={startNewIntake} onReset={resetFilters} />
+                    onRetry={() => void refetchTriageItems()} onSelect={setSelectedId} onCreate={startNewIntake} onReset={resetFilters}
+                    readOnlyReason={readOnly.reason} />
 
                 {(visibleItems.length > 0 || selectedItem) && <div className="min-h-[420px] lg:min-h-0">
                     <TriageDetailPanel
@@ -417,6 +425,7 @@ const TriagePage = () => {
                         onMarkSuggestion={openSuggestedDuplicate}
                         onConvert={openConvert}
                         onRequestLinksChanged={invalidateTriageQueries}
+                        readOnlyReason={readOnly.reason}
                     />
                 </div>}
             </div>

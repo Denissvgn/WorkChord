@@ -12,13 +12,15 @@ import { QuickCapture } from '../tasks/QuickCapture';
 
 import { TriageRow } from './TriageRow';
 import { t } from './triageUtils';
-export const TriageList = ({ items, selectedId, projectsById, iterationsById, listErrorMessage, isLoading, activeFilterCount, onRetry, onSelect, onCreate, onReset }: {
+export const TriageList = ({ items, selectedId, projectsById, iterationsById, listErrorMessage, isLoading, activeFilterCount, onRetry, onSelect, onCreate, onReset, readOnlyReason }: {
     items: TriageItem[]; selectedId: number | null; projectsById: Record<number, string>; iterationsById: Record<number, string>;
     listErrorMessage: string | null; isLoading: boolean; activeFilterCount: number; onRetry: () => void;
     onSelect: (id: number) => void; onCreate: (title?: string) => void; onReset: () => void;
+    /** Why this session may add no request (a read-only session); quick add and the empty state's add then say it. */
+    readOnlyReason?: string | null;
 }) => (
     <div className="flex min-h-[320px] flex-col overflow-hidden rounded-lg lg:min-h-0 border border-border bg-surface-card">
-        <QuickCapture listRow target={{ kind: 'triage' }} onExpand={onCreate} />
+        <QuickCapture listRow target={{ kind: 'triage' }} onExpand={onCreate} disabledReason={readOnlyReason} />
         {listErrorMessage ? (
             <QueryErrorState
                 className="m-4"
@@ -43,6 +45,7 @@ export const TriageList = ({ items, selectedId, projectsById, iterationsById, li
                         title={t('emptyStates.triage.emptyTitle')}
                         description={t('emptyStates.triage.emptyBody')}
                         fallback={{ label: t('emptyStates.triage.action'), onClick: () => onCreate() }}
+                        disabledReason={readOnlyReason}
                     />
                 )}
             </div>

@@ -26,9 +26,11 @@ interface TeamListProps {
     quota?: Map<number, QuotaUtilization>;
     editingTarget?: string | null;
     onEditTarget?: (key: string | null) => void;
+    /** Why rows cannot be changed (a read-only session); the table's row actions say it. */
+    readOnlyReason?: string | null;
 }
 
-export const TeamList = ({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget }: TeamListProps) => {
+export const TeamList = ({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget, readOnlyReason }: TeamListProps) => {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const toast = useToast();
@@ -94,7 +96,7 @@ export const TeamList = ({ iterationId, onEdit, layout = 'cards', quota, editing
             ))}
             {layout === 'table' && Boolean(members?.length) && <CapacityTable members={members ?? []} workloads={workloads}
                 onEdit={onEdit} onTimeOff={setManagingVacationsForId} onRemove={member => void confirmMemberDelete(member)} removing={deleteMutation.isPending}
-                iterationId={iterationId} quota={quota} editingTarget={editingTarget} onEditTarget={onEditTarget} />}
+                iterationId={iterationId} quota={quota} editingTarget={editingTarget} onEditTarget={onEditTarget} readOnlyReason={readOnlyReason} />}
             {members?.length === 0 && (
                 <div className="text-center py-12 text-content-tertiary bg-surface-muted rounded-lg border border-dashed border-border">
                     {t('teamCapacity.noAssignments')}

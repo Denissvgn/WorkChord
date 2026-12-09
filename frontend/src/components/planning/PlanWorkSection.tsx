@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { Modal } from '../common/Modal';
 import { QueryErrorState } from '../feedback/QueryState';
 import { ImportTasksModal } from '../tasks/ImportTasksModal';
@@ -20,6 +22,7 @@ export const PlanWorkSection = ({ iteration, tasks, count }: { iteration: Iterat
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const client = useQueryClient();
+    const readOnly = useReadOnly();
     const [picker, setPicker] = useState(false);
     const [importing, setImporting] = useState(false);
     const [creating, setCreating] = useState(false);
@@ -32,9 +35,15 @@ export const PlanWorkSection = ({ iteration, tasks, count }: { iteration: Iterat
         {tasks.some(task => !task.effort_days) && <p className="text-sm text-content-secondary">{t('planWork.unknownEffort')}</p>}
         <div className="flex flex-wrap gap-2">
             {/* A new task is created here in this iteration, so planning never has to leave Plan to add work. */}
-            <Button variant={count === 0 ? 'primary' : 'secondary'} onClick={() => setCreating(true)}>{t('tasks.newTask')}</Button>
-            <Button variant="secondary" disabled={!iteration.project_id} onClick={() => setPicker(true)}>{t('planWork.addBacklog')}</Button>
-            <Button variant="secondary" onClick={() => setImporting(true)}>{t('planWork.import')}</Button>
+            <DisabledControl reason={readOnly.reason}>
+                {props => <Button {...props} variant={count === 0 ? 'primary' : 'secondary'} onClick={() => setCreating(true)}>{t('tasks.newTask')}</Button>}
+            </DisabledControl>
+            <DisabledControl reason={readOnly.reason} disabled={!iteration.project_id}>
+                {props => <Button {...props} variant="secondary" onClick={() => setPicker(true)}>{t('planWork.addBacklog')}</Button>}
+            </DisabledControl>
+            <DisabledControl reason={readOnly.reason}>
+                {props => <Button {...props} variant="secondary" onClick={() => setImporting(true)}>{t('planWork.import')}</Button>}
+            </DisabledControl>
             <ButtonLink  to={scopeLink(withPlanReturn('/tasks', 'work'))} variant="secondary">{t('planWork.openTasks')}</ButtonLink>
         </div>
         {!iteration.project_id && <p className="text-sm text-content-secondary">{t('planWork.projectRequired')}</p>}

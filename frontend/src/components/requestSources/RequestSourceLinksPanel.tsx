@@ -15,6 +15,7 @@ import { getApiErrorMessage } from '../../utils/apiError';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { safeExternalHref } from '../../utils/safeUrl';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 
 import { Select } from '../../components/common/Select';
 const t = i18n.t.bind(i18n);
@@ -26,6 +27,8 @@ interface RequestSourceLinksPanelProps {
     title?: string;
     compact?: boolean;
     onChanged?: () => void;
+    /** Why this session may link or unlink nothing (a read-only session); the link and unlink buttons say it. */
+    readOnlyReason?: string | null;
 }
 
 const sourceTypeOptions: Array<{ value: RequestSourceType; labelKey: string }> = [
@@ -59,6 +62,7 @@ export const RequestSourceLinksPanel = ({
     title,
     compact = false,
     onChanged,
+    readOnlyReason,
 }: RequestSourceLinksPanelProps) => {
     const queryClient = useQueryClient();
     const resolvedTitle = title ?? t('surfaces.requestSourceLinks.requests');
@@ -366,10 +370,14 @@ export const RequestSourceLinksPanel = ({
                     {linksAreFetching && !linksAreLoading && (
                         <Loader2 className="h-4 w-4 animate-spin text-content-tertiary" />
                     )}
-                    <Button type="button" size="sm" variant="secondary" aria-expanded={formOpen} aria-controls={`${fieldId}-form`}
-                        onClick={() => setFormOpen(open => !open)}>
-                        {formOpen ? t('surfaces.requestSourceLinks.closeForm') : <><Plus aria-hidden="true" className="mr-1 h-4 w-4" />{t('surfaces.requestSourceLinks.linkRequest')}</>}
-                    </Button>
+                    <DisabledControl reason={readOnlyReason}>
+                        {props => (
+                            <Button {...props} type="button" size="sm" variant="secondary" aria-expanded={formOpen} aria-controls={`${fieldId}-form`}
+                                onClick={() => setFormOpen(open => !open)}>
+                                {formOpen ? t('surfaces.requestSourceLinks.closeForm') : <><Plus aria-hidden="true" className="mr-1 h-4 w-4" />{t('surfaces.requestSourceLinks.linkRequest')}</>}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 </div>
             </div>
 
@@ -447,23 +455,27 @@ export const RequestSourceLinksPanel = ({
                                         </p>
                                     )}
                                 </div>
-                                <Button
-                                    type="button"
-                                    onClick={() => {
-                                        setDeletingLinkId(link.id);
-                                        deleteLinkMutation.mutate(link.id);
-                                    }}
-                                    disabled={deleteLinkMutation.isPending}
-                                    className="shrink-0 rounded-md p-1.5 text-content-tertiary hover:bg-feedback-danger-muted hover:text-feedback-danger-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                                    title={t('surfaces.requestSourceLinks.unlinkRequest')}
-                                    aria-label={t('surfaces.requestSourceLinks.unlinkNamedRequest', { name: requestLabel(source) })}
-                                 variant="secondary">
-                                    {deletingLinkId === link.id ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <Trash2 className="h-4 w-4" />
+                                <DisabledControl reason={readOnlyReason} disabled={deleteLinkMutation.isPending} className="shrink-0">
+                                    {props => (
+                                        <Button
+                                            type="button"
+                                            onClick={() => {
+                                                setDeletingLinkId(link.id);
+                                                deleteLinkMutation.mutate(link.id);
+                                            }}
+                                            className="shrink-0 rounded-md p-1.5 text-content-tertiary hover:bg-feedback-danger-muted hover:text-feedback-danger-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                                            title={t('surfaces.requestSourceLinks.unlinkRequest')}
+                                            aria-label={t('surfaces.requestSourceLinks.unlinkNamedRequest', { name: requestLabel(source) })}
+                                            variant="secondary"
+                                            {...props}>
+                                            {deletingLinkId === link.id ? (
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                            ) : (
+                                                <Trash2 className="h-4 w-4" />
+                                            )}
+                                        </Button>
                                     )}
-                                </Button>
+                                </DisabledControl>
                             </div>
                         );
                     })

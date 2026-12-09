@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { Bot, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { taskService } from '../../services/taskService';
 import { teamService } from '../../services/teamService';
@@ -31,6 +33,7 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const client = useQueryClient();
+    const readOnly = useReadOnly();
     const unassigned = useMemo(() => tasks.filter(task => taskMatchesPlanningIssue(task, 'unassigned')), [tasks]);
     const missingEffort = tasks.filter(task => taskMatchesPlanningIssue(task, 'missing-effort'));
     const [choices, setChoices] = useState<Record<string, number>>({});
@@ -196,9 +199,11 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
                         <p className="text-sm text-content-secondary">{recommended ? t('planWork.recommended', { name: recommended.name }) : t('planWork.chooseRow')}</p></div>
                         <label className="flex items-center gap-2">{row?.profile?.profile_kind === 'agent' ? <Bot size={16} aria-label={t('capacity.agent')} /> : <UserRound size={16} aria-label={t('capacity.person')} />}
                             <span className="sr-only">{t('planWork.assigneeFor', { label: group.label })}</span>
-                            <Select className="input" disabled={pending} value={selectedRow(group) ?? ''} onChange={event => { setChoices(values => ({ ...values, [group.key]: Number(event.target.value) })); setPreview(null); }}>
-                                <option value="" disabled>{t('planWork.chooseRow')}</option>{members.map(member => <option value={member.id} key={member.id}>{member.name}</option>)}
-                            </Select></label></div>
+                            <DisabledControl reason={readOnly.reason} disabled={pending}>
+                                {props => <Select {...props} className="input" value={selectedRow(group) ?? ''} onChange={event => { setChoices(values => ({ ...values, [group.key]: Number(event.target.value) })); setPreview(null); }}>
+                                    <option value="" disabled>{t('planWork.chooseRow')}</option>{members.map(member => <option value={member.id} key={member.id}>{member.name}</option>)}
+                                </Select>}
+                            </DisabledControl></label></div>
                     {workload && <p className="text-sm text-content-secondary">{t('planWork.currentLoad', { hours: hours(workload.allocated_hours ?? workload.allocated_days * (workload.nominal_day_hours ?? 8)), capacity: hours(workload.capacity_hours ?? workload.capacity_days * (workload.nominal_day_hours ?? 8)) })}</p>}
                     <details><summary className="cursor-pointer text-sm text-action">{t('planWork.showTasks')}</summary><ul className="mt-2 space-y-1">{group.tasks.map(task => <li key={task.id}>{task.title}</li>)}</ul></details>
                 </div>;
@@ -218,7 +223,11 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
                 </div>}
                 {currentPreview.batches.flatMap(batch => batch.response.results.flatMap(result => result.warnings.map((warning, index) => <p key={`${result.task_id}-${index}`} className="text-sm">{warning}</p>)))}
             </div>}
-            {unassigned.length > 0 && <div className="flex flex-wrap gap-2"><Button variant="secondary" disabled={pending || !options.isSuccess || options.isFetching || assignments.some(group => !members.some(member => member.id === group.row))} onClick={() => void previewAssignments()}>{t('planWork.preview')}</Button>
+            {/* The preview is a dry run the server still takes as a write, so a read-only session cannot ask for it; Assign follows it. */}
+            {unassigned.length > 0 && <div className="flex flex-wrap gap-2"><DisabledControl reason={readOnly.reason}
+                disabled={pending || !options.isSuccess || options.isFetching || assignments.some(group => !members.some(member => member.id === group.row))}>
+                {props => <Button {...props} variant="secondary" onClick={() => void previewAssignments()}>{t('planWork.preview')}</Button>}
+            </DisabledControl>
                 {currentPreview && routingItems.length > 0 && <Button disabled={pending || options.isFetching || routingItems.some(item => !item.after)} onClick={() => void apply('apply_suggestion')}>{t('taskReassign.planAssignWithSuggestions', { count: unassigned.length })}</Button>}
                 {currentPreview && routingItems.length > 0 && routingCanKeep
                     && <Button variant="secondary" disabled={pending || options.isFetching} onClick={() => void apply()}>{t('taskReassign.planAssignKeepReviewers', { count: unassigned.length })}</Button>}
@@ -230,13 +239,13 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
             <div className="flex flex-wrap items-center justify-between gap-3"><h3 id="plan-needs-effort" className="font-semibold">{t('planWork.needsEffort', { count: effortCount })}</h3>
                 <Link className="text-action underline" to={tasksLink('missing-effort')}>{t('planWork.editSelection')}</Link></div>
             {!missingEffort.length && <p className="text-content-secondary">{t('planWork.noEffortGaps')}</p>}
-            <ul className="divide-y divide-border">{missingEffort.map(task => <EffortRow key={`${task.id}-${task.version}`} task={task} disabled={pending} onSaved={async () => { setPreview(null); await refresh(); }} />)}</ul>
+            <ul className="divide-y divide-border">{missingEffort.map(task => <EffortRow key={`${task.id}-${task.version}`} task={task} disabled={pending} readOnlyReason={readOnly.reason} onSaved={async () => { setPreview(null); await refresh(); }} />)}</ul>
         </section>
         {agentDefinition}
     </div>;
 };
 
-const EffortRow = ({ task, disabled, onSaved }: { task: Task; disabled: boolean; onSaved: () => Promise<void> }) => {
+const EffortRow = ({ task, disabled, readOnlyReason, onSaved }: { task: Task; disabled: boolean; readOnlyReason: string | null; onSaved: () => Promise<void> }) => {
     const { t, i18n } = useTranslation();
     const [value, setValue] = useState('');
     const [pending, setPending] = useState(false);
@@ -254,8 +263,13 @@ const EffortRow = ({ task, disabled, onSaved }: { task: Task; disabled: boolean;
     };
     return <li className="py-3"><form className="flex flex-wrap items-center gap-3" onSubmit={event => { event.preventDefault(); void save(); }}>
         <label className="min-w-0 flex-1" htmlFor={`plan-effort-${task.id}`}>{task.title}<span className="block text-sm text-content-secondary">{t('planWork.effortHours')}</span></label>
-        <div><input id={`plan-effort-${task.id}`} className="input w-28" type="number" min="0.01" step="any" required disabled={disabled || pending} value={value} onChange={event => setValue(event.target.value)} aria-describedby={`plan-days-${task.id}`} />
+        <div><DisabledControl reason={readOnlyReason} disabled={disabled || pending}>
+            {props => <input {...props} id={`plan-effort-${task.id}`} className="input w-28" type="number" min="0.01" step="any" required value={value} onChange={event => setValue(event.target.value)}
+                aria-describedby={[props['aria-describedby'], `plan-days-${task.id}`].filter(Boolean).join(' ')} />}
+        </DisabledControl>
             <p id={`plan-days-${task.id}`} className="text-xs text-content-secondary">{t('planWork.days', { count: hours / (task.nominal_day_hours ?? 8), days: formatDecimal(hours / (task.nominal_day_hours ?? 8), i18n.language), hours: task.nominal_day_hours ?? 8 })}</p></div>
-        <Button type="submit" variant="secondary" disabled={disabled || pending || !Number.isFinite(hours) || hours <= 0}>{t('actions.save')}</Button>
+        <DisabledControl reason={readOnlyReason} disabled={disabled || pending || !Number.isFinite(hours) || hours <= 0}>
+            {props => <Button {...props} type="submit" variant="secondary">{t('actions.save')}</Button>}
+        </DisabledControl>
     </form>{error && <p role="alert" className="text-feedback-danger-foreground">{error}</p>}</li>;
 };

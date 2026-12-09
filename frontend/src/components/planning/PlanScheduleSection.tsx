@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { ganttService } from '../../services/ganttService';
 import { usePlanScheduleWorkloads } from '../../features/planningMasters/usePlanScheduleWorkloads';
@@ -68,6 +70,7 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     const { t, i18n } = useTranslation();
     const client = useQueryClient();
     const scopeLink = useScopeLink();
+    const readOnly = useReadOnly();
     const workloads = usePlanScheduleWorkloads(iteration.id, members);
     const [preview, setPreview] = useState<SchedulePreviewResponse | null>(null);
     const [pending, setPending] = useState<'calculate' | 'apply' | null>(null);
@@ -129,9 +132,14 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     return <div className="space-y-4">
         <p className="text-sm text-content-secondary">{t('planSchedule.datesAreCalculated')}</p>
         <div className="flex flex-wrap items-center gap-2">
-            <Button variant={!preview && !done ? 'primary' : 'secondary'} disabled={pending !== null} isLoading={pending === 'calculate'} onClick={() => void calculate()}>
-                {t('planSchedule.calculate')}
-            </Button>
+            {/* Calculating sends the iteration to the scheduler, a request a read-only session may not make; Apply follows it. */}
+            <DisabledControl reason={readOnly.reason} disabled={pending !== null}>
+                {props => (
+                    <Button {...props} variant={!preview && !done ? 'primary' : 'secondary'} isLoading={pending === 'calculate'} onClick={() => void calculate()}>
+                        {t('planSchedule.calculate')}
+                    </Button>
+                )}
+            </DisabledControl>
             {preview && <Button variant="primary" disabled={pending !== null || preview.schedule_result?.success === false} isLoading={pending === 'apply'} onClick={() => void apply()}>{t('planSchedule.apply')}</Button>}
             <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
         </div>

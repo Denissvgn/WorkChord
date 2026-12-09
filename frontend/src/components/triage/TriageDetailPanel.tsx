@@ -18,6 +18,7 @@ import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { sourceLinkHref } from '../../utils/safeUrl';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { RequestSourceLinksPanel } from '../requestSources/RequestSourceLinksPanel';
 import { OverflowMenu } from '../ui';
 import { StatusPill } from './StatusPill';
@@ -33,6 +34,8 @@ interface TriageDetailPanelProps {
     onMarkSuggestion: (item: TriageItem, suggestion: TriageDuplicateSuggestion) => void;
     onConvert: (item: TriageItem) => void;
     onRequestLinksChanged: () => void;
+    /** Why this session may change nothing (a read-only session): every action that changes the request says it. */
+    readOnlyReason?: string | null;
 }
 
 export const TriageDetailPanel = ({
@@ -44,6 +47,7 @@ export const TriageDetailPanel = ({
     onMarkSuggestion,
     onConvert,
     onRequestLinksChanged,
+    readOnlyReason,
 }: TriageDetailPanelProps) => {
     const queryClient = useQueryClient();
     const suggestionItemId = item?.id ?? 0;
@@ -101,20 +105,28 @@ export const TriageDetailPanel = ({
                     <StatusPill status={item.status} />
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => onConvert(item)}
-                        disabled={convertDisabled}
-                        title={!canConvert ? t('surfaces.triagePage.convertDisabledTooltip') : undefined}
-                    >
-                        <Send className="mr-1 h-4 w-4" />
-                        {t('surfaces.triagePage.convert')}
-                    </Button>
-                    <Button size="sm" variant="secondary" onClick={() => onAction('accept', item)}>
-                        <CheckCircle2 className="mr-1 h-4 w-4" />
-                        {t('surfaces.triagePage.accept')}
-                    </Button>
+                    <DisabledControl reason={readOnlyReason} disabled={convertDisabled}>
+                        {props => (
+                            <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => onConvert(item)}
+                                title={!canConvert ? t('surfaces.triagePage.convertDisabledTooltip') : undefined}
+                                {...props}
+                            >
+                                <Send className="mr-1 h-4 w-4" />
+                                {t('surfaces.triagePage.convert')}
+                            </Button>
+                        )}
+                    </DisabledControl>
+                    <DisabledControl reason={readOnlyReason}>
+                        {props => (
+                            <Button {...props} size="sm" variant="secondary" onClick={() => onAction('accept', item)}>
+                                <CheckCircle2 className="mr-1 h-4 w-4" />
+                                {t('surfaces.triagePage.accept')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                     <OverflowMenu
                         label={t('actions.moreActions')}
                         items={[
@@ -122,22 +134,26 @@ export const TriageDetailPanel = ({
                                 label: t('surfaces.triagePage.snooze'),
                                 icon: <Clock3 className="h-4 w-4" aria-hidden="true" />,
                                 onSelect: () => onAction('snooze', item),
+                                disabledReason: readOnlyReason,
                             },
                             {
                                 label: t('surfaces.triagePage.askForClarification'),
                                 icon: <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />,
                                 onSelect: () => onAction('clarify', item),
+                                disabledReason: readOnlyReason,
                             },
                             {
                                 label: t('surfaces.triagePage.markDuplicate'),
                                 icon: <CopyCheck className="h-4 w-4" aria-hidden="true" />,
                                 onSelect: () => onAction('duplicate', item),
+                                disabledReason: readOnlyReason,
                             },
                             {
                                 label: t('surfaces.triagePage.decline'),
                                 icon: <XCircle className="h-4 w-4" aria-hidden="true" />,
                                 onSelect: () => onAction('decline', item),
                                 tone: 'danger',
+                                disabledReason: readOnlyReason,
                             },
                         ]}
                     />
@@ -183,6 +199,7 @@ export const TriageDetailPanel = ({
                     title={t('surfaces.triagePage.requestSources')}
                     compact
                     onChanged={onRequestLinksChanged}
+                    readOnlyReason={readOnlyReason}
                 />
 
                 <section>
@@ -211,6 +228,7 @@ export const TriageDetailPanel = ({
                     projectsById={projectsById}
                     iterationsById={iterationsById}
                     onMarkSuggestion={suggestion => onMarkSuggestion(item, suggestion)}
+                    readOnlyReason={readOnlyReason}
                 />
 
                 <ClassificationPanel
@@ -221,6 +239,7 @@ export const TriageDetailPanel = ({
                     onRetry={() => void refetchClassification()}
                     onClassify={() => classifyMutation.mutate()}
                     isClassifying={classifyMutation.isPending}
+                    readOnlyReason={readOnlyReason}
                     classifyError={classifyMutation.isError
                         ? getApiErrorMessage(classifyMutation.error, t('surfaces.triagePage.classificationFailed'))
                         : null}
