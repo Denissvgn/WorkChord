@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import gc
 from typing import Any
 
 import httpx
@@ -11,6 +12,7 @@ from fastapi import FastAPI
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.authority import CATALOG_WRITE_SCOPE, Authority
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
@@ -18,6 +20,7 @@ from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
 from app.models.identity import CommandAudit, Principal, WorkspaceAuthorityState
 from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.services.agent_service import hash_api_key
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
 
 ADMIN_KEY = "cards-admin-key"
 AUTHOR_KEY = "cards-author-key"
@@ -290,6 +293,38 @@ async def test_a_catalog_author_writes_cards_through_the_authority_layer(
     assert {"model_cards", "model_card_catalog_links", "task_events"} <= set(tables)
     # Two links added, one removed by the relink.
     assert tables.count("model_card_catalog_links") >= 3
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_every_write_is_audited_even_when_an_earlier_written_object_was_freed(db_session: AsyncSession) -> None:
+    """A new object can take the memory, and so the id(), of one written and freed earlier in the transaction."""
+
+    principal = Principal(kind="agent", display_name="cards-author")
+    db_session.add(principal)
+    await db_session.commit()
+    principal_id = principal.id
+    db_session.info["authority"] = Authority(
+        principal_id, "agent", source="agent_rest", scopes=frozenset({CATALOG_WRITE_SCOPE})
+    )
+    try:
+        for round_ in range(2):
+            for index in range(20):
+                card = ModelCard(key=f"freed-{round_}-{index}", name="Freed", provider="Example")
+                db_session.add(card)
+                await db_session.flush()
+                # Nothing else holds the card, so its memory can be reused by the next one.
+                db_session.expunge(card)
+                del card
+                gc.collect()
+            await db_session.commit()
+    finally:
+        db_session.info.pop("authority", None)
+
+    actions = (
+        await db_session.execute(select(CommandAudit.action).where(CommandAudit.principal_id == principal_id))
+    ).scalars().all()
+    assert [action.split(":")[0] for action in actions].count("model_cards") == 40, actions
 
 
 @pytest.mark.sqlite

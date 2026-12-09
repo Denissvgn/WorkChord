@@ -512,7 +512,10 @@ def authorize_domain_writes(session, _flush_context, _instances):
     protocol = authority.kind == "agent" and authority.source in AGENT_PROTOCOL_SOURCES
     rework_actors = {obj.actor_id for obj in session.new if isinstance(obj, AgentTaskAssignment) and obj.task_id in session.info.get("review_rework_tasks", set())}
     pending = session.info.setdefault("authority_audit_pending", [])
-    seen = session.info.setdefault("authority_audited", set())
+    # The objects already audited in this transaction, keyed by id() and held
+    # so that a freed object's id cannot be reused by a later write, which
+    # would then go unaudited.
+    seen = session.info.setdefault("authority_audited", {})
     for obj in list(session.new) + list(session.dirty) + list(session.deleted):
         if isinstance(obj, CommandAudit) or not session.is_modified(obj, include_collections=True) and obj not in session.deleted:
             continue
@@ -678,10 +681,18 @@ def authorize_domain_writes(session, _flush_context, _instances):
         if isinstance(obj, Task):
             session.info.setdefault("command_task_projects", {})[obj.id] = obj.project_id
         if id(obj) not in seen:
-            seen.add(id(obj))
+            seen[id(obj)] = obj
             fields = [attr.key for attr in inspect(obj).mapper.column_attrs if inspect(obj).attrs[attr.key].history.has_changes()]
             audit_action = "delete" if table == "projects" and obj in session.deleted else action
             pending.append((obj, table, project_id, audit_action, fields))
+
+
+@event.listens_for(Session, "after_transaction_end")
+def forget_audited_objects(session, transaction):
+    # One audit row per object and transaction: a later transaction on the
+    # same session audits its own writes again.
+    if transaction.parent is None:
+        session.info.pop("authority_audited", None)
 
 
 @event.listens_for(Session, "after_flush_postexec")
