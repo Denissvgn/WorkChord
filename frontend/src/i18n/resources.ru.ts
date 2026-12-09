@@ -789,6 +789,7 @@ export const russianResources = {
                 effectiveUntil: 'Действует до {{date}}',
                 effectiveBetween: 'Действует с {{start}} по {{end}}',
                 noEffectiveDate: 'Дата начала действия не указана',
+                priceExpired: 'Цена истекла: новые запуски по ней не тарифицируются',
                 cliffLine: 'Свыше {{tokens}} входных токенов: {{input}} вход / {{output}} выход',
                 benchmarkLine: '{{name}}: {{score}} {{unit}}',
                 benchmarkMeta: '{{source}}, {{when}}',
