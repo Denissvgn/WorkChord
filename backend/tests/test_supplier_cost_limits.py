@@ -2,7 +2,7 @@
 
 import asyncio
 import importlib
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -166,8 +166,6 @@ def _refused(response, code):
 async def test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amounts(delivery_store, clock,
                                                                                     operator_key):
     factory, scenario, _ = delivery_store
-    # Begin stamps each run with the real time, so this test runs on the real clock.
-    clock.set(datetime.now(UTC).replace(microsecond=0) + timedelta(minutes=1))
     ids, assignments, pm_id = await _work_store(factory, scenario, tasks=("first", "second", "third"))
     worker, legacy = scenario.actors
     account_id = await _api_account(factory, [worker, legacy])
@@ -198,6 +196,8 @@ async def test_api_work_stops_at_the_allocation_and_the_total_and_names_the_amou
         # Run start reserves min(expected 30, allocation left 50, total left 100).
         first = await _begin_next(client, scenario, "begin-first")
         assert first["task"]["id"] == ids["first"]
+        async with factory() as db:
+            assert as_utc((await db.get(AgentRun, first["run"]["id"])).started_at) == NOW
         month = await _month(factory, account_id)
         assert (month.used, month.reserved) == (0, Decimal("30.000000"))
         await _submit(client, scenario, first, "submit-first")
@@ -350,7 +350,7 @@ async def test_parallel_run_starts_of_several_agents_cannot_reserve_beyond_the_t
                  for index in range(2)]
         db.add_all(extra)
         for actor_id in scenario.actors:
-            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read"]'
+            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read","tasks:write"]'
         await db.commit()
         actors = [*scenario.actors, *(actor.id for actor in extra)]
     account_id = await _api_account(factory, actors, charge="25")
@@ -403,7 +403,7 @@ async def test_a_used_up_weekly_window_holds_dispatch_until_its_measured_reset(d
     _, pm_id, _, _ = await _quota_store(factory, scenario)
     async with factory() as db:
         for actor_id in scenario.actors:
-            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read"]'
+            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read","tasks:write"]'
         await db.commit()
     worker, other = scenario.actors
     observed = WEEK_NOW

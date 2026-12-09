@@ -8,10 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.agent import AgentActor
+from app.authority import CATALOG_WRITE_SCOPE, AuthorityError
 from app.routers.agent import (
     _admin_header_actor,
     get_agent_actor,
     get_agent_service,
+    require_agent_scopes,
     workspace_admin_actor,
 )
 from app.routers.agent_planning import (
@@ -103,7 +105,18 @@ async def get_model_catalog_principal(
     return await get_agent_actor(service, agent_api_key)
 
 
-@router.post("/agent/tasks/{task_id}/review-evidence")
+def _refuse_operator_attestation(_exc: Exception) -> NoReturn:
+    """An agent without admin is no operator: refuse it with the code the operator check gives."""
+    raise AuthorityError("operator_required", "Workspace operator permission is required.")
+
+
+OPERATOR_ATTESTATION = Depends(require_agent_scopes("admin", on_refusal=_refuse_operator_attestation))
+
+
+@router.post(
+    "/agent/tasks/{task_id}/review-evidence",
+    dependencies=[OPERATOR_ATTESTATION],
+)
 async def attest_review_evidence(
     task_id: int,
     data: ReviewEvidenceCommand,
@@ -120,7 +133,10 @@ async def attest_review_evidence(
         _handle_agent_error(exc)
 
 
-@router.post("/agent/model-catalog/execution-provenance/{run_id}/reconcile")
+@router.post(
+    "/agent/model-catalog/execution-provenance/{run_id}/reconcile",
+    dependencies=[OPERATOR_ATTESTATION],
+)
 async def reconcile_run_provenance(
     run_id: int,
     actor: Annotated[AgentActor, Depends(get_model_catalog_principal)],
@@ -144,7 +160,10 @@ async def reconcile_run_provenance(
         _handle_model_error(exc)
 
 
-@router.post("/agent/tasks/{task_id}/reconcile-planning-window")
+@router.post(
+    "/agent/tasks/{task_id}/reconcile-planning-window",
+    dependencies=[OPERATOR_ATTESTATION],
+)
 async def reconcile_task_planning_window(
     task_id: int,
     actor: Annotated[AgentActor, Depends(get_model_catalog_principal)],
@@ -233,6 +252,7 @@ async def get_agent_route_index(
     "/agent/profile-presets/{preset_key}/apply",
     response_model=TeamMemberProfileResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def apply_agent_profile_preset(
     preset_key: str,
@@ -302,6 +322,7 @@ async def get_agent_model_catalog_entry(
     "/agent/model-catalog",
     response_model=AgentModelMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def create_agent_model_catalog_entry(
     data: AgentModelCatalogCreate,
@@ -326,6 +347,7 @@ async def create_agent_model_catalog_entry(
 @router.patch(
     "/agent/model-catalog/{catalog_id}",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def update_agent_model_catalog_entry(
     catalog_id: int,
@@ -356,6 +378,7 @@ async def update_agent_model_catalog_entry(
 @router.post(
     "/agent/model-catalog/{catalog_id}/disable",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def disable_agent_model_catalog_entry(
     catalog_id: int,
@@ -432,6 +455,7 @@ async def get_agent_model_binding(
     "/agent/model-bindings",
     response_model=AgentModelMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def create_agent_model_binding(
     data: AgentModelBindingCreate,
@@ -456,6 +480,7 @@ async def create_agent_model_binding(
 @router.patch(
     "/agent/model-bindings/{binding_id}",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def update_agent_model_binding(
     binding_id: int,
@@ -486,6 +511,7 @@ async def update_agent_model_binding(
 @router.post(
     "/agent/model-bindings/{binding_id}/disable",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def disable_agent_model_binding(
     binding_id: int,
@@ -565,6 +591,7 @@ async def get_routing_qualification_key(
     "/agent/routing-qualification-keys",
     response_model=AgentModelMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def declare_routing_qualification_key(
     data: RoutingQualificationKeyDeclare,
@@ -589,6 +616,7 @@ async def declare_routing_qualification_key(
 @router.patch(
     "/agent/routing-qualification-keys/{key}",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def revise_routing_qualification_key(
     key: str,
@@ -614,6 +642,7 @@ async def revise_routing_qualification_key(
 @router.post(
     "/agent/routing-qualification-keys/{key}/retire",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def retire_routing_qualification_key(
     key: str,
@@ -687,6 +716,7 @@ async def get_routing_calibration_contract(
     "/agent/routing-calibration-contracts",
     response_model=AgentModelMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def submit_routing_calibration_contract(
     data: RoutingCalibrationContractSubmit,
@@ -711,6 +741,7 @@ async def submit_routing_calibration_contract(
 @router.put(
     "/agent/routing-calibration-contracts/{key}",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def revise_routing_calibration_contract(
     key: str,
@@ -736,6 +767,7 @@ async def revise_routing_calibration_contract(
 @router.post(
     "/agent/routing-calibration-contracts/{key}/approve",
     response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes("admin"))],
 )
 async def approve_routing_calibration_contract(
     key: str,
@@ -814,6 +846,7 @@ async def list_model_cards(
 @router.post(
     "/agent/model-cards/import",
     response_model=ModelCardImportReport,
+    dependencies=[Depends(require_agent_scopes(CATALOG_WRITE_SCOPE))],
 )
 async def import_model_cards(
     data: ModelCardImportRequest,
@@ -843,6 +876,7 @@ async def get_model_card(card_key: str, actor: CardActor, service: CardService):
     "/agent/model-cards",
     response_model=AgentModelMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes(CATALOG_WRITE_SCOPE))],
 )
 async def create_model_card(
     data: ModelCardCreate,
@@ -858,7 +892,11 @@ async def create_model_card(
         _handle_card_error(exc)
 
 
-@router.patch("/agent/model-cards/{card_key}", response_model=AgentModelMutationReceipt)
+@router.patch(
+    "/agent/model-cards/{card_key}",
+    response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes(CATALOG_WRITE_SCOPE))],
+)
 async def update_model_card(
     card_key: str,
     data: ModelCardUpdate,
@@ -874,7 +912,11 @@ async def update_model_card(
         _handle_card_error(exc)
 
 
-@router.post("/agent/model-cards/{card_key}/retire", response_model=AgentModelMutationReceipt)
+@router.post(
+    "/agent/model-cards/{card_key}/retire",
+    response_model=AgentModelMutationReceipt,
+    dependencies=[Depends(require_agent_scopes(CATALOG_WRITE_SCOPE))],
+)
 async def retire_model_card(
     card_key: str,
     data: ModelCardRetire,

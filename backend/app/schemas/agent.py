@@ -7,7 +7,9 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_serializer, model_validator
 
 from app.schemas.agent_routing import AgentModelBindingResponse
+from app.schemas.merge_approval import AgentMergeApprovalReceipt  # noqa: F401 - part of the agent schema
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
+from app.schemas.project_access import ProjectAccessNotice
 from app.schemas.request_source import RequestSourceLinkWithSourceResponse
 from app.schemas.task import TaskCreate, TaskResponse, TaskStatus, TaskUpdate
 from app.schemas.triage import TriageItemResponse
@@ -907,6 +909,8 @@ class AgentCapabilitiesResponse(BaseModel):
     skill_catalog_url: Optional[str] = None
     skill_discovery_url: Optional[str] = None
     model_aware_routing: AgentRoutingRolloutStatusResponse
+    # Set only for an agent whose principal holds no project role: why it sees nothing and what to ask for.
+    access_notice: Optional[ProjectAccessNotice] = None
     readiness_semantics: dict[str, str] = Field(default_factory=lambda: {
         "configuration": "actor_and_model_metadata",
         "acknowledgement": "exact_revision_bound_runtime_self_report",
@@ -969,6 +973,9 @@ class AgentActorRosterItem(AgentActorResponse):
     roster_scope: Literal["team", "workspace"] = "workspace"
     topology_key: Optional[str] = None
     topology_revision: Optional[int] = None
+    # Whether the actor's principal reads any project. False on a managed workspace
+    # until it is given a project role; it then sees nothing.
+    project_access: bool = True
     # Conditions kept as they are and reported: an agent_profile_is_person link
     # made before such links were refused stays, and routing gives it no work;
     # pm_holds_work_execute names a PM actor that still holds work:execute.
@@ -1354,33 +1361,6 @@ class AgentRunHarnessSessionResponse(BaseModel):
     recorded: bool
     harness: AgentHarnessSession
     harness_sessions: list[AgentHarnessSession]
-
-
-class AgentMergeApprovalReceipt(BaseModel):
-    """A non-closing independent approval of one exact submitted candidate, waiting for its merge."""
-
-    id: int
-    task_id: int
-    assignment_id: int
-    actor_id: int
-    state: Literal["pending", "closed", "stale"] = Field(description=(
-        "pending waits for a verified merge, closed closed the task, stale can never close it because the "
-        "task's context or submission changed after the approval."))
-    stale_reasons: list[str] = Field(default_factory=list)
-    close_ready: bool = Field(description="The reviewer can close the task from this receipt now.")
-    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
-        "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge."))
-    reviewed_task_version: int
-    brief_revision: int
-    artifact_revision: int
-    run_id: Optional[int] = None
-    candidate_digest: Optional[str] = None
-    commit_sha: Optional[str] = None
-    pr_url: Optional[str] = None
-    hold_reason: str = Field(description="The merge hold recorded when the approval was made.")
-    closed_task_version: Optional[int] = None
-    created_at: datetime
-    closed_at: Optional[datetime] = None
 
 
 class AgentReviewVerdictResponse(BaseModel):

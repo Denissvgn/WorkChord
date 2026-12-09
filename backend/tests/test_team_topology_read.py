@@ -76,7 +76,11 @@ async def test_workspace_people_and_their_observers_read_the_team_but_project_ro
         await db.commit()
     async with client(tokens[0]) as project_only:
         refused = await project_only.get("/api/agent/team-setup/topology")
-        assert refused.status_code == 401, refused.text
+        # A signed-in person lacking the role is refused, not sent to sign in again.
+        assert refused.status_code == 403, refused.text
+        detail = refused.json()["detail"]
+        assert detail["code"] == "workspace_role_required" and detail["principal_id"] == people[0]
+        assert detail["next_step"]["kind"] == "ask_for_workspace_role"
     async with client(tokens[1]) as member:
         response = await member.get("/api/agent/team-setup/topology")
         assert response.status_code == 200, response.text

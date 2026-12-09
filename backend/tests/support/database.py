@@ -156,38 +156,60 @@ class PostgresTestDatabaseManager:
             allowed_postgres_hosts=self._allowed_hosts,
         )
 
-    def create(self) -> PostgresTestDatabase:
-        """Create one empty contract-shaped database and return its facts."""
+    def create(self, *, template: str | None = None) -> PostgresTestDatabase:
+        """Create one contract-shaped database and return its facts.
+
+        Without ``template`` the database is empty. With ``template`` it is a
+        copy of that database, which must be owned by this manager and have no
+        open connections; the copy shares the template's runtime role, and the
+        role is dropped with the last owned database that uses it.
+        """
 
         import psycopg
         from psycopg import sql
 
         name = f"{TEST_DATABASE_PREFIX}{uuid4().hex}"
-        runtime_role = f"{TEST_RUNTIME_ROLE_PREFIX}{uuid4().hex}"
         target_url = self._target_url(name)
-        if TEST_RUNTIME_ROLE_PATTERN.fullmatch(runtime_role) is None:  # pragma: no cover
-            raise UnsafeDatabaseTarget("Generated PostgreSQL test role is unsafe")
+        if template is None:
+            runtime_role = f"{TEST_RUNTIME_ROLE_PREFIX}{uuid4().hex}"
+            if TEST_RUNTIME_ROLE_PATTERN.fullmatch(runtime_role) is None:  # pragma: no cover
+                raise UnsafeDatabaseTarget("Generated PostgreSQL test role is unsafe")
+            create_database = sql.SQL(
+                "CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8' "
+                "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'PG_UNICODE_FAST'"
+            ).format(sql.Identifier(name))
+        else:
+            if template not in self._created:
+                raise UnsafeDatabaseTarget(
+                    f"Template database {template!r} is not owned by this test manager"
+                )
+            self._target_url(template)
+            runtime_role = self._runtime_roles[template]
+            create_database = sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
+                sql.Identifier(name), sql.Identifier(template)
+            )
         self._runtime_roles[name] = runtime_role
 
         with psycopg.connect(
             _psycopg_render(self._admin_url), autocommit=True
         ) as connection:
-            connection.execute(
-                sql.SQL(
-                    "CREATE DATABASE {} TEMPLATE template0 ENCODING 'UTF8' "
-                    "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'PG_UNICODE_FAST'"
-                ).format(sql.Identifier(name))
-            )
+            connection.execute(create_database)
 
         try:
             with psycopg.connect(
                 _psycopg_render(self._admin_url), autocommit=True
             ) as connection:
-                connection.execute(
-                    sql.SQL("CREATE ROLE {} NOLOGIN").format(
-                        sql.Identifier(runtime_role)
+                migration_role = connection.execute(
+                    "SELECT current_user"
+                ).fetchone()[0]
+                if template is None:
+                    connection.execute(
+                        sql.SQL("CREATE ROLE {} NOLOGIN").format(
+                            sql.Identifier(runtime_role)
+                        )
                     )
-                )
+                # Per-database settings live outside the database, so a copy
+                # does not inherit them from its template.
                 connection.execute(
                     sql.SQL(
                         "ALTER ROLE {} IN DATABASE {} SET timezone TO 'UTC'"
@@ -205,38 +227,6 @@ class PostgresTestDatabaseManager:
                         sql.Identifier(name),
                     )
                 )
-
-            with psycopg.connect(
-                _psycopg_render(target_url), autocommit=True
-            ) as connection:
-                migration_role = connection.execute(
-                    "SELECT current_user"
-                ).fetchone()[0]
-                connection.execute("CREATE SCHEMA workchord")
-                connection.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-                connection.execute(
-                    sql.SQL("GRANT USAGE ON SCHEMA workchord TO {}").format(
-                        sql.Identifier(runtime_role)
-                    )
-                )
-                connection.execute(
-                    sql.SQL(
-                        "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA workchord "
-                        "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {}"
-                    ).format(
-                        sql.Identifier(migration_role),
-                        sql.Identifier(runtime_role),
-                    )
-                )
-                connection.execute(
-                    sql.SQL(
-                        "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA workchord "
-                        "GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {}"
-                    ).format(
-                        sql.Identifier(migration_role),
-                        sql.Identifier(runtime_role),
-                    )
-                )
                 connection.execute(
                     sql.SQL("ALTER DATABASE {} SET timezone TO 'UTC'").format(
                         sql.Identifier(name)
@@ -247,6 +237,36 @@ class PostgresTestDatabaseManager:
                         "ALTER DATABASE {} SET search_path TO workchord, pg_catalog"
                     ).format(sql.Identifier(name))
                 )
+
+            if template is None:
+                with psycopg.connect(
+                    _psycopg_render(target_url), autocommit=True
+                ) as connection:
+                    connection.execute("CREATE SCHEMA workchord")
+                    connection.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+                    connection.execute(
+                        sql.SQL("GRANT USAGE ON SCHEMA workchord TO {}").format(
+                            sql.Identifier(runtime_role)
+                        )
+                    )
+                    connection.execute(
+                        sql.SQL(
+                            "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA workchord "
+                            "GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {}"
+                        ).format(
+                            sql.Identifier(migration_role),
+                            sql.Identifier(runtime_role),
+                        )
+                    )
+                    connection.execute(
+                        sql.SQL(
+                            "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA workchord "
+                            "GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {}"
+                        ).format(
+                            sql.Identifier(migration_role),
+                            sql.Identifier(runtime_role),
+                        )
+                    )
 
             with psycopg.connect(
                 _psycopg_render(target_url), autocommit=True
@@ -392,7 +412,12 @@ class PostgresTestDatabaseManager:
                     sql.Identifier(name)
                 )
             )
-            if runtime_role is not None:
+            # A template and its copies share one role: drop it with the last.
+            shared = any(
+                other != name and role == runtime_role
+                for other, role in self._runtime_roles.items()
+            )
+            if runtime_role is not None and not shared:
                 connection.execute(
                     sql.SQL("DROP ROLE IF EXISTS {}").format(
                         sql.Identifier(runtime_role)

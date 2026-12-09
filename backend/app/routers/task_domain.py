@@ -15,7 +15,7 @@ from app.models.task import Task
 from app.schemas.manual_provenance import ManualProvenanceResponse, ManualProvenanceWrite
 from app.schemas.task import TaskCreate, TaskResponse
 from app.schemas.task_brief import BriefWrite, BriefConvert, ClosedAcceptanceWrite, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
-from app.schemas.task_routing import RoutingCheck, RoutingConvert, RoutingConvertResponse
+from app.schemas.task_routing import RoutingCheck, RoutingCheckRequest, RoutingConvert, RoutingConvertResponse
 from app.schemas.task_domain import BacklogRestoreRequest, TaskActionRequest, TaskActionsResponse
 from app.schemas.task_detail import TaskDetailResponse, TaskReferencePage, HumanWorkResponse
 from app.services.manual_provenance_service import ManualProvenanceService
@@ -49,6 +49,7 @@ async def member_planning_context(resource_id: int, data: MemberPlanningIntent, 
         intent=data.model_dump(exclude_unset=True)))
 
 
+from app.refusal_next_steps import ReviewRefused
 from app.services.accepted_prerequisites import PrerequisitesNotClosed, with_acceptance_state
 
 
@@ -59,6 +60,9 @@ async def domain_result(awaitable):
         raise HTTPException(409, detail=exc.detail()) from exc
     except PrerequisitesNotClosed as exc:
         raise HTTPException(409, detail=exc.detail()) from exc
+    except ReviewRefused as exc:
+        # The same status as every other refused value, with the cause's code and next step in the detail.
+        raise HTTPException(422, detail=exc.detail()) from exc
     except LookupError as exc:
         raise HTTPException(404, detail=str(exc)) from exc
     except ValueError as exc:
@@ -271,6 +275,12 @@ async def check_task_routing(task_id: int, db: DB, assignee_id: int | None = Que
     return await domain_result(TaskBriefService(db).routing_check(task_id, assignee_id))
 
 
+@router.post("/tasks/{task_id}/routing/check", response_model=RoutingCheck)
+async def check_proposed_task_routing(task_id: int, data: RoutingCheckRequest, db: DB):
+    """Check a proposed routing together with a proposed assignee. Nothing is written and the task version stays."""
+    return await domain_result(TaskBriefService(db).routing_check(task_id, data.assignee_id, routing=data.routing))
+
+
 @router.post("/tasks/{task_id}/routing/convert", response_model=RoutingConvertResponse)
 async def convert_task_routing(task_id: int, data: RoutingConvert, db: DB):
     """Preview or apply moving routing named in the brief's text into its structured routing."""
@@ -287,8 +297,22 @@ async def record_task_progress(task_id: int, data: ProgressWrite, db: DB):
 @router.post("/tasks/{task_id}/review", response_model=TaskResponse)
 @with_acceptance_state
 async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
-    task = await domain_result(TaskBriefService(db).review(task_id, data))
-    return TaskService(db).task_to_response(task)
+    """Accept or reject resolved work.
+
+    An accept while the delivery pull request is not verified as merged records *accepted,
+    awaiting merge* for the independent reviewer, or for an operator with the review override
+    and a written reason: the task stays Implemented, the response carries the approval's
+    receipt in ``merge_approval``, and the task closes when WorkChord verifies the merge.
+    """
+    task, approval = await domain_result(TaskBriefService(db).review_or_hold(task_id, data))
+    if task is None:
+        raise HTTPException(404, detail="Task not found or inaccessible")
+    response = TaskService(db).task_to_response(task)
+    if approval is not None:
+        from app.services import merge_approval_service as approvals
+        response.merge_approval = await approvals.receipt(db, task, approval)
+        response.merge_hold = response.merge_approval.merge_hold
+    return response
 
 
 @router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse)
@@ -414,6 +438,29 @@ async def record_manual_provenance(task_id: int, data: ManualProvenanceWrite, db
     progress and evidence are unchanged; its version advances and the timeline records it.
     """
     return await domain_result(ManualProvenanceService(db).record(task_id, data))
+
+
+from app.schemas.task_approval import TaskApprovalRecord, TaskApprovalsResponse, TaskApprovalWrite
+
+
+@router.get("/tasks/{task_id}/approvals", response_model=TaskApprovalsResponse)
+async def task_approvals(task_id: int, db: DB):
+    """Read the owner's approvals recorded on this task, newest first, and whether its brief makes one a start gate."""
+    from app.services.task_approval_service import TaskApprovalService
+    return await domain_result(TaskApprovalService(db).read(task_id))
+
+
+@router.post("/tasks/{task_id}/approvals", response_model=TaskApprovalRecord, status_code=201)
+async def record_task_approval(task_id: int, data: TaskApprovalWrite, db: DB):
+    """Record the owner's approval of this task, on the owner's instruction.
+
+    Only a workspace operator or the project's PM agent may record it, with a reason in the body or the
+    X-Command-Reason header. The approval is advisory: the task's status, progress and acceptance are
+    unchanged and it never counts as an independent review. When the task's brief sets
+    ``owner_approval_gate``, work that depends on the task starts only once an approval is recorded.
+    """
+    from app.services.task_approval_service import TaskApprovalService
+    return await domain_result(TaskApprovalService(db).record(task_id, data))
 
 
 @router.post("/tasks/{task_id}/replacement", response_model=TaskReplacementResponse, status_code=201)

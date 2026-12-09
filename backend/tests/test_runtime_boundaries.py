@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
-from fastapi.routing import APIRoute
 import pytest
 
 from app.admin_read import ADMIN_READ_SCOPE
@@ -26,6 +25,7 @@ from app.services.agent_service import AgentService, hash_api_key
 from app.services.email_settings_service import EmailSettings
 from app.services.notification_service import NotificationService
 from app.services.session_service import _token_digest, get_or_create_session
+from tests.support.routes import api_mutation_operations
 
 
 @pytest.fixture(autouse=True)
@@ -192,24 +192,8 @@ def test_application_has_one_fail_closed_boundary_for_all_rest_mutations() -> No
     boundary_types = {middleware.cls for middleware in app.user_middleware}
     assert RuntimeBoundaryMiddleware in boundary_types
 
-    mutation_routes: set[tuple[str, str]] = set()
-    for included in app.routes:
-        original_router = getattr(included, "original_router", None)
-        if original_router is None:
-            candidates = [included]
-            prefix = ""
-        else:
-            candidates = original_router.routes
-            prefix = included.include_context.prefix
-        for route in candidates:
-            if not isinstance(route, APIRoute):
-                continue
-            mutation_routes.update(
-                (f"{prefix}{route.path}", method)
-                for method in route.methods
-                if method not in {"GET", "HEAD", "OPTIONS"}
-            )
-    assert len(mutation_routes) >= 50
+    # api_mutation_operations() raises when fewer than MUTATION_OPERATION_FLOOR non-read operations exist.
+    mutation_routes = {(path, method) for path, method, _route in api_mutation_operations(app)}
     assert ("/api/session/rotate", "POST") in mutation_routes
     assert any(path.endswith("/import") for path, _method in mutation_routes)
     assert any("agent" in path for path, _method in mutation_routes)
@@ -318,6 +302,55 @@ def test_every_mcp_tool_uses_scope_classification_and_mutators_are_write_only() 
             assert mutating, f"{node.name} is an unclassified MCP mutation"
 
     assert tools_checked >= 80
+
+
+def test_every_write_annotated_mcp_tool_requires_a_mutating_scope() -> None:
+    from app import authority, mcp_server
+
+    source_path = Path(__file__).resolve().parents[1] / "app/mcp_server.py"
+    module = ast.parse(source_path.read_text(encoding="utf-8"))
+    write_annotations = {"WRITE_TOOL", "REMOVAL_TOOL"}
+    failures: list[str] = []
+    checked = 0
+    for node in ast.walk(module):
+        if not isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)):
+            continue
+        annotations = [
+            ast.unparse(keyword.value)
+            for decorator in node.decorator_list
+            if isinstance(decorator, ast.Call)
+            and isinstance(decorator.func, ast.Attribute)
+            and decorator.func.attr == "tool"
+            for keyword in decorator.keywords
+            if keyword.arg == "annotations"
+        ]
+        if not write_annotations.intersection(annotations):
+            continue
+        checked += 1
+        calls = [
+            call
+            for call in ast.walk(node)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and call.func.id == "_tool_call"
+        ]
+        if len(calls) != 1 or not calls[0].args:
+            failures.append(f"{node.name}: a write tool must pass its scope to exactly one _tool_call")
+            continue
+        scope_node = calls[0].args[0]
+        if isinstance(scope_node, ast.Name):
+            scope = getattr(mcp_server, scope_node.id, None) or getattr(authority, scope_node.id, None)
+        elif isinstance(scope_node, ast.Call):
+            scope = None  # A dynamic requirement can be empty, so it cannot guard a write.
+        else:
+            scope = ast.literal_eval(scope_node)
+        if not scope_requirement_is_mutating(scope):
+            failures.append(
+                f"{node.name}: a write tool needs a scope classified as mutating, got {ast.unparse(scope_node)}"
+            )
+
+    assert checked >= 50
+    assert not failures, "\n".join(failures)
 
 
 @pytest.mark.asyncio

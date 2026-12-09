@@ -118,7 +118,9 @@ describe('Plan manages iterations', () => {
             const closure = { can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {} };
             services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure });
             const post = vi.spyOn(api, 'post').mockImplementationOnce(async () => {
-                const closed = { ...closure, revision: 5, closed_on: '2026-11-20', released_hours: 12 };
+                const closed = { ...closure, revision: 5, closed_on: '2026-11-20', released_hours: 12.5, released_hours_by_row: [
+                    { team_member_id: 3, row_name: 'Ada', hours: 8.25 }, { team_member_id: 4, row_name: 'Builder agent', hours: 4.25 },
+                    { team_member_id: 5, row_name: 'Grace', hours: 0 }] };
                 services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: closed });
                 return { data: closed };
             });
@@ -126,8 +128,24 @@ describe('Plan manages iterations', () => {
             await user.click(await screen.findByRole('button', { name: 'Close iteration' }));
             expect(post).toHaveBeenCalledExactlyOnceWith('/iterations/21/close', null,
                 { headers: { 'X-Expected-Revisions': '{"21":4}' } });
-            expect(await screen.findByText(/Released 12 allocated hours/)).toBeVisible();
+            expect(await screen.findByText(/Released 12.5 allocated hours/)).toBeVisible();
+            const rows = screen.getByRole('list', { name: 'Released hours by capacity row' });
+            expect(within(rows).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+                'Ada: 8.25 h', 'Builder agent: 4.25 h', 'Grace: 0 h']);
+            expect(screen.queryByText(/Capacity rows changed after the close/)).toBeNull();
             expect(screen.queryByRole('button', { name: 'Close iteration' })).toBeNull();
+        });
+
+        it('says when the per-row breakdown no longer adds up to the recorded release', async () => {
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: {
+                can_manage: true, revision: 5, closed_on: '2026-11-20', released_hours: 12, blocking_tasks: {},
+                released_hours_by_row: [{ team_member_id: 3, row_name: 'Ada', hours: 16 }, { team_member_id: 4, row_name: 'Grace', hours: null }],
+            } });
+            await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            const rows = await screen.findByRole('list', { name: 'Released hours by capacity row' });
+            expect(within(rows).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+                'Ada: 16 h', 'Grace: unknown, calendar coverage is incomplete']);
+            expect(screen.getByText(/Capacity rows changed after the close/)).toBeVisible();
         });
 
         it('shows the confirmed release while the readiness refresh is pending', async () => {

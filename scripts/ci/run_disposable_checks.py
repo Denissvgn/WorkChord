@@ -174,6 +174,7 @@ def main():
         run.run('python-version', [sys.executable, '--version'], cwd=scratch, env=env, timeout=30)
         if args.scope is None and not args.browser_only:
             run.run('contract', [sys.executable, str(ROOT / 'scripts/generate_client_contract.py'), '--check'], cwd=scratch, env=env, timeout=120)
+            run.run('admin-contract', [sys.executable, str(ROOT / 'scripts/generate_client_contract.py'), '--contract', 'admin', '--check'], cwd=scratch, env=env, timeout=120)
         if set(selected).intersection({'sqlite', 'postgresql'}):
             targets = [ROOT / 'backend/tests'] if args.full_backend or args.scope else [ROOT / 'backend/tests' / name for name in [
                 'test_delivery_scenarios.py', 'test_client_contract.py', 'test_managed_authority.py',
@@ -196,11 +197,21 @@ def main():
             frontend = scratch / 'frontend'
             shutil.copytree(ROOT / 'frontend', frontend, ignore=shutil.ignore_patterns(
                 'node_modules', 'dist', 'coverage', 'test-results', '.env', '.env.*', '*.tsbuildinfo', '.DS_Store'))
-            # Frontend tests compare interface labels with the shared workflow vocabulary, and
-            # the Team page's role assignment modes with the mapping routing is checked against.
+            # Frontend tests compare interface labels with the shared workflow vocabulary, the Team
+            # page's role assignment modes with the mapping routing is checked against, and the
+            # setup page's manifest code translations with the codes the backend can return.
             (scratch / 'config').mkdir(exist_ok=True)
-            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json'):
+            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json',
+                                  'agent-team-manifest-codes.json'):
                 shutil.copyfile(ROOT / 'config' / shared_config, scratch / 'config' / shared_config)
+            # The API contract tests read the recorded client contracts from the backend fixtures.
+            (scratch / 'backend/tests/fixtures').mkdir(parents=True, exist_ok=True)
+            for contract in ('client-contract-v1.json', 'admin-client-contract-v1.json'):
+                shutil.copyfile(ROOT / 'backend/tests/fixtures' / contract, scratch / 'backend/tests/fixtures' / contract)
+            # The seeded template translations are compared with the backend seed source itself.
+            seed_source = scratch / 'backend/app/services/template_service.py'
+            seed_source.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / 'backend/app/services/template_service.py', seed_source)
             run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:

@@ -116,6 +116,7 @@ class ModelCardService:
                 "output_per_million": row.price_output_per_million,
                 "cached_input_per_million": row.price_cached_input_per_million,
                 "effective_date": row.price_effective_date,
+                "effective_until": row.price_effective_until,
                 "cliffs": row.price_cliffs or [],
             }
         speed = None
@@ -336,6 +337,7 @@ class ModelCardService:
                 row.price_output_per_million = value.output_per_million if value else None
                 row.price_cached_input_per_million = value.cached_input_per_million if value else None
                 row.price_effective_date = value.effective_date if value else None
+                row.price_effective_until = value.effective_until if value else None
                 row.price_cliffs = [c.model_dump(mode="json") for c in value.cliffs] if value else []
             elif name == "speed":
                 row.output_tokens_per_second = value.output_tokens_per_second if value else None

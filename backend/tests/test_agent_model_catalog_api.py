@@ -60,6 +60,7 @@ from app.services.agent_routing_service import AgentRoutingConflictError
 from app.services.agent_service import AgentPermissionError, AgentService, hash_api_key
 from app.services.agent_work_service import AgentWorkService
 from app.utils.time import utc_now
+from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
 
 _PROVISION_SCRIPT = (
     Path(__file__).resolve().parents[2]
@@ -919,40 +920,6 @@ _ROSTER_BINDING_FIELDS = {
     "created_at",
     "updated_at",
 }
-
-
-@pytest.fixture
-async def db_session_factory(request, db_session_factory):
-    """The SQLite factory, or a fresh PostgreSQL database for a test run on both."""
-
-    if getattr(request, "param", "sqlite") == "sqlite":
-        yield db_session_factory
-        return
-    from sqlalchemy.ext.asyncio import create_async_engine
-
-    from app.database import Base
-
-    database_target = request.getfixturevalue("postgres_database")
-    engine = create_async_engine(database_target.url)
-    try:
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
-        yield async_sessionmaker(engine, expire_on_commit=False)
-    finally:
-        await engine.dispose()
-
-
-both_databases = pytest.mark.parametrize(
-    "db_session_factory",
-    [
-        pytest.param("sqlite", marks=pytest.mark.sqlite),
-        pytest.param(
-            "postgresql",
-            marks=[pytest.mark.postgresql, pytest.mark.allow_network],
-        ),
-    ],
-    indirect=True,
-)
 
 
 @both_databases

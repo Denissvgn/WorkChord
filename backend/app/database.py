@@ -1,3 +1,4 @@
+import re
 from collections.abc import AsyncGenerator
 from fastapi import Request
 
@@ -39,9 +40,12 @@ class Base(DeclarativeBase):
     pass
 
 
+_EXPLAIN_SCHEDULE_PATH = re.compile(r"/api/iterations/\d+/explain-schedule")
+
+
 async def request_command_mode(request: Request) -> str:
     """Match DTO preview defaults before creating the root transaction."""
-    if request.url.path.endswith(("/schedule/preview", "/capacity-adjustments/preview", "/date-move/preview", "/import/dry-run")):
+    if request.url.path.endswith(("/schedule/preview", "/capacity-adjustments/preview", "/date-move/preview", "/import/dry-run")) or _EXPLAIN_SCHEDULE_PATH.fullmatch(request.url.path):
         return "preview"
     if "/team-capacity-transfers" in request.url.path and request.url.path.endswith("/preview"):
         return "preview"

@@ -17,7 +17,7 @@ from app.models.identity import CommandAudit, Principal
 from app.models.user_session import UserSession
 from app.services.identity_service import IdentityService, digest
 from app.utils.time import as_utc, utc_now
-from tests.test_agent_admin_read import api_routes
+from tests.support.routes import api_routes
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_managed_authority import managed_store  # noqa: F401  (fixture)
 

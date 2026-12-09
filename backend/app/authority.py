@@ -79,6 +79,16 @@ class Authority:
         return self.local and self.kind != "agent"
 
     @property
+    def no_membership(self):
+        """An agent on a managed workspace whose principal holds no project role.
+
+        Every project read of such an agent comes back empty and every project
+        resource answers as not found. The server reports this with a notice and
+        a next step (``app.project_access``); it never grants a role by itself.
+        """
+        return self.kind == "agent" and not self.local and not self.operator and not self.admin_read and not self.projects
+
+    @property
     def operator(self):
         # A trusted-local agent holding the admin scope acts as an operator.
         return (self.workspace_role in {"owner", "operator"} or self.kind == "system"
@@ -540,6 +550,9 @@ def authorize_domain_writes(session, _flush_context, _instances):
         action = "edit"
         if table == "projects" and obj in session.deleted and not authority.allows(project_id, "manage"):
             raise AuthorityError()
+        if table == "task_approvals":
+            # An owner's approval is a planning record: an operator or the project's PM agent writes it.
+            action = "manage"
         if table == "execution_usage_records":
             approved = (obj.run_identity, obj.report_id, obj.sequence, obj.digest)
             if obj not in session.new or approved not in session.info.get("usage_report_authorizations", set()):

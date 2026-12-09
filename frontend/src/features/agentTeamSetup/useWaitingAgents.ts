@@ -20,6 +20,10 @@ export const useWaitingAgents = (enabled: boolean, { refetchInterval }: { refetc
         queryFn: () => agentService.getAgentTeamStatus(),
         enabled,
         retry: false,
+        // A second observer that mounts on a failed read does not start another one: a read under way would put a
+        // query without data back to pending, and every view that waits for the first read would show it again.
+        // Only the interval reads the status again.
+        retryOnMount: false,
         // The server judges observation age at read time, so a view that shows it reads the status again while open.
         // Only a refused key stops the reads; after any other failure the next read can recover the team state.
         refetchInterval: query => (refetchInterval && !refusedRead(query.state.error) ? refetchInterval : false),

@@ -39,22 +39,61 @@ export type SupplierQuotaIssueCode =
     | 'supplier_quota_overcommitted' | 'supplier_quota_shared_overcommit'
     | 'supplier_quota_drift' | 'supplier_quota_unknown';
 
+/** How a finding is worded: its code, with the over-commitment of the iteration's models together told apart. */
+export type SupplierQuotaMessageKey = SupplierQuotaIssueCode | 'supplier_quota_overcommitted_account';
+
+/**
+ * What 100% of a finding's quota amounts stands for: one weekly window of a subscription account. Null when the
+ * amounts are money (API accounts).
+ */
+export type SupplierQuotaPercentBase = 'weekly_window';
+
+/** The values a finding is worded from: raw numbers and ISO 8601 times, formatted by the reader's locale. */
+export interface SupplierQuotaIssueParams {
+    supplier: string;
+    quota_unit: 'percent' | 'cost';
+    percent_base?: SupplierQuotaPercentBase | null;
+    currency?: string | null;
+    model?: string | null;
+    planned_hours?: number | null;
+    available_hours?: number | null;
+    planned_units?: number | null;
+    available_units?: number | null;
+    /** The planned amount as a percentage of what the window has (available_units). */
+    planned_percent?: number | null;
+    target_percent?: number | null;
+    utilization_percent?: number | null;
+    window?: string | null;
+    resets_at?: string | null;
+    iterations?: string[];
+    hidden_iteration_count?: number;
+    task_ids?: number[];
+    reason?: string | null;
+}
+
 /** A supplier quota finding as planning readiness reports it; money is null for planning readers. */
 export interface SupplierQuotaIssue {
     code: SupplierQuotaIssueCode;
+    message_key: SupplierQuotaMessageKey;
+    params: SupplierQuotaIssueParams;
+    /** The finding worded in the workspace language. */
+    message?: string;
     account_id: number;
     account_key: string;
     account_name: string;
     /** Null for findings about the account as a whole. */
     catalog_key?: string | null;
     quota_unit: 'percent' | 'cost';
+    percent_base?: SupplierQuotaPercentBase | null;
+    currency?: string | null;
     planned_hours?: number | null;
     available_hours?: number | null;
     planned_units?: number | null;
     available_units?: number | null;
+    planned_percent?: number | null;
     reason?: string | null;
-    window_key?: string;
-    instance_resets_at?: string;
+    window_key?: string | null;
+    instance_resets_at?: string | null;
     iterations?: Array<{
         iteration_id: number; name: string; start_date: string; end_date: string;
         is_current: boolean; planned_units?: number | null;
@@ -63,7 +102,6 @@ export interface SupplierQuotaIssue {
     tasks_at_risk?: Array<{
         task_id: number; title: string; catalog_key: string; start_date: string; planned_units?: number | null;
     }>;
-    message?: string;
 }
 
 export interface IterationModelTargetUpdate {

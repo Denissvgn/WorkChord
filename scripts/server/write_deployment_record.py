@@ -17,6 +17,11 @@ import subprocess
 import tempfile
 import tomllib
 
+try:
+    from . import record_release_deployment as release_recorder
+except ImportError:
+    import record_release_deployment as release_recorder
+
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = 1
 RECORD_NAME = 'deployment-record.json'
@@ -130,6 +135,20 @@ def replaced_deployment(args, destination):
         'services': previous.get('services', []), 'volumes': previous.get('database_volumes')}
 
 
+def acceptance_receipt_identity(path):
+    """Name the accepted receipt a record belongs to, after checking its digest."""
+    path = Path(path)
+    receipt = json.loads(path.read_text())
+    if not isinstance(receipt, dict) or receipt.get('decision') != release_recorder.ACCEPTED_DECISION:
+        raise ValueError('The acceptance receipt is not an accepted receipt')
+    digest = receipt.get('receipt_digest')
+    if not isinstance(digest, str) or release_recorder.receipt_digest(receipt) != digest:
+        raise ValueError('The acceptance receipt digest does not match the receipt')
+    candidate = receipt.get('candidate')
+    return {'path': str(path.resolve()), 'receipt_digest': digest, 'decision': receipt['decision'],
+        'source_revision': candidate.get('source_revision') if isinstance(candidate, dict) else None}
+
+
 def build_record(args, destination):
     folder = Path(args.folder).resolve()
     compose_files = [str(folder / name) for name in args.compose_file]
@@ -138,6 +157,7 @@ def build_record(args, destination):
     services = compose_images(args.project, compose_args)
     if not services:
         raise ValueError('No containers were found for the Compose project; start the stack first')
+    receipt = acceptance_receipt_identity(args.receipt) if args.receipt else None
     return {'schema_version': SCHEMA_VERSION,
         'written_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'operator': args.operator or getpass.getuser(),
@@ -150,6 +170,7 @@ def build_record(args, destination):
         'credential_sink': str(Path(args.credential_sink)),
         'database_volumes': volumes,
         'services': services,
+        'acceptance_receipt': receipt,
         'replaces': replaced_deployment(args, destination)}
 
 
@@ -180,6 +201,7 @@ def parser():
     argument_parser.add_argument('--compose-file', action='append', default=None, help='Relative to the folder; repeatable')
     argument_parser.add_argument('--credential-sink', type=Path)
     argument_parser.add_argument('--output', type=Path)
+    argument_parser.add_argument('--receipt', type=Path, help='The accepted acceptance receipt this record belongs to; its digest is verified and named')
     argument_parser.add_argument('--operator')
     argument_parser.add_argument('--replaces-project', help='Compose project of the deployment being replaced (read-only inspection)')
     argument_parser.add_argument('--replaces-revision')

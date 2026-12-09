@@ -162,6 +162,9 @@ class TaskStatusService:
             from app.services.delivery_dependency_service import DeliveryDependencyService
             if not await DeliveryDependencyService(self.db).ready(task.id):
                 raise ValueError("Delivery prerequisites must be accepted before starting this work")
+            if new_status_value in {TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value}:
+                from app.services.task_approval_service import require_approval_gates
+                await require_approval_gates(self.db, task.id)
             if not manual_execution and (not task.start_date or not task.end_date):
                 raise ValueError(task_requires_schedule_message(ui_language, await self._auto_schedule_blockers(task)))
             for dependency in task.dependencies:

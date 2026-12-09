@@ -407,6 +407,10 @@ class SchedulerService:
         self.team_service = TeamService(db)
         self.rules_service = SchedulingRulesService.get_instance()
 
+    async def refresh_rules(self) -> None:
+        """Pick up the stored scheduling rules override before planning."""
+        await self.rules_service.refresh(self.db)
+
     # What leaves a planned task without dates, and what would change that.
     UNSCHEDULED_MESSAGES = {
         "no_assignee": "Assign this task to a capacity row in this iteration (a person or an agent profile), then schedule again.",
@@ -443,6 +447,7 @@ class SchedulerService:
         rebaseline_reason: str | None = None,
         follow_date: date | None = None,
         anchor_task_id: int | None = None,
+        check_publish: bool = False,
     ) -> ScheduleResult:
         """Schedule an iteration, optionally leaving commit ownership to the caller.
 
@@ -451,10 +456,15 @@ class SchedulerService:
         that date, running work holds its assignee at least through it, and a task
         the calculation cannot place keeps its dates. ``anchor_task_id`` names the
         task that started on ``follow_date``; it takes its assignee's row from there.
+
+        A publish (``commit_baseline``) is refused when the commitments it saves exceed a
+        person's productive capacity on a day where they did not before, or add to a day
+        that was already over. ``check_publish`` makes a preview report that same check.
         """
         from app.services.iteration_service import IterationService
 
         planning_revision = await lock_planning(self.db, expected=expected_planning_revision)
+        await self.refresh_rules()
         iteration_service = IterationService(self.db)
         await lock_iterations(self.db, [iteration_id], expected={iteration_id: expected_revision} if expected_revision is not None else None, require_expected=True, revision_field="expected_revision")
         # The caller may hold this iteration from before the lock; a close committed meanwhile must be seen.
@@ -476,6 +486,8 @@ class SchedulerService:
         from app.services.quota_planning import blocking
         capacity = CapacityService(self.db)
         capacity_issues = await capacity.schedule_issues(iteration, team_members)
+        # Saved commitments before this run: a publish is measured against them.
+        commitments_before = capacity.commitments
         # Agent rows that plan by supplier quota: their work is laid out at the row's pace, and the
         # result states each supplier model's planned utilization.
         self._quota_member_ids = capacity.quota_plan.member_ids
@@ -918,6 +930,18 @@ class SchedulerService:
         if outside_allocation_issue is not None and not commit_baseline:
             capacity_issues = [*capacity_issues, outside_allocation_issue]
 
+        # The baseline dates a publish of this run saves.
+        published_baselines = {
+            task.id: (task.start_date, task.end_date) for task in all_leaf_tasks
+            # Dates kept for work the run could not place were not committed by it.
+            if task.start_date is not None and task.end_date is not None and task.id not in kept_dates
+            and (not task.baseline_revision or rebaseline_reason)
+        }
+        if check_publish and not commit_baseline:
+            published_issues = await CapacityService(self.db).schedule_issues(
+                iteration, team_members, before=commitments_before, baseline_overrides=published_baselines)
+            capacity_issues = self._with_commitment_issues(capacity_issues, published_issues)
+
         if commit_baseline:
             from app.models.recovery import TaskScheduleBaseline
             from app.models.project import Project
@@ -926,10 +950,7 @@ class SchedulerService:
             authority = self.db.info.get("authority")
             timezone = await self.db.scalar(select(Project.timezone).where(Project.id == iteration.project_id)) if iteration.project_id else iteration.calendar.timezone
             for task in all_leaf_tasks:
-                # Dates kept for work the run could not place were not committed by it.
-                if task.start_date is None or task.end_date is None or task.id in kept_dates:
-                    continue
-                if task.baseline_revision and not rebaseline_reason:
+                if task.id not in published_baselines:
                     continue
                 if rebaseline_reason is not None and len(rebaseline_reason.strip()) < 8:
                     raise ValueError("A deliberate rebaseline requires a clear reason")
@@ -942,9 +963,12 @@ class SchedulerService:
 
         if commit_baseline:
             await self.db.flush()
-            committed_issues = blocking(await CapacityService(self.db).schedule_issues(iteration, team_members))
+            published_issues = await CapacityService(self.db).schedule_issues(
+                iteration, team_members, before=commitments_before)
+            committed_issues = blocking(published_issues)
             if committed_issues:
                 raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
+            capacity_issues = self._with_commitment_issues(capacity_issues, published_issues)
 
         # Agent command adapters need the schedule and their exact receipt to
         # share one transaction. Existing callers retain commit-by-default.
@@ -979,6 +1003,14 @@ class SchedulerService:
             idle_days=idle_days,
             quota_utilization=quota_utilization,
         )
+
+    COMMITMENT_ISSUE_CODES = frozenset({"committed_capacity_exceeded", "committed_capacity_preexisting"})
+
+    @classmethod
+    def _with_commitment_issues(cls, issues: list[dict], published: list[dict]) -> list[dict]:
+        """Replace the saved-commitment findings of the check before the run with those of its publish."""
+        return [*(issue for issue in issues if issue["code"] not in cls.COMMITMENT_ISSUE_CODES),
+                *(issue for issue in published if issue["code"] in cls.COMMITMENT_ISSUE_CODES)]
 
     async def follow_actual_dates(self, task: Task, today: date, *, started: bool = False) -> list[int]:
         """Move planned work to what really happened after ``task`` started or finished.

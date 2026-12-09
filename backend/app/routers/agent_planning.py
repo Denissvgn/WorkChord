@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import mcp_agent_tools
 from app.database import get_db
 from app.models.agent import AgentActor
-from app.routers.agent import get_agent_actor
+from app.routers.agent import get_agent_actor, require_agent_scopes
 from app.schemas.agent import AgentTaskCreate, AgentTaskPatch
 from app.schemas.agent_planning import (
     AgentPlanningCommandContext,
@@ -153,10 +153,12 @@ async def get_iteration_plan_readiness(
 @router.post(
     "/agent/planning/iterations/import/dry-run",
     response_model=ImportDryRunResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 @router.post(
     "/agent/planning/iterations/{iteration_id}/import/dry-run",
     response_model=ImportDryRunResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def dry_run_iteration_import(
     file: Annotated[UploadFile, File(...)],
@@ -222,6 +224,7 @@ async def list_task_routing_assessments(
     "/agent/planning/tasks/{task_id}/routing-assessment",
     response_model=TaskRoutingAssessmentMutationReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_task_routing_assessment(
     task_id: int,
@@ -249,6 +252,7 @@ async def create_task_routing_assessment(
     "/agent/planning/projects",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_project(
     data: ProjectCreate,
@@ -270,6 +274,7 @@ async def create_project(
 @router.patch(
     "/agent/planning/projects/{project_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def update_project(
     project_id: int,
@@ -294,6 +299,7 @@ async def update_project(
     "/agent/planning/projects/{project_id}/milestones",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_project_milestone(
     project_id: int,
@@ -317,6 +323,7 @@ async def create_project_milestone(
 @router.patch(
     "/agent/planning/projects/{project_id}/milestones/{milestone_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def update_project_milestone(
     project_id: int,
@@ -342,6 +349,7 @@ async def update_project_milestone(
 @router.delete(
     "/agent/planning/projects/{project_id}/milestones/{milestone_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def delete_project_milestone(
     project_id: int,
@@ -366,6 +374,7 @@ async def delete_project_milestone(
     "/agent/planning/iterations/{iteration_id}/tasks",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_planning_task(
     iteration_id: int,
@@ -389,6 +398,7 @@ async def create_planning_task(
 @router.patch(
     "/agent/planning/tasks/{task_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def patch_planning_task(
     task_id: int,
@@ -429,6 +439,7 @@ async def get_task_replacement(
     "/agent/planning/tasks/{task_id}/replacement",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def record_task_replacement(
     task_id: int,
@@ -448,6 +459,7 @@ async def record_task_replacement(
     "/agent/planning/tasks/{task_id}/manual-provenance",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def record_manual_provenance(
     task_id: int,
@@ -467,6 +479,7 @@ async def record_manual_provenance(
     "/agent/planning/iterations",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_iteration(
     data: IterationCreate,
@@ -488,6 +501,7 @@ async def create_iteration(
 @router.patch(
     "/agent/planning/iterations/{iteration_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def update_iteration(
     iteration_id: int,
@@ -512,6 +526,7 @@ async def update_iteration(
     "/agent/planning/team-member-profiles",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def create_profile(
     data: TeamMemberProfileCreate,
@@ -533,6 +548,7 @@ async def create_profile(
 @router.patch(
     "/agent/planning/team-member-profiles/{profile_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def update_profile(
     profile_id: int,
@@ -557,6 +573,7 @@ async def update_profile(
     "/agent/planning/iterations/{iteration_id}/team-members",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def create_team_member(
     iteration_id: int,
@@ -580,6 +597,7 @@ async def create_team_member(
 @router.patch(
     "/agent/planning/team-members/{member_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def update_team_member(
     member_id: int,
@@ -604,6 +622,7 @@ async def update_team_member(
     "/agent/planning/team-members/{member_id}/vacations",
     response_model=AgentPlanningReceipt,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def create_vacation(
     member_id: int,
@@ -627,6 +646,7 @@ async def create_vacation(
 @router.patch(
     "/agent/planning/vacations/{vacation_id}",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("team:write"))],
 )
 async def update_vacation(
     vacation_id: int,
@@ -650,6 +670,7 @@ async def update_vacation(
 @router.post(
     "/agent/planning/iterations/{iteration_id}/schedule/preview",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def preview_schedule(
     iteration_id: int,
@@ -671,6 +692,7 @@ async def preview_schedule(
 @router.post(
     "/agent/planning/iterations/{iteration_id}/schedule/apply",
     response_model=AgentPlanningReceipt,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def apply_schedule(
     iteration_id: int,
@@ -702,6 +724,7 @@ def _require_triage_result(result, triage_item_id: int):
     "/agent/planning/triage",
     response_model=TriageItemResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def create_planning_triage_item(
     data: TriageItemCreate,
@@ -728,6 +751,7 @@ async def create_planning_triage_item(
     "/agent/planning/triage/{triage_item_id}/classify",
     response_model=TriageClassificationSuggestionResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def classify_planning_triage_item(
     triage_item_id: int,
@@ -754,6 +778,7 @@ async def classify_planning_triage_item(
 @router.patch(
     "/agent/planning/triage/{triage_item_id}",
     response_model=TriageItemResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def update_planning_triage_item(
     triage_item_id: int,
@@ -805,6 +830,7 @@ async def _run_triage_action(
 @router.post(
     "/agent/planning/triage/{triage_item_id}/accept",
     response_model=TriageItemResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def accept_planning_triage_item(
     triage_item_id: int,
@@ -830,6 +856,7 @@ async def accept_planning_triage_item(
 @router.post(
     "/agent/planning/triage/{triage_item_id}/decline",
     response_model=TriageItemResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def decline_planning_triage_item(
     triage_item_id: int,
@@ -855,6 +882,7 @@ async def decline_planning_triage_item(
 @router.post(
     "/agent/planning/triage/{triage_item_id}/snooze",
     response_model=TriageItemResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def snooze_planning_triage_item(
     triage_item_id: int,
@@ -880,6 +908,7 @@ async def snooze_planning_triage_item(
 @router.post(
     "/agent/planning/triage/{triage_item_id}/mark-duplicate",
     response_model=TriageItemResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def mark_planning_triage_item_duplicate(
     triage_item_id: int,
@@ -905,6 +934,7 @@ async def mark_planning_triage_item_duplicate(
 @router.post(
     "/agent/planning/triage/{triage_item_id}/convert-to-task",
     response_model=TriageConvertToTaskResponse,
+    dependencies=[Depends(require_agent_scopes("planning:write"))],
 )
 async def convert_planning_triage_item_to_task(
     triage_item_id: int,

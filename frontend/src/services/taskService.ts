@@ -26,8 +26,8 @@ import type {
     TaskBatchUpdateRequest,
     TaskBatchUpdateResponse,
 } from '../types/task';
-import type { RoutingCheck } from '../types/task';
-import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput } from '../types/task';
+import type { RoutingCheck, TaskRouting } from '../types/task';
+import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput, TaskApprovals, TaskApprovalRecord, TaskApprovalWrite } from '../types/task';
 import type { AssigneeRecommendation } from '../types/team';
 
 export const taskService = {
@@ -42,7 +42,10 @@ export const taskService = {
         }
         return page;
     },
-    routingCheck: async (taskId: number, assigneeId?: number | null) => (await api.get<RoutingCheck>(`/tasks/${taskId}/routing/check`, { params: assigneeId ? { assignee_id: assigneeId } : {} })).data,
+    /** Checks the stored routing, or a proposed one, for the current or a proposed assignee. Nothing is saved. */
+    routingCheck: async (taskId: number, assigneeId?: number | null, routing?: TaskRouting | null) => (routing
+        ? (await api.post<RoutingCheck>(`/tasks/${taskId}/routing/check`, { ...(assigneeId ? { assignee_id: assigneeId } : {}), routing })).data
+        : (await api.get<RoutingCheck>(`/tasks/${taskId}/routing/check`, { params: assigneeId ? { assignee_id: assigneeId } : {} })).data),
     actions: async (taskId: number) => (await api.get<TaskActions>(`/tasks/${taskId}/actions`)).data,
     postpone: async (taskId: number, data: { expected_version: number; reason: string; requirements: ReactivationRequirementInput[];
         expected_claim_generation?: number; expected_running_run_ids?: number[]; expected_live_assignment_ids?: number[] }) => (await api.post<TaskPostponementResponse>(`/tasks/${taskId}/postpone`, data)).data,
@@ -58,6 +61,9 @@ export const taskService = {
     review: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; verdict: 'accept' | 'reject'; reason: string; evidence?: string }) => (await api.post<Task>(`/tasks/${taskId}/review`, data)).data,
     ownerAccept: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; reason: string; evidence?: string }) => (await api.post<Task>(`/tasks/${taskId}/owner-acceptance`, data)).data,
     recordAcceptance: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; verdict: 'accept'; reason: string; evidence: string }) => (await api.post<Task>(`/tasks/${taskId}/acceptance`, data)).data,
+    approvals: async (taskId: number) => (await api.get<TaskApprovals>(`/tasks/${taskId}/approvals`)).data,
+    /** Records the owner's approval on the owner's instruction; only an operator or the project's PM agent may. */
+    recordApproval: async (taskId: number, data: TaskApprovalWrite) => (await api.post<TaskApprovalRecord>(`/tasks/${taskId}/approvals`, data)).data,
     recordProvenance: async (taskId: number, data: ManualProvenanceWrite) => (await api.post<{ event_id: number; task_version: number }>(`/tasks/${taskId}/manual-provenance`, data)).data,
     reviews: async (taskId: number, params: { limit?: number; after_id?: number } = {}) => (await api.get<TaskReviewRecord[]>(`/tasks/${taskId}/reviews`, { params })).data,
     briefHistory: async (taskId: number, after_id = 0) => (await api.get<{ items: { id: number; revision: number; payload: TaskBrief }[]; has_more: boolean; next_after_id: number | null }>(`/tasks/${taskId}/brief/history`, { params: { limit: 20, after_id } })).data,

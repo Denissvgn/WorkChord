@@ -81,6 +81,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const { hasAdminAccess } = useAdminAccess();
     const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
     const [advanced, setAdvanced] = useState(false);
+    // The member whose key delivery Advanced setup recovers; empty opens Advanced as it is.
+    const [recoverKey, setRecoverKey] = useState<string | null>(null);
+    const openAdvancedFor = (actorKey: string | null) => { setRecoverKey(actorKey); setAdvanced(true); };
     const [step, setStep] = useState(0);
     const [role, setRole] = useState<AgentTeamRole>('worker');
     const [runtime, setRuntime] = useState<AgentRuntime>('codex');
@@ -238,12 +241,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 const blockedMember = (code: string) => {
                     const key = plan.actions.find(item => item.blocker_code === code && item.actor_key !== built.member.actor_key)?.actor_key;
                     const declared = [built.manifest.controller, ...built.manifest.workers, ...built.manifest.verifiers].find(item => item.actor_key === key);
-                    if (declared) return actorLabel(declared);
-                    return awaiting.length === 1 ? actorLabel(awaiting[0].member) : undefined;
+                    if (declared) return declared;
+                    return awaiting.length === 1 ? awaiting[0].member : undefined;
                 };
                 showIssues((blockers.length ? blockers : ['create_action_unavailable']).map(code => {
                     const issue = connectIssue(code);
-                    return issue.reason === 'otherDeliveryUnconfirmed' ? { ...issue, member: blockedMember(code) } : issue;
+                    if (issue.reason !== 'otherDeliveryUnconfirmed') return issue;
+                    const blocked = blockedMember(code);
+                    return { ...issue, member: blocked ? actorLabel(blocked) : undefined, memberKey: blocked?.actor_key };
                 }));
                 return;
             }
@@ -455,9 +460,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                     {memberLabel(member)}
                                 </p>
                                 <MemberConnectionSummary connection={memberConnection(blockedStatus)} />
+                                <Button variant="secondary" disabled={busy} onClick={() => openAdvancedFor(member.actor_key)}>
+                                    {t(`${P}.recoverMember`, { name: actorLabel(member) })}
+                                </Button>
                             </li>)}
                         </ul>
-                        <Button variant="secondary" disabled={busy} onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
+                        <Button variant="secondary" disabled={busy} onClick={() => openAdvancedFor(null)}>{t(`${P}.openAdvanced`)}</Button>
                     </section>}
                     {/* On a narrow screen only the current step keeps its label visible; the others show their number and keep the full name for assistive technology. */}
                     {!resumed && <ol aria-label={t(`${P}.stepsLabel`)} className="flex border-b border-border sm:grid sm:grid-cols-5">
@@ -542,7 +550,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 const name = actorIdentityLabel({ displayName: warning.display_name, actorName: warning.actor_name });
                                 return <div key={warning.actor_key} role="status" className="space-y-2 text-sm" data-testid="connect-delivery-warning">
                                     <p>{t(`${P}.deliveryWarning`, { name })}</p>
-                                    <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.recoverMember`, { name })}</Button>
+                                    <Button variant="secondary" onClick={() => openAdvancedFor(warning.actor_key)}>{t(`${P}.recoverMember`, { name })}</Button>
                                 </div>;
                             })}
                             <p className="text-sm text-content-secondary">{t(`${P}.preserved`)}</p>
@@ -577,12 +585,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                             {issue.reason === 'otherDeliveryUnconfirmed' && <>
                                 <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>
-                                <Button variant="secondary" onClick={() => setAdvanced(true)}>
+                                <Button variant="secondary" onClick={() => openAdvancedFor(issue.member ? issue.memberKey ?? null : null)}>
                                     {issue.member ? t(`${P}.recoverMember`, { name: issue.member }) : t(`${P}.openAdvanced`)}
                                 </Button>
                             </>}
                             {issue.reason === 'deliveryUncertain' && (
-                                <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
+                                <Button variant="secondary" onClick={() => openAdvancedFor(null)}>{t(`${P}.openAdvanced`)}</Button>
                             )}
                         </div>)}
                         <div className="flex gap-3 border-t border-border pt-4">
@@ -604,9 +612,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     </section>
                 </>}
             </>}
-            <details open={advanced} onToggle={event => setAdvanced(event.currentTarget.open)} className="border-t border-border pt-4">
+            <details open={advanced} onToggle={event => { setAdvanced(event.currentTarget.open); if (!event.currentTarget.open) setRecoverKey(null); }} className="border-t border-border pt-4">
                 <summary className="cursor-pointer text-sm font-medium">{t(`${P}.advanced`)}</summary>
-                {advanced && <div className="mt-5"><AgentManifestWorkflow embedded /></div>}
+                {advanced && <div className="mt-5"><AgentManifestWorkflow key={recoverKey ?? 'advanced'} embedded recoverMember={recoverKey ?? undefined} /></div>}
             </details>
         </div>
         <SlideOverDrawer open={adding} title={t(`${P}.addModel`)} onClose={() => { if (!busy) setAdding(false); }} closeDisabled={busy}

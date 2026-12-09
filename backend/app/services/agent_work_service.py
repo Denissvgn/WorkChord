@@ -1159,6 +1159,9 @@ class AgentWorkService:
             running_counts = {
                 actor_id: int(count) for actor_id, count in running_rows
             }
+        from app.project_access import actor_project_access
+
+        project_access = await actor_project_access(self.db, actor_ids)
         roster: list[AgentActorRosterItem] = []
         model_catalog_service = AgentModelCatalogService(self.db)
         for item in actors:
@@ -1204,6 +1207,7 @@ class AgentWorkService:
                         if boundary is not None
                         else None
                     ),
+                    project_access=project_access[item.id],
                     warnings=[
                         *(
                             [AgentActorWarning(code=AGENT_PROFILE_IS_PERSON, message=AGENT_PROFILE_IS_PERSON_WARNING)]
@@ -3068,6 +3072,7 @@ class AgentWorkService:
             run_metadata=json.dumps(data.metadata, ensure_ascii=False, default=str),
             artifact_links="[]",
             idempotency_key=idempotency_key,
+            started_at=now,
             heartbeat_at=now,
         )
         self.db.add(run)
@@ -5690,6 +5695,11 @@ class AgentWorkService:
             blockers.append("delivery_prerequisite_unavailable")
             if any(hold["reason"] == "prerequisite_merge_not_observed" for hold in delivery_holds):
                 blockers.append("delivery_merge_not_observed")
+        if task.status == TaskStatus.PLANNED.value:
+            from app.services.task_approval_service import unmet_approval_gates
+            if await unmet_approval_gates(self.db, task.id):
+                # A prerequisite's brief names the owner's approval as a start gate.
+                blockers.append("owner_approval_required")
         for edge in task.dependencies:
             dependency = edge.depends_on
             if dependency.canceled_at or dependency.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:

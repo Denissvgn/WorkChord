@@ -19,6 +19,7 @@ import {
     AGENT_TEAM_STEP_DEFINITIONS,
     stateTone,
 } from '../../features/agentTeamSetup/masters';
+import { buildRecoveryManifest } from '../../features/agentTeamSetup/connectAgent';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
 import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
 import type { EditorIssue } from '../../features/agentTeamSetup/manifestLocations';
@@ -30,6 +31,7 @@ import {
     type SessionAuthorityState,
     type TopologyConfigurationState,
 } from '../../features/agentTeamSetup/statusScopes';
+import { useManifestCodeText } from '../../features/agentTeamSetup/manifestCodes';
 import { useAgentTeamReadiness } from '../../features/agentTeamSetup/useAgentTeamReadiness';
 import { agentService } from '../../services/agentService';
 import type {
@@ -223,8 +225,14 @@ const newCommandId = (prefix: string): string => (
 
 const STARTER_MANIFEST = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
 
-const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => {
+/**
+ * `recoverMember` is the actor key of one member whose key delivery is to be recovered: the stored manifest is loaded,
+ * only that member gets a new credential reference, and the dry run opens for review. When the stored team cannot be
+ * read, or has no such member, the view stays empty and says so.
+ */
+const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?: boolean; recoverMember?: string }) => {
     const { i18n, t } = useTranslation();
+    const codeText = useManifestCodeText();
     const queryClient = useQueryClient();
     const readiness = useAgentTeamReadiness();
     const fileInput = useRef<HTMLInputElement>(null);
@@ -434,6 +442,27 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
             commandInFlight.current = false;
         },
     });
+    // A recovery for one named member starts from the stored team and goes straight to plan review.
+    const recoveryStarted = useRef(false);
+    const [recoveryUnavailable, setRecoveryUnavailable] = useState(false);
+    useEffect(() => {
+        if (!recoverMember || recoveryStarted.current || readiness.status?.can_mutate !== true) return;
+        recoveryStarted.current = true;
+        // A fresh read, so the new reference is built on the team as it is now.
+        void agentService.getAgentTeamStartingPoints().then(points => {
+            const recovery = points.current ? buildRecoveryManifest(points.current, recoverMember) : null;
+            if (!recovery) {
+                setRecoveryUnavailable(true);
+                return;
+            }
+            const text = `${JSON.stringify(recovery.manifest, null, 2)}\n`;
+            setEditor(text);
+            commandInFlight.current = true;
+            const focusToken = beginWorkflowFocus('plan', captureFocusOrigin());
+            planMutation.mutate({ manifest: recovery.manifest, focusToken, editor: text });
+        }, () => setRecoveryUnavailable(true));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once per recovery, when the setup can be changed
+    }, [recoverMember, readiness.status?.can_mutate]);
     const busy = validateMutation.isPending
         || planMutation.isPending
         || applyMutation.isPending
@@ -747,8 +776,10 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                             {action.actor_key}
                                                         </div>
                                                         {action.blocker_code && (
-                                                            <div className="mono" style={{ color: 'var(--blocked)', marginTop: 5 }}>
-                                                                {action.blocker_code}
+                                                            <div className="agent-team-code-list" style={{ marginTop: 5 }} data-testid="plan-action-code">
+                                                                <strong style={{ color: 'var(--blocked)' }}>{codeText(action.blocker_code).label}</strong>
+                                                                <span className="muted">{codeText(action.blocker_code).recovery}</span>
+                                                                <small className="mono muted">{action.blocker_code}</small>
                                                             </div>
                                                         )}
                                                     </div>
@@ -1044,9 +1075,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                             >
                                 {mobileBlockerCodes.map(code => (
                                     <li key={code} className="pill warn">
-                                        <span>{t(`agentTeamSetup.blockerRecovery.${code}`, {
-                                            defaultValue: t('agentTeamSetup.blockerRecovery.unknown'),
-                                        })}</span>
+                                        <span>{codeText(code).recovery}</span>
                                         <small className="mono">{code}</small>
                                     </li>
                                 ))}
@@ -1185,6 +1214,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     </div>
                                 </div>
                                 {startingPoints.isError && <p className="muted" role="status" style={{ marginTop: 8 }}>{t('agentTeamSetup.start.unavailable')}</p>}
+                                {recoveryUnavailable && <p className="muted" role="status" style={{ marginTop: 8 }} data-testid="recovery-unavailable">{t('agentTeamSetup.start.recoveryUnavailable')}</p>}
                                 <div className="agent-team-master-editor-grid" style={{ marginTop: 14 }}>
                                 <div className="field">
                                     <label className="field-lbl" htmlFor="agent-team-master-editor">
@@ -1283,11 +1313,15 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     <DisabledReason className="agent-team-technical-line" reason={t(validation ? 'disabledReasons.fixManifest' : 'disabledReasons.validateFirst')} />
                                 )}
                                 {validation && validation.blocker_codes.length > 0 && (
-                                    <div className="row wrap" style={{ marginTop: 10 }}>
+                                    <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')} data-testid="validation-codes">
                                         {validation.blocker_codes.map(code => (
-                                            <span key={code} className="pill warn mono">{code}</span>
+                                            <li key={code}>
+                                                <strong>{codeText(code).label}</strong>
+                                                <span className="muted">{codeText(code).recovery}</span>
+                                                <small className="mono muted">{code}</small>
+                                            </li>
                                         ))}
-                                    </div>
+                                    </ul>
                                 )}
                             </section>
 

@@ -100,6 +100,15 @@ class RoutingCheck(BaseModel):
     applied: bool = Field(default=False, description="The suggestion was saved with this change.")
 
 
+class RoutingCheckRequest(BaseModel):
+    """A routing and an assignee to check together, without saving either."""
+
+    model_config = ConfigDict(extra="forbid")
+    assignee_id: int | None = Field(default=None, ge=1, description="A proposed assignee row; the current assignee when omitted.")
+    routing: TaskRouting | None = Field(default=None,
+        description="A proposed routing, resolved against the model catalog; the stored routing when omitted.")
+
+
 class RoutingConvert(BaseModel):
     """Preview or apply the conversion of free-text routing into structure."""
 

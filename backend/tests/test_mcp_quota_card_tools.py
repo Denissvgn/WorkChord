@@ -15,6 +15,7 @@ from app.models.agent import AgentActor, AgentModelBinding
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
 from app.schemas.agent_team_setup import ROLE_SCOPE_PRESET_BY_ROLE, ROLE_SCOPE_PRESETS
 from app.services.agent_service import hash_api_key
+from app.services.supplier_quota_service import QUOTA_REPORT_SCOPES
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
     CATALOG_KEY,
@@ -179,6 +180,9 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
     _, pm_id, entry_id, _ = await _store(factory, scenario)
     worker_key, verifier_key = scenario.actor_keys
     # Without a write scope the report is refused and the refusal names what is needed.
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes='["tasks:read"]'))
+        await db.commit()
     message = await refusal("agent_report_supplier_quota", worker_key, payload=_measurement("5"))
     assert "work:execute" in message and "verification:write" in message and "planning:write" in message
 
@@ -203,6 +207,39 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
     assert "maintenance_mode" in fenced
 
 
+@pytest.mark.parametrize("scopes", [(), ("tasks:read",), ("planning:read", "team:read"), ("verification:read",)]
+                         + [(scope,) for scope in QUOTA_REPORT_SCOPES],
+                         ids=lambda scopes: "+".join(scopes) or "none")
+async def test_rest_and_mcp_make_the_same_usage_report_decision(mcp_store, clock, operator_key, scopes):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    key = scenario.actor_keys[0]
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes=json.dumps(list(scopes))))
+        await db.commit()
+    async with _client() as client:
+        http = await client.post("/api/agent/supplier-quota/measurements", headers={"X-Agent-API-Key": key},
+                                 json=_measurement("12"))
+    try:
+        mcp_reply = await call("agent_report_supplier_quota", key,
+                               payload=_measurement("13", observed=NOW + timedelta(minutes=1)))
+        mcp_refusal = None
+    except ToolError as caught:
+        mcp_reply, mcp_refusal = None, _detail(str(caught))
+
+    refused_over_rest = http.status_code == 403
+    assert refused_over_rest == (mcp_refusal is not None), (scopes, http.status_code, mcp_refusal)
+    if refused_over_rest:
+        # One refusal: the same code, message and next step on both transports.
+        assert http.json()["detail"] == mcp_refusal
+        assert mcp_refusal["code"] == "agent_permission_denied"
+        assert mcp_refusal["next_step"]["kind"] == "grant_quota_report_scope"
+        assert not set(scopes) & set(QUOTA_REPORT_SCOPES)
+    else:
+        assert http.status_code == 200 and mcp_reply["quota_recorded"] is True
+        assert set(scopes) & set(QUOTA_REPORT_SCOPES)
+
+
 async def test_quota_and_capacity_reads_name_the_missing_scope(mcp_store, clock, operator_key):
     factory, scenario, _ = mcp_store
     await _store(factory, scenario)
@@ -224,6 +261,9 @@ async def test_cards_are_created_and_read_with_the_http_content_and_filters(mcp_
     other = {**CARD, "key": "example-small", "name": "Example Small", "provider": "Other",
              "pricing": {"currency": "USD", "input_per_million": 1.0, "output_per_million": 4.0},
              "catalog_keys": [], "domain_strengths": [{"domain": "review", "role": "default"}]}
+    other["pricing"] = {**other["pricing"], "effective_date": "2026-12-01", "effective_until": "2026-12-31"}
+    other["domain_strengths"] = [{"domain": "review", "title": "Code review", "role": "default"}]
+    other["benchmarks"] = [{"name": "Suite", "score": 50, "unit": "percent", "source_kind": "vendor"}]
     await call("agent_create_model_card", AUTHOR_KEY, payload=other, **_command("second"))
 
     async with _client() as client:
@@ -244,6 +284,9 @@ async def test_cards_are_created_and_read_with_the_http_content_and_filters(mcp_
         one = await call("agent_get_model_card", PM_KEY, card_key=" Example-Large ")
         http_one = await client.get("/api/agent/model-cards/example-large", headers=PM)
         assert one == http_one.json() and one["catalog_keys"] == [CATALOG_KEY]
+        small = await call("agent_get_model_card", PM_KEY, card_key="example-small")
+        assert small["benchmarks"][0]["as_of"] is None and small["pricing"]["effective_until"] == "2026-12-31"
+        assert small["domain_strengths"] == [{"domain": "review", "title": "Code review", "role": "default", "note": None}]
         assert "agent_resource_not_found" in await refusal("agent_get_model_card", PM_KEY, card_key="absent")
 
 
@@ -266,6 +309,11 @@ async def test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_ref
     invalid = await refusal("agent_create_model_card", AUTHOR_KEY, payload={**CARD, "key": "bad", "name": ""},
                             **_command("invalid"))
     assert "agent_validation_error" in invalid
+    backwards = {**CARD, "key": "backwards", "pricing": {
+        "input_per_million": 1, "output_per_million": 2, "effective_date": "2026-12-10", "effective_until": "2026-12-09"}}
+    ended = await refusal("agent_create_model_card", AUTHOR_KEY, payload=backwards, **_command("backwards"))
+    assert _detail(ended)["code"] == "agent_validation_error"
+    assert _detail(ended)["errors"] == [{"loc": ["pricing"], "type": "value_error"}]
 
 
 async def test_card_reads_refuse_the_input_http_refuses(mcp_store, operator_key):

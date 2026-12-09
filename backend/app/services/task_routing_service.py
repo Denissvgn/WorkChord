@@ -422,9 +422,14 @@ async def routing_check_on_read(db, task) -> RoutingCheck | None:
                                    routing=routing, brief_text=task.description)
     except (ValueError, TypeError):
         # pydantic's ValidationError and unknown catalog keys are ValueErrors; database errors are not caught.
-        return RoutingCheck(task_id=task.id, assignee_id=task.assignee_id, structured=True, consistent=False,
-                            issues=[RoutingIssue(code="stored_routing_invalid", severity="conflict", field="routing",
-                                message="The stored routing no longer passes validation. Write the routing again.")])
+        return stored_routing_invalid_check(task, task.assignee_id)
+
+
+def stored_routing_invalid_check(task, assignee_id) -> RoutingCheck:
+    """The check for a stored routing that no longer validates."""
+    return RoutingCheck(task_id=task.id, assignee_id=assignee_id, structured=True, consistent=False,
+                        issues=[RoutingIssue(code="stored_routing_invalid", severity="conflict", field="routing",
+                            message="The stored routing no longer passes validation. Write the routing again.")])
 
 
 def routing_check_for(db, task_id) -> RoutingCheck | None:

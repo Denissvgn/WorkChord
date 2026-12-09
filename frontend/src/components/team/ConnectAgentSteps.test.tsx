@@ -694,7 +694,7 @@ describe('Connect agent steps', () => {
         expect(within(alert).queryByRole('link', { name: 'Agent team setup guide' })).not.toBeInTheDocument();
         expect(alert).toHaveTextContent('This change touches existing-worker (workchord-existing-worker)');
         expect(alert).toHaveTextContent('give existing-worker (workchord-existing-worker) a new credential reference');
-        expect(within(alert).getByRole('button', { name: 'Recover existing-worker (workchord-existing-worker) in Advanced setup' })).toBeInTheDocument();
+        expect(within(alert).getByRole('button', { name: 'Start recovery for existing-worker (workchord-existing-worker)' })).toBeInTheDocument();
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
     });
 
@@ -1077,8 +1077,13 @@ describe('Connect agent steps', () => {
             expect(warning).toHaveTextContent(`The key delivery for ${blockedName} is still unconfirmed.`);
             expect(within(screen.getByRole('region', { name: '4. Review' })).queryByRole('alert')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Continue to connect' })).toBeEnabled();
-            await view.user.click(within(warning).getByRole('button', { name: `Recover ${blockedName} in Advanced setup` }));
+            await view.user.click(within(warning).getByRole('button', { name: `Start recovery for ${blockedName}` }));
             expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+            // Advanced setup opens with that member's plan prepared, its credential reference the only change.
+            await waitFor(() => expect(service.planAgentTeamMaster.mock.calls.some(([manifest]) => (
+                [manifest.controller, ...manifest.workers, ...manifest.verifiers].find(item => item.actor_key === blockedSpec.actor_key)?.credential_ref
+                !== blockedSpec.credential_ref
+            ))).toBe(true));
         });
 
         it('names it and its recovery, in English and Russian, when the new agent would take over its references', async () => {
@@ -1094,14 +1099,14 @@ describe('Connect agent steps', () => {
             const alert = within(await screen.findByRole('region', { name: '4. Review' })).getByRole('alert');
             expect(alert).toHaveTextContent(`This change touches ${blockedName}, whose key delivery is unconfirmed`);
             expect(alert).toHaveTextContent(`give ${blockedName} a new credential reference`);
-            expect(within(alert).getByRole('button', { name: `Recover ${blockedName} in Advanced setup` })).toBeInTheDocument();
+            expect(within(alert).getByRole('button', { name: `Start recovery for ${blockedName}` })).toBeInTheDocument();
             try {
                 await ensureLanguageResources('ru');
                 await act(async () => { await i18n.changeLanguage('ru'); });
                 const translated = within(await screen.findByRole('region', { name: '4. Проверка' })).getByRole('alert');
                 expect(translated).toHaveTextContent(`Это изменение затрагивает «${blockedName}»`);
                 expect(translated).toHaveTextContent(`задайте для «${blockedName}» новую ссылку на учётные данные`);
-                expect(within(translated).getByRole('button', { name: `Восстановить «${blockedName}» в дополнительной настройке` })).toBeInTheDocument();
+                expect(within(translated).getByRole('button', { name: `Начать восстановление для «${blockedName}»` })).toBeInTheDocument();
             } finally {
                 await act(async () => { await i18n.changeLanguage('en'); });
             }

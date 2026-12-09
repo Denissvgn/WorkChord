@@ -17,9 +17,11 @@ from app.admin_read import ADMIN_READ_SCOPE
 from app.http_authority import is_agent_admin_session, is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
 from app.models.identity import Principal, WorkspaceMembership, WorkspaceAuthorityState, ProjectMembership, PrincipalProfileLink, CommandAudit
 from app.models.user_session import UserSession
+from app.project_access import NO_PROJECT_MEMBERSHIP, NOTICE_HEADER, project_access_notice
 from app.security import admin_api_key_is_valid, require_admin_api_key
 from app.services.admin_key_usage import admin_key_client_kind, admin_key_usage, record_admin_key_use
 from app.server_features import SERVER_FEATURES
+from app.services.language_service import resolve_runtime_ui_language
 from app.services.identity_service import IdentityService, local_work_profile, renewable_until, require_identity_writes, session_grant
 from app.services.profile_merge_service import refuse_merged_profile
 from app.services.session_service import _cookie_options, _get_session_by_token, get_client_ip, get_current_session
@@ -174,7 +176,9 @@ async def me(request: Request, response: Response, db: Database):
               "configured": bool(settings.oidc_issuer_url and settings.oidc_client_id and settings.oidc_redirect_uri),
               "principal": None, "profile": None, "csrf_token": None, "workspace_role": None, "projects": {}, "authentication_error": authentication_error,
               "access": None, "observer": None, "admin": is_workspace_admin(authority), "agent_admin_session": None,
-              "features": list(SERVER_FEATURES), "elevated_until": None, "local_admin_confirmed": False}
+              "features": list(SERVER_FEATURES), "elevated_until": None, "local_admin_confirmed": False,
+              # The workspace language, for every session and for the sign-in screen before anyone is signed in.
+              "ui_language": await resolve_runtime_ui_language(db)}
     if authority is not None and authority.session_id is not None:
         from app.services.admin_elevation import current_elevation
         current = await db.get(UserSession, authority.session_id)
@@ -207,6 +211,10 @@ async def me(request: Request, response: Response, db: Database):
     elif authority is not None and authority.is_local_person:
         profile = await local_work_profile(db, authority.profile_id)
         result["profile"] = {"id": profile.id, "display_name": profile.display_name, "verified": False} if profile else None
+    # An agent whose principal holds no project role learns why it sees nothing, and what to ask for.
+    result["access_notice"] = project_access_notice(authority)
+    if result["access_notice"] is not None:
+        response.headers[NOTICE_HEADER] = NO_PROJECT_MEMBERSHIP
     return result
 
 

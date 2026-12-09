@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent_contract import agent_contract_features
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentIdempotencyRecord
+from app.project_access import db_project_access_notice, with_access_notice
 from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentDiscoveryTriageCreate,
@@ -1331,6 +1332,24 @@ async def record_manual_provenance(
     return receipt.model_dump(mode="json")
 
 
+async def get_task_approvals(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]:
+    """MCP handler: GET /api/tasks/{task_id}/approvals."""
+    from app.schemas.task_approval import TaskApprovalsResponse
+    from app.services.task_approval_service import TaskApprovalService
+
+    return TaskApprovalsResponse.model_validate(await TaskApprovalService(db).read(task_id)).model_dump(mode="json")
+
+
+async def record_owner_approval(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any],
+                                reason: str) -> dict[str, Any]:
+    """MCP handler: POST /api/tasks/{task_id}/approvals; ``reason`` is the command reason when the payload has none."""
+    from app.schemas.task_approval import TaskApprovalRecord, TaskApprovalWrite
+    from app.services.task_approval_service import TaskApprovalService
+
+    data = TaskApprovalWrite.model_validate({**payload, "reason": payload.get("reason") or reason})
+    return TaskApprovalRecord.model_validate(await TaskApprovalService(db).record(task_id, data)).model_dump(mode="json")
+
+
 async def get_task_postponement(
     db: AsyncSession,
     actor: AgentActor,
@@ -1718,6 +1737,7 @@ async def get_agent_capabilities(
         skill_catalog_url=catalog_url,
         skill_discovery_url=discovery_url,
         model_aware_routing=rollout_status.as_dict(),
+        access_notice=db_project_access_notice(db),
     )
     return response.model_dump(mode="json")
 
@@ -1737,7 +1757,7 @@ async def get_agent_team_setup_status(
 ) -> dict[str, Any]:
     """MCP handler: return the caller's backend-derived topology status."""
     status = await AgentTeamSetupService(db).status(actor)
-    return status.model_dump(mode="json")
+    return with_access_notice(status, db.info.get("authority")).model_dump(mode="json")
 
 
 async def list_agent_actor_roster(

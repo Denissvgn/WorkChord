@@ -376,6 +376,14 @@ describe('first page of a workspace with no project', () => {
         expect(screen.getByTestId('location').textContent).toMatch(/^\/(\?|$)/);
     });
 
+    it.each(['/settings', '/settings/profile', '/team', '/team/members'])('keeps %s open on an empty workspace', async url => {
+        const { queryClient } = renderWorkspace(url);
+        expect(await screen.findByText('Other page')).toBeInTheDocument();
+        await waitFor(() => expect(queryClient.getQueryData(['projects'])).toEqual([]));
+        await act(async () => { await Promise.resolve(); });
+        expect(screen.getByTestId('location')).toHaveTextContent(new RegExp(`^${url}$`));
+    });
+
     it('keeps the requested page once a project exists', async () => {
         server.projects = [{ id: 40, name: 'Launch' } as Project];
         const { queryClient } = renderWorkspace('/tasks');

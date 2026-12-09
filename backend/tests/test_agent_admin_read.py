@@ -5,7 +5,6 @@ import re
 
 import httpx
 import pytest
-from fastapi.routing import APIRoute
 from sqlalchemy import select
 from starlette.requests import Request
 
@@ -18,8 +17,10 @@ from app.models.identity import CommandAudit, Principal
 from app.models.outbound_webhook import OutboundWebhookTarget
 from app.schemas.agent import SUPPORTED_AGENT_SCOPES
 from app.services.agent_team_setup_service import extra_scopes_held, preset_scopes_missing
+from tests.support.routes import api_routes
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
-from tests.test_managed_authority import managed_store  # noqa: F401  (fixture)
+from tests.test_managed_authority import client as session_client, managed_store  # noqa: F401  (fixture)
+from tests.test_observer_sessions import local_store  # noqa: F401  (fixture)
 
 
 ADMIN_KEY = "managed-operator-fixture"
@@ -88,17 +89,6 @@ def test_the_scope_is_supported_and_no_preset_holds_it():
     from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
     assert ADMIN_READ_SCOPE in SUPPORTED_AGENT_SCOPES
     assert all(ADMIN_READ_SCOPE not in scopes for scopes in ROLE_SCOPE_PRESETS.values())
-
-
-def api_routes():
-    """Every API route of the app as (full path, route), through included routers."""
-    for included in app.routes:
-        original_router = getattr(included, "original_router", None)
-        candidates = [included] if original_router is None else original_router.routes
-        prefix = "" if original_router is None else included.include_context.prefix
-        for route in candidates:
-            if isinstance(route, APIRoute):
-                yield f"{prefix}{route.path}", route
 
 
 def test_every_listed_admin_read_is_a_real_get_route():
@@ -180,23 +170,30 @@ async def test_an_agent_with_the_scope_reads_every_listed_route_and_without_it_i
     assert "[redacted]" in text
 
 
+def same_agent(body):
+    """A refusal as any agent without a project role gets it: the notice names each agent's own principal."""
+    notice = body.get("access_notice") if isinstance(body, dict) else None
+    return {**body, "access_notice": {**notice, "principal_id": None}} if notice else body
+
+
 async def test_the_scope_never_satisfies_a_write(managed_store):
     """Every route of the app with a method other than GET refuses an agent that holds only admin:read.
 
     The refusal is 401 or 403 wherever the server decides authority before it
     reads the request (or 404 resource_unavailable, where the authority check
-    hides a task outside the credential's projects). Two kinds of route decide later, and for them the reader
-    must get exactly what an agent with no scopes at all gets, so the scope
-    adds nothing:
+    hides a task outside the credential's projects). Agent protocol routes
+    under /api/agent/ check the scope their service needs before the body, so
+    they refuse here with 403 too. Two kinds of route decide later, and for them
+    the reader must get exactly what an agent with no scopes at all gets, so the
+    scope adds nothing:
 
     - public capabilities (native connection pairing, web intake, the GitHub
       webhook) need no credential and refuse a malformed request with 400/422;
-    - agent protocol routes under /api/agent/ authorize the actor inside the
-      handler, after FastAPI has validated the body and path, so an empty body
-      is refused with 422 (and a missing path row with 404) before any
-      authorization decision is reached.
+    - the few agent routes no scope governs (AGENT_WRITE_ROUTES_WITHOUT_SCOPE)
+      refuse an empty body with 422 (and a missing path row with 404).
     """
     from app.http_authority import AGENT_ADMIN_SESSION_ROUTE, public_capability
+    from tests.test_agent_write_route_authority import AGENT_WRITE_ROUTES_WITHOUT_SCOPE
 
     factory, scenario, _, _ = managed_store
     reader_id, reader_key = await create_agent("write-probe", [ADMIN_READ_SCOPE])
@@ -225,10 +222,11 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
                     authority_refusals += 1
                     continue
                 public = public_capability(path[len(prefix):], method)
-                handler_checked = template.startswith(prefix + "/agent/") and result.status_code in {404, 422}
+                handler_checked = ((method, template[len(prefix):]) in AGENT_WRITE_ROUTES_WITHOUT_SCOPE
+                                   and result.status_code in {404, 422})
                 assert public or handler_checked, case
                 baseline = await scopeless.request(method, path, json={})
-                assert (baseline.status_code, baseline.json()) == (result.status_code, result.json()), case
+                assert (baseline.status_code, same_agent(baseline.json())) == (result.status_code, same_agent(result.json())), case
                 deferred.append((method, template))
     assert attempted > 100
     assert authority_refusals > len(deferred) / 2, deferred
@@ -372,3 +370,46 @@ def test_admin_read_is_not_preset_drift():
     assert preset_scopes_missing(actor, "pm-v1") is False
     # It is an extra an apply keeps without confirmation: it only reads.
     assert extra_scopes_held(actor, "pm-v1") == ((ADMIN_READ_SCOPE,), ())
+
+
+# Agent admin reads behind the admin actor (the roster), the run trace rule and the team read.
+PERSON_REFUSED_READS = {
+    "/api/agent/actors": "ask_for_workspace_admin",
+    "/api/agent/runs/999999": "ask_for_workspace_admin",
+    "/api/agent/team-setup/topology": "ask_for_workspace_role",
+}
+
+
+def assert_role_refusal(response, kind, principal_id=None):
+    assert response.status_code == 403, response.text
+    detail = response.json()["detail"]
+    assert detail["code"] == "workspace_role_required", detail
+    assert detail["next_step"]["kind"] == kind and detail["next_step"]["authority"] == "workspace_owner"
+    assert detail.get("principal_id") == principal_id
+
+
+async def test_a_signed_in_person_without_the_role_gets_403_and_no_credential_still_gets_401(managed_store):
+    factory, _, tokens, people = managed_store
+    async with factory() as db:
+        from app.models.identity import WorkspaceMembership
+        db.add(WorkspaceMembership(principal_id=people[1], role="member"))
+        await db.commit()
+    async with session_client(tokens[0]) as project_editor, session_client(tokens[1]) as member:
+        for path, kind in PERSON_REFUSED_READS.items():
+            assert_role_refusal(await project_editor.get(path), kind, people[0])
+        # A workspace member reads the team but not the roster or a run trace.
+        assert (await member.get("/api/agent/team-setup/topology")).status_code == 200
+        for path in ("/api/agent/actors", "/api/agent/runs/999999"):
+            assert_role_refusal(await member.get(path), "ask_for_workspace_admin", people[1])
+    async with (client() as anonymous, session_client("z" * 43) as unknown_session,
+                agent_client("pmag_not-a-real-agent-key") as unknown_key):
+        for path in PERSON_REFUSED_READS:
+            for caller in (anonymous, unknown_session, unknown_key):
+                refused = await caller.get(path)
+                assert refused.status_code == 401, (path, refused.text)
+
+
+async def test_a_trusted_local_browser_without_admin_access_gets_403_for_the_roster(local_store):
+    async with client() as browser:
+        assert_role_refusal(await browser.get("/api/agent/actors"), "ask_for_workspace_admin")
+        assert (await browser.get("/api/agent/team-setup/topology")).status_code == 200
