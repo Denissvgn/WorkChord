@@ -2853,6 +2853,7 @@ export const russianResources = {
                 openMenu: 'Открыть меню навигации',
                 navigationMenu: 'Навигация',
                 sidebar: 'Боковая панель',
+                currentPage: 'Текущая страница',
                 counters: {
                     requestsWaiting_one: '{{count}} запрос ждёт',
                     requestsWaiting_few: '{{count}} запроса ждут',

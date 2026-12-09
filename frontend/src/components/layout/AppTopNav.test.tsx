@@ -91,16 +91,22 @@ describe('AppTopNav', () => {
         ['/projects/9', 'Projects'],
         ['/plan/master', 'Plan'],
         ['/calendar', 'Settings'],
-    ])('names the current destination on %s', (pathname, name) => {
-        renderWithProviders(<AppTopNav />, { initialEntries: [pathname] });
+    ])('names the current destination on %s in the drawer header, not in the bar', async (pathname, name) => {
+        const { user } = renderWithProviders(<AppTopNav />, { initialEntries: [pathname] });
 
-        expect(screen.getByTestId('topnav-location')).toHaveTextContent(new RegExp(`^${name}$`));
+        expect(screen.queryByTestId('topnav-location')).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+        const drawer = screen.getByRole('dialog', { name: 'Primary navigation' });
+        const location = within(drawer).getByTestId('mobile-nav-location');
+        expect(location).toHaveTextContent(new RegExp(`^Current page: ${name}$`));
+        expect(location.closest('.mobile-nav-head')).not.toBeNull();
     });
 
-    it('names the page for a path no destination owns', () => {
-        renderWithProviders(<AppTopNav />, { initialEntries: ['/missing'] });
+    it('names the page for a path no destination owns', async () => {
+        const { user } = renderWithProviders(<AppTopNav />, { initialEntries: ['/missing'] });
 
-        expect(screen.getByTestId('topnav-location').textContent).not.toBe('');
+        await user.click(screen.getByRole('button', { name: 'Open navigation menu' }));
+        expect(screen.getByTestId('mobile-nav-location').querySelector('strong')!.textContent).not.toBe('');
     });
 
     it('opens a drawer that lists the same ten destinations in one scroll', async () => {
