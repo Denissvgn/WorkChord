@@ -6,6 +6,7 @@ import { useIterationStore } from '../store/iterationStore';
 import type { GanttResponse, GanttTask } from '../types/gantt';
 import type { Iteration } from '../types/iteration';
 import GanttPage from './GanttPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 import { Button } from '../components/common/Button';
 const ganttServiceMock = vi.hoisted(() => ({
@@ -171,5 +172,44 @@ describe('GanttPage hardening', () => {
         await user.click(screen.getByRole('button', { name: i18n.t('gantt.continueWithoutExplanation') }));
         await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
         expect(screen.getByText('Gantt chart')).toBeVisible();
+    });
+});
+
+describe('GanttPage in a read-only session', () => {
+    beforeEach(() => {
+        useIterationStore.setState({ selectedIterationId: 1 });
+        iterationServiceMock.getAll.mockResolvedValue([iterationFixture]);
+        ganttServiceMock.getChart.mockResolvedValue(ganttFixture);
+        ganttServiceMock.previewSchedule.mockReset();
+        ganttServiceMock.explainSchedule.mockReset();
+    });
+
+    it('keeps Try changes and Explain schedule off and says why', async () => {
+        const { user } = renderWithProviders(<GanttPage />, { identity: memberIdentity({ access: 'observe' }) });
+        await screen.findByText('Gantt chart');
+
+        const tryChanges = screen.getByRole('button', { name: i18n.t('gantt.sandboxMode') });
+        expect(tryChanges).toBeDisabled();
+        expect(tryChanges).toHaveAccessibleDescription(expect.stringContaining('This session is read-only.'));
+        expect(screen.getByText('This session is read-only.')).toBeVisible();
+        await user.click(tryChanges);
+        expect(screen.queryByRole('button', { name: 'Make draft edit' })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: i18n.t('actions.moreActions') }));
+        const explain = screen.getByRole('menuitem', { name: i18n.t('gantt.explainSchedule') });
+        expect(explain).toHaveAttribute('aria-disabled', 'true');
+        expect(explain).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(explain);
+        expect(ganttServiceMock.explainSchedule).not.toHaveBeenCalled();
+    });
+
+    it('leaves Try changes open to an editable session', async () => {
+        const { user } = renderWithProviders(<GanttPage />, { identity: memberIdentity({ access: 'full' }) });
+        await screen.findByText('Gantt chart');
+        const tryChanges = screen.getByRole('button', { name: i18n.t('gantt.sandboxMode') });
+        expect(tryChanges).toBeEnabled();
+        expect(screen.queryByText('This session is read-only.')).not.toBeInTheDocument();
+        await user.click(tryChanges);
+        expect(screen.getByRole('button', { name: 'Make draft edit' })).toBeVisible();
     });
 });

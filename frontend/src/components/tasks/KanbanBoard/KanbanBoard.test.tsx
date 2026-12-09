@@ -5,6 +5,7 @@ import type { Task } from '../../../types/task';
 import type { TeamMember } from '../../../types/team';
 import { renderWithProviders } from '../../../test/renderWithProviders';
 import { KanbanBoard } from './KanbanBoard';
+import { memberIdentity } from '../../../test/identityFixtures';
 
 import { Button } from '../../../components/common/Button';
 const dragState = vi.hoisted(() => ({
@@ -283,5 +284,24 @@ describe('KanbanBoard explicit ownership guard', () => {
         expect(screen.getByRole('link', { name: 'Add team member' })).toHaveAttribute('href', '/plan?step=team&iteration=1');
         expect(taskServiceMock.update).not.toHaveBeenCalled();
         expect(taskServiceMock.changeStatus).not.toHaveBeenCalled();
+    });
+    it('moves nothing in a read-only session and says why once for the board', async () => {
+        taskServiceMock.getByIteration.mockResolvedValue([{ ...unassignedTask(), assignee: { id: 10, name: 'Alex' } }]);
+        const { user } = renderWithProviders(<KanbanBoard iterationId={1} />, { identity: memberIdentity({ access: 'observe' }) });
+
+        expect(await screen.findByText('This session is read-only.')).toBeVisible();
+        await openDrop('active', user);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(taskServiceMock.update).not.toHaveBeenCalled();
+        expect(taskServiceMock.changeStatus).not.toHaveBeenCalled();
+        expect(taskServiceMock.batchUpdate).not.toHaveBeenCalled();
+    });
+
+    it('keeps moving cards in an editable session, with no read-only note', async () => {
+        const { user } = renderWithProviders(<KanbanBoard iterationId={1} />, { identity: memberIdentity({ access: 'full' }) });
+
+        await openDrop('active', user);
+        expect(await screen.findByRole('dialog', { name: 'Choose an assignee' })).toBeVisible();
+        expect(screen.queryByText('This session is read-only.')).not.toBeInTheDocument();
     });
 });

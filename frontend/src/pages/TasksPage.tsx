@@ -54,6 +54,8 @@ import { GuardedTaskDrawer } from '../components/tasks/GuardedTaskDrawer';
 import { TaskEditorDrawer } from '../components/tasks/TaskEditorDrawer';
 import { TASK_FIELD_PARAM } from '../components/tasks/taskStateChip';
 import { QuickCapture } from '../components/tasks/QuickCapture';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { ImportTasksModal } from '../components/tasks/ImportTasksModal';
 import { TaskFiltersBar } from '../components/tasks/TaskFiltersBar';
 import { TaskTextEditorModal } from '../components/tasks/TaskTextEditorModal';
@@ -200,6 +202,7 @@ const TasksPage = () => {
         && (isCreating || (createTaskRequested && canCreateTask));
     const queryClient = useQueryClient();
     const { t } = useTranslation();
+    const readOnly = useReadOnly();
     const activeFilterCount = countActiveFilters(filters);
 
     const updateSearchParams = useCallback((change: (next: URLSearchParams) => void) => {
@@ -508,16 +511,20 @@ const TasksPage = () => {
                 purpose={t('tasks.description')}
                 meta={meta}
                 primaryAction={(
-                    <Button
-                        ref={newTaskButtonRef}
-                        className="tasks-primary-action"
-                        onClick={() => setIsCreating(true)}
-                        // Stays enabled while the drawer is open, so closing the drawer can return focus to it.
-                        disabled={!ready || !canCreateTask}
-                    >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        {t('tasks.newTask')}
-                    </Button>
+                    // Stays enabled while the drawer is open, so closing the drawer can return focus to it.
+                    <DisabledControl reason={readOnly.reason} disabled={!ready || !canCreateTask}>
+                        {props => (
+                            <Button
+                                {...props}
+                                ref={newTaskButtonRef}
+                                className="tasks-primary-action"
+                                onClick={() => setIsCreating(true)}
+                            >
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                {t('tasks.newTask')}
+                            </Button>
+                        )}
+                    </DisabledControl>
                 )}
                 secondaryActions={secondaryAction}
                 overflowItems={[
@@ -526,12 +533,14 @@ const TasksPage = () => {
                         icon: <Upload className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => setIsImporting(true),
                         disabled: !ready || selectedIterationId === 0,
+                        disabledReason: readOnly.reason,
                     },
                     {
                         label: t('taskFilters.textMode'),
                         icon: <FileText className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => setIsTextEditorOpen(true),
                         disabled: !ready || selectedIterationId === 0,
+                        disabledReason: readOnly.reason,
                     },
                     {
                         label: t('actions.enterFullScreen'),
@@ -752,6 +761,7 @@ const TasksPage = () => {
                                         selectionBarHost={selectionBarHost}
                                         leadingRow={(
                                             <QuickCapture listRow target={{ kind: 'task', iterationId: selectedIterationId }}
+                                                disabledReason={readOnly.reason}
                                                 onExpand={title => { setCreateTitle(title); setIsCreating(true); }} />
                                         )}
                                         hasActiveFilters={listHasActiveFilters}

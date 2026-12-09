@@ -7,6 +7,7 @@ import i18n, { ensureLanguageResources } from '../../../i18n/i18n';
 import { KanbanColumn } from './KanbanColumn';
 import { KanbanCard } from './KanbanCard';
 import { formatClaimUntil } from './claimTime';
+import { memberIdentity } from '../../../test/identityFixtures';
 
 vi.mock('@dnd-kit/core', () => ({ useDroppable: () => ({ setNodeRef: () => undefined, isOver: false }) }));
 vi.mock('@dnd-kit/sortable', () => ({
@@ -19,6 +20,8 @@ const task = (id: number, extra: Partial<Task> = {}) => ({
     id, iteration_id: 1, title: `Task ${id}`, priority: 5, effort_days: 1, effort_hours: 8, status: 'planned',
     tags: [], children: [], dependencies: [], version: 1, ...extra,
 }) as unknown as Task;
+
+const ready = (id: number) => task(id, { agent_readiness: { is_ready: true, blockers: [], warnings: [], criteria: [] } } as Partial<Task>);
 
 describe('Board column', () => {
     it('shows twenty cards and then twenty more on request', async () => {
@@ -55,6 +58,23 @@ describe('Board card', () => {
         expect(screen.getByText(/^Held until /)).toBeInTheDocument();
         expect(screen.getByText('Unestimated')).toBeInTheDocument();
         expect(screen.getAllByText(/#7/)).toHaveLength(1);
+    });
+
+    it('disables the move handle with the reason in a read-only session', () => {
+        const readOnlyReason = 'This session is read-only.';
+        renderWithProviders(<KanbanCard task={ready(7)} context={{ taskMap: new Map(), readOnlyReason }} />,
+            { identity: memberIdentity({ access: 'observe' }) });
+        const handle = screen.getByRole('button', { name: 'Move task: Task 7' });
+        expect(handle).toBeDisabled();
+        expect(handle).toHaveAccessibleDescription(readOnlyReason);
+        expect(screen.getByRole('button', { name: 'Open task: Task 7' })).toBeEnabled();
+    });
+
+    it('keeps the move handle live for an editable session', () => {
+        renderWithProviders(<KanbanCard task={ready(7)} context={{ taskMap: new Map(), readOnlyReason: null }} />);
+        const handle = screen.getByRole('button', { name: 'Move task: Task 7' });
+        expect(handle).toBeEnabled();
+        expect(handle).not.toHaveAccessibleDescription('This session is read-only.');
     });
 
     it('writes only the time for a claim that ends today', () => {

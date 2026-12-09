@@ -14,6 +14,7 @@ import type { TaskStateChip } from './taskStateChip';
 import type { TaskDisplayedState, TaskStatus } from '../../types/task';
 import { AgentDispatchLine, AssigneeKindIcon, EffortValue, TaskStateChipBadge } from './taskRowParts';
 import { AssigneeSelect } from './AssigneeSelect';
+import { DisabledControl } from '../common/DisabledControl';
 
 import { Button } from '../../components/common/Button';
 export interface TaskRowAssigneeOption { id: number; name: string; kind?: 'human' | 'agent' | 'hybrid'; profileId?: number | null; agentConnected?: boolean }
@@ -72,6 +73,11 @@ export interface TaskRowProps {
     reviewer?: { name: string | null } | null;
     overdue?: boolean;
     deferred?: boolean;
+    /**
+     * Why this row's inline edits are off, such as a read-only session (`useReadOnly().reason`): the
+     * status, assignee and selection controls stay in place, disabled, and say why.
+     */
+    readOnlyReason?: string | null;
     className?: string;
 }
 
@@ -83,7 +89,7 @@ export interface TaskRowProps {
 export const TaskRow = ({
     id, title, titleText, status, state: shownState, successor, statusLocked = false, priority, chip, meta, reasons, assignee, assigneeOptions, onAssign, effort,
     level = 0, lead, handle, revealed = false, onOpen, onStatusChange, menuItems, selected = false, onToggleSelect, selectDisabledReason, dispatch, reviewer,
-    overdue = false, deferred = false, className,
+    overdue = false, deferred = false, readOnlyReason, className,
 }: TaskRowProps) => {
     const { t } = useTranslation();
     const [hovered, setHovered] = useState(false);
@@ -91,6 +97,8 @@ export const TaskRow = ({
     const selectReasonId = useId();
     // The checkbox is always shown, so selecting never means hunting for it; the menu stays on hover and focus.
     const menuShown = hovered || focused || revealed;
+    // A read-only session can select nothing to change, so its reason replaces any other.
+    const selectReason = readOnlyReason ?? selectDisabledReason;
     const state = shownState ?? status;
     const stopped = isStoppedState(state);
     const statusName = t(`statuses.${state}`, { defaultValue: state });
@@ -124,28 +132,38 @@ export const TaskRow = ({
         >
             {/* The slot keeps its width for rows that cannot be selected, so the columns line up. */}
             {/* A disabled checkbox gets no pointer events, so the slot carries the tooltip too. */}
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center" title={selectDisabledReason}>
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center" title={selectReason}>
                 {(onToggleSelect || selectDisabledReason !== undefined) && (
                     <input
                         type="checkbox"
                         checked={selected}
-                        disabled={selectDisabledReason !== undefined}
-                        title={selectDisabledReason}
-                        aria-describedby={selectDisabledReason !== undefined ? selectReasonId : undefined}
+                        disabled={selectReason != null}
+                        title={selectReason ?? undefined}
+                        aria-describedby={selectReason != null ? selectReasonId : undefined}
                         onChange={() => undefined}
                         onClick={event => onToggleSelect?.({ shiftKey: event.shiftKey })}
                         aria-label={t('taskList.selectTask', { title })}
                         className="h-4 w-4 cursor-pointer rounded border-border-strong text-action focus:ring-focus disabled:cursor-not-allowed"
                     />
                 )}
-                {selectDisabledReason !== undefined && <span id={selectReasonId} className="sr-only">{selectDisabledReason}</span>}
+                {selectReason != null && <span id={selectReasonId} className="sr-only">{selectReason}</span>}
             </span>
 
             {level > 0 && <CornerDownRight aria-hidden="true" className="h-4 w-4 shrink-0 text-content-tertiary" />}
             {handle !== undefined && <span data-drag-slot="" className="flex h-6 w-6 shrink-0 items-center justify-center">{menuShown && handle}</span>}
             {lead}
 
-            {transitions.length > 0 && onStatusChange ? (
+            {transitions.length > 0 && onStatusChange && readOnlyReason ? (
+                <DisabledControl reason={readOnlyReason} className="shrink-0">
+                    {props => (
+                        <Button {...props} type="button" variant="ghost" size="sm" iconOnly
+                            aria-label={`${t('taskList.taskStatus', { status: statusName })}: ${title}`}
+                            className={stateTextClassName[state]}>
+                            {statusIcon}
+                        </Button>
+                    )}
+                </DisabledControl>
+            ) : transitions.length > 0 && onStatusChange ? (
                 <OverflowMenu
                     alwaysMenu
                     align="start"
@@ -209,18 +227,23 @@ export const TaskRow = ({
                     <span className={clsx('flex min-w-0 items-center gap-1', dispatch && 'h-4')}>
                         <AssigneeKindIcon kind={assigneeKind} className="h-3.5 w-3.5" />
                         {onAssign ? (
-                            <AssigneeSelect data-page-chrome-control="select"
-                                aria-label={`${t('taskList.assignee')}: ${title}`}
-                                title={assigneeName}
-                                value={assignee?.id}
-                                options={options}
-                                emptyLabel={t('common.unassigned')}
-                                onChange={onAssign}
-                                className={clsx(
-                                    'min-w-0 flex-1 cursor-pointer appearance-none truncate rounded border-0 bg-transparent px-1 py-0 text-xs text-content-secondary hover:bg-surface-subtle focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus',
-                                    dispatch ? 'h-4 leading-4' : 'h-8',
+                            <DisabledControl reason={readOnlyReason} className="min-w-0 flex-1">
+                                {props => (
+                                    <AssigneeSelect data-page-chrome-control="select"
+                                        aria-label={`${t('taskList.assignee')}: ${title}`}
+                                        {...props}
+                                        title={props.title ?? assigneeName}
+                                        value={assignee?.id}
+                                        options={options}
+                                        emptyLabel={t('common.unassigned')}
+                                        onChange={onAssign}
+                                        className={clsx(
+                                            'min-w-0 flex-1 cursor-pointer appearance-none truncate rounded border-0 bg-transparent px-1 py-0 text-xs text-content-secondary hover:bg-surface-subtle focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:hover:bg-transparent',
+                                            dispatch ? 'h-4 leading-4' : 'h-8',
+                                        )}
+                                    />
                                 )}
-                            />
+                            </DisabledControl>
                         ) : (
                             <span className="min-w-0 flex-1 truncate leading-4" title={assigneeName}>
                                 <span className="sr-only">{t('taskList.assignee')}: </span>{assigneeName}

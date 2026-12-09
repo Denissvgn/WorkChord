@@ -12,9 +12,13 @@ import { getEffectiveEffort } from '../taskRowValues';
 import { EffortValue, TaskStateChipBadge } from '../taskRowParts';
 
 import { Button } from '../../../components/common/Button';
-/** What a card needs beyond its task: the task map the state chip reads, shared by every card on the board. */
+import { DisabledControl } from '../../common/DisabledControl';
+/** What a card needs beyond its task, shared by every card on the board. */
 export interface BoardCardContext {
+    /** The task map the state chip reads. */
     taskMap: Map<number, Task>;
+    /** Why cards cannot be moved in this session (`useReadOnly().reason`), or null when they can. */
+    readOnlyReason?: string | null;
 }
 
 interface KanbanCardProps {
@@ -28,6 +32,7 @@ export const KanbanCard = ({ task, onOpen, context }: KanbanCardProps) => {
     const { t, i18n } = useTranslation();
     const claimUntil = task.claim_expires_at ? formatClaimUntil(task.claim_expires_at, i18n.language) : null;
     const chip = context ? taskStateChip(task, context.taskMap) : null;
+    const readOnlyReason = context?.readOnlyReason ?? null;
     const {
         attributes,
         listeners,
@@ -41,6 +46,7 @@ export const KanbanCard = ({ task, onOpen, context }: KanbanCardProps) => {
             type: 'Task',
             task,
         },
+        disabled: Boolean(readOnlyReason),
     });
 
     const style = {
@@ -63,17 +69,29 @@ export const KanbanCard = ({ task, onOpen, context }: KanbanCardProps) => {
             ref={setNodeRef}
             style={style}
             data-task-card={task.id}
-            className="group relative bg-surface-card p-4 rounded-xl border border-border-subtle shadow-xs hover:shadow-md transition-all duration-200 cursor-grab active:cursor-grabbing select-none hover:border-border focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+            className={clsx('group relative bg-surface-card p-4 rounded-xl border border-border-subtle shadow-xs hover:shadow-md transition-all duration-200 select-none hover:border-border focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2',
+                !readOnlyReason && 'cursor-grab active:cursor-grabbing')}
         >
             <div>
                 {/* Header: the one task ID, its priority and the move handle */}
                 <div className="flex items-start justify-between gap-2">
                     <span className="flex items-center gap-1.5 pt-1 text-xs tabular-nums text-content-secondary">#{task.id}
                         <span className={clsx('rounded px-1 font-medium', priorityChipClassName(task.priority))}>P{task.priority}</span></span>
-                    <Button type="button" {...attributes} {...listeners} aria-label={t('workStatus.moveTask', { title: task.title })} title={t('workStatus.moveTask', { title: task.title })}
-                        className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded-md text-content-secondary hover:bg-surface-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus" variant="plain">
-                        <GripVertical className="h-4 w-4" aria-hidden="true" />
-                    </Button>
+                    {readOnlyReason ? (
+                        <DisabledControl reason={readOnlyReason} className="-mr-2 -mt-2 shrink-0">
+                            {props => (
+                                <Button {...props} type="button" aria-label={t('workStatus.moveTask', { title: task.title })} variant="plain"
+                                    className="flex h-11 w-11 items-center justify-center rounded-md text-content-tertiary">
+                                    <GripVertical className="h-4 w-4" aria-hidden="true" />
+                                </Button>
+                            )}
+                        </DisabledControl>
+                    ) : (
+                        <Button type="button" {...attributes} {...listeners} aria-label={t('workStatus.moveTask', { title: task.title })} title={t('workStatus.moveTask', { title: task.title })}
+                            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded-md text-content-secondary hover:bg-surface-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-focus" variant="plain">
+                            <GripVertical className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                    )}
                 </div>
                 {(task.is_overdue || (task.claimed_by && claimUntil)) && (
                     <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

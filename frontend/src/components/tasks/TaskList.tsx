@@ -61,6 +61,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
+import { useReadOnly } from '../../features/identity/useReadOnly';
+import { DisabledControl } from '../common/DisabledControl';
 
 export type SortKey = 'priority' | 'sort_order' | 'status' | 'title';
 export type TaskMode = 'bulk' | 'merge';
@@ -126,6 +128,7 @@ export const TaskList = ({
     const { t } = useTranslation();
     const scopeLink = useScopeLink();
     const toast = useToast();
+    const { readOnly, reason: readOnlyReason } = useReadOnly();
     const [editingTask, setEditingTask] = useState<Task | null>(null);
     const [searchParams, setSearchParams] = useSearchParams();
     const searchText = searchParams.get('q')?.slice(0, 200) ?? '';
@@ -329,7 +332,8 @@ export const TaskList = ({
         }
     };
 
-    const isDraggingEnabled = sortKey === 'sort_order' && !reorderMutation.isPending;
+    // A read-only session keeps the manual order in view but cannot drag it.
+    const isDraggingEnabled = sortKey === 'sort_order' && !reorderMutation.isPending && !readOnly;
 
     // Group by status unless the list is in manual order, where one sequence is dragged.
     const grouped = groupByStatus && sortKey !== 'sort_order';
@@ -387,7 +391,7 @@ export const TaskList = ({
     const [preselectApplied, setPreselectApplied] = useState(false);
     if (requestedMode !== 'bulk' && preselectApplied) {
         setPreselectApplied(false);
-    } else if (requestedMode === 'bulk' && preselectAllInBulk && !preselectApplied && visibleTasks.length > 0) {
+    } else if (requestedMode === 'bulk' && preselectAllInBulk && !readOnly && !preselectApplied && visibleTasks.length > 0) {
         setPreselectApplied(true);
         selection.replace(visibleTasks.map(task => task.id));
     }
@@ -401,6 +405,8 @@ export const TaskList = ({
         sensors,
         onChildDragEnd: handleChildDragEnd,
         isDraggingEnabled,
+        manualOrder: sortKey === 'sort_order',
+        readOnlyReason,
         taskMap,
         labelsBySlug,
         nowMs,
@@ -617,6 +623,10 @@ interface RowContext {
     sensors: ReturnType<typeof useSensors>;
     onChildDragEnd: (parent: Task, event: DragEndEvent) => void;
     isDraggingEnabled: boolean;
+    /** The list is in manual order, where rows are dragged; a read-only session shows the handle disabled. */
+    manualOrder: boolean;
+    /** Why inline edits are off in this session, or null when it may edit. */
+    readOnlyReason: string | null;
     taskMap: Map<number, Task>;
     labelsBySlug: Map<string, Label>;
     nowMs: number;
@@ -698,6 +708,16 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
          variant="plain">
             <GripVertical className="w-4 h-4" />
         </Button>
+    ) : ctx.manualOrder && ctx.readOnlyReason ? (
+        <DisabledControl reason={ctx.readOnlyReason}>
+            {props => (
+                <Button {...props} data-page-chrome-control="button" type="button" variant="plain"
+                    aria-label={`${t('literalWords.drag')}: ${task.title}`}
+                    className="shrink-0 touch-none p-1 text-content-tertiary">
+                    <GripVertical className="w-4 h-4" aria-hidden="true" />
+                </Button>
+            )}
+        </DisabledControl>
     ) : undefined;
 
     const lead = (
@@ -750,6 +770,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                 reasons={ctx.showRiskReasons ? atRiskReasons(task, t) : undefined}
                 overdue={task.is_overdue}
                 deferred={task.is_deferred}
+                readOnlyReason={ctx.readOnlyReason}
                 menuItems={[
                     {
                         label: t('taskList.detailsCount', { count: detailsCount }),
@@ -765,17 +786,20 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                         label: t('tasks.addSubtask'),
                         icon: <Plus className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => ctx.onAddSubtask(task.id),
+                        disabledReason: ctx.readOnlyReason,
                     },
                     ...(hasChildren ? [{
                         label: t('taskList.unmergeTitle'),
                         icon: <Unlink className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => ctx.onUnmerge(task.id),
                         disabled: ctx.isUnmergePending,
+                        disabledReason: ctx.readOnlyReason,
                     }] : []),
                     {
                         label: t('actions.delete'),
                         icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => ctx.onDelete(task),
+                        disabledReason: ctx.readOnlyReason,
                         tone: 'danger' as const,
                     },
                 ]}

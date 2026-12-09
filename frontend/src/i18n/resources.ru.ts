@@ -1407,6 +1407,7 @@ export const russianResources = {
                 previewFirst: 'Перед импортом просмотрите файл.',
                 validateFirst: 'Сначала проверьте манифест: план строится только по корректному.',
                 fixManifest: 'Исправьте проблемы манифеста ниже и проверьте его снова.',
+                readOnlySession: 'Этот сеанс только для чтения.',
             },
             quickCapture: {
                 taskLabel: 'Быстро добавить задачу',

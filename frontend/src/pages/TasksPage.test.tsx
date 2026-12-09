@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { renderWithProviders } from '../test/renderWithProviders';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 import { Button } from '../components/common/Button';
 const iterationServiceMock = vi.hoisted(() => ({
@@ -189,6 +190,21 @@ describe('TasksPage', () => {
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('button', { name: 'New task' })).toHaveFocus();
+    });
+
+    it('keeps New task, Import and Text mode off in a read-only session and says why', async () => {
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'], identity: memberIdentity({ access: 'observe' }) });
+
+        await screen.findByText(/Task list/);
+        const newTask = screen.getByRole('button', { name: 'New task' });
+        expect(newTask).toBeDisabled();
+        expect(newTask).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(screen.getByRole('button', { name: 'More actions' }));
+        for (const name of ['Import', 'Text mode']) {
+            const item = screen.getByRole('menuitem', { name });
+            expect(item).toHaveAttribute('aria-disabled', 'true');
+            expect(item).toHaveAccessibleDescription('This session is read-only.');
+        }
     });
 
     it('moves focus to New task when a drawer opened from another page closes', async () => {

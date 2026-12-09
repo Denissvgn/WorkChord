@@ -32,6 +32,8 @@ import { formatDateTime } from '../utils/formatDate';
 import { OverflowMenu } from '../components/ui';
 import type { OverflowMenuItem } from '../components/ui/OverflowMenu';
 import { PlanningWorkbenchFrame } from '../components/planning/PlanningWorkbenchFrame';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 
 const DECISION_COUNT_LABELS = [
     { key: 'scheduled', labelKey: 'gantt.decisionCounts.scheduled' },
@@ -74,6 +76,8 @@ const GanttPage = () => {
     const queryClient = useQueryClient();
     const { hasAdminAccess } = useAdminAccess();
     const { t } = useTranslation();
+    // A read-only session sees the schedule but cannot try or explain changes: both are writes on the server.
+    const readOnly = useReadOnly();
     const tryChangesDescriptionId = useId();
     const toast = useToast();
     const { iteration } = useWorkScope();
@@ -401,23 +405,27 @@ const GanttPage = () => {
             )}
             description={t('gantt.description')}
             primaryAction={(
-                <Button
-                    variant={sandboxMode ? 'secondary' : 'primary'}
-                    disabled={applySaveUnconfirmed}
-                    onClick={() => {
-                        if (sandboxMode) { setSandboxChanges({}); setValidatedDraft(null); setApplySaveUnconfirmed(false); void refetchGantt(); }
-                        setSandboxMode(!sandboxMode);
-                    }}
-                    aria-label={sandboxMode ? t('gantt.exitSandbox') : t('gantt.sandboxMode')}
-                    aria-describedby={tryChangesDescriptionId}
-                >
-                    <FlaskConical aria-hidden="true" className="h-4 w-4" />
-                    {sandboxMode ? t('gantt.exitSandbox') : t('gantt.sandboxMode')}
-                    <span id={tryChangesDescriptionId} className="sr-only">{t('gantt.sandboxTooltip')}</span>
-                </Button>
+                <DisabledControl reason={sandboxMode ? null : readOnly.reason} disabled={applySaveUnconfirmed} showReason className="items-end">
+                    {({ 'aria-describedby': reasonId, ...props }) => (
+                        <Button
+                            {...props}
+                            variant={sandboxMode ? 'secondary' : 'primary'}
+                            onClick={() => {
+                                if (sandboxMode) { setSandboxChanges({}); setValidatedDraft(null); setApplySaveUnconfirmed(false); void refetchGantt(); }
+                                setSandboxMode(!sandboxMode);
+                            }}
+                            aria-label={sandboxMode ? t('gantt.exitSandbox') : t('gantt.sandboxMode')}
+                            aria-describedby={clsx(tryChangesDescriptionId, reasonId)}
+                        >
+                            <FlaskConical aria-hidden="true" className="h-4 w-4" />
+                            {sandboxMode ? t('gantt.exitSandbox') : t('gantt.sandboxMode')}
+                            <span id={tryChangesDescriptionId} className="sr-only">{t('gantt.sandboxTooltip')}</span>
+                        </Button>
+                    )}
+                </DisabledControl>
             )}
             overflowAction={<OverflowMenu alwaysMenu items={[
-                { label: t('gantt.explainSchedule'), icon: <Sparkles className="h-4 w-4" />, onSelect: () => explainMutation.mutate(selectedIterationId), disabled: !canExplainSchedule || sandboxMode || explainMutation.isPending },
+                { label: t('gantt.explainSchedule'), icon: <Sparkles className="h-4 w-4" />, onSelect: () => explainMutation.mutate(selectedIterationId), disabled: !canExplainSchedule || sandboxMode || explainMutation.isPending, disabledReason: readOnly.reason },
                 { label: t('snapshots.open'), icon: <History className="h-4 w-4" />, onSelect: () => setSnapshotsOpen(true), disabled: selectedIterationId <= 0 },
                 { label: t(isFullScreen ? 'actions.exitFullScreen' : 'actions.enterFullScreen'), icon: isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />, onSelect: () => setIsFullScreen(value => !value) },
                 ...chartActions,

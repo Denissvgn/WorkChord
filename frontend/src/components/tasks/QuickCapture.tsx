@@ -18,11 +18,13 @@ export type QuickCaptureTarget = { kind: 'task'; iterationId: number } | { kind:
  * title alone; requests open the full form, since the server needs their project,
  * labels and priority. "More fields" carries the title into the full form.
  * `listRow` draws it as the first row of a list instead of a field of its own.
+ * `disabledReason` (such as a read-only session's) turns the row off and says why in place of the hint.
  */
-export const QuickCapture = ({ target, onExpand, listRow = false }: {
+export const QuickCapture = ({ target, onExpand, listRow = false, disabledReason }: {
     target: QuickCaptureTarget;
     onExpand: (title: string) => void;
     listRow?: boolean;
+    disabledReason?: string | null;
 }) => {
     const { t } = useTranslation();
     const id = useId();
@@ -54,7 +56,7 @@ export const QuickCapture = ({ target, onExpand, listRow = false }: {
     const submit = (event: FormEvent) => {
         event.preventDefault();
         const value = title.trim();
-        if (!value || capture.isPending) return;
+        if (!value || capture.isPending || disabledReason) return;
         // A request needs its project, labels and priority, so Enter opens the full form with the title.
         if (target.kind === 'triage') {
             setTitle('');
@@ -69,15 +71,18 @@ export const QuickCapture = ({ target, onExpand, listRow = false }: {
             listRow ? 'px-3 focus-within:ring-inset' : 'rounded-md border border-border bg-surface-card px-2 py-1')}>
             <Plus className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden="true" />
             <label htmlFor={`${id}-title`} className="sr-only">{label}</label>
-            <input ref={inputRef} id={`${id}-title`} value={title} maxLength={500} readOnly={capture.isPending}
+            <input ref={inputRef} id={`${id}-title`} value={title} maxLength={500} readOnly={capture.isPending} disabled={Boolean(disabledReason)}
                 onChange={event => { setTitle(event.target.value); if (capture.isError) capture.reset(); }}
                 placeholder={t(target.kind === 'task' ? 'quickCapture.taskPlaceholder' : 'quickCapture.triagePlaceholder')}
                 aria-describedby={`${id}-hint`}
-                className={clsx('min-w-0 flex-1 bg-transparent text-sm text-content-primary outline-hidden placeholder:text-content-tertiary', listRow ? 'min-h-8' : 'min-h-9')} />
-            <span id={`${id}-hint`} className="hidden items-center gap-1 text-xs text-content-tertiary sm:inline-flex">
-                <CornerDownLeft className="h-3 w-3" aria-hidden="true" />{t('quickCapture.enterHint')}
-            </span>
-            <Button type="button" variant="ghost" size="sm" disabled={capture.isPending}
+                className={clsx('min-w-0 flex-1 bg-transparent text-sm text-content-primary outline-hidden placeholder:text-content-tertiary disabled:cursor-not-allowed', listRow ? 'min-h-8' : 'min-h-9')} />
+            {disabledReason
+                ? <span id={`${id}-hint`} className="shrink-0 text-xs text-content-secondary">{disabledReason}</span>
+                : <span id={`${id}-hint`} className="hidden items-center gap-1 text-xs text-content-tertiary sm:inline-flex">
+                    <CornerDownLeft className="h-3 w-3" aria-hidden="true" />{t('quickCapture.enterHint')}
+                </span>}
+            <Button type="button" variant="ghost" size="sm" disabled={capture.isPending || Boolean(disabledReason)}
+                title={disabledReason ?? undefined} aria-describedby={disabledReason ? `${id}-hint` : undefined}
                 onClick={() => { const value = title; setTitle(''); capture.reset(); onExpand(value.trim()); }}>
                 {t('quickCapture.moreFields')}
             </Button>

@@ -46,6 +46,8 @@ import { InlineEmptyState } from '../../ui/InlineEmptyState';
 import { NextStepEmptyState } from '../../../features/firstRun/NextStepEmptyState';
 import { firstRunPlanHref } from '../../../features/firstRun/firstRunSteps';
 import { useScopeLink } from '../../../features/scope/useScopeLink';
+import { useReadOnly } from '../../../features/identity/useReadOnly';
+import { DisabledReason } from '../../common/DisabledReason';
 
 interface KanbanBoardProps {
     iterationId: number;
@@ -215,7 +217,8 @@ export const KanbanBoard = ({ iterationId, filters, onCreateTask, hasActiveFilte
         walk(tasks);
         return map;
     }, [tasks]);
-    const cardContext = useMemo<BoardCardContext>(() => ({ taskMap }), [taskMap]);
+    const { readOnly, reason: readOnlyReason } = useReadOnly();
+    const cardContext = useMemo<BoardCardContext>(() => ({ taskMap, readOnlyReason }), [taskMap, readOnlyReason]);
 
     const columns = useMemo(() => {
         const cols: Record<ColumnId, Task[]> = {
@@ -256,12 +259,12 @@ export const KanbanBoard = ({ iterationId, filters, onCreateTask, hasActiveFilte
     );
 
     const handleDragStart = (event: DragStartEvent) => {
-        if (updateTaskMutation.isPending || ownershipSelection) return;
+        if (readOnly || updateTaskMutation.isPending || ownershipSelection) return;
         setActiveId(event.active.id as number);
     };
 
     const handleDragEnd = (event: DragEndEvent) => {
-        if (updateTaskMutation.isPending) return;
+        if (readOnly || updateTaskMutation.isPending) return;
         const { active, over } = event;
         setActiveId(null);
 
@@ -396,6 +399,8 @@ export const KanbanBoard = ({ iterationId, filters, onCreateTask, hasActiveFilte
             <div className="space-y-3" aria-busy={updateTaskMutation.isPending}>
                 <WorkFreshness stale={tasksQuery.isRefetchError}
                     refreshing={tasksQuery.isFetching} onRefresh={() => { void tasksQuery.refetch(); }} />
+                {/* Said once for the board; each card's move handle carries it too. */}
+                <DisabledReason reason={readOnlyReason} />
                 <TaskEditorDrawer open={openedTaskId !== null} taskId={openedTaskId} iterationId={iterationId}
                     onClose={() => setOpenedTaskId(null)} restoreFocusRef={openTrigger} />
                 {updateTaskMutation.isError && (

@@ -12,7 +12,11 @@ export type OverflowMenuItem = {
     onSelect: () => void;
     tone?: 'default' | 'danger';
     disabled?: boolean;
+    /** Why the action is unavailable, such as a read-only session: it disables the item and becomes its tooltip and description. */
+    disabledReason?: string | null;
 };
+
+const isUnavailable = (item: OverflowMenuItem) => Boolean(item.disabled || item.disabledReason);
 
 export const OverflowMenu = ({
     items,
@@ -98,13 +102,17 @@ export const OverflowMenu = ({
     // One action needs no menu: show it as a labelled button.
     if (items.length === 1 && !alwaysMenu) {
         const [only] = items;
+        const unavailable = isUnavailable(only);
         return (
             <div className={clsx('relative', className)}>
                 {/* An unavailable action stays focusable so its label, which says why, can be read. */}
-                <button data-page-chrome-control="button" type="button" className={clsx('btn', only.tone === 'danger' && 'text-feedback-danger-foreground', only.disabled && 'cursor-not-allowed opacity-70')}
-                    aria-disabled={only.disabled || undefined} onClick={() => { if (!only.disabled) only.onSelect(); }}>
+                <button data-page-chrome-control="button" type="button" className={clsx('btn', only.tone === 'danger' && 'text-feedback-danger-foreground', unavailable && 'cursor-not-allowed opacity-70')}
+                    aria-disabled={unavailable || undefined} title={only.disabledReason ?? undefined}
+                    aria-describedby={only.disabledReason ? `${menuId}-reason-0` : undefined}
+                    onClick={() => { if (!unavailable) only.onSelect(); }}>
                     {only.icon}{only.label}
                 </button>
+                {only.disabledReason && <span id={`${menuId}-reason-0`} className="sr-only">{only.disabledReason}</span>}
             </div>
         );
     }
@@ -145,11 +153,13 @@ export const OverflowMenu = ({
                                 ref={node => { menuItemRefs.current[index] = node; }}
                                 role="menuitem"
                                 type="button"
-                                aria-disabled={item.disabled || undefined}
+                                aria-disabled={isUnavailable(item) || undefined}
+                                title={item.disabledReason ?? undefined}
+                                aria-describedby={item.disabledReason ? `${menuId}-reason-${index}` : undefined}
                                 className="ofm-item"
                                 style={item.tone === 'danger' ? { color: 'var(--blocked)' } : undefined}
                                 onClick={() => {
-                                    if (item.disabled) return;
+                                    if (isUnavailable(item)) return;
                                     closeMenu();
                                     item.onSelect();
                                 }}
@@ -160,6 +170,10 @@ export const OverflowMenu = ({
                             </button>
                         ))}
                     </div>
+                    {/* Outside the menu, so a reason is each item's description and never part of its name. */}
+                    {items.map((item, index) => item.disabledReason
+                        ? <span key={index} id={`${menuId}-reason-${index}`} className="sr-only">{item.disabledReason}</span>
+                        : null)}
                 </>
             )}
         </div>
