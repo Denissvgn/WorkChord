@@ -331,9 +331,11 @@ describe('Team page', () => {
         expect(queryClient.getQueryData(['agent-actor-roster', true])).toHaveLength(3);
 
         await waitFor(() => expect(within(rowFor('Builder')).queryByText(RECENT)).not.toBeInTheDocument());
+        // Both agents now read Unknown, so each cell says it once for the two of them.
         const shared = within(rowFor('Builder'));
-        expect(shared.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Worker · Unknown', 'Reviewer · Unknown']);
-        expect(shared.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerUnknown', 'ReviewerUnknown']);
+        expect(shared.queryByTestId('actor-model')).not.toBeInTheDocument();
+        expect(shared.getByTestId('shared-model')).toHaveTextContent(/^Unknown ×2/);
+        expect(shared.getByTestId('shared-connection')).toHaveTextContent(/^Unknown ×2/);
         const single = within(rowFor('Idle Agent'));
         expect(single.getAllByText('Unknown')).toHaveLength(3);
         expect(single.queryByText(RECENT)).not.toBeInTheDocument();
@@ -496,6 +498,72 @@ describe('Team page', () => {
         expect(screen.getAllByTestId('team-row')).toHaveLength(3);
     });
 
+    it('shows a profile shared by two Workers with its role once and a count, and its model once while the agents agree', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({}),
+            actor({ id: 14, name: 'builder-two', display_name: 'Builder Two', profile_id: 2 }),
+        ]);
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        await waitFor(() => expect(within(rowFor('Builder')).getByTestId('shared-model')).toBeInTheDocument());
+        const row = within(rowFor('Builder'));
+        const roles = row.getByTestId('configured-roles');
+        expect(within(roles).getAllByRole('listitem')).toHaveLength(1);
+        expect(within(roles).getByRole('listitem')).toHaveTextContent(/^Worker ×2/);
+        // The count names both agents in full for a hover title and a screen reader; the visible line stays short.
+        const count = within(roles).getByTestId('actor-count');
+        expect(count).toHaveAttribute('title', 'Agents: Builder (builder) · Worker, Builder Two (builder-two) · Worker');
+        expect(roles).toHaveTextContent('(Agents: Builder (builder) · Worker, Builder Two (builder-two) · Worker)');
+        expect(row.getByTestId('shared-model')).toHaveTextContent(/^claude-sonnet-5-5 ×2/);
+        expect(row.getByTestId('shared-connection')).toHaveTextContent(new RegExp(`^${RECENT} ×2`));
+        expect(row.queryByTestId('actor-model')).not.toBeInTheDocument();
+        expect(row.queryByTestId('actor-connection')).not.toBeInTheDocument();
+        expect(row.getAllByText('claude-sonnet-5-5')).toHaveLength(1);
+
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            expect(within(roles).getByRole('listitem')).toHaveTextContent(/^Исполнитель ×2/);
+            expect(within(roles).getByTestId('actor-count')).toHaveAttribute('title', 'Агенты: Builder (builder) · Исполнитель, Builder Two (builder-two) · Исполнитель');
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
+    it('lists different models of two Workers per agent by a short label, with the full identity as its title', async () => {
+        grantTestAdmin();
+        const opusBinding: AgentModelBinding = {
+            ...binding, id: 6, actor_id: 14, model_catalog_key: 'opus',
+            model_catalog: { ...binding.model_catalog!, id: 4, key: 'opus', configured_model_alias: 'claude-opus-5-5' },
+        };
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({}),
+            actor({ id: 14, name: 'builder-two', display_name: 'Builder Two', profile_id: 2, eligible_model_bindings: [opusBinding] }),
+        ]);
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-model')).toHaveLength(2));
+        const row = within(rowFor('Builder'));
+        expect(within(row.getByTestId('configured-roles')).getByRole('listitem')).toHaveTextContent(/^Worker ×2/);
+        const models = row.getAllByTestId('actor-model');
+        expect(models.map(item => item.textContent)).toEqual(['Builder · claude-sonnet-5-5', 'Builder Two · claude-opus-5-5']);
+        expect(within(models[1]).getByTitle('Builder Two (builder-two) · Worker')).toHaveTextContent('Builder Two');
+        // Both are seen recently, so the connection is still said once.
+        expect(row.getByTestId('shared-connection')).toHaveTextContent(new RegExp(`^${RECENT} ×2`));
+
+        await ensureLanguageResources('ru');
+        await act(async () => { await i18n.changeLanguage('ru'); });
+        try {
+            expect(row.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Builder · claude-sonnet-5-5', 'Builder Two · claude-opus-5-5']);
+            expect(within(row.getAllByTestId('actor-model')[1]).getByTitle('Builder Two (builder-two) · Исполнитель')).toBeInTheDocument();
+        } finally {
+            await act(async () => { await i18n.changeLanguage('en'); });
+        }
+    });
+
     it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
         grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([
@@ -510,11 +578,11 @@ describe('Team page', () => {
         expect(await screen.findByRole('button', { name: 'Open Solo PM (solo-pm)' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Open Solo PM (solo-pm-2)' })).toBeVisible();
 
-        await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
+        // The two PMs share their model and connection, so the row says each once; the drawer still tells them apart.
+        await waitFor(() => expect(within(rowFor('Builder')).getByTestId('shared-connection')).toHaveTextContent(RECENT));
         const row = within(rowFor('Builder'));
-        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual([
-            `Project Manager (pm-one) · PM${RECENT}`, `Project Manager (pm-two) · PM${RECENT}`,
-        ]);
+        expect(row.getAllByTestId('actor-count').map(count => count.textContent)).toEqual(['×2', '×2', '×2']);
+        expect(row.queryByTestId('actor-connection')).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
         expect(drawer.getByRole('group', { name: 'Project Manager (pm-one) · PM' })).toBeVisible();
@@ -697,6 +765,22 @@ describe('Team page', () => {
             await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
             await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
             await waitFor(() => expect(within(rowFor('Builder')).getByText('Acknowledged, runtime not seen recently')).toBeVisible());
+        });
+
+        it('keeps the rows on last contact when a second observer mounts on a failed team status read', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Unavailable' } } });
+            // A read that never settles: a second observer that starts one must not put the directory back to waiting.
+            services.agent.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
+            const { user } = renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+            const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+
+            expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible();
+            expect(within(rowFor('Builder')).queryByText('Unknown')).not.toBeInTheDocument();
+            expect(drawer.getAllByText(RECENT).length).toBeGreaterThan(0);
         });
 
         it('stops reading the team status once the key is refused', async () => {

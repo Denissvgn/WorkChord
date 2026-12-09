@@ -22,15 +22,12 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     // feedback-policy: query loading,error,retry,empty - nothing is shown until the status is read; the drawer states the connection.
-    // The same read as the directory and Connect. It does not read again on mount: the drawer opens on a status that is
-    // already shown, and a second read would put the directory back to Unknown while it runs.
+    // The same read as the directory and Connect.
     const status = useQuery({
         queryKey: ['agent-team-setup', 'current'],
         queryFn: () => agentService.getAgentTeamStatus(),
         enabled: hasAdminAccess,
         retry: false,
-        refetchOnMount: false,
-        retryOnMount: false,
     });
     const queryClient = useQueryClient();
     const [settled, setSettled] = useState(false);

@@ -12,7 +12,9 @@ interface TemplateSeedBaseline {
     default_checklist: string[];
 }
 
-const templateBaselines: Record<string, TemplateSeedBaseline> = {
+// Mirrors the built-in template seed in backend/app/services/template_service.py. A stored value is localized only when it
+// still equals this text, so keep both in step (seedDisplay.test.ts checks this against the backend source).
+export const templateBaselines: Record<string, TemplateSeedBaseline> = {
     task_feature: {
         name: 'Feature',
         description: 'Default template for new product capability work.',
@@ -52,8 +54,42 @@ const templateBaselines: Record<string, TemplateSeedBaseline> = {
         name: 'Agent-ready task',
         description: 'Default template for scoped work that an agent can execute safely.',
         default_title: 'Agent-ready task',
-        default_description: 'Provide exact scope, constraints, expected files or modules, and verification commands.',
-        default_checklist: ['State the implementation boundary', 'List required checks', 'Document expected output'],
+        default_description: [
+            '## Goal',
+            'State the observable outcome and why it matters.',
+            '',
+            '## Context and sources',
+            'Link the request, relevant files or records, prior decisions, and known evidence.',
+            '',
+            '## Scope',
+            'List the changes or investigation that belong to this task.',
+            '',
+            '## Out of scope',
+            'Name adjacent work the worker must report instead of absorbing.',
+            '',
+            '## Constraints and risks',
+            'Record compatibility, security, migration, rollout, timing, and access limits.',
+            '',
+            '## Expected deliverables',
+            'Name the files, records, artifacts, or decisions that must exist.',
+            '',
+            '## Acceptance criteria',
+            '- State independently checkable completion criteria.',
+            '',
+            '## Verification',
+            'List commands, checks, reviewer expectations, and required evidence.',
+            '',
+            '## Dependencies and inputs',
+            'Name predecessor tasks, external inputs, and satisfied-state requirements.',
+            '',
+            '## Handoff and escalation',
+            'Name the reviewer and conditions that require PM or human input.',
+        ].join('\n'),
+        default_checklist: [
+            'Complete every required task-brief section',
+            'Confirm definition-ready before assignment',
+            'Record reviewer and verification evidence',
+        ],
     },
     triage_customer_request: {
         name: 'Customer request',

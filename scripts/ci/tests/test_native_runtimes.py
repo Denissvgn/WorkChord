@@ -26,7 +26,8 @@ import run_disposable_checks as checks
 # Files outside frontend/ that the frontend tests read, relative to the disposable workspace.
 SHARED_FRONTEND_FILES = (
     'config/workflow-vocabulary.json', 'config/role-profile-assignment-modes.json',
-    'backend/tests/fixtures/client-contract-v1.json', 'backend/tests/fixtures/admin-client-contract-v1.json')
+    'backend/tests/fixtures/client-contract-v1.json', 'backend/tests/fixtures/admin-client-contract-v1.json',
+    'config/agent-team-manifest-codes.json', 'backend/app/services/template_service.py')
 
 
 class WorkflowContracts(unittest.TestCase):
