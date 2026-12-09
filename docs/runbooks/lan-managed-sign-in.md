@@ -123,7 +123,11 @@ each request, so it starts and keeps serving WorkChord while Dex is down
 (`/dex/` then answers 502). Without the setting `/dex/` answers 404. Its access
 log records paths without query strings, which carry sign-in state and
 one-time codes; keep it that way for any other proxy in front of
-`/dex/` and `/api/auth/callback`.
+`/dex/` and `/api/auth/callback`. nginx quotes the whole request line, query
+included, in its error messages, so the LAN gateway, the production gateway and
+the frontend keep only critical error messages: error detail for sign-in paths
+(and every other path) is reduced, and a failed sign-in request shows up as its
+access-log line with `status` and `upstream_status` instead.
 
 ## Rehearse first
 
