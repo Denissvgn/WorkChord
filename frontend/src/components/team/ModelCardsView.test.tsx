@@ -167,7 +167,7 @@ describe('the model cards view', () => {
         ]);
         const { unmount } = renderWithProviders(<ModelCardsView />);
         const ended = await screen.findByRole('listitem', { name: 'Ended' });
-        expect(within(ended).getByText('Price expired: new runs are not charged at it')).toBeVisible();
+        expect(within(ended).getByText('Price expired: new runs are not charged at this price')).toBeVisible();
         for (const name of ['Running', 'Open']) {
             expect(within(screen.getByRole('listitem', { name })).queryByText(/Price expired/)).not.toBeInTheDocument();
         }
@@ -175,7 +175,7 @@ describe('the model cards view', () => {
         await changeAppLanguage('ru');
         renderWithProviders(<ModelCardsView />);
         const russian = await screen.findByRole('listitem', { name: 'Ended' });
-        expect(within(russian).getByText('Цена истекла: новые запуски по ней не тарифицируются')).toBeVisible();
+        expect(within(russian).getByText('Цена истекла: новые запуски по этой цене не тарифицируются')).toBeVisible();
         await changeAppLanguage('en');
     });
 
