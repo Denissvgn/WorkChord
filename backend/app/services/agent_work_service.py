@@ -3068,6 +3068,7 @@ class AgentWorkService:
             run_metadata=json.dumps(data.metadata, ensure_ascii=False, default=str),
             artifact_links="[]",
             idempotency_key=idempotency_key,
+            started_at=now,
             heartbeat_at=now,
         )
         self.db.add(run)
@@ -5690,6 +5691,11 @@ class AgentWorkService:
             blockers.append("delivery_prerequisite_unavailable")
             if any(hold["reason"] == "prerequisite_merge_not_observed" for hold in delivery_holds):
                 blockers.append("delivery_merge_not_observed")
+        if task.status == TaskStatus.PLANNED.value:
+            from app.services.task_approval_service import unmet_approval_gates
+            if await unmet_approval_gates(self.db, task.id):
+                # A prerequisite's brief names the owner's approval as a start gate.
+                blockers.append("owner_approval_required")
         for edge in task.dependencies:
             dependency = edge.depends_on
             if dependency.canceled_at or dependency.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:

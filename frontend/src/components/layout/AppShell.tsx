@@ -12,6 +12,8 @@ import { CommandMenu } from './CommandMenu';
 import { WorkRefreshStatus } from '../feedback/WorkRefreshStatus';
 import { useWorkScope } from '../../features/scope/useWorkScope';
 import { FirstRunLanding } from '../../features/firstRun/FirstRunLanding';
+import { IdentityBanners } from '../../features/identity/IdentityBanners';
+import { useClaimIdentityBanners } from '../../features/identity/identityContext';
 import { AgentAdminSessionBanner } from '../admin/AgentAdminSessionBanner';
 
 // Full-height routes where the main area must not scroll itself
@@ -24,6 +26,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     const { t } = useTranslation();
     // Keeps the scope in the URL and in this browser in step for every page.
     useWorkScope();
+    useClaimIdentityBanners();
     const workspaceMainRef = useRef<HTMLElement>(null);
     const previousPathnameRef = useRef(location.pathname);
 
@@ -60,6 +63,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
                         className={`main${scrollLock ? ' scroll-lock' : ''}`}
                         tabIndex={-1}
                     >
+                        <IdentityBanners />
                         <AgentAdminSessionBanner />
                         <WorkRefreshStatus />
                         <RouteErrorBoundary

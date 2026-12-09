@@ -115,6 +115,14 @@ atomically only after the pending receipt passes offline verification. Preserve
 while the database volume remains, the launcher refuses to invent replacements
 and explains the recovery boundary.
 
+The launcher rewrites `server.env` on every run. Besides the values it
+generates, it keeps the operator settings named in `carried_setting_names` in
+`scripts/server/accept_self_hosted.sh`: sign-in, origins and proxies, session
+lifetimes, retention, delivery tuning, `TIME_ENTRIES_ENABLED`, and the evidence
+retention and acceptance timeout. A maintenance window (`MAINTENANCE_*`) and
+`WORKCHORD_ADMIN_STEP_UP_ENABLED` apply only to the run whose shell exports
+them, and e-mail settings belong under Settings.
+
 ## Evidence store
 
 The signed evidence lives in the `workchord-server-acceptance` bucket of a
@@ -186,8 +194,14 @@ optional inputs of this script: `WORKCHORD_CREDENTIAL_SINK_HOST_DIR` mounts a
 private host directory as the backend's credential sink (through
 `docker-compose.credential-sink.yml`), and `WORKCHORD_MIGRATION_BACKUP_REFERENCE`
 names the verified recovery point that an existing database needs before its
-migration. After a run, `scripts/server/write_deployment_record.py` writes a
-record that names every service's image.
+migration. Every accepted run rewrites `.runtime/autonomy/deployment-record.json`
+with `scripts/server/write_deployment_record.py`: it names every service's
+image, the source revision, the accepted receipt (its path and digest), and
+the previous record it replaces, which is archived under
+`.runtime/autonomy/deployments/`. If the record cannot be written, the script
+exits with status 75, like a deployment that could not be recorded on its
+release: the deployment is running and accepted, and the message names the
+arguments to rerun the writer with.
 
 ## Recording the deployment on its release
 

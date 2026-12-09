@@ -248,6 +248,9 @@ async def test_routing_check_and_readiness_are_readable_by_the_admin_and_the_tea
             # A project-scoped PM reads the row, not the profile behind it.
             assert body["undispatchable_agent_rows"][0]["profile_name"] == ("Unbound agent" if name == "admin" else None)
             assert body["dispatch_team_key"] == ("routing-team" if name == "pm" else None)
+            # Both readers count the same agent row; the PM still gets no profile name from it.
+            assert body["team_agent_count"] == 1, name
+            assert ('"Unbound agent"' in json.dumps(body)) == (name == "admin")
 
 
 async def test_routing_check_on_read_needs_stored_routing_and_read_authority(db_session):  # noqa: F811

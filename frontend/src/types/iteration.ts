@@ -100,6 +100,15 @@ export interface IterationClosure {
     blocking_tasks: Record<string, number>;
     closed_on: string | null;
     released_hours: number | null;
+    /** For a closed iteration: released hours per capacity row, computed on read from the rows as they are now. */
+    released_hours_by_row?: ReleasedHoursRow[];
+}
+
+export interface ReleasedHoursRow {
+    team_member_id: number;
+    row_name: string;
+    /** Null when the row's calendar misses a year on the released dates. */
+    hours: number | null;
 }
 
 export interface IterationPlanningReadinessSummary {

@@ -257,9 +257,9 @@ async def test_interior_year_and_snapshot_use_the_explicit_owner(db_session, mon
     queries = []
     calculate = capacity._projection
 
-    async def observed(profile_id, start, end):
+    async def observed(profile_id, start, end, *rest):
         queries.append((profile_id, start, end))
-        return await calculate(profile_id, start, end)
+        return await calculate(profile_id, start, end, *rest)
 
     monkeypatch.setattr(capacity, "_projection", observed)
     assert not await capacity.schedule_issues(iteration, [member])

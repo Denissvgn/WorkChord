@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
-from fastapi.routing import APIRoute
 import pytest
 
 from app.admin_read import ADMIN_READ_SCOPE
@@ -26,6 +25,7 @@ from app.services.agent_service import AgentService, hash_api_key
 from app.services.email_settings_service import EmailSettings
 from app.services.notification_service import NotificationService
 from app.services.session_service import _token_digest, get_or_create_session
+from tests.support.routes import api_mutation_operations
 
 
 @pytest.fixture(autouse=True)
@@ -192,24 +192,8 @@ def test_application_has_one_fail_closed_boundary_for_all_rest_mutations() -> No
     boundary_types = {middleware.cls for middleware in app.user_middleware}
     assert RuntimeBoundaryMiddleware in boundary_types
 
-    mutation_routes: set[tuple[str, str]] = set()
-    for included in app.routes:
-        original_router = getattr(included, "original_router", None)
-        if original_router is None:
-            candidates = [included]
-            prefix = ""
-        else:
-            candidates = original_router.routes
-            prefix = included.include_context.prefix
-        for route in candidates:
-            if not isinstance(route, APIRoute):
-                continue
-            mutation_routes.update(
-                (f"{prefix}{route.path}", method)
-                for method in route.methods
-                if method not in {"GET", "HEAD", "OPTIONS"}
-            )
-    assert len(mutation_routes) >= 50
+    # api_mutation_operations() raises when fewer than MUTATION_OPERATION_FLOOR non-read operations exist.
+    mutation_routes = {(path, method) for path, method, _route in api_mutation_operations(app)}
     assert ("/api/session/rotate", "POST") in mutation_routes
     assert any(path.endswith("/import") for path, _method in mutation_routes)
     assert any("agent" in path for path, _method in mutation_routes)

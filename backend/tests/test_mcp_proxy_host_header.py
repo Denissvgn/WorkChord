@@ -46,7 +46,7 @@ def test_mcp_location_forwards_host_with_port_and_precedes_api_prefix() -> None:
     block = _location_block(config, "location ~ ^/api/mcp(/|$) {")
 
     assert "proxy_set_header Host $http_host;" in block
-    assert "proxy_pass http://backend:8001;" in block
+    assert "proxy_pass http://workchord_backend;" in block
     assert "proxy_set_header Host $host;" not in block
     # Regex locations outrank the plain /api prefix, so MCP requests reach this block.
     assert config.index("location ~ ^/api/mcp(/|$) {") < config.index("location /api {")

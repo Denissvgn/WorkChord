@@ -40,6 +40,7 @@ const itemLabels: Record<string, string> = {
     github_status_automation_failed: 'surfaces.taskTimeline.events.githubAutomationFailed',
     owner_acceptance_override: 'surfaces.taskTimeline.events.ownerAcceptanceOverride',
     closed_acceptance_recorded: 'surfaces.taskTimeline.events.closedAcceptanceRecorded',
+    owner_approval_recorded: 'surfaces.taskTimeline.events.ownerApprovalRecorded',
     started_on_accepted_prerequisites: 'surfaces.taskTimeline.events.startedOnAcceptedPrerequisites',
     release_shipped: 'surfaces.taskTimeline.events.releaseShipped',
     'agent.progress': 'surfaces.taskTimeline.events.agentProgress',

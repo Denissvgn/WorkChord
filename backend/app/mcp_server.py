@@ -11,6 +11,7 @@ from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
 from app.commands import command_transaction, AggregateVersionConflict, HierarchyScopeError, PlanningConflict
+from app.refusal_next_steps import ReviewRefused
 from app.authority import AGENT_TASK_READ_SCOPES, AGENT_TASK_WRITE_SCOPES, AuthorityError
 from app.services.identity_service import IdentityService
 from mcp.server.fastmcp.exceptions import ToolError
@@ -322,7 +323,7 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
 def _structured_tool_error(exc: Exception) -> str:
     """Return stable, machine-readable conflict and validation errors."""
     from app.commands import AggregateVersionConflict, HierarchyScopeError
-    if isinstance(exc, (AuthorityError, AggregateVersionConflict, HierarchyScopeError, MissingMutationRevision, PlanningConflict)):
+    if isinstance(exc, (AuthorityError, AggregateVersionConflict, HierarchyScopeError, MissingMutationRevision, PlanningConflict, ReviewRefused)):
         return json.dumps(exc.detail(), ensure_ascii=False, sort_keys=True)
     if isinstance(exc, AgentRoutingConflictError):
         payload = exc.detail()
@@ -1996,6 +1997,22 @@ def create_mcp_server() -> FastMCP:
                 rationale=rationale,
                 correlation_id=correlation_id,
             ),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_task_approvals(task_id: int) -> dict[str, Any]:
+        """Read the owner's approvals recorded on a task, whether its brief makes one a start gate, and the approvals it waits on."""
+        return await _tool_call(
+            AGENT_TASK_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_task_approvals(db, actor, task_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_record_owner_approval(task_id: int, payload: dict[str, Any], reason: str) -> dict[str, Any]:
+        """Record the owner's approval of a task on the owner's instruction (the project's PM agent only); payload names the approver, approved_on, the current brief_revision and artifact_revision and a note. Advisory: it never accepts work."""
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.record_owner_approval(db, actor, task_id, payload, reason),
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)

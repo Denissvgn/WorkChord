@@ -170,6 +170,16 @@ containers until the dependent services are healthy so Compose can enforce the
 `service_completed_successfully` boundary; do not replace them with an
 untracked shell migration.
 
+`TRUSTED_PROXY_IPS` names the proxies whose `X-Forwarded-For` the backend
+reads: the `proxy` and `frontend` containers, usually as the Compose network's
+subnet (`docker network inspect <project>_application --format
+'{{(index .IPAM.Config 0).Subnet}}'`). The backend reads the header from the
+right and records the first address outside that list, so a client cannot
+choose its recorded address. `deploy/nginx.production.conf.template` is the
+first HTTP hop and replaces any client-sent header; behind an HTTP load
+balancer, restore the client address in the proxy with `set_real_ip_from`
+for the balancer instead of appending its header.
+
 Probe every web replica directly and through the public TLS gateway. Only then
 may the load balancer route it. Confirm two unique replica IDs and a shared
 configuration fingerprint. Confirm one worker can be removed and replaced

@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from app.authority import AuthorityError, require_owner_override, require_project
 from app.commands import atomic_command
 from app.models.task import Task
+from app.refusal_next_steps import ReviewRefused
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.services.accepted_prerequisites import require_closed_prerequisites
 from app.services.identity_service import acting_principal_id
@@ -77,18 +78,21 @@ def render_routing(routing: dict | None) -> str:
 def evidence_brief(brief: dict | None) -> dict | None:
     """The part of a stored brief that the brief revision and criterion evidence bind to.
 
-    Routing says who executes and reviews, not what is accepted, so it is left out.
+    Routing says who executes and reviews, and the owner-approval gate when dependants may start;
+    neither says what is accepted, so both are left out.
     """
     if brief is None:
         return None
-    return {key: value for key, value in brief.items() if key != "routing"}
+    return {key: value for key, value in brief.items() if key not in {"routing", "owner_approval_gate"}}
 
 
 def brief_payload(brief: TaskBrief) -> dict:
-    """The stored JSON form; a brief without routing keeps the shape it had before routing existed."""
+    """The stored JSON form; a brief without routing or a start gate keeps the shape it had before they existed."""
     payload = brief.model_dump(mode="json")
     if payload.get("routing") is None:
         payload.pop("routing", None)
+    if not payload.get("owner_approval_gate"):
+        payload.pop("owner_approval_gate", None)
     return payload
 
 
@@ -108,6 +112,8 @@ def render_brief(brief: TaskBrief | dict) -> str:
                 sections.append(f"## Routing\n{body}")
         elif data.get(field):
             sections.append(f"## {LABELS[field]}\n{data[field]}")
+    if data.get("owner_approval_gate"):
+        sections.append("## Start gate\nWork that depends on this task starts only after the owner's approval of it is recorded.")
     return "\n\n".join(sections)
 
 
@@ -231,6 +237,9 @@ class TaskBriefService:
             # A writer that does not send routing keeps it; an explicit null clears it.
             from app.schemas.task_routing import TaskRouting
             brief = brief.model_copy(update={"routing": TaskRouting.model_validate(previous["routing"])})
+        if "owner_approval_gate" not in brief.model_fields_set and previous.get("owner_approval_gate"):
+            # A writer that does not send the start gate keeps it; an explicit false clears it.
+            brief = brief.model_copy(update={"owner_approval_gate": True})
         if brief.routing is not None and brief.routing.first_rung is None and not brief.routing.escalation and brief.routing.reviewer is None:
             # A routing that names no rung and no reviewer is stored as no routing.
             brief = brief.model_copy(update={"routing": None})
@@ -252,9 +261,11 @@ class TaskBriefService:
                 raise ValueError("A new criterion starts at revision 1")
         if payload == task.brief:
             return False
+        gate_changed = bool(payload.get("owner_approval_gate")) != bool(previous.get("owner_approval_gate"))
         if task.brief is not None and evidence_brief(payload) == evidence_brief(task.brief):
-            # Only the routing changed. It names who executes and reviews, not what is accepted, so the
-            # brief revision, criterion progress and every record bound to them stay valid. Acceptance
+            # Only the routing or the owner-approval start gate changed. Routing names who executes and
+            # reviews and the gate when dependants may start, not what is accepted, so the brief
+            # revision, criterion progress and every record bound to them stay valid. Acceptance
             # is cleared, as for an assignee change, because the version it was given at moves on.
             # The description is rendered again and the timeline keeps both routings.
             previous_routing = task.brief.get("routing")
@@ -262,9 +273,12 @@ class TaskBriefService:
             task.brief = payload
             task.description = render_brief(payload)
             clear_acceptance(task)
-            await self.tasks.record_task_event(task.id, "brief_routing_changed", {
-                "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
-                "previous_routing": previous_routing, "routing": payload.get("routing")})
+            if payload.get("routing") != previous_routing:
+                await self.tasks.record_task_event(task.id, "brief_routing_changed", {
+                    "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
+                    "previous_routing": previous_routing, "routing": payload.get("routing")})
+            if gate_changed:
+                await self._record_gate_change(task, payload, provenance)
             if routing_changed and enforce:
                 from app.services.task_routing_service import enforce_routing
                 await enforce_routing(self.db, task, changed=True)
@@ -286,10 +300,20 @@ class TaskBriefService:
         self.db.add(TaskBriefRevision(task_id=task.id, original_task_id=task.id, revision=task.brief_revision, task_version=task.version,
             principal_id=getattr(self.db.info.get("authority"), "principal_id", None), payload=payload, provenance=provenance))
         await self.tasks.record_task_event(task.id, "brief_changed", {"brief_revision": task.brief_revision, "version": task.version, "provenance": provenance})
+        if gate_changed:
+            await self._record_gate_change(task, payload, provenance)
         if routing_changed and enforce:
             from app.services.task_routing_service import enforce_routing
             await enforce_routing(self.db, task, changed=True)
         return True
+
+    async def _record_gate_change(self, task, payload, provenance):
+        gate = bool(payload.get("owner_approval_gate"))
+        await self.tasks.record_task_event(task.id, "brief_approval_gate_changed", {
+            "version": task.version, "brief_revision": task.brief_revision, "provenance": provenance,
+            "owner_approval_gate": gate,
+            "summary": ("Work that depends on this task now starts only after the owner's approval of it is recorded."
+                        if gate else "Work that depends on this task no longer waits for the owner's approval of it.")})
 
     async def restore_brief(self, task, snapshot):
         """Keep restored legacy images inside an already adopted canonical boundary."""
@@ -440,12 +464,12 @@ class TaskBriefService:
         ):
             raise AuthorityError("independent_review_required", "Another reviewer must review this work.")
         if task.canceled_at or task.is_summary or task.status != "resolved":
-            raise ValueError("Review requires resolved, uncanceled leaf work")
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work", task_id=task.id)
         if not accepting:
             return
         from app.services.delivery_dependency_service import DeliveryDependencyService
         if not await DeliveryDependencyService(self.db).ready(task.id, for_acceptance=True):
-            raise ValueError("Delivery prerequisites must be accepted before this work can be accepted")
+            raise ReviewRefused("delivery_prerequisites_not_accepted", "Delivery prerequisites must be accepted before this work can be accepted", task_id=task.id)
         if merge_gate:
             from app.services.delivery_merge_gate import require_merged_delivery
             await require_merged_delivery(self.db, task)
@@ -464,12 +488,12 @@ class TaskBriefService:
         if task.brief and not override:
             progress = task.progress or {}
             if progress.get("brief_revision") != task.brief_revision:
-                raise ValueError("Current brief evidence is required before acceptance")
+                raise ReviewRefused("brief_evidence_stale", "Current brief evidence is required before acceptance", task_id=task.id)
             reported = {item["criterion_id"]: item for item in progress.get("criteria", [])}
             for criterion in task.brief.get("acceptance_criteria", []):
                 item = reported.get(criterion["id"], {})
                 if item.get("criterion_revision") != criterion["revision"] or item.get("state") != "completed" or not item.get("evidence", "").strip():
-                    raise ValueError("Every current criterion requires completed progress and evidence")
+                    raise ReviewRefused("criterion_evidence_missing", "Every current criterion requires completed progress and evidence", task_id=task.id)
 
     async def record_review(self, task, *, reviewed_task_version, verdict, reason, evidence=""):
         from app.commands import current_command
@@ -517,7 +541,7 @@ class TaskBriefService:
         task, _, _ = await self.tasks.change_status(task.id, "closed", reason=reason, expected_version=task.version,
             review_evidence=data.evidence, commit=False)
         if task is None or task.status != "closed":
-            raise ValueError("Review requires resolved, uncanceled leaf work")
+            raise ReviewRefused("review_requires_resolved_leaf", "Review requires resolved, uncanceled leaf work", task_id=task_id)
         await self.tasks.record_task_event(task.id, "owner_acceptance_override",
             {"version": task.version, "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision,
              "reason": reason})
@@ -525,18 +549,75 @@ class TaskBriefService:
         await self.db.flush()
         return task
 
-    @atomic_command
     async def review(self, task_id: int, data: TaskReviewWrite):
+        """Accept or reject resolved work; an accept waits on no merge hold here and is refused by one."""
+        task, _ = await self.review_or_hold(task_id, data, hold_on_merge=False)
+        return task
+
+    def held_acceptance_approver(self) -> tuple[str, str | None]:
+        """Who records accepted, awaiting merge: the independent reviewer, or an operator with a recorded reason.
+
+        An operator's review override needs its written reason; an integration credential
+        is never a reviewer, so it needs the override as well.
+        """
+        authority = self.db.info.get("authority")
+        attributable = authority is not None and not authority.read_only and (
+            authority.principal_id is not None or authority.is_local_person and authority.profile_id is not None)
+        if not attributable:
+            raise AuthorityError("attributable_reviewer_required",
+                "Recording accepted, awaiting merge needs an attributable person or operator identity.")
+        if _accountable_review_override(authority):
+            return "operator", authority.reason
+        if authority.kind == "system" or authority.review_override:
+            raise AuthorityError("accountable_review_required",
+                "An operator records accepted, awaiting merge with the review override and a written reason; a person"
+                " who did not contribute to the work records it with an ordinary review.")
+        return "person", None
+
+    async def require_held_acceptance(self, task: Task, *, defer_prerequisites: bool = False) -> tuple[str, str | None]:
+        """Every acceptance check except the delivery merge, for a person's or operator's accept on a merge hold."""
+        approver = self.held_acceptance_approver()
+        await self.require_review(task, accepting=True, merge_gate=False, defer_prerequisites=defer_prerequisites)
+        return approver
+
+    @atomic_command
+    async def review_or_hold(self, task_id: int, data: TaskReviewWrite, *, hold_on_merge: bool = True):
+        """Review resolved work; with ``hold_on_merge`` an accept on a merge hold records accepted, awaiting merge.
+
+        Returns the task and, for a held accept, its pending approval. The task then stays
+        Implemented and closes when WorkChord verifies the merge of exactly that delivery.
+        """
         task = await self._locked(task_id, data.expected_version)
         authority = self.db.info.get("authority")
         if authority and authority.kind == "agent":
             raise AuthorityError("agent_protocol_required", "Use the assigned verification command.")
         if (task.brief_revision, task.artifact_revision) != (data.brief_revision, data.artifact_revision):
             raise ValueError("Brief or artifact revision is stale")
-        await self.require_review(task, accepting=data.verdict == "accept", defer_prerequisites=True)
-        task, _, _ = await self.tasks.change_status(task.id, "closed" if data.verdict == "accept" else "active",
+        accepting = data.verdict == "accept"
+        hold = None
+        if accepting and hold_on_merge and task.status == "resolved" and not task.is_summary:
+            from app.services.delivery_merge_gate import merge_hold
+            hold = await merge_hold(self.db, task)
+        if hold is not None:
+            from app.services import merge_approval_service as approvals
+            kind, override_reason = await self.require_held_acceptance(task, defer_prerequisites=True)
+            approval, created = await approvals.record_held_acceptance(
+                self.db, task=task, data=data, hold=hold, approver_kind=kind, override_reason=override_reason)
+            if created:
+                await self.tasks.record_task_event(task.id, "held_acceptance_recorded", {
+                    **approvals.approval_event(approval, hold, task_version=task.version, rationale=data.reason),
+                    "summary": "Accepted, awaiting merge: the task stays Implemented and closes when its delivery merge is verified",
+                })
+                await self.db.flush()
+            return task, approval
+        await self.require_review(task, accepting=accepting, defer_prerequisites=True)
+        task, _, _ = await self.tasks.change_status(task.id, "closed" if accepting else "active",
             reason=data.reason, expected_version=task.version, review_evidence=data.evidence, review_rework=data.verdict == "reject", commit=False)
-        return task
+        if accepting and task is not None:
+            from app.services import merge_approval_service as approvals
+            await approvals.mark_closed_by_review(self.db, task)
+            await self.db.flush()
+        return task, None
 
     async def record_closed_acceptance(self, task_id: int, data: ClosedAcceptanceWrite):
         """Record an acceptance that was really given for work that is already closed.

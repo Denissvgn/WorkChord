@@ -6,6 +6,7 @@ from typing import Annotated, Any, NoReturn, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.refusal_next_steps import ReviewRefused
 from app.agent_contract import agent_contract_features
 from app.config import get_settings
 from app.database import get_db
@@ -457,6 +458,8 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
             else str(exc)
         )
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    if isinstance(exc, ReviewRefused):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=exc.detail() if structured else str(exc))
     if isinstance(exc, ValueError):
         detail = (
             {"code": "agent_validation_error", "message": str(exc)}

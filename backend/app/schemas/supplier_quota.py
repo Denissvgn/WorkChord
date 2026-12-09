@@ -508,6 +508,71 @@ class QuotaUtilization(BaseModel):
     limited_by: Optional[Literal["quota", "pace"]] = None
 
 
+class SupplierQuotaIssueIteration(BaseModel):
+    """An open iteration sharing the over-committed window instance (named only when the reader may read it)."""
+
+    iteration_id: int
+    name: str
+    start_date: str
+    end_date: str
+    is_current: bool
+    planned_units: Optional[float] = None
+
+
+class SupplierQuotaTaskAtRisk(BaseModel):
+    """Work dated before the window resets that the window's remainder no longer covers."""
+
+    task_id: int
+    title: str
+    catalog_key: str
+    start_date: str
+    planned_units: Optional[float] = None
+
+
+class SupplierQuotaIssue(BaseModel):
+    """A supplier quota planning finding.
+
+    ``message`` is worded in the reader's (workspace) language; ``message_key`` and ``params`` carry the same
+    finding for a client that words it itself (raw numbers, ISO 8601 times). ``percent_base`` names what 100% of
+    ``planned_units`` and ``available_units`` stands for: ``weekly_window`` (one weekly window of a subscription
+    account), or null when the amounts are money (API accounts). ``planned_percent`` is the planned amount as a
+    percentage of ``available_units``; ``target_percent`` is the model's share of the supplier's projected quota
+    and ``utilization_percent`` how much of that share the scheduler fills. Money is null for planning readers.
+    """
+
+    profile_id: Optional[int] = None
+    code: Literal["supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift",
+                  "supplier_quota_unknown"]
+    message_key: Literal["supplier_quota_overcommitted", "supplier_quota_overcommitted_account",
+                         "supplier_quota_shared_overcommit", "supplier_quota_drift", "supplier_quota_unknown"]
+    params: dict[str, Any] = Field(default_factory=dict)
+    message: str
+    account_id: int
+    account_key: str
+    account_name: str
+    # Null for findings about the account as a whole.
+    catalog_key: Optional[str] = None
+    quota_unit: Literal["percent", "cost"]
+    percent_base: Optional[Literal["weekly_window"]] = None
+    currency: Optional[str] = None
+    team_member_ids: list[int] = Field(default_factory=list)
+    planned_hours: Optional[float] = None
+    available_hours: Optional[float] = None
+    planned_units: Optional[float] = None
+    available_units: Optional[float] = None
+    planned_percent: Optional[float] = None
+    target_percent: Optional[float] = None
+    utilization_percent: Optional[float] = None
+    reason: Optional[str] = None
+    window_key: Optional[str] = None
+    instance_starts_at: Optional[str] = None
+    instance_resets_at: Optional[str] = None
+    current_instance: Optional[bool] = None
+    iterations: list[SupplierQuotaIssueIteration] = Field(default_factory=list)
+    hidden_iteration_count: int = 0
+    tasks_at_risk: list[SupplierQuotaTaskAtRisk] = Field(default_factory=list)
+
+
 class IterationModelTargetUpdate(BaseModel):
     """Set the iteration's target for one model (its share of the account's projected quota); null clears it."""
 

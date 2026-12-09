@@ -7,13 +7,16 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.external_link import ExternalLinkResponse
+from app.schemas.merge_approval import AgentMergeApprovalReceipt
 from app.schemas.team import AssigneeRecommendationResponse
 from app.utils.source_link_policy import SourceLinkRefused, normalize_source_link
 
 MAX_TASK_TEXT_IMPORT_CHARS = 200_000
+# Dates the schedule owns; a task update that names one is refused.
+SCHEDULER_DATE_FIELDS = ("start_date", "end_date")
 
 
 def _normalize_optional_url(value: Optional[str]) -> Optional[str]:
@@ -96,6 +99,18 @@ class TaskUpdate(BaseModel):
     routing_resolution: RoutingResolution = Field(default="check", description=(
         "How an assignee or routing change treats the brief's structured routing: check it against the assignee and the "
         "project's review policy (refused or warned as the project is configured), or save the suggested consistent routing."))
+
+    @model_validator(mode="before")
+    @classmethod
+    def refuse_scheduler_dates(cls, data: Any) -> Any:
+        # Every task update path (REST, batch, agent and MCP patches) validates through this model, so a date
+        # the scheduler owns is refused on all of them instead of being dropped. Scheduler writes bypass this model.
+        if isinstance(data, dict) and any(field in data for field in SCHEDULER_DATE_FIELDS):
+            from app.commands import PlanningConflict
+            raise PlanningConflict(
+                "dates_set_by_scheduler",
+                "Start and end dates are set by the scheduler; a task update cannot set them.")
+        return data
 
     @field_validator("source_url")
     @classmethod
@@ -186,6 +201,12 @@ class TaskAgentReadiness(BaseModel):
     is_ready: bool = False
     definition_ready: bool = False
     start_ready: bool = False
+    stage: Optional[Literal["planned", "active", "in_review", "waiting_on_merge", "done", "postponed", "canceled"]] = Field(
+        default=None, description=(
+            "Where the work is: planned, active, in_review (resolved), waiting_on_merge (accepted, only its delivery "
+            "merge is missing), done (closed), postponed or canceled. Only planned work is judged on start rules; "
+            "other stages name themselves and add no start blocker."))
+    stage_reason: Optional[str] = Field(default=None, description="One sentence naming the stage.")
     blocker_codes: list[str] = Field(default_factory=list)
     blockers: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -285,10 +306,14 @@ class TaskResponse(TaskMetricSignals):
         description=("Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into "
                      "the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval."),
     )
+    merge_approval: Optional[AgentMergeApprovalReceipt] = Field(default=None, exclude_if=lambda value: value is None,
+        description=("The approval that waits for this task's delivery merge: returned by an accepting review recorded "
+                     "while the merge is not verified, and on the task detail of Implemented work that has one."))
     accepted_awaiting_merge: bool = Field(default=False, description=(
         "Implemented work with a current independent approval that waits only for its delivery merge. Work that "
-        "depends on it may start; none of it can be accepted until this task closes. Filled on iteration task "
-        "lists, task reads and the Gantt."))
+        "depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's "
+        "approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled "
+        "on iteration task lists, task reads and the Gantt."))
     prerequisite_acceptance_flags: list[PrerequisiteAcceptanceFlag] = Field(default_factory=list, description=(
         "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was "
         "later withdrawn or superseded. The work is not changed; review whether it still builds on the right base."))
