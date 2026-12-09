@@ -968,7 +968,7 @@ describe('schedule and review inside Plan', () => {
         const { user } = renderPlan();
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const issues = await screen.findByRole('region', { name: 'Capacity needs attention' });
-        expect(issues).toHaveTextContent('give a rebaseline reason in the field below so committed tasks take their new dates when you apply');
+        expect(issues).toHaveTextContent('or give a rebaseline reason in the field below so this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.');
         const field = within(issues).getByRole('textbox', { name: 'Rebaseline reason' });
         expect(field).toHaveAccessibleDescription(/Write at least 8 characters/);
         const apply = screen.getByRole('button', { name: 'Apply schedule' });
@@ -1029,7 +1029,7 @@ describe('schedule and review inside Plan', () => {
             await user.click(await screen.findByRole('button', { name: 'Рассчитать расписание' }));
             await user.click(await screen.findByRole('button', { name: 'Применить расписание' }));
             const issues = await screen.findByRole('region', { name: 'Мощность требует внимания' });
-            expect(issues).toHaveTextContent('укажите причину пересмотра базового плана в поле ниже');
+            expect(issues).toHaveTextContent('или укажите причину пересмотра базового плана в поле ниже, чтобы зафиксированные задачи этой итерации получили новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
             const field = within(issues).getByRole('textbox', { name: 'Причина пересмотра базового плана' });
             expect(field).toHaveAccessibleDescription(/Напишите не меньше 8 символов/);
             await user.type(field, 'Заказчик перенёс запуск');
