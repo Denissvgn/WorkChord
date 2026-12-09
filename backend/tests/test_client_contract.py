@@ -48,6 +48,12 @@ ADMIN_ROUTES = {
     "/api/agent/supplier-quota/measurements": {"post"},
     "/api/iterations/{iteration_id}/model-targets": {"get"},
     "/api/iterations/{iteration_id}/model-targets/{catalog_key}": {"get", "put"},
+    "/api/agent/team-setup/status": {"get"},
+    "/api/agent/team-setup/starting-points": {"get"},
+    "/api/agent/team-setup/validate": {"post"},
+    "/api/agent/team-setup/plan": {"post"},
+    "/api/agent/team-setup/apply": {"post"},
+    "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change": {"post"},
 }
 
 
@@ -74,11 +80,28 @@ def test_admin_contract_carries_supplier_routes_without_growing_the_client_contr
     assert schemas["SupplierAccountResponse"]["properties"]["revision"]
 
 
-def test_missing_admin_route_fails_contract_export(monkeypatch):
+@pytest.mark.parametrize("path,body", [
+    ("/api/agent/team-setup/apply", "AgentTeamApplyRequest"),
+    ("/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
+     "AgentTeamRuntimeIdentityChangeAcknowledgement"),
+])
+def test_admin_contract_declares_team_setup_command_headers_and_body(path, body):
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    admin = exporter["build_contract"]("admin")
+    operation = admin["paths"][path]["post"]
+    required = {p["name"] for p in operation["parameters"] if p["in"] == "header" and p.get("required")}
+    assert required == {"Idempotency-Key", "X-Agent-Rationale", "X-Correlation-ID"}
+    schema = operation["requestBody"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": f"#/components/schemas/{body}"}
+    assert admin["components"]["schemas"][body]["additionalProperties"] is False
+
+
+@pytest.mark.parametrize("path", sorted(ADMIN_ROUTES))
+def test_missing_admin_route_fails_contract_export(monkeypatch, path):
     exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
     app = exporter["app"]
     schema = deepcopy(app.openapi())
-    del schema["paths"]["/api/supplier-capacity"]
+    del schema["paths"][path]
     monkeypatch.setattr(app, "openapi", lambda: schema)
     with pytest.raises(ValueError, match="Client routes no longer registered"):
         exporter["build_contract"]("admin")

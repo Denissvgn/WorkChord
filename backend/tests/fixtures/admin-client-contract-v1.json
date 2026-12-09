@@ -2,6 +2,1691 @@
   "api_version": "1.14.1",
   "components": {
     "schemas": {
+      "AgentTeamActionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "action_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Action Digest",
+            "type": "string"
+          },
+          "action_id": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._:-]{0,126}[a-z0-9])?$",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "after_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Revision"
+          },
+          "before_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Revision"
+          },
+          "blocker_code": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocker Code"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "operation": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$",
+            "title": "Operation",
+            "type": "string"
+          },
+          "reconciliation_class": {
+            "$ref": "#/components/schemas/AgentTeamReconciliationClass"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AgentTeamActionStatus"
+          },
+          "target_actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Actor Id"
+          }
+        },
+        "required": [
+          "action_id",
+          "action_digest",
+          "reconciliation_class",
+          "operation",
+          "actor_key",
+          "status"
+        ],
+        "title": "AgentTeamActionReceipt",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamActionStatus": {
+        "enum": [
+          "pending",
+          "applied",
+          "no_change",
+          "blocked"
+        ],
+        "title": "AgentTeamActionStatus",
+        "type": "string"
+      },
+      "AgentTeamApplyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_action_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 512,
+            "minItems": 1,
+            "title": "Approved Action Ids",
+            "type": "array"
+          },
+          "confirmed_action_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 512,
+            "title": "Confirmed Action Ids",
+            "type": "array"
+          },
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/AgentTeamMaster"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "manifest",
+          "expected_topology_revision",
+          "plan_digest",
+          "approved_action_ids"
+        ],
+        "title": "AgentTeamApplyRequest",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamApplyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "apply_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Apply Id",
+            "type": "string"
+          },
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Digest",
+            "type": "string"
+          },
+          "pending_action_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 512,
+            "title": "Pending Action Ids",
+            "type": "array"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamActionReceipt"
+            },
+            "maxItems": 512,
+            "title": "Receipts",
+            "type": "array"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "resulting_topology_revision": {
+            "minimum": 0.0,
+            "title": "Resulting Topology Revision",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": "agent-team-apply-receipt-v1",
+            "default": "agent-team-apply-receipt-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "partial",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "topology_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "apply_id",
+          "topology_key",
+          "manifest_digest",
+          "plan_digest",
+          "expected_topology_revision",
+          "resulting_topology_revision",
+          "status",
+          "receipts"
+        ],
+        "title": "AgentTeamApplyResponse",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamManifestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/AgentTeamMaster"
+          }
+        },
+        "required": [
+          "manifest"
+        ],
+        "title": "AgentTeamManifestRequest",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamMaster": {
+        "additionalProperties": false,
+        "description": "Canonical portable desired-state document for one agent team.",
+        "properties": {
+          "controller": {
+            "$ref": "#/components/schemas/AgentTeamMemberSpec"
+          },
+          "credential_sink_ref": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Credential Sink Ref",
+            "type": "string"
+          },
+          "readiness_policy": {
+            "$ref": "#/components/schemas/AgentTeamReadinessPolicy"
+          },
+          "required_server_features": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Required Server Features",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "agent-team-master-v1",
+            "default": "agent-team-master-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_url": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Server Url",
+            "type": "string"
+          },
+          "topology_key": {
+            "maxLength": 100,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          },
+          "verifiers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamMemberSpec"
+            },
+            "maxItems": 126,
+            "title": "Verifiers",
+            "type": "array"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamMemberSpec"
+            },
+            "maxItems": 127,
+            "minItems": 1,
+            "title": "Workers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topology_key",
+          "server_url",
+          "credential_sink_ref",
+          "required_server_features",
+          "controller",
+          "workers"
+        ],
+        "title": "AgentTeamMaster",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamMemberLifecycle": {
+        "enum": [
+          "desired",
+          "configured",
+          "credential_delivered",
+          "onboarding",
+          "connected",
+          "runtime_ready",
+          "disabled"
+        ],
+        "title": "AgentTeamMemberLifecycle",
+        "type": "string"
+      },
+      "AgentTeamMemberSpec": {
+        "additionalProperties": false,
+        "description": "Portable desired state for one logical actor/runtime membership.",
+        "properties": {
+          "actor_key": {
+            "maxLength": 100,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "actor_name": {
+            "maxLength": 100,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "assignment_modes": {
+            "items": {
+              "enum": [
+                "ownership",
+                "execution",
+                "verification",
+                "design_handoff"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Assignment Modes",
+            "type": "array"
+          },
+          "credential_ref": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "declared_tool_tags": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Reviewable tool capabilities the operator expects per model binding key. They are recorded as declared but unverified and never reach routing until the binding itself carries the tag.",
+            "maxProperties": 16,
+            "title": "Declared Tool Tags",
+            "type": "object"
+          },
+          "default_model_binding_key": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Default Model Binding Key",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "model_binding_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Model Binding Keys",
+            "type": "array"
+          },
+          "profile_key": {
+            "maxLength": 120,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "pm",
+              "worker",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "runtime_ref": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Runtime Ref",
+            "type": "string"
+          },
+          "scope_preset": {
+            "enum": [
+              "pm-v1",
+              "worker-v1",
+              "verifier-v1"
+            ],
+            "title": "Scope Preset",
+            "type": "string"
+          },
+          "skill_package": {
+            "$ref": "#/components/schemas/AgentTeamSkillPackage"
+          }
+        },
+        "required": [
+          "actor_key",
+          "actor_name",
+          "display_name",
+          "role",
+          "scope_preset",
+          "profile_key",
+          "skill_package",
+          "assignment_modes",
+          "model_binding_keys",
+          "default_model_binding_key",
+          "runtime_ref",
+          "credential_ref"
+        ],
+        "title": "AgentTeamMemberSpec",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamMemberStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_assignments": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Assignments"
+          },
+          "acknowledgement_state": {
+            "default": "missing",
+            "enum": [
+              "missing",
+              "current",
+              "stale"
+            ],
+            "title": "Acknowledgement State",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "actor_name": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "availability": {
+            "const": "availability_unknown",
+            "default": "availability_unknown",
+            "title": "Availability",
+            "type": "string"
+          },
+          "binding_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Binding Revisions",
+            "type": "object"
+          },
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "connection_state": {
+            "enum": [
+              "unobserved",
+              "observed",
+              "stale"
+            ],
+            "title": "Connection State",
+            "type": "string"
+          },
+          "credential_delivery_state": {
+            "enum": [
+              "pending",
+              "delivered",
+              "uncertain",
+              "not_required"
+            ],
+            "title": "Credential Delivery State",
+            "type": "string"
+          },
+          "declared_tool_tags": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Declared Tool Tags",
+            "type": "object"
+          },
+          "desired": {
+            "title": "Desired",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "handoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentTeamRuntimeHandoff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "lifecycle_state": {
+            "$ref": "#/components/schemas/AgentTeamMemberLifecycle"
+          },
+          "model_attestation": {
+            "const": "not_independently_attested",
+            "default": "not_independently_attested",
+            "title": "Model Attestation",
+            "type": "string"
+          },
+          "package_acknowledged": {
+            "title": "Package Acknowledged",
+            "type": "boolean"
+          },
+          "profile_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "profile_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Revision"
+          },
+          "queued_assignments": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queued Assignments"
+          },
+          "role": {
+            "enum": [
+              "pm",
+              "worker",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "running_runs": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Running Runs"
+          },
+          "runtime_identity": {
+            "$ref": "#/components/schemas/AgentTeamRuntimeIdentityStatus"
+          },
+          "runtime_ready": {
+            "title": "Runtime Ready",
+            "type": "boolean"
+          },
+          "skill_package": {
+            "$ref": "#/components/schemas/AgentTeamSkillPackage"
+          },
+          "tool_capability_next_action": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Capability Next Action"
+          },
+          "unverified_tool_tags": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Unverified Tool Tags",
+            "type": "object"
+          }
+        },
+        "required": [
+          "actor_key",
+          "actor_name",
+          "display_name",
+          "role",
+          "desired",
+          "configured",
+          "lifecycle_state",
+          "enabled",
+          "profile_key",
+          "skill_package",
+          "package_acknowledged",
+          "credential_delivery_state",
+          "connection_state",
+          "runtime_ready"
+        ],
+        "title": "AgentTeamMemberStatus",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamPlanAction": {
+        "additionalProperties": false,
+        "description": "One stable, redacted reconciliation decision.",
+        "properties": {
+          "action_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Action Digest",
+            "type": "string"
+          },
+          "action_id": {
+            "maxLength": 128,
+            "pattern": "^[a-z0-9](?:[a-z0-9._:-]{0,126}[a-z0-9])?$",
+            "title": "Action Id",
+            "type": "string"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "authority_change": {
+            "default": false,
+            "title": "Authority Change",
+            "type": "boolean"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "blocker_code": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocker Code"
+          },
+          "expected_actor_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Actor Revision"
+          },
+          "expected_object_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Object Revision"
+          },
+          "operation": {
+            "enum": [
+              "create_member",
+              "adopt_member",
+              "update_member",
+              "no_change",
+              "disable_member",
+              "replace_member",
+              "blocked",
+              "unmanaged",
+              "keep_extra_scopes",
+              "revoke_extra_scopes"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "preconditions": {
+            "additionalProperties": true,
+            "maxProperties": 32,
+            "title": "Preconditions",
+            "type": "object"
+          },
+          "reconciliation_class": {
+            "$ref": "#/components/schemas/AgentTeamReconciliationClass"
+          },
+          "requires_explicit_confirmation": {
+            "default": false,
+            "title": "Requires Explicit Confirmation",
+            "type": "boolean"
+          },
+          "target_actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Actor Id"
+          }
+        },
+        "required": [
+          "action_id",
+          "action_digest",
+          "reconciliation_class",
+          "operation",
+          "actor_key"
+        ],
+        "title": "AgentTeamPlanAction",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamPlanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_topology_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Topology Key"
+          },
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/AgentTeamMaster"
+          }
+        },
+        "required": [
+          "manifest",
+          "expected_topology_revision"
+        ],
+        "title": "AgentTeamPlanRequest",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamPlanWarning": {
+        "additionalProperties": false,
+        "description": "A condition the plan leaves in place without being blocked by it.\n\nA member whose key delivery is unconfirmed is named here when the plan\nneither changes that member nor depends on its credential. Scopes an owner\ngranted on top of a member's preset are named here too, with ``scopes``:\n``keep_extra_scopes`` lists those every apply keeps, and\n``privileged_extra_scopes`` those an apply of the member keeps only when\nthe operator confirms its ``keep_extra_scopes`` action.",
+        "properties": {
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "actor_name": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 128,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,126}[a-z0-9])?$",
+            "title": "Code",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scopes"
+          }
+        },
+        "required": [
+          "code",
+          "actor_key",
+          "actor_name",
+          "display_name"
+        ],
+        "title": "AgentTeamPlanWarning",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamReadinessPolicy": {
+        "additionalProperties": false,
+        "description": "Backend-owned minimum topology needed before runtime readiness.",
+        "properties": {
+          "maximum_runtime_staleness_seconds": {
+            "default": 300,
+            "maximum": 86400.0,
+            "minimum": 30.0,
+            "title": "Maximum Runtime Staleness Seconds",
+            "type": "integer"
+          },
+          "minimum_execution_workers": {
+            "default": 1,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Minimum Execution Workers",
+            "type": "integer"
+          },
+          "require_independent_verifier_when_assessed": {
+            "default": true,
+            "title": "Require Independent Verifier When Assessed",
+            "type": "boolean"
+          }
+        },
+        "title": "AgentTeamReadinessPolicy",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamReconciliationClass": {
+        "enum": [
+          "create",
+          "safe_update",
+          "no_change",
+          "blocked_conflict",
+          "requires_replacement",
+          "propose_disable",
+          "unmanaged"
+        ],
+        "title": "AgentTeamReconciliationClass",
+        "type": "string"
+      },
+      "AgentTeamReconciliationPlan": {
+        "additionalProperties": false,
+        "description": "Digest-bound dry-run output applied only by exact action ID.",
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamPlanAction"
+            },
+            "maxItems": 512,
+            "title": "Actions",
+            "type": "array"
+          },
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Digest",
+            "type": "string"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "agent-team-reconciliation-plan-v1",
+            "default": "agent-team-reconciliation-plan-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "topology_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamPlanWarning"
+            },
+            "maxItems": 512,
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topology_key",
+          "expected_topology_revision",
+          "manifest_digest",
+          "actions",
+          "plan_digest"
+        ],
+        "title": "AgentTeamReconciliationPlan",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRuntimeHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "minimum": 1.0,
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "credential_ref": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "model_binding_revisions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Model Binding Revisions",
+            "type": "object"
+          },
+          "network_access": {
+            "$ref": "#/components/schemas/NetworkAccess"
+          },
+          "previous_acknowledgement_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Acknowledgement Digest"
+          },
+          "profile_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Profile Key",
+            "type": "string"
+          },
+          "profile_revision": {
+            "title": "Profile Revision",
+            "type": "string"
+          },
+          "required_server_features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Server Features",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "pm",
+              "worker",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "runtime_instance_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+            "title": "Runtime Instance Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "agent-team-runtime-handoff-v1",
+            "default": "agent-team-runtime-handoff-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "server_url": {
+            "title": "Server Url",
+            "type": "string"
+          },
+          "skill_package": {
+            "$ref": "#/components/schemas/AgentTeamSkillPackage"
+          },
+          "startup_instructions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Startup Instructions",
+            "type": "array"
+          },
+          "supported_assignment_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported Assignment Modes",
+            "type": "array"
+          },
+          "topology_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          },
+          "topology_revision": {
+            "minimum": 1.0,
+            "title": "Topology Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topology_key",
+          "topology_revision",
+          "actor_key",
+          "actor_id",
+          "role",
+          "server_url",
+          "network_access",
+          "required_server_features",
+          "skill_package",
+          "profile_key",
+          "profile_revision",
+          "model_binding_revisions",
+          "supported_assignment_modes",
+          "runtime_instance_id",
+          "startup_instructions",
+          "credential_ref"
+        ],
+        "title": "AgentTeamRuntimeHandoff",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRuntimeIdentityChangeAcknowledgement": {
+        "additionalProperties": false,
+        "description": "An operator's acknowledgement that a member's runtime identity changed, which settles the change.\n\nBoth identities are named as the member's status shows them: the one that\nheld the seat before (``previous_instance_id``) and the one that\nacknowledged since (``acknowledged_instance_id``, null when the new\nruntime sent no identity). The command is refused unless both still match,\nso an operator never settles a change they have not seen.",
+        "properties": {
+          "acknowledged_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged Instance Id"
+          },
+          "previous_instance_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+            "title": "Previous Instance Id",
+            "type": "string"
+          },
+          "topology_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Key"
+          }
+        },
+        "required": [
+          "previous_instance_id",
+          "acknowledged_instance_id"
+        ],
+        "title": "AgentTeamRuntimeIdentityChangeAcknowledgement",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRuntimeIdentityChangeReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledged_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged Instance Id"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "changed_at": {
+            "format": "date-time",
+            "title": "Changed At",
+            "type": "string"
+          },
+          "previous_instance_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+            "title": "Previous Instance Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "agent-team-runtime-identity-change-receipt-v1",
+            "default": "agent-team-runtime-identity-change-receipt-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "settled_at": {
+            "format": "date-time",
+            "title": "Settled At",
+            "type": "string"
+          },
+          "topology_key": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topology_key",
+          "actor_key",
+          "previous_instance_id",
+          "changed_at",
+          "settled_at"
+        ],
+        "title": "AgentTeamRuntimeIdentityChangeReceipt",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRuntimeIdentityStatus": {
+        "additionalProperties": false,
+        "description": "Which runtime instance acknowledged a member's handoff, and any change or refusal of it.\n\n``unknown`` is a member that has not acknowledged, or acknowledged without\nan identity, as every acknowledgement did before the identity existed.\n``current`` returned the identity the handoff carries now; ``changed`` did\nso after another identity (``previous_instance_id``) held the seat, and\n``stale`` returned an earlier identity than the handoff carries now, as\nafter a recovered credential. A runtime that returned an identity other\nthan the issued one and was turned away is shown by ``refused_*``, beside\nwhichever state the acknowledgement gives, until a matching acknowledgement\nclears it.",
+        "properties": {
+          "acknowledged_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged Instance Id"
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "expected_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Instance Id"
+          },
+          "previous_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Instance Id"
+          },
+          "refused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused At"
+          },
+          "refused_instance_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refused Instance Id"
+          },
+          "state": {
+            "default": "unknown",
+            "enum": [
+              "unknown",
+              "current",
+              "changed",
+              "stale"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "AgentTeamRuntimeIdentityStatus",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamSetupStep": {
+        "additionalProperties": false,
+        "properties": {
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "id": {
+            "enum": [
+              "authority",
+              "master",
+              "controller",
+              "workers",
+              "bindings",
+              "verifier",
+              "review"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "warn",
+              "blocked",
+              "todo"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "AgentTeamSetupStep",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamSkillPackage": {
+        "additionalProperties": false,
+        "description": "Exact immutable role-package identity expected by one runtime.",
+        "properties": {
+          "name": {
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Name",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "sha256"
+        ],
+        "title": "AgentTeamSkillPackage",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamStatusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "access_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectAccessNotice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "const": "availability_unknown",
+            "default": "availability_unknown",
+            "title": "Availability",
+            "type": "string"
+          },
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "caller_binding": {
+            "default": "operator",
+            "enum": [
+              "operator",
+              "bound",
+              "unbound"
+            ],
+            "title": "Caller Binding",
+            "type": "string"
+          },
+          "can_mutate": {
+            "title": "Can Mutate",
+            "type": "boolean"
+          },
+          "feature_advertised": {
+            "default": true,
+            "title": "Feature Advertised",
+            "type": "boolean"
+          },
+          "manifest_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Digest"
+          },
+          "members": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamMemberStatus"
+            },
+            "maxItems": 128,
+            "title": "Members",
+            "type": "array"
+          },
+          "next_action": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Action"
+          },
+          "pending_action_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 512,
+            "title": "Pending Action Ids",
+            "type": "array"
+          },
+          "roster_scope": {
+            "default": "workspace",
+            "enum": [
+              "team",
+              "workspace",
+              "none"
+            ],
+            "title": "Roster Scope",
+            "type": "string"
+          },
+          "runtime_ready": {
+            "title": "Runtime Ready",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "const": "agent-team-status-v1",
+            "default": "agent-team-status-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamSetupStep"
+            },
+            "maxItems": 7,
+            "title": "Steps",
+            "type": "array"
+          },
+          "topology_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Key"
+          },
+          "topology_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Revision"
+          },
+          "topology_state": {
+            "enum": [
+              "absent",
+              "configured",
+              "onboarding",
+              "runtime_ready",
+              "blocked",
+              "disabled"
+            ],
+            "title": "Topology State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topology_state",
+          "runtime_ready",
+          "steps",
+          "can_mutate"
+        ],
+        "title": "AgentTeamStatusResponse",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamValidateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "blocker_codes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "manifest_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Digest",
+            "type": "string"
+          },
+          "normalized_manifest": {
+            "$ref": "#/components/schemas/AgentTeamMaster"
+          },
+          "schema_version": {
+            "const": "agent-team-validation-v1",
+            "default": "agent-team-validation-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "manifest_digest",
+          "normalized_manifest"
+        ],
+        "title": "AgentTeamValidateResponse",
+        "type": "object",
+        "x-secret-free": true
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -230,6 +1915,236 @@
           "resets_at"
         ],
         "title": "MeasuredWindow",
+        "type": "object"
+      },
+      "NetworkAccess": {
+        "additionalProperties": false,
+        "description": "The origin a remote host must use, and what it must trust and resolve.",
+        "properties": {
+          "certificate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NetworkAccessCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "mode": {
+            "enum": [
+              "loopback_only",
+              "lan",
+              "public"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "name_resolution_steps": {
+            "items": {
+              "$ref": "#/components/schemas/NetworkAccessPlatformSteps"
+            },
+            "title": "Name Resolution Steps",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "public_origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Public Origin"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "trust_steps": {
+            "items": {
+              "$ref": "#/components/schemas/NetworkAccessPlatformSteps"
+            },
+            "title": "Trust Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "summary"
+        ],
+        "title": "NetworkAccess",
+        "type": "object"
+      },
+      "NetworkAccessCertificate": {
+        "additionalProperties": false,
+        "description": "Public certificate facts only; a private key is never read or exposed.",
+        "properties": {
+          "issuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "not_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not After"
+          },
+          "self_signed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Signed"
+          },
+          "sha256_fingerprint": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256 Fingerprint",
+            "type": "string"
+          },
+          "sha256_fingerprint_openssl": {
+            "default": "",
+            "title": "Sha256 Fingerprint Openssl",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "certificate_file",
+              "configured_fingerprint"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "sha256_fingerprint",
+          "source"
+        ],
+        "title": "NetworkAccessCertificate",
+        "type": "object"
+      },
+      "NetworkAccessPlatformSteps": {
+        "additionalProperties": false,
+        "description": "Short steps for one operating system or client runtime.",
+        "properties": {
+          "platform": {
+            "enum": [
+              "macos",
+              "linux",
+              "windows",
+              "node",
+              "python"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "platform",
+          "steps"
+        ],
+        "title": "NetworkAccessPlatformSteps",
+        "type": "object"
+      },
+      "ProjectAccessNotice": {
+        "additionalProperties": false,
+        "description": "An agent on a managed workspace whose principal holds no project role.\n\nIts project reads come back empty and project resources answer as not found\nuntil a workspace owner or operator, or the project's manager, gives the\nprincipal a role. The server never grants one by itself.",
+        "properties": {
+          "code": {
+            "const": "no_project_membership",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "next_step": {
+            "$ref": "#/components/schemas/RefusalNextStep"
+          },
+          "principal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The principal that needs a project role.",
+            "title": "Principal Id"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "next_step"
+        ],
+        "title": "ProjectAccessNotice",
         "type": "object"
       },
       "QuotaUtilization": {
@@ -492,6 +2407,53 @@
           "pace_hours"
         ],
         "title": "QuotaUtilization",
+        "type": "object"
+      },
+      "RefusalNextStep": {
+        "description": "What a person or agent may do about a refusal, from the shared refusal catalogue.",
+        "properties": {
+          "authority": {
+            "description": "Who may take the step.",
+            "title": "Authority",
+            "type": "string"
+          },
+          "commands": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The REST route or MCP tool that takes the step.",
+            "title": "Commands",
+            "type": "object"
+          },
+          "kind": {
+            "description": "Stable key for the step, such as record_provenance or accept_as_owner.",
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "description": "One sentence a person can act on.",
+            "title": "Message",
+            "type": "string"
+          },
+          "ui_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The task page form that takes the step, when there is one.",
+            "title": "Ui Action"
+          }
+        },
+        "required": [
+          "kind",
+          "authority",
+          "message"
+        ],
+        "title": "RefusalNextStep",
         "type": "object"
       },
       "SupplierAccountCreate": {
@@ -3408,6 +5370,519 @@
         "summary": "Record Supplier Quota Measurement",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/agent/team-setup/apply": {
+      "post": {
+        "description": "Apply only the exact approved action IDs from the current plan.",
+        "operationId": "apply_agent_team_reconciliation_api_agent_team_setup_apply_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamApplyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Agent Team Reconciliation",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change": {
+      "post": {
+        "description": "Settle a member's changed runtime identity: an operator names the member and both identities.",
+        "operationId": "acknowledge_agent_team_runtime_identity_change_api_agent_team_setup_members__actor_key__runtime_identity_acknowledge_change_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_key",
+            "required": true,
+            "schema": {
+              "title": "Actor Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamRuntimeIdentityChangeAcknowledgement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamRuntimeIdentityChangeReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Acknowledge Agent Team Runtime Identity Change",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/plan": {
+      "post": {
+        "description": "Return the stable, digest-bound action set for one desired master.",
+        "operationId": "plan_agent_team_reconciliation_api_agent_team_setup_plan_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamReconciliationPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Agent Team Reconciliation",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/starting-points": {
+      "get": {
+        "description": "The applied manifest and a catalog-filled template, so setup never starts from an empty object.",
+        "operationId": "get_agent_team_starting_points_api_agent_team_setup_starting_points_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Team Starting Points",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/status": {
+      "get": {
+        "description": "Return backend-derived desired, configured, and runtime readiness.",
+        "operationId": "get_agent_team_setup_status_api_agent_team_setup_status_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "topology_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topology Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Team Setup Status",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/validate": {
+      "post": {
+        "description": "Validate a secret-free master and current package/server compatibility.",
+        "operationId": "validate_agent_team_master_api_agent_team_setup_validate_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamManifestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamValidateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Agent Team Master",
+        "tags": [
+          "Agent"
         ]
       }
     },
