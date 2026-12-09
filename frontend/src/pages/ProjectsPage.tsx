@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { Input } from '../components/common/Input';
 import { useConfirmDialog } from '../components/common/useConfirmDialog';
 import { QueryErrorState, QueryLoadingState, QueryStaleState } from '../components/feedback/QueryState';
@@ -242,6 +244,7 @@ const ProjectRow = ({
 }) => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const readOnlyReason = useReadOnly().reason;
     // The whole row opens the project; the name stays a link for keyboard and new-tab use.
     const openRow = (event: React.MouseEvent<HTMLTableRowElement>) => {
         if ((event.target as HTMLElement).closest('a, button, [role="menu"]')) return;
@@ -272,7 +275,7 @@ const ProjectRow = ({
                     label={t('surfaces.projectsPage.rowActions', { name: project.name })}
                     items={[
                         { label: t('surfaces.projectsPage.open'), onSelect: () => navigate(`/projects/${project.id}`) },
-                        { label: t('surfaces.projectsPage.edit'), onSelect: () => onEdit(project) },
+                        { label: t('surfaces.projectsPage.edit'), onSelect: () => onEdit(project), disabledReason: readOnlyReason },
                     ]}
                 />
             </td>
@@ -286,6 +289,8 @@ const ProjectsPage = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const [isCreating, setIsCreating] = useState(false);
+    // A read-only session browses the portfolio; creating or editing a project or an initiative is off with the reason.
+    const readOnly = useReadOnly();
     const [editingProject, setEditingProject] = useState<Project | null>(null);
     const [isCreatingInitiative, setIsCreatingInitiative] = useState(false);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
@@ -607,16 +612,20 @@ const ProjectsPage = () => {
                 purpose={t('surfaces.projectsPage.purpose')}
                 meta={headerMeta}
                 primaryAction={projectsData && !hasPortfolio ? undefined : (
-                    <Button onClick={() => setIsCreating(true)}>
-                        <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
-                        {t('surfaces.projectsPage.newProject')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} onClick={() => setIsCreating(true)}>
+                            <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
+                            {t('surfaces.projectsPage.newProject')}
+                        </Button>}
+                    </DisabledControl>
                 )}
                 secondaryActions={(
-                    <Button variant="secondary" onClick={() => setIsCreatingInitiative(true)}>
-                        <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
-                        {t('surfaces.projectsPage.newInitiative')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" onClick={() => setIsCreatingInitiative(true)}>
+                            <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
+                            {t('surfaces.projectsPage.newInitiative')}
+                        </Button>}
+                    </DisabledControl>
                 )}
             />
 
@@ -699,6 +708,7 @@ const ProjectsPage = () => {
                                 description={t('emptyStates.projects.body')}
                                 fallback={{ label: t('emptyStates.projects.action'), onClick: () => setIsCreating(true) }}
                                 onCreateProject={() => setIsCreating(true)}
+                                disabledReason={readOnly.reason}
                             />
                         </TableFrame>
                     )}

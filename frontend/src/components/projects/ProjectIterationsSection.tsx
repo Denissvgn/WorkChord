@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays, Link2, Pencil, Plus, Unlink } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Modal } from '../common/Modal';
 import { IterationForm } from '../iteration/IterationForm';
@@ -36,6 +38,8 @@ export const ProjectIterationsSection = ({
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const [editor, setEditor] = useState<IterationEditorState | null>(null);
+    // A read-only session lists the iterations but attaches, creates, edits and removes none.
+    const readOnly = useReadOnly();
     const attachContext = usePlanningObservation<Iteration>();
     const [removeContext, setRemoveContext] = useState<ObservedRevisions | null>(null);
     const [attachOpen, setAttachOpen] = useState(false);
@@ -117,14 +121,18 @@ export const ProjectIterationsSection = ({
                 count={<span className="rounded-full bg-surface-subtle px-1.5 text-wc-micro font-bold tabular-nums text-content-secondary">{iterations.length}</span>}
                 actions={(
                     <div className="flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" onClick={() => setAttachOpen(true)}>
-                            <Link2 className="mr-1.5 h-3.5 w-3.5" />
-                            {t('projectIterations.attach')}
-                        </Button>
-                        <Button size="sm" variant="secondary" onClick={() => setEditor({ mode: 'create', iteration: null })}>
-                            <Plus className="mr-1.5 h-3.5 w-3.5" />
-                            {t('projectIterations.create')}
-                        </Button>
+                        <DisabledControl reason={readOnly.reason}>
+                            {props => <Button {...props} size="sm" variant="outline" onClick={() => setAttachOpen(true)}>
+                                <Link2 className="mr-1.5 h-3.5 w-3.5" />
+                                {t('projectIterations.attach')}
+                            </Button>}
+                        </DisabledControl>
+                        <DisabledControl reason={readOnly.reason}>
+                            {props => <Button {...props} size="sm" variant="secondary" onClick={() => setEditor({ mode: 'create', iteration: null })}>
+                                <Plus className="mr-1.5 h-3.5 w-3.5" />
+                                {t('projectIterations.create')}
+                            </Button>}
+                        </DisabledControl>
                     </div>
                 )}
                 testId="project-scoped-iterations-section"
@@ -163,23 +171,18 @@ export const ProjectIterationsSection = ({
                                     <span className="rounded-full border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-content-primary">
                                         {t('projectIterations.workingDays', { count: iteration.working_days })}
                                     </span>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => setEditor({ mode: 'edit', iteration })}
-                                    >
-                                        <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                                        {t('actions.edit')}
-                                    </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        onClick={() => void openRemove(iteration.id)}
-                                        disabled={isMutating}
-                                    >
-                                        <Unlink className="mr-1.5 h-3.5 w-3.5" />
-                                        {t('projectIterations.remove')}
-                                    </Button>
+                                    <DisabledControl reason={readOnly.reason}>
+                                        {props => <Button {...props} size="sm" variant="ghost" onClick={() => setEditor({ mode: 'edit', iteration })}>
+                                            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                            {t('actions.edit')}
+                                        </Button>}
+                                    </DisabledControl>
+                                    <DisabledControl reason={readOnly.reason} disabled={isMutating}>
+                                        {props => <Button {...props} size="sm" variant="ghost" onClick={() => void openRemove(iteration.id)}>
+                                            <Unlink className="mr-1.5 h-3.5 w-3.5" />
+                                            {t('projectIterations.remove')}
+                                        </Button>}
+                                    </DisabledControl>
                                 </div>
                             </div>
                         ))}

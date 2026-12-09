@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { addDays, format } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { PlanningInputBoundary } from '../planning/PlanningInputBoundary';
 import type { ObservedPlanningInput } from '../../services/planningInputService';
 import { projectService } from '../../services/projectService';
@@ -99,7 +100,12 @@ const DatesForm = ({ observed, controls, proposed, onDone }: {
  * under the button with the start and target date, proposed as today and four
  * weeks on (or as `proposed`), so saving them is the second click.
  */
-export const SetDatesPopover = ({ project, proposed }: { project: Project; proposed?: ProposedDates }) => {
+export const SetDatesPopover = ({ project, proposed, readOnlyReason }: {
+    project: Project;
+    proposed?: ProposedDates;
+    /** Why this session may change no dates (a read-only session); the trigger is off and says it. */
+    readOnlyReason?: string | null;
+}) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -158,18 +164,21 @@ export const SetDatesPopover = ({ project, proposed }: { project: Project; propo
 
     return (
         <>
-            <Button
-                ref={triggerRef}
-                variant="secondary"
-                size="sm"
-                aria-haspopup="dialog"
-                aria-expanded={open}
-                aria-controls={open ? panelId : undefined}
-                onClick={() => (open ? close() : setOpen(true))}
-            >
-                <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
-                {t('surfaces.projectsPage.setDates')}
-            </Button>
+            <DisabledControl reason={readOnlyReason}>
+                {props => <Button
+                    {...props}
+                    ref={triggerRef}
+                    variant="secondary"
+                    size="sm"
+                    aria-haspopup="dialog"
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={() => (open ? close() : setOpen(true))}
+                >
+                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+                    {t('surfaces.projectsPage.setDates')}
+                </Button>}
+            </DisabledControl>
             {open && typeof document !== 'undefined' && createPortal(
                 <div className="wc contents">
                     <div

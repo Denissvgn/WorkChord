@@ -9,6 +9,8 @@ import { Link2, Pencil } from 'lucide-react';
 import type { Task, TaskBrief } from '../../types/task';
 import { taskService } from '../../services/taskService';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { ButtonLink } from '../common/ButtonLink';
 import { Input } from '../common/Input';
 import { useScopeLink } from '../../features/scope/useScopeLink';
@@ -111,6 +113,8 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const editingBrief = briefDraft !== null;
     const anySectionDirty = sectionDirty.taskId === task.id && Object.values(sectionDirty.sections).some(Boolean);
     const locked = editingBrief || anySectionDirty;
+    // A read-only session reads every part, but each action that would change the task is off with the reason.
+    const readOnly = useReadOnly();
     // Stable per task, so a section's effects re-run only when the task changes, and its cleanup clears only its own flag.
     const reportDirty = useMemo(() => {
         const report = (section: DraftSection) => (dirty: boolean) => setSectionDirty(current => withSectionDirty(current, task.id, section, dirty));
@@ -229,10 +233,12 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                         ? <Button type="button" size="sm" disabled>{t('taskView.sendToAgent')}</Button>
                         : <ButtonLink size="sm" to={scopeLink(`/tasks?layout=pipeline&task=${task.id}`)}>{t('taskView.sendToAgent')}</ButtonLink>)}
                     {next && !offerDispatch && (
-                        <Button type="button" size="sm" disabled={locked || reasonDraft !== null || (Boolean(next.reasonKey) && actions.isLoading)}
-                            isLoading={transition.isPending && reasonDraft === null} onClick={runNext}>
-                            {t(next.labelKey)}
-                        </Button>
+                        <DisabledControl reason={readOnly.reason} disabled={locked || reasonDraft !== null || (Boolean(next.reasonKey) && actions.isLoading)}>
+                            {props => <Button {...props} type="button" size="sm"
+                                isLoading={transition.isPending && reasonDraft === null} onClick={runNext}>
+                                {t(next.labelKey)}
+                            </Button>}
+                        </DisabledControl>
                     )}
                 </div>
                 {locked && <p role="status" className="rounded-md bg-surface-muted px-3 py-2 text-sm text-content-secondary">{t('taskView.saveToChangeStatus')}</p>}
@@ -269,9 +275,11 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     <div className="flex items-start justify-between gap-3">
                         {task.brief ? <BriefField label={t('taskView.goal')} value={task.brief.goal} />
                             : <p className="whitespace-pre-wrap text-sm leading-relaxed text-content-primary">{task.description || t('taskView.noBrief')}</p>}
-                        <Button type="button" variant="secondary" size="sm" onClick={startBriefEdit}>
-                            <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('taskView.editBrief')}
-                        </Button>
+                        <DisabledControl reason={readOnly.reason} className="shrink-0">
+                            {props => <Button {...props} type="button" variant="secondary" size="sm" onClick={startBriefEdit}>
+                                <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('taskView.editBrief')}
+                            </Button>}
+                        </DisabledControl>
                     </div>
                     {task.brief && (
                         <>
@@ -310,14 +318,16 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('taskReassign.title')}</h3>
                         <TaskRoutingSummary routing={task.brief?.routing} />
                         {task.iteration_id !== null && (
-                            <TaskReassign key={`${task.id}:${task.version}`} task={task} disabled={locked} focusOnMount={refocusVersion === task.version}
+                            <TaskReassign key={`${task.id}:${task.version}`} task={task} disabled={locked} readOnlyReason={readOnly.reason} focusOnMount={refocusVersion === task.version}
                                 onSaved={updated => setRefocusVersion(updated.version)} onTaskUpdated={onTaskUpdated} onPending={onPending} />
                         )}
                     </section>
                     <div className="flex flex-col gap-3 border-t border-border-subtle pt-4">
                         <div className="flex items-baseline justify-between">
                             <h3 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('taskView.planning')}</h3>
-                            <Button type="button" variant="secondary" size="sm" onClick={onEditAll}>{t('taskView.editPlanning')}</Button>
+                            <DisabledControl reason={readOnly.reason}>
+                                {props => <Button {...props} type="button" variant="secondary" size="sm" onClick={onEditAll}>{t('taskView.editPlanning')}</Button>}
+                            </DisabledControl>
                         </div>
                         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                             <div><dt className="text-xs text-content-secondary">{t('taskView.effort')}</dt><dd className="font-semibold">{task.effort_days === null ? t('domain.unknownEstimate') : t('units.daysCompact', { count: task.effort_days })}</dd></div>
@@ -369,7 +379,9 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
             )}
 
             <div className="border-t border-border-subtle pt-3">
-                <Button type="button" variant="ghost" size="sm" onClick={onEditAll}>{t('taskView.editAllFields')}</Button>
+                <DisabledControl reason={readOnly.reason} showReason>
+                    {props => <Button {...props} type="button" variant="ghost" size="sm" onClick={onEditAll}>{t('taskView.editAllFields')}</Button>}
+                </DisabledControl>
             </div>
         </div>
     );

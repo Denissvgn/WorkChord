@@ -207,6 +207,21 @@ describe('TasksPage', () => {
         }
     });
 
+    it('opens no create form from a link in a read-only session and says why instead', async () => {
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'], identity: memberIdentity({ access: 'observe' }) });
+
+        await screen.findByText(/Task list/);
+        expect(screen.getByText('This session is read-only.', { selector: 'p' })).toBeInTheDocument();
+        expect(screen.queryByRole('dialog', { name: 'Create new task' })).not.toBeInTheDocument();
+    });
+
+    it('opens the create form from the same link in an editable session', async () => {
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'], identity: memberIdentity({ access: 'full' }) });
+
+        expect(await screen.findByRole('dialog', { name: 'Create new task' })).toBeInTheDocument();
+        expect(screen.queryByText('This session is read-only.', { selector: 'p' })).not.toBeInTheDocument();
+    });
+
     it('moves focus to New task when a drawer opened from another page closes', async () => {
         const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?create=1'] });
 

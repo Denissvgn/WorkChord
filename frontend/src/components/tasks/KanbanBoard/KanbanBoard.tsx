@@ -381,6 +381,7 @@ export const KanbanBoard = ({ iterationId, filters, onCreateTask, hasActiveFilte
                 fallback={onCreateTask
                     ? { label: t('emptyStates.tasks.action'), onClick: onCreateTask }
                     : { label: t('firstRun.steps.tasks.title'), to: scopeLink(firstRunPlanHref('work')) }}
+                disabledReason={readOnlyReason}
             />
         );
     }

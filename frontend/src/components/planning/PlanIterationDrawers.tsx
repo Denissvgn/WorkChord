@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AllIterationsDrawer } from '../iteration/AllIterationsDrawer';
 import { IterationEditorDrawer } from '../iteration/IterationEditorDrawer';
 import { useIterationPanels } from '../../features/planningMasters/useIterationPanels';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { useScopeLink, useLinkScope } from '../../features/scope/useScopeLink';
 import { iterationService } from '../../services/iterationService';
 import type { Iteration } from '../../types/iteration';
@@ -14,6 +15,9 @@ import type { Iteration } from '../../types/iteration';
  */
 export const PlanIterationDrawers = () => {
     const panels = useIterationPanels();
+    // A read-only session never gets the iteration form, not even from a link (?create=1, ?edit=<id>);
+    // Plan already says under its header that the session is read-only.
+    const readOnly = useReadOnly().readOnly;
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const scopeLink = useScopeLink();
@@ -43,7 +47,7 @@ export const PlanIterationDrawers = () => {
     const scopeProjectId = typeof project === 'number' ? project : undefined;
     const editing = panels.editingId === null ? undefined : iterations?.find(item => item.id === panels.editingId);
 
-    if (panels.creating) {
+    if (panels.creating && !readOnly) {
         return (
             <IterationEditorDrawer
                 defaultProjectId={scopeProjectId}
@@ -52,7 +56,7 @@ export const PlanIterationDrawers = () => {
             />
         );
     }
-    if (editing) {
+    if (editing && !readOnly) {
         return <IterationEditorDrawer iteration={editing} onClose={panels.closeEditor} onSaved={panels.closeEditor} />;
     }
     if (panels.listOpen && panels.editingId === null) {

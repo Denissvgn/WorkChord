@@ -733,7 +733,9 @@ const GanttPage = () => {
                                     <p className="text-sm text-content-secondary">{snapshot.created_at ? t('snapshots.created', { date: formatDateTime(snapshot.created_at) }) : t('common.unknown')}</p>
                                     <p className="text-sm text-content-secondary">{t('snapshots.reason', { reason: snapshot.reason })}</p>
                                 </div>
-                                <Button variant="danger" disabled={!hasAdminAccess} onClick={() => void observeRestore(snapshot)}>{t('snapshots.restore')}</Button>
+                                <DisabledControl reason={readOnly.reason} disabled={!hasAdminAccess} className="shrink-0">
+                                    {props => <Button {...props} variant="danger" onClick={() => void observeRestore(snapshot)}>{t('snapshots.restore')}</Button>}
+                                </DisabledControl>
                             </li>
                         ))}
                     </ul>

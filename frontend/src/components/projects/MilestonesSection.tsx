@@ -10,6 +10,8 @@ import {
     XCircle
 } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 
 import {
     projectStatusBadgeClassName
@@ -56,6 +58,8 @@ export const MilestonesSection = ({
         }
     }
     const unassignedGroup = groups.find(group => group.milestone_id === null || group.milestone_id === undefined);
+    // A read-only session sees every milestone but creates, moves, completes, cancels, edits and deletes none.
+    const readOnly = useReadOnly();
 
     return (
         <SectionCard
@@ -63,10 +67,12 @@ export const MilestonesSection = ({
             title={t('surfaces.projectDetail.projectMilestones')}
             count={<span className="rounded-full bg-surface-subtle px-1.5 text-wc-micro font-bold tabular-nums text-content-secondary">{milestones.length}</span>}
             actions={(
-                <Button size="sm" variant="secondary" onClick={onCreate}>
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t('surfaces.projectDetail.newMilestone')}
-                </Button>
+                <DisabledControl reason={readOnly.reason}>
+                    {props => <Button {...props} size="sm" variant="secondary" onClick={onCreate}>
+                        <Plus className="mr-2 h-4 w-4" />
+                        {t('surfaces.projectDetail.newMilestone')}
+                    </Button>}
+                </DisabledControl>
             )}
             testId="project-milestones-section"
         >
@@ -114,7 +120,8 @@ export const MilestonesSection = ({
                                             {' '}· {t('surfaces.projectDetail.percentDone', { percent: formatNumber(group?.completion_percent) })}
                                         </p>
                                     </div>
-                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                    <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined}
+                                        className="m-0 flex min-w-0 flex-wrap items-center justify-end gap-2 border-0 p-0">
                                         <Button
                                             type="button"
                                             size="sm"
@@ -183,7 +190,7 @@ export const MilestonesSection = ({
                                             <Trash2 className="mr-1 h-4 w-4" />
                                             {t('surfaces.projectDetail.delete')}
                                         </Button>
-                                    </div>
+                                    </fieldset>
                                 </div>
                                 {group && (
                                     <div className="mt-3 h-2 rounded-full bg-surface-subtle">

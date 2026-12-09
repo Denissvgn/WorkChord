@@ -10,6 +10,7 @@ import { formatDate } from '../../utils/formatDate';
 import type { Iteration } from '../../types/iteration';
 import type { Project } from '../../types/project';
 import { ScopePicker, type ScopePickerOption } from './ScopePicker';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 
 const ALL_PROJECTS_KEY = 'project:all';
 const BACKLOG_KEY = 'iteration:backlog';
@@ -35,6 +36,8 @@ const byProjectOrder = (a: Project, b: Project) => (
  */
 export const ScopeBar = () => {
     const { t } = useTranslation();
+    // New iteration opens a form that saves; a read-only session sees the option off with the reason.
+    const readOnlyReason = useReadOnly().reason;
     const navigate = useNavigate();
     const { project, iteration, isReady, isReadOnly, setProject, setIteration, linkTo } = useWorkScope();
 
@@ -117,13 +120,13 @@ export const ScopeBar = () => {
             });
         }
         result.push(
-            { key: NEW_ITERATION_KEY, label: t('scopeBar.newIteration'), action: true },
+            { key: NEW_ITERATION_KEY, label: t('scopeBar.newIteration'), action: true, disabledReason: readOnlyReason },
             { key: MANAGE_ITERATIONS_KEY, label: t('scopeBar.manageIterations'), action: true },
         );
         return result;
         // iterationLabel depends on project and the same iterations the list is built from.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [iteration, iterationsOfScope, project, t]);
+    }, [iteration, iterationsOfScope, project, t, readOnlyReason]);
 
     const chooseProject = (option: ScopePickerOption) => {
         const next: ScopeProject = option.key === ALL_PROJECTS_KEY ? 'all' : Number(option.key.slice('project:'.length));

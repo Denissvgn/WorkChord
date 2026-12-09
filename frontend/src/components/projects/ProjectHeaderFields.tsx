@@ -10,6 +10,8 @@ import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { formatDate } from '../../utils/formatDate';
 import { formatPortfolioOwnerLabel, formatTeamMemberProfileLabel } from '../../utils/teamMemberLabels';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { PlanningInputBoundary } from '../planning/PlanningInputBoundary';
 import { healthLabelKeys, projectStatusLabelKeys } from './projectDetailShared';
@@ -73,6 +75,7 @@ const HeaderFieldEditor = ({ field, observed, controls, onClose }: {
 export const ProjectHeaderFields = ({ project }: { project: Project }) => {
     const { t } = useTranslation();
     const [editing, setEditing] = useState<Field | null>(null);
+    const readOnly = useReadOnly();
     const values: Record<Field, string> = {
         status: t(projectStatusLabelKeys[project.status]),
         health: t(healthLabelKeys[project.health]),
@@ -84,9 +87,11 @@ export const ProjectHeaderFields = ({ project }: { project: Project }) => {
             <dt className="mb-1 text-xs font-medium text-content-secondary">{t(`projectTabs.${field}Label`)}</dt>
             <dd>{editing === field ? <PlanningInputBoundary<Project> kind="project" resourceId={project.id} onCancel={() => setEditing(null)}>
                 {(observed, controls) => <HeaderFieldEditor field={field} observed={observed} controls={controls} onClose={() => setEditing(null)} />}
-            </PlanningInputBoundary> : <Button type="button" className="inline-flex items-center gap-2 rounded px-1 py-1 text-sm text-content-primary hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-action"
-                aria-label={t('projectTabs.editField', { field: t(`projectTabs.${field}Label`), value: values[field] })}
-                onClick={() => setEditing(field)} variant="secondary">{values[field]}<Pencil className="h-3 w-3 text-content-tertiary" aria-hidden="true" /></Button>}</dd>
+            </PlanningInputBoundary> : <DisabledControl reason={readOnly.reason}>
+                {props => <Button {...props} type="button" className="inline-flex items-center gap-2 rounded px-1 py-1 text-sm text-content-primary hover:bg-surface-muted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-action"
+                    aria-label={t('projectTabs.editField', { field: t(`projectTabs.${field}Label`), value: values[field] })}
+                    onClick={() => setEditing(field)} variant="secondary">{values[field]}<Pencil className="h-3 w-3 text-content-tertiary" aria-hidden="true" /></Button>}
+            </DisabledControl>}</dd>
         </div>)}
     </dl>;
 };

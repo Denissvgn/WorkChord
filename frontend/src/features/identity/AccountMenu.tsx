@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogOut, User } from 'lucide-react';
 import { Button } from '../../components/common/Button';
+import { DisabledControl } from '../../components/common/DisabledControl';
 import { Select } from '../../components/common/Select';
 import { teamService } from '../../services/teamService';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -14,6 +15,7 @@ import { requestStepUp } from '../../services/stepUp';
 import { useIdentity } from './identityContext';
 import { identityService } from './identityService';
 import { LocalProfilePicker } from './LocalProfilePicker';
+import { useReadOnly } from './useReadOnly';
 import { AccountMenuRowContext } from './accountMenuRow';
 import { signInAgainUrl, useAdminUnlockPath } from './adminUnlockPath';
 
@@ -27,6 +29,8 @@ export const IdentityBadge = () => {
     const context = useIdentity();
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
+    // Linking a profile and moving guest work are writes a read-only session cannot make; signing out stays.
+    const readOnly = useReadOnly();
     const unlockPath = useAdminUnlockPath().path;
     const accountMenuRow = useContext(AccountMenuRowContext);
     const panelId = useId();
@@ -106,18 +110,20 @@ export const IdentityBadge = () => {
                     {operator && identity.principal?.kind === 'human' && <div className="space-y-2">
                         <label className="block text-sm">{t('identity.chooseProfile')}
                             <Select plain className="mt-1 min-h-11 w-full rounded-md border border-border bg-surface-card px-2" value={profileId}
-                                onChange={event => setProfileId(event.target.value)} disabled={profilesQuery.isLoading}>
+                                onChange={event => setProfileId(event.target.value)} disabled={profilesQuery.isLoading || readOnly.readOnly}>
                                 <option value="">{t('identity.chooseProfile')}</option>
                                 {(profilesQuery.data ?? []).map(profile => <option key={profile.id} value={profile.id}>{profile.display_name} (#{profile.id})</option>)}
                             </Select>
                         </label>
                         {profilesQuery.isError && <Button variant="plain" type="button" className="underline" onClick={() => { void profilesQuery.refetch(); }}>{t('taskEditor.retry')}</Button>}
-                        <Button size="sm" variant="secondary" disabled={!profileId} onClick={async () => {
-                            try {
-                                await api.put(`/auth/principals/${identity.principal!.id}/profile`, { profile_id: Number(profileId), reason: 'Owner explicitly linked the verified account to this work profile' });
-                                context.refresh(); setError(null);
-                            } catch (cause) { setError(getApiErrorMessage(cause, t('identity.linkFailed'))); }
-                        }}>{t('identity.linkProfile')}</Button>
+                        <DisabledControl reason={readOnly.reason} disabled={!profileId}>
+                            {props => <Button {...props} size="sm" variant="secondary" onClick={async () => {
+                                try {
+                                    await api.put(`/auth/principals/${identity.principal!.id}/profile`, { profile_id: Number(profileId), reason: 'Owner explicitly linked the verified account to this work profile' });
+                                    context.refresh(); setError(null);
+                                } catch (cause) { setError(getApiErrorMessage(cause, t('identity.linkFailed'))); }
+                            }}>{t('identity.linkProfile')}</Button>}
+                        </DisabledControl>
                     </div>}
                 </>}
             </section>
@@ -129,10 +135,12 @@ export const IdentityBadge = () => {
                 {identity.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && <p role="status">{t('identity.membershipMissing')}</p>}
                 {identity.workspace_role && <p>{t('identity.workspaceRole', { role: identity.workspace_role })}</p>}
                 {signedIn && identity.principal?.kind === 'human' && <>
-                    <Button size="sm" variant="secondary" onClick={async () => {
-                        try { await identityService.transferGuest(); context.refresh(); setError(null); }
-                        catch (cause) { setError(getApiErrorMessage(cause, t('identity.transferFailed'))); }
-                    }}>{t('identity.transferGuest')}</Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} size="sm" variant="secondary" onClick={async () => {
+                            try { await identityService.transferGuest(); context.refresh(); setError(null); }
+                            catch (cause) { setError(getApiErrorMessage(cause, t('identity.transferFailed'))); }
+                        }}>{t('identity.transferGuest')}</Button>}
+                    </DisabledControl>
                     <p className="text-xs text-content-secondary">{t('identity.transferNote')}</p>
                     <Button size="sm" variant="secondary" onClick={performSignOut}><LogOut className="mr-2 h-4 w-4" aria-hidden="true" />{t('identity.signOut')}</Button>
                 </>}

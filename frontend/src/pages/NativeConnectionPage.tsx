@@ -7,6 +7,8 @@ import { useIdentity } from '../features/identity/identityContext';
 import { getApiErrorMessage } from '../utils/apiError';
 import { Button } from '../components/common/Button';
 import { DisabledReason } from '../components/common/DisabledReason';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { PageHeader, PageLayout } from '../components/ui';
 
 export default function NativeConnectionPage() {
@@ -36,6 +38,8 @@ function NativeConnection({ request }: { request: string }) {
     const valid = /^[A-Za-z0-9_-]{43}$/.test(request);
     const identity = useIdentity()?.identity;
     const human = identity?.principal?.kind === 'human';
+    // A read-only session cannot approve or deny a connection; the server refuses both.
+    const readOnly = useReadOnly();
     // A trusted-local workspace has no signed-in person; its browser approves read-only readers.
     const localBrowser = identity?.mode === 'trusted_local' && !identity.principal;
     const [confirmed, setConfirmed] = useState(false);
@@ -94,10 +98,15 @@ function NativeConnection({ request }: { request: string }) {
                                         </label>
                                         {error && <p role="alert" className="banner warn">{error}</p>}
                                         <div className="flex flex-wrap gap-2">
-                                            <Button onClick={() => void decide('approve')} disabled={!confirmed || saving !== null} isLoading={saving === 'approve'}>{t('teamwork.connectApprove')}</Button>
-                                            <Button variant="secondary" onClick={() => void decide('deny')} disabled={saving !== null} isLoading={saving === 'deny'}>{t('teamwork.connectDeny')}</Button>
+                                            <DisabledControl reason={readOnly.reason} disabled={!confirmed || saving !== null}>
+                                                {props => <Button {...props} onClick={() => void decide('approve')} isLoading={saving === 'approve'}>{t('teamwork.connectApprove')}</Button>}
+                                            </DisabledControl>
+                                            <DisabledControl reason={readOnly.reason} disabled={saving !== null}>
+                                                {props => <Button {...props} variant="secondary" onClick={() => void decide('deny')} isLoading={saving === 'deny'}>{t('teamwork.connectDeny')}</Button>}
+                                            </DisabledControl>
                                         </div>
-                                        {!confirmed && <DisabledReason reason={t(observer ? 'teamwork.connectObserverConfirmFirst' : 'teamwork.connectConfirmFirst')} />}
+                                        <DisabledReason reason={readOnly.reason} />
+                                        {!confirmed && !readOnly.readOnly && <DisabledReason reason={t(observer ? 'teamwork.connectObserverConfirmFirst' : 'teamwork.connectConfirmFirst')} />}
                                     </>}
     </PageLayout></div>;
 }

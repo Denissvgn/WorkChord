@@ -12,6 +12,7 @@ import { ButtonLink } from '../common/ButtonLink';
 import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
@@ -66,6 +67,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     /** Where focus goes when the drawer closes and the control that opened it is gone. */
     drawerFallbackFocusRef?: RefObject<HTMLElement | null>;
 }) => {
+    const readOnlyReason = useReadOnly().reason;
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
@@ -234,6 +236,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     title={t('teamPage.emptyTitle')}
                     description={t('emptyStates.team.membersBody')}
                     fallback={{ label: t('teamPage.addPerson'), onClick: () => onDrawerChange({ mode: 'add' }) }}
+                    disabledReason={readOnlyReason}
                 />
             ) : (
                 <TableFrame>

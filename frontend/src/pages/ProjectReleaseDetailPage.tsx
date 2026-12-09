@@ -23,6 +23,8 @@ import { ReleaseDeploymentHistory } from '../components/releases/ReleaseDeployme
 import { ReleaseArchiveForm } from '../components/releases/ReleaseArchiveForm';
 import { ReleaseMoveForm } from '../components/releases/ReleaseMoveForm';
 import { DisabledReason } from '../components/common/DisabledReason';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { PageHeader, PageLayout, SlideOverDrawer } from '../components/ui';
 import { projectService } from '../services/projectService';
 import { releaseService } from '../services/releaseService';
@@ -136,6 +138,8 @@ const ProjectReleaseDetailPage = () => {
     const { projectId, releaseId } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation();
+    // A read-only session reads the release; shipping, editing, moving and archiving are off with the reason.
+    const readOnly = useReadOnly();
     const queryClient = useQueryClient();
     const numericProjectId = Number(projectId);
     const numericReleaseId = Number(releaseId);
@@ -261,10 +265,13 @@ const ProjectReleaseDetailPage = () => {
                         </span>
                         <span><CalendarDays className="inline h-3.5 w-3.5 mr-1"/>{formatDate(release.target_date)}</span>
                         {release.version && <span><Tag className="inline h-3.5 w-3.5 mr-1"/>{release.version}</span>}
+                        <DisabledReason reason={readOnly.reason} />
                     </>
                 )}
                 primaryAction={release.status !== 'shipped' ? (
-                    <Button
+                    <DisabledControl reason={readOnly.reason}>
+                    {props => <Button
+                        {...props}
                         isLoading={markShippedMutation.isPending}
                         onClick={() => {
                             const unresolved = release.tasks.filter(task => {
@@ -294,12 +301,15 @@ const ProjectReleaseDetailPage = () => {
                         }}
                     >
                         <CheckCircle2 aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.markShipped')}
-                    </Button>
+                    </Button>}
+                    </DisabledControl>
                 ) : undefined}
                 secondaryActions={(
-                    <Button variant="secondary" onClick={() => setIsEditing(true)}>
-                        <Edit aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.edit')}
-                    </Button>
+                    <DisabledControl reason={readOnly.reason}>
+                        {props => <Button {...props} variant="secondary" onClick={() => setIsEditing(true)}>
+                            <Edit aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.edit')}
+                        </Button>}
+                    </DisabledControl>
                 )}
             />
             <WorkMetricsLine metrics={release} scope={numericReleaseId > 0 ? { release_id: numericReleaseId } : null} />
@@ -378,9 +388,11 @@ const ProjectReleaseDetailPage = () => {
                         <p className="muted" style={{fontSize:12, marginBottom:12}}>
                             {t('surfaces.releaseDetail.useEditToChangeReleaseFieldsAndReplaceTheLinkedTaskSet')}
                         </p>
-                        <Button  style={{width:'100%'}} onClick={() => setIsEditing(true)} variant="secondary">
-                            {t('surfaces.releaseDetail.editLinkedTasks')}
-                        </Button>
+                        <DisabledControl reason={readOnly.reason} className="w-full">
+                            {props => <Button {...props} style={{width:'100%'}} onClick={() => setIsEditing(true)} variant="secondary">
+                                {t('surfaces.releaseDetail.editLinkedTasks')}
+                            </Button>}
+                        </DisabledControl>
                     </div>
                     <div className="card card-pad">
                         <h2 style={{fontSize:12.5, fontWeight:600, margin:'0 0 8px'}}>{t('surfaces.releaseDetail.placementTitle')}</h2>
@@ -388,13 +400,17 @@ const ProjectReleaseDetailPage = () => {
                             {t('surfaces.releaseDetail.placementHelp')}
                         </p>
                         <div style={{display:'flex', flexDirection:'column', gap:8}}>
-                            <Button style={{width:'100%'}} variant="secondary" disabled={Boolean(release.archived_at)} onClick={() => setIsMoving(true)}>
-                                <ArrowRightLeft aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.moveToProject')}
-                            </Button>
+                            <DisabledControl reason={readOnly.reason} disabled={Boolean(release.archived_at)} className="w-full">
+                                {props => <Button {...props} style={{width:'100%'}} variant="secondary" onClick={() => setIsMoving(true)}>
+                                    <ArrowRightLeft aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.moveToProject')}
+                                </Button>}
+                            </DisabledControl>
                             {!release.archived_at && (
-                                <Button style={{width:'100%'}} variant="secondary" onClick={() => setIsArchiving(true)}>
-                                    <Archive aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.archiveRelease')}
-                                </Button>
+                                <DisabledControl reason={readOnly.reason} className="w-full">
+                                    {props => <Button {...props} style={{width:'100%'}} variant="secondary" onClick={() => setIsArchiving(true)}>
+                                        <Archive aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.archiveRelease')}
+                                    </Button>}
+                                </DisabledControl>
                             )}
                             <DisabledReason reason={release.archived_at && t('surfaces.releaseDetail.archivedCannotMove')} />
                         </div>

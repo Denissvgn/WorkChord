@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { TaskEditorDrawer } from './TaskEditorDrawer';
+import { memberIdentity } from '../../test/identityFixtures';
 import type { TaskDetail } from '../../types/task';
 
 const api = vi.hoisted(() => ({ getDetail: vi.fn() }));
@@ -36,4 +37,18 @@ it('ignores an unknown field name', async () => {
     api.getDetail.mockResolvedValue({ task: { id: 9, title: 'Deliverable', version: 3 }, dependencies: { items: [] } } as unknown as TaskDetail);
     renderWithProviders(<TaskEditorDrawer taskId={9} open onClose={() => undefined} />, { initialEntries: ['/tasks?task=9&field=nonsense'] });
     expect(await screen.findByTestId('editor-version')).not.toHaveAttribute('data-focus-field');
+});
+
+it('stays on the read view when a link names a field in a read-only session, so no writable form opens', async () => {
+    api.getDetail.mockResolvedValue({ task: { id: 9, title: 'Deliverable', version: 3 }, dependencies: { items: [] } } as unknown as TaskDetail);
+    renderWithProviders(<TaskEditorDrawer taskId={9} open onClose={() => undefined} />,
+        { initialEntries: ['/tasks?task=9&field=brief'], identity: memberIdentity({ access: 'observe' }) });
+    expect(await screen.findByTestId('editor-version')).not.toHaveAttribute('data-focus-field');
+});
+
+it('opens the full form at the named field in an editable session', async () => {
+    api.getDetail.mockResolvedValue({ task: { id: 9, title: 'Deliverable', version: 3 }, dependencies: { items: [] } } as unknown as TaskDetail);
+    renderWithProviders(<TaskEditorDrawer taskId={9} open onClose={() => undefined} />,
+        { initialEntries: ['/tasks?task=9&field=brief'], identity: memberIdentity({ access: 'full' }) });
+    expect(await screen.findByTestId('editor-version')).toHaveAttribute('data-focus-field', 'brief');
 });

@@ -8,6 +8,9 @@ import { discussionService } from '../../services/discussionService';
 import type { TaskComment } from '../../services/discussionService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { useActiveMount } from './useDraftDismissal';
 import { formatDateTime } from '../../utils/formatDate';
@@ -37,6 +40,8 @@ export const TaskDiscussion = ({ taskId, draftKey, disabled, onDirty, onPending 
     const localAuthor = localSession ? identity?.profile ?? null : null;
     const enabled = human || localSession;
     const canWrite = human || localAuthor !== null;
+    // A read-only session reads the discussion and its notification choice but changes neither; the server refuses both.
+    const readOnly = useReadOnly();
     const ownComment = (comment: TaskComment) => comment.principal_id != null
         ? comment.principal_id === identity?.principal?.id : localAuthor !== null && comment.author_profile_id === localAuthor.id;
     const storageKey = draftKey ? `${draftKey}:discussion` : null;
@@ -110,8 +115,12 @@ export const TaskDiscussion = ({ taskId, draftKey, disabled, onDirty, onPending 
                 <p className="whitespace-pre-wrap wrap-break-word text-sm text-content-primary">{comment.deleted ? t('teamwork.commentRemoved') : comment.body}</p>
                 <div className="flex flex-wrap gap-2">
                     {!comment.deleted && ownComment(comment) && <>
-                        <Button type="button" size="sm" variant="ghost" disabled={dirty || disabled} onClick={() => { setEditing(comment); setBody(comment.body); setMentions(comment.mentions); save.reset(); }}>{t('teamwork.edit')}</Button>
-                        <Button type="button" size="sm" variant="ghost" disabled={dirty || disabled} onClick={() => save.mutate(comment)}>{t('teamwork.remove')}</Button>
+                        <DisabledControl reason={readOnly.reason} disabled={dirty || disabled}>
+                            {props => <Button {...props} type="button" size="sm" variant="ghost" onClick={() => { setEditing(comment); setBody(comment.body); setMentions(comment.mentions); save.reset(); }}>{t('teamwork.edit')}</Button>}
+                        </DisabledControl>
+                        <DisabledControl reason={readOnly.reason} disabled={dirty || disabled}>
+                            {props => <Button {...props} type="button" size="sm" variant="ghost" onClick={() => save.mutate(comment)}>{t('teamwork.remove')}</Button>}
+                        </DisabledControl>
                     </>}
                     <Button type="button" size="sm" variant="ghost" onClick={() => setHistoryId(historyId === comment.id ? null : comment.id)}>{t('domain.history')}</Button>
                 </div>
@@ -126,9 +135,12 @@ export const TaskDiscussion = ({ taskId, draftKey, disabled, onDirty, onPending 
             {!canWrite && <p className="text-sm text-content-secondary">{t('teamwork.chooseProfileToComment')}</p>}
             {canWrite && <>
             <label className="field-lbl" htmlFor={`${id}-body`}>{t(editing ? 'teamwork.editComment' : 'teamwork.newComment')}</label>
-            <textarea id={`${id}-body`} className="input min-h-24 w-full" value={body} maxLength={12000} disabled={disabled || pending || uncertain} onChange={event => { setBody(event.target.value); setMessage(''); }} />
+            <textarea id={`${id}-body`} className="input min-h-24 w-full" value={body} maxLength={12000} disabled={disabled || pending || uncertain || readOnly.readOnly}
+                aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} onChange={event => { setBody(event.target.value); setMessage(''); }} />
             <label className="field-lbl" htmlFor={`${id}-mentions`}>{t('teamwork.mention')}</label>
-            <input id={`${id}-mentions`} className="input w-full" value={mentionSearch} maxLength={200} disabled={disabled || pending} onChange={event => setMentionSearch(event.target.value)} />
+            {readOnly.reason && <DisabledReason id={`${id}-read-only`} reason={readOnly.reason} />}
+            <input id={`${id}-mentions`} className="input w-full" value={mentionSearch} maxLength={200} disabled={disabled || pending || readOnly.readOnly}
+                aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} onChange={event => setMentionSearch(event.target.value)} />
             {mentionSearch && options.isLoading && <p role="status">{t('common.loading')}</p>}
             {mentionSearch && options.isSuccess && options.data.items.length === 0 && <p className="text-sm text-content-secondary">{t('teamwork.noResults')}</p>}
             {options.isError && <QueryErrorState error={options.error} fallback={t('teamwork.loadFailed')} onRetry={() => void options.refetch()} />}
@@ -151,13 +163,17 @@ export const TaskDiscussion = ({ taskId, draftKey, disabled, onDirty, onPending 
             {save.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(save.error, t('teamwork.saveFailed'))} <Button type="button" size="sm" variant="ghost" onClick={() => void comments.refetch()}>{t('teamwork.reloadComments')}</Button></p>}
             {message && <p role="status" className="text-sm text-content-secondary">{message}</p>}
             <div className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" disabled={disabled || pending || uncertain || !body.trim()} isLoading={save.isPending} onClick={() => save.mutate(undefined)}>{t(editing ? 'teamwork.saveComment' : 'teamwork.postComment')}</Button>
+                <DisabledControl reason={readOnly.reason} disabled={disabled || pending || uncertain || !body.trim()}>
+                    {props => <Button {...props} type="button" size="sm" isLoading={save.isPending} onClick={() => save.mutate(undefined)}>{t(editing ? 'teamwork.saveComment' : 'teamwork.postComment')}</Button>}
+                </DisabledControl>
                 {dirty && <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => { setEditing(undefined); setBody(''); setMentions([]); setUncertain(false); setWriteId(undefined); save.reset(); }}>{t('teamwork.discardComment')}</Button>}
             </div>
             {subscription.isLoading && <p role="status">{t('common.loading')}</p>}
             {subscription.isError && <QueryErrorState error={subscription.error} fallback={t('teamwork.loadFailed')} onRetry={() => void subscription.refetch()} />}
-            {subscription.data && <fieldset disabled={pending || disabled} className="space-y-2">
+            {subscription.data && <fieldset disabled={pending || disabled || readOnly.readOnly} className="space-y-2"
+                aria-describedby={readOnly.reason ? `${id}-subscription-read-only` : undefined} title={readOnly.reason ?? undefined}>
                 <legend className="text-sm font-medium">{t('teamwork.notifications')}</legend>
+                {readOnly.reason && <DisabledReason id={`${id}-subscription-read-only`} reason={readOnly.reason} />}
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={subscription.data.enabled} onChange={event => subscribe.mutate({ enabled: event.target.checked })} />{t('teamwork.subscribe')}</label>
                 {subscription.data.enabled && ['discussion', 'mention', 'review', 'block'].map(kind => <label key={kind} className="inline-flex items-center gap-2 pr-4 text-sm"><input type="checkbox" checked={subscription.data!.events.includes(kind)} onChange={event => subscribe.mutate({ enabled: true, events: event.target.checked ? [...subscription.data!.events, kind] : subscription.data!.events.filter(value => value !== kind) })} />{t(`teamwork.event_${kind}`)}</label>)}
             </fieldset>}

@@ -3,6 +3,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pencil } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { OverflowMenu } from '../ui';
 import { formatDate } from '../../utils/formatDate';
 import { formatPortfolioOwnerLabel } from '../../utils/teamMemberLabels';
@@ -42,6 +44,7 @@ export const InitiativeGroupHeader = ({
 }) => {
     const { t } = useTranslation();
     const generatedId = useId();
+    const readOnlyReason = useReadOnly().reason;
     const nameId = headingId ?? generatedId;
     const name = initiative ? initiative.name : t('surfaces.projectsPage.noInitiative');
     const Name = headingLevel === 3 ? 'h3' : 'span';
@@ -77,17 +80,19 @@ export const InitiativeGroupHeader = ({
             {initiative && (onEdit || onDelete) && (
                 <div className="projects-group-actions">
                     {onEdit && (
-                        <Button variant="ghost" size="sm" onClick={onEdit}
-                            aria-label={t('surfaces.projectsPage.editInitiativeNamed', { name: initiative.name })}>
-                            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
-                            {t('surfaces.projectsPage.edit')}
-                        </Button>
+                        <DisabledControl reason={readOnlyReason}>
+                            {props => <Button {...props} variant="ghost" size="sm" onClick={onEdit}
+                                aria-label={t('surfaces.projectsPage.editInitiativeNamed', { name: initiative.name })}>
+                                <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
+                                {t('surfaces.projectsPage.edit')}
+                            </Button>}
+                        </DisabledControl>
                     )}
                     {onDelete && (
                         <OverflowMenu
                             label={t('surfaces.projectsPage.initiativeActions', { name: initiative.name })}
                             alwaysMenu
-                            items={[{ label: t('surfaces.projectsPage.delete'), tone: 'danger', onSelect: onDelete }]}
+                            items={[{ label: t('surfaces.projectsPage.delete'), tone: 'danger', onSelect: onDelete, disabledReason: readOnlyReason }]}
                         />
                     )}
                 </div>

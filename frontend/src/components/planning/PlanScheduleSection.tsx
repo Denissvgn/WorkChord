@@ -146,7 +146,8 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}
         {/* Closing a finished iteration changes shared capacity: the shown result is out of date until calculated again. */}
         <CapacityIssueList issues={refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? [])}
-            onIterationClosed={name => { setClosedIteration(name); setRefusedIssues([]); setPreview(null); setError(null); }} />
+            onIterationClosed={name => { setClosedIteration(name); setRefusedIssues([]); setPreview(null); setError(null); }}
+            readOnlyReason={readOnly.reason} />
         {closedIteration && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.closedFinished', { name: closedIteration })}</p>}
         {applied && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.applied')}</p>}
         {showResult && <>

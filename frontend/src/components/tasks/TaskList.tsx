@@ -529,11 +529,12 @@ export const TaskList = ({
                         fallback={onCreateTask
                             ? { label: t('emptyStates.tasks.action'), onClick: onCreateTask }
                             : { label: t('firstRun.steps.tasks.title'), to: scopeLink(firstRunPlanHref('work')) }}
+                        disabledReason={readOnlyReason}
                     />
                 )
             )}
 
-            {(editingTask || addingChildTo) && <GuardedTaskDrawer
+            {(editingTask || addingChildTo) && !readOnly && <GuardedTaskDrawer
                 key={editingTask?.id ?? `child-${addingChildTo}`}
                 title={editingTask ? t('tasks.editTask') : t('tasks.addSubtask')}
                 closeLabel={t('actions.close')}
@@ -781,6 +782,7 @@ const TaskItemContent = ({ task, level, ctx, dragHandleProps, dragging = false }
                         label: t('tasks.editTask'),
                         icon: <Edit className="h-4 w-4" aria-hidden="true" />,
                         onSelect: () => ctx.onOpen(task),
+                        disabledReason: ctx.readOnlyReason,
                     },
                     {
                         label: t('tasks.addSubtask'),

@@ -10,6 +10,7 @@ import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import { expectPageChrome } from '../test/pageChrome';
 import { createTestQueryClient, renderWithProviders } from '../test/renderWithProviders';
 import ProjectsPage from './ProjectsPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 const projectServiceMock = vi.hoisted(() => ({
     getAll: vi.fn(),
@@ -165,6 +166,50 @@ describe('ProjectsPage', () => {
         expect(screen.getAllByTestId('page-toolbar')).toHaveLength(1);
         expect(screen.queryByText('Initiatives', { selector: 'strong' })).not.toBeInTheDocument();
         expect(document.querySelector('details')).toBeNull();
+    });
+
+    it('keeps creating and editing projects and initiatives off in a read-only session, and says why', async () => {
+        const READ_ONLY = 'This session is read-only.';
+        const undated = { ...project, start_date: null, target_date: null, initiative_id: 10, initiative: launchInitiative };
+        projectServiceMock.getAll.mockResolvedValue([undated]);
+        projectServiceMock.getInitiatives.mockResolvedValue([launchInitiative]);
+        projectServiceMock.getRoadmapMilestones.mockResolvedValue({ items: [], next_cursor: null });
+        const { user } = renderWithProviders(<><ProjectsPage /><LocationProbe /></>, { initialEntries: ['/projects'], identity: memberIdentity({ access: 'observe' }) });
+        await screen.findByRole('link', { name: 'Atlas' });
+        const header = screen.getByTestId('page-header');
+        for (const name of ['New project', 'New initiative']) {
+            const button = within(header).getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        const editInitiative = screen.getByRole('button', { name: 'Edit initiative Launch program' });
+        expect(editInitiative).toBeDisabled();
+        expect(editInitiative).toHaveAccessibleDescription(READ_ONLY);
+        await user.click(screen.getByRole('button', { name: 'Actions for Atlas' }));
+        expect(screen.getByRole('menuitem', { name: 'Open project' })).not.toHaveAttribute('aria-disabled');
+        const edit = screen.getByRole('menuitem', { name: 'Edit' });
+        expect(edit).toHaveAttribute('aria-disabled', 'true');
+        expect(edit).toHaveAccessibleDescription(READ_ONLY);
+        await user.keyboard('{Escape}');
+
+        await user.click(screen.getByRole('button', { name: 'Roadmap' }));
+        const timeline = await screen.findByRole('region', { name: 'Portfolio timeline, horizontal scroll' });
+        for (const name of ['Set dates', 'Add milestone']) {
+            const button = within(timeline).getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        await user.click(within(timeline).getByRole('button', { name: 'Set dates' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('keeps the same actions open in an editable session', async () => {
+        renderWithProviders(<ProjectsPage />, { initialEntries: ['/projects'], identity: memberIdentity({ access: 'full' }) });
+        await screen.findByRole('link', { name: 'Atlas' });
+        const header = screen.getByTestId('page-header');
+        expect(within(header).getByRole('button', { name: 'New project' })).toBeEnabled();
+        expect(within(header).getByRole('button', { name: 'New initiative' })).toBeEnabled();
+        expect(screen.queryByText('This session is read-only.')).not.toBeInTheDocument();
     });
 
     it.each(['/projects', '/projects?view=roadmap'])('builds %s from the shared page parts', async path => {

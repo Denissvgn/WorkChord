@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import ProjectDetailPage from './ProjectDetailPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 import { Button } from '../components/common/Button';
 const services = vi.hoisted(() => ({
@@ -173,4 +174,62 @@ it('keeps related data failures in the retry state', async () => {
     renderPage();
     expect(await screen.findByText('Summary unavailable')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
+
+describe('Project detail in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const renderAs = (access: 'observe' | 'full', search = '') => renderWithProviders(
+        <><Location /><Routes><Route path="/projects/:projectId" element={<ProjectDetailPage />} /></Routes></>,
+        { initialEntries: [`/projects/1${search}`], identity: memberIdentity({ access, projects: { '1': 'editor' } }) });
+    const expectOff = (button: HTMLElement) => {
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(READ_ONLY);
+    };
+    const milestone = { id: 4, project_id: 1, name: 'Beta', description: null, target_date: null, status: 'planned', completed_at: null, sort_order: 0 };
+
+    it('reads the project but turns off every header and summary action, saying why', async () => {
+        services.project.getMilestones.mockResolvedValue([milestone]);
+        const { user } = renderAs('observe');
+        const header = await screen.findByTestId('page-header');
+        expect(within(header).getByText(READ_ONLY, { selector: 'p' })).toBeVisible();
+        expectOff(within(header).getByRole('button', { name: 'Post update' }));
+        expectOff(within(header).getByRole('button', { name: 'Edit' }));
+        expectOff(within(header).getByRole('button', { name: /^Edit Status:/ }));
+        expectOff(within(header).getByRole('button', { name: /^Edit Dates:/ }));
+        await user.click(within(header).getByRole('button', { name: 'More actions' }));
+        const remove = screen.getByRole('menuitem', { name: 'Delete project' });
+        expect(remove).toHaveAttribute('aria-disabled', 'true');
+        expect(remove).toHaveAccessibleDescription(READ_ONLY);
+        await user.keyboard('{Escape}');
+        expectOff(await screen.findByRole('button', { name: 'Post first update' }));
+        expectOff(screen.getByRole('button', { name: 'New milestone' }));
+        expect(await screen.findByText('Beta')).toBeVisible();
+        for (const name of [/Move Beta up|Move milestone Beta up/, 'Complete', 'Delete']) {
+            expect(screen.getAllByRole('button', { name }).at(-1)).toBeDisabled();
+        }
+        await user.click(screen.getByRole('tab', { name: 'Tasks' }));
+        expectOff(await screen.findByRole('button', { name: 'New task' }));
+        expectOff(screen.getByRole('button', { name: 'Create task' }));
+        await user.click(screen.getByRole('tab', { name: 'Releases' }));
+        expectOff(await screen.findByRole('button', { name: 'New release' }));
+        expect(services.project.update).not.toHaveBeenCalled();
+    });
+
+    it.each(['?action=edit', '?action=add-milestone'])('opens no form from the %s link', async search => {
+        renderAs('observe', search);
+        await screen.findByTestId('page-header');
+        await waitFor(() => expect(screen.getByTestId('location')).not.toHaveTextContent('action='));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('leaves the same actions open in an editable session', async () => {
+        const { user } = renderAs('full');
+        const header = await screen.findByTestId('page-header');
+        expect(within(header).getByRole('button', { name: 'Post update' })).toBeEnabled();
+        expect(within(header).getByRole('button', { name: /^Edit Status:/ })).toBeEnabled();
+        expect(await screen.findByRole('button', { name: 'New milestone' })).toBeEnabled();
+        await user.click(screen.getByRole('tab', { name: 'Tasks' }));
+        expect(await screen.findByRole('button', { name: 'New task' })).toBeEnabled();
+        expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
+    });
 });

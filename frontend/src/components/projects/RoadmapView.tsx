@@ -13,6 +13,8 @@ import {
 import { Map as MapIcon, Plus } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { LiveWindowStatus } from '../feedback/LiveWindowStatus';
 import { QueryStaleState } from '../feedback/QueryState';
 import { InlineEmptyState } from '../ui';
@@ -265,17 +267,21 @@ const GRID_COLUMNS = { gridTemplateColumns: 'var(--roadmap-project-rail-width) 1
 /** The two ways to date a project from the timeline: its own dates, or a milestone. */
 const DatingActions = ({ row, onAddMilestone }: { row: RoadmapRow; onAddMilestone: (project: Project) => void }) => {
     const { t } = useTranslation();
+    // A read-only session sees both actions off with the reason.
+    const readOnlyReason = useReadOnly().reason;
     // Dates drawn from milestones are proposed as the project's own.
     const proposed = row.spanSource === 'milestones' && row.startDate && row.endDate
         ? { start: formatInputDate(row.startDate), target: formatInputDate(row.endDate) }
         : undefined;
     return (
         <>
-            <SetDatesPopover project={row.project} proposed={proposed} />
-            <Button variant="ghost" size="sm" onClick={() => onAddMilestone(row.project)}>
-                <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                {t('surfaces.projectsPage.addMilestone')}
-            </Button>
+            <SetDatesPopover project={row.project} proposed={proposed} readOnlyReason={readOnlyReason} />
+            <DisabledControl reason={readOnlyReason}>
+                {props => <Button {...props} variant="ghost" size="sm" onClick={() => onAddMilestone(row.project)}>
+                    <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                    {t('surfaces.projectsPage.addMilestone')}
+                </Button>}
+            </DisabledControl>
         </>
     );
 };

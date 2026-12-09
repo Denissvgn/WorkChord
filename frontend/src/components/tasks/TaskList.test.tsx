@@ -693,7 +693,7 @@ describe('TaskList in a read-only session', () => {
         hover(rowOf('Task 1'));
         await user.click(screen.getByRole('button', { name: 'Actions for Task 1' }));
 
-        for (const name of ['Add subtask', 'Delete']) {
+        for (const name of ['Edit task', 'Add subtask', 'Delete']) {
             const item = screen.getByRole('menuitem', { name });
             expect(item).toHaveAttribute('aria-disabled', 'true');
             expect(item).toHaveAccessibleDescription(READ_ONLY);

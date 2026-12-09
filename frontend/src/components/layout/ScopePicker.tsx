@@ -20,6 +20,8 @@ export interface ScopePickerOption {
     /** Actions run when chosen and are not a value of the picker. */
     action?: boolean;
     selected?: boolean;
+    /** Why this action cannot run here, such as a read-only session: the option stays listed, says it, and does nothing. */
+    disabledReason?: string | null;
 }
 
 interface ScopePickerProps {
@@ -98,6 +100,7 @@ export const ScopePicker = ({
     };
 
     const choose = (option: ScopePickerOption) => {
+        if (option.disabledReason) return;
         closeList();
         onChoose(option);
     };
@@ -230,7 +233,9 @@ export const ScopePicker = ({
                                     role="option"
                                     tabIndex={-1}
                                     aria-selected={option.selected === true}
-                                    className={clsx('scope-picker-option', option.action && 'scope-picker-action')}
+                                    aria-disabled={option.disabledReason ? true : undefined}
+                                    title={option.disabledReason ?? undefined}
+                                    className={clsx('scope-picker-option', option.action && 'scope-picker-action', option.disabledReason && 'cursor-not-allowed opacity-60')}
                                     data-active={option.key === activeKey || undefined}
                                     data-selected={option.selected || undefined}
                                     onMouseEnter={() => setActiveKey(option.key)}
@@ -240,7 +245,7 @@ export const ScopePicker = ({
                                         <>
                                             <span className="scope-picker-option-label">{option.label}</span>
                                             {option.marker && <span className="scope-picker-marker">{option.marker}</span>}
-                                            {option.detail && <span className="scope-picker-detail">{option.detail}</span>}
+                                            {(option.disabledReason ?? option.detail) && <span className="scope-picker-detail">{option.disabledReason ?? option.detail}</span>}
                                         </>
                                     )}
                                 </Button>

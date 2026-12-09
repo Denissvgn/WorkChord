@@ -122,7 +122,8 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
             <div className="p-5"><TeamForm iterationId={iteration.id} initialData={editing} onStateChange={setFormState}
                 onCancel={() => setEditing(null)} onSuccess={() => { setEditing(null); void refreshCapacity(client); }} /></div>
         </SlideOverDrawer>}
-        {connecting && <SlideOverDrawer open title={t('teamPage.connectAgent')} onClose={closeConnect}>
+        {/* A link (?connect=1) does not open the drawer in a read-only session; Plan says why under its header. */}
+        {connecting && !readOnly.readOnly && <SlideOverDrawer open title={t('teamPage.connectAgent')} onClose={closeConnect}>
             <div className="p-5"><ConnectAgentSteps showTitle={false} origin={{ project: iteration.project?.name, iteration: iteration.name }} /></div>
         </SlideOverDrawer>}
         {importing && <ImportTeamModal iterationId={iteration.id} onClose={() => setImporting(false)} onSuccess={() => { setImporting(false); void refreshCapacity(client); }} />}

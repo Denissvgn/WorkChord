@@ -1772,6 +1772,14 @@ describe('Plan in a read-only session', () => {
         expect(screen.queryByText(READ_ONLY)).not.toBeInTheDocument();
     });
 
+    it.each([[observer, false], [editor, true]] as const)('opens the Connect an agent drawer from a link only in an editable session (%#)', async (identity, opens) => {
+        capacityWorkspace([capacityRow(1, 'human')]);
+        renderAs('/plan?step=team&project=1&iteration=1&connect=1', identity);
+        await screen.findByRole('button', { name: 'Add capacity' });
+        if (opens) expect(await screen.findByRole('dialog', { name: 'Connect an agent' })).toBeInTheDocument();
+        else expect(screen.queryByRole('dialog', { name: 'Connect an agent' })).not.toBeInTheDocument();
+    });
+
     it('gives the reason in Russian', async () => {
         await changeAppLanguage('ru');
         try {

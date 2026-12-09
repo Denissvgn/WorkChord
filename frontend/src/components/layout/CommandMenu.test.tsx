@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { CommandMenu, RECENT_COMMANDS_STORAGE_KEY } from './CommandMenu';
+import { memberIdentity } from '../../test/identityFixtures';
 import { SINGLE_KEY_SHORTCUTS_STORAGE_KEY } from '../../utils/singleKeyShortcutPreference';
 import { useWorkScope } from '../../features/scope/useWorkScope';
 import { useScopeStore } from '../../features/scope/scopeStore';
@@ -170,6 +171,29 @@ describe('CommandMenu', () => {
 
         await user.keyboard('f');
         expect(screen.getByTestId('command-location')).toHaveTextContent('/tasks?panel=filters');
+    });
+
+    it('keeps Create a task off with the reason in a read-only session, by click and by N', async () => {
+        const { user } = renderWithProviders(<><CommandMenu /><LocationProbe /></>,
+            { initialEntries: ['/tasks'], identity: memberIdentity({ access: 'observe' }) });
+        await user.keyboard('{Control>}k{/Control}');
+        const dialog = screen.getByRole('dialog', { name: 'Command menu' });
+        const newTask = within(dialog).getByRole('option', { name: /Create a task/ });
+        expect(newTask).toHaveAttribute('aria-disabled', 'true');
+        expect(newTask).toHaveTextContent('This session is read-only.');
+        await user.click(newTask);
+        expect(screen.getByRole('dialog', { name: 'Command menu' })).toBeInTheDocument();
+        expect(screen.getByTestId('command-location')).not.toHaveTextContent('create=1');
+        await user.keyboard('{Escape}');
+        await user.keyboard('n');
+        expect(screen.getByTestId('command-location')).not.toHaveTextContent('create=1');
+    });
+
+    it('runs Create a task by N in an editable session', async () => {
+        const { user } = renderWithProviders(<><CommandMenu /><LocationProbe /></>,
+            { initialEntries: ['/tasks'], identity: memberIdentity({ access: 'full' }) });
+        await user.keyboard('n');
+        expect(screen.getByTestId('command-location')).toHaveTextContent('create=1');
     });
 
     it('runs task shortcuts after an explicit stored opt-in', async () => {

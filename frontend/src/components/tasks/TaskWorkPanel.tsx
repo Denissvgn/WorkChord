@@ -16,6 +16,9 @@ import { RefusalNextStepNote } from './RefusalNextStepNote';
 import { TaskRecordProvenance } from './TaskRecordProvenance';
 import { TaskRecordAcceptance } from './TaskRecordAcceptance';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { Input } from '../common/Input';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { TaskReviewer } from './TaskReviewer';
@@ -203,6 +206,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const run = (operation: 'progress' | 'command' | 'accept' | 'reject') => { onPending(true); command.mutate(operation); };
     const pending = command.isPending;
     const pairedObserver = useIdentity()?.identity?.access === 'observe';
+    // A read-only session sees progress, actions and review, but records none of them; the reason is said once here.
+    const readOnly = useReadOnly();
     const canReview = actions.data?.actions.find(item => item.action === 'review')?.allowed;
     const canAccept = actions.data?.actions.find(item => item.action === 'accept_review')?.allowed;
     const acceptAction = actions.data?.actions.find(item => item.action === 'accept_review');
@@ -211,6 +216,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     // Each server blocker is its own sentence under Accept, so it ends with a full stop whatever the server sent.
     const acceptBlockerSentences = acceptAction?.blockers.map(blocker => asSentence(blocker.message)).filter(Boolean) ?? [];
     const acceptMissing = [
+        readOnly.reason,
         disabled && t('domain.acceptFinishEditing'),
         pending && t('domain.acceptSaving'),
         actions.isLoading && t('domain.acceptLoading'),
@@ -245,6 +251,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const available = actions.data?.actions.filter(item => item.allowed && manualActions.includes(item.action)) ?? [];
     return <section className="space-y-4 border-t border-border pt-4" aria-labelledby={`${id}-heading`}>
         <h3 id={`${id}-heading`} className="text-base font-semibold text-content-primary">{t('domain.workAndReview')}</h3>
+        <DisabledReason id={`${id}-read-only`} reason={readOnly.reason} />
         {task.canceled_at && <p className="text-sm text-content-secondary">{t('domain.canceled')}: {task.canceled_reason}</p>}
         {task.blocked_reason && <p className="text-sm text-feedback-warning-foreground">{t('domain.blocked')}: {task.blocked_reason}</p>}
         <TaskReviewer task={task} />
@@ -253,7 +260,9 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         <TaskEvidenceHistory task={task} />
         {submitBlocked && <div role="alert" className="space-y-2 text-sm text-feedback-warning-foreground">
             <p>{t('domain.submitNeedsCriterion')}</p>
-            {onEditBrief && <Button type="button" size="sm" variant="secondary" disabled={disabled} onClick={onEditBrief}>{t('taskView.editBrief')}</Button>}
+            {onEditBrief && <DisabledControl reason={readOnly.reason} disabled={disabled}>
+                {props => <Button {...props} type="button" size="sm" variant="secondary" onClick={onEditBrief}>{t('taskView.editBrief')}</Button>}
+            </DisabledControl>}
         </div>}
         {actions.isLoading && <QueryLoadingState className="min-h-12" />}
         {actions.isError && <QueryErrorState error={actions.error} fallback={t('domain.actionsFailed')} onRetry={() => void actions.refetch()} />}
@@ -269,7 +278,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <Button type="button" size="sm" variant="secondary" disabled={pending}
                 onClick={() => { setDraftVersion(task.version); setBase(initial); }}>{t('taskEditor.keepDraftWithCurrentVersion')}</Button>
         </div>}
-        {task.brief && <fieldset disabled={disabled || pending || reason.length > 0 || Boolean(task.canceled_at) || task.status === 'closed'} className="space-y-3">
+        {task.brief && <fieldset disabled={readOnly.readOnly || disabled || pending || reason.length > 0 || Boolean(task.canceled_at) || task.status === 'closed'} className="space-y-3"
+            aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} title={readOnly.reason ?? undefined}>
             <legend className="mb-2 font-medium text-content-primary">{t('domain.progress')}</legend>
             <p className="text-sm text-content-secondary">{t('domain.progressHelp')}{acceptanceNote && ` ${acceptanceNote}`}</p>
             {criteria.length === 0 && <p className="text-sm text-content-secondary">{t('domain.noCriteria')}</p>}
@@ -289,7 +299,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <span className="text-content-secondary">{t('domain.progressDraft')}</span>
             <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => { setCriteria(initial); setReason(''); setDraftVersion(task.version); setBase(initial); }}>{t('domain.discardProgress')}</Button>
         </div>}
-        <fieldset disabled={disabled || pending || criteriaDirty || staleDraft || actions.isError || actions.isLoading} className="space-y-3">
+        <fieldset disabled={readOnly.readOnly || disabled || pending || criteriaDirty || staleDraft || actions.isError || actions.isLoading} className="space-y-3"
+            aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} title={readOnly.reason ?? undefined}>
             {task.status !== 'resolved' && <Input label={t('domain.reason')} required value={reason} maxLength={2000} onChange={event => setReason(event.target.value)} />}
             {available.length > 0 ? <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-0 flex-1">

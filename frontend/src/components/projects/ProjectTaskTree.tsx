@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { TaskEditorDrawer } from '../tasks/TaskEditorDrawer';
 import i18n from '../../i18n/i18n';
 import type { Task } from '../../types/task';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { TaskRow } from '../tasks/TaskRow';
 import { TaskSelectionBar } from '../tasks/TaskSelectionBar';
 import { taskStateChip } from '../tasks/taskStateChip';
@@ -65,6 +66,7 @@ export const ProjectTaskTree = ({ sections, dependencyTasks }: ProjectTaskTreePr
     const order = useMemo(() => leaves.map(task => task.id), [leaves]);
     const iterationOf = useCallback((id: number) => taskMap.get(id)?.iteration_id, [taskMap]);
     const selection = useTaskSelection({ selectableIds, order, iterationOf });
+    const readOnly = useReadOnly();
     const selectedTasks = useMemo(() => leaves.filter(task => selection.selectedIds.has(task.id)), [leaves, selection.selectedIds]);
     const scopeIterationId = selectedTasks[0]?.iteration_id ?? null;
 
@@ -123,6 +125,7 @@ export const ProjectTaskTree = ({ sections, dependencyTasks }: ProjectTaskTreePr
                                         selected={selection.selectedIds.has(task.id)}
                                         onToggleSelect={canPick ? ({ shiftKey }) => selection.toggle(task.id, shiftKey) : undefined}
                                         selectDisabledReason={canPick && !selection.canAdd(task.id) ? t('taskList.selectOneIteration') : undefined}
+                                        readOnlyReason={readOnly.reason}
                                     />
                                 </li>
                             );

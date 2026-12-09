@@ -246,3 +246,64 @@ describe('account menu', () => {
         expect(screen.queryByRole('dialog', { name: 'Account and access' })).not.toBeInTheDocument();
     });
 });
+
+describe('account menu in a read-only session', () => {
+    const READ_ONLY = 'This session is read-only.';
+    const owner = (access: 'observe' | 'full') => ({
+        mode: 'managed', authenticated: true, configured: true, principal: { id: 1, kind: 'human', display_name: 'Olga Owner' },
+        profile: null, workspace_role: 'owner', projects: {}, csrf_token: 'csrf', admin: access === 'full', access,
+    });
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        sessionStorage.clear();
+        team.getProfiles.mockResolvedValue([
+            { id: 3, display_name: 'Ada', profile_kind: 'human' },
+            { id: 4, display_name: 'Grace', profile_kind: 'human' },
+        ]);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('keeps choosing a local profile and adding oneself off with the reason', async () => {
+        service.get.mockResolvedValue({ ...localWorkspace, access: 'observe' });
+        const { user } = renderLocalMenu();
+        const menu = await openMenu(user);
+
+        expect(within(menu).getByText(READ_ONLY, { selector: 'p' })).toBeVisible();
+        expect(within(menu).getByLabelText('Person profile')).toBeDisabled();
+        for (const name of ['Work as this person', 'Add me', 'Stop working as Ada']) {
+            const button = within(menu).getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        await user.click(within(menu).getByRole('button', { name: 'Stop working as Ada' }));
+        expect(service.chooseLocalProfile).not.toHaveBeenCalled();
+    });
+
+    it('keeps linking a profile and bringing guest work off for an owner reading through a read-only session; signing out stays', async () => {
+        service.get.mockResolvedValue(owner('observe'));
+        const { user } = renderLocalMenu();
+        const menu = await openMenu(user);
+
+        for (const name of ['Link this profile', 'Bring my guest views and shares']) {
+            const button = within(menu).getByRole('button', { name });
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription(READ_ONLY);
+        }
+        expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeEnabled();
+        await user.click(within(menu).getByRole('button', { name: 'Bring my guest views and shares' }));
+        expect(service.transferGuest).not.toHaveBeenCalled();
+    });
+
+    it('leaves the same choices open in an editable session', async () => {
+        service.get.mockResolvedValue(owner('full'));
+        const { user } = renderLocalMenu();
+        const menu = await openMenu(user);
+
+        expect(within(menu).getByRole('button', { name: 'Bring my guest views and shares' })).toBeEnabled();
+        expect(within(menu).queryByText(READ_ONLY)).toBeNull();
+    });
+});

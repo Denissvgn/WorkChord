@@ -81,6 +81,15 @@ describe('CapacityIssueList', () => {
         expect(close).toHaveBeenCalledWith(2, 7);
     });
 
+    it('keeps closing a finished iteration off with the reason it is given', async () => {
+        const { user } = renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: true })} readOnlyReason="This session is read-only." />);
+        const button = screen.getByRole('button', { name: 'Close Harbor delivery' });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription('This session is read-only.');
+        await user.click(button);
+        expect(close).not.toHaveBeenCalled();
+    });
+
     it('names a finished iteration without a close action for a reader who cannot close it', () => {
         renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: false })} />);
         expect(screen.getByText(/All work in Harbor delivery is finished/)).toBeInTheDocument();

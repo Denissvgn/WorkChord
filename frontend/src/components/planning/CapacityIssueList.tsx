@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
 import { iterationService } from '../../services/iterationService';
 import type { CapacityIssue, CapacityIssueIteration } from '../../types/gantt';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
@@ -14,8 +15,10 @@ import { formatDate } from '../../utils/formatDate';
  * the person, the days and the tasks committed on them: a refusal when the schedule adds to them, with what would
  * resolve it, and a note when they predate the schedule and it adds nothing there.
  */
-export const CapacityIssueList = ({ issues, onIterationClosed }: {
+export const CapacityIssueList = ({ issues, onIterationClosed, readOnlyReason }: {
     issues: CapacityIssue[];
+    /** Why this session may close nothing (a read-only session); each close action says it. */
+    readOnlyReason?: string | null;
     /** Called after a finished iteration named here is closed; the shown schedule is then out of date. */
     onIterationClosed?: (name: string) => void;
 }) => {
@@ -61,11 +64,13 @@ export const CapacityIssueList = ({ issues, onIterationClosed }: {
                 {Boolean(issue.hidden_iteration_count) && <p>{t('planSchedule.capacityHidden', { count: issue.hidden_iteration_count })}</p>}
                 {finished.length > 0 && <p>{t('planSchedule.capacityFinished', { iterations: finished.map(row => row.name).join(', ') })}</p>}
                 {closable.length > 0 && <div className="flex flex-wrap items-center gap-2">{closable.map(row =>
-                    <Button key={row.iteration_id} variant="secondary" size="sm" disabled={close.isPending}
-                        isLoading={close.isPending && close.variables?.iteration_id === row.iteration_id}
-                        onClick={() => close.mutate(row)}>
-                        {t('planSchedule.closeFinished', { name: row.name })}
-                    </Button>)}</div>}
+                    <DisabledControl key={row.iteration_id} reason={readOnlyReason} disabled={close.isPending}>
+                        {props => <Button {...props} variant="secondary" size="sm"
+                            isLoading={close.isPending && close.variables?.iteration_id === row.iteration_id}
+                            onClick={() => close.mutate(row)}>
+                            {t('planSchedule.closeFinished', { name: row.name })}
+                        </Button>}
+                    </DisabledControl>)}</div>}
                 {close.isError && close.variables && finished.some(row => row.iteration_id === close.variables?.iteration_id) &&
                     <p role="alert">{getApiErrorStatus(close.error) === 409
                         // The iteration changed after this schedule was calculated: resending the same revision cannot succeed.

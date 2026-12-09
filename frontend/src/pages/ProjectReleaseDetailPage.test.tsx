@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import ProjectReleaseDetailPage from './ProjectReleaseDetailPage';
+import { memberIdentity } from '../test/identityFixtures';
 import { changeAppLanguage } from '../i18n/i18n';
 
 const services = vi.hoisted(() => ({ project: { getById: vi.fn(), getAll: vi.fn() }, release: { getById: vi.fn(), update: vi.fn(), checkMove: vi.fn(), move: vi.fn(), archive: vi.fn() } }));
@@ -254,4 +255,26 @@ it('opens a moved release under the project it now belongs to', async () => {
     services.release.getById.mockResolvedValue({ ...launch, project_id: 3 });
     renderPage('/projects/1/releases/2');
     await waitFor(() => expect(services.project.getById).toHaveBeenCalledWith(3));
+});
+
+it.each([['observe', true], ['full', false]] as const)('in a session with %s access, shipping, editing, moving and archiving are off with the reason: %s', async (access, off) => {
+    const { user } = renderWithProviders(<Routes><Route path="/projects/:projectId/releases/:releaseId" element={<ProjectReleaseDetailPage />} /></Routes>,
+        { initialEntries: ['/projects/1/releases/2'], identity: memberIdentity({ access }) });
+    const ship = await screen.findByRole('button', { name: 'Mark shipped' });
+    const buttons = [ship, ...['Edit', 'Edit linked tasks', 'Move to another project', 'Archive release'].map(name => screen.getByRole('button', { name }))];
+    for (const button of buttons) {
+        if (off) {
+            expect(button).toBeDisabled();
+            expect(button).toHaveAccessibleDescription('This session is read-only.');
+        } else {
+            expect(button).toBeEnabled();
+        }
+    }
+    if (off) {
+        await user.click(ship);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.getByText('This session is read-only.', { selector: 'p' })).toBeVisible();
+    } else {
+        expect(screen.queryByText('This session is read-only.')).not.toBeInTheDocument();
+    }
 });

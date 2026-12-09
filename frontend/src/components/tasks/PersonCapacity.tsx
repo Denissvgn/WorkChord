@@ -8,6 +8,8 @@ import { planStepHref } from '../../features/planningMasters/planningReturn';
 import { calendarService } from '../../services/calendarService';
 import { AnnualCalendarFields } from '../iteration/AnnualCalendarFields';
 import { Button } from '../common/Button';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { QueryErrorState } from '../feedback/QueryState';
 import { getApiErrorMessage } from '../../utils/apiError';
 
@@ -40,6 +42,8 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
     const [absenceEnd, setAbsenceEnd] = useState('');
     const [editing, setEditing] = useState<Absence | null>(null);
     const [saved, setSaved] = useState<string | null>(null);
+    // A read-only session reads the availability but changes neither the calendar nor an absence.
+    const readOnly = useReadOnly();
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
     const capacity = useQuery({ queryKey: ['profile-capacity', profileId, start, end], enabled: expanded && Boolean(start && end),
         queryFn: async () => (await api.get<Capacity>(`/team-member-profiles/${profileId}/capacity`, { params: { start, end } })).data });
@@ -96,7 +100,9 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
             {(availability.isLoading || calendars.isLoading) && <p role="status">{t('common.loading')}</p>}
             {availability.isError && <QueryErrorState error={availability.error} fallback={t('teamwork.loadFailed')} onRetry={() => void availability.refetch()} />}
             {calendars.isError && <QueryErrorState error={calendars.error} fallback={t('teamwork.loadFailed')} onRetry={() => void calendars.refetch()} />}
-            {availability.data && <>
+            {availability.data && <fieldset disabled={readOnly.readOnly} className="min-w-0 space-y-3" title={readOnly.reason ?? undefined}
+                aria-describedby={readOnly.reason ? `${id}-read-only` : undefined}>
+                {readOnly.reason && <DisabledReason id={`${id}-read-only`} reason={readOnly.reason} />}
                 {(availability.data.calendar_selection_required || availability.data.allocation_calendar_conflicts.length > 0) && <p className="text-sm text-feedback-warning-foreground">{t(chooseCalendarKey)}</p>}
                 <label className="field-lbl" htmlFor={`${id}-calendar`}>{t(isAgent ? 'teamwork.agentCalendar' : 'teamwork.personCalendar')}</label>
                 <Select id={`${id}-calendar`} className="input w-full" value={calendar || availability.data.calendar_id || ''} disabled={pending} onChange={event => {
@@ -116,7 +122,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
                     <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => absence.mutate(item)}>{t('teamwork.remove')}</Button></li>)}</ul>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm" htmlFor={`${id}-absence-start`}>{t('teamwork.absenceFrom')}<input id={`${id}-absence-start`} type="date" className="input w-full" value={absenceStart} disabled={pending} onChange={event => { setSaved(null); setAbsenceStart(event.target.value); }} /></label><label className="text-sm" htmlFor={`${id}-absence-end`}>{t('teamwork.absenceTo')}<input id={`${id}-absence-end`} type="date" className="input w-full" value={absenceEnd} disabled={pending} onChange={event => { setSaved(null); setAbsenceEnd(event.target.value); }} /></label></div>
                 <Button type="button" size="sm" disabled={!absenceStart || !absenceEnd || absenceEnd < absenceStart || pending} onClick={() => absence.mutate(undefined)}>{t(editing ? 'teamwork.updateAbsence' : 'teamwork.addAbsence')}</Button>
-            </>}
+            </fieldset>}
             {saved && <p role="status" className="text-sm text-content-secondary">{saved}</p>}
             {(absence.isError || selectCalendar.isError) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(absence.error ?? selectCalendar.error, t('teamwork.saveFailed'))}</p>}
         </>}

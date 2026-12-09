@@ -22,6 +22,8 @@ const taskServiceMock = vi.hoisted(() => ({
 }));
 
 vi.mock('../services/ganttService', () => ({ ganttService: ganttServiceMock }));
+const snapshotServiceMock = vi.hoisted(() => ({ list: vi.fn(), restore: vi.fn() }));
+vi.mock('../services/snapshotService', () => ({ snapshotService: snapshotServiceMock }));
 vi.mock('../services/iterationService', () => ({ iterationService: iterationServiceMock }));
 vi.mock('../services/taskService', () => ({ taskService: taskServiceMock }));
 vi.mock('../components/gantt/GanttChart', () => ({
@@ -201,6 +203,20 @@ describe('GanttPage in a read-only session', () => {
         expect(explain).toHaveAccessibleDescription('This session is read-only.');
         await user.click(explain);
         expect(ganttServiceMock.explainSchedule).not.toHaveBeenCalled();
+    });
+
+    it('lists the snapshots but keeps Restore off with the reason', async () => {
+        snapshotServiceMock.list.mockResolvedValue([{ filename: 'before-plan.json', created_at: null, reason: 'Before planning', size_bytes: 10 }]);
+        const { user } = renderWithProviders(<GanttPage />, { identity: memberIdentity({ access: 'observe' }) });
+        await screen.findByText('Gantt chart');
+        await user.click(screen.getByRole('button', { name: i18n.t('actions.moreActions') }));
+        await user.click(screen.getByRole('menuitem', { name: i18n.t('snapshots.open') }));
+        const dialog = await screen.findByRole('dialog', { name: i18n.t('snapshots.title') });
+        expect(await within(dialog).findByText('before-plan.json')).toBeVisible();
+        const restore = within(dialog).getByRole('button', { name: i18n.t('snapshots.restore') });
+        expect(restore).toBeDisabled();
+        expect(restore).toHaveAccessibleDescription('This session is read-only.');
+        expect(snapshotServiceMock.restore).not.toHaveBeenCalled();
     });
 
     it('leaves Try changes open to an editable session', async () => {

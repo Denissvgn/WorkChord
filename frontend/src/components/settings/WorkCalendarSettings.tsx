@@ -17,6 +17,9 @@ import {
     X,
 } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { DisabledReason } from '../common/DisabledReason';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { buttonClassName } from '../common/buttonStyles';
 import { Input } from '../common/Input';
 import { Modal } from '../common/Modal';
@@ -97,7 +100,10 @@ const WorkCalendarSettings = () => {
     const { t, i18n } = useTranslation();
     const [searchParams, setSearchParams] = useSearchParams();
     const requestedYear = searchParams.get('year');
-    const createRequested = searchParams.get('create') === '1';
+    // A read-only session reads the calendars and moves through them; it creates, imports, edits and saves nothing,
+    // and a link that asks for the create form (?create=1) does not open it.
+    const readOnly = useReadOnly();
+    const createRequested = searchParams.get('create') === '1' && !readOnly.readOnly;
     const validYear = requestedYear && /^\d{4}$/.test(requestedYear) && Number(requestedYear) >= 2000 && Number(requestedYear) <= 2100 ? requestedYear : String(new Date().getFullYear());
     const locale = dateFnsLocale(i18n.language);
     const queryClient = useQueryClient();
@@ -335,6 +341,7 @@ const WorkCalendarSettings = () => {
     };
 
     const toggleWeekend = (day: number) => {
+        if (readOnly.readOnly) return;
         editDraft(prev => {
             if (!prev) return prev;
             const exists = prev.weekend_days.includes(day);
@@ -348,7 +355,7 @@ const WorkCalendarSettings = () => {
     };
 
     const addCompanyDay = (dateKey: string) => {
-        if (!dateKey) return;
+        if (!dateKey || readOnly.readOnly) return;
         editDraft(prev => prev ? ({
             ...prev,
             holidays: mergeDate(prev.holidays, dateKey),
@@ -357,6 +364,7 @@ const WorkCalendarSettings = () => {
     };
 
     const removeCompanyDay = (dateKey: string) => {
+        if (readOnly.readOnly) return;
         editDraft(prev => prev ? ({
             ...prev,
             holidays: prev.holidays.filter(day => day !== dateKey),
@@ -364,7 +372,7 @@ const WorkCalendarSettings = () => {
     };
 
     const addShortDay = (dateKey: string) => {
-        if (!dateKey) return;
+        if (!dateKey || readOnly.readOnly) return;
         editDraft(prev => prev && !prev.holidays.includes(dateKey) ? ({
             ...prev,
             short_days: mergeDate(prev.short_days, dateKey),
@@ -372,6 +380,7 @@ const WorkCalendarSettings = () => {
     };
 
     const removeShortDay = (dateKey: string) => {
+        if (readOnly.readOnly) return;
         editDraft(prev => prev ? ({
             ...prev,
             short_days: prev.short_days.filter(day => day !== dateKey),
@@ -384,7 +393,7 @@ const WorkCalendarSettings = () => {
     };
 
     const addManualRange = () => {
-        if (!rangeStart || !rangeEnd || rangeStart > rangeEnd) return;
+        if (!rangeStart || !rangeEnd || rangeStart > rangeEnd || readOnly.readOnly) return;
         const days = eachDayOfInterval({
             start: parseISO(rangeStart),
             end: parseISO(rangeEnd),
@@ -527,10 +536,12 @@ const WorkCalendarSettings = () => {
                             </div>
                             </Modal>
                         ) : (
-                            <Button type="button" onClick={startCreateCalendar}>
-                                <Plus className="w-4 h-4" />
-                                {t('calendar.newCalendar')}
-                            </Button>
+                            <DisabledControl reason={readOnly.reason} showReason>
+                                {props => <Button {...props} type="button" onClick={startCreateCalendar}>
+                                    <Plus className="w-4 h-4" />
+                                    {t('calendar.newCalendar')}
+                                </Button>}
+                            </DisabledControl>
                         )}
                     </div>
                     {(calendarError || Boolean(calendarContext.error)) && <div className="banner warn" style={{marginTop:12}}>{calendarError}</div>}
@@ -614,23 +625,25 @@ const WorkCalendarSettings = () => {
                 </>
             )}
             primaryAction={(
-                <Button
-                    type="button"
-                    onClick={saveSettings}
-                    disabled={!hasUnsavedDays || calendarBusy || !calendarContext.observation || calendarContext.loading}
-                    title={hasUnsavedDays ? undefined : t('calendar.nothingToSave')}
-                    isLoading={updateCalendarMutation.isPending}
-                >
-                    <Save className="h-4 w-4" />
-                    {t('calendar.saveSettings')}
-                </Button>
+                <DisabledControl reason={readOnly.reason} disabled={!hasUnsavedDays || calendarBusy || !calendarContext.observation || calendarContext.loading}>
+                    {props => <Button
+                        type="button"
+                        onClick={saveSettings}
+                        title={hasUnsavedDays ? undefined : t('calendar.nothingToSave')}
+                        {...props}
+                        isLoading={updateCalendarMutation.isPending}
+                    >
+                        <Save className="h-4 w-4" />
+                        {t('calendar.saveSettings')}
+                    </Button>}
+                </DisabledControl>
             )}
             overflowAction={(
                 <OverflowMenu
                     label={t('actions.moreActions')}
                     alwaysMenu
                     items={[
-                        { label: t('calendar.newCalendar'), icon: <Plus className="h-4 w-4" />, onSelect: startCreateCalendar, disabled: calendarBusy },
+                        { label: t('calendar.newCalendar'), icon: <Plus className="h-4 w-4" />, onSelect: startCreateCalendar, disabled: calendarBusy, disabledReason: readOnly.reason },
                         {
                             label: calendars.length <= 1 ? (
                                 <span>
@@ -643,6 +656,7 @@ const WorkCalendarSettings = () => {
                             icon: <Trash2 className="h-4 w-4" aria-hidden="true" />,
                             onSelect: confirmDeleteCalendar,
                             disabled: calendars.length <= 1 || calendarBusy,
+                            disabledReason: readOnly.reason,
                             tone: 'danger',
                         },
                     ]}
@@ -705,6 +719,7 @@ const WorkCalendarSettings = () => {
         >
 
             <fieldset disabled={calendarBusy || calendarContext.loading} className="min-w-0 space-y-4">
+            <DisabledReason reason={readOnly.reason} />
             <section className="wc-content-rail">
                 <div className="card card-pad">
                     <div className="between wrap" style={{marginBottom:16}}>
@@ -741,7 +756,7 @@ const WorkCalendarSettings = () => {
                         </div>
                     </div>
 
-                    <div className="wc-toolbar" style={{marginBottom:16}}>
+                    <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="wc-toolbar m-0 min-w-0 border-0 p-0" style={{marginBottom:16}}>
                         <label className="field" style={{minWidth:150}}>
                             <span className="field-lbl">{t('calendar.country')}</span>
                             <Select
@@ -783,9 +798,9 @@ const WorkCalendarSettings = () => {
                                 }}
                             />
                         </label>
-                    </div>
+                    </fieldset>
 
-                    <div className="field" style={{marginBottom:16}}>
+                    <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="field m-0 min-w-0 border-0 p-0" style={{marginBottom:16}}>
                         <span className="field-lbl">{t('calendar.weekendDays')}</span>
                         <div className="row wrap">
                             {weekdayNames.map((day, index) => (
@@ -799,7 +814,7 @@ const WorkCalendarSettings = () => {
                                 </Button>
                             ))}
                         </div>
-                    </div>
+                    </fieldset>
 
                     {viewMode === 'calendar' ? (
                         <InteractiveCalendar
@@ -826,18 +841,20 @@ const WorkCalendarSettings = () => {
                                 onYearChange={setDraftYear}
                                 onMonthChange={setCalendarMonth}
                             />
-                            <DateList
-                                holidays={selectedYearHolidays}
-                                shortDays={selectedYearShortDays}
-                                locale={locale}
-                                onRemoveHoliday={removeCompanyDay}
-                                onRemoveShortDay={removeShortDay}
-                            />
+                            <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="m-0 min-w-0 border-0 p-0">
+                                <DateList
+                                    holidays={selectedYearHolidays}
+                                    shortDays={selectedYearShortDays}
+                                    locale={locale}
+                                    onRemoveHoliday={removeCompanyDay}
+                                    onRemoveShortDay={removeShortDay}
+                                />
+                            </fieldset>
                         </div>
                     )}
                 </div>
 
-                <div className="wc-panel-stack">
+                <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="wc-panel-stack m-0 min-w-0 border-0 p-0">
                     <section className="card card-pad">
                         <h2 className="row" style={{margin:0, fontSize:14, fontWeight:600}}>
                             <Plus className="h-4 w-4 text-action" />
@@ -911,7 +928,7 @@ const WorkCalendarSettings = () => {
                             )}
                         </div>
                     </section>
-                </div>
+                </fieldset>
             </section>
 
             </fieldset>

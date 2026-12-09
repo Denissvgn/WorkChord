@@ -8,6 +8,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { eachDayOfInterval, format, isSameDay, addDays, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
 import { ChevronRight, ChevronDown, ZoomIn, ZoomOut, Minimize2, Maximize2, Calendar, CalendarOff, CalendarRange, Crosshair, GitBranch, ListFilter, Pin, X, UserX, ChevronsDownUp, ChevronsUpDown, ChevronLeft } from 'lucide-react';
 import { Button } from '../common/Button';
+import { DisabledControl } from '../common/DisabledControl';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { planningIssueTasksHref } from '../../features/planningMasters/planningTaskIssues';
 import { TaskEditDrawer } from './TaskEditDrawer';
 import clsx from 'clsx';
@@ -137,6 +139,7 @@ export const GanttChart = ({
 }: GanttChartProps) => {
     const { t, i18n: activeI18n } = useTranslation();
     const scopeLink = useScopeLink();
+    const readOnlyReason = useReadOnly().reason;
     const [expandedTasks, setExpandedTasks] = useState<Set<number>>(new Set());
     const initialExpansionDone = useRef(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -986,6 +989,11 @@ export const GanttChart = ({
                         <Button className="mt-4" size="sm" variant="secondary" onClick={clearFilters}>
                             {t('surfaces.ganttChart.clearFilters')}
                         </Button>
+                    ) : readOnlyReason ? (
+                        // A link cannot be disabled, so a read-only session gets the same action as a disabled button.
+                        <DisabledControl reason={readOnlyReason} showReason className="mt-4">
+                            {props => <Button {...props} variant="primary" size="sm">{t('gantt.addTask')}</Button>}
+                        </DisabledControl>
                     ) : (
                         <ButtonLink  className="mt-4" to={scopeLink('/tasks?create=1')} variant="primary" size="sm">
                             {t('gantt.addTask')}

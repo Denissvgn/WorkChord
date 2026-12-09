@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../test/renderWithProviders';
 import SettingsPage from './SettingsPage';
+import { memberIdentity } from '../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
 vi.mock('../services/api', () => ({ default: api }));
@@ -55,4 +56,34 @@ it('edits and saves the work calendar from Settings', async () => {
     await waitFor(() => expect(api.put).toHaveBeenCalledWith('/calendars/1', expect.objectContaining({ holidays: expect.arrayContaining([expect.any(String)]) }), expect.anything()));
     expect(await screen.findByText('Calendar settings saved')).toBeInTheDocument();
     expect(screen.queryByText('Team vacations')).not.toBeInTheDocument();
+});
+
+it.each([['observe', true], ['full', false]] as const)('in a session with %s access, calendar changes are off with the reason: %s', async (access, off) => {
+    const calendar = { id: 1, name: 'Workspace', year: 2026, holidays: [], short_days: [], weekend_days: [5, 6], timezone: 'UTC' };
+    api.get.mockImplementation(async (path: string) => path === '/calendars' ? { data: [calendar] } :
+        path.includes('/planning-inputs/calendar/') ? { data: { kind: 'calendar', resource_id: 1, resource: calendar, complete: true, expected_revisions: {} } } : { data: [] });
+    api.put.mockReset();
+    const view = renderWithProviders(<SettingsPage />, { initialEntries: ['/settings?tab=work_calendar&create=1'], identity: memberIdentity({ access }) });
+    const save = await screen.findByRole('button', { name: 'Save calendar changes' });
+    const [day] = await screen.findAllByRole('button', { name: /: working day$/ });
+    const load = screen.getByRole('button', { name: 'Load public holidays' });
+    if (off) {
+        // The create link opens no form, and the calendar is read as it is.
+        expect(screen.queryByRole('dialog', { name: 'New calendar' })).not.toBeInTheDocument();
+        expect(save).toBeDisabled();
+        expect(save).toHaveAccessibleDescription('This session is read-only.');
+        expect(load).toBeDisabled();
+        expect(screen.getAllByText('This session is read-only.').some(element => element.tagName === 'P')).toBe(true);
+        await view.user.click(day);
+        expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'More actions' }));
+        const create = screen.getByRole('menuitem', { name: 'New calendar' });
+        expect(create).toHaveAttribute('aria-disabled', 'true');
+        expect(create).toHaveAccessibleDescription('This session is read-only.');
+        expect(api.put).not.toHaveBeenCalled();
+    } else {
+        expect(await screen.findByRole('dialog', { name: 'New calendar' })).toBeVisible();
+        expect(load).toBeEnabled();
+        expect(screen.queryByText('This session is read-only.')).not.toBeInTheDocument();
+    }
 });

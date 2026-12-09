@@ -24,6 +24,8 @@ import { agentRowValues, useAgentRowFacts } from '../components/tasks/useAgentRo
 import { taskStateChip } from '../components/tasks/taskStateChip';
 import type { TaskStateChip } from '../components/tasks/taskStateChip';
 import { Button } from '../components/common/Button';
+import { DisabledControl } from '../components/common/DisabledControl';
+import { useReadOnly } from '../features/identity/useReadOnly';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
 import { useScopeLink } from '../features/scope/useScopeLink';
 import { QueryErrorState } from '../components/feedback/QueryState';
@@ -44,6 +46,7 @@ const MyWorkPage = () => {
     const local = identity?.mode === 'trusted_local' && !identity.principal;
     const notificationsAvailable = identity?.authenticated === true && identity.principal?.kind === 'human';
     const queues = QUEUES.filter(key => key !== 'inbox' || notificationsAvailable);
+    const readOnly = useReadOnly();
     const { selectedIterationId } = useIterationStore();
     const [params, setParams] = useSearchParams();
     const requestedQueue: Queue | null = queues.includes(params.get('queue') as Queue) ? params.get('queue') as Queue : null;
@@ -190,7 +193,8 @@ const MyWorkPage = () => {
                     menuItems={[{ label: t('taskList.openTask'), onSelect: () => selectTask(task.id) }]}
                     selected={selection.selectedIds.has(task.id)}
                     onToggleSelect={canPick ? ({ shiftKey }) => selection.toggle(task.id, shiftKey) : undefined}
-                    selectDisabledReason={canPick && !selection.canAdd(task.id) ? t('taskList.selectOneIteration') : undefined} />
+                    selectDisabledReason={canPick && !selection.canAdd(task.id) ? t('taskList.selectOneIteration') : undefined}
+                    readOnlyReason={readOnly.reason} />
             </li>;
         })}</ul>}
         {queue !== 'inbox' && stateFilter && items.length === 0 && <p role="status" className="text-sm text-content-secondary">{t(moreToLoad ? 'stoppedWork.noneInStateLoaded' : 'stoppedWork.noneInState', { state: t(`statuses.${stateFilter}`) })}</p>}
@@ -199,14 +203,18 @@ const MyWorkPage = () => {
             <ul className="divide-y divide-border">{inbox.data?.pages.flatMap(page => page.items).map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div className="min-w-0"><Button type="button" className="min-h-9 wrap-break-word text-left font-medium text-action hover:underline" onClick={() => selectTask(item.task_id)} variant="plain">{item.title}</Button>
                     <p className="text-sm text-content-secondary">{t(`teamwork.event_${item.event_type}`)} · {t(item.read ? 'teamwork.read' : 'teamwork.unread')}</p></div>
-                <Button size="sm" variant="ghost" disabled={read.isPending} onClick={() => read.mutate({ id: item.id, value: !item.read })}>{t(item.read ? 'teamwork.markUnread' : 'teamwork.markRead')}</Button>
+                <DisabledControl reason={readOnly.reason} disabled={read.isPending}>
+                    {props => <Button {...props} size="sm" variant="ghost" onClick={() => read.mutate({ id: item.id, value: !item.read })}>{t(item.read ? 'teamwork.markUnread' : 'teamwork.markRead')}</Button>}
+                </DisabledControl>
             </li>)}</ul>
             {inbox.data?.pages.every(page => page.items.length === 0) && <NextStepEmptyState description={t('emptyStates.myWork.inboxBody')} fallback={{ label: t('overview.openTasks'), to: scopeLink('/tasks') }} />}
             <details className="rounded-md border border-border p-3"><summary className="cursor-pointer font-medium">{t('teamwork.deliveryStatus')}</summary>
                 {deliveries.isLoading && <p role="status">{t('common.loading')}</p>}
                 {deliveries.isError && <QueryErrorState error={deliveries.error} fallback={t('teamwork.loadFailed')} onRetry={() => void deliveries.refetch()} />}
                 {deliveries.data?.pages.flatMap(page => page.items).map(item => <div key={item.id} className="flex flex-wrap items-center gap-2 py-2 text-sm"><span>{item.title} · {t(`teamwork.delivery_${item.status}`)} · {item.attempt_count}/{item.max_attempts}</span>
-                    {item.status === 'failed' && <Button size="sm" variant="secondary" disabled={retry.isPending} onClick={() => retry.mutate(item.id)}>{t('teamwork.retry')}</Button>}</div>)}
+                    {item.status === 'failed' && <DisabledControl reason={readOnly.reason} disabled={retry.isPending}>
+                        {props => <Button {...props} size="sm" variant="secondary" onClick={() => retry.mutate(item.id)}>{t('teamwork.retry')}</Button>}
+                    </DisabledControl>}</div>)}
                 {deliveries.hasNextPage && <Button size="sm" variant="ghost" disabled={deliveries.isFetchingNextPage} onClick={() => void deliveries.fetchNextPage()}>{t('teamwork.loadMore')}</Button>}
             </details>
             {/* Iteration notifications (status changes and overdue work) live with the personal inbox. */}
