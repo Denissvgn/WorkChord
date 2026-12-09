@@ -41,7 +41,8 @@ export const AgentAdminSessionBanner = () => {
                 aria-controls={detailId}
                 onClick={() => setExpanded(value => !value)}
             >
-                {t(expanded ? 'adminView.agentSession.hideDetails' : 'adminView.agentSession.showDetails')}
+                {/* One fixed label: aria-expanded says whether the rest is shown, so the status region does not change its words. */}
+                {t('adminView.agentSession.showDetails')}
             </Button>
         </div>
     );

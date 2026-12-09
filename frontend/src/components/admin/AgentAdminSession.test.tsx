@@ -62,7 +62,12 @@ describe('an agent read-only admin session in the browser', () => {
         expect(banner).toHaveTextContent('the server turns away every change');
         await user.click(details);
         expect(banner).toHaveAttribute('data-expanded', 'true');
-        expect(within(banner).getByRole('button', { name: copy.hideDetails })).toHaveAttribute('aria-expanded', 'true');
+        // The control keeps its words; only aria-expanded changes, so the status region is not re-announced.
+        expect(details).toHaveAttribute('aria-expanded', 'true');
+        expect(details).toHaveTextContent(copy.showDetails);
+        await user.click(details);
+        expect(details).toHaveAttribute('aria-expanded', 'false');
+        expect(details).toHaveTextContent(copy.showDetails);
 
         // The control only shows below 640px; there the folded text is visually hidden, not removed.
         const css = readFileSync(resolve(process.cwd(), 'src/styles/planning-masters.css'), 'utf8');
