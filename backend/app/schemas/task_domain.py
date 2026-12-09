@@ -37,6 +37,20 @@ class RefusalNextStep(BaseModel):
     ui_action: str | None = Field(default=None, description="The task page form that takes the step, when there is one.")
 
 
+class CodedRefusal(BaseModel):
+    """A review or acceptance refused for one specific cause, with the catalogue's next step when it has one."""
+
+    code: str = Field(description="Stable refusal code.")
+    message: str = Field(description="Why the command was refused.")
+    next_step: RefusalNextStep | None = Field(default=None, description="What may be done about it; absent when the code has none.")
+
+
+class CodedRefusalResponse(BaseModel):
+    """The error body of a coded refusal."""
+
+    detail: CodedRefusal
+
+
 class RootBlocker(BaseModel):
     """The first task in a dependency chain that is blocked for its own reason."""
 

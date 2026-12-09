@@ -1,9 +1,9 @@
 """Compatible domain commands, canonical briefs and bounded task reads."""
 
-from typing import Annotated
+from typing import Annotated, Any
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, WithJsonSchema
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -16,7 +16,7 @@ from app.schemas.manual_provenance import ManualProvenanceResponse, ManualProven
 from app.schemas.task import TaskCreate, TaskResponse
 from app.schemas.task_brief import BriefWrite, BriefConvert, ClosedAcceptanceWrite, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
 from app.schemas.task_routing import RoutingCheck, RoutingCheckRequest, RoutingConvert, RoutingConvertResponse
-from app.schemas.task_domain import BacklogRestoreRequest, TaskActionRequest, TaskActionsResponse
+from app.schemas.task_domain import BacklogRestoreRequest, CodedRefusalResponse, TaskActionRequest, TaskActionsResponse
 from app.schemas.task_detail import TaskDetailResponse, TaskReferencePage, HumanWorkResponse
 from app.services.manual_provenance_service import ManualProvenanceService
 from app.services.task_service import TaskService, TaskVersionConflictError
@@ -51,6 +51,16 @@ async def member_planning_context(resource_id: int, data: MemberPlanningIntent, 
 
 from app.refusal_next_steps import ReviewRefused
 from app.services.accepted_prerequisites import PrerequisitesNotClosed, with_acceptance_state
+
+# The framework's own validation-error body, referenced so that a 422 can name it beside a coded refusal.
+_ValidationErrorBody = Annotated[dict[str, Any], WithJsonSchema({"$ref": "#/components/schemas/HTTPValidationError"})]
+# What domain_result answers for a refused review or acceptance: 409 for a stale version or an open
+# prerequisite, 422 for a coded refusal or a request that does not validate.
+REVIEW_REFUSAL_RESPONSES: dict[int | str, dict[str, Any]] = {
+    409: {"description": "The task changed since it was read, or a prerequisite is not closed."},
+    422: {"model": CodedRefusalResponse | _ValidationErrorBody,
+          "description": "Refused with a code and its next step, or the request does not validate."},
+}
 
 
 async def domain_result(awaitable):
@@ -294,7 +304,7 @@ async def record_task_progress(task_id: int, data: ProgressWrite, db: DB):
     return TaskService(db).task_to_response(task)
 
 
-@router.post("/tasks/{task_id}/review", response_model=TaskResponse)
+@router.post("/tasks/{task_id}/review", response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)
 @with_acceptance_state
 async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
     """Accept or reject resolved work.
@@ -315,7 +325,7 @@ async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
     return response
 
 
-@router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse)
+@router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)
 @with_acceptance_state
 async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
     """Accept resolved work as a signed-in owner while the different-publisher policy stays on.
@@ -326,7 +336,7 @@ async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
     return TaskService(db).task_to_response(task)
 
 
-@router.post("/tasks/{task_id}/acceptance", response_model=TaskResponse)
+@router.post("/tasks/{task_id}/acceptance", response_model=TaskResponse, responses=REVIEW_REFUSAL_RESPONSES)
 @with_acceptance_state
 async def record_closed_acceptance(task_id: int, data: ClosedAcceptanceWrite, db: DB):
     """Record the acceptance that was given for closed work whose acceptance is unknown.
