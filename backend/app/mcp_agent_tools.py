@@ -104,7 +104,7 @@ from app.schemas.team import (
     TeamMemberProfileCreate,
     TeamMemberProfileUpdate,
     TeamMemberCreate,
-    TeamMemberResponse,
+    TeamMemberDetailResponse,
     TeamMemberUpdate,
     VacationCreate,
     VacationResponse,
@@ -711,9 +711,11 @@ async def list_iteration_team(
     db: AsyncSession,
     iteration_id: int,
 ) -> list[dict[str, Any]]:
-    """MCP handler: list iteration capacity owners, profiles, and vacations."""
-    members = await TeamService(db).get_by_iteration(iteration_id)
-    return _responses(TeamMemberResponse, members)
+    """MCP handler: list iteration capacity owners, profiles, vacations, and active dated adjustments."""
+    service = TeamService(db)
+    members = await service.get_by_iteration(iteration_id)
+    await service.attach_active_adjustments(members)
+    return _responses(TeamMemberDetailResponse, members)
 
 
 async def get_team_member_capacity(
