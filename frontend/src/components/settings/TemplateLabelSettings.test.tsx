@@ -1,9 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Label, LabelGroup } from '../../types/label';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { TemplateLabelSettings } from './TemplateLabelSettings';
 import { MutationSuccessFeedback } from '../../features/MutationSuccessFeedback';
+import i18n, { ensureLanguageResources } from '../../i18n/i18n';
+import { EffortValue } from '../tasks/taskRowParts';
 
 const labelServiceMock = vi.hoisted(() => ({
     getGroups: vi.fn(),
@@ -262,6 +264,28 @@ describe('TemplateLabelSettings hardening', () => {
         await waitFor(() => expect(templateServiceMock.update).toHaveBeenCalledWith(9, { is_active: false }));
         await user.click(screen.getByRole('button', { name: 'Edit template: Bug report' }));
         expect(await screen.findByRole('dialog', { name: 'Edit template' })).toBeInTheDocument();
+    });
+
+    describe.each([['en', '2d', '0.5d'], ['ru', '2д', '0.5д']])('template card effort in %s', (language, whole, fraction) => {
+        const withEffort = (id: number, name: string, days: number) => ({ id, name, description: null, template_type: 'task', is_active: true, sort_order: id,
+            seed_key: null, default_priority: null, default_effort_days: days, default_labels: [], default_description: null, default_checklist: [], default_payload: {},
+            created_at: '2026-07-01T10:00:00Z', updated_at: '2026-07-01T10:00:00Z' });
+
+        afterEach(async () => {
+            await i18n.changeLanguage('en');
+        });
+
+        it('shows the unit of the interface language, the same text as the task list', async () => {
+            await ensureLanguageResources('ru');
+            await i18n.changeLanguage(language);
+            templateServiceMock.getAll.mockResolvedValue([withEffort(9, 'Whole days', 2), withEffort(10, 'Half a day', 0.5)]);
+            renderWithProviders(<TemplateLabelSettings />);
+            expect(await screen.findByText(whole)).toBeInTheDocument();
+            expect(screen.getByText(fraction)).toBeInTheDocument();
+            expect(screen.queryByText(language === 'ru' ? /^\d+(\.\d+)?d$/ : /^\d+(\.\d+)?д$/)).not.toBeInTheDocument();
+            const { container } = renderWithProviders(<><EffortValue effort={2} /><EffortValue effort={0.5} /></>);
+            expect(container.textContent).toBe(whole + fraction);
+        });
     });
 
     it('enters the template default effort in hours and saves the same days value', async () => {
