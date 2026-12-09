@@ -86,23 +86,24 @@ describe('account menu', () => {
         expect(within(menu).queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
     });
 
-    it('names the admin view state in words, off and then on, in English and in Russian', async () => {
+    it('names the admin view state in words when it is off', async () => {
         const { user } = renderLocalMenu();
-        let menu = await openMenu(user);
+        const menu = await openMenu(user);
         expect(within(menu).getByTestId('account-admin-view-state')).toHaveTextContent(/^Admin view off$/);
-        await user.keyboard('{Escape}');
+    });
 
+    it('names the admin view state in Russian when an owner has it on', async () => {
         service.get.mockResolvedValue({
             mode: 'managed', authenticated: true, configured: true,
             principal: { id: 7, kind: 'human', display_name: 'Ada' }, profile: null,
             workspace_role: 'owner', projects: {}, csrf_token: 'csrf',
         });
-        const owner = renderLocalMenu();
         await changeAppLanguage('ru');
         try {
-            await owner.user.click((await screen.findAllByRole('button', { name: 'Учётная запись и доступ' })).at(-1)!);
-            menu = screen.getByRole('dialog', { name: 'Учётная запись и доступ' });
-            expect(within(menu).getByTestId('account-admin-view-state')).toHaveTextContent(/^Режим администратора включён$/);
+            const { user } = renderLocalMenu();
+            await user.click(await screen.findByRole('button', { name: 'Учётная запись и доступ' }));
+            const menu = screen.getByRole('dialog', { name: 'Учётная запись и доступ' });
+            await waitFor(() => expect(within(menu).getByTestId('account-admin-view-state')).toHaveTextContent(/^Режим администратора включён$/));
         } finally {
             await changeAppLanguage('en');
         }
