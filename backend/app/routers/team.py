@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.utils.not_found import is_plain_lookup_error
 from app.database import get_db
 from app.schemas.team import (
     TeamMemberCreate, TeamMemberUpdate, TeamMemberResponse, TeamMemberDetailResponse,
@@ -144,6 +145,8 @@ async def preview_team_member_profile_merge(
     try:
         return await ProfileMergeService(db).preview(profile_id, source_profile_id)
     except LookupError as error:
+        if not is_plain_lookup_error(error):
+            raise
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
 
 
@@ -161,6 +164,8 @@ async def merge_team_member_profile(
     try:
         result = await ProfileMergeService(db).merge(profile_id, data)
     except LookupError as error:
+        if not is_plain_lookup_error(error):
+            raise
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
     survivor = await TeamService(db).get_profile(result["survivor_id"])
     return TeamMemberProfileMergeResult(

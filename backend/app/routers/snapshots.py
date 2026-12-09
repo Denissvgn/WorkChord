@@ -1,5 +1,6 @@
 """Snapshots API router."""
 
+from app.utils.not_found import NotFoundError
 from app.commands import commit_or_flush
 from datetime import date
 from typing import Annotated
@@ -234,6 +235,9 @@ async def restore_snapshot(
 
     try:
         return await SnapshotService(db).restore(iteration_id, filename, expected_revision=data.expected_revision)
+    except NotFoundError as exc:
+        # A missing record named by the saved state is an invalid snapshot, as it always was.
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
