@@ -37,7 +37,11 @@ Choose an access mode before starting:
   described in [identity setup](identity-and-recovery.md). For the frontend
   below, use the callback `http://localhost:5173/api/auth/callback`.
 - **Isolated local workspace:** explicitly set `WORKCHORD_AUTH_MODE=trusted_local`
-  in `backend/.env`. Settings are readable there; changing them still requires operator credentials.
+  in `backend/.env`. Settings are readable there. Changing them takes either
+  operator credentials or a browser confirmed with a one-time local admin code
+  (from `python -m app.cli.local_admin_code`, entered under Settings, Access,
+  Admin access); see
+  [the admin view](identity-and-recovery.md#account-menu-and-the-admin-view).
 
 Changes from a signed-in browser, and admin changes from a trusted-local browser
 confirmed with a local admin code, must come from an origin listed in
