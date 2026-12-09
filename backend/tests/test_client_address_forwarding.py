@@ -32,6 +32,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.config import get_settings
+from app.services import session_service
 from app.services.session_service import get_client_ip, get_current_session
 
 
@@ -68,6 +69,50 @@ def trust(monkeypatch: pytest.MonkeyPatch):
 
     yield configure
     get_settings.cache_clear()
+
+
+@pytest.fixture
+def warning_state():
+    session_service.reset_untrusted_proxy_warning()
+    yield session_service
+    session_service.reset_untrusted_proxy_warning()
+
+
+async def test_untrusted_private_proxy_sets_the_warning_once_without_changing_the_address(
+    trust, warning_state, caplog: pytest.LogCaptureFixture
+) -> None:
+    trust()
+    caplog.set_level("WARNING", logger=session_service.__name__)
+    assert warning_state.untrusted_proxy_warnings() == []
+    request = _request(PROXY, [("X-Forwarded-For", CLIENT)])
+    assert await get_client_ip(request) == PROXY
+    assert await get_client_ip(request) == PROXY
+    warnings = warning_state.untrusted_proxy_warnings()
+    assert len(warnings) == 1 and "TRUSTED_PROXY_IPS" in warnings[0]["message"]
+    logged = [record for record in caplog.records if "TRUSTED_PROXY_IPS" in record.getMessage()]
+    assert len(logged) == 1 and logged[0].levelname == "WARNING"
+    # Neither the client nor the proxy address reaches the log or the warning.
+    assert not any(address in record.getMessage() for record in caplog.records for address in (CLIENT, PROXY))
+    assert CLIENT not in json.dumps(warnings) and PROXY not in json.dumps(warnings)
+
+
+async def test_untrusted_proxy_warning_needs_a_private_untrusted_peer_and_the_header(trust, warning_state) -> None:
+    trust(PROXY)
+    assert await get_client_ip(_request(PROXY, [("X-Forwarded-For", CLIENT)])) == CLIENT
+    trust("10.0.0.0/24")
+    assert await get_client_ip(_request(PROXY, [("X-Forwarded-For", CLIENT)])) == CLIENT
+    trust()
+    # A public peer, and a private peer without the header, are ordinary direct clients.
+    # (The documentation ranges of CLIENT and SPOOFED count as private, so use a public address.)
+    assert await get_client_ip(_request("8.8.8.8", [("X-Forwarded-For", SPOOFED)])) == "8.8.8.8"
+    assert await get_client_ip(_request(PROXY)) == PROXY
+    assert await get_client_ip(_request(PROXY, [("X-Real-IP", CLIENT)])) == PROXY
+    assert await get_client_ip(_request(None, [("X-Forwarded-For", CLIENT)])) == "unknown"
+    assert warning_state.untrusted_proxy_warnings() == []
+    # A private peer outside the listed networks still warns.
+    trust(OUTER_PROXY)
+    assert await get_client_ip(_request(PROXY, [("X-Forwarded-For", CLIENT)])) == PROXY
+    assert warning_state.untrusted_proxy_warnings()
 
 
 async def test_direct_client_headers_are_ignored(trust) -> None:
