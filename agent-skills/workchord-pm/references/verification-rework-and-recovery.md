@@ -556,6 +556,15 @@ head and starts the gate again.
   when you last looked. Every thread needs a fix or a reasoned reply and must be
   resolved. A thread opened after your last read blocks the merge until it is
   answered.
+- When the project configures automated reviewers on its pull requests, they
+  start only after the pull request is marked ready for review, and they can
+  take minutes. After you mark it ready, wait until each configured automated
+  reviewer has posted a review or a decline for the current head, then read the
+  threads. A push replaces the head and starts the wait again. A decline, such
+  as a reviewer that has no quota left, is written in the merge note (the
+  comment or merge commit message you record with the merge) with the
+  reviewer's name and the head it declined; it never replaces the independent
+  review.
 - Do not delete the head branch until its CI run has finished; the run is the
   evidence that the merged head was green.
 - Report a merge that happened before the run existed as a gap, and do not
@@ -618,8 +627,10 @@ still open, and a task risky enough that you may have to drop it.
 6. **Merge on the gate.** Merge only when the batch head has a completed,
    successful CI run for that exact SHA, as in [Gate every merge on the head's
    CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed
-   for that head, and you re-read the review threads immediately before the
-   merge.
+   for that head, each configured automated reviewer has posted a review or a
+   decline for that head, and you re-read the review threads after that,
+   immediately before the merge. Write a decline in the merge note; it never
+   replaces the independent review.
 7. **Merge one at a time when generated files conflict.** When the project
    keeps generated files in the repository and open pull requests share them,
    merge one, then bring each remaining one up to date with the base, reset its
