@@ -3,8 +3,8 @@
 
 Adopting an existing database needs the same durable secrets the database and
 the encrypted settings were created with. This script copies exactly those
-(and a short list of operator settings) from the old environment file into a
-new, private `server.env`, and generates fresh values for the identities that
+(and the operator settings that `accept_self_hosted.sh` keeps) from the old
+environment file into a new, private `server.env`, and generates fresh values for the identities that
 the self-hosted layout adds. It never prints a value and never overwrites an
 existing file. `accept_self_hosted.sh` then reads the file like any other
 `server.env`.
@@ -24,12 +24,30 @@ import sys
 
 # Created with the existing database or the stored settings; losing one is not recoverable.
 CARRIED_REQUIRED = ['POSTGRES_PASSWORD', 'SETTINGS_ENCRYPTION_KEY', 'AGENT_BOOTSTRAP_API_KEY', 'WORKCHORD_ADMIN_API_KEY']
-# Operator settings copied when the old file sets them.
-CARRIED_OPTIONAL = ['WORKCHORD_AUTH_MODE', 'MODEL_AWARE_ROUTING_MODE', 'AGENT_TEAM_CREDENTIAL_SINK_REF',
-    'AGENT_SKILL_BUNDLES_PUBLIC', 'AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256', 'CORS_ORIGINS', 'PUBLIC_BASE_URL']
+# Operator settings copied when the old file sets them: the same names, in the same order, as
+# carried_setting_names in accept_self_hosted.sh, which keeps them across every rewrite of server.env.
+# backend/tests/test_deployment_record.py fails when the two lists differ.
+CARRIED_OPTIONAL = [
+    'WORKCHORD_AUTH_MODE', 'MODEL_AWARE_ROUTING_MODE', 'AGENT_TEAM_CREDENTIAL_SINK_REF',
+    'AGENT_SKILL_BUNDLES_PUBLIC', 'AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256', 'CORS_ORIGINS', 'PUBLIC_BASE_URL',
+    'PUBLIC_TLS_CERTIFICATE_PATH', 'PUBLIC_TLS_FINGERPRINT_SHA256', 'AGENT_LAST_SEEN_INTERVAL_SECONDS',
+    'TRUSTED_PROXY_IPS', 'OIDC_ISSUER_URL', 'OIDC_CLIENT_ID', 'OIDC_CLIENT_SECRET', 'OIDC_REDIRECT_URI',
+    'WORKCHORD_DEX_CONFIG_FILE', 'WORKCHORD_DEX_TLS_DIR', 'WORKCHORD_DEX_CA_BUNDLE_FILE',
+    'WORKCHORD_DEX_ISSUER_HOST', 'WORKCHORD_DEX_HTTP_PORT',
+    # Session, retention, delivery and acceptance tuning.
+    'AUTH_SESSION_MAX_AGE_SECONDS', 'AUTH_SESSION_ABSOLUTE_MAX_AGE_SECONDS', 'AUTH_OBSERVER_SESSION_MAX_AGE_SECONDS',
+    'AUTH_OBSERVER_ABSOLUTE_MAX_AGE_SECONDS', 'AUTH_STEP_UP_SECONDS', 'AUTH_AGENT_ADMIN_SESSION_SECONDS',
+    'SESSION_MAX_AGE_SECONDS', 'SESSION_TOUCH_INTERVAL_SECONDS', 'SESSION_METADATA_RETENTION_DAYS',
+    'SNAPSHOT_RETENTION_COUNT', 'SNAPSHOT_MAX_BYTES', 'AGENT_OBSERVATION_RETENTION_DAYS',
+    'AGENT_OBSERVATION_HOURLY_LIMIT', 'ALLOW_PRIVATE_EGRESS_URLS', 'TIME_ENTRIES_ENABLED',
+    'OUTBOUND_DELIVERY_POLL_SECONDS', 'OUTBOUND_DELIVERY_BATCH_SIZE', 'AUTONOMY_EVIDENCE_RETENTION_DAYS',
+    'AUTONOMY_ACCEPTANCE_TIMEOUT_SECONDS']
+# Names in carried_setting_names that are deliberately not copied from the old file, each with
+# its reason. Generated secrets such as WORKCHORD_READINESS_DETAIL_TOKEN are not in that list at
+# all: generated_service_values() makes them fresh.
+NOT_CARRIED_FROM_ACCEPTANCE = {}
 # Settings the operator may add with --set; each is preserved by accept_self_hosted.sh.
-SETTABLE = ['MCP_ALLOWED_HOSTS', 'MCP_ALLOWED_ORIGINS', 'AGENT_LAST_SEEN_INTERVAL_SECONDS', 'TRUSTED_PROXY_IPS',
-    'WORKCHORD_AUTH_MODE', 'MODEL_AWARE_ROUTING_MODE', 'CORS_ORIGINS', 'PUBLIC_BASE_URL']
+SETTABLE = ['MCP_ALLOWED_HOSTS', 'MCP_ALLOWED_ORIGINS', *CARRIED_OPTIONAL]
 # Settings of the earlier MinIO evidence store; migrate() replaces them.
 LEGACY_EVIDENCE_STORE = ['MINIO_ROOT_USER', 'MINIO_ROOT_PASSWORD', 'AUTONOMY_MINIO_ACCESS_KEY',
     'AUTONOMY_MINIO_SECRET_KEY', 'AUTONOMY_MINIO_RETENTION']

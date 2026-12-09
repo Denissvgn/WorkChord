@@ -1,5 +1,7 @@
 """The deployment record names every image, the source and the deployment it replaces."""
 import json
+from pathlib import Path
+import re
 import stat
 import subprocess
 
@@ -187,6 +189,57 @@ def test_seed_refuses_incomplete_old_files_and_unknown_settings(tmp_path):
     assert not (tmp_path / 'a.env').exists()
     old.write_text('POSTGRES_PASSWORD=pg\nSETTINGS_ENCRYPTION_KEY=k\nAGENT_BOOTSTRAP_API_KEY=b\nWORKCHORD_ADMIN_API_KEY=a\n')
     assert seed.main(['--old-env', str(old), '--output', str(tmp_path / 'b.env'), '--set', 'POSTGRES_PASSWORD=x']) == 1
+    assert seed.main(['--old-env', str(old), '--output', str(tmp_path / 'b.env'), '--set', 'UNKNOWN_SETTING=x']) == 1
+    assert not (tmp_path / 'b.env').exists()
+
+
+ACCEPTANCE_SCRIPT = Path(seed.__file__).with_name('accept_self_hosted.sh')
+
+
+def _carried_by_acceptance_script(script):
+    assignments = re.findall(r'^carried_setting_names="([^"]*)"', script, re.MULTILINE)
+    assert assignments, 'carried_setting_names is missing from the acceptance script'
+    return [name for value in assignments for name in value.split() if name != '$carried_setting_names']
+
+
+def _carried_differences(script):
+    acceptance = set(_carried_by_acceptance_script(script))
+    seeded = set(seed.CARRIED_OPTIONAL)
+    return sorted(acceptance - seeded - seed.NOT_CARRIED_FROM_ACCEPTANCE.keys()), sorted(seeded - acceptance)
+
+
+def test_seed_carries_every_setting_the_acceptance_script_keeps():
+    script = ACCEPTANCE_SCRIPT.read_text(encoding='utf-8')
+    not_seeded, not_kept = _carried_differences(script)
+    assert not not_seeded, ('accept_self_hosted.sh keeps these settings but seed_adoption_env.py does not copy '
+        f'them, so an adoption loses them: {", ".join(not_seeded)}. Add each one to CARRIED_OPTIONAL, or to '
+        'NOT_CARRIED_FROM_ACCEPTANCE with the reason.')
+    assert not not_kept, f'Copied by the seed script but dropped by the next acceptance run: {", ".join(not_kept)}'
+    for name, reason in seed.NOT_CARRIED_FROM_ACCEPTANCE.items():
+        assert reason.strip() and name in _carried_by_acceptance_script(script), name
+    assert len(seed.CARRIED_OPTIONAL) == len(set(seed.CARRIED_OPTIONAL))
+    # A name added to the acceptance script alone is caught.
+    grown = script.replace('carried_setting_names="WORKCHORD_AUTH_MODE ', 'carried_setting_names="NEW_SETTING WORKCHORD_AUTH_MODE ', 1)
+    assert grown != script and _carried_differences(grown)[0] == ['NEW_SETTING']
+
+
+def test_seed_copies_tuning_settings_and_accepts_every_carried_name_in_set(tmp_path):
+    old = tmp_path / 'old.env'
+    old.write_text('POSTGRES_PASSWORD=pg\nSETTINGS_ENCRYPTION_KEY=k\nAGENT_BOOTSTRAP_API_KEY=b\nWORKCHORD_ADMIN_API_KEY=a\n'
+        'AUTH_SESSION_MAX_AGE_SECONDS=3600\nTIME_ENTRIES_ENABLED=true\nALLOW_PRIVATE_EGRESS_URLS=true\n')
+    output = tmp_path / 'server.env'
+    assert seed.main(['--old-env', str(old), '--output', str(output)]) == 0
+    values = seed.read_env(output)
+    assert values['AUTH_SESSION_MAX_AGE_SECONDS'] == '3600'
+    assert values['TIME_ENTRIES_ENABLED'] == 'true' and values['ALLOW_PRIVATE_EGRESS_URLS'] == 'true'
+    assert 'SESSION_MAX_AGE_SECONDS' not in values
+    settings = [f'{name}=1' for name in _carried_by_acceptance_script(ACCEPTANCE_SCRIPT.read_text(encoding='utf-8'))]
+    settings += ['MCP_ALLOWED_HOSTS=["localhost"]', 'MCP_ALLOWED_ORIGINS=["http://localhost"]']
+    output = tmp_path / 'set.env'
+    assert seed.main(['--old-env', str(old), '--output', str(output),
+        *[argument for item in settings for argument in ('--set', item)]]) == 0
+    values = seed.read_env(output)
+    assert all(values[item.split('=', 1)[0]] == item.split('=', 1)[1] for item in settings)
 
 
 def _receipt(tmp_path, **changes):
