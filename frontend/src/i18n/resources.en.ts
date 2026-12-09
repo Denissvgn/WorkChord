@@ -307,6 +307,7 @@ export const englishResources = {
                     "unrecorded_publisher": "No contributing run or execution records a model publisher, so independence cannot be shown. A workspace owner or operator can accept it as owner with a reason; the project policy stays on. Otherwise redo the work so a run records its observed model.",
                     "profile_evidence_missing": "A contributing run or the reviewer has no recorded profile, which a provenance record cannot add. Give the verifier a profile and assign it again; for runs that never recorded a profile, a workspace owner or operator can accept it as owner with a reason; the project policy stays on.",
                     "enable_routing_mode": "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to shadow or enforced and restarts the backend; previews work in either mode.",
+                    "ask_for_project_role": "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal a project role with a written reason; the server never grants one by itself. Then repeat the request.",
                     "use_schedule_route": "Start and end dates are set only by the scheduler, so this update is refused and nothing changed. Change the task's effort, dependencies or capacity inputs instead, then run the schedule route of its iteration.",
                 },
                 "recordProvenance": "Record provenance",
@@ -1475,6 +1476,14 @@ export const englishResources = {
                 openProfile: 'Open {{name}}',
                 rosterAgentKeyNote: 'This list shows everyone with a profile. Actors without a profile, and each agent\'s model and connection state, are hidden because this browser tab uses an agent key that cannot read them. Remove the agent key in Settings → Access, then unlock with the admin key.',
                 emptyTitle: 'No one on the team yet',
+                noProjectRole: {
+                    title_one: '{{count}} agent has no project role',
+                    title_other: '{{count}} agents have no project role',
+                    body: 'This server requires sign-in, so an agent sees only the projects its principal holds a role in. Until it is given one, its reads come back empty. The server never grants a role by itself.',
+                    agents: 'Agents: {{names}}',
+                    step: 'A workspace owner or operator, or the project\'s manager, gives each agent a project role with a reason: unlock admin access in Settings → Access, then use PUT /api/auth/project-members/{project_id}/{principal_id}.',
+                    openAccess: 'Open Settings → Access',
+                },
             },
             teamImport: {
                 title: 'Import team',

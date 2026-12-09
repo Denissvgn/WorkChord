@@ -25,6 +25,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from app import mcp_agent_tools
 from app.agent_key_file import AgentKeyFileError, read_agent_key_file
 from app.config import get_settings
+from app.project_access import EXPLAINED_STATUSES, db_project_access_notice
 from app.database import async_session_maker, close_database, init_db
 from app.maintenance import MaintenanceModeError, enforce_mcp_access
 from app.models.agent import AgentActor
@@ -320,11 +321,28 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
             yield db, actor
 
 
-def _structured_tool_error(exc: Exception) -> str:
-    """Return stable, machine-readable conflict and validation errors."""
+def _reads_as_missing(exc: Exception) -> bool:
+    if isinstance(exc, AuthorityError):
+        return exc.status in EXPLAINED_STATUSES
+    if isinstance(exc, LookupError):
+        return True
+    return isinstance(exc, ValueError) and not isinstance(exc, PydanticValidationError) and "not found" in str(exc).lower()
+
+
+def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | None = None) -> str:
+    """Return stable, machine-readable conflict and validation errors.
+
+    ``access_notice`` explains a refusal that reads as missing or denied to an agent
+    whose principal holds no project role, as a REST 403 or 404 does: an authority
+    refusal with one of those statuses, a lookup error, or a value error that names
+    something not found (tools report a project resource it cannot read that way).
+    Every other error keeps its envelope.
+    """
     from app.commands import AggregateVersionConflict, HierarchyScopeError
+    explained = access_notice is not None and _reads_as_missing(exc)
     if isinstance(exc, (AuthorityError, AggregateVersionConflict, HierarchyScopeError, MissingMutationRevision, PlanningConflict, ReviewRefused)):
-        return json.dumps(exc.detail(), ensure_ascii=False, sort_keys=True)
+        detail = exc.detail()
+        return json.dumps({**detail, "access_notice": access_notice} if explained else detail, ensure_ascii=False, sort_keys=True)
     if isinstance(exc, AgentRoutingConflictError):
         payload = exc.detail()
     elif isinstance(exc, AgentTeamSetupConflictError):
@@ -363,6 +381,8 @@ def _structured_tool_error(exc: Exception) -> str:
         }
     else:
         payload = {"code": "agent_validation_error", "message": str(exc)}
+    if explained:
+        payload = {**payload, "access_notice": access_notice}
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
 
 
@@ -413,9 +433,11 @@ async def _admin_read_call(routes: tuple[str, ...], func: Callable[[Any, AgentAc
 
 async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview=False) -> Any:
     """Run a service-backed MCP tool and return MCP-safe errors."""
+    access_notice = None
     try:
         enforce_mcp_access(required_scope)
         async with _agent_context(required_scope, preview=preview) as (db, actor):
+            access_notice = db_project_access_notice(db)
             return await func(db, actor)
     except ToolError:
         raise
@@ -439,7 +461,7 @@ async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, Agen
         ValueError,
         LookupError,
     ) as exc:
-        raise ToolError(_structured_tool_error(exc)) from exc
+        raise ToolError(_structured_tool_error(exc, access_notice=access_notice)) from exc
     except Exception as exc:  # pragma: no cover - defensive redaction boundary
         raise ToolError("MCP tool failed") from exc
 

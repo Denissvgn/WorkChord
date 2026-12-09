@@ -10,6 +10,7 @@ import { systemSettingsService } from '../../services/systemSettingsService';
 import { getAdminAccessErrorMessage } from '../../utils/adminAccess';
 import type { AppRuntimeSettingsUpdate, LanguageCode, RuntimeSettingSource, SystemSettings } from '../../types/systemSettings';
 import { changeAppLanguage } from '../../i18n/i18n';
+import { useIdentity } from '../../features/identity/identityContext';
 
 import { Select } from '../../components/common/Select';
 const sourceClass: Record<RuntimeSettingSource, string> = {
@@ -37,6 +38,7 @@ export const InterfaceLanguageSettings = () => {
     const queryClient = useQueryClient();
     const [languageDraft, setLanguageDraft] = useState<LanguageCode | null>(null);
     const toast = useToast();
+    const identity = useIdentity();
 
     const { data: settings, isLoading, error, isError, refetch } = useQuery({
         queryKey: ['system-settings'],
@@ -53,6 +55,9 @@ export const InterfaceLanguageSettings = () => {
             setLanguageDraft(null);
             await changeAppLanguage(app.ui_language);
             document.documentElement.lang = app.ui_language;
+            // The identity response carries the workspace language for every session, so it catches up now rather
+            // than at its next refetch. It lives on the outer query client, which this component does not see.
+            identity?.refresh();
             const nextT = i18n.getFixedT(app.ui_language);
             toast.success(nextT('settingsPage.interfaceLanguageSaved'));
         },

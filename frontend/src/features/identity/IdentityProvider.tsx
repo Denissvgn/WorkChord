@@ -11,6 +11,7 @@ import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
 import { setAgentAdminSessionMode } from '../../utils/sessionMode';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
@@ -66,6 +67,15 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
             if (previous.current) clearDrafts(previous.current);
         }
     }, [verified.resolved]);
+    // Every session, including the locked sign-in screen, uses the workspace language. It is applied only when the
+    // identity reports a new value: react-i18next hands out a new i18n object on each language change, so depending
+    // on that object would undo every change that did not come from this identity response.
+    const workspaceLanguage = verified.resolved?.ui_language;
+    useEffect(() => {
+        if (workspaceLanguage && (i18n.resolvedLanguage || i18n.language).split('-')[0] !== workspaceLanguage) {
+            void changeAppLanguage(workspaceLanguage);
+        }
+    }, [workspaceLanguage]);
     useEffect(() => {
         return installWorkspaceQueryPolicy(workClient);
     }, [workClient]);
