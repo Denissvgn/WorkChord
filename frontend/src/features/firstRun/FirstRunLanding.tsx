@@ -8,6 +8,10 @@ import { useGetStartedVisibility } from './getStartedVisibility';
 import { useSetupReturn } from './setupReturn';
 
 const OVERVIEW_PATH = '/';
+// Settings and Team, with their sub-routes, open on an empty workspace: they hold the setup that a new workspace needs.
+const EMPTY_WORKSPACE_PATHS = ['/settings', '/team'];
+const opensOnEmptyWorkspace = (pathname: string) => EMPTY_WORKSPACE_PATHS
+    .some(path => pathname === path || pathname.startsWith(`${path}/`));
 
 /**
  * Two ways into the Get started panel on Overview. A workspace with no project opens on
@@ -46,7 +50,7 @@ export const FirstRunLanding = () => {
         }
         if (!projects.data) return;
         decided.current = true;
-        if (projects.data.length === 0 && location.pathname !== OVERVIEW_PATH) {
+        if (projects.data.length === 0 && location.pathname !== OVERVIEW_PATH && !opensOnEmptyWorkspace(location.pathname)) {
             navigate(OVERVIEW_PATH, { replace: true });
         }
     }, [location.key, location.pathname, navigate, projects.data, projects.isError]);

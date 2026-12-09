@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { renderWithProviders } from '../../test/renderWithProviders';
+import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { WorkRefreshStatus } from './WorkRefreshStatus';
 
 import { Button } from '../../components/common/Button';
@@ -53,4 +53,15 @@ it('lets a page that needs several time slices to render appear while its querie
     renderWithProviders(<><WorkRefreshStatus /><Suspense fallback={<p>Loading view</p>}><LazyPage /></Suspense></>);
 
     expect(await screen.findByRole('heading', { name: 'Slow page' }, { timeout: 3000 })).toBeInTheDocument();
+});
+
+it('keeps its full height inside the full-height app shell when work data may be out of date', async () => {
+    const OldData = () => {
+        useQuery({ queryKey: ['tasks', 'old-status'], queryFn: () => new Promise<string>(() => undefined), staleTime: Infinity });
+        return null;
+    };
+    const queryClient = createTestQueryClient();
+    renderWithProviders(<><OldData /><WorkRefreshStatus /></>, { queryClient });
+    act(() => { queryClient.setQueryData(['tasks', 'old-status'], 'old', { updatedAt: Date.now() - 10 * 60 * 1000 }); });
+    expect(await screen.findByRole('status')).toHaveClass('shrink-0');
 });

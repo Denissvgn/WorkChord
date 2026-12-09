@@ -92,6 +92,7 @@ export const ContextHelp = () => {
                 type="button"
                 className="context-help-trigger"
                 aria-label={t('contextHelp.openForPage', { page: pageTitle })}
+                title={t('contextHelp.trigger')}
                 aria-expanded={open}
                 aria-haspopup="dialog"
                 onClick={() => setOpen(true)}
