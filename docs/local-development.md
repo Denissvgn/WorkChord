@@ -267,16 +267,17 @@ The team policy gives the generated wiki one writer. Only `main` and
 
 - Refresh the wiki after each merge to `main`, from a single normal checkout
   with the canonical `origin`. A refresh covers everything merged since the
-  last one, so refreshing after every merge keeps it under llm-wiki's safety
-  limit:
+  last one, so refreshing after every merge usually keeps it under llm-wiki's
+  safety limit:
 
   ```bash
   git switch -C llm-wiki/refresh origin/main
   .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
   ```
 
-  The tool refuses a sync that changes more than 50 source files and reports
-  the file counts. The limit is built into the tool and is not configurable.
+  The tool refuses a sync that affects more than 50 source files (it counts new,
+  changed, removed and moved files) and reports the file counts. llm-wiki 6.2.0
+  has no option to change this limit.
   Do not add `--force` yourself: show the owner the reported file counts and run
   a forced sync only after the owner approves it, each time.
 
