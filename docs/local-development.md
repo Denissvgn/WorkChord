@@ -265,13 +265,20 @@ The team policy gives the generated wiki one writer. Only `main` and
   .venv/bin/llm-wiki knowledge git-check --wiki-dir docs/llm_wiki --base origin/main
   ```
 
-- Refresh the wiki after merges, from a single normal checkout with the
-  canonical `origin`. One refresh covers everything merged since the last one:
+- Refresh the wiki after each merge to `main`, from a single normal checkout
+  with the canonical `origin`. A refresh covers everything merged since the
+  last one, so refreshing after every merge keeps it under llm-wiki's safety
+  limit:
 
   ```bash
   git switch -C llm-wiki/refresh origin/main
   .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
   ```
+
+  The tool refuses a sync that changes more than 50 source files and reports
+  the file counts. The limit is built into the tool and is not configurable.
+  Do not add `--force` yourself: show the owner the reported file counts and run
+  a forced sync only after the owner approves it, each time.
 
   Review the written pages, then stage the wiki directory, run
   `knowledge git-check --staged`, and deliver it as its own pull request.
