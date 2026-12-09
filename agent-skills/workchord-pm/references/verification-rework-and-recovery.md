@@ -603,6 +603,20 @@ that change the same files, when separate pull requests would conflict with
 each other or wait for CI one after another. Leave out a task whose review is
 still open, and a task risky enough that you may have to drop it.
 
+A batch takes one of two shapes. Both end in one pull request with the same
+merge gate.
+
+- **Integration shape.** Each member is implemented and reviewed on its own
+  branch from the same base, and an integration task merges the members into
+  one batch branch. Choose it when the members are independent of one another
+  and can be worked on in parallel.
+- **Serial lane.** The parent has one worktree and one batch branch, and its
+  subtasks are committed on that branch one after another, each reviewed as
+  its own commit range. Choose it when the subtasks depend on one another or
+  change the same files, so that parallel branches would conflict.
+
+### Integration shape
+
 1. **Review the members first.** Each member task is implemented on its own
    branch from the same base and passes its independent review before it joins
    the batch. Until the merge, that pass is a held approval, not acceptance.
@@ -645,6 +659,55 @@ still open, and a task risky enough that you may have to drop it.
    you will delete, confirm each one is merged into the base and its head's CI
    run has finished, and delete exactly those. Never delete branches by pattern
    or by age.
+
+### Serial lane
+
+1. **One worktree and one branch.** Create one worktree and one batch branch
+   for the parent from the base. Name the base and the batch branch in every
+   subtask's brief. Subtasks get no branches of their own.
+2. **Work in dependency order.** Record the order as dependencies between the
+   subtasks, and start a subtask only after the one before it is committed.
+   Only one subtask is worked on at a time.
+3. **Brief the next subtask from the previous head.** When a subtask is
+   delivered, give the next worker the batch branch and the exact commit it
+   starts from: the last commit of the previous subtask. Name the subtasks
+   already on the branch, so the worker does not take their changes for its
+   own scope.
+4. **One commit range per subtask.** Each subtask is one or more commits, and
+   every commit ends with the trailer `WorkChord-Task: WC-<task-id>`. The
+   worker reports the base (the commit it started from) and the head of its
+   range. Link every commit of the range to the subtask: through the worker's
+   submit (`base_commit_url`, `commit_url`, `commit_urls`), or with
+   `workspace_create_task_github_link` for each commit when you record the
+   delivery for the worker.
+5. **Review each range.** Route each subtask to an independent reviewer with
+   its base and head. The reviewer reviews exactly that range and records the
+   reviewed head. Its pass is held until the batch merges, as in step 7.
+6. **Fix an earlier subtask with a follow-up commit.** Never rebase, amend or
+   rewrite commits that were already reviewed. Add a follow-up commit on top of
+   the batch branch with the earlier subtask's trailer, report it as a new range
+   for that subtask, and send that range to the subtask's reviewer. The
+   subtask's earlier approval does not cover the follow-up. When the follow-up
+   changes files of a later subtask, have that subtask's range reviewed again
+   too.
+7. **Hold every approval until the batch merges.** No subtask is accepted
+   before the batch pull request is merged. A subtask's submission names its
+   commit range, not a pull request, and a submission without a pull request is
+   not held for a merge: an accepting review would close the subtask at once.
+   So each reviewer reports its verdict for the range to you and holds it.
+   After the merge, link the merged pull request to every subtask and run
+   GitHub catch-up, as in step 8 of the integration shape, then tell each
+   reviewer to record its verdict.
+8. **No integration step and no shared numbers inside the batch.** The branch
+   is already one line of commits, so there is no integration task. A subtask
+   that adds a migration builds on the one before it on the same branch;
+   numbers are still handed out across the batches of a release, as below.
+9. **Open one pull request, then merge, close and clean up.** List each
+   subtask in the pull request description with its commit range. Then follow
+   steps 6 to 9 of the [integration shape](#integration-shape): the merge gate,
+   one merge at a time when generated files conflict, closing each subtask by
+   review with the pull request linked to it, and deleting only listed
+   branches.
 
 ### Several batches in one release
 

@@ -110,6 +110,11 @@ other secret in evidence, reasons, or rationale.
    diff, check that no change from either side was silently reverted, and that
    ordered chains such as migrations stay linear with one head. Follow
    [Review A Merge Resolution](references/review-packet-and-verdict.md#review-a-merge-resolution).
+8. When the work is a subtask of a serial lane, review exactly the commit range
+   from the base to the head you are given, record that base and reviewed head
+   in your evidence, and hold a passing verdict until the PM reports that the
+   batch pull request merged, as in
+   [Review A Commit Range](references/review-packet-and-verdict.md#review-a-commit-range).
 
 ## Accept Or Request Changes
 

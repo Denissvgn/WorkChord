@@ -305,6 +305,12 @@ branch. Follow [integration-tasks.md](references/integration-tasks.md) for the
 merge order, the conflict policy by kind of file, verification, and the batch
 description.
 
+A serial subtask is committed on its parent's batch branch after the subtask
+before it. Start from the exact head commit the coordinator names, end every
+commit with the trailer `WorkChord-Task: WC-<task-id>` of your subtask, and
+report the base (the commit you started from) and the head of your range, as in
+[Work on a serial lane](references/integration-tasks.md#work-on-a-serial-lane).
+
 ## Use The Shared Names
 
 Write events, blocker reports, discovery Triage items, and submitted evidence

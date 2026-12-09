@@ -10,6 +10,7 @@ changes, and hand rework to an explicit owner.
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
 - [Review a merge resolution](#review-a-merge-resolution)
+- [Review a commit range](#review-a-commit-range)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Check interface changes](#check-interface-changes)
 - [Accept](#accept)
@@ -229,6 +230,34 @@ what the merge decided, not the members again:
 6. **Check the description.** It names every member, every conflict and how it
    was resolved, and the combined test results. When it is split into comments
    because of the host's size limit, every member's section is present.
+
+## Review A Commit Range
+
+In a serial lane, the subtasks of one parent are committed one after another on
+one batch branch, and each subtask is reviewed as its own commit range. The PM
+or coordinator hands you the base and the head of the range.
+
+1. **Review exactly the range.** Read `git log <base>..<head>` and
+   `git diff <base>..<head>`. Every commit in it ends with the trailer
+   `WorkChord-Task: WC-<task-id>` of the subtask under review; a commit with
+   another task's trailer, or without one, is a Request changes finding. The
+   commits below the base belong to earlier subtasks: judge only what this
+   range changes, and do not count earlier changes as out of scope. The head of
+   the batch pull request is later than your range when later subtasks follow,
+   so check that your head is contained in it
+   (`git merge-base --is-ancestor <head> <pull-request-head>`), not that the two
+   are equal.
+2. **Record the reviewed range.** Name the base and the head (full SHAs) in your
+   evidence, under `delivery_trace`, so the verdict is bound to that head.
+3. **Review a follow-up as a new range.** A follow-up commit for an earlier
+   subtask arrives as a new range with that subtask's trailer. Review that range
+   for that subtask; your earlier approval does not cover it.
+4. **Hold the verdict until the batch merges.** The subtask's submission names
+   its commit range, not a pull request, so an accepting verdict would close it
+   at once. Report your verdict for the range to the PM and keep the review
+   assignment. Record the verdict, for the same reviewed head, only after the
+   PM reports that the batch pull request merged and is linked to the subtask.
+   A Request changes verdict is not held: record it at once.
 
 ## Probe Beyond The Diff
 
