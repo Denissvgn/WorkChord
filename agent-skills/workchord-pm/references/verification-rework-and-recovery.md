@@ -499,7 +499,8 @@ through the iteration CLI above.
 2. **Refresh generated documentation after each merge.** When the project keeps
    generated documentation, refresh it the project's own way after every merge
    into the base, not once at the end, so the final state needs no large
-   refresh.
+   refresh. The iteration command's `docs` stage then only confirms the
+   documentation already refreshed this way; it is not a second refresh.
 3. **Keep the final check a short confirmation.** After the last merge, confirm
    on the base that the release works as a whole: the main flows and the
    changes of this release. Plan it early enough that a fix still fits before
