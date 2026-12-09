@@ -8,11 +8,12 @@ import { russianResources } from './resources.ru';
 import type { LabelGroupBrief } from '../types/label';
 import type { WorkTemplate } from '../types/template';
 
-// Latin words that may stay in Russian template text: API and PR are product terms.
-const LATIN_WORD_ALLOW_LIST = new Set(['API', 'PR']);
+// Latin words that may stay in Russian seed text: API, PR and GitHub are product terms.
+const LATIN_WORD_ALLOW_LIST = new Set(['API', 'PR', 'GitHub']);
 
+// Placeholders in braces, such as {github_event_type}, are filled in by the server and are not wording.
 const latinWordsIn = (text: string): string[] => (
-    (text.match(/[A-Za-z]+/g) ?? []).filter(word => !LATIN_WORD_ALLOW_LIST.has(word))
+    (text.replace(/\{[^{}]*\}/g, '').match(/[A-Za-z]+/g) ?? []).filter(word => !LATIN_WORD_ALLOW_LIST.has(word))
 );
 
 type SeedTemplateText = Pick<WorkTemplate, 'name' | 'description' | 'default_title' | 'default_description' | 'default_checklist'>;
@@ -39,13 +40,14 @@ const backendTemplateSeeds = (): Record<string, SeedTemplateText> => {
     return seeds;
 };
 
-const russianTemplateStrings = (): Array<[string, string]> => (
-    Object.entries(russianResources.translation.seedDisplay.templates).flatMap(([key, template]) => (
-        Object.values(template).flatMap(value => (
-            (Array.isArray(value) ? value : [value]).map(text => [key, text] as [string, string])
-        ))
-    ))
-);
+// Every string of every seed display group (templates, label groups, labels, saved views, GitHub rules).
+const seedStrings = (group: unknown, path = 'seedDisplay'): Array<[string, string]> => {
+    if (typeof group === 'string') return [[path, group]];
+    if (Array.isArray(group)) return group.flatMap((value, index) => seedStrings(value, `${path}[${index}]`));
+    if (group && typeof group === 'object') return Object.entries(group).flatMap(([key, value]) => seedStrings(value, `${path}.${key}`));
+    return [];
+};
+const russianSeedStrings = () => seedStrings(russianResources.translation.seedDisplay);
 
 // A label carries only the brief group (id, key, name, colour, active); the full group record is not on it.
 const embeddedGroup = (key: string, name: string): LabelGroupBrief => ({ id: 1, key, name, color: '#2563eb', is_active: true });
@@ -137,16 +139,33 @@ describe('seeded task template text', () => {
         ]);
     });
 
-    it('uses no Latin words in Russian template text outside the allow-list', () => {
-        const flagged = russianTemplateStrings()
-            .flatMap(([key, text]) => latinWordsIn(text).map(word => `${key}: ${word}`));
+    it('walks all five seed display groups', () => {
+        const groups = Object.keys(russianResources.translation.seedDisplay);
+        expect([...groups].sort()).toEqual(['githubRules', 'labelGroups', 'labels', 'savedViews', 'templates']);
+        for (const group of groups) {
+            expect(russianSeedStrings().some(([path]) => path.startsWith(`seedDisplay.${group}.`)), group).toBe(true);
+        }
+    });
+
+    it('uses no Latin words in Russian seed text outside the allow-list and placeholders', () => {
+        const flagged = russianSeedStrings().flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
 
         expect(flagged).toEqual([]);
     });
 
-    it('flags a Latin word in Russian template text', () => {
+    it('flags a Latin word in Russian seed text', () => {
         expect(latinWordsIn('Реализовать feature')).toEqual(['feature']);
         expect(latinWordsIn('Проверьте API и PR')).toEqual([]);
+        expect(latinWordsIn('Автоматизация GitHub: {github_event_type} для {repo} PR #{pr_number}')).toEqual([]);
+    });
+
+    it('flags a Latin word added to a label group description', () => {
+        const changed = structuredClone(russianResources.translation.seedDisplay) as { labelGroups: Record<string, { description: string }> };
+        changed.labelGroups.group_area.description = 'Метки product или инженерной области.';
+
+        const flagged = seedStrings(changed).flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
+
+        expect(flagged).toEqual(['seedDisplay.labelGroups.group_area.description: product']);
     });
 
     it('shows the Russian name, description and checklist for a seeded template', async () => {

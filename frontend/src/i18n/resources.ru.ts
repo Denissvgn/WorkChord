@@ -3589,10 +3589,10 @@ export const russianResources = {
                     triage_customer_request: { name: 'Клиентский запрос', description: 'Шаблон по умолчанию для обращения от клиента.', default_title: 'Клиентский запрос', default_description: 'Зафиксируйте потребность клиента, контекст источника, влияние и ожидаемый результат.', default_checklist: ['Связать исходный диалог', 'Определить затронутого клиента', 'Уточнить ожидаемый результат'] },
                 },
                 labelGroups: {
-                    group_type: { name: 'Тип', description: 'Метки классификации work.' },
-                    group_area: { name: 'Область', description: 'Метки product или engineering area.' },
-                    group_risk: { name: 'Риск', description: 'Метки delivery risk и review.' },
-                    group_source: { name: 'Источник', description: 'Метки происхождения intake.' },
+                    group_type: { name: 'Тип', description: 'Метки классификации работы.' },
+                    group_area: { name: 'Область', description: 'Метки продукта или инженерной области.' },
+                    group_risk: { name: 'Риск', description: 'Метки рисков поставки и проверки.' },
+                    group_source: { name: 'Источник', description: 'Метки происхождения входящих запросов.' },
                     group_capability: { name: 'Компетенция', description: 'Метки компетенций агентов.' },
                 },
                 labels: {
@@ -3622,13 +3622,13 @@ export const russianResources = {
                 },
                 savedViews: {
                     triage_needs_triage: { name: 'Ждут решения', description: 'Новые запросы, требующие проверки.' },
-                    tasks_unassigned: { name: 'Не назначено', description: 'Задачи без назначенного owner.' },
+                    tasks_unassigned: { name: 'Не назначено', description: 'Задачи без назначенного исполнителя.' },
                     tasks_blocked: { name: 'Заблокировано', description: 'Задачи с сообщённым блокером.' },
                     tasks_overdue: { name: 'Выход за итерацию', description: 'Прогноз завершения после окончания итерации.' },
-                    tasks_high_priority: { name: 'Высокий приоритет', description: 'Задачи с priority 1.' },
-                    tasks_ready_for_agent: { name: 'Готово для агента', description: 'Задачи, которые соответствуют явным agent-readiness criteria.' },
+                    tasks_high_priority: { name: 'Высокий приоритет', description: 'Задачи с приоритетом 1.' },
+                    tasks_ready_for_agent: { name: 'Готово для агента', description: 'Задачи, которые соответствуют явным критериям готовности для агента.' },
                     tasks_active_this_iteration: { name: 'Активно в этой итерации', description: 'Активные задачи в выбранной итерации.' },
-                    projects_at_risk: { name: 'Проекты с риском', description: 'Проекты со статусом здоровья at-risk.' },
+                    projects_at_risk: { name: 'Проекты с риском', description: 'Проекты со статусом здоровья «Под угрозой».' },
                 },
                 githubRules: {
                     pr_opened_starts_work: { name: 'PR запускает работу', description: 'Когда связанный PR открыт, задача со статусом "Запланировано" переходит в "Активно".', reason_template: 'Автоматизация GitHub: {github_event_type} для {repo} PR #{pr_number}' },
