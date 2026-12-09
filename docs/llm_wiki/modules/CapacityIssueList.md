@@ -17,6 +17,7 @@ _Auto-generated from `frontend/src/components/planning/CapacityIssueList.tsx`._
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
+| `react` | `ReactNode` | Declaration | erased |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -85,10 +86,10 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 2 | 0 |
+| typescript | 3 | 0 |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `CapacityIssueList` | <pre><code>&#40;&#123; issues&#44; onIterationClosed&#44; readOnlyReason &#125;&#58; &#123;&#10;    issues&#58; CapacityIssue&#91;&#93;&#59;&#10;    &#47;&#42;&#42; Why this session may close nothing &#40;a read&#45;only session&#41;&#59; each close action says it&#46; &#42;&#47;&#10;    readOnlyReason&#63;&#58; string &#124; null&#59;&#10;    &#47;&#42;&#42; Called after a finished iteration named here is closed&#59; the shown schedule is then out of date&#46; &#42;&#47;&#10;    onIterationClosed&#63;&#58; &#40;name&#58; string&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Lists what blocks a schedule: for a shared-capacity conflict the person, the days in conflict and the iterations |
+| `CapacityIssueList` | <pre><code>&#40;&#123; issues&#44; onIterationClosed&#44; readOnlyReason&#44; rebaselineField &#125;&#58; &#123;&#10;    issues&#58; CapacityIssue&#91;&#93;&#59;&#10;    &#47;&#42;&#42; The rebaseline reason field&#44; drawn once&#44; under the first saved&#45;commitment refusal&#46; &#42;&#47;&#10;    rebaselineField&#63;&#58; ReactNode&#59;&#10;    &#47;&#42;&#42; Why this session may close nothing &#40;a read&#45;only session&#41;&#59; each close action says it&#46; &#42;&#47;&#10;    readOnlyReason&#63;&#58; string &#124; null&#59;&#10;    &#47;&#42;&#42; Called after a finished iteration named here is closed&#59; the shown schedule is then out of date&#46; &#42;&#47;&#10;    onIterationClosed&#63;&#58; &#40;name&#58; string&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Lists what blocks a schedule: for a shared-capacity conflict the person, the days in conflict and the iterations |

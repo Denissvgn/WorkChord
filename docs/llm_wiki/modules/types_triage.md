@@ -50,15 +50,15 @@ flowchart LR
 | [TriageItem](../entities/types_triage_TriageItem.md) | Interface | 6 | — | — |
 | [TriageItemCreate](../entities/types_triage_TriageItemCreate.md) | Interface | 32 | — | — |
 | [TriageListParams](../entities/TriageListParams.md) | Interface | 48 | — | — |
-| [TriageActionRequest](../entities/types_triage_TriageActionRequest.md) | Interface | 59 | — | — |
-| [TriageSnoozeRequest](../entities/types_triage_TriageSnoozeRequest.md) | Interface | 63 | — | — |
-| [TriageDuplicateRequest](../entities/types_triage_TriageDuplicateRequest.md) | Interface | 68 | — | — |
-| [TriageDuplicateSuggestion](../entities/types_triage_TriageDuplicateSuggestion.md) | Interface | 75 | — | — |
-| [TriageDuplicateSuggestionsResponse](../entities/types_triage_TriageDuplicateSuggestionsResponse.md) | Interface | 91 | — | — |
-| [TriageClassificationSuggestion](../entities/types_triage_TriageClassificationSuggestion.md) | Interface | 97 | — | — |
-| [TriageTaskDraftRequest](../entities/types_triage_TriageTaskDraftRequest.md) | Interface | 118 | — | — |
-| [TriageTaskDraftResponse](../entities/types_triage_TriageTaskDraftResponse.md) | Interface | 125 | — | — |
-| [TriageConvertToTaskRequest](../entities/types_triage_TriageConvertToTaskRequest.md) | Interface | 149 | — | — |
-| [TriageConvertToTaskResponse](../entities/types_triage_TriageConvertToTaskResponse.md) | Interface | 164 | — | — |
+| [TriageActionRequest](../entities/types_triage_TriageActionRequest.md) | Interface | 61 | — | — |
+| [TriageSnoozeRequest](../entities/types_triage_TriageSnoozeRequest.md) | Interface | 65 | — | — |
+| [TriageDuplicateRequest](../entities/types_triage_TriageDuplicateRequest.md) | Interface | 70 | — | — |
+| [TriageDuplicateSuggestion](../entities/types_triage_TriageDuplicateSuggestion.md) | Interface | 77 | — | — |
+| [TriageDuplicateSuggestionsResponse](../entities/types_triage_TriageDuplicateSuggestionsResponse.md) | Interface | 93 | — | — |
+| [TriageClassificationSuggestion](../entities/types_triage_TriageClassificationSuggestion.md) | Interface | 99 | — | — |
+| [TriageTaskDraftRequest](../entities/types_triage_TriageTaskDraftRequest.md) | Interface | 120 | — | — |
+| [TriageTaskDraftResponse](../entities/types_triage_TriageTaskDraftResponse.md) | Interface | 127 | — | — |
+| [TriageConvertToTaskRequest](../entities/types_triage_TriageConvertToTaskRequest.md) | Interface | 151 | — | — |
+| [TriageConvertToTaskResponse](../entities/types_triage_TriageConvertToTaskResponse.md) | Interface | 166 | — | — |
 | [TriageItemStatus](../entities/types_triage_TriageItemStatus.md) | Type alias | 4 | `'new' \| 'accepted' \| 'declined' \| 'duplicate' \| 'snoozed' \| 'converted'` | — |
 | [TriageItemUpdate](../entities/types_triage_TriageItemUpdate.md) | Type alias | 46 | `Partial<TriageItemCreate>` | — |

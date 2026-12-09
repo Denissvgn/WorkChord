@@ -9,22 +9,23 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `time.utc_now`
-2. `query_limits.CollectionLimitExceededError`
-3. `agent_work_service.AgentWorkService`
-4. `agent_work_service.AgentWorkService.policy_ancestry`
-5. `services_work_metrics.effective_work_flags`
-6. `review_provenance.ReworkReadCache`
-7. `agent_work_service.AgentWorkService.latest_recovery_events`
-8. `app_authority.internal_authority`
-9. `services_work_metrics.effective_work_flags`
-10. `delivery_dependency_service.DeliveryDependencyService.holds`
-11. `delivery_dependency_service.DeliveryDependencyService`
-12. `delivery_merge_gate.merge_hold`
-13. `schemas_agent.AgentPipelineRecoveryTask`
-14. `agent_work_service.AgentWorkService._start_blockers`
-15. `time.as_utc`
-16. `agent_work_service.AgentWorkService.recovery_signal`
-17. `schemas_agent.AgentPipelineRecoveryTask`
+2. `services_work_metrics.effectively_deferred_ids`
+3. `query_limits.CollectionLimitExceededError`
+4. `agent_work_service.AgentWorkService`
+5. `agent_work_service.AgentWorkService.policy_ancestry`
+6. `services_work_metrics.effective_work_flags`
+7. `review_provenance.ReworkReadCache`
+8. `agent_work_service.AgentWorkService.latest_recovery_events`
+9. `app_authority.internal_authority`
+10. `services_work_metrics.effective_work_flags`
+11. `delivery_dependency_service.DeliveryDependencyService.holds`
+12. `delivery_dependency_service.DeliveryDependencyService`
+13. `delivery_merge_gate.merge_hold`
+14. `schemas_agent.AgentPipelineRecoveryTask`
+15. `agent_work_service.AgentWorkService._start_blockers`
+16. `time.as_utc`
+17. `agent_work_service.AgentWorkService.recovery_signal`
+18. `schemas_agent.AgentPipelineRecoveryTask`
 
 ## Touches
 

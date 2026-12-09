@@ -10,18 +10,20 @@ The demo workspace: a seed with every admin state, and a published credential th
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `database` |
+| `app` | `database`, `database` |
 | `app.cli` | `demo_workspace` |
 | `app.cli.demo_workspace` | `TEAM`, `database_state`, `refuse_unless_empty`, `seed_demo_workspace` |
 | `app.commands` | `command_transaction` |
 | `app.config` | `Settings`, `get_settings` |
 | `app.database` | `Base`, `get_db`, `request_command_mode` |
 | `app.demo_mode` | `DEMO_ADMIN_API_KEY`, `DEMO_MARKER_KEY`, `DemoWorkspaceRefusal`, `assert_demo_database`, `has_demo_marker` |
-| `app.main` | `app` |
+| `app.main` | `app`, `app` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry` |
+| `app.models.identity` | `Principal` |
 | `app.models.project` | `Project` |
 | `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task` |
+| `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.models.user_session` | `UserSession` |
 | `app.security` | `ADMIN_API_KEY_HEADER`, `admin_api_key_is_valid`, `require_admin_api_key` |
@@ -29,6 +31,7 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.identity_service` | `digest` |
 | `app.utils.time` | `utc_now` |
+| `app.utils.url_policy` | `normalize_provider_api_url` |
 | `datetime` | `datetime`, `timezone`, `timedelta` |
 | `fastapi` | `Depends`, `FastAPI`, `Request` |
 | `httpx` | `httpx` |
@@ -49,6 +52,7 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `sys` | `sys`, `sys` |
 | `threading` | `threading` |
 | `time` | `time`, `time` |
+| `urllib.parse` | `urlparse` |
 
 ## Local dependency map
 
@@ -67,7 +71,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (17) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -75,7 +79,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 2 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -107,3 +111,7 @@ flowchart LR
 | `test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup` | `(running_demo)` | — | — |
 | `test_a_demo_process_that_dies_on_its_own_keeps_the_data_and_exits_with_status_one` | `(running_demo)` | — | — |
 | `test_the_stop_flag_decides_the_status_of_the_monitor` | `()` | — | — |
+| `test_the_start_command_reruns_in_the_backend_environment_only_when_it_must` | `(monkeypatch)` | — | — |
+| `test_the_start_command_names_the_uv_command_when_uv_is_missing` | `(monkeypatch)` | — | — |
+| `test_the_seed_holds_a_task_awaiting_merge_and_triage_items_that_need_details` | *(async)* `(demo_session, monkeypatch)` | — | — |
+| `test_the_demo_cannot_reach_a_public_github_host` | `(monkeypatch, tmp_path)` | — | — |

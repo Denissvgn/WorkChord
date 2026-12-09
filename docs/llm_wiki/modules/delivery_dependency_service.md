@@ -30,6 +30,7 @@ Owns typed task/milestone delivery prerequisites, distinct from local schedule d
 | `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.services.task_service` | `TaskService`, `TaskService`, `TaskService`, `TaskService`, `TaskService` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `normalize_target_branch` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc` |
 | `collections` | `defaultdict`, `deque` |
 | `json` | `json` |
@@ -53,8 +54,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (32) |
-| Outbound | `backend` (21) |
+| Inbound | `backend` (33) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -62,13 +63,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 37 | — | — |
+| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 38 | — | — |
 
 ## Functions
 

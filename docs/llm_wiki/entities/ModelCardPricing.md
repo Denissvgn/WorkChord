@@ -32,12 +32,15 @@ _Auto-generated from `ModelCardPricing` in `frontend/src/types/agent.ts`._
 flowchart LR
     n0["ModelCardPricing (frontend/src/types/agent.ts)"]
     n1["formatPrice (frontend/src/components/team/modelCardsModel.ts)"]
-    n2["frontend/src/components/team/ModelCardsView.tsx"]
+    n2["isPriceExpired (frontend/src/components/team/modelCardsModel.ts)"]
+    n3["frontend/src/components/team/ModelCardsView.tsx"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/modelCardsModel.md"
-    click n2 "../modules/ModelCardsView.md"
+    click n2 "../modules/modelCardsModel.md"
+    click n3 "../modules/ModelCardsView.md"
 ```
 
 ### Summary
@@ -51,4 +54,5 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `formatPrice` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
+| `isPriceExpired` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
 | `ModelCardsView` | import | [ModelCardsView](../modules/ModelCardsView.md) | — |

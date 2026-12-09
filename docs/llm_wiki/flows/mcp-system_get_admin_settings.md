@@ -2,7 +2,7 @@
 
 **Entry point:** `system_get_admin_settings` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_read](../modules/admin_read.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 21 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [models_agent](../modules/models_agent.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [not_found](../modules/not_found.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_system_settings](../modules/schemas_system_settings.md)
 - [settings_read](../modules/settings_read.md)
@@ -101,9 +102,9 @@ sequenceDiagram
     p1-->>p30: func(db, reader)
 ```
 
-> Call sequence diagram shows 30 of 429 interactions; 399 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 427 interactions; 397 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 113 (112 omitted); unresolved 1 of 159 (158 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 159 (158 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 132 groups; 124 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 134 groups; 126 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 158; effect analysis evaluated: 106, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 160; effect analysis evaluated: 107, partial: 2, unavailable: 51. Counts include steps omitted from the displayed trace.
 
-Collector observations for 108 source steps with known totals: observed: 438, emitted: 428, omitted: 10. Unavailable totals are excluded.
+Collector observations for 109 source steps with known totals: observed: 438, emitted: 428, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -207,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_settings | _admin_read_call | 3059 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 422 | `enforce_mcp_access(None)` |
+| system_get_admin_settings | _admin_read_call | 3072 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 424 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

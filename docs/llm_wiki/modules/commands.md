@@ -38,6 +38,7 @@ A capacity allocation removal reserves the shared planning input and affected it
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_reactivation_service` | `process_reactivation_checks` |
 | `app.services.task_service` | `TaskService` |
+| `app.utils.not_found` | `NotFoundError` |
 | `contextlib` | `asynccontextmanager` |
 | `dataclasses` | `dataclass`, `field` |
 | `functools` | `wraps` |
@@ -68,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (146) |
-| Outbound | `backend` (20) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -76,16 +77,16 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 156 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 157 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommandState](../entities/CommandState.md) | 13 | — | — |
-| [AggregateVersionConflict](../entities/AggregateVersionConflict.md) | 40 | `RuntimeError` | — |
-| [HierarchyScopeError](../entities/HierarchyScopeError.md) | 51 | `RuntimeError` | — |
-| [PlanningConflict](../entities/PlanningConflict.md) | 56 | `RuntimeError` | — |
+| [CommandState](../entities/CommandState.md) | 15 | — | — |
+| [AggregateVersionConflict](../entities/AggregateVersionConflict.md) | 45 | `RuntimeError` | — |
+| [HierarchyScopeError](../entities/HierarchyScopeError.md) | 56 | `RuntimeError` | — |
+| [PlanningConflict](../entities/PlanningConflict.md) | 61 | `RuntimeError` | — |
 
 ## Functions
 

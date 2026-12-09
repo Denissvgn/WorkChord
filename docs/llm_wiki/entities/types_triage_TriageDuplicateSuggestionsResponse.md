@@ -1,6 +1,6 @@
 # TriageDuplicateSuggestionsResponse
 
-**Location:** `frontend/src/types/triage.ts:91`
+**Location:** `frontend/src/types/triage.ts:93`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

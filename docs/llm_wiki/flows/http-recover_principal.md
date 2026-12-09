@@ -193,15 +193,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| recover_principal | require_workspace_admin_authority | 673 | `require_workspace_admin_authority(db.info.get(...))` |
-| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | local_integrity_refusal | 128 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 280 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 267 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 272 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
-| require_workspace_admin_authority | AuthorityError | 129 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| recover_principal | db.info.get (backend/app/routers/identity.py:recover_principal) | 673 | `db.info.get('authority')` |
-| recover_principal | require_identity_writes | 674 | `require_identity_writes(data not statically known)` |
+| recover_principal | require_workspace_admin_authority | 695 | `require_workspace_admin_authority(db.info.get(...))` |
+| require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
+| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| recover_principal | db.info.get (backend/app/routers/identity.py:recover_principal) | 695 | `db.info.get('authority')` |
+| recover_principal | require_identity_writes | 696 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
@@ -209,13 +209,13 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `recover_principal` | 693 |
+| mutation | `db.add` | `recover_principal` | 715 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `recover_principal` | `db.info.get` | 673 |
+| unresolved_call | `recover_principal` | `db.info.get` | 695 |
 | step_limit | `recover_principal` | `first 12 steps` | 0 |
 
 ## Behavior

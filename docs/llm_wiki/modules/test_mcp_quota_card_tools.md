@@ -22,6 +22,7 @@ MCP tools for supplier quota, model capacity and model cards: same content and a
 | `decimal` | `Decimal` |
 | `json` | `json` |
 | `mcp.server.fastmcp.exceptions` | `ToolError` |
+| `pydantic` | `BaseModel`, `field_validator`, `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select`, `update` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
@@ -115,7 +116,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 1 |
 
 ## Functions
 
@@ -137,6 +138,8 @@ flowchart LR
 | `test_quota_and_capacity_reads_name_the_missing_scope` | *(async)* `(mcp_store, clock, operator_key)` | — | — |
 | `test_cards_are_created_and_read_with_the_http_content_and_filters` | *(async)* `(mcp_store, operator_key)` | — | — |
 | `test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_refuses` | *(async)* `(mcp_store, operator_key)` | — | — |
+| `test_validation_refusals_carry_the_same_type_loc_and_msg_over_mcp_and_http` | *(async)* `(mcp_store, operator_key)` | — | — |
+| `test_a_validation_context_holding_an_exception_does_not_reach_the_refusal` | `()` | — | — |
 | `test_card_reads_refuse_the_input_http_refuses` | *(async)* `(mcp_store, operator_key)` | — | — |
 | `_api_scenario` | *(async)* `(factory, scenario)` | — | An API account with two bound agents holding different allocations. |
 | `test_a_worker_sees_only_its_own_allocation_and_agent_in_the_measurement_response` | *(async)* `(mcp_store, clock, operator_key)` | — | — |

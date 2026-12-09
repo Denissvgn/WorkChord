@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [local_admin_code](../modules/local_admin_code.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), and 12 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [admin_elevation](../modules/admin_elevation.md), [app_authority](../modules/app_authority.md), [app_database](../modules/app_database.md), and 13 more
 
 **Complete modules touched:**
 
@@ -18,6 +18,7 @@
 - [local_admin_code](../modules/local_admin_code.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [not_found](../modules/not_found.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
@@ -97,7 +98,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 237 interactions; 207 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 55 (54 omitted); unresolved 1 of 125 (124 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 125 (124 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | - | external | 3 |
-> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 55 groups; 47 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 58; effect analysis evaluated: 42, partial: 0, unavailable: 16. Counts include steps omitted from the displayed trace.
+Source steps: 59; effect analysis evaluated: 42, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
 
 Collector observations for 42 source steps with known totals: observed: 188, emitted: 188, omitted: 0. Unavailable totals are excluded.
 

@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/i18n/seedDisplay.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `githubRuleDisplay`, `labelDisplay`, `labelGroupDisplay`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` |
+| Exports | `githubRuleBaselines`, `githubRuleDisplay`, `labelBaselines`, `labelDisplay`, `labelGroupBaselines`, `labelGroupDisplay`, `savedViewBaselines`, `savedViewDisplay`, `templateBaselines`, `templateDisplay` |
 | Constants | `templateBaselines`, `labelGroupBaselines`, `labelBaselines`, `savedViewBaselines`, `githubRuleBaselines`, `labelGroupSeedKeyByKey` |
 
 ## Local dependency map

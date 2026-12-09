@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/components/team/modelCardsModel.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `taskCardDomain` |
+| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired`, `localIsoDate`, `taskCardDomain` |
 | Constants | `EMPTY_CARD_FILTERS`, `CAPABILITY_DOMAINS` |
 
 ## Local dependency map
@@ -29,22 +29,27 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/tasks/TaskReassign.tsx"]
     n1["frontend/src/components/team/modelCardsModel.ts"]
-    n2["frontend/src/components/team/ModelCardsView.tsx"]
-    n3["frontend/src/types/agent.ts"]
-    n4["frontend/src/types/task.ts"]
+    n2["frontend/src/components/team/ModelCardsView.test.tsx"]
+    n3["frontend/src/components/team/ModelCardsView.tsx"]
+    n4["frontend/src/types/agent.ts"]
+    n5["frontend/src/types/task.ts"]
     n0 --> n1
-    n0 --> n2
-    n0 --> n4
-    n1 --> n3
+    n0 --> n3
+    n0 --> n5
     n1 --> n4
+    n1 --> n5
     n2 --> n1
     n2 --> n3
+    n2 --> n4
+    n3 --> n1
     n3 --> n4
+    n4 --> n5
     click n0 "../modules/TaskReassign.md"
     click n1 "../modules/modelCardsModel.md"
-    click n2 "../modules/ModelCardsView.md"
-    click n3 "../modules/types_agent.md"
-    click n4 "../modules/types_task.md"
+    click n2 "../modules/ModelCardsView.test.md"
+    click n3 "../modules/ModelCardsView.md"
+    click n4 "../modules/types_agent.md"
+    click n5 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -52,6 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [TaskReassign](../modules/TaskReassign.md) |
+| Inbound | [ModelCardsView.test](../modules/ModelCardsView.test.md) |
 | Inbound | [ModelCardsView](../modules/ModelCardsView.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_task](../modules/types_task.md) |
@@ -74,3 +80,5 @@ flowchart LR
 | `cardAgents` | `(card: ModelCard, bindings: AgentModelBinding[], actors: AgentActorRosterItem[]) -> CardAgent[]` | — | The agents bound to the routing entries a card describes, with what each can still take. |
 | `capacityFigures` | `(capacity: SupplierCapacity \| null)` | — | Hours and percent are all a planning reader may see of capacity; money amounts are never read here. |
 | `formatPrice` | `(value: string, pricing: Pick<ModelCardPricing, 'currency'>, language?: string)` | — | — |
+| `localIsoDate` | `(now: Date = new Date())` | — | Today's date in the viewer's own calendar, as YYYY-MM-DD. |
+| `isPriceExpired` | `(pricing: Pick<ModelCardPricing, 'effective_until'>, today: string = localIsoDate())` | — | Whether the price's last day is before today: runs started now are not charged at it. |

@@ -31,6 +31,7 @@ The restricted onboarding acknowledgement has a dedicated token-only boundary. I
 | `app.services.identity_service` | `IdentityService`, `safe_return_path`, `digest` |
 | `app.services.session_service` | `_get_session_by_token` |
 | `app.settings_read` | `READABLE_SETTINGS_PATHS`, `settings_reader` |
+| `app.utils.command_reason` | `MalformedCommandReason`, `decode_command_reason` |
 | `dataclasses` | `replace` |
 | `fastapi` | `Depends`, `Request` |
 | `json` | `json` |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (15) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -67,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

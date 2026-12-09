@@ -1,6 +1,6 @@
 # ReleaseService
 
-**Location:** `backend/app/services/release_service.py:63`
+**Location:** `backend/app/services/release_service.py:64`
 **Kind:** Class
 **Bases:** —
 **Module:** [release_service](../modules/release_service.md)

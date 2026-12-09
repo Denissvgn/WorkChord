@@ -22,6 +22,7 @@ Iteration API router.
 | `app.services.iteration_date_move` | `IterationDateMoveService` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.quota_planning` | `IterationModelTargetService`, `IterationModelTargetService`, `IterationModelTargetService` |
+| `app.utils.not_found` | `is_plain_lookup_error` |
 | `datetime` | `date` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `status` |
 | `sqlalchemy` | `select` |
@@ -47,7 +48,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -55,7 +56,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

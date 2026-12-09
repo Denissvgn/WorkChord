@@ -118,8 +118,8 @@ flowchart LR
     n9["frontend/src/components/projects/ProjectTaskTree.test.tsx"]
     n10["ProjectTaskTree (frontend/src/components/projects/ProjectTaskTree.tsx)"]
     n11["frontend/src/components/releases/ReleaseForm.tsx"]
-    n12["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
-    n13["frontend/src/components/tasks/AssigneePicker.test.tsx"]
+    n12["AcceptedCriteria (frontend/src/components/tasks/AcceptedCriteria.tsx)"]
+    n13["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -145,8 +145,8 @@ flowchart LR
     click n9 "../modules/ProjectTaskTree.test.md"
     click n10 "../modules/ProjectTaskTree.md"
     click n11 "../modules/ReleaseForm.md"
-    click n12 "../modules/assigneeDisplay.test.md"
-    click n13 "../modules/AssigneePicker.test.md"
+    click n12 "../modules/AcceptedCriteria.md"
+    click n13 "../modules/assigneeDisplay.test.md"
 ```
 
 ### Summary
@@ -175,7 +175,7 @@ flowchart LR
 | `ProjectTaskTree.test` | import | [ProjectTaskTree.test](../modules/ProjectTaskTree.test.md) | — |
 | `ProjectTaskTree` | type_reference | [ProjectTaskTree](../modules/ProjectTaskTree.md) | — |
 | `ReleaseForm` | import | [ReleaseForm](../modules/ReleaseForm.md) | — |
+| `AcceptedCriteria` | type_reference | [AcceptedCriteria](../modules/AcceptedCriteria.md) | — |
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
-| `AssigneePicker.test` | import | [AssigneePicker.test](../modules/AssigneePicker.test.md) | — |
 
-> References: showing 12 of 138 logical references; 126 omitted by the 12-row generated summary limit.
+> References: showing 12 of 141 logical references; 129 omitted by the 12-row generated summary limit.

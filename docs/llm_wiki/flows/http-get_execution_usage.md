@@ -2,7 +2,7 @@
 
 **Entry point:** `get_execution_usage` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [execution_usage_service](../modules/execution_usage_service.md), and 4 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [config](../modules/config.md), [execution_usage_service](../modules/execution_usage_service.md), and 5 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [app_authority](../modules/app_authority.md)
 - [config](../modules/config.md)
 - [execution_usage_service](../modules/execution_usage_service.md)
+- [not_found](../modules/not_found.md)
 - [query_limits](../modules/query_limits.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_execution_usage](../modules/schemas_execution_usage.md)
@@ -24,8 +25,8 @@
 sequenceDiagram
     participant p0 as get_execution_usage
     participant p1 as ExecutionUsageService.latest
-    participant p2 as ExecutionUsageService
-    participant p3 as _handle_agent_error
+    participant p2 as _handle_agent_error
+    participant p3 as ExecutionUsageService
     participant p4 as ExecutionUsageService._run
     participant p5 as ExecutionUsageService._history
     participant p6 as run_identity
@@ -34,22 +35,23 @@ sequenceDiagram
     participant p9 as ExecutionUsageService._scope
     participant p10 as require_project
     participant p11 as get_settings
-    participant p12 as internal_authority
-    participant p13 as ExecutionUsageResponse
-    participant p14 as AgentPermissionError
-    participant p15 as as_utc
-    participant p16 as CollectionLimitExceededError
-    participant p17 as actor_scopes
-    participant p18 as AuthorityError
-    participant p19 as Settings
-    participant p20 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
-    participant p21 as exc.detail
-    participant p22 as getattr
-    participant p23 as str
-    participant p24 as HTTPException
+    participant p12 as is_plain_lookup_error
+    participant p13 as internal_authority
+    participant p14 as ExecutionUsageResponse
+    participant p15 as AgentPermissionError
+    participant p16 as as_utc
+    participant p17 as CollectionLimitExceededError
+    participant p18 as actor_scopes
+    participant p19 as AuthorityError
+    participant p20 as Settings
+    participant p21 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
+    participant p22 as exc.detail
+    participant p23 as getattr
+    participant p24 as str
+    participant p25 as HTTPException
     p0->>p1: ExecutionUsageService.latest
-    p0->>p2: ExecutionUsageService
-    p0->>p3: _handle_agent_error
+    p0->>p2: _handle_agent_error
+    p0->>p3: ExecutionUsageService
     p1->>p4: ExecutionUsageService._run
     p1->>p5: ExecutionUsageService._history
     p1->>p6: run_identity
@@ -58,30 +60,30 @@ sequenceDiagram
     p5->>p9: ExecutionUsageService._scope
     p9->>p10: require_project
     p10->>p11: get_settings
-    p5->>p12: internal_authority
-    p7->>p13: ExecutionUsageResponse
-    p4->>p14: AgentPermissionError
-    p6->>p15: as_utc
-    p5->>p16: CollectionLimitExceededError
-    p8->>p17: actor_scopes
-    p9->>p18: AuthorityError
-    p11->>p19: Settings
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p3-->>p21: exc.detail
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
-    p3-->>p22: getattr(exc, 'code', 'agent_permission_denied')
-    p3-->>p23: str(exc)
-    p3-->>p23: str(exc)
-    p3-->>p24: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p24: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p21: exc.detail
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
+    p2->>p12: is_plain_lookup_error
+    p5->>p13: internal_authority
+    p7->>p14: ExecutionUsageResponse
+    p4->>p15: AgentPermissionError
+    p6->>p16: as_utc
+    p5->>p17: CollectionLimitExceededError
+    p8->>p18: actor_scopes
+    p9->>p19: AuthorityError
+    p11->>p20: Settings
+    p2-->>p21: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
+    p2-->>p22: exc.detail
+    p2-->>p21: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
+    p2-->>p23: getattr(exc, 'code', 'agent_permission_denied')
+    p2-->>p24: str(exc)
+    p2-->>p24: str(exc)
+    p2-->>p25: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p2-->>p21: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p25: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p22: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 84 interactions; 54 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 86 interactions; 56 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 37 (28 omitted); unresolved 2 of 23 (21 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 38 (30 omitted); unresolved 2 of 23 (21 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -95,7 +97,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/execution_usage_service.py:ExecutionUsageService._history` | 18 | - | external | 3 |
 | `backend/app/services/execution_usage_service.py:ExecutionUsageService._history` | 18 | - | unresolved | 5 |
 | `backend/app/services/execution_usage_service.py:ExecutionUsageService._scope` | 30 | - | unresolved | 1 |
-> Omission summary shows 8 of 16 groups; 8 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 17 groups; 9 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -106,9 +108,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 25; effect analysis evaluated: 15, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 26; effect analysis evaluated: 16, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 16 source steps with known totals: observed: 67, emitted: 60, omitted: 7. Unavailable totals are excluded.
+Collector observations for 17 source steps with known totals: observed: 70, emitted: 63, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -183,13 +185,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 1967 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| get_execution_usage | ExecutionUsageService.latest | 1970 | `ExecutionUsageService(db).latest(actor, run_id)` |
 | ExecutionUsageService.latest | ExecutionUsageService._run | 97 | `self._run(actor, run_id)` |
 | ExecutionUsageService._run | any | 66 | `any(...)` |
 | ExecutionUsageService._run | actor_has_scope | 66 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
 | ExecutionUsageService._run | AgentPermissionError | 67 | `AgentPermissionError('The actor cannot access execution usage')` |
 | ExecutionUsageService._run | select(…).where (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun).where(...)` |
 | ExecutionUsageService._run | select (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun)` |
@@ -204,8 +206,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `ExecutionUsageService._run` | `any` | 66 |
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
 | unresolved_call | `ExecutionUsageService._run` | `select(AgentRun).where` | 68 |
 | external_call | `ExecutionUsageService._run` | `select` | 68 |
 | unresolved_call | `ExecutionUsageService._run` | `statement.with_for_update` | 70 |

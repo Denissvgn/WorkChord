@@ -13,7 +13,7 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | Source | Symbols |
 |--------|---------|
 | `app.admin_read` | `record_admin_read_grant` |
-| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
@@ -40,7 +40,8 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
-| `app.services.work_metrics` | `effective_work_flags` |
+| `app.services.work_metrics` | `effectively_deferred_ids`, `effective_work_flags` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
 | `hashlib` | `hashlib` |
@@ -70,8 +71,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (94) |
-| Outbound | `backend` (30) |
+| Inbound | `backend` (100) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -79,15 +80,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 122 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 129 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 79 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 83 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 235 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 80 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 88 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 240 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 

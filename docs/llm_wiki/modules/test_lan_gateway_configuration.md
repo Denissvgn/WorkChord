@@ -62,6 +62,10 @@ flowchart LR
 | `test_template_admits_one_network_and_forwards_canonical_host_and_scheme` | `() -> None` | — | — |
 | `_location` | `(template: str, selector: str) -> str` | — | — |
 | `test_dex_location_forwards_the_issuer_path_only_when_an_upstream_is_set` | `() -> None` | — | — |
+| `_uncommented` | `(path: str) -> str` | — | — |
+| `_log_formats` | `(config: str) -> dict[str, str]` | — | — |
+| `test_logs_cannot_write_the_query_of_a_sign_in_request` | `(path: str) -> None` | `@pytest.mark.parametrize('path', SIGN_IN_GATEWAYS)` | — |
+| `test_query_check_catches_formats_that_keep_the_query` | `() -> None` | — | — |
 | `test_env_example_covers_every_required_setting_with_placeholders_only` | `() -> None` | — | — |
 | `test_compose_renders_with_the_example_and_refuses_missing_settings` | `(tmp_path: Path) -> None` | — | — |
 | `test_runbook_puts_the_host_firewall_before_the_first_start` | `() -> None` | — | — |

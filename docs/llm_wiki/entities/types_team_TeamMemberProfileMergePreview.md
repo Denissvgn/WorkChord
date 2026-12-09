@@ -49,14 +49,17 @@ flowchart LR
     n0["TeamMemberProfileMergePreview (frontend/src/types/team.ts)"]
     n1["frontend/src/components/team/ProfileMergeDialog.test.tsx"]
     n2["frontend/src/components/team/ProfileMergeDialog.tsx"]
-    n3["frontend/src/services/teamService.ts"]
+    n3["frontend/src/services/teamService.contract.test.ts"]
+    n4["frontend/src/services/teamService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/types_team.md"
     click n1 "../modules/ProfileMergeDialog.test.md"
     click n2 "../modules/ProfileMergeDialog.md"
-    click n3 "../modules/teamService.md"
+    click n3 "../modules/teamService.contract.test.md"
+    click n4 "../modules/teamService.md"
 ```
 
 ### Summary
@@ -71,4 +74,5 @@ flowchart LR
 |---|---|---|---:|
 | `ProfileMergeDialog.test` | import | [ProfileMergeDialog.test](../modules/ProfileMergeDialog.test.md) | — |
 | `ProfileMergeDialog` | import | [ProfileMergeDialog](../modules/ProfileMergeDialog.md) | — |
+| `teamService.contract.test` | import | [teamService.contract.test](../modules/teamService.contract.test.md) | — |
 | `teamService` | import | [teamService](../modules/teamService.md) | — |

@@ -30,6 +30,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `./AcceptedCriteria` | `AcceptedCriteria` | — | compiler-dependent |
 | `./RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
 | `./TaskApprovalsPanel` | `TaskApprovalsPanel` | — | compiler-dependent |
 | `./TaskEvidenceHistory` | `TaskEvidenceHistory` | — | compiler-dependent |
@@ -42,6 +43,7 @@ Commit and uncommit commands retain original source and selected-target aggregat
 | `./TaskReviewHistory` | `TaskReviewHistory` | — | compiler-dependent |
 | `./TaskReviewer` | `TaskReviewer` | — | compiler-dependent |
 | `./TaskSupersedeForm` | `TaskSupersedeForm` | — | compiler-dependent |
+| `./closedAcceptance` | `isClosedAccepted` | — | compiler-dependent |
 | `./useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
 | `./useTaskReviewer` | `useTaskReviewer` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery` | — | compiler-dependent |
@@ -77,7 +79,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (8) |
-| Outbound | `frontend` (33) |
+| Outbound | `frontend` (35) |
 
 ### External packages
 
@@ -85,7 +87,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

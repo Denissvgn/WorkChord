@@ -19,6 +19,7 @@ a resumed command reconciles instead of repeating it.
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `Hold`, `digest`, `load_json` |
 | `app.cli.iteration_publish` | `_check_remote`, `_endpoint`, `_journal_lock`, `_write_atomic` |
+| `app.utils.command_reason` | `encode_command_reason` |
 | `base64` | `base64` |
 | `datetime` | `datetime`, `timezone` |
 | `hashlib` | `hashlib` |
@@ -38,18 +39,25 @@ flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_publish.py"]
     n2["backend/app/cli/iteration_release.py"]
-    n3["backend/tests/test_iteration_release.py"]
+    n3["backend/app/utils/command_reason.py"]
+    n4["backend/tests/test_command_reason_header.py"]
+    n5["backend/tests/test_iteration_release.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
     n2 --> n1
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
+    n2 --> n3
+    n4 --> n2
+    n4 --> n3
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_release.md"
-    click n3 "../modules/test_iteration_release.md"
+    click n3 "../modules/command_reason.md"
+    click n4 "../modules/test_command_reason_header.md"
+    click n5 "../modules/test_iteration_release.md"
 ```
 
 ### Internal neighbors
@@ -57,9 +65,11 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [test_command_reason_header](../modules/test_command_reason_header.md) |
 | Inbound | [test_iteration_release](../modules/test_iteration_release.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
+| Outbound | [command_reason](../modules/command_reason.md) |
 
 ### External packages
 
@@ -71,11 +81,11 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AwaitingDecision](../entities/AwaitingDecision.md) | 48 | `Hold` | The runner reached a stage that no recorded decision authorizes. |
-| [ReleaseWorkChord](../entities/ReleaseWorkChord.md) | 91 | — | The coordinator's operator-scoped WorkChord reads and release writes. |
-| [ReleaseGitHub](../entities/ReleaseGitHub.md) | 121 | — | Release reads and writes through the host's authenticated gh. |
-| [LocalGit](../entities/LocalGit.md) | 201 | — | Recorded local and remote Git resources in the coordinator's repository. |
-| [Context](../entities/Context.md) | 404 | — | — |
+| [AwaitingDecision](../entities/AwaitingDecision.md) | 49 | `Hold` | The runner reached a stage that no recorded decision authorizes. |
+| [ReleaseWorkChord](../entities/ReleaseWorkChord.md) | 92 | — | The coordinator's operator-scoped WorkChord reads and release writes. |
+| [ReleaseGitHub](../entities/ReleaseGitHub.md) | 122 | — | Release reads and writes through the host's authenticated gh. |
+| [LocalGit](../entities/LocalGit.md) | 202 | — | Recorded local and remote Git resources in the coordinator's repository. |
+| [Context](../entities/Context.md) | 405 | — | — |
 
 ## Functions
 

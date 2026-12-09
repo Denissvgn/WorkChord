@@ -92,7 +92,7 @@ flowchart LR
 | [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 157 | `BaseModel` | — |
 | [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 296 | `BaseModel` | — |
 | [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 359 | `BaseModel` | — |
-| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 666 | `BaseModel` | — |
+| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 688 | `BaseModel` | — |
 
 ## Functions
 
@@ -117,6 +117,7 @@ flowchart LR
 | `_other_enabled_human_owners` | *(async)* `(db, principal_id)` | — | — |
 | `_owner_caller` | `(authority)` | — | A signed-in owner, or the admin key: the only callers that grant or end admin access. |
 | `workspace_member` | *(async)* `(principal_id: int, data: MembershipChange, db: Database)` | `@router.put('/workspace-members/{principal_id}')` | Grant, change or revoke a workspace role. |
+| `_refuse_agent_role_change` | `(authority, project_id, principal_id, role, current_role)` | — | Keep an agent key's project role changes to other principals and within its own role. |
 | `project_member` | *(async)* `(project_id: int, principal_id: int, data: MembershipChange, db: Database)` | `@router.put('/project-members/{project_id}/{principal_id}')` | — |
 | `link_profile` | *(async)* `(principal_id: int, data: ProfileLinkRequest, db: Database)` | `@router.put('/principals/{principal_id}/profile')` | — |
 | `transfer_guest` | *(async)* `(data: GuestTransferRequest, request: Request, response: Response, db: Database)` | `@router.post('/transfer-guest')` | — |

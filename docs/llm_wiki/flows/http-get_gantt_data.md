@@ -220,13 +220,13 @@ flowchart LR
 | get_gantt_data | TaskService | 140 | `TaskService(db)` |
 | get_gantt_data | TeamService | 141 | `TeamService(db)` |
 | get_gantt_data | IterationService.get_by_id | 146 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 356 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 357 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 355 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 357 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 358 | `selectinload(Iteration.project)` |
 
 ### Boundary effects
 
@@ -241,13 +241,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
-| external_call | `IterationService.get_by_id` | `select` | 354 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
+| external_call | `IterationService.get_by_id` | `select` | 355 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 357 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
 | step_limit | `get_gantt_data` | `first 12 steps` | 0 |
 | truncated_flow | `get_gantt_data` | `depth limit` | 0 |
 

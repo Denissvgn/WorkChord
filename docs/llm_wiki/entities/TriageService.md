@@ -1,6 +1,6 @@
 # TriageService
 
-**Location:** `backend/app/services/triage_service.py:56`
+**Location:** `backend/app/services/triage_service.py:57`
 **Kind:** Class
 **Bases:** —
 **Module:** [triage_service](../modules/triage_service.md)
@@ -31,10 +31,10 @@ Service for triage CRUD, inbox filtering, lifecycle actions, and conversion.
 | `_validate_common_references` | *(async)* `(project_hint_id: Optional[int] = None, iteration_hint_id: Optional[int] = None, duplicate_of_id: Optional[int] = None, duplicate_task_id: Optional[int] = None, converted_task_id: Optional[int] = None, triage_item_id: Optional[int] = None) -> None` | — | — |
 | `_request_reactivation_check` | *(async)* `(triage_item_id: int) -> None` | — | Postponed work may wait for this item to leave the inbox; evaluate it with this change. |
 | `_record_triage_event` | *(async)* `(event_type: str, triage_item_id: int, payload: Optional[dict[str, Any]] = None) -> None` | — | — |
-| `_filtered_list_query` | `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None) -> Select` | — | Build a triage list query without ordering or pagination. |
+| `_filtered_list_query` | `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None, labels: Optional[Sequence[str]] = None) -> Select` | — | Build a triage list query without ordering or pagination. |
 | `_needs_details_condition` | `()` | `@staticmethod` | An open item that lacks a project, a non-blank label or a priority. |
-| `count_items` | *(async)* `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None) -> int` | — | Count triage items using the same filters as the list endpoint. |
-| `list_items` | *(async)* `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None, limit: int = 100, offset: int = 0) -> Sequence[TriageItem]` | — | List triage items with default active inbox filtering. |
+| `count_items` | *(async)* `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None, labels: Optional[Sequence[str]] = None) -> int` | — | Count triage items using the same filters as the list endpoint. |
+| `list_items` | *(async)* `(active: Optional[bool] = True, statuses: Optional[Sequence[TriageItemStatus \| str]] = None, q: Optional[str] = None, source: Optional[str] = None, needs_details: Optional[bool] = None, labels: Optional[Sequence[str]] = None, limit: int = 100, offset: int = 0) -> Sequence[TriageItem]` | — | List triage items with default active inbox filtering. |
 | `get_by_id` | *(async)* `(triage_item_id: int, *, for_update: bool = False) -> Optional[TriageItem]` | — | Get a triage item by ID, optionally locking it for a mutation. |
 | `list_classification_suggestions` | *(async)* `(triage_item_id: int, limit: int = 20) -> Optional[Sequence[TriageClassificationSuggestion]]` | — | List stored classification suggestions for a triage item. |
 | `classify_item` | *(async)* `(triage_item_id: int, llm_service: Optional[LLMService] = None, *, commit: bool = True) -> Optional[TriageClassificationSuggestion]` | — | Create an advisory classification suggestion for a triage item. |
@@ -139,4 +139,4 @@ flowchart LR
 | `convert_triage_item_to_backlog` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 | `convert_triage_item_to_task` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 
-> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.
+> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.

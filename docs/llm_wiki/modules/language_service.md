@@ -75,6 +75,7 @@ flowchart LR
 | `_quota_amount` | `(value, params: dict, ru: bool) -> str \| None` | — | An amount of quota with its base: a percentage of a weekly window, or money. |
 | `_quota_quantities` | `(params: dict, ru: bool) -> str` | — | Planned against available, each with its base; a percentage of what is available when money is hidden. |
 | `_quota_time` | `(value) -> str` | — | An account time (UTC) for reading: ``2026-12-10 18:00 UTC``. |
+| `_quota_window_label` | `(window: object, ru: bool) -> str` | — | Name a quota window in the sentence's language; a key this table does not know is shown as the key itself. |
 | `supplier_quota_issue_text` | `(issue: dict, language: LanguageCode = 'en') -> str` | — | Describe a supplier quota planning finding, naming the supplier, the model and the quantities with their base. |
 | `_schedule_blocker_text` | `(issue: dict, language: LanguageCode) -> str` | — | Describe one reason Auto-Schedule is refused in the UI language. |
 | `incomplete_dependency_message` | `(dependency_title: str, dependency_status: str, language: LanguageCode = 'en') -> str` | — | Return the transition error shown when a dependency blocks activation. |

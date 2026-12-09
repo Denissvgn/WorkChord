@@ -21,6 +21,7 @@ Autonomous package verification keeps its signed lease, evaluator, artifact and 
 | `app.schemas.autonomy` | `AgentWorkPackageCreate`, `AgentWorkPackageResponse`, `ResolvedVerifierLease`, `VerificationBeginRequest`, `VerificationClaimRequest`, `VerificationRenewRequest`, `VerificationRequirementResponse`, `VerificationSubmitRequest`, `VerificationTransitionResponse` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `validate_idempotency_key` |
 | `app.services.task_service` | `TaskService` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime` |
 | `sqlalchemy` | `select` |
@@ -42,20 +43,23 @@ flowchart LR
     n6["backend/app/services/agent_service.py"]
     n7["backend/app/services/autonomy_work_package_service.py"]
     n8["backend/app/services/task_service.py"]
-    n9["backend/app/utils/time.py"]
-    n10["backend/tests/autonomy/test_work_package_service.py"]
+    n9["backend/app/utils/not_found.py"]
+    n10["backend/app/utils/time.py"]
+    n11["backend/tests/autonomy/test_work_package_service.py"]
     n1 --> n4
     n1 --> n8
+    n1 --> n9
     n2 --> n4
-    n2 --> n9
-    n3 --> n9
+    n2 --> n10
+    n3 --> n10
     n4 --> n2
-    n4 --> n9
+    n4 --> n10
     n6 --> n1
     n6 --> n2
     n6 --> n4
     n6 --> n8
     n6 --> n9
+    n6 --> n10
     n7 --> n0
     n7 --> n1
     n7 --> n2
@@ -65,14 +69,16 @@ flowchart LR
     n7 --> n6
     n7 --> n8
     n7 --> n9
+    n7 --> n10
     n8 --> n1
     n8 --> n2
     n8 --> n4
-    n10 --> n2
-    n10 --> n3
-    n10 --> n5
-    n10 --> n6
-    n10 --> n7
+    n8 --> n9
+    n11 --> n2
+    n11 --> n3
+    n11 --> n5
+    n11 --> n6
+    n11 --> n7
     click n0 "../modules/autonomy_canonical.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/models_agent.md"
@@ -82,8 +88,9 @@ flowchart LR
     click n6 "../modules/agent_service.md"
     click n7 "../modules/autonomy_work_package_service.md"
     click n8 "../modules/task_service.md"
-    click n9 "../modules/time.md"
-    click n10 "../modules/test_work_package_service.md"
+    click n9 "../modules/not_found.md"
+    click n10 "../modules/time.md"
+    click n11 "../modules/test_work_package_service.md"
 ```
 
 ### Internal neighbors
@@ -99,6 +106,7 @@ flowchart LR
 | Outbound | [schemas_autonomy](../modules/schemas_autonomy.md) |
 | Outbound | [agent_service](../modules/agent_service.md) |
 | Outbound | [task_service](../modules/task_service.md) |
+| Outbound | [not_found](../modules/not_found.md) |
 | Outbound | [time](../modules/time.md) |
 
 ### External packages
@@ -111,4 +119,4 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AutonomyWorkPackageService](../entities/AutonomyWorkPackageService.md) | 46 | — | Mirror external-journal decisions without letting Task.status accept work. |
+| [AutonomyWorkPackageService](../entities/AutonomyWorkPackageService.md) | 47 | — | Mirror external-journal decisions without letting Task.status accept work. |

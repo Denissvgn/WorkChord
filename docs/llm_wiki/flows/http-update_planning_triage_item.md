@@ -2,7 +2,7 @@
 
 **Entry point:** `update_planning_triage_item` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), [models_agent](../modules/models_agent.md), and 5 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [commands](../modules/commands.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), [models_agent](../modules/models_agent.md), and 6 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [commands](../modules/commands.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [models_agent](../modules/models_agent.md)
+- [not_found](../modules/not_found.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_triage](../modules/schemas_triage.md)
@@ -26,8 +27,8 @@ sequenceDiagram
     participant p0 as update_planning_triage_item
     participant p1 as require_scope
     participant p2 as update_triage_item
-    participant p3 as _require_triage_result
-    participant p4 as _handle_agent_error
+    participant p3 as _handle_agent_error
+    participant p4 as _require_triage_result
     participant p5 as actor_has_scope
     participant p6 as _mutate_triage_item
     participant p7 as _triage_command_context
@@ -40,24 +41,24 @@ sequenceDiagram
     participant p14 as commit_or_flush
     participant p15 as AgentPermissionError
     participant p16 as TriageItemUpdate
-    participant p17 as actor_scopes
-    participant p18 as _triage_audited_request
-    participant p19 as TriageService
-    participant p20 as _response
-    participant p21 as validate_idempotency_key
-    participant p22 as AgentPlanningCommandContext
-    participant p23 as TaskService
-    participant p24 as AgentIdempotencyRecord
-    participant p25 as TriageService._query
-    participant p26 as _triage_command_request_hash
-    participant p27 as TriageService._response_options
-    participant p28 as AgentConflictError
+    participant p17 as is_plain_lookup_error
+    participant p18 as actor_scopes
+    participant p19 as _triage_audited_request
+    participant p20 as TriageService
+    participant p21 as _response
+    participant p22 as validate_idempotency_key
+    participant p23 as AgentPlanningCommandContext
+    participant p24 as TaskService
+    participant p25 as AgentIdempotencyRecord
+    participant p26 as TriageService._query
+    participant p27 as _triage_command_request_hash
+    participant p28 as TriageService._response_options
     participant p29 as LookupError
     participant p30 as data.model_dump (backend/app/routers/agent…date_planning_triage_item)
     p0->>p1: require_scope
     p0->>p2: update_triage_item
-    p0->>p3: _require_triage_result
-    p0->>p4: _handle_agent_error
+    p0->>p3: _handle_agent_error
+    p0->>p4: _require_triage_result
     p1->>p5: actor_has_scope
     p2->>p6: _mutate_triage_item
     p6->>p7: _triage_command_context
@@ -70,25 +71,25 @@ sequenceDiagram
     p12->>p14: commit_or_flush
     p1->>p15: AgentPermissionError
     p2->>p16: TriageItemUpdate
-    p5->>p17: actor_scopes
-    p6->>p18: _triage_audited_request
-    p6->>p19: TriageService
-    p6->>p20: _response
-    p7->>p21: validate_idempotency_key
-    p7->>p22: AgentPlanningCommandContext
-    p10->>p23: TaskService
-    p11->>p24: AgentIdempotencyRecord
-    p9->>p25: TriageService._query
-    p11->>p26: _triage_command_request_hash
-    p9->>p27: TriageService._response_options
-    p8->>p28: AgentConflictError
-    p3-->>p29: LookupError(...)
+    p3->>p17: is_plain_lookup_error
+    p5->>p18: actor_scopes
+    p6->>p19: _triage_audited_request
+    p6->>p20: TriageService
+    p6->>p21: _response
+    p7->>p22: validate_idempotency_key
+    p7->>p23: AgentPlanningCommandContext
+    p10->>p24: TaskService
+    p11->>p25: AgentIdempotencyRecord
+    p9->>p26: TriageService._query
+    p11->>p27: _triage_command_request_hash
+    p9->>p28: TriageService._response_options
+    p4-->>p29: LookupError(...)
     p0-->>p30: data.model_dump (backend/app/routers/agent…date_planning_triage_item)(mode='json', exclude_unset=True)
 ```
 
-> Call sequence diagram shows 30 of 113 interactions; 83 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 115 interactions; 85 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 47 (46 omitted); unresolved 1 of 30 (29 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 30 (29 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -102,7 +103,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_agent_tools.py:_triage_command_replay` | 22 | - | external | 4 |
 | `backend/app/mcp_agent_tools.py:_triage_command_replay` | 22 | [backend/app/mcp_agent_tools.py](../modules/mcp_agent_tools.md) | internal | 1 |
 | `backend/app/mcp_agent_tools.py:_triage_command_request_hash` | 27 | - | external | 2 |
-> Omission summary shows 8 of 31 groups; 23 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 32 groups; 24 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -113,9 +114,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 37; effect analysis evaluated: 23, partial: 4, unavailable: 10. Counts include steps omitted from the displayed trace.
+Source steps: 38; effect analysis evaluated: 24, partial: 4, unavailable: 10. Counts include steps omitted from the displayed trace.
 
-Collector observations for 27 source steps with known totals: observed: 172, emitted: 161, omitted: 11. Unavailable totals are excluded.
+Collector observations for 28 source steps with known totals: observed: 175, emitted: 164, omitted: 11. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -193,17 +194,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_planning_triage_item | require_scope | 792 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
-| update_planning_triage_item | update_triage_item | 793 | `mcp_agent_tools.update_triage_item(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| update_triage_item | _mutate_triage_item | 3105 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
+| update_planning_triage_item | require_scope | 793 | `require_scope(actor, 'planning:write')` |
+| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| update_planning_triage_item | update_triage_item | 794 | `mcp_agent_tools.update_triage_item(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
+| update_triage_item | _mutate_triage_item | 3109 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
 | _mutate_triage_item | _triage_command_context | 432 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 236 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 221 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 226 | `ValueError('Idempotency-Key is required')` |
 
 ### Boundary effects
 
@@ -213,9 +214,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
-| external_call | `validate_idempotency_key` | `ValueError` | 221 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `validate_idempotency_key` | `ValueError` | 226 |
 | step_limit | `update_planning_triage_item` | `first 12 steps` | 0 |
 
 ## Behavior

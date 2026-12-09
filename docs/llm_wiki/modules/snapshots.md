@@ -23,6 +23,7 @@ Snapshots API router.
 | `app.services.snapshot_service` | `SnapshotPathError`, `SnapshotService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
+| `app.utils.not_found` | `NotFoundError` |
 | `datetime` | `date` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `status` |
 | `pydantic` | `BaseModel`, `Field`, `ValidationError` |
@@ -48,7 +49,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -56,14 +57,14 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [HierarchyRepairRequest](../entities/HierarchyRepairRequest.md) | 243 | `BaseModel` | — |
-| [LegacySnapshotImportRequest](../entities/LegacySnapshotImportRequest.md) | 271 | `BaseModel` | — |
+| [HierarchyRepairRequest](../entities/HierarchyRepairRequest.md) | 247 | `BaseModel` | — |
+| [LegacySnapshotImportRequest](../entities/LegacySnapshotImportRequest.md) | 275 | `BaseModel` | — |
 
 ## Functions
 

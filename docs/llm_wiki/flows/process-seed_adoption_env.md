@@ -157,43 +157,43 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 131 | `argparse.ArgumentParser(description=__doc__)` |
-| main | parser.add_argument | 132 | `parser.add_argument('--old-env', type=Path)` |
-| main | parser.add_argument | 133 | `parser.add_argument('--output', type=Path, help='The new server.env (must not exist)')` |
-| main | parser.add_argument | 134 | `parser.add_argument('--migrate-env', type=Path, metavar='FILE', help='Upgrade an existing server.env in place instead of seeding a new one')` |
-| main | parser.add_argument | 136 | `parser.add_argument('--http-port', type=int, default=8080)` |
-| main | parser.add_argument | 137 | `parser.add_argument('--postgres-port', type=int, default=55432)` |
-| main | parser.add_argument | 138 | `parser.add_argument('--bind', default='127.0.0.1')` |
-| main | parser.add_argument | 139 | `parser.add_argument('--session-cookie-secure', action='store_true', help='Mark session cookies Secure; leave off only for loopback-only plain HTTP')` |
-| main | parser.add_argument | 141 | `parser.add_argument('--set', dest='settings', action='append', default=[...], metavar='NAME=VALUE')` |
-| main | parser.parse_args | 142 | `parser.parse_args(argv)` |
-| main | parser.error | 145 | `parser.error('--migrate-env cannot be combined with --old-env, --output or --set')` |
+| main | argparse.ArgumentParser | 149 | `argparse.ArgumentParser(description=__doc__)` |
+| main | parser.add_argument | 150 | `parser.add_argument('--old-env', type=Path)` |
+| main | parser.add_argument | 151 | `parser.add_argument('--output', type=Path, help='The new server.env (must not exist)')` |
+| main | parser.add_argument | 152 | `parser.add_argument('--migrate-env', type=Path, metavar='FILE', help='Upgrade an existing server.env in place instead of seeding a new one')` |
+| main | parser.add_argument | 154 | `parser.add_argument('--http-port', type=int, default=8080)` |
+| main | parser.add_argument | 155 | `parser.add_argument('--postgres-port', type=int, default=55432)` |
+| main | parser.add_argument | 156 | `parser.add_argument('--bind', default='127.0.0.1')` |
+| main | parser.add_argument | 157 | `parser.add_argument('--session-cookie-secure', action='store_true', help='Mark session cookies Secure; leave off only for loopback-only plain HTTP')` |
+| main | parser.add_argument | 159 | `parser.add_argument('--set', dest='settings', action='append', default=[...], metavar='NAME=VALUE')` |
+| main | parser.parse_args | 160 | `parser.parse_args(argv)` |
+| main | parser.error | 163 | `parser.error('--migrate-env cannot be combined with --old-env, --output or --set')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 149 |
-| output | `print` | `main` | 152 |
-| output | `print` | `main` | 154 |
-| output | `print` | `main` | 164 |
-| output | `print` | `main` | 166 |
+| output | `print` | `main` | 167 |
+| output | `print` | `main` | 170 |
+| output | `print` | `main` | 172 |
+| output | `print` | `main` | 182 |
+| output | `print` | `main` | 184 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 131 |
-| unresolved_call | `main` | `parser.add_argument` | 132 |
-| unresolved_call | `main` | `parser.add_argument` | 133 |
-| unresolved_call | `main` | `parser.add_argument` | 134 |
-| unresolved_call | `main` | `parser.add_argument` | 136 |
-| unresolved_call | `main` | `parser.add_argument` | 137 |
-| unresolved_call | `main` | `parser.add_argument` | 138 |
-| unresolved_call | `main` | `parser.add_argument` | 139 |
-| unresolved_call | `main` | `parser.add_argument` | 141 |
-| unresolved_call | `main` | `parser.parse_args` | 142 |
-| unresolved_call | `main` | `parser.error` | 145 |
+| external_call | `main` | `argparse.ArgumentParser` | 149 |
+| unresolved_call | `main` | `parser.add_argument` | 150 |
+| unresolved_call | `main` | `parser.add_argument` | 151 |
+| unresolved_call | `main` | `parser.add_argument` | 152 |
+| unresolved_call | `main` | `parser.add_argument` | 154 |
+| unresolved_call | `main` | `parser.add_argument` | 155 |
+| unresolved_call | `main` | `parser.add_argument` | 156 |
+| unresolved_call | `main` | `parser.add_argument` | 157 |
+| unresolved_call | `main` | `parser.add_argument` | 159 |
+| unresolved_call | `main` | `parser.parse_args` | 160 |
+| unresolved_call | `main` | `parser.error` | 163 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

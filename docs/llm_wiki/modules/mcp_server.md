@@ -45,6 +45,7 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
 | `argparse` | `argparse` |
 | `asyncio` | `asyncio` |
+| `collections.abc` | `Mapping` |
 | `contextlib` | `asynccontextmanager`, `redirect_stdout` |
 | `contextvars` | `ContextVar` |
 | `dataclasses` | `replace` |
@@ -81,7 +82,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (45) |
+| Inbound | `backend` (48) |
 | Outbound | `backend` (29) |
 
 ### External packages
@@ -90,17 +91,17 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 74 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 77 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MCPAuthError](../entities/MCPAuthError.md) | Class | 58 | `PermissionError` | Raised when MCP agent authentication fails. |
-| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 81 | — | Reject untrusted MCP Host/Origin values before database authentication. |
-| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 116 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 162 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 244 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPAuthError](../entities/MCPAuthError.md) | Class | 59 | `PermissionError` | Raised when MCP agent authentication fails. |
+| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 82 | — | Reject untrusted MCP Host/Origin values before database authentication. |
+| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 117 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 163 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 245 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 
@@ -119,6 +120,7 @@ flowchart LR
 | `_require_scope_requirement` | `(actor: AgentActor, required: ScopeRequirement) -> None` | — | Require one scope or any scope from an explicit alternative set. |
 | `_agent_context` | *(async)* `(required_scope: ScopeRequirement = None, *, preview = False) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open an authenticated MCP agent DB context. |
 | `_reads_as_missing` | `(exc: Exception) -> bool` | — | — |
+| `_validation_error_entry` | `(error: Mapping[str, Any]) -> dict[str, Any]` | — | One refused field: the type, location and reason text REST gives, and nothing else. |
 | `_structured_tool_error` | `(exc: Exception, *, access_notice: dict[str, Any] \| None = None) -> str` | — | Return stable, machine-readable conflict and validation errors. |
 | `_admin_read_context` | *(async)* `(*routes: str) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open the context of an admin:read read: the agent's own key, read-only, audited per route. |
 | `_admin_read_call` | *(async)* `(routes: tuple[str, ...], func: Callable[[Any, AgentActor], Any]) -> Any` | — | Run an admin:read tool with the same error mapping as every service-backed tool. |

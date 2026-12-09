@@ -95,4 +95,4 @@ flowchart LR
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `recoveryMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

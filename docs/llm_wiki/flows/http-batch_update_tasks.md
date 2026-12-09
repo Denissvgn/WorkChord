@@ -2,7 +2,7 @@
 
 **Entry point:** `batch_update_tasks` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 12 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 13 more
 
 **Complete modules touched:**
 
@@ -16,6 +16,7 @@
 - [iteration_service](../modules/iteration_service.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
+- [not_found](../modules/not_found.md)
 - [schemas_task](../modules/schemas_task.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -95,7 +96,7 @@ sequenceDiagram
 
 > Call sequence diagram shows 30 of 383 interactions; 353 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 94 (93 omitted); unresolved 1 of 204 (203 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 204 (203 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +110,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 13 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 90 groups; 82 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 92 groups; 84 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 86; effect analysis evaluated: 59, partial: 0, unavailable: 27. Counts include steps omitted from the displayed trace.
+Source steps: 88; effect analysis evaluated: 59, partial: 0, unavailable: 29. Counts include steps omitted from the displayed trace.
 
 Collector observations for 59 source steps with known totals: observed: 290, emitted: 290, omitted: 0. Unavailable totals are excluded.
 
@@ -197,14 +198,14 @@ flowchart LR
 |---|---|---:|---|
 | batch_update_tasks | IterationService | 248 | `IterationService(db)` |
 | batch_update_tasks | IterationService.get_by_id | 249 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 354 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 356 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 362 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 355 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 358 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 363 | `result.scalar_one_or_none(data not statically known)` |
 | batch_update_tasks | HTTPException (backend/app/routers/tasks.py:batch_update_tasks) | 251 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
@@ -215,14 +216,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
-| external_call | `IterationService.get_by_id` | `select` | 354 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
+| external_call | `IterationService.get_by_id` | `select` | 355 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 357 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 362 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 363 |
 | external_call | `batch_update_tasks` | `HTTPException` | 251 |
 | step_limit | `batch_update_tasks` | `first 12 steps` | 0 |
 | truncated_flow | `batch_update_tasks` | `depth limit` | 0 |

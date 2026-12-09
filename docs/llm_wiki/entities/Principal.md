@@ -101,4 +101,4 @@ flowchart LR
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 
-> References: showing 12 of 113 logical references; 101 omitted by the 12-row generated summary limit.
+> References: showing 12 of 119 logical references; 107 omitted by the 12-row generated summary limit.

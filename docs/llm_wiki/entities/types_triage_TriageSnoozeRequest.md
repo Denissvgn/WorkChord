@@ -1,6 +1,6 @@
 # TriageSnoozeRequest
 
-**Location:** `frontend/src/types/triage.ts:63`
+**Location:** `frontend/src/types/triage.ts:65`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

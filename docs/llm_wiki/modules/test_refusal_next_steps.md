@@ -19,10 +19,11 @@ Every verification and review refusal names the legal next step, over REST, MCP 
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutService` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingService` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError` |
+| `ast` | `ast` |
+| `collections` | `defaultdict` |
 | `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
-| `re` | `re` |
 | `types` | `SimpleNamespace` |
 
 ## Local dependency map
@@ -101,9 +102,15 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `source_refusal_codes` | `()` | — | — |
-| `test_every_verification_refusal_code_in_the_source_has_a_next_step` | `()` | — | — |
+| `_name` | `(node)` | — | — |
+| `_calls_catalogue` | `(node)` | — | — |
+| `app_modules` | `()` | — | Every application module except migrations and the catalogue itself, parsed once. |
+| `refusal_codes_in` | `(modules)` | — | The codes the review and verification code refuses with, by walking the syntax trees. |
+| `source_strings` | `(modules)` | — | Every string constant in the application, wherever a code is raised, returned or compared. |
+| `test_every_review_refusal_code_in_the_source_has_a_next_step_or_a_reason` | `()` | — | — |
+| `test_every_exemption_names_a_code_that_is_still_refused` | `()` | — | — |
 | `test_the_catalogue_names_no_code_the_source_no_longer_raises` | `()` | — | — |
+| `test_the_walk_reads_every_form_a_refusal_is_written_in` | `()` | — | — |
 | `route_templates` | `()` | — | — |
 | `mcp_tool_names` | *(async)* `()` | — | — |
 | `test_every_next_step_is_a_sentence_with_commands_that_exist` | *(async)* `()` | — | — |
@@ -116,3 +123,4 @@ flowchart LR
 | `test_a_code_without_an_entry_and_an_explicit_next_step_are_left_alone` | `()` | — | — |
 | `test_the_rollout_refusal_keeps_its_readiness_detail_and_gains_the_next_step` | `()` | — | — |
 | `test_identity_migration_refusal_names_the_repairs_only_step` | `()` | — | — |
+| `test_the_shared_kind_list_matches_the_kinds_the_catalogue_returns` | `()` | — | The interface tests read config/refusal-next-step-kinds.json, so it must hold exactly the catalogue's kinds. |

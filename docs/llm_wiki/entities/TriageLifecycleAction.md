@@ -1,6 +1,6 @@
 # TriageLifecycleAction
 
-**Location:** `frontend/src/components/triage/triageUtils.ts:152`
+**Location:** `frontend/src/components/triage/triageUtils.ts:155`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [triageUtils](../modules/triageUtils.md)

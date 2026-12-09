@@ -54,17 +54,18 @@ Raw inbound work item before it becomes scheduled task work.
 flowchart LR
     n0["TriageItem (backend/app/models/triage.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["backend/app/models/request_source.py"]
-    n4["backend/app/services/agent_work_service.py"]
-    n5["backend/app/services/assignee_recommendation_service.py"]
-    n6["GitHubWebhookService._create_or_get_triage_item (backend/app/services/github_webhook_service.py)"]
-    n7["GitHubWebhookService._existing_triage_item (backend/app/services/github_webhook_service.py)"]
-    n8["RequestSourceService._source_from_triage_item (backend/app/services/request_source_service.py)"]
-    n9["RequestSourceService._source_type_from_triage (backend/app/services/request_source_service.py)"]
-    n10["RequestSourceService.link_triage_item_as_task_request (backend/app/services/request_source_service.py)"]
-    n11["TaskImportService._record_triage_import_events (backend/app/services/task_import_service.py)"]
-    n12["TaskImportService._triage_item_from_parsed_import (backend/app/services/task_import_service.py)"]
+    n2["_seed_triage (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/models/__init__.py"]
+    n4["backend/app/models/request_source.py"]
+    n5["backend/app/services/agent_work_service.py"]
+    n6["backend/app/services/assignee_recommendation_service.py"]
+    n7["GitHubWebhookService._create_or_get_triage_item (backend/app/services/github_webhook_service.py)"]
+    n8["GitHubWebhookService._existing_triage_item (backend/app/services/github_webhook_service.py)"]
+    n9["RequestSourceService._source_from_triage_item (backend/app/services/request_source_service.py)"]
+    n10["RequestSourceService._source_type_from_triage (backend/app/services/request_source_service.py)"]
+    n11["RequestSourceService.link_triage_item_as_task_request (backend/app/services/request_source_service.py)"]
+    n12["TaskImportService._record_triage_import_events (backend/app/services/task_import_service.py)"]
+    n13["TaskImportService._triage_item_from_parsed_import (backend/app/services/task_import_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -77,19 +78,21 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/models_triage.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/models_request_source.md"
-    click n4 "../modules/agent_work_service.md"
-    click n5 "../modules/assignee_recommendation_service.md"
-    click n6 "../modules/github_webhook_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/models_request_source.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/assignee_recommendation_service.md"
     click n7 "../modules/github_webhook_service.md"
-    click n8 "../modules/request_source_service.md"
+    click n8 "../modules/github_webhook_service.md"
     click n9 "../modules/request_source_service.md"
     click n10 "../modules/request_source_service.md"
-    click n11 "../modules/task_import_service.md"
+    click n11 "../modules/request_source_service.md"
     click n12 "../modules/task_import_service.md"
+    click n13 "../modules/task_import_service.md"
 ```
 
 ### Summary
@@ -108,6 +111,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_triage` | call | [demo_workspace](../modules/demo_workspace.md) | 2 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `request_source` | import | [models_request_source](../modules/models_request_source.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
@@ -119,6 +123,5 @@ flowchart LR
 | `RequestSourceService.link_triage_item_as_task_request` | type_reference | [request_source_service](../modules/request_source_service.md) | — |
 | `TaskImportService._record_triage_import_events` | type_reference | [task_import_service](../modules/task_import_service.md) | — |
 | `TaskImportService._triage_item_from_parsed_import` | call | [task_import_service](../modules/task_import_service.md) | 1 |
-| `TaskImportService._triage_item_from_parsed_import` | type_reference | [task_import_service](../modules/task_import_service.md) | — |
 
-> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.
+> References: showing 12 of 52 logical references; 40 omitted by the 12-row generated summary limit.

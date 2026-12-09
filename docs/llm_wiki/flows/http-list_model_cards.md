@@ -2,7 +2,7 @@
 
 **Entry point:** `list_model_cards` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [routers_agent_planning](../modules/routers_agent_planning.md)
+**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [not_found](../modules/not_found.md), [routers_agent_planning](../modules/routers_agent_planning.md)
 
 ## Call sequence
 
@@ -15,60 +15,63 @@ sequenceDiagram
     participant p1 as _handle_card_error
     participant p2 as _handle_model_error
     participant p3 as _handle_agent_error
-    participant p4 as isinstance (backend/app/routers/agent…alog.py:_handle_card_error)
-    participant p5 as service.list_cards
-    participant p6 as HTTPException (backend/app/routers/agent…alog.py:_handle_card_error)
-    participant p7 as exc.detail (backend/app/routers/agent…alog.py:_handle_card_error)
-    participant p8 as isinstance (backend/app/routers/agent…log.py:_handle_model_error)
-    participant p9 as HTTPException (backend/app/routers/agent…log.py:_handle_model_error)
-    participant p10 as exc.detail (backend/app/routers/agent…log.py:_handle_model_error)
-    participant p11 as str (backend/app/routers/agent…log.py:_handle_model_error)
-    participant p12 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
-    participant p13 as HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)
-    participant p14 as str (backend/app/routers/agent…ing.py:_handle_agent_error)
-    participant p15 as exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p4 as is_plain_lookup_error
+    participant p5 as isinstance (backend/app/routers/agent…alog.py:_handle_card_error)
+    participant p6 as service.list_cards
+    participant p7 as HTTPException (backend/app/routers/agent…alog.py:_handle_card_error)
+    participant p8 as exc.detail (backend/app/routers/agent…alog.py:_handle_card_error)
+    participant p9 as isinstance (backend/app/routers/agent…log.py:_handle_model_error)
+    participant p10 as HTTPException (backend/app/routers/agent…log.py:_handle_model_error)
+    participant p11 as exc.detail (backend/app/routers/agent…log.py:_handle_model_error)
+    participant p12 as str (backend/app/routers/agent…log.py:_handle_model_error)
+    participant p13 as isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)
+    participant p14 as isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p15 as HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p16 as str (backend/app/routers/agent…ing.py:_handle_agent_error)
+    participant p17 as exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
     p0->>p1: _handle_card_error
     p1->>p2: _handle_model_error
     p2->>p3: _handle_agent_error
-    p1-->>p4: isinstance (backend/app/routers/agent…alog.py:_handle_card_error)(exc, ModelCardRefusedError)
-    p0-->>p5: service.list_cards(…)
-    p1-->>p6: HTTPException (backend/app/routers/agent…alog.py:_handle_card_error)(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))
-    p1-->>p7: exc.detail (backend/app/routers/agent…alog.py:_handle_card_error)
-    p2-->>p8: isinstance (backend/app/routers/agent…log.py:_handle_model_error)(exc, AgentModelConflictError)
-    p2-->>p9: HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p10: exc.detail (backend/app/routers/agent…log.py:_handle_model_error)
-    p2-->>p8: isinstance (backend/app/routers/agent…log.py:_handle_model_error)(exc, LookupError)
-    p2-->>p9: HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_404_NOT_FOUND, detail={...})
-    p2-->>p11: str (backend/app/routers/agent…log.py:_handle_model_error)(exc)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
-    p3-->>p14: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p15: exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p3-->>p15: exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=str(...))
-    p3-->>p14: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TriageConflictError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=str(...))
-    p3-->>p14: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
-    p3-->>p12: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, LookupError)
-    p3-->>p13: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))
+    p2->>p4: is_plain_lookup_error
+    p1-->>p5: isinstance (backend/app/routers/agent…alog.py:_handle_card_error)(exc, ModelCardRefusedError)
+    p0-->>p6: service.list_cards(…)
+    p1-->>p7: HTTPException (backend/app/routers/agent…alog.py:_handle_card_error)(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))
+    p1-->>p8: exc.detail (backend/app/routers/agent…alog.py:_handle_card_error)
+    p2-->>p9: isinstance (backend/app/routers/agent…log.py:_handle_model_error)(exc, AgentModelConflictError)
+    p2-->>p10: HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p11: exc.detail (backend/app/routers/agent…log.py:_handle_model_error)
+    p2-->>p10: HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_404_NOT_FOUND, detail={...})
+    p2-->>p12: str (backend/app/routers/agent…log.py:_handle_model_error)(exc)
+    p4-->>p13: isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)(exc, LookupError)
+    p3-->>p14: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentPermissionError)
+    p4-->>p13: isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)(exc, NotFoundError)
+    p3-->>p15: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
+    p3-->>p16: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
+    p3-->>p14: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p3-->>p15: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p17: exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
+    p3-->>p14: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p3-->>p15: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p17: exc.detail (backend/app/routers/agent…ing.py:_handle_agent_error)
+    p3-->>p14: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, AgentConflictError)
+    p3-->>p15: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=str(...))
+    p3-->>p16: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
+    p3-->>p14: isinstance (backend/app/routers/agent…ing.py:_handle_agent_error)(exc, TriageConflictError)
+    p3-->>p15: HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error)(status_code=status.HTTP_409_CONFLICT, detail=str(...))
+    p3-->>p16: str (backend/app/routers/agent…ing.py:_handle_agent_error)(exc)
 ```
 
-> Call sequence diagram shows 30 of 40 interactions; 10 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 42 interactions; 12 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 22 of 31 (9 omitted); unresolved 5 of 6 (1 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 21 of 31 (10 omitted); unresolved 5 of 6 (1 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/agent_planning.py:_handle_agent_error` | 14 | - | external | 9 |
-| `backend/app/routers/agent_planning.py:_handle_agent_error` | 14 | - | unresolved | 1 |
+| `backend/app/routers/agent_planning.py:_handle_agent_error` | 16 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
+| `backend/app/routers/agent_planning.py:_handle_agent_error` | 16 | - | external | 10 |
+| `backend/app/routers/agent_planning.py:_handle_agent_error` | 16 | - | unresolved | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -79,9 +82,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 4; effect analysis evaluated: 2, partial: 2, unavailable: 0. Counts include steps omitted from the displayed trace.
+Source steps: 6; effect analysis evaluated: 4, partial: 2, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 4 source steps with known totals: observed: 34, emitted: 25, omitted: 9. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 40, emitted: 31, omitted: 9. Unavailable totals are excluded.
 
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
 
@@ -97,8 +100,8 @@ Collector observations for 4 source steps with known totals: observed: 34, emitt
 | `isinstance (backend/app/routers/agent…log.py:_handle_model_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/agent…log.py:_handle_model_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail (backend/app/routers/agent…log.py:_handle_model_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance (backend/app/routers/agent…log.py:_handle_model_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException (backend/app/routers/agent…log.py:_handle_model_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `is_plain_lookup_error` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -112,8 +115,8 @@ flowchart LR
     s8["8. isinstance (backend/app/routers/agent…log.py:_handle_model_error)"]
     s9["9. HTTPException (backend/app/routers/agent…log.py:_handle_model_error)"]
     s10["10. exc.detail (backend/app/routers/agent…log.py:_handle_model_error)"]
-    s11["11. isinstance (backend/app/routers/agent…log.py:_handle_model_error)"]
-    s12["12. HTTPException (backend/app/routers/agent…log.py:_handle_model_error)"]
+    s11["11. is_plain_lookup_error"]
+    s12["12. isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)"]
     s1 -. "service.list_cards(…)" .-> s2
     s1 -->|"_handle_card_error(exc)"| s3
     s3 -. "isinstance (backend/app/routers/agent…alog.py:_handle_card_error)(exc, ModelCardRefusedError)" .-> s4
@@ -123,11 +126,12 @@ flowchart LR
     s7 -. "isinstance (backend/app/routers/agent…log.py:_handle_model_error)(exc, AgentModelConflictError)" .-> s8
     s7 -. "HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s9
     s7 -. "exc.detail (backend/app/routers/agent…log.py:_handle_model_error)(data not statically known)" .-> s10
-    s7 -. "isinstance (backend/app/routers/agent…log.py:_handle_model_error)(exc, LookupError)" .-> s11
-    s7 -. "HTTPException (backend/app/routers/agent…log.py:_handle_model_error)(status_code=status.HTTP_404_NOT_FOUND, detail={...})" .-> s12
+    s7 -->|"is_plain_lookup_error(exc)"| s11
+    s11 -. "isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)(exc, LookupError)" .-> s12
     click s1 "../modules/agent_catalog.md"
     click s3 "../modules/agent_catalog.md"
     click s7 "../modules/agent_catalog.md"
+    click s11 "../modules/not_found.md"
 ```
 
 ### Step data
@@ -144,24 +148,24 @@ flowchart LR
 | `isinstance (backend/app/routers/agent…log.py:_handle_model_error)` | - | - | - | - |
 | `HTTPException (backend/app/routers/agent…log.py:_handle_model_error)` | - | - | - | - |
 | `exc.detail (backend/app/routers/agent…log.py:_handle_model_error)` | - | - | - | - |
-| `isinstance (backend/app/routers/agent…log.py:_handle_model_error)` | - | - | - | - |
-| `HTTPException (backend/app/routers/agent…log.py:_handle_model_error)` | - | - | - | - |
+| `is_plain_lookup_error` | `exc: BaseException` | `NotFoundError` | - | `...` |
+| `isinstance (backend/app/utils/not_found.py:is_plain_lookup_error)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_model_cards | service.list_cards | 832 | `service.list_cards(actor, provider=provider, domain=domain, modality=modality, max_input_price=max_input_price, max_output_price=max_output_price, catalog_key=catalog_key, include_retired=include_retired)` |
-| list_model_cards | _handle_card_error | 843 | `_handle_card_error(exc)` |
-| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 804 | `isinstance(exc, ModelCardRefusedError)` |
-| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 805 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
-| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 807 | `exc.detail(data not statically known)` |
-| _handle_card_error | _handle_model_error | 809 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 194 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 195 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 197 | `exc.detail(data not statically known)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 199 | `isinstance(exc, LookupError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| list_model_cards | service.list_cards | 838 | `service.list_cards(actor, provider=provider, domain=domain, modality=modality, max_input_price=max_input_price, max_output_price=max_output_price, catalog_key=catalog_key, include_retired=include_retired)` |
+| list_model_cards | _handle_card_error | 849 | `_handle_card_error(exc)` |
+| _handle_card_error | isinstance (backend/app/routers/agent…alog.py:_handle_card_error) | 810 | `isinstance(exc, ModelCardRefusedError)` |
+| _handle_card_error | HTTPException (backend/app/routers/agent…alog.py:_handle_card_error) | 811 | `HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))` |
+| _handle_card_error | exc.detail (backend/app/routers/agent…alog.py:_handle_card_error) | 813 | `exc.detail(data not statically known)` |
+| _handle_card_error | _handle_model_error | 815 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 200 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 201 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 203 | `exc.detail(data not statically known)` |
+| _handle_model_error | is_plain_lookup_error | 205 | `is_plain_lookup_error(exc)` |
+| is_plain_lookup_error | isinstance (backend/app/utils/not_found.py:is_plain_lookup_error) | 22 | `isinstance(exc, LookupError)` |
 
 ### Boundary effects
 
@@ -171,15 +175,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_model_cards` | `service.list_cards` | 832 |
-| external_call | `_handle_card_error` | `isinstance` | 804 |
-| external_call | `_handle_card_error` | `HTTPException` | 805 |
-| unresolved_call | `_handle_card_error` | `exc.detail` | 807 |
-| external_call | `_handle_model_error` | `isinstance` | 194 |
-| external_call | `_handle_model_error` | `HTTPException` | 195 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 197 |
-| external_call | `_handle_model_error` | `isinstance` | 199 |
-| external_call | `_handle_model_error` | `HTTPException` | 200 |
+| unresolved_call | `list_model_cards` | `service.list_cards` | 838 |
+| external_call | `_handle_card_error` | `isinstance` | 810 |
+| external_call | `_handle_card_error` | `HTTPException` | 811 |
+| unresolved_call | `_handle_card_error` | `exc.detail` | 813 |
+| external_call | `_handle_model_error` | `isinstance` | 200 |
+| external_call | `_handle_model_error` | `HTTPException` | 201 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 203 |
+| external_call | `is_plain_lookup_error` | `isinstance` | 22 |
 | step_limit | `list_model_cards` | `first 12 steps` | 0 |
 
 ## Behavior

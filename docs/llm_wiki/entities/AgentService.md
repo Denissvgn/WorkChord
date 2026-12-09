@@ -1,6 +1,6 @@
 # AgentService
 
-**Location:** `backend/app/services/agent_service.py:235`
+**Location:** `backend/app/services/agent_service.py:240`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_service](../modules/agent_service.md)
@@ -38,6 +38,7 @@ Service for agent authentication, task control, and run tracing.
 | `_task_event_from_idempotency` | *(async)* `(actor: AgentActor, event_type: str, idempotency_key: Optional[str], *, task_id: Optional[int] = None) -> Optional[TaskEvent]` | — | Return a prior agent task event for an idempotent operation. |
 | `append_task_event` | *(async)* `(task_id: int, actor: AgentActor, data: TaskEventCreate, idempotency_key: Optional[str] = None) -> Optional[TaskEvent]` | `@atomic_command` | Append an agent-authored task event. |
 | `_task_event_matches` | `(event: TaskEvent, data: TaskEventCreate) -> bool` | — | Compare the persisted, non-secret task-event request fields. |
+| `_refuse_legacy_run_start` | `(actor: AgentActor, *, writing: bool = False) -> None` | — | Answer every caller that may not start a legacy run with one coded refusal. |
 | `start_run` | *(async)* `(actor: AgentActor, data: AgentRunCreate, idempotency_key: Optional[str] = None) -> AgentRun` | — | Start an agent run. |
 | `append_run_event` | *(async)* `(run_id: int, actor: AgentActor, data: AgentRunEventCreate) -> Optional[AgentRunEvent]` | — | Append an event to an agent run. |
 | `declare_run_harness_session` | *(async)* `(run_id: int, actor: AgentActor, session: AgentHarnessSession) -> AgentRunHarnessSessionResponse` | — | Record a runtime session the owning actor works in while its run is running. |
@@ -102,7 +103,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_service](../modules/agent_service.md) | 35 | — |
+| [agent_service](../modules/agent_service.md) | 36 | — |
 
 ### References
 
@@ -121,4 +122,4 @@ flowchart LR
 | `get_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_ready_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 77 logical references; 65 omitted by the 12-row generated summary limit.
+> References: showing 12 of 79 logical references; 67 omitted by the 12-row generated summary limit.

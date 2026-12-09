@@ -4,17 +4,20 @@
 
 ## Description
 
-/**
- * Where things are in the manifest editor: the line of each JSON path, so a
- * problem can say "line 12" and the editor can jump there.
- */
+_Auto-generated from `frontend/src/features/agentTeamSetup/manifestLocations.ts`._
+
+## Imports
+
+| Source | Symbols | Type-only | Runtime emission |
+|--------|---------|-----------|------------------|
+| `i18next` | `TFunction` | Declaration | erased |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Exports | `EditorIssue`, `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` |
-| Constants | `SECTION_DEFAULTS` |
+| Constants | `SECTION_DEFAULTS`, `KEY_SHAPE` |
 
 ## Local dependency map
 
@@ -40,11 +43,17 @@ flowchart LR
 | Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Inbound | [manifestLocations.test](../modules/manifestLocations.test.md) |
 
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| typescript | 1 | 0 |
+
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [EditorIssue](../entities/EditorIssue.md) | Interface | 6 | — | Where things are in the manifest editor: the line of each JSON path, so a |
+| [EditorIssue](../entities/EditorIssue.md) | Interface | 8 | — | Where things are in the manifest editor: the line of each JSON path, so a |
 
 ## Functions
 
@@ -55,5 +64,5 @@ flowchart LR
 | `addManifestSection` | `(text: string, path: string) -> string \| null` | — | Adds an empty section (for example `workers` or `controller.model_binding_keys`) |
 | `syntaxIssue` | `(text: string, error: unknown) -> EditorIssue \| null` | — | A JSON syntax error with the line it happened on, when the browser reports a position. |
 | `pathIssue` | `(text: string, message: string) -> EditorIssue` | — | The secret check names a JSON path such as `$.workers[0].token`. |
-| `fieldIssues` | `(text: string, detail: unknown) -> EditorIssue[]` | — | FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. |
+| `fieldIssues` | `(text: string, detail: unknown, t?: TFunction) -> EditorIssue[]` | — | FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. With `t`, an item is worded in the |
 | `lineRange` | `(text: string, line: number) -> [number, number]` | — | Character offsets of a 1-based line, to select it in a textarea. |

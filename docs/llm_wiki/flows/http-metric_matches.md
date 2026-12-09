@@ -86,9 +86,9 @@ sequenceDiagram
     p0-->>p27: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 364 interactions; 334 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 139 (136 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 140 (137 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 39; effect analysis evaluated: 30, partial: 3, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 33 source steps with known totals: observed: 206, emitted: 194, omitted: 12. Unavailable totals are excluded.
+Collector observations for 33 source steps with known totals: observed: 208, emitted: 196, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -190,17 +190,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| metric_matches | HTTPException | 130 | `HTTPException(422, detail=[...])` |
-| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 131 | `sum(...)` |
-| metric_matches | HTTPException | 132 | `HTTPException(422, detail=[...])` |
-| metric_matches | ReleaseService | 136 | `ReleaseService(db)` |
-| metric_matches | ReleaseService.get_by_id | 137 | `releases.get_by_id(release_id)` |
-| ReleaseService.get_by_id | self.db.execute | 162 | `self.db.execute(...)` |
-| ReleaseService.get_by_id | select(…).options(…).where | 163 | `select(Release).options(*self._release_options()).where(...)` |
-| ReleaseService.get_by_id | select(…).options | 163 | `select(Release).options(...)` |
-| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 163 | `select(Release)` |
-| ReleaseService.get_by_id | ReleaseService._release_options | 164 | `self._release_options(data not statically known)` |
-| ReleaseService._release_options | selectinload | 75 | `selectinload(Release.tasks)` |
+| metric_matches | HTTPException | 144 | `HTTPException(422, detail=[...])` |
+| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 145 | `sum(...)` |
+| metric_matches | HTTPException | 146 | `HTTPException(422, detail=[...])` |
+| metric_matches | ReleaseService | 150 | `ReleaseService(db)` |
+| metric_matches | ReleaseService.get_by_id | 151 | `releases.get_by_id(release_id)` |
+| ReleaseService.get_by_id | self.db.execute | 163 | `self.db.execute(...)` |
+| ReleaseService.get_by_id | select(…).options(…).where | 164 | `select(Release).options(*self._release_options()).where(...)` |
+| ReleaseService.get_by_id | select(…).options | 164 | `select(Release).options(...)` |
+| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 164 | `select(Release)` |
+| ReleaseService.get_by_id | ReleaseService._release_options | 165 | `self._release_options(data not statically known)` |
+| ReleaseService._release_options | selectinload | 76 | `selectinload(Release.tasks)` |
 
 ### Boundary effects
 
@@ -210,14 +210,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `metric_matches` | `HTTPException` | 130 |
-| external_call | `metric_matches` | `sum` | 131 |
-| external_call | `metric_matches` | `HTTPException` | 132 |
-| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 162 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 163 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 163 |
-| external_call | `ReleaseService.get_by_id` | `select` | 163 |
-| external_call | `ReleaseService._release_options` | `selectinload` | 75 |
+| external_call | `metric_matches` | `HTTPException` | 144 |
+| external_call | `metric_matches` | `sum` | 145 |
+| external_call | `metric_matches` | `HTTPException` | 146 |
+| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 163 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 164 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 164 |
+| external_call | `ReleaseService.get_by_id` | `select` | 164 |
+| external_call | `ReleaseService._release_options` | `selectinload` | 76 |
 | step_limit | `metric_matches` | `first 12 steps` | 0 |
 | truncated_flow | `metric_matches` | `depth limit` | 0 |
 

@@ -167,17 +167,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_owner_options | require_project | 185 | `require_project(db, project_id)` |
+| task_owner_options | require_project | 199 | `require_project(db, project_id)` |
 | require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
 | require_project | get_settings | 126 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
 | require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
-| task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 186 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
-| task_owner_options | select | 186 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
-| task_owner_options | TeamMemberProfile.display_name.label | 186 | `TeamMemberProfile.display_name.label('name')` |
-| task_owner_options | db.info.get (backend/app/routers/task_…main.py:task_owner_options) | 187 | `db.info.get('authority')` |
+| task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 200 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
+| task_owner_options | select | 200 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
+| task_owner_options | TeamMemberProfile.display_name.label | 200 | `TeamMemberProfile.display_name.label('name')` |
+| task_owner_options | db.info.get (backend/app/routers/task_…main.py:task_owner_options) | 201 | `db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -189,10 +189,10 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `require_project` | `db.info.get` | 124 |
 | unresolved_call | `require_project` | `authority.allows` | 129 |
-| unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 186 |
-| external_call | `task_owner_options` | `select` | 186 |
-| unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 186 |
-| unresolved_call | `task_owner_options` | `db.info.get` | 187 |
+| unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 200 |
+| external_call | `task_owner_options` | `select` | 200 |
+| unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 200 |
+| unresolved_call | `task_owner_options` | `db.info.get` | 201 |
 | step_limit | `task_owner_options` | `first 12 steps` | 0 |
 
 ## Behavior

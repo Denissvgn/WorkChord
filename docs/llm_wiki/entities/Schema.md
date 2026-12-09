@@ -25,9 +25,9 @@
 
 Checks a request the API client sends against a client contract that the backend exports
 (`scripts/generate_client_contract.py`): the route and method exist, path and query parameters are
-declared, and the body names every required field and no field the route does not accept. A body
-field the server does not declare is reported, so a misspelt revision such as `revision` in place of
-`expected_revision` fails instead of being dropped or refused at run time.
+declared, every header the route requires is sent, and the body names every required field and no field
+the route does not accept. A body field the server does not declare is reported, so a misspelt revision
+such as `revision` in place of `expected_revision` fails instead of being dropped or refused at run time.
 
 ## Attributes
 

@@ -50,6 +50,7 @@ flowchart LR
 |-------|------|-------|-------------|
 | [_JSONDocument](../entities/JSONDocument.md) | 50 | `Cast` | PostgreSQL JSON operators require a cast for text-backed event payloads. |
 | [json_array_has_text](../entities/json_array_has_text.md) | 69 | `FunctionElement` | True when a JSON array column holds at least one element that is not blank. |
+| [json_array_contains_text](../entities/json_array_contains_text.md) | 102 | `FunctionElement` | True when a JSON array column holds an element equal to the given text, compared exactly. |
 
 ## Functions
 
@@ -63,3 +64,6 @@ flowchart LR
 | `json_text_field` | `(column, *path, integer = False)` | — | Extract a scalar from an event with the database's native JSON operators. |
 | `_sqlite_json_array_has_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_has_text, 'sqlite')` | — |
 | `_postgresql_json_array_has_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_has_text, 'postgresql')` | — |
+| `_array_and_text` | `(element, compiler, **kwargs)` | — | — |
+| `_sqlite_json_array_contains_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_contains_text, 'sqlite')` | — |
+| `_postgresql_json_array_contains_text` | `(element, compiler, **kwargs)` | `@compiles(json_array_contains_text, 'postgresql')` | — |

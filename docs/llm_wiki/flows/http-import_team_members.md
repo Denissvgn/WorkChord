@@ -101,27 +101,27 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_team_members | service.import_members | 528 | `service.import_members(iteration_id, data.text, expected_revisions=...)` |
-| import_team_members | service.get_by_id | 532 | `service.get_by_id(member.id)` |
-| import_team_members | full_members.append | 533 | `full_members.append(full_member)` |
-| import_team_members | TeamImportResponse | 535 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
-| import_team_members | len | 536 | `len(full_members)` |
-| import_team_members | HTTPException | 540 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| import_team_members | str | 542 | `str(e)` |
+| import_team_members | service.import_members | 533 | `service.import_members(iteration_id, data.text, expected_revisions=...)` |
+| import_team_members | service.get_by_id | 537 | `service.get_by_id(member.id)` |
+| import_team_members | full_members.append | 538 | `full_members.append(full_member)` |
+| import_team_members | TeamImportResponse | 540 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
+| import_team_members | len | 541 | `len(full_members)` |
+| import_team_members | HTTPException | 545 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| import_team_members | str | 547 | `str(e)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `full_members.append` | `import_team_members` | 533 |
+| mutation | `full_members.append` | `import_team_members` | 538 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `import_team_members` | `service.import_members` | 528 |
-| unresolved_call | `import_team_members` | `service.get_by_id` | 532 |
-| external_call | `import_team_members` | `HTTPException` | 540 |
+| unresolved_call | `import_team_members` | `service.import_members` | 533 |
+| unresolved_call | `import_team_members` | `service.get_by_id` | 537 |
+| external_call | `import_team_members` | `HTTPException` | 545 |
 
 ## Behavior
 

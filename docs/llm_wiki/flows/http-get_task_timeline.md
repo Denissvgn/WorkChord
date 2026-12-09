@@ -197,10 +197,10 @@ flowchart LR
 | get_task_timeline | select (backend/app/routers/tasks.py:get_task_timeline) | 1071 | `select(Task.id)` |
 | get_task_timeline | HTTPException | 1073 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | get_task_timeline | AgentService.get_task_timeline | 1078 | `agent_service.get_task_timeline(task_id)` |
-| AgentService.get_task_timeline | self.db.scalar (backend/app/services/agen…Service.get_task_timeline) | 1681 | `self.db.scalar(...)` |
-| AgentService.get_task_timeline | select(…).where (backend/app/services/agen…Service.get_task_timeline) | 1681 | `select(Task.id).where(...)` |
-| AgentService.get_task_timeline | select (backend/app/services/agen…Service.get_task_timeline) | 1681 | `select(Task.id)` |
-| AgentService.get_task_timeline | TaskTimelineService.page | 1683 | `TaskTimelineService(self.db, self).page(task_id, limit=MAX_BOUNDED_LIST_ITEMS)` |
+| AgentService.get_task_timeline | self.db.scalar (backend/app/services/agen…Service.get_task_timeline) | 1707 | `self.db.scalar(...)` |
+| AgentService.get_task_timeline | select(…).where (backend/app/services/agen…Service.get_task_timeline) | 1707 | `select(Task.id).where(...)` |
+| AgentService.get_task_timeline | select (backend/app/services/agen…Service.get_task_timeline) | 1707 | `select(Task.id)` |
+| AgentService.get_task_timeline | TaskTimelineService.page | 1709 | `TaskTimelineService(self.db, self).page(task_id, limit=MAX_BOUNDED_LIST_ITEMS)` |
 | TaskTimelineService.page | ValueError (backend/app/services/task…:TaskTimelineService.page) | 45 | `ValueError('Use a timeline page limit from 1 to 500')` |
 
 ### Boundary effects
@@ -218,9 +218,9 @@ flowchart LR
 | unresolved_call | `get_task_timeline` | `select(Task.id).where` | 1071 |
 | external_call | `get_task_timeline` | `select` | 1071 |
 | external_call | `get_task_timeline` | `HTTPException` | 1073 |
-| unresolved_call | `AgentService.get_task_timeline` | `self.db.scalar` | 1681 |
-| unresolved_call | `AgentService.get_task_timeline` | `select(Task.id).where` | 1681 |
-| external_call | `AgentService.get_task_timeline` | `select` | 1681 |
+| unresolved_call | `AgentService.get_task_timeline` | `self.db.scalar` | 1707 |
+| unresolved_call | `AgentService.get_task_timeline` | `select(Task.id).where` | 1707 |
+| external_call | `AgentService.get_task_timeline` | `select` | 1707 |
 | external_call | `TaskTimelineService.page` | `ValueError` | 45 |
 | step_limit | `get_task_timeline` | `first 12 steps` | 0 |
 

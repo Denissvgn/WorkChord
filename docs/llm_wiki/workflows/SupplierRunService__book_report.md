@@ -8,9 +8,10 @@
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `time.as_utc`
 2. `time.as_utc`
-3. `supplier_quota_service._amount`
-4. `supplier_capacity_service.SupplierCapacityService.refresh_weight`
-5. `supplier_capacity_service.SupplierCapacityService`
+3. `time.as_utc`
+4. `supplier_quota_service._amount`
+5. `supplier_capacity_service.SupplierCapacityService.refresh_weight`
+6. `supplier_capacity_service.SupplierCapacityService`
 
 ## Touches
 

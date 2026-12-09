@@ -191,8 +191,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| convert_triage_item_to_task | service.convert_to_task | 370 | `service.convert_to_task(triage_item_id, data)` |
-| convert_triage_item_to_task | resolve_runtime_ui_language | 372 | `resolve_runtime_ui_language(service.db)` |
+| convert_triage_item_to_task | service.convert_to_task | 378 | `service.convert_to_task(triage_item_id, data)` |
+| convert_triage_item_to_task | resolve_runtime_ui_language | 380 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -211,7 +211,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `convert_triage_item_to_task` | `service.convert_to_task` | 370 |
+| unresolved_call | `convert_triage_item_to_task` | `service.convert_to_task` | 378 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | unresolved_call | `RuntimeSettingsService._definition` | `SETTING_DEFINITIONS.get` | 154 |

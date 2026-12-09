@@ -13,7 +13,9 @@ _Auto-generated from `frontend/src/components/admin/AgentAdminSessionBanner.tsx`
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
+| `../common/Button` | `Button` | — | compiler-dependent |
 | `lucide-react` | `Eye` | — | compiler-dependent |
+| `react` | `useId`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -29,23 +31,26 @@ _Auto-generated from `frontend/src/components/admin/AgentAdminSessionBanner.tsx`
 flowchart LR
     n0["frontend/src/components/admin/AgentAdminSession.test.tsx"]
     n1["frontend/src/components/admin/AgentAdminSessionBanner.tsx"]
-    n2["frontend/src/components/layout/AppShell.tsx"]
-    n3["frontend/src/features/identity/identityContext.ts"]
-    n4["frontend/src/hooks/useAdminView.ts"]
-    n5["frontend/src/utils/formatDate.ts"]
+    n2["frontend/src/components/common/Button.tsx"]
+    n3["frontend/src/components/layout/AppShell.tsx"]
+    n4["frontend/src/features/identity/identityContext.ts"]
+    n5["frontend/src/hooks/useAdminView.ts"]
+    n6["frontend/src/utils/formatDate.ts"]
     n0 --> n1
-    n1 --> n3
+    n1 --> n2
     n1 --> n4
     n1 --> n5
-    n2 --> n1
-    n2 --> n3
-    n4 --> n3
+    n1 --> n6
+    n3 --> n1
+    n3 --> n4
+    n5 --> n4
     click n0 "../modules/AgentAdminSession.test.md"
     click n1 "../modules/AgentAdminSessionBanner.md"
-    click n2 "../modules/AppShell.md"
-    click n3 "../modules/identityContext.md"
-    click n4 "../modules/useAdminView.md"
-    click n5 "../modules/formatDate.md"
+    click n2 "../modules/Button.md"
+    click n3 "../modules/AppShell.md"
+    click n4 "../modules/identityContext.md"
+    click n5 "../modules/useAdminView.md"
+    click n6 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +59,7 @@ flowchart LR
 |---|---|
 | Inbound | [AgentAdminSession.test](../modules/AgentAdminSession.test.md) |
 | Inbound | [AppShell](../modules/AppShell.md) |
+| Outbound | [Button](../modules/Button.md) |
 | Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [useAdminView](../modules/useAdminView.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |
@@ -62,7 +68,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 2 | 0 |
+| typescript | 3 | 0 |
 
 ## Functions
 

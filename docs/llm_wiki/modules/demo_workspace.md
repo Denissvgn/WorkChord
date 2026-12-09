@@ -25,25 +25,35 @@ members cannot be driven, only looked at.
 | `app.config` | `get_settings` |
 | `app.database` | `async_session_maker`, `close_database` |
 | `app.demo_mode` | `DEMO_ADMIN_API_KEY`, `DEMO_MARKER_CATEGORY`, `DEMO_MARKER_KEY`, `DemoWorkspaceRefusal`, `has_demo_marker` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentTeamTopologyMember` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamTopologyMember` |
 | `app.models.calendar` | `Calendar` |
+| `app.models.external_link` | `ExternalLink` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task` |
+| `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `TeamMemberProfileSkill` |
+| `app.models.triage` | `TriageItem` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamRuntimeAcknowledgement` |
+| `app.schemas.task_brief` | `TaskBrief` |
+| `app.services` | `merge_approval_service` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
-| `app.services.identity_service` | `initialize_control_plane` |
+| `app.services.delivery_merge_gate` | `merge_hold` |
+| `app.services.identity_service` | `IdentityService`, `initialize_control_plane` |
+| `app.services.task_brief_service` | `render_brief` |
+| `app.utils.github_links` | `parse_github_url` |
 | `app.utils.time` | `utc_now` |
 | `argparse` | `argparse` |
 | `asyncio` | `asyncio` |
 | `datetime` | `date`, `timedelta` |
+| `hashlib` | `hashlib` |
 | `json` | `json` |
 | `sqlalchemy` | `func`, `select`, `update` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sys` | `sys` |
+| `types` | `SimpleNamespace` |
 | `typing` | `Any` |
 
 ## Local dependency map
@@ -65,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -73,13 +83,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DemoSink](../entities/DemoSink.md) | 98 | — | Keeps each member's key in memory only, so the seed can acknowledge runtimes and then forgets them. |
+| [DemoSink](../entities/DemoSink.md) | 111 | — | Keeps each member's key in memory only, so the seed can acknowledge runtimes and then forgets them. |
 
 ## Functions
 
@@ -93,6 +103,8 @@ flowchart LR
 | `_seed_team` | *(async)* `(db: AsyncSession) -> None` | — | — |
 | `_shape_connection_states` | *(async)* `(db: AsyncSession, states: dict[str, str]) -> None` | — | Move acknowledged members to the observation and identity conditions the demo shows. |
 | `_seed_planning` | *(async)* `(db: AsyncSession) -> None` | — | — |
+| `_seed_delivery` | *(async)* `(db: AsyncSession) -> None` | — | Make the resolved task a delivery that was independently approved while its pull request is still open. |
+| `_seed_triage` | *(async)* `(db: AsyncSession) -> None` | — | Two open items that need details: one with no project, one with no priority and no label. |
 | `_record_marker` | *(async)* `(db: AsyncSession) -> None` | — | — |
 | `seed_demo_workspace` | *(async)* `(db: AsyncSession) -> None` | — | Seed the demo workspace, or refuse. The marker goes in first, so a half-seeded database is never mistaken for a real one. |
 | `_main` | *(async)* `(argv: list[str]) -> int` | — | — |

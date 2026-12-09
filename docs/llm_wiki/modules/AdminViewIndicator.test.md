@@ -14,14 +14,14 @@ _Auto-generated from `frontend/src/components/admin/AdminViewIndicator.test.tsx`
 | `../../test/identityFixtures` | `adminIdentity`, `confirmedLocalIdentity`, `localIdentity`, `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./AdminViewIndicator` | `AdminViewIndicator` | — | compiler-dependent |
-| `@testing-library/react` | `screen` | — | compiler-dependent |
+| `@testing-library/react` | `fireEvent`, `screen`, `within` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Module calls | `describe` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

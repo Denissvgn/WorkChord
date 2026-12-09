@@ -1,6 +1,6 @@
 # ReleaseGitHub
 
-**Location:** `backend/app/cli/iteration_release.py:121`
+**Location:** `backend/app/cli/iteration_release.py:122`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_release](../modules/iteration_release.md)

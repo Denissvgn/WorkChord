@@ -18,6 +18,7 @@ The admin:read agent scope: listed admin reads with an agent's own key, redacted
 | `app.models.agent` | `AgentActor`, `AgentRun`, `AgentRunEvent` |
 | `app.models.identity` | `CommandAudit`, `Principal`, `WorkspaceMembership` |
 | `app.models.outbound_webhook` | `OutboundWebhookTarget` |
+| `app.routers.agent_catalog` | `get_model_catalog_principal` |
 | `app.schemas.agent` | `SUPPORTED_AGENT_SCOPES` |
 | `app.schemas.agent_team_setup` | `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS` |
 | `app.services.agent_team_setup_service` | `extra_scopes_held`, `preset_scopes_missing` |
@@ -27,7 +28,7 @@ The admin:read agent scope: listed admin reads with an agent's own key, redacted
 | `re` | `re` |
 | `sqlalchemy` | `select` |
 | `starlette.requests` | `Request` |
-| `tests.support.routes` | `api_routes` |
+| `tests.support.routes` | `api_routes`, `api_operations` |
 | `tests.test_agent_write_route_authority` | `AGENT_WRITE_ROUTES_WITHOUT_SCOPE` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 2 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -93,3 +94,7 @@ flowchart LR
 | `assert_role_refusal` | `(response, kind, principal_id = None)` | — | — |
 | `test_a_signed_in_person_without_the_role_gets_403_and_no_credential_still_gets_401` | *(async)* `(managed_store)` | — | — |
 | `test_a_trusted_local_browser_without_admin_access_gets_403_for_the_roster` | *(async)* `(local_store)` | — | — |
+| `_uses` | `(dependant, call)` | — | — |
+| `_catalog_principal_operations` | `()` | — | — |
+| `test_every_catalog_router_route_tells_the_local_browser_whom_to_ask` | *(async)* `(local_store, method, path)` | `@pytest.mark.parametrize(('method', 'path'), CATALOG_PRINCIPAL_OPERATIONS)` | — |
+| `test_every_catalog_router_route_answers_401_without_a_credential_when_managed` | *(async)* `(managed_store, method, path)` | `@pytest.mark.parametrize(('method', 'path'), CATALOG_PRINCIPAL_OPERATIONS)` | — |

@@ -16,16 +16,17 @@ _Auto-generated from `frontend/src/components/tasks/TaskWorkPanel.test.tsx`._
 | `../../types/task` | `Task` | Declaration | erased |
 | `./TaskWorkPanel` | `TaskWorkPanel` | — | compiler-dependent |
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
-| `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 369; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 10; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 382; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `task`, `onNavigate` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `onNavigate = fn`, `describe`, `it`, `describe`, `describe`, `describe`, `it`, `describe` |
+| Module calls | `mock`, `mock`, `onNavigate = fn`, `describe`, `it`, `describe`, `describe`, `describe`, `it`, `describe` |
 
 ## Local dependency map
 

@@ -31,6 +31,8 @@ sequenceDiagram
     p0-->>p1: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p4: SnapshotService(…).restore(iteration_id, filename, expected_revision=data.expected_revision)
     p0->>p5: SnapshotService
+    p0-->>p1: HTTPException(status_code=400, detail=str(...))
+    p0-->>p6: str(exc)
     p0-->>p1: HTTPException(status_code=404, detail=str(...))
     p0-->>p6: str(exc)
     p0-->>p1: HTTPException(status_code=400, detail=str(...))
@@ -45,9 +47,9 @@ sequenceDiagram
     p3-->>p13: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 20 of 20 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 9 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 11 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -60,14 +62,14 @@ sequenceDiagram
 
 Source steps: 4; effect analysis evaluated: 2, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 2 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
+Collector observations for 2 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `restore_snapshot` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
+| `restore_snapshot` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
@@ -114,7 +116,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `restore_snapshot` | `iteration_id: int`, `filename: str`, `data: SnapshotRestoreRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_admin: Annotated[object, Depends(require_workspace_admin)]` | `status`, `status` | - | `...` |
+| `restore_snapshot` | `iteration_id: int`, `filename: str`, `data: SnapshotRestoreRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_admin: Annotated[object, Depends(require_workspace_admin)]` | `status`, `status`, `NotFoundError` | - | `...` |
 | `HTTPException` | - | - | - | - |
 | `IterationService` | - | - | - | - |
 | `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
@@ -131,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| restore_snapshot | HTTPException | 221 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Snapshot restore requires confirm=true.')` |
-| restore_snapshot | IterationService | 226 | `IterationService(db)` |
-| restore_snapshot | IterationService.get_by_id | 227 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 353 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 354 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 354 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select | 354 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 356 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 362 | `result.scalar_one_or_none(data not statically known)` |
+| restore_snapshot | HTTPException | 222 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Snapshot restore requires confirm=true.')` |
+| restore_snapshot | IterationService | 227 | `IterationService(db)` |
+| restore_snapshot | IterationService.get_by_id | 228 | `iteration_service.get_by_id(iteration_id)` |
+| IterationService.get_by_id | self.db.execute | 354 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select | 355 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 358 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 363 | `result.scalar_one_or_none(data not statically known)` |
 
 ### Boundary effects
 
@@ -151,15 +153,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `restore_snapshot` | `HTTPException` | 221 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 353 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 354 |
-| external_call | `IterationService.get_by_id` | `select` | 354 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 356 |
+| external_call | `restore_snapshot` | `HTTPException` | 222 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
+| external_call | `IterationService.get_by_id` | `select` | 355 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 357 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 362 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 363 |
 | step_limit | `restore_snapshot` | `first 12 steps` | 0 |
 
 ## Behavior

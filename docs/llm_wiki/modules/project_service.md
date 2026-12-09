@@ -43,6 +43,7 @@ Creating a project with independent-publisher review enabled requires a workspac
 | `app.services.task_service` | `TaskService`, `TaskService` |
 | `app.services.work_metrics` | `working_today`, `aggregate_metrics`, `aggregate_metrics`, `aggregate_metrics` |
 | `app.sql_semantics` | `portable_case_insensitive_equal` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `date`, `datetime` |
 | `sqlalchemy` | `Select`, `case`, `exists`, `func`, `select`, `update` |
@@ -72,7 +73,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (15) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (22) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -80,10 +81,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ProjectService](../entities/ProjectService.md) | 55 | — | Service for project CRUD, linked task retrieval, and summary metrics. |
+| [ProjectService](../entities/ProjectService.md) | 56 | — | Service for project CRUD, linked task retrieval, and summary metrics. |

@@ -45,6 +45,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.task_root_blocker_service` | `TaskRootBlockerService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `effective_work_flags` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now`, `as_utc` |
 | `copy` | `copy` |
 | `decimal` | `Decimal`, `ROUND_HALF_UP` |
@@ -69,7 +70,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (28) |
+| Outbound | `backend` (29) |
 
 ### External packages
 
@@ -77,13 +78,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 210 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 211 | — | — |
 
 ## Functions
 

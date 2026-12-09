@@ -1,6 +1,6 @@
 # TaskService
 
-**Location:** `backend/app/services/task_service.py:71`
+**Location:** `backend/app/services/task_service.py:72`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_service](../modules/task_service.md)

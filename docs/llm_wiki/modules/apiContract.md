@@ -28,18 +28,26 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/services/supplierQuotaService.contract.test.ts"]
-    n1["frontend/src/test/apiContract.ts"]
-    n0 --> n1
-    click n0 "../modules/supplierQuotaService.contract.test.md"
-    click n1 "../modules/apiContract.md"
+    n0["frontend/src/services/agentService.contract.test.ts"]
+    n1["frontend/src/services/supplierQuotaService.contract.test.ts"]
+    n2["frontend/src/services/teamService.contract.test.ts"]
+    n3["frontend/src/test/apiContract.ts"]
+    n0 --> n3
+    n1 --> n3
+    n2 --> n3
+    click n0 "../modules/agentService.contract.test.md"
+    click n1 "../modules/supplierQuotaService.contract.test.md"
+    click n2 "../modules/teamService.contract.test.md"
+    click n3 "../modules/apiContract.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [agentService.contract.test](../modules/agentService.contract.test.md) |
 | Inbound | [supplierQuotaService.contract.test](../modules/supplierQuotaService.contract.test.md) |
+| Inbound | [teamService.contract.test](../modules/teamService.contract.test.md) |
 
 ## Classes
 
@@ -50,7 +58,7 @@ flowchart LR
 | [Operation](../entities/Operation.md) | Type alias | 25 | <pre><code>&#123;&#10;    parameters&#63;&#58; Parameter&#91;&#93;&#59;&#10;    requestBody&#63;&#58; &#123; required&#63;&#58; boolean&#59; content&#63;&#58; Record&#60;string&#44; &#123; schema&#63;&#58; Schema &#125;&#62; &#125;&#59;&#10;&#125;</code></pre> | — |
 | [ApiContract](../entities/ApiContract.md) | Type alias | 29 | <pre><code>&#123;&#10;    paths&#58; Record&#60;string&#44; Record&#60;string&#44; Operation&#62;&#62;&#59;&#10;    components&#58; &#123; schemas&#58; Record&#60;string&#44; Schema&#62; &#125;&#59;&#10;&#125;</code></pre> | — |
 | [ContractName](../entities/ContractName.md) | Type alias | 33 | `'client-contract-v1' \| 'admin-client-contract-v1'` | — |
-| [ContractCall](../entities/ContractCall.md) | Type alias | 34 | <pre><code>&#123;&#10;    method&#58; string&#59;&#10;    &#47;&#42;&#42; As the API client receives it&#58; relative to its &#96;&#47;api&#96; base&#44; with path values already encoded&#46; &#42;&#47;&#10;    url&#58; string&#59;&#10;    data&#63;&#58; unknown&#59;&#10;    params&#63;&#58; Record&#60;string&#44; unknown&#62;&#59;&#10;&#125;</code></pre> | — |
+| [ContractCall](../entities/ContractCall.md) | Type alias | 34 | <pre><code>&#123;&#10;    method&#58; string&#59;&#10;    &#47;&#42;&#42; As the API client receives it&#58; relative to its &#96;&#47;api&#96; base&#44; with path values already encoded&#46; &#42;&#47;&#10;    url&#58; string&#59;&#10;    data&#63;&#58; unknown&#59;&#10;    params&#63;&#58; Record&#60;string&#44; unknown&#62;&#59;&#10;    &#47;&#42;&#42; Headers the call itself sets&#59; a header the route requires must be among them&#46; &#42;&#47;&#10;    headers&#63;&#58; Record&#60;string&#44; unknown&#62;&#59;&#10;&#125;</code></pre> | — |
 
 ## Functions
 

@@ -1,6 +1,6 @@
 # UnsupportedAgentTeamMasterVersion
 
-**Location:** `backend/app/schemas/agent_team_setup.py:123`
+**Location:** `backend/app/schemas/agent_team_setup.py:138`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

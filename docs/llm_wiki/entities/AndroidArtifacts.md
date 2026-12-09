@@ -1,6 +1,6 @@
 # AndroidArtifacts
 
-**Location:** `scripts/ci/tests/test_native_runtimes.py:384`
+**Location:** `scripts/ci/tests/test_native_runtimes.py:380`
 **Kind:** Class
 **Bases:** `unittest.TestCase`
 **Module:** [test_native_runtimes](../modules/test_native_runtimes.md)

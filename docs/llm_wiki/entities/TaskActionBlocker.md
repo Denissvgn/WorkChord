@@ -1,6 +1,6 @@
 # TaskActionBlocker
 
-**Location:** `backend/app/schemas/task_domain.py:50`
+**Location:** `backend/app/schemas/task_domain.py:64`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task_domain](../modules/schemas_task_domain.md)

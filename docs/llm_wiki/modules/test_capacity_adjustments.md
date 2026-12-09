@@ -30,7 +30,7 @@ Dated capacity adjustments change capacity on their dates only and leave issued 
 | `app.services.identity_service` | `IdentityService`, `initialize_control_plane` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.team_service` | `TeamService` |
-| `app.utils.time` | `utc_now` |
+| `app.utils.time` | `utc_now`, `utc_now` |
 | `asyncio` | `asyncio` |
 | `contextlib` | `asynccontextmanager` |
 | `datetime` | `date`, `timedelta` |
@@ -87,6 +87,7 @@ flowchart LR
 | `test_reducing_dates_of_issued_work_is_refused_without_staling_it` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch)` | `@database_engines` | — |
 | `test_scheduler_and_capacity_honour_dated_adjustments` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory)` | `@database_engines` | — |
 | `test_mcp_planning_tools_preview_and_apply_one_receipt` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch)` | `@database_engines` | — |
+| `test_agent_team_reads_and_results_carry_active_adjustments_like_the_rest_list` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch)` | `@database_engines` | — |
 | `test_adjustment_bounds_and_unused_allocation_removal` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
 | `test_restoring_the_prior_snapshot_withdraws_the_adjustment_and_keeps_its_record` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@database_engines` | — |
 | `test_a_reduction_waits_for_a_concurrent_lock_on_the_rows_tasks` | *(async)* `(db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch)` | `@pytest.mark.parametrize('db_session_factory', [pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.allow_network])], indirect=True)` | Issuing work locks its task row first, so the reduction locks the same rows before reading assignments. |

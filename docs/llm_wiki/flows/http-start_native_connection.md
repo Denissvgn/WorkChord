@@ -19,15 +19,20 @@ sequenceDiagram
     participant p5 as get_settings
     participant p6 as _parse_address
     participant p7 as trusted
-    participant p8 as request.headers.getlist
-    participant p9 as header.split
-    participant p10 as request.headers.get
-    participant p11 as str
-    participant p12 as reversed
-    participant p13 as Settings
-    participant p14 as ip_address
-    participant p15 as value.strip
-    participant p16 as isinstance
+    participant p8 as request.headers.get(…).strip
+    participant p9 as request.headers.get
+    participant p10 as _note_untrusted_proxy
+    participant p11 as request.headers.getlist
+    participant p12 as header.split
+    participant p13 as str
+    participant p14 as reversed
+    participant p15 as Settings
+    participant p16 as ip_address
+    participant p17 as _untrusted_proxy_seen.is_set
+    participant p18 as value.strip
+    participant p19 as isinstance
+    participant p20 as _untrusted_proxy_seen.set
+    participant p21 as logger.warning
     p0-->>p1: NativeSessionService(…).start(data.code_challenge, ..., access=data.access, client_label=data.client_label)
     p0->>p2: NativeSessionService
     p0->>p3: get_client_ip
@@ -35,25 +40,32 @@ sequenceDiagram
     p3->>p5: get_settings
     p3->>p6: _parse_address
     p3-->>p7: trusted(peer)
-    p3-->>p8: request.headers.getlist('X-Forwarded-For')
-    p3-->>p9: header.split(',')
+    p3-->>p8: request.headers.get(…).strip
+    p3-->>p9: request.headers.get('X-Forwarded-For', '')
+    p3->>p10: _note_untrusted_proxy
+    p3-->>p11: request.headers.getlist('X-Forwarded-For')
+    p3-->>p12: header.split(',')
     p3->>p6: _parse_address
-    p3-->>p10: request.headers.get('X-Real-IP', '')
-    p3-->>p11: str(real_ip)
-    p3-->>p12: reversed(entries)
+    p3-->>p9: request.headers.get('X-Real-IP', '')
+    p3-->>p13: str(real_ip)
+    p3-->>p14: reversed(entries)
     p3->>p6: _parse_address
     p3-->>p7: trusted(address)
-    p3-->>p11: str(address)
-    p3-->>p11: str(address)
-    p5->>p13: Settings
-    p6-->>p14: ip_address(value.strip(...))
-    p6-->>p15: value.strip
-    p6-->>p16: isinstance(address, IPv6Address)
+    p3-->>p13: str(address)
+    p3-->>p13: str(address)
+    p5->>p15: Settings
+    p6-->>p16: ip_address(value.strip(...))
+    p10-->>p17: _untrusted_proxy_seen.is_set
+    p6-->>p18: value.strip
+    p10-->>p17: _untrusted_proxy_seen.is_set
+    p6-->>p19: isinstance(address, IPv6Address)
+    p10-->>p20: _untrusted_proxy_seen.set
+    p10-->>p21: logger.warning(UNTRUSTED_PROXY_WARNING)
 ```
 
-> Call sequence diagram shows 21 of 21 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 28 of 28 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 13 of 13 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -64,9 +76,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 6, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 9; effect analysis evaluated: 7, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 28, emitted: 28, omitted: 0. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 32, emitted: 32, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -143,14 +155,14 @@ flowchart LR
 | start_native_connection | NativeSessionService(…).start | 108 | `NativeSessionService(db).start(data.code_challenge, ..., access=data.access, client_label=data.client_label)` |
 | start_native_connection | NativeSessionService | 108 | `NativeSessionService(db)` |
 | start_native_connection | get_client_ip | 108 | `get_client_ip(request)` |
-| get_client_ip | ip_network | 68 | `ip_network(network, strict=False)` |
-| get_client_ip | get_settings | 68 | `get_settings(data not statically known)` |
+| get_client_ip | ip_network | 106 | `ip_network(network, strict=False)` |
+| get_client_ip | get_settings | 106 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| get_client_ip | _parse_address | 73 | `_parse_address(direct_ip)` |
-| _parse_address | ip_address | 50 | `ip_address(value.strip(...))` |
-| _parse_address | value.strip | 50 | `value.strip(data not statically known)` |
-| _parse_address | isinstance | 53 | `isinstance(address, IPv6Address)` |
-| get_client_ip | trusted | 74 | `trusted(peer)` |
+| get_client_ip | _parse_address | 111 | `_parse_address(direct_ip)` |
+| _parse_address | ip_address | 64 | `ip_address(value.strip(...))` |
+| _parse_address | value.strip | 64 | `value.strip(data not statically known)` |
+| _parse_address | isinstance | 67 | `isinstance(address, IPv6Address)` |
+| get_client_ip | trusted | 112 | `trusted(peer)` |
 
 ### Boundary effects
 
@@ -161,11 +173,11 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `start_native_connection` | `NativeSessionService(db).start` | 108 |
-| external_call | `get_client_ip` | `ip_network` | 68 |
-| external_call | `_parse_address` | `ip_address` | 50 |
-| unresolved_call | `_parse_address` | `value.strip` | 50 |
-| external_call | `_parse_address` | `isinstance` | 53 |
-| unresolved_call | `get_client_ip` | `trusted` | 74 |
+| external_call | `get_client_ip` | `ip_network` | 106 |
+| external_call | `_parse_address` | `ip_address` | 64 |
+| unresolved_call | `_parse_address` | `value.strip` | 64 |
+| external_call | `_parse_address` | `isinstance` | 67 |
+| unresolved_call | `get_client_ip` | `trusted` | 112 |
 | step_limit | `start_native_connection` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -1,6 +1,6 @@
 # TaskPostponementService
 
-**Location:** `backend/app/services/task_postponement_service.py:171`
+**Location:** `backend/app/services/task_postponement_service.py:172`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_postponement_service](../modules/task_postponement_service.md)

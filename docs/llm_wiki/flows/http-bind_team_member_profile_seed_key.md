@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| bind_team_member_profile_seed_key | service.bind_profile_seed_key | 124 | `service.bind_profile_seed_key(profile_id, data)` |
-| bind_team_member_profile_seed_key | HTTPException | 126 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| bind_team_member_profile_seed_key | service.bind_profile_seed_key | 125 | `service.bind_profile_seed_key(profile_id, data)` |
+| bind_team_member_profile_seed_key | HTTPException | 127 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `bind_team_member_profile_seed_key` | `service.bind_profile_seed_key` | 124 |
-| external_call | `bind_team_member_profile_seed_key` | `HTTPException` | 126 |
+| unresolved_call | `bind_team_member_profile_seed_key` | `service.bind_profile_seed_key` | 125 |
+| external_call | `bind_team_member_profile_seed_key` | `HTTPException` | 127 |
 
 ## Behavior
 

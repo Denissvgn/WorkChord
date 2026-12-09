@@ -1,7 +1,7 @@
 # AutonomyWorkPackageService_create_package
 
 **Entry point:** `autonomy_work_package_service.AutonomyWorkPackageService.create_package`
-**Modules involved:** [agent_service](../modules/agent_service.md), [autonomy_canonical](../modules/autonomy_canonical.md), [autonomy_work_package_service](../modules/autonomy_work_package_service.md), [commands](../modules/commands.md), [models_autonomy](../modules/models_autonomy.md), [task_service](../modules/task_service.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [autonomy_canonical](../modules/autonomy_canonical.md), [autonomy_work_package_service](../modules/autonomy_work_package_service.md), [commands](../modules/commands.md), [models_autonomy](../modules/models_autonomy.md), [not_found](../modules/not_found.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
@@ -13,10 +13,11 @@
 5. `commands.command_transaction`
 6. `task_service.TaskService._lock_task_scope`
 7. `task_service.TaskService`
-8. `autonomy_canonical.sha256_hex`
-9. `models_autonomy.AgentWorkPackage`
-10. `models_autonomy.AgentVerificationRequirement`
-11. `commands.commit_or_flush`
+8. `not_found.NotFoundError`
+9. `autonomy_canonical.sha256_hex`
+10. `models_autonomy.AgentWorkPackage`
+11. `models_autonomy.AgentVerificationRequirement`
+12. `commands.commit_or_flush`
 
 ## Touches
 
@@ -25,6 +26,7 @@
 - [autonomy_work_package_service](../modules/autonomy_work_package_service.md)
 - [commands](../modules/commands.md)
 - [models_autonomy](../modules/models_autonomy.md)
+- [not_found](../modules/not_found.md)
 - [task_service](../modules/task_service.md)
 
 ## Behavior

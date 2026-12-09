@@ -37,6 +37,7 @@ started and records no requirements.
 | `app.services.task_reactivation_service` | `request_reactivation_check` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `working_today` |
+| `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `sqlalchemy` | `or_`, `select` |
 
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (14) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -67,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskPostponementService](../entities/TaskPostponementService.md) | 171 | — | — |
+| [TaskPostponementService](../entities/TaskPostponementService.md) | 172 | — | — |
 
 ## Functions
 

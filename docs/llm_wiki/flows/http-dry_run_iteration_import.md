@@ -2,7 +2,7 @@
 
 **Entry point:** `dry_run_iteration_import` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 11 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 12 more
 
 **Complete modules touched:**
 
@@ -17,6 +17,7 @@
 - [import_review_service](../modules/import_review_service.md)
 - [iteration_service](../modules/iteration_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
+- [not_found](../modules/not_found.md)
 - [planning_input_context](../modules/planning_input_context.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
@@ -31,9 +32,9 @@
 sequenceDiagram
     participant p0 as dry_run_iteration_import
     participant p1 as require_scope
-    participant p2 as _validate_import_data
-    participant p3 as preview_iteration_import
-    participant p4 as _handle_agent_error
+    participant p2 as _handle_agent_error
+    participant p3 as _validate_import_data
+    participant p4 as preview_iteration_import
     participant p5 as _read_json_upload
     participant p6 as actor_has_scope
     participant p7 as validate_import_payload
@@ -61,13 +62,13 @@ sequenceDiagram
     participant p29 as HTTPException (backend/app/routers/agent…:dry_run_iteration_import)
     participant p30 as exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
     p0->>p1: require_scope
-    p0->>p2: _validate_import_data
-    p0->>p3: preview_iteration_import
-    p0->>p4: _handle_agent_error
+    p0->>p2: _handle_agent_error
+    p0->>p3: _validate_import_data
+    p0->>p4: preview_iteration_import
     p0->>p5: _read_json_upload
     p1->>p6: actor_has_scope
-    p3->>p7: validate_import_payload
-    p3->>p8: dry_run_import
+    p4->>p7: validate_import_payload
+    p4->>p8: dry_run_import
     p8->>p9: _authorize_reviewer
     p8->>p10: _bound_dry_run
     p8->>p11: _require_readable_profiles
@@ -92,9 +93,9 @@ sequenceDiagram
     p0-->>p30: exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
 ```
 
-> Call sequence diagram shows 30 of 582 interactions; 552 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 584 interactions; 554 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 232 (231 omitted); unresolved 1 of 240 (239 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 240 (239 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -103,12 +104,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:actor_has_scope` | 3 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 4 | - | external | 2 |
 | `backend/app/services/agent_service.py:require_scope` | 2 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/routers/agent_planning.py:_handle_agent_error` | 8 | - | external | 24 |
+| `backend/app/routers/agent_planning.py:_handle_agent_error` | 8 | - | external | 23 |
 | `backend/app/routers/agent_planning.py:_handle_agent_error` | 8 | - | unresolved | 3 |
-| `backend/app/routers/export.py:_read_json_upload` | 36 | - | unresolved | 2 |
-| `backend/app/routers/export.py:_read_json_upload` | 36 | - | external | 7 |
-| `backend/app/routers/export.py:_validate_import_data` | 46 | - | unresolved | 5 |
-> Omission summary shows 8 of 119 groups; 111 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/agent_planning.py:_handle_agent_error` | 8 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
+| `backend/app/utils/not_found.py:is_plain_lookup_error` | 24 | - | external | 2 |
+| `backend/app/routers/export.py:_read_json_upload` | 38 | - | unresolved | 2 |
+> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -121,9 +122,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 111; effect analysis evaluated: 80, partial: 5, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 112; effect analysis evaluated: 81, partial: 5, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 85 source steps with known totals: observed: 420, emitted: 395, omitted: 25. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 423, emitted: 398, omitted: 25. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -198,17 +199,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| dry_run_iteration_import | require_scope | 172 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 211 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 150 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 142 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 145 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 212 | `AgentPermissionError(...)` |
-| dry_run_iteration_import | _handle_agent_error | 174 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 111 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent…ng.py:_handle_agent_error) | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
-| _handle_agent_error | str (backend/app/routers/agent…ng.py:_handle_agent_error) | 112 | `str(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `isinstance(exc, AgentRoutingConflictError)` |
+| dry_run_iteration_import | require_scope | 173 | `require_scope(actor, 'planning:write')` |
+| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| dry_run_iteration_import | _handle_agent_error | 175 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 112 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
+| _handle_agent_error | str (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `str(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 114 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -218,11 +219,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 142 |
-| external_call | `actor_scopes` | `isinstance` | 145 |
-| external_call | `_handle_agent_error` | `isinstance` | 111 |
-| external_call | `_handle_agent_error` | `HTTPException` | 112 |
-| external_call | `_handle_agent_error` | `isinstance` | 113 |
+| external_call | `actor_scopes` | `json.loads` | 147 |
+| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `_handle_agent_error` | `isinstance` | 112 |
+| external_call | `_handle_agent_error` | `HTTPException` | 113 |
+| external_call | `_handle_agent_error` | `isinstance` | 114 |
 | step_limit | `dry_run_iteration_import` | `first 12 steps` | 0 |
 | truncated_flow | `dry_run_iteration_import` | `depth limit` | 0 |
 

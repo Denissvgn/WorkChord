@@ -194,12 +194,12 @@ flowchart LR
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | elevate | AuthorityError | 278 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
 | elevate | _get_session_by_token | 280 | `_get_session_by_token(db, request.cookies.get(...))` |
-| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 103 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
-| _get_session_by_token | db.execute | 105 | `db.execute(...)` |
-| _get_session_by_token | select(…).where | 106 | `select(UserSession).where(...)` |
-| _get_session_by_token | select (backend/app/services/sess…e.py:_get_session_by_token) | 106 | `select(UserSession)` |
-| _get_session_by_token | _token_digest | 106 | `_token_digest(token)` |
-| _token_digest | hashlib.sha256(…).hexdigest | 29 | `hashlib.sha256(token.encode('utf-8')).hexdigest(data not statically known)` |
+| _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 143 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
+| _get_session_by_token | db.execute | 145 | `db.execute(...)` |
+| _get_session_by_token | select(…).where | 146 | `select(UserSession).where(...)` |
+| _get_session_by_token | select (backend/app/services/sess…e.py:_get_session_by_token) | 146 | `select(UserSession)` |
+| _get_session_by_token | _token_digest | 146 | `_token_digest(token)` |
+| _token_digest | hashlib.sha256(…).hexdigest | 43 | `hashlib.sha256(token.encode('utf-8')).hexdigest(data not statically known)` |
 
 ### Boundary effects
 
@@ -210,11 +210,11 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `elevate` | `db.info.get` | 275 |
-| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 103 |
-| unresolved_call | `_get_session_by_token` | `db.execute` | 105 |
-| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 106 |
-| external_call | `_get_session_by_token` | `select` | 106 |
-| unresolved_call | `_token_digest` | `hashlib.sha256(token.encode('utf-8')).hexdigest` | 29 |
+| unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 143 |
+| unresolved_call | `_get_session_by_token` | `db.execute` | 145 |
+| unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 146 |
+| external_call | `_get_session_by_token` | `select` | 146 |
+| unresolved_call | `_token_digest` | `hashlib.sha256(token.encode('utf-8')).hexdigest` | 43 |
 | step_limit | `elevate` | `first 12 steps` | 0 |
 
 ## Behavior

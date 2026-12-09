@@ -22,6 +22,7 @@ grants a role by itself.
 | `app.models.identity` | `Principal`, `ProjectMembership` |
 | `app.project_access` | `NOTICE_HEADER`, `actor_project_access`, `project_access_notice` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
+| `app.utils.not_found` | `NotFoundError` |
 | `json` | `json` |
 | `mcp.server.fastmcp.exceptions` | `ToolError` |
 | `pytest` | `pytest` |
@@ -41,9 +42,10 @@ flowchart LR
     n4["backend/app/models/identity.py"]
     n5["backend/app/project_access.py"]
     n6["backend/app/services/system_settings_service.py"]
-    n7["backend/tests/test_agent_project_access_notice.py"]
-    n8["backend/tests/test_delivery_scenarios.py"]
-    n9["backend/tests/test_managed_authority.py"]
+    n7["backend/app/utils/not_found.py"]
+    n8["backend/tests/test_agent_project_access_notice.py"]
+    n9["backend/tests/test_delivery_scenarios.py"]
+    n10["backend/tests/test_managed_authority.py"]
     n0 --> n1
     n0 --> n3
     n0 --> n4
@@ -55,20 +57,21 @@ flowchart LR
     n5 --> n1
     n5 --> n4
     n6 --> n1
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n7 --> n3
-    n7 --> n4
-    n7 --> n5
-    n7 --> n6
-    n7 --> n8
-    n7 --> n9
-    n9 --> n0
-    n9 --> n1
-    n9 --> n3
-    n9 --> n4
-    n9 --> n8
+    n8 --> n0
+    n8 --> n1
+    n8 --> n2
+    n8 --> n3
+    n8 --> n4
+    n8 --> n5
+    n8 --> n6
+    n8 --> n7
+    n8 --> n9
+    n8 --> n10
+    n10 --> n0
+    n10 --> n1
+    n10 --> n3
+    n10 --> n4
+    n10 --> n9
     click n0 "../modules/app_authority.md"
     click n1 "../modules/config.md"
     click n2 "../modules/mcp_server.md"
@@ -76,9 +79,10 @@ flowchart LR
     click n4 "../modules/models_identity.md"
     click n5 "../modules/app_project_access.md"
     click n6 "../modules/system_settings_service.md"
-    click n7 "../modules/test_agent_project_access_notice.md"
-    click n8 "../modules/test_delivery_scenarios.md"
-    click n9 "../modules/test_managed_authority.md"
+    click n7 "../modules/not_found.md"
+    click n8 "../modules/test_agent_project_access_notice.md"
+    click n9 "../modules/test_delivery_scenarios.md"
+    click n10 "../modules/test_managed_authority.md"
 ```
 
 ### Internal neighbors
@@ -92,6 +96,7 @@ flowchart LR
 | Outbound | [models_identity](../modules/models_identity.md) |
 | Outbound | [app_project_access](../modules/app_project_access.md) |
 | Outbound | [system_settings_service](../modules/system_settings_service.md) |
+| Outbound | [not_found](../modules/not_found.md) |
 | Outbound | [test_delivery_scenarios](../modules/test_delivery_scenarios.md) |
 | Outbound | [test_managed_authority](../modules/test_managed_authority.md) |
 
@@ -118,6 +123,7 @@ flowchart LR
 | `mcp_store` | `(managed_store)` | `@pytest.fixture` | — |
 | `call` | *(async)* `(name, key, **arguments)` | — | — |
 | `test_mcp_capabilities_and_refusals_carry_the_same_notice` | *(async)* `(mcp_store)` | — | — |
+| `test_a_missing_task_is_reported_as_not_found_over_mcp` | *(async)* `(mcp_store)` | — | — |
 | `test_a_refusal_unrelated_to_reading_keeps_its_envelope` | `()` | — | — |
 | `set_workspace_language` | *(async)* `(factory, language)` | — | — |
 | `test_me_reports_the_workspace_language_to_every_session_and_to_nobody_signed_in` | *(async)* `(managed_store)` | — | — |

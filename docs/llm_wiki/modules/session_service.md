@@ -25,11 +25,13 @@ Opaque sessions remain distinct from authenticated principals. Rotation preserve
 | `fastapi` | `Depends`, `Request`, `Response` |
 | `hashlib` | `hashlib` |
 | `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `ip_network` |
+| `logging` | `logging` |
 | `re` | `re` |
 | `secrets` | `secrets` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.exc` | `IntegrityError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
+| `threading` | `threading` |
 | `typing` | `Annotated`, `Optional` |
 
 ## Local dependency map
@@ -52,7 +54,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
+| Inbound | `backend` (11) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -62,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -72,6 +74,9 @@ flowchart LR
 | `_new_token` | `() -> str` | — | — |
 | `_cookie_options` | `() -> dict` | — | — |
 | `_parse_address` | `(value: str) -> IPv4Address \| IPv6Address \| None` | — | — |
+| `_note_untrusted_proxy` | `() -> None` | — | Remember, and log once per process, that a forwarding proxy is not trusted. |
+| `untrusted_proxy_warnings` | `() -> list[dict[str, str]]` | — | Warnings for the detailed readiness answer; empty until such a request arrives. |
+| `reset_untrusted_proxy_warning` | `() -> None` | — | Forget the warning; for tests that run several requests in one process. |
 | `get_client_ip` | *(async)* `(request: Request) -> str` | — | Return the client address, reading forwarding headers only from trusted proxies. |
 | `_get_session_by_token` | *(async)* `(db: AsyncSession, token: str \| None) -> UserSession \| None` | — | — |
 | `_create_session` | *(async)* `(db: AsyncSession, ip_address: str, user_agent: str \| None) -> tuple[UserSession, str]` | — | Create an isolated session, retrying the vanishingly rare unique collision. |

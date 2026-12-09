@@ -1,7 +1,7 @@
 # AgentTeamReconciliationPlan
 
-**Location:** `backend/app/schemas/agent_team_setup.py:596`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:667`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 

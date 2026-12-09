@@ -43,18 +43,18 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (12) |
+| Inbound | `frontend` (13) |
 | Outbound | `frontend` (4) |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskListOption](../entities/TaskListOption.md) | Interface | 132 | — | — |
-| [DuplicateActionDefaults](../entities/DuplicateActionDefaults.md) | Interface | 160 | — | — |
-| [TriageLifecycleAction](../entities/TriageLifecycleAction.md) | Type alias | 152 | `'accept' \| 'decline' \| 'snooze' \| 'clarify' \| 'duplicate'` | — |
+| [TaskListOption](../entities/TaskListOption.md) | Interface | 135 | — | — |
+| [DuplicateActionDefaults](../entities/DuplicateActionDefaults.md) | Interface | 163 | — | — |
+| [TriageLifecycleAction](../entities/TriageLifecycleAction.md) | Type alias | 155 | `'accept' \| 'decline' \| 'snooze' \| 'clarify' \| 'duplicate'` | — |
 
 ## Functions
 
