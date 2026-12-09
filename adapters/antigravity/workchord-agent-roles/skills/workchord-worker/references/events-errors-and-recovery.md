@@ -135,13 +135,31 @@ Do not create replacement tasks or self-assign discovery work.
 | `403 agent_permission_denied` on a usage or quota report | Your key holds none of the scopes the refusal names (the REST route and the MCP tool refuse alike). Follow its `next_step` (`grant_quota_report_scope`): report it to the PM, who names the agent and the scope to the operator (neither of you changes scopes); do not retry or seek another key |
 | `403 request_integrity_required` | Read `reason`. `origin_not_allowed` comes with the received `origin`: it is not in the server's allowed origins (`CORS_ORIGINS`), so the operator adds it and restarts the server. `csrf_missing`: reload the session and send its `X-CSRF-Token`. Calls with an agent key do not meet this check; only a run that drives a browser session does. Report it; do not retry unchanged |
 | `step_up_required` | A person must confirm in the browser; report it and do not retry |
-| `400`/`422` validation | Correct the request or escalate; never retry unchanged |
+| `400`/`422` validation | Correct the request or escalate; never retry unchanged. Over MCP the refusal is `agent_validation_error` with `errors` entries of `type`, `loc` and `msg`; a missing record is `agent_resource_not_found` |
 | `429` | Honor retry timing; reuse the same key only for an identical idempotent request |
 | timeout/`5xx` | Back off; re-read state before retrying; preserve the key for an identical supported operation |
 
 If a terminal write times out and the operation lacks replay-safe idempotency,
 do not guess whether it committed. Read current state. If still ambiguous,
 stop and ask the PM/operator to reconcile it.
+
+### When your runtime refuses an action
+
+The refusals above come from WorkChord. Your own runtime can refuse an action
+too: a permission prompt is denied, or a sandbox or safety check blocks a
+command, a file write or a network call. Such a refusal is final for you:
+
+1. Do not retry the action another way: not through another command, tool,
+   script, transport or credential.
+2. Do not ask another agent or session to perform it for you.
+3. Report a blocker (`agent.blocker`) that names the exact action you tried
+   (the command, file or call) and quotes the refusal text, and say what
+   depends on it. Under a supervising coordinator, give it the same facts in
+   your report instead.
+4. Continue only with work that does not depend on the refused action. A
+   criterion that needs it stays unmet in your submission.
+
+The PM or the person accountable for the task decides what happens next.
 
 ## Stop On Lease Or Fence Loss
 

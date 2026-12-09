@@ -270,6 +270,35 @@ because the run succeeded; the coordinator or a person publishes and merges it,
 and WorkChord records the merge it verified. If the task comes back as rework,
 you receive it as a new assignment through `/api/agent/me/work`.
 
+### Already True, Verified
+
+Sometimes every acceptance criterion already holds at the base commit, and the
+task needs no change. Name that outcome "already true, verified". It is a
+verification, never an implementation.
+
+1. **Check every criterion at the base.** Record the base commit (full SHA).
+   For each criterion, run the brief's verification checks there and read the
+   code at the brief's pointers. When you can find the commit or task that
+   delivered the outcome, note it.
+2. **Use it only when all criteria hold.** When some criteria hold and others
+   do not, this is not the outcome: do the work for the rest, and say in the
+   evidence which criteria were already true at the base.
+3. **Submit the evidence per criterion.** Submit as usual, with one completed
+   `criterion_progress` entry per current criterion whose `evidence` names the
+   base SHA, the check you ran and the result you observed. Start the
+   `summary` with "Already true, verified".
+4. **Claim no change and no delivery.** Make no commit, and send no
+   `commit_url`, `commit_urls` or `pr_url`. Put the reason in the evidence as
+   `delivery_trace: {"none": "already true, verified at <base SHA>; no change
+   made"}`. Never describe the work as implemented or fixed, and never make an
+   empty or cosmetic commit to have something to link.
+5. **Name the delivering task.** When another task delivered the outcome, name
+   it in the summary, so the PM can record a supersession instead.
+
+A submission without a pull request is not held for a merge, so the
+reviewer's accepting verdict closes the task at once. Under a supervising
+coordinator, give the same facts in your report instead of submitting.
+
 ### Leave nothing behind
 
 Clean up what the run created, and only that.
@@ -311,7 +340,11 @@ this sequence only under PM/human supervision:
    complete brief, and current version.
 3. Claim the task with a deterministic idempotency key. Replace the cached task
    and version with the claim response.
-4. Start one task-bound run with a deterministic idempotency key.
+4. Start one task-bound run with a deterministic idempotency key. When the
+   start is refused with `legacy_run_start_disabled`, stop the sequence: the
+   server allows the legacy run start only to agents with the `admin` scope.
+   Report it to the PM, who arranges the atomic begin
+   (`POST /api/agent/me/work/begin`) instead.
 5. Patch only `status: active` with the current `expected_version` and a new
    deterministic idempotency key. Replace the cached version.
 6. Execute, renew, and report. Replace the cached task/version after every

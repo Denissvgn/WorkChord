@@ -212,9 +212,13 @@ These compatibility routes are not the stable assigned-worker lifecycle. Do not
 fall back to them after a v1 assignment/fence conflict.
 An actor whose explicit scope list contains `work:execute` is a v1
 assigned-work actor, and the server rejects legacy claim, renew, release,
-run-start, and run-finish calls for it. Supervised-v0 compatibility requires a
-separately provisioned legacy actor without `work:execute`; never change scopes
-yourself.
+run-start, and run-finish calls for it. The legacy run start
+(`POST /api/agent/runs`, MCP `agent_start_run`) is kept only for agents with
+the `admin` scope: every other caller is refused with
+`legacy_run_start_disabled`, whose next step names the atomic begin
+(`POST /api/agent/me/work/begin`, MCP `agent_begin_my_work`). Begin your
+assigned work there; do not retry the legacy start or ask for broader scopes.
+Never change scopes yourself.
 
 The corresponding MCP compatibility tools are:
 

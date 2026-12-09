@@ -442,9 +442,14 @@ request needs no reopen. When the hold still stands:
    `hold.command.mcp_arguments`). The payload is the task command `reopen` at the
    `expected_version` the hold was read at, with a `reason`. Read the hold again
    when the task's version has changed.
-2. Reopening needs project manage permission, and an agent credential also needs
-   `work:execute`. A PM agent never holds `work:execute`, so hand the command to a
-   person with project manage permission. It clears the task's acceptance and returns it to `active`.
+2. Reopening needs project manage permission: the project's manager role, and
+   for an agent key also `planning:write` (or `admin`). It does not need
+   `work:execute`, so the project's PM agent with the manager role sends the
+   command itself. It clears the task's acceptance and returns it to `active`.
+   When the task is a subtask whose summary parent is closed, reopening it would
+   also change the parent's derived status, and that is still refused to a PM
+   agent: hand that case to a person or operator with project manage
+   permission.
 3. Resubmit the work, have the independent reviewer accept it again, and wait for
    the merge to count (see [Wait for the merge before
    acceptance](#wait-for-the-merge-before-acceptance)). A person who reopened
@@ -487,6 +492,49 @@ credential: prepare the plan, hand over the decisions that need an owner, and re
 Record each deployment on the release with `workspace_record_release_deployment`
 and read them with `workspace_list_release_deployments`. See
 [api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments).
+
+### Close a release
+
+Close a release in this order. The steps hold whether you run them by hand or
+through the iteration CLI above.
+
+1. **Check each batch rendered before its merge.** Run the rendered check of an
+   interface change on the batch, before its pull request merges, with the
+   evidence named in the brief. A defect found then is fixed in that batch.
+2. **Refresh generated documentation after each merge.** When the project keeps
+   generated documentation, refresh it the project's own way after every merge
+   into the base, not once at the end, so the final state needs no large
+   refresh. The iteration command's `docs` stage then only confirms the
+   documentation already refreshed this way; it is not a second refresh.
+3. **Keep the final check a short confirmation.** After the last merge, confirm
+   on the base that the release works as a whole: the main flows and the
+   changes of this release. Plan it early enough that a fix still fits before
+   the target date. It confirms; it does not replace the per-batch checks.
+4. **Apply the blocking rule.** A regression that this release introduced
+   blocks the cut: fix it, merge the fix on the gate, and confirm again. A
+   defect that existed before this release does not block the cut: file it as
+   a Triage item with its evidence, as in [Report a system
+   defect](intake-planning-and-task-briefs.md#report-a-system-defect), and name
+   it in the final project update.
+5. **Cut from a green base.** Cut, tag and publish only from a base commit that
+   has a completed, successful CI run for that exact SHA, as in [Gate every
+   merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run).
+6. **Record the deployment and ship the release.** Record each deployment with
+   `workspace_record_release_deployment`, and make sure the release reads as
+   shipped: publishing the full GitHub release for its tag ships it when the
+   repository is mapped to the project (see
+   [api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments)).
+   Read it back with `workspace_get_release`, and link the release to its tag
+   or merge pull request with `workspace_create_release_github_link`.
+7. **List what stays open.** Publish a final project update that lists what
+   stays open with its owner: unaccepted tasks, filed defects, held approvals,
+   follow-up tasks, and residuals from evidence records.
+
+Closing tasks depend on each other only where one needs the other's result: the
+cut needs the final confirmation and a green base, the tag needs the cut, a
+deployment needs the tag, and the final update needs the deployment record.
+Filing older defects, refreshing documentation and drafting the update need
+none of these, so run them in parallel.
 
 ## Move Tasks Through Their Statuses
 
@@ -556,6 +604,15 @@ head and starts the gate again.
   when you last looked. Every thread needs a fix or a reasoned reply and must be
   resolved. A thread opened after your last read blocks the merge until it is
   answered.
+- When the project configures automated reviewers on its pull requests, they
+  start only after the pull request is marked ready for review, and they can
+  take minutes. After you mark it ready, wait until each configured automated
+  reviewer has posted a review or a decline for the current head, then read the
+  threads. A push replaces the head and starts the wait again. A decline, such
+  as a reviewer that has no quota left, is written in the merge note (the
+  comment or merge commit message you record with the merge) with the
+  reviewer's name and the head it declined; it never replaces the independent
+  review.
 - Do not delete the head branch until its CI run has finished; the run is the
   evidence that the merged head was green.
 - Report a merge that happened before the run existed as a gap, and do not
@@ -594,12 +651,28 @@ that change the same files, when separate pull requests would conflict with
 each other or wait for CI one after another. Leave out a task whose review is
 still open, and a task risky enough that you may have to drop it.
 
+A batch takes one of two shapes. Both end in one pull request with the same
+merge gate.
+
+- **Integration shape.** Each member is implemented and reviewed on its own
+  branch from the same base, and an integration task merges the members into
+  one batch branch. Choose it when the members are independent of one another
+  and can be worked on in parallel.
+- **Serial lane.** The parent has one worktree and one batch branch, and its
+  subtasks are committed on that branch one after another, each reviewed as
+  its own commit range. Choose it when the subtasks depend on one another or
+  change the same files, so that parallel branches would conflict.
+
+### Integration shape
+
 1. **Review the members first.** Each member task is implemented on its own
    branch from the same base and passes its independent review before it joins
    the batch. Until the merge, that pass is a held approval, not acceptance.
 2. **Hand out shared numbers.** When members add entries to a shared ordered
    sequence, such as database migrations, give each worker its number in member
-   order when it asks, so the chain is already close to linear.
+   order when it asks, so the chain is already close to linear. Take the
+   numbers from those you handed out at planning for the whole release (see
+   [Several batches in one release](#several-batches-in-one-release)).
 3. **Order the members.** Put prerequisites first, and a member that others
    build on before them. Keep the order of the chain entries you handed out.
 4. **Assign the integration as a task.** It is a worker task, not a new role:
@@ -618,8 +691,10 @@ still open, and a task risky enough that you may have to drop it.
 6. **Merge on the gate.** Merge only when the batch head has a completed,
    successful CI run for that exact SHA, as in [Gate every merge on the head's
    CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed
-   for that head, and you re-read the review threads immediately before the
-   merge.
+   for that head, each configured automated reviewer has posted a review or a
+   decline for that head, and you re-read the review threads after that,
+   immediately before the merge. Write a decline in the merge note; it never
+   replaces the independent review.
 7. **Merge one at a time when generated files conflict.** When the project
    keeps generated files in the repository and open pull requests share them,
    merge one, then bring each remaining one up to date with the base, reset its
@@ -634,6 +709,87 @@ still open, and a task risky enough that you may have to drop it.
    you will delete, confirm each one is merged into the base and its head's CI
    run has finished, and delete exactly those. Never delete branches by pattern
    or by age.
+
+### Serial lane
+
+1. **One worktree and one branch.** Create one worktree and one batch branch
+   for the parent from the base. Name the base and the batch branch in every
+   subtask's brief. Subtasks get no branches of their own.
+2. **Work in dependency order.** Record the order as dependencies between the
+   subtasks, and start a subtask only after the one before it is committed.
+   Only one subtask is worked on at a time.
+3. **Brief the next subtask from the previous head.** When a subtask is
+   delivered, give the next worker the batch branch and the exact commit it
+   starts from: the last commit of the previous subtask. Name the subtasks
+   already on the branch, so the worker does not take their changes for its
+   own scope.
+4. **One commit range per subtask.** Each subtask is one or more commits, and
+   every commit ends with the trailer `WorkChord-Task: WC-<task-id>`. The
+   worker reports the base (the commit it started from) and the head of its
+   range. The worker's submit carries the range: `base_commit_url` and
+   `commit_url` together, with every commit in `commit_urls`. Only such a
+   submission gives an agent reviewer a candidate to review; links alone do
+   not. In a coordinator run, where the worker does not submit, record each
+   commit on the subtask with `workspace_create_task_github_link` as the
+   delivery record.
+5. **Review each range.** Route each subtask to an independent reviewer with
+   its base and head. The reviewer reviews exactly that range and records the
+   reviewed head. Its pass is held until the batch merges, as in step 7.
+6. **Fix an earlier subtask with a follow-up commit.** Never rebase, amend or
+   rewrite commits that were already reviewed. Add a follow-up commit on top of
+   the batch branch with the earlier subtask's trailer, report it as a new range
+   for that subtask, and send that range to the subtask's reviewer. The
+   subtask's earlier approval does not cover the follow-up. When the follow-up
+   changes files of a later subtask, have that subtask's range reviewed again
+   too.
+7. **Hold every approval until the batch merges.** No subtask is accepted
+   before the batch pull request is merged. A subtask's submission names its
+   commit range, not a pull request, and a submission without a pull request is
+   not held for a merge: an accepting review would close the subtask at once.
+   So each reviewer reports its verdict for the range to you and holds it.
+   After the merge, link the merged pull request to every subtask and run
+   GitHub catch-up, as in step 8 of the integration shape, then tell each
+   reviewer to record its verdict.
+8. **No integration step and no shared numbers inside the batch.** The branch
+   is already one line of commits, so there is no integration task. A subtask
+   that adds a migration builds on the one before it on the same branch;
+   numbers are still handed out across the batches of a release, as below.
+9. **Open one pull request and merge on the serial gate.** List each subtask
+   in the pull request description with its commit range. There is no review of
+   a merge resolution in a serial lane. Merge only when every subtask's range
+   has a passed independent review, the batch head is the head of the last
+   reviewed range (any later commit, such as a CI fix, is reviewed as a new
+   range of the subtask it belongs to), CI has completed successfully for that
+   exact head, as in [Gate every merge on the head's CI
+   run](#gate-every-merge-on-the-heads-ci-run), and you re-read the threads
+   after the automated reviewers posted or declined.
+10. **Close and clean up.** Follow steps 7 to 9 of the [integration
+    shape](#integration-shape): one merge at a time when generated files
+    conflict, closing each subtask by review with the pull request linked to
+    it, and deleting only listed branches.
+
+### Several batches in one release
+
+When you cut one release into several batches, plan how they meet on the base
+branch before any work starts.
+
+1. **Merge each batch as soon as it is ready.** Merge a batch as soon as it has
+   a completed, successful CI run for its head and a passing independent
+   review, as in [Gate every merge on the head's CI
+   run](#gate-every-merge-on-the-heads-ci-run). Do not collect green pull
+   requests to merge together later: each merge moves the base, and pull
+   requests left waiting conflict in shared files and need a new CI run.
+2. **Name the shared hand-edited files when you cut the batches.** List the
+   files that several batches would edit by hand, such as error or refusal
+   catalogues and their tests, translation resources, lists of files that CI
+   copies or checks, and migration chains. For each one, either keep all its
+   edits in one batch, or order the batches that touch it, so the later batch
+   starts from the base after the earlier one merged. Write that order into the
+   briefs as dependencies.
+3. **Hand out migration numbers across batches.** Give every migration of the
+   release its number when you plan it, across all batches, not only among the
+   members of one batch (see [Write the complete task
+   brief](intake-planning-and-task-briefs.md#write-the-complete-task-brief)).
 
 ## Return Work for Rework
 
