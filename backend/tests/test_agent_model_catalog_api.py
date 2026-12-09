@@ -428,9 +428,19 @@ async def test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neithe
         assert response.status_code == expected_status[name], (name, response.text)
     for name, response in with_agent.items():
         assert response.status_code == expected_status[name], (name, response.text)
-    for responses in (with_neither, with_wrong_admin):
-        for name, response in responses.items():
+    for name, response in with_wrong_admin.items():
+        assert response.status_code == 401, (name, response.text)
+    for name, response in with_neither.items():
+        if auth_mode == "managed":
             assert response.status_code == 401, (name, response.text)
+        else:
+            # Without a credential on a trusted-local workspace the caller is the local
+            # browser, whose session is valid: it is told whom to ask, not to sign in.
+            assert response.status_code == 403, (name, response.text)
+            detail = response.json()["detail"]
+            assert detail["code"] == "workspace_role_required"
+            assert detail["next_step"]["kind"] == "ask_for_workspace_admin"
+            assert "principal_id" not in detail
 
     assert with_admin["create"].json()["actor_id"] is None
     assert with_admin["disable"].json()["result"]["enabled"] is False
@@ -535,6 +545,9 @@ async def test_binding_and_preset_routes_preserve_credential_permissions(
         "wrong_admin": {"X-Admin-API-Key": "invalid-operator-key"},
         "wrong_agent": {"X-Agent-API-Key": "invalid-agent-key"},
     }[credential]
+    if credential == "none" and auth_mode == "trusted_local":
+        # The trusted-local browser holds a valid session: refused with 403, not 401.
+        mutation_status = read_status = 403
     monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", OPERATOR_KEY)
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", auth_mode)
     get_settings.cache_clear()

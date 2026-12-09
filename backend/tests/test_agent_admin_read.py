@@ -377,6 +377,8 @@ PERSON_REFUSED_READS = {
     "/api/agent/actors": "ask_for_workspace_admin",
     "/api/agent/runs/999999": "ask_for_workspace_admin",
     "/api/agent/team-setup/topology": "ask_for_workspace_role",
+    "/api/agent/model-catalog": "ask_for_workspace_admin",
+    "/api/agent/model-catalog/some-model": "ask_for_workspace_admin",
 }
 
 
@@ -397,9 +399,9 @@ async def test_a_signed_in_person_without_the_role_gets_403_and_no_credential_st
     async with session_client(tokens[0]) as project_editor, session_client(tokens[1]) as member:
         for path, kind in PERSON_REFUSED_READS.items():
             assert_role_refusal(await project_editor.get(path), kind, people[0])
-        # A workspace member reads the team but not the roster or a run trace.
+        # A workspace member reads the team but not the roster, a run trace or the model catalog.
         assert (await member.get("/api/agent/team-setup/topology")).status_code == 200
-        for path in ("/api/agent/actors", "/api/agent/runs/999999"):
+        for path in ("/api/agent/actors", "/api/agent/runs/999999", "/api/agent/model-catalog"):
             assert_role_refusal(await member.get(path), "ask_for_workspace_admin", people[1])
     async with (client() as anonymous, session_client("z" * 43) as unknown_session,
                 agent_client("pmag_not-a-real-agent-key") as unknown_key):
@@ -412,4 +414,5 @@ async def test_a_signed_in_person_without_the_role_gets_403_and_no_credential_st
 async def test_a_trusted_local_browser_without_admin_access_gets_403_for_the_roster(local_store):
     async with client() as browser:
         assert_role_refusal(await browser.get("/api/agent/actors"), "ask_for_workspace_admin")
+        assert_role_refusal(await browser.get("/api/agent/model-catalog"), "ask_for_workspace_admin")
         assert (await browser.get("/api/agent/team-setup/topology")).status_code == 200

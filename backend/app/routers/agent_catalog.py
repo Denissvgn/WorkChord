@@ -13,6 +13,7 @@ from app.routers.agent import (
     _admin_header_actor,
     get_agent_actor,
     get_agent_service,
+    refuse_person_without_role,
     require_agent_scopes,
     workspace_admin_actor,
 )
@@ -102,6 +103,10 @@ async def get_model_catalog_principal(
             return actor
         if admin_api_key_is_valid(admin_api_key):
             return _admin_header_actor()
+    if not agent_api_key:
+        # A signed-in person or the trusted-local browser holds a valid session: 403, not 401.
+        refuse_person_without_role(authority, "The model catalog needs the owner or operator workspace role.",
+                                   variant="ask_for_workspace_admin")
     return await get_agent_actor(service, agent_api_key)
 
 
