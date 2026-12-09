@@ -207,6 +207,8 @@ export const russianResources = {
                 "in_progress": "В работе",
                 "completed": "Реализовано",
                 "evidence": "Доказательства",
+                "criterionMet": "Выполнен",
+                "acceptedWithoutCriterionEvidence": "Принято без доказательств по критерию",
                 "saveProgress": "Сохранить выполнение",
                 "progressDraft": "Сохраните или отмените черновик выполнения и причину перед сохранением задачи.",
                 "discardProgress": "Отменить черновик выполнения",

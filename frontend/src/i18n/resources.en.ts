@@ -193,6 +193,8 @@ export const englishResources = {
                 "in_progress": "In progress",
                 "completed": "Implemented",
                 "evidence": "Evidence",
+                "criterionMet": "Met",
+                "acceptedWithoutCriterionEvidence": "Accepted without per-criterion evidence",
                 "saveProgress": "Save progress",
                 "progressDraft": "Save or discard this progress and reason before saving task changes.",
                 "discardProgress": "Discard progress draft",
