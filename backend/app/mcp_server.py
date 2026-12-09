@@ -2503,10 +2503,11 @@ def create_mcp_server() -> FastMCP:
         limit: int = 50,
         offset: int = 0,
         needs_details: Optional[bool] = None,
+        labels: Optional[list[str]] = None,
     ) -> list[dict[str, Any]]:
         """List triage items. Set needs_details=true for only the open items (new, accepted, snoozed) missing a
-        project, a label or a priority, or false for every other item; it applies before limit and offset, so page
-        through the result with offset."""
+        project, a label or a priority, or false for every other item. labels keeps only the items that hold every
+        label named, compared exactly. Both apply before limit and offset, so page through the result with offset."""
         return await _tool_call(
             "tasks:read",
             lambda db, actor: mcp_agent_tools.list_triage_items(
@@ -2518,6 +2519,7 @@ def create_mcp_server() -> FastMCP:
                 limit=limit,
                 offset=offset,
                 needs_details=needs_details,
+                labels=labels,
             ),
         )
 

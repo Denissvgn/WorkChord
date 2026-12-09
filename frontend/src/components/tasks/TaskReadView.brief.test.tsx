@@ -56,3 +56,60 @@ it.each(['en', 'ru'])('opens Goal and Add criterion in one action from the Submi
     })));
     expect(onEditAll).not.toHaveBeenCalled();
 });
+
+const renderTask = (shown: Task) => renderWithProviders(<TaskReadView task={shown} draftKey={null} onTaskUpdated={vi.fn()}
+    onEditAll={vi.fn()} onDirty={vi.fn()} onPending={vi.fn()} onReload={vi.fn()} />);
+/** The criteria list under the Acceptance criteria heading of the brief. */
+const criteriaRows = () => within(screen.getByRole('heading', { name: i18n.t('taskView.acceptanceCriteria') }).parentElement!.parentElement!)
+    .getAllByRole('listitem');
+const accepted = { ...task, status: 'closed', accepted_at: '2026-11-22T10:00:00Z', is_accepted: true } as Task;
+
+it('shows each criterion of a closed accepted task with completed progress as met with its evidence', () => {
+    renderTask({ ...accepted, progress: { ...task.progress!, criteria: [
+        { criterion_id: 'preview', criterion_revision: 1, state: 'completed', evidence: 'Screenshot' },
+        { criterion_id: 'errors', criterion_revision: 1, state: 'completed', evidence: 'Test names line 4' },
+    ] } });
+    const rows = criteriaRows();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Met');
+    expect(rows[0]).toHaveTextContent('Evidence: Screenshot');
+    expect(rows[1]).toHaveTextContent('Met');
+    expect(rows[1]).toHaveTextContent('Evidence: Test names line 4');
+    expect(screen.queryByText('Pending')).not.toBeInTheDocument();
+});
+
+it.each(['en', 'ru'])('shows criteria of a closed accepted task without completed evidence as accepted without it, never pending, in %s', async language => {
+    await ensureLanguageResources(language);
+    await i18n.changeLanguage(language);
+    // Partial progress: one criterion completed, one in progress at an older revision.
+    const { unmount } = renderTask({ ...accepted, progress: { ...task.progress!, criteria: [
+        { criterion_id: 'preview', criterion_revision: 1, state: 'completed', evidence: 'Screenshot' },
+        { criterion_id: 'errors', criterion_revision: 0, state: 'completed', evidence: 'Old revision' },
+    ] } });
+    let rows = criteriaRows();
+    expect(rows[0]).toHaveTextContent(i18n.t('domain.criterionMet'));
+    expect(rows[0]).toHaveTextContent('Screenshot');
+    expect(rows[1]).toHaveTextContent(i18n.t('domain.acceptedWithoutCriterionEvidence'));
+    expect(rows[1]).not.toHaveTextContent('Old revision');
+    expect(screen.queryAllByText(i18n.t('domain.pending'))).toHaveLength(0);
+    unmount();
+    renderTask({ ...accepted, progress: null });
+    rows = criteriaRows();
+    expect(rows.map(row => row.textContent)).toEqual([
+        `${i18n.t('domain.acceptedWithoutCriterionEvidence')}A valid file shows a preview.`,
+        `${i18n.t('domain.acceptedWithoutCriterionEvidence')}An invalid row names its line.`,
+    ]);
+    expect(screen.queryAllByText(i18n.t('domain.pending'))).toHaveLength(0);
+});
+
+it.each([
+    ['an open task', task],
+    ['a closed task that was not accepted', { ...task, status: 'closed', accepted_at: null, is_accepted: false } as Task],
+])('shows the criteria of %s as before', (_name, shown) => {
+    renderTask(shown);
+    const rows = criteriaRows();
+    expect(rows[0]).toHaveTextContent('Implemented');
+    expect(rows[1]).toHaveTextContent('Pending');
+    expect(screen.queryByText('Accepted without per-criterion evidence')).not.toBeInTheDocument();
+    expect(screen.queryByText('Met')).not.toBeInTheDocument();
+});

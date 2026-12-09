@@ -113,7 +113,8 @@ const TriagePage = () => {
             setStatusFilter(filters.status);
             setSearch(filters.q);
             setSourceFilter(filters.source);
-            setLabelFilter('');
+            setLabelFilter(filters.label);
+            setNeedsDetailsOnly(filters.needsDetails);
         }, 0);
 
         return () => window.clearTimeout(timeoutId);
@@ -129,8 +130,10 @@ const TriagePage = () => {
         if (search.trim()) filters.q = search.trim();
         if (sourceFilter) filters.source = sourceFilter;
         if (needsDetailsOnly) filters.needsDetails = true;
+        // Matched by the server before paging, so an item beyond the first page is found.
+        if (labelFilter) filters.labels = [labelFilter];
         return filters;
-    }, [activeOnly, needsDetailsOnly, search, sourceFilter, statusFilter]);
+    }, [activeOnly, labelFilter, needsDetailsOnly, search, sourceFilter, statusFilter]);
 
     const { data: triageItems = [], isLoading, error: listError, refetch: refetchTriageItems } = useQuery({
         queryKey: ['triage', triageFilters],
@@ -155,9 +158,7 @@ const TriagePage = () => {
 
     const projectsById = useMemo(() => makeLookup(projects), [projects]);
     const iterationsById = useMemo(() => makeLookup(iterations), [iterations]);
-    const visibleItems = useMemo(() => triageItems
-        .filter(item => !labelFilter || item.labels.includes(labelFilter)), [triageItems, labelFilter]);
-    const selectedItem = useMemo(() => visibleItems.find(item => item.id === selectedId) ?? visibleItems[0] ?? null, [selectedId, visibleItems]);
+    const selectedItem = useMemo(() => triageItems.find(item => item.id === selectedId) ?? triageItems[0] ?? null, [selectedId, triageItems]);
     const effectiveSelectedId = selectedItem?.id ?? null;
     const sources = useMemo(() => Array.from(new Set([
         ...Object.keys(AGENT_SOURCE_LABEL_KEYS),
@@ -391,7 +392,7 @@ const TriagePage = () => {
                 onRetry={() => { void refetchSavedView(); void refetchAllTriage(); void refetchIterations(); void refetchProjects(); }} />}
 
             {/* Conversion needs an iteration only once there is a request to convert; an empty page offers one step. */}
-            {!hasPlannableIterations && visibleItems.length > 0 && (
+            {!hasPlannableIterations && triageItems.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-feedback-warning-border bg-feedback-warning-muted px-4 py-3 text-sm text-feedback-warning-foreground">
                     <div className="flex min-w-0 items-start gap-2">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -409,13 +410,13 @@ const TriagePage = () => {
                 </div>
             )}
 
-            <div className={clsx('grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto lg:overflow-hidden', (visibleItems.length > 0 || selectedItem) && 'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]')}>
-                <TriageList items={visibleItems} selectedId={effectiveSelectedId} projectsById={projectsById} iterationsById={iterationsById}
+            <div className={clsx('grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto lg:overflow-hidden', (triageItems.length > 0 || selectedItem) && 'lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]')}>
+                <TriageList items={triageItems} selectedId={effectiveSelectedId} projectsById={projectsById} iterationsById={iterationsById}
                     listErrorMessage={listErrorMessage} isLoading={isLoading} activeFilterCount={activeFilterCount}
                     onRetry={() => void refetchTriageItems()} onSelect={setSelectedId} onCreate={startNewIntake} onReset={resetFilters}
                     readOnlyReason={readOnly.reason} />
 
-                {(visibleItems.length > 0 || selectedItem) && <div className="min-h-[420px] lg:min-h-0">
+                {(triageItems.length > 0 || selectedItem) && <div className="min-h-[420px] lg:min-h-0">
                     <TriageDetailPanel
                         item={selectedItem}
                         projectsById={projectsById}

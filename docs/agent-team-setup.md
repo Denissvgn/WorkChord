@@ -563,6 +563,20 @@ or trusted-local workspace and on a managed one.
      -d '{"scopes": ["planning:read", "admin:read"]}'
    ```
 
+   `X-Command-Reason` takes plain text in Latin-1 only, because that is all a
+   header value can carry. Send a reason in another script, for example
+   Russian, as `utf-8''` followed by its UTF-8 bytes percent-encoded; the
+   server decodes it and stores the reason as written. A reason, plain or
+   decoded, must be a single line of printable text: a broken encoding, or a
+   reason with a control character, a line break or a bidirectional control,
+   is refused with `command_reason_malformed`:
+
+   ```bash
+   REASON=$(python3 -c "import sys, urllib.parse; print(\"utf-8''\" + urllib.parse.quote(sys.argv[1], safe=\"!#\$&+^\`|\"))" \
+     "Дать агенту проверить экраны администратора")
+   curl ... -H "X-Command-Reason: $REASON" ...
+   ```
+
 2. The agent exchanges its key for a read-only browser session:
 
    ```bash

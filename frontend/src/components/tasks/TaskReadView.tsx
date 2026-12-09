@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { Link2, Pencil } from 'lucide-react';
 import type { Task, TaskBrief } from '../../types/task';
+import { AcceptedCriteria } from './AcceptedCriteria';
+import { isClosedAccepted } from './closedAcceptance';
 import { taskService } from '../../services/taskService';
 import { Button } from '../common/Button';
 import { DisabledControl } from '../common/DisabledControl';
@@ -293,7 +295,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                                     <h3 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('taskView.acceptanceCriteria')}</h3>
                                     {criteria.length > 0 && <Button type="button" className="text-sm font-medium text-action hover:underline" onClick={() => setPart('work')} variant="secondary">{t('taskView.seeEvidence')}</Button>}
                                 </div>
-                                <ol className="flex flex-col gap-2">
+                                {isClosedAccepted(task) ? <AcceptedCriteria task={task} criteria={criteria} /> : <ol className="flex flex-col gap-2">
                                     {criteria.map(criterion => {
                                         const state = progressFor(criterion.id)?.state ?? 'pending';
                                         return (
@@ -306,7 +308,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                                             </li>
                                         );
                                     })}
-                                </ol>
+                                </ol>}
                             </div>
                             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <BriefField label={t('taskView.verification')} value={task.brief.verification} />

@@ -23,6 +23,7 @@ import httpx
 from app.cli import iteration_publish
 from app.cli.iteration_ci import Hold, digest, load_json
 from app.cli.iteration_publish import _check_remote, _endpoint, _journal_lock, _write_atomic
+from app.utils.command_reason import encode_command_reason
 
 
 STAGES = ("cut", "docs", "tag", "provider_release", "deployment", "cleanup")
@@ -106,13 +107,13 @@ class ReleaseWorkChord:
         return response.json()
 
     def post(self, path: str, payload: dict, reason: str):
-        return self._send("POST", path, json=payload, headers={"X-Command-Reason": reason})
+        return self._send("POST", path, json=payload, headers={"X-Command-Reason": encode_command_reason(reason)})
 
     def get(self, path: str, params: dict | None = None):
         return self._send("GET", path, params=params)
 
     def put(self, path: str, payload: dict, reason: str):
-        return self._send("PUT", path, json=payload, headers={"X-Command-Reason": reason})
+        return self._send("PUT", path, json=payload, headers={"X-Command-Reason": encode_command_reason(reason)})
 
     def close(self):
         self.client.close()

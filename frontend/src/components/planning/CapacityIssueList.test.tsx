@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { CapacityIssue } from '../../types/gantt';
@@ -146,6 +146,16 @@ describe('CapacityIssueList', () => {
         expect(screen.getByText(/Сохранённые обязательства \(Sam Rivera\) превышают продуктивную мощность: .*, и это расписание их увеличивает\./)).toBeInTheDocument();
         expect(screen.getByText('Обязательства на эти дни: Committed analysis (Harbor delivery); Small fix (January delivery).')).toBeInTheDocument();
         expect(screen.getByText(/^Перенесите новую работу на другие дни/)).toBeInTheDocument();
+    });
+
+    it('draws the rebaseline reason field once, under the first saved-commitment refusal, and names it in the remedy', () => {
+        const issues = [...commitment('committed_capacity_exceeded'), { ...commitment('committed_capacity_exceeded')[0], profile_id: 5, profile_name: 'Lee Park' }];
+        renderWithProviders(<CapacityIssueList issues={issues} rebaselineField={<label>Reason<input /></label>} />);
+        const items = within(screen.getByRole('region', { name: 'Capacity needs attention' })).getAllByRole('listitem');
+        expect(within(items[0]).getByRole('textbox', { name: 'Reason' })).toBeInTheDocument();
+        expect(within(items[1]).queryByRole('textbox')).not.toBeInTheDocument();
+        expect(items[0]).toHaveTextContent('or give a rebaseline reason in the field below so this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.');
+        expect(items[1]).toHaveTextContent('or give a rebaseline reason in the field above so this iteration’s committed tasks take their new dates; the apply can still be refused while other work holds those days.');
     });
 
     it('says saved commitments that predate the schedule do not stop it', () => {

@@ -60,14 +60,23 @@ describe('Triage shared page parts', () => {
         for (const path of files) expect(readFileSync(path, 'utf8').trimEnd().split('\n').length, path).toBeLessThanOrEqual(500);
     });
     it('shows removable status, source and label chips and preserves the list query contract', async () => {
+        const base = api.get.getMockImplementation()!;
+        api.get.mockImplementation(async (path: string) => {
+            // The server matches the label before paging; the page shows only what it returns.
+            if (path.startsWith('/triage?') && new URLSearchParams(path.slice('/triage?'.length)).getAll('label').length) return { data: [item] };
+            return base(path);
+        });
         const { user } = renderWithProviders(<TriagePage />);
         await screen.findByRole('heading', { name: item.title });
         await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'accepted');
         await user.selectOptions(screen.getByRole('combobox', { name: 'Source' }), 'email');
         await user.selectOptions(screen.getByRole('combobox', { name: 'Labels' }), 'calendar');
-        expect(screen.queryByRole('row', { name: /Improve search/ })).not.toBeInTheDocument();
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/triage?active=true&status=accepted&source=email&label=calendar&limit=100'));
+        await waitFor(() => expect(screen.queryByRole('row', { name: /Improve search/ })).not.toBeInTheDocument());
+        // The label options come from the full list, not from the filtered page.
+        expect(within(screen.getByRole('combobox', { name: 'Labels' })).getByRole('option', { name: 'search' })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Remove filter Labels: calendar' }));
-        expect(screen.getByRole('row', { name: /Improve search/ })).toBeInTheDocument();
+        expect(await screen.findByRole('row', { name: /Improve search/ })).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'All' }));
         await waitFor(() => expect(api.get).toHaveBeenCalledWith('/triage?active=false&status=accepted&source=email&limit=100'));
         await user.click(screen.getByRole('button', { name: 'Clear' }));
@@ -189,6 +198,19 @@ describe('Triage shared page parts', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expectPageChrome(container);
     });
+    it('restores the labels and needs-details filters of a saved triage view and asks the server for them', async () => {
+        const base = api.get.getMockImplementation()!;
+        api.get.mockImplementation(async (path: string) => path === '/saved-views/5' ? { data: {
+            id: 5, name: 'Calendar gaps', view_type: 'triage', scope: 'shared', is_valid: true, schema_version: 1,
+            filters_json: { active: true, statuses: [], q: '', source: '', labels: ['calendar'], needs_details: true },
+            sort_json: {}, columns_json: {}, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z',
+        } } : base(path));
+        renderWithProviders(<TriagePage />, { initialEntries: ['/triage?view=5'] });
+        await waitFor(() => expect(api.get).toHaveBeenCalledWith('/triage?active=true&needs_details=true&label=calendar&limit=100'));
+        expect(await screen.findByRole('button', { name: 'Remove filter Labels: calendar' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Remove filter Details: Needs details' })).toBeInTheDocument();
+    });
+
     it('asks the server for the requests needing details and marks them', async () => {
         const base = api.get.getMockImplementation()!;
         const needing = { ...item, needs_details: true };
