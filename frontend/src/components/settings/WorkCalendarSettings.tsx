@@ -785,7 +785,8 @@ const WorkCalendarSettings = () => {
                             {t('calendar.loadPublicHolidays')}
                         </Button>
                         <p className="w-full text-xs text-content-secondary">{t('calendar.importsSaveImmediately')}</p>
-                        <label className={buttonClassName('secondary', 'md', 'cursor-pointer')}>
+                        <label className={buttonClassName('secondary', 'md', readOnly.readOnly ? 'cursor-not-allowed opacity-70' : 'cursor-pointer')}
+                            aria-disabled={readOnly.readOnly || undefined}>
                             <Upload className="w-4 h-4" />
                             {t('calendar.importHolidayCsv')}
                             <input

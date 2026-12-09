@@ -365,7 +365,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             disabledReasons={[disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')].filter((item): item is string => Boolean(item))} onPending={onPending}
             onUpdated={latest => { if (!isActive()) return; onUpdated(latest); }} />}
         {(canPostpone || task.status === 'postponed') && (() => {
-            const outside = [disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')]
+            const outside = [readOnly.reason, disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')]
                 .filter((item): item is string => Boolean(item));
             const finished = (latest: Task) => { if (!isActive()) return; if (key) { try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ } } onDirty(false); onUpdated(latest); };
             return task.status === 'postponed'
@@ -373,12 +373,12 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
                 : <TaskPostponeForm task={task} actions={actions.data} disabled={outside.length > 0} disabledReasons={outside} onPending={onPending} onUpdated={finished} />;
         })()}
         {canSupersede && (() => {
-            const outside = [disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')]
+            const outside = [readOnly.reason, disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')]
                 .filter((item): item is string => Boolean(item));
             const finished = (latest: Task) => { if (!isActive()) return; if (key) { try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ } } onDirty(false); onUpdated(latest); };
             return <TaskSupersedeForm task={task} disabled={outside.length > 0} disabledReasons={outside} onPending={onPending} onUpdated={finished} />;
         })()}
-        {!task.is_composite && <TaskApprovalsPanel task={task} disabled={disabled || pending} onPending={onPending}
+        {!task.is_composite && <TaskApprovalsPanel task={task} disabled={readOnly.readOnly || disabled || pending} onPending={onPending}
             canRecord={Boolean(actions.data?.actions.find(item => item.action === 'record_approval')?.allowed)} />}
         <details className="text-sm text-content-secondary">
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
