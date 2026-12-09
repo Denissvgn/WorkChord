@@ -230,6 +230,18 @@ PROJECTLESS_WRITES = {
 }
 
 
+# Tables a caller reads only with a workspace role. Every name is a mapped
+# table; a test keeps it so, because a wrong name silently disables the rule.
+WORKSPACE_READ_TABLES = frozenset({"initiatives", "work_templates", "labels", "label_groups", "request_sources"})
+
+# Tables every identified caller reads, whatever its roles. Model catalog
+# entries are secret-free capability declarations: routing, readiness, begin,
+# review provenance and quota reads of agents and people with only project
+# roles resolve their bindings through them. The condition covers reads only;
+# a bulk write to these tables still needs an operator.
+SHARED_READ_TABLES = frozenset({"agent_model_catalog_entries"})
+
+
 def _scope_conditions(authority):
     from app.database import Base
     tables = Base.metadata.tables
@@ -308,8 +320,10 @@ def _scope_conditions(authority):
         elif "team_member_id" in c:
             members = tables["team_members"]
             condition = c.team_member_id.in_(select(members.c.id).where(members.c.iteration_id.in_(iteration_ids)))
-        elif name in {"initiatives", "work_templates", "labels", "label_groups", "request_sources", "agent_model_catalog"}:
+        elif name in WORKSPACE_READ_TABLES:
             condition = true() if workspace_read else false()
+        elif name in SHARED_READ_TABLES:
+            condition = true()
         elif "principal_id" in c and name not in {"principals", "identity_subjects"}:
             condition = c.principal_id == authority.principal_id
         elif "actor_id" in c and not workspace_read:
@@ -351,7 +365,7 @@ def scope_orm_operation(state):
     elif state.is_update or state.is_delete:
         _check_bulk_write(state, authority)
         mapper = state.bind_arguments.get("mapper")
-        if mapper is not None and mapper.class_ in conditions:
+        if mapper is not None and mapper.class_ in conditions and mapper.local_table.name not in SHARED_READ_TABLES:
             state.statement = state.statement.where(conditions[mapper.class_])
         elif not authority.operator:
             raise AuthorityError("unscoped_write_denied", "This write requires an explicit resource scope.")
