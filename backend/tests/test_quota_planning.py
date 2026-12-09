@@ -35,7 +35,7 @@ from app.services import quota_planning, work_metrics
 from app.services.agent_service import hash_api_key
 from app.services.capacity_service import CapacityService
 from app.services.iteration_service import IterationService
-from app.services.language_service import supplier_quota_issue_text
+from app.services.language_service import supplier_quota_issue_params, supplier_quota_issue_text
 from app.services.plan_checkpoints import plan_checkpoints
 from app.services.scheduler_service import SchedulerService
 from app.services.team_service import TeamService
@@ -721,7 +721,7 @@ async def test_quota_findings_come_from_the_route_in_the_readers_language_with_t
     (russian,) = await _readiness(factory, iteration_id)
     assert (russian["message_key"], russian["params"]) == (english["message_key"], english["params"])
     assert russian["message"] == (
-        "У поставщика Claude subscription в окне weekly осталось меньше, чем запланировано до сброса "
+        "У поставщика Claude subscription в окне «неделя» осталось меньше, чем запланировано до сброса "
         "2026-12-10 18:00 UTC (запланировано 12% недельного окна, доступно 10% недельного окна). "
         f"Под риском задачи: #{second}.")
 
@@ -764,7 +764,31 @@ def test_planning_readers_get_the_planned_share_of_the_window_in_both_languages(
     assert supplier_quota_issue_text(issue, "en").endswith(
         "in its month window until 2027-01-01 00:00 UTC: 133.33% of what the window has is planned.")
     assert supplier_quota_issue_text(issue, "ru").endswith(
-        "в окне month до 2027-01-01 00:00 UTC: запланировано 133.33% доступного в окне.")
+        "в окне «месяц» до 2027-01-01 00:00 UTC: запланировано 133.33% доступного в окне.")
     # A reader who may see money gets it in the account's currency.
     shown = {**issue, "planned_units": 400.0, "available_units": 300.0}
     assert "400 USD planned, 300 USD available" in supplier_quota_issue_text(shown, "en")
+
+
+_MONTH_WINDOW = {"quota_unit": "cost", "percent_base": None, "currency": "USD", "window_key": "month", "account_name": "OpenAI API",
+                 "instance_resets_at": "2027-01-01T00:00:00+00:00", "planned_units": None, "available_units": None,
+                 "planned_percent": 133.333}
+
+
+@pytest.mark.parametrize("issue", [
+    {"code": "supplier_quota_overcommitted", **_MONTH_WINDOW},
+    {"code": "supplier_quota_shared_overcommit", **_MONTH_WINDOW, "iterations": [{"name": "API"}, {"name": "Other"}]},
+    {"code": "supplier_quota_drift", **_MONTH_WINDOW, "tasks_at_risk": [{"task_id": 7}]},
+])
+def test_a_month_window_is_worded_in_each_language_and_the_raw_key_stays_in_the_params(issue):
+    english, russian = supplier_quota_issue_text(issue, "en"), supplier_quota_issue_text(issue, "ru")
+    assert "month window" in english
+    assert "месяц" in russian and "month" not in russian
+    assert supplier_quota_issue_params(issue)[1]["window"] == "month"
+
+
+def test_an_unknown_quota_window_key_is_shown_as_the_key_itself():
+    issue = {"code": "supplier_quota_drift", **_MONTH_WINDOW, "window_key": "weekly:opus", "tasks_at_risk": [{"task_id": 7}]}
+    assert "in its weekly:opus window" in supplier_quota_issue_text(issue, "en")
+    assert "в окне «weekly:opus»" in supplier_quota_issue_text(issue, "ru")
+    assert supplier_quota_issue_params(issue)[1]["window"] == "weekly:opus"
