@@ -721,7 +721,7 @@ async def test_quota_findings_come_from_the_route_in_the_readers_language_with_t
     (russian,) = await _readiness(factory, iteration_id)
     assert (russian["message_key"], russian["params"]) == (english["message_key"], english["params"])
     assert russian["message"] == (
-        "У поставщика Claude subscription в окне «неделя» осталось меньше, чем запланировано до сброса "
+        "У поставщика Claude subscription в недельном окне осталось меньше, чем запланировано до сброса "
         "2026-12-10 18:00 UTC (запланировано 12% недельного окна, доступно 10% недельного окна). "
         f"Под риском задачи: #{second}.")
 
@@ -764,7 +764,7 @@ def test_planning_readers_get_the_planned_share_of_the_window_in_both_languages(
     assert supplier_quota_issue_text(issue, "en").endswith(
         "in its month window until 2027-01-01 00:00 UTC: 133.33% of what the window has is planned.")
     assert supplier_quota_issue_text(issue, "ru").endswith(
-        "в окне «месяц» до 2027-01-01 00:00 UTC: запланировано 133.33% доступного в окне.")
+        "в месячном окне до 2027-01-01 00:00 UTC: запланировано 133.33% доступного в окне.")
     # A reader who may see money gets it in the account's currency.
     shown = {**issue, "planned_units": 400.0, "available_units": 300.0}
     assert "400 USD planned, 300 USD available" in supplier_quota_issue_text(shown, "en")
@@ -783,7 +783,7 @@ _MONTH_WINDOW = {"quota_unit": "cost", "percent_base": None, "currency": "USD", 
 def test_a_month_window_is_worded_in_each_language_and_the_raw_key_stays_in_the_params(issue):
     english, russian = supplier_quota_issue_text(issue, "en"), supplier_quota_issue_text(issue, "ru")
     assert "month window" in english
-    assert "месяц" in russian and "month" not in russian
+    assert "в месячном окне" in russian and "month" not in russian
     assert supplier_quota_issue_params(issue)[1]["window"] == "month"
 
 

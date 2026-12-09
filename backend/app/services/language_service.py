@@ -592,13 +592,16 @@ _QUOTA_UNKNOWN_REASONS = {
 }
 
 
-_QUOTA_WINDOW_WORDS = {"month": ("month", "месяц"), "weekly": ("weekly", "неделя")}
+_QUOTA_WINDOW_WORDS = {"month": ("month", "месячном"), "weekly": ("weekly", "недельном")}
 
 
 def _quota_window_label(window: object, ru: bool) -> str:
     """Name a quota window in the sentence's language; a key this table does not know is shown as the key itself."""
     words = _QUOTA_WINDOW_WORDS.get(window) if isinstance(window, str) else None
-    return words[1 if ru else 0] if words else str(window)
+    if not ru:
+        return words[0] if words else str(window)
+    # The Russian label is the whole phrase: an adjective for a known window, the quoted key for an unknown one.
+    return f"в {words[1]} окне" if words else f"в окне «{window}»"
 
 
 def supplier_quota_issue_text(issue: dict, language: LanguageCode = "en") -> str:
@@ -627,7 +630,7 @@ def supplier_quota_issue_text(issue: dict, language: LanguageCode = "en") -> str
     window, resets = _quota_window_label(params.get("window"), ru), _quota_time(params.get("resets_at"))
     if key == "supplier_quota_overcommitted_account":
         if ru:
-            return (f"Модели итерации вместе планируют больше квоты поставщика {account} в окне «{window}» "
+            return (f"Модели итерации вместе планируют больше квоты поставщика {account} {window} "
                     f"до {resets}" + (f": {quantities}." if quantities else "."))
         return (f"The iteration's models together plan more than supplier {account} has in its {window} window "
                 f"until {resets}" + (f": {quantities}." if quantities else "."))
@@ -637,14 +640,14 @@ def supplier_quota_issue_text(issue: dict, language: LanguageCode = "en") -> str
         if ru:
             more = f" и ещё {hidden}" if hidden else ""
             return (f"Открытые итерации ({names}{more}) вместе планируют больше квоты поставщика {account} "
-                    f"в окне «{window}» до {resets}" + (f": {quantities}." if quantities else "."))
+                    f"{window} до {resets}" + (f": {quantities}." if quantities else "."))
         more = f" and {hidden} more" if hidden else ""
         return (f"Open iterations ({names}{more}) together plan more than supplier {account} has in its {window} "
                 f"window until {resets}" + (f": {quantities}." if quantities else "."))
     if key == "supplier_quota_drift":
         tasks = ", ".join(f"#{task_id}" for task_id in params.get("task_ids") or [])
         if ru:
-            return (f"У поставщика {account} в окне «{window}» осталось меньше, чем запланировано до сброса {resets}"
+            return (f"У поставщика {account} {window} осталось меньше, чем запланировано до сброса {resets}"
                     + (f" ({quantities})" if quantities else "") + f". Под риском задачи: {tasks}.")
         return (f"Supplier {account} has less left in its {window} window than the work planned before it resets "
                 f"on {resets}" + (f" ({quantities})" if quantities else "") + f". Tasks at risk: {tasks}.")
