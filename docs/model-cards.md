@@ -149,3 +149,7 @@ The response is 201 with a receipt:
   "result": {"id": 1, "key": "example-large", "state": "active", "revision": 1, "catalog_keys": ["example.large.high"], "...": "the card as written above"}
 }
 ```
+
+## Researching a new card
+
+[Researching a new model card](model-card-research-prompt.md) holds a prompt that has a research agent return a card batch ready for import, and the steps to load it.
