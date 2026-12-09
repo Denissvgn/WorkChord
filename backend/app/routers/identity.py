@@ -486,6 +486,26 @@ async def workspace_member(principal_id: int, data: MembershipChange, db: Databa
     return {"principal_id": principal_id, "role": data.role}
 
 
+def _refuse_agent_role_change(authority, project_id, principal_id, role, current_role):
+    """Keep an agent key's project role changes to other principals and within its own role.
+
+    A manager agent may grant, change and revoke every role of another principal; any other agent
+    only its own role, and an agent without a role on the project nothing. People, operators and
+    the admin key are not limited here.
+    """
+    if principal_id == authority.principal_id:
+        raise AuthorityError("project_role_self_change", "An agent cannot change its own project role.", 403,
+                             extra={"principal_id": principal_id, "project_id": project_id})
+    own = authority.projects.get(project_id)
+    reach = PROJECT_ROLES if own == "manager" else {own} if own is not None else set()
+    if (role is not None and role not in reach) or (current_role is not None and current_role not in reach):
+        raise AuthorityError("project_role_above_own", "This project role change reaches beyond the agent's own role on the project.",
+                             403, extra={"project_id": project_id, "principal_id": principal_id, "own_role": own})
+
+
+PROJECT_ROLES = frozenset({"viewer", "editor", "executor", "reviewer", "manager"})
+
+
 @router.put("/project-members/{project_id}/{principal_id}")
 async def project_member(project_id: int, principal_id: int, data: MembershipChange, db: Database):
     authority = db.info["authority"]
@@ -499,6 +519,8 @@ async def project_member(project_id: int, principal_id: int, data: MembershipCha
         if await db.get(Principal, principal_id) is None or await db.get(Project, project_id) is None:
             raise AuthorityError("resource_not_found", "Principal or project not found.", 404)
         existing = await db.get(ProjectMembership, (principal_id, project_id))
+        if authority.kind == "agent" and not authority.operator:
+            _refuse_agent_role_change(authority, project_id, principal_id, data.role, existing.role if existing else None)
         if data.role is None:
             if existing:
                 await db.delete(existing)

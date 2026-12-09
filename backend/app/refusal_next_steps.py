@@ -327,6 +327,17 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
         " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
         {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+    # An agent key changes project roles only for other principals and only within its own role on that project.
+    "project_role_self_change": _step(
+        "ask_owner_for_own_project_role", AUTHORITY_OWNER_OPERATOR,
+        "An agent never changes its own project role. Ask a workspace owner or operator, or a person with the admin key, to"
+        " grant or revoke the role of this agent's principal with a written reason.",
+        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+    "project_role_above_own": _step(
+        "ask_owner_for_project_role_change", AUTHORITY_OWNER_OPERATOR,
+        "This role change reaches beyond the agent's own role on the project: a manager agent changes every role, any other"
+        " agent only its own role. Ask a workspace owner or operator, or a person with the admin key, to make the change.",
+        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already
