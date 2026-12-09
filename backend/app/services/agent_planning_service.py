@@ -1471,6 +1471,8 @@ class AgentPlanningService:
                     schedule = await self.scheduler.schedule_iteration(
                         iteration_id,
                         commit=False,
+                        # The preview reports the commitment check a publish makes.
+                        check_publish=True,
                     )
                     tasks = await self._iteration_tasks_for_update(iteration_id)
                     result = self._schedule_result_payload(

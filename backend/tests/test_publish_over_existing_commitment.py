@@ -5,13 +5,19 @@ the publish adds is refused with the person, days, iterations and tasks named. T
 same outcome, and "today" is the iteration's working date in its project's timezone.
 """
 
+import json
 from datetime import UTC, datetime
 
+import httpx
 import pytest
 from sqlalchemy import select
 
 from app.config import get_settings
+from app.main import app
+from app.models.identity import ProjectMembership, WorkspaceMembership
 from app.models.task import Task
+from app.services.agent_service import hash_api_key
+from app.services.identity_service import IdentityService
 from app.services import work_metrics
 from tests.test_capacity_adjustments import FIRST, SECOND, shared_person
 from tests.test_iteration_date_move import managed, operator
@@ -176,3 +182,41 @@ async def test_reading_the_overflow_names_its_cause_without_refusing_status_chan
         assert issue["message"].startswith("Argon's saved commitments exceed productive capacity on 2027-01-04.")
         assert issue["message"].endswith("A schedule that adds no work on those days can still be published.")
         assert await auto_schedule_blockers(read, iteration.id) == []
+
+
+@database_engines
+@pytest.mark.parametrize("timezone, other_hours, code", [
+    ("UTC", 10, "committed_capacity_preexisting"),
+    ("Asia/Tokyo", 10, "committed_capacity_exceeded"),
+])
+async def test_agent_schedule_preview_reports_the_commitment_check_the_person_preview_does(
+    db_session, db_session_factory, profile_factory, team_member_factory, actor_factory, monkeypatch,
+    timezone, other_hours, code
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: datetime(2027, 1, 4, 23, 30, tzinfo=UTC))
+    _, projects, (other, current) = await shared_half_rows(db, profile_factory, team_member_factory, timezone)
+    pm = await actor_factory(role="pm", scopes=json.dumps(["planning:write", "planning:read"]),
+                             api_key_hash=hash_api_key("agent-preview-pm"))
+    identity = await IdentityService(db).actor_context(pm)
+    db.add(WorkspaceMembership(principal_id=identity.principal_id, role="member"))
+    db.add_all([ProjectMembership(project_id=project.id, principal_id=identity.principal_id, role="manager")
+                for project in projects])
+    db.add_all([committed(other, projects[0], "Committed analysis", SECOND, other_hours),
+                new_work(current, projects[1], 4)])
+    await db.commit()
+    iteration_id = current.iteration_id
+
+    async with operator() as api:
+        previewed = commitment_issues((await preview(api, iteration_id))["schedule_result"]["capacity_issues"])
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as agent:
+        response = await agent.post(
+            f"/api/agent/planning/iterations/{iteration_id}/schedule/preview",
+            headers={"X-Agent-API-Key": "agent-preview-pm", "Idempotency-Key": "commitment-preview",
+                     "X-Correlation-ID": "commitment-preview", "X-Agent-Rationale": "Preview the commitment check"})
+    assert response.status_code == 200, response.text
+    result = response.json()["result"]
+    assert [issue["code"] for issue in previewed] == [code]
+    assert commitment_issues(result["capacity_issues"]) == previewed
+    assert result["preview"] is True and result["input_digest"]
