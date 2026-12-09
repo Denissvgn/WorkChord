@@ -443,6 +443,11 @@ class GitHubStatusAutomationService:
         if not await lock_task_context(self.db, task_id):
             return []
         task = await self.task_service.get_by_id(task_id)
+        if task is not None and task.status == TaskStatus.RESOLVED.value:
+            # A person's or operator's accepted-awaiting-merge closes once this merge verifies its delivery.
+            from app.services.merge_approval_service import close_on_verified_merge
+            await close_on_verified_merge(self.db, task_id)
+            return []
         if task is None or task.project_id is None or task.status != TaskStatus.ACTIVE.value:
             return []
         rules = await self.list_enabled_for_event("github_pr_merged", task.project_id)

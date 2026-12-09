@@ -19,7 +19,7 @@ export const AgentAdminSessionBanner = () => {
         <div
             role="status"
             data-testid="agent-admin-session-banner"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-feedback-info-border bg-feedback-info-muted px-4 py-3 text-sm text-feedback-info-foreground"
+            className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-feedback-info-border bg-feedback-info-muted px-4 py-3 text-sm text-feedback-info-foreground"
         >
             <Eye aria-hidden="true" className="h-4 w-4 shrink-0" />
             <strong>{t('adminView.agentSession.title')}</strong>

@@ -118,6 +118,12 @@ fi
 
 # Optional operator settings that survive every rewrite of the environment file.
 carried_setting_names="WORKCHORD_AUTH_MODE MODEL_AWARE_ROUTING_MODE AGENT_TEAM_CREDENTIAL_SINK_REF AGENT_SKILL_BUNDLES_PUBLIC AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256 CORS_ORIGINS PUBLIC_BASE_URL PUBLIC_TLS_CERTIFICATE_PATH PUBLIC_TLS_FINGERPRINT_SHA256 AGENT_LAST_SEEN_INTERVAL_SECONDS TRUSTED_PROXY_IPS OIDC_ISSUER_URL OIDC_CLIENT_ID OIDC_CLIENT_SECRET OIDC_REDIRECT_URI WORKCHORD_DEX_CONFIG_FILE WORKCHORD_DEX_TLS_DIR WORKCHORD_DEX_CA_BUNDLE_FILE WORKCHORD_DEX_ISSUER_HOST WORKCHORD_DEX_HTTP_PORT"
+# Session, retention, delivery and acceptance tuning, kept the same way.
+carried_setting_names="$carried_setting_names AUTH_SESSION_MAX_AGE_SECONDS AUTH_SESSION_ABSOLUTE_MAX_AGE_SECONDS AUTH_OBSERVER_SESSION_MAX_AGE_SECONDS AUTH_OBSERVER_ABSOLUTE_MAX_AGE_SECONDS AUTH_STEP_UP_SECONDS AUTH_AGENT_ADMIN_SESSION_SECONDS SESSION_MAX_AGE_SECONDS SESSION_TOUCH_INTERVAL_SECONDS SESSION_METADATA_RETENTION_DAYS SNAPSHOT_RETENTION_COUNT SNAPSHOT_MAX_BYTES AGENT_OBSERVATION_RETENTION_DAYS AGENT_OBSERVATION_HOURLY_LIMIT ALLOW_PRIVATE_EGRESS_URLS TIME_ENTRIES_ENABLED OUTBOUND_DELIVERY_POLL_SECONDS OUTBOUND_DELIVERY_BATCH_SIZE AUTONOMY_EVIDENCE_RETENTION_DAYS AUTONOMY_ACCEPTANCE_TIMEOUT_SECONDS"
+# Not kept on purpose: a maintenance window (MAINTENANCE_*) and the step-up
+# recovery switch (WORKCHORD_ADMIN_STEP_UP_ENABLED) apply to one run from the
+# shell, and e-mail is set under Settings. backend/tests/test_compose_settings_coverage.py
+# checks that every variable the services read is written here or listed there.
 
 # An optional credential sink in the server's own folder: a private directory
 # that is mounted into the backend. It is created here, never by Docker.
@@ -303,6 +309,37 @@ compose run --rm --no-deps autonomy-acceptance \
     --verify-receipt "$pending_container_path"
 mv "$pending_host_path" "$report_dir/latest.json"
 
+# Rewrite the deployment record of this instance now that the receipt is
+# verified and in place. The previous record is kept as the one it replaces.
+# A failure is reported like a deployment that could not be recorded on its
+# release: the deployment is running and accepted, only the record is missing.
+deployment_record_failed=false
+set -- \
+    --folder "$repository_root" \
+    --project "$project_name" \
+    --env-file "$env_file" \
+    --compose-file docker-compose.yml \
+    --compose-file docker-compose.server.yml
+if [ -n "$sink_overlay" ]; then
+    set -- "$@" --compose-file docker-compose.credential-sink.yml
+fi
+if [ -n "$identity_overlay" ]; then
+    set -- "$@" --compose-file docker-compose.dex.yml
+fi
+if [ "$isolated" = "true" ] && [ -f "$runtime_dir/ownership.compose.json" ]; then
+    set -- "$@" --compose-file "$runtime_dir/ownership.compose.json"
+fi
+set -- "$@" \
+    --credential-sink "${WORKCHORD_CREDENTIAL_SINK_HOST_DIR:-$runtime_dir/credential-sink}" \
+    --output "$runtime_dir/deployment-record.json" \
+    --receipt "$report_dir/latest.json"
+if ! python3 "$script_dir/write_deployment_record.py" "$@"; then
+    deployment_record_failed=true
+    echo "The deployment was accepted but its deployment record was not written." >&2
+    echo "Rerun scripts/server/write_deployment_record.py with:" >&2
+    echo "  $*" >&2
+fi
+
 if [ "$record_deployment" = "true" ]; then
     set -- \
         --api-url "$WORKCHORD_DEPLOYMENT_RECORD_URL" \
@@ -325,6 +362,10 @@ if [ "$record_deployment" = "true" ]; then
         # record on the release is missing.
         exit "$deployment_not_recorded_status"
     fi
+fi
+
+if [ "$deployment_record_failed" = "true" ]; then
+    exit "$deployment_not_recorded_status"
 fi
 
 echo "WorkChord is running at http://${WORKCHORD_HTTP_BIND}:${WORKCHORD_HTTP_PORT}"

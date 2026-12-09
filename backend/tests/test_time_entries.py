@@ -15,6 +15,7 @@ from app.models.task import Task
 from app.models.time_entry import TimeEntry, TimeEntryRevision
 from app.schemas.time_entry import TimeEntryCreate, TimeEntryCorrection, TimeEntryVoid
 from app.services.time_entry_service import TimeEntryService, TimeEntryVersionConflict
+from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_task_domain import human_context
 
@@ -196,21 +197,18 @@ async def test_project_work_finite_paging_and_scope_validation(delivery_store, m
             await service.list(start=date(2026, 10, 7), end=date(2026, 10, 6))
 
 
+@pytest.mark.usefixtures("http_authority_override")
 async def test_http_privacy_conflict_and_feature_disabled(delivery_store, monkeypatch):
     import httpx
-    from app import http_authority
     from app.main import app
     factory, scenario, _ = delivery_store
     async with factory() as db:
         author, other = await prepare(db, scenario, monkeypatch)
-    async def resolve(request, _db):
-        if request.headers.get("X-Test-Account") == "other":
-            return Authority(other, "human", projects={scenario.projects[0]: "manager"})
-        return author if request.headers.get("X-Test-Account") == "author" else None
-    monkeypatch.setattr(http_authority, "resolve_http_identity", resolve)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        # Without credentials the real resolver runs, and a managed workspace refuses the request.
         assert (await client.get("/api/time-entries")).status_code == 401
-        headers = {"X-Test-Account": "author"}
+        headers = as_authority(client, author).headers
+        as_other = as_authority(client, "human", principal_id=other, project_roles={scenario.projects[0]: "manager"})
         recorded = await client.post("/api/time-entries", headers=headers, json=entry_data(scenario).model_dump(mode="json"))
         assert recorded.status_code == 201, recorded.text
         row = recorded.json()
@@ -224,7 +222,7 @@ async def test_http_privacy_conflict_and_feature_disabled(delivery_store, monkey
         void_data = {"expected_version": 9, "reason": "Stale deletion"}
         conflict = await client.post(f'/api/time-entries/{row["id"]}/void', headers=headers, json=void_data)
         assert conflict.status_code == 409 and conflict.json()["detail"]["current_entry"]["version"] == 1
-        assert (await client.get(f'/api/time-entries/{row["id"]}', headers={"X-Test-Account": "other"})).status_code == 404
+        assert (await as_other.get(f'/api/time-entries/{row["id"]}')).status_code == 404
         monkeypatch.setenv("TIME_ENTRIES_ENABLED", "false"); get_settings.cache_clear()
         assert (await client.get("/api/time-entries/capabilities", headers=headers)).json()["enabled"] is False
         assert (await client.get("/api/time-entries", headers=headers)).status_code == 404

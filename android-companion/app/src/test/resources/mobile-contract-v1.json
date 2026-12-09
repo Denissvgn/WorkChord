@@ -53,6 +53,215 @@
           "title": "AgentDefinitionCriterion",
           "type": "object"
         },
+        "AgentMergeApprovalReceipt": {
+          "description": "A non-closing independent approval of one exact submitted candidate, waiting for its merge.",
+          "properties": {
+            "actor_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The verifier actor of an agent's approval.",
+              "title": "Actor Id"
+            },
+            "approver_kind": {
+              "default": "agent",
+              "description": "agent: an assigned verifier, which closes the task from this receipt after the merge. person: the independent reviewer. operator: an accountable review override with its recorded reason. A person's or operator's approval closes the task when WorkChord verifies the merge; work that depends on it starts only after that.",
+              "enum": [
+                "agent",
+                "person",
+                "operator"
+              ],
+              "title": "Approver Kind",
+              "type": "string"
+            },
+            "artifact_revision": {
+              "title": "Artifact Revision",
+              "type": "integer"
+            },
+            "assignment_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The review assignment of an agent's approval.",
+              "title": "Assignment Id"
+            },
+            "brief_revision": {
+              "title": "Brief Revision",
+              "type": "integer"
+            },
+            "candidate_digest": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Candidate Digest"
+            },
+            "close_ready": {
+              "description": "The task can close from this receipt now.",
+              "title": "Close Ready",
+              "type": "boolean"
+            },
+            "closed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Closed At"
+            },
+            "closed_task_version": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Closed Task Version"
+            },
+            "commit_sha": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Commit Sha"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "hold_reason": {
+              "description": "The merge hold recorded when the approval was made.",
+              "title": "Hold Reason",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge.",
+              "title": "Merge Hold"
+            },
+            "override_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "An operator's recorded reason for the override.",
+              "title": "Override Reason"
+            },
+            "pr_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pr Url"
+            },
+            "principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The principal the approval is attributed to.",
+              "title": "Principal Id"
+            },
+            "reviewed_task_version": {
+              "title": "Reviewed Task Version",
+              "type": "integer"
+            },
+            "run_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Run Id"
+            },
+            "stale_reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Stale Reasons",
+              "type": "array"
+            },
+            "state": {
+              "description": "pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval.",
+              "enum": [
+                "pending",
+                "closed",
+                "stale"
+              ],
+              "title": "State",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "task_id",
+            "state",
+            "close_ready",
+            "reviewed_task_version",
+            "brief_revision",
+            "artifact_revision",
+            "hold_reason",
+            "created_at"
+          ],
+          "title": "AgentMergeApprovalReceipt",
+          "type": "object"
+        },
         "AgentModelBindingCreate": {
           "additionalProperties": false,
           "description": "Create payload for an actor-model binding.",
@@ -2163,6 +2372,14 @@
               ],
               "title": "Released Hours"
             },
+            "released_hours_by_row": {
+              "description": "For a closed iteration, released hours per capacity row, computed on read from the rows, absences and dated adjustments as they are now. Unchanged inputs add up to released_hours, the value recorded at the close; a later change to them can make the rows differ from it. Empty while open.",
+              "items": {
+                "$ref": "#/components/schemas/ReleasedHoursRow"
+              },
+              "title": "Released Hours By Row",
+              "type": "array"
+            },
             "revision": {
               "title": "Revision",
               "type": "integer"
@@ -2429,8 +2646,7 @@
             },
             "supplier_quota_issues": {
               "items": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/SupplierQuotaIssue"
               },
               "title": "Supplier Quota Issues",
               "type": "array"
@@ -2629,6 +2845,18 @@
                 }
               ],
               "title": "Project Id"
+            },
+            "released_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Released hours recorded when the iteration closed, the same value the closure read reports. Null while the iteration is open; null on a closed iteration means the value is unknown, never 0.",
+              "title": "Released Hours"
             },
             "require_merged_prerequisites": {
               "default": false,
@@ -4776,6 +5004,38 @@
           "title": "RefusalNextStep",
           "type": "object"
         },
+        "ReleasedHoursRow": {
+          "description": "The hours one capacity row released when its iteration closed.",
+          "properties": {
+            "hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Calendar hours from the closing date to the planned end, after absences and dated adjustments; null when the row's calendar misses a year on those dates.",
+              "title": "Hours"
+            },
+            "row_name": {
+              "title": "Row Name",
+              "type": "string"
+            },
+            "team_member_id": {
+              "title": "Team Member Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "team_member_id",
+            "row_name",
+            "hours"
+          ],
+          "title": "ReleasedHoursRow",
+          "type": "object"
+        },
         "RootBlocker": {
           "description": "The first task in a dependency chain that is blocked for its own reason.",
           "properties": {
@@ -6611,6 +6871,360 @@
           "title": "SupplierCapacityWindow",
           "type": "object"
         },
+        "SupplierQuotaIssue": {
+          "description": "A supplier quota planning finding.\n\n``message`` is worded in the reader's (workspace) language; ``message_key`` and ``params`` carry the same\nfinding for a client that words it itself (raw numbers, ISO 8601 times). ``percent_base`` names what 100% of\n``planned_units`` and ``available_units`` stands for: ``weekly_window`` (one weekly window of a subscription\naccount), or null when the amounts are money (API accounts). ``planned_percent`` is the planned amount as a\npercentage of ``available_units``; ``target_percent`` is the model's share of the supplier's projected quota\nand ``utilization_percent`` how much of that share the scheduler fills. Money is null for planning readers.",
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "integer"
+            },
+            "account_key": {
+              "title": "Account Key",
+              "type": "string"
+            },
+            "account_name": {
+              "title": "Account Name",
+              "type": "string"
+            },
+            "available_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Hours"
+            },
+            "available_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Units"
+            },
+            "catalog_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Catalog Key"
+            },
+            "code": {
+              "enum": [
+                "supplier_quota_overcommitted",
+                "supplier_quota_shared_overcommit",
+                "supplier_quota_drift",
+                "supplier_quota_unknown"
+              ],
+              "title": "Code",
+              "type": "string"
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            },
+            "current_instance": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Current Instance"
+            },
+            "hidden_iteration_count": {
+              "default": 0,
+              "title": "Hidden Iteration Count",
+              "type": "integer"
+            },
+            "instance_resets_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instance Resets At"
+            },
+            "instance_starts_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instance Starts At"
+            },
+            "iterations": {
+              "items": {
+                "$ref": "#/components/schemas/SupplierQuotaIssueIteration"
+              },
+              "title": "Iterations",
+              "type": "array"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "message_key": {
+              "enum": [
+                "supplier_quota_overcommitted",
+                "supplier_quota_overcommitted_account",
+                "supplier_quota_shared_overcommit",
+                "supplier_quota_drift",
+                "supplier_quota_unknown"
+              ],
+              "title": "Message Key",
+              "type": "string"
+            },
+            "params": {
+              "additionalProperties": true,
+              "title": "Params",
+              "type": "object"
+            },
+            "percent_base": {
+              "anyOf": [
+                {
+                  "const": "weekly_window",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Percent Base"
+            },
+            "planned_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Hours"
+            },
+            "planned_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Percent"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "profile_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Profile Id"
+            },
+            "quota_unit": {
+              "enum": [
+                "percent",
+                "cost"
+              ],
+              "title": "Quota Unit",
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "target_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Percent"
+            },
+            "tasks_at_risk": {
+              "items": {
+                "$ref": "#/components/schemas/SupplierQuotaTaskAtRisk"
+              },
+              "title": "Tasks At Risk",
+              "type": "array"
+            },
+            "team_member_ids": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Team Member Ids",
+              "type": "array"
+            },
+            "utilization_percent": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Utilization Percent"
+            },
+            "window_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Key"
+            }
+          },
+          "required": [
+            "code",
+            "message_key",
+            "message",
+            "account_id",
+            "account_key",
+            "account_name",
+            "quota_unit"
+          ],
+          "title": "SupplierQuotaIssue",
+          "type": "object"
+        },
+        "SupplierQuotaIssueIteration": {
+          "description": "An open iteration sharing the over-committed window instance (named only when the reader may read it).",
+          "properties": {
+            "end_date": {
+              "title": "End Date",
+              "type": "string"
+            },
+            "is_current": {
+              "title": "Is Current",
+              "type": "boolean"
+            },
+            "iteration_id": {
+              "title": "Iteration Id",
+              "type": "integer"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "start_date": {
+              "title": "Start Date",
+              "type": "string"
+            }
+          },
+          "required": [
+            "iteration_id",
+            "name",
+            "start_date",
+            "end_date",
+            "is_current"
+          ],
+          "title": "SupplierQuotaIssueIteration",
+          "type": "object"
+        },
+        "SupplierQuotaTaskAtRisk": {
+          "description": "Work dated before the window resets that the window's remainder no longer covers.",
+          "properties": {
+            "catalog_key": {
+              "title": "Catalog Key",
+              "type": "string"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "start_date": {
+              "title": "Start Date",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "title",
+            "catalog_key",
+            "start_date"
+          ],
+          "title": "SupplierQuotaTaskAtRisk",
+          "type": "object"
+        },
         "TaskActionAvailability": {
           "properties": {
             "action": {
@@ -6627,6 +7241,25 @@
               },
               "title": "Blockers",
               "type": "array"
+            },
+            "holds_for_merge": {
+              "default": false,
+              "description": "accept_review only: the delivery pull request is not verified as merged, so accepting records accepted, awaiting merge; the task stays Implemented and closes when the merge is verified.",
+              "title": "Holds For Merge",
+              "type": "boolean"
+            },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "accept_review only, with holds_for_merge: why the delivery merge is not verified yet.",
+              "title": "Merge Hold"
             }
           },
           "required": [
@@ -6840,6 +7473,39 @@
               "title": "Is Ready",
               "type": "boolean"
             },
+            "stage": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "planned",
+                    "active",
+                    "in_review",
+                    "waiting_on_merge",
+                    "done",
+                    "postponed",
+                    "canceled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Where the work is: planned, active, in_review (resolved), waiting_on_merge (accepted, only its delivery merge is missing), done (closed), postponed or canceled. Only planned work is judged on start rules; other stages name themselves and add no start blocker.",
+              "title": "Stage"
+            },
+            "stage_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One sentence naming the stage.",
+              "title": "Stage Reason"
+            },
             "start_ready": {
               "default": false,
               "title": "Start Ready",
@@ -6883,6 +7549,203 @@
             "reason"
           ],
           "title": "TaskAgentReadinessCriterion",
+          "type": "object"
+        },
+        "TaskApprovalGateWait": {
+          "description": "A prerequisite whose brief names the owner's approval as a start gate and that has none recorded.",
+          "properties": {
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Left out when the caller cannot read the prerequisite.",
+              "title": "Title"
+            }
+          },
+          "required": [
+            "task_id"
+          ],
+          "title": "TaskApprovalGateWait",
+          "type": "object"
+        },
+        "TaskApprovalRecord": {
+          "properties": {
+            "approved_on": {
+              "format": "date",
+              "title": "Approved On",
+              "type": "string"
+            },
+            "approver_name": {
+              "title": "Approver Name",
+              "type": "string"
+            },
+            "approver_principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Approver Principal Id"
+            },
+            "artifact_revision": {
+              "title": "Artifact Revision",
+              "type": "integer"
+            },
+            "brief_revision": {
+              "title": "Brief Revision",
+              "type": "integer"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "current": {
+              "description": "Recorded at the task's current brief and artifact revisions.",
+              "title": "Current",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Note"
+            },
+            "reason": {
+              "description": "Why the recorder recorded the approval.",
+              "title": "Reason",
+              "type": "string"
+            },
+            "recorded_by_actor_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Actor Id"
+            },
+            "recorded_by_kind": {
+              "description": "person: a signed-in workspace owner or operator; operator_key: the operator API key; local_operator: a trusted-local browser with confirmed admin access; pm_agent: the project's PM agent. Each records the approval on the owner's instruction.",
+              "enum": [
+                "person",
+                "operator_key",
+                "local_operator",
+                "pm_agent"
+              ],
+              "title": "Recorded By Kind",
+              "type": "string"
+            },
+            "recorded_by_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Name"
+            },
+            "recorded_by_principal_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recorded By Principal Id"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "task_version": {
+              "title": "Task Version",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "task_id",
+            "approver_name",
+            "approved_on",
+            "task_version",
+            "brief_revision",
+            "artifact_revision",
+            "reason",
+            "recorded_by_kind",
+            "created_at",
+            "current"
+          ],
+          "title": "TaskApprovalRecord",
+          "type": "object"
+        },
+        "TaskApprovalsResponse": {
+          "properties": {
+            "advisory": {
+              "const": true,
+              "default": true,
+              "description": "An approval never resolves, closes or accepts work and never counts as an independent review.",
+              "title": "Advisory",
+              "type": "boolean"
+            },
+            "approval_gate": {
+              "description": "The task's brief names the owner's approval as a start gate: work that depends on it starts only once an approval is recorded. Without the gate an approval is advisory.",
+              "title": "Approval Gate",
+              "type": "boolean"
+            },
+            "approvals": {
+              "description": "Newest first.",
+              "items": {
+                "$ref": "#/components/schemas/TaskApprovalRecord"
+              },
+              "title": "Approvals",
+              "type": "array"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "waiting_on": {
+              "description": "Prerequisites of this task that gate its start on an owner's approval not recorded yet.",
+              "items": {
+                "$ref": "#/components/schemas/TaskApprovalGateWait"
+              },
+              "title": "Waiting On",
+              "type": "array"
+            }
+          },
+          "required": [
+            "task_id",
+            "approval_gate"
+          ],
+          "title": "TaskApprovalsResponse",
           "type": "object"
         },
         "TaskAssignee": {
@@ -6955,6 +7818,12 @@
               "maxLength": 8000,
               "title": "Goal",
               "type": "string"
+            },
+            "owner_approval_gate": {
+              "default": false,
+              "description": "Work that depends on this task starts only after the owner's approval of it is recorded (POST /api/tasks/{task_id}/approvals). A writer that leaves it out keeps it. Like routing, it does not change what is accepted, so it leaves the brief revision and criterion evidence as they are.",
+              "title": "Owner Approval Gate",
+              "type": "boolean"
             },
             "routing": {
               "anyOf": [
@@ -7267,6 +8136,17 @@
             "ancestors_complete": {
               "title": "Ancestors Complete",
               "type": "boolean"
+            },
+            "approvals": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TaskApprovalsResponse"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The owner's approvals recorded on this task by an operator or the project's PM agent, whether its brief makes one a start gate for its dependants, and which of its own prerequisites it waits on for an approval."
             },
             "children": {
               "$ref": "#/components/schemas/TaskReferencePage"
@@ -7797,7 +8677,7 @@
             },
             "accepted_awaiting_merge": {
               "default": false,
-              "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
+              "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
               "title": "Accepted Awaiting Merge",
               "type": "boolean"
             },
@@ -8194,6 +9074,17 @@
                 }
               ],
               "title": "Max End Date"
+            },
+            "merge_approval": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AgentMergeApprovalReceipt"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one."
             },
             "merge_hold": {
               "anyOf": [
@@ -15482,6 +16373,7 @@
       },
       "/api/tasks/{task_id}/review": {
         "post": {
+          "description": "Accept or reject resolved work.\n\nAn accept while the delivery pull request is not verified as merged records *accepted,\nawaiting merge* for the independent reviewer, or for an operator with the review override\nand a written reason: the task stays Implemented, the response carries the approval's\nreceipt in ``merge_approval``, and the task closes when WorkChord verifies the merge.",
           "operationId": "review_task_api_tasks__task_id__review_post",
           "parameters": [
             {
@@ -16553,6 +17445,8 @@
         "criteria": [],
         "definition_ready": false,
         "is_ready": false,
+        "stage": null,
+        "stage_reason": null,
         "start_ready": false,
         "warnings": []
       },
@@ -16577,6 +17471,7 @@
         "context": "Coordinate with the team",
         "exclusions": "Publishing",
         "goal": "Deliver a reviewed outline",
+        "owner_approval_gate": false,
         "routing": null,
         "schema_version": 1,
         "scope": "Write the outline",
@@ -16677,6 +17572,8 @@
             "criteria": [],
             "definition_ready": false,
             "is_ready": false,
+            "stage": null,
+            "stage_reason": null,
             "start_ready": false,
             "warnings": []
           },
@@ -16701,6 +17598,7 @@
             "context": "Coordinate with the team",
             "exclusions": "Publishing",
             "goal": "Deliver a reviewed outline",
+            "owner_approval_gate": false,
             "routing": null,
             "schema_version": 1,
             "scope": "Write the outline",
@@ -16815,6 +17713,7 @@
         }
       ],
       "ancestors_complete": true,
+      "approvals": null,
       "children": {
         "consistency": "live",
         "has_more": false,
@@ -16862,6 +17761,8 @@
           "criteria": [],
           "definition_ready": false,
           "is_ready": false,
+          "stage": null,
+          "stage_reason": null,
           "start_ready": false,
           "warnings": []
         },
@@ -16886,6 +17787,7 @@
           "context": "Coordinate with the team",
           "exclusions": "Publishing",
           "goal": "Deliver a reviewed outline",
+          "owner_approval_gate": false,
           "routing": null,
           "schema_version": 1,
           "scope": "Write the outline",
@@ -16984,6 +17886,8 @@
         "criteria": [],
         "definition_ready": false,
         "is_ready": false,
+        "stage": null,
+        "stage_reason": null,
         "start_ready": false,
         "warnings": []
       },
@@ -17065,6 +17969,8 @@
         "criteria": [],
         "definition_ready": false,
         "is_ready": false,
+        "stage": null,
+        "stage_reason": null,
         "start_ready": false,
         "warnings": []
       },
@@ -17095,6 +18001,8 @@
             "criteria": [],
             "definition_ready": false,
             "is_ready": false,
+            "stage": null,
+            "stage_reason": null,
             "start_ready": false,
             "warnings": []
           },
@@ -17119,6 +18027,7 @@
             "context": "Coordinate with the team",
             "exclusions": "Publishing",
             "goal": "Deliver a reviewed outline",
+            "owner_approval_gate": false,
             "routing": null,
             "schema_version": 1,
             "scope": "Write the outline",
@@ -17304,6 +18213,8 @@
           "criteria": [],
           "definition_ready": false,
           "is_ready": false,
+          "stage": null,
+          "stage_reason": null,
           "start_ready": false,
           "warnings": []
         },
@@ -17328,6 +18239,7 @@
           "context": "Coordinate with the team",
           "exclusions": "Publishing",
           "goal": "Deliver a reviewed outline",
+          "owner_approval_gate": false,
           "routing": null,
           "schema_version": 1,
           "scope": "Write the outline",

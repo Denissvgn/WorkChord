@@ -51,6 +51,26 @@ CORS_ORIGINS='["https://workchord.home.arpa:8443"]'
 PUBLIC_BASE_URL='https://workchord.home.arpa:8443'
 ```
 
+The gateway replaces any `X-Forwarded-For` a client sends with the address it
+received the request from, and the loopback frontend appends the gateway's
+address. The backend reads that header from the right and records the first
+address that is not in `TRUSTED_PROXY_IPS`. To record client addresses
+instead of the gateway's, trust both hops:
+
+```dotenv
+TRUSTED_PROXY_IPS='["<frontend network subnet>","<gateway address>"]'
+```
+
+The frontend network subnet is the address range of the application's Compose
+network (`docker network inspect <project>_workchord --format
+'{{(index .IPAM.Config 0).Subnet}}'`). The gateway address is the one the
+frontend logs for requests that arrive through the gateway
+(`docker logs <frontend container>`; Docker Desktop shows `192.168.65.1`).
+Without the gateway entry every network client is recorded as the gateway,
+never as an address a client wrote. On a desktop engine, host-local clients
+of the loopback port arrive from that same address, so their header is trusted
+as well.
+
 `PUBLIC_BASE_URL` is the one external origin the server writes into links it
 generates for clients (for example the `server_url` of
 `GET /api/agent/team-setup/starting-points`). Without it the server falls back
@@ -70,7 +90,10 @@ content type (`application/json`, never `text/html`). Web deep links such as
 
 Keep the loopback entries as well if host-local tools use them, and keep
 `WORKCHORD_HTTP_BIND=127.0.0.1`. Signed-in users on the network need managed
-sign-in; see [identity and recovery](../identity-and-recovery.md). Changing
+sign-in; see [identity and recovery](../identity-and-recovery.md). With the
+local Dex provider, set `WORKCHORD_LAN_DEX_UPSTREAM` and the gateway also serves
+the issuer path `/dex/`; without it `/dex/` answers 404. See
+[managed sign-in on a private network](lan-managed-sign-in.md). Changing
 `server.env` needs a recreate of the application services, which is a separate,
 planned step: the gateway itself does not need it to start.
 

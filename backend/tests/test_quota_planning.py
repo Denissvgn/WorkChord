@@ -1,6 +1,7 @@
 """Agent rows plan by supplier quota and a target per model; people, hybrid and other rows plan by days."""
 
 import json
+import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
@@ -12,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.commands import PlanningConflict, command_transaction
-from app.database import Base, get_db
+from app.database import get_db
 from app.main import app
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
 from app.models.calendar import Calendar
@@ -26,6 +27,7 @@ from app.models.supplier_quota import (
 )
 from app.authority import Authority
 from app.models.project import Project
+from app.models.system_settings import SystemSetting
 from app.models.supplier_quota import SupplierCostAllocation
 from app.models.task import Task
 from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment, TeamMemberProfile, Vacation
@@ -37,6 +39,7 @@ from app.services.language_service import supplier_quota_issue_text
 from app.services.plan_checkpoints import plan_checkpoints
 from app.services.scheduler_service import SchedulerService
 from app.services.team_service import TeamService
+from tests.support.authority import as_authority, http_authority_override  # noqa: F401
 
 # Worked example A2: planned on Monday 2026-12-07 at 12:00 UTC with the weekly window 46% used.
 NOW = datetime(2026, 12, 7, 12, tzinfo=UTC)
@@ -58,9 +61,7 @@ def clock(monkeypatch):
 async def factory(request, sqlite_engine):
     engine = sqlite_engine
     if request.param == "postgresql":
-        engine = create_async_engine(request.getfixturevalue("postgres_database").url)
-        async with engine.begin() as connection:
-            await connection.run_sync(Base.metadata.create_all)
+        engine = create_async_engine(request.getfixturevalue("postgres_schema_database").url)
     yield async_sessionmaker(engine, expire_on_commit=False)
     if engine is not sqlite_engine:
         await engine.dispose()
@@ -210,8 +211,14 @@ async def test_planning_beyond_the_target_names_supplier_model_and_quantities(fa
         assert (issue["planned_hours"], issue["available_hours"]) == (45.0, pytest.approx(41.2457, abs=1e-4))
         assert (issue["planned_units"], issue["available_units"]) == (90.0, pytest.approx(82.4914, abs=1e-4))
         assert issue["quota_unit"] == "percent" and "Claude subscription" in issue["message"]
-        assert "45 h planned" in issue["message"]
-        assert "Claude subscription" in supplier_quota_issue_text(issue, "ru")
+        # Each quota percentage names its base: one weekly window of the subscription.
+        assert issue["percent_base"] == "weekly_window"
+        assert "45 h planned (90% of a weekly window)" in issue["message"]
+        assert "41.25 h available (82.49% of a weekly window)" in issue["message"]
+        assert (issue["message_key"], issue["params"]["model"], issue["params"]["planned_units"]) == (
+            "supplier_quota_overcommitted", MODELS["opus"][0], 90.0)
+        russian = supplier_quota_issue_text(issue, "ru")
+        assert "Claude subscription" in russian and "90% недельного окна" in russian
         # An over-commitment refuses a schedule commitment, like any shared-capacity conflict.
         with pytest.raises(PlanningConflict) as refused:
             await SchedulerService(db).schedule_iteration(iteration.id, commit_baseline=True)
@@ -294,7 +301,7 @@ async def test_drift_names_the_tasks_at_risk_when_less_is_left_than_planned(fact
         # Drift is advisory: the schedule still commits, and readiness reports it on the Capacity checkpoint.
         await SchedulerService(db).schedule_iteration(iteration.id, commit_baseline=True)
         summary = await IterationService(db).get_planning_readiness_summary(iteration.id)
-        assert [issue["code"] for issue in summary.supplier_quota_issues] == ["supplier_quota_drift"]
+        assert [issue.code for issue in summary.supplier_quota_issues] == ["supplier_quota_drift"]
         assert summary.quota_utilization[0].catalog_key == MODELS["opus"][0]
         team = next(item for item in summary.checkpoints if item.id == "team")
         assert "supplier_quota_drift" in team.reason_codes
@@ -459,30 +466,29 @@ async def _in_project(db, iteration: Iteration, name: str) -> Project:
     return project
 
 
-async def _put(factory, iteration_id, catalog_key, body, authority=None, monkeypatch=None):
-    """PUT a model target; ``authority`` is who the HTTP layer resolves the request to."""
+async def _put(factory, iteration_id, catalog_key, body, authority=None):
+    """PUT a model target; ``authority`` is who the HTTP layer resolves the request to.
+
+    A test that passes ``authority`` needs the ``http_authority_override`` fixture.
+    """
     async def isolated_db(request: Request):
         async with factory() as db:
             async with command_transaction(db, mode="write"):
                 yield db
 
-    if authority is not None:
-        from app import http_authority
-
-        async def resolved(request, db):
-            return authority
-        monkeypatch.setattr(http_authority, "resolve_http_identity", resolved)
     previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = isolated_db
     try:
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-            return await client.put(f"/api/iterations/{iteration_id}/model-targets/{catalog_key}", json=body)
+            sender = client if authority is None else as_authority(client, authority)
+            return await sender.put(f"/api/iterations/{iteration_id}/model-targets/{catalog_key}", json=body)
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
 
 
-async def test_setting_a_target_needs_planning_write_on_the_project(factory, monkeypatch):
+@pytest.mark.usefixtures("http_authority_override")
+async def test_setting_a_target_needs_planning_write_on_the_project(factory):
     async with factory() as db:
         iteration, account, rows, entries = await _a2(db, targets=False)
         project = await _in_project(db, iteration, "Delivery")
@@ -495,7 +501,7 @@ async def test_setting_a_target_needs_planning_write_on_the_project(factory, mon
         Authority(None, "agent", projects={project_id: "manager"}, scopes=frozenset({"planning:read"})),
     ]
     for authority in refused:
-        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        response = await _put(factory, iteration_id, key, body, authority)
         assert response.status_code == 403, (authority, response.text)
     allowed = [
         Authority(None, "human", projects={project_id: "manager"}),
@@ -504,7 +510,7 @@ async def test_setting_a_target_needs_planning_write_on_the_project(factory, mon
     ]
     for revision, authority in enumerate(allowed, start=1):
         body = {"target_utilization_percent": str(50 + revision)}
-        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        response = await _put(factory, iteration_id, key, body, authority)
         assert response.status_code == 200, (authority, response.text)
         assert response.json()["targets"][0]["revision"] == revision
 
@@ -614,6 +620,14 @@ async def test_planning_readers_see_hours_and_percentages_never_money(factory):
         assert all((item["planned_units"], item["available_units"]) == (None, None) for item in overcommitted)
         (issue,) = [item for item in overcommitted if item["catalog_key"] is not None]
         assert issue["planned_hours"] == 100.0 and "800" not in issue["message"]
+        assert issue["percent_base"] is None and "%" not in issue["message"]
+        # With the money hidden, the iteration's finding still states its quantity against a named base.
+        (account_wide,) = [item for item in overcommitted if item["catalog_key"] is None]
+        assert account_wide["message_key"] == "supplier_quota_overcommitted_account"
+        percent = account_wide["planned_percent"]
+        assert percent > 100 and f"{percent:.2f}".rstrip("0").rstrip(".") + "% of what the window has" in (
+            account_wide["message"])
+        assert "—" not in account_wide["message"]
 
 
 async def test_a_missing_calendar_year_with_quota_rows_is_reported_without_failing(factory):
@@ -654,3 +668,103 @@ async def test_pace_follows_dated_adjustments_and_absences_as_the_layout_does(fa
         task = await db.scalar(select(Task).where(Task.title == "opus work 0"))
         # 5 × 6.4 + 3 × 3.2 = 41.6 h ≥ 40 h: the layout ends on the last half-pace day.
         assert (task.start_date, task.end_date) == (date(2026, 12, 7), date(2026, 12, 16))
+
+
+async def _readiness(factory, iteration_id):
+    async def isolated_db(request: Request):
+        async with factory() as db:
+            yield db
+
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = isolated_db
+    try:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get(f"/api/iterations/{iteration_id}/planning-readiness")
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+    assert response.status_code == 200, response.text
+    return response.json()["supplier_quota_issues"]
+
+
+async def test_quota_findings_come_from_the_route_in_the_readers_language_with_their_base(factory):
+    async with factory() as db:
+        account = await _account(db, used="90")
+        iteration = _iteration("Drifting", date(2026, 12, 7), date(2026, 12, 18), _calendar())
+        profile, _ = await _agent(db, "opus", MODELS["opus"][0], account, "2.0")
+        row = _row(iteration, profile, "Opus agent")
+        db.add(row)
+        await db.flush()
+        db.add_all([
+            _work(row, "First", 2, start_date=date(2026, 12, 7), end_date=date(2026, 12, 7)),
+            _work(row, "Second", 4, start_date=date(2026, 12, 8), end_date=date(2026, 12, 8)),
+        ])
+        await db.commit()
+        iteration_id = iteration.id
+        second = await db.scalar(select(Task.id).where(Task.title == "Second"))
+
+    (english,) = await _readiness(factory, iteration_id)
+    assert (english["code"], english["message_key"], english["percent_base"]) == (
+        "supplier_quota_drift", "supplier_quota_drift", "weekly_window")
+    assert english["params"] == {
+        "supplier": "Claude subscription", "quota_unit": "percent", "percent_base": "weekly_window",
+        "window": "weekly", "resets_at": RESETS.isoformat(), "planned_units": 12.0, "available_units": 10.0,
+        "task_ids": [second]}
+    assert english["message"] == (
+        "Supplier Claude subscription has less left in its weekly window than the work planned before it resets "
+        "on 2026-12-10 18:00 UTC (12% of a weekly window planned, 10% of a weekly window available). "
+        f"Tasks at risk: #{second}.")
+
+    async with factory() as db:
+        db.add(SystemSetting(key="app.ui_language", category="app", value_json="ru", is_secret=False))
+        await db.commit()
+    (russian,) = await _readiness(factory, iteration_id)
+    assert (russian["message_key"], russian["params"]) == (english["message_key"], english["params"])
+    assert russian["message"] == (
+        "У поставщика Claude subscription в окне weekly осталось меньше, чем запланировано до сброса "
+        "2026-12-10 18:00 UTC (запланировано 12% недельного окна, доступно 10% недельного окна). "
+        f"Под риском задачи: #{second}.")
+
+
+@pytest.mark.parametrize("issue", [
+    {"code": "supplier_quota_overcommitted", "account_name": "Claude", "catalog_key": "opus", "quota_unit": "percent",
+     "percent_base": "weekly_window", "planned_hours": 45.0, "available_hours": 41.25, "planned_units": 90.0,
+     "available_units": 82.5},
+    {"code": "supplier_quota_overcommitted", "account_name": "Claude", "catalog_key": None, "quota_unit": "percent",
+     "percent_base": "weekly_window", "window_key": "weekly", "instance_resets_at": RESETS.isoformat(),
+     "planned_units": 60.0, "available_units": 54.0, "planned_percent": 111.11},
+    {"code": "supplier_quota_shared_overcommit", "account_name": "Claude", "quota_unit": "percent",
+     "percent_base": "weekly_window", "window_key": "weekly", "instance_resets_at": RESETS.isoformat(),
+     "planned_units": 60.0, "available_units": 54.0, "planned_percent": 111.11,
+     "iterations": [{"name": "First"}, {"name": "Second"}], "hidden_iteration_count": 1},
+    {"code": "supplier_quota_drift", "account_name": "Claude", "quota_unit": "percent",
+     "percent_base": "weekly_window", "window_key": "weekly", "instance_resets_at": RESETS.isoformat(),
+     "planned_units": 12.0, "available_units": 10.0, "tasks_at_risk": [{"task_id": 7}]},
+])
+def test_every_quota_percentage_names_its_base_in_both_languages(issue):
+    english, russian = supplier_quota_issue_text(issue, "en"), supplier_quota_issue_text(issue, "ru")
+    amounts = [value for value in (issue.get("planned_units"), issue.get("available_units")) if value is not None]
+    for value in amounts:
+        number = f"{value:.2f}".rstrip("0").rstrip(".")
+        assert f"{number}% of a weekly window" in english
+        assert f"{number}% недельного окна" in russian
+    # Every percent sign in the text belongs to a stated base.
+    assert english.count("%") == english.count("% of a weekly window") == len(amounts)
+    assert russian.count("%") == russian.count("% недельного окна") == len(amounts)
+    # The Russian text is Russian apart from the names and keys it quotes.
+    words = set(re.findall(r"[A-Za-z]+", russian)) - {"Claude", "opus", "weekly", "First", "Second", "UTC"}
+    assert words == set()
+
+
+def test_planning_readers_get_the_planned_share_of_the_window_in_both_languages():
+    issue = {"code": "supplier_quota_shared_overcommit", "account_name": "OpenAI API", "quota_unit": "cost",
+             "percent_base": None, "currency": "USD", "window_key": "month",
+             "instance_resets_at": "2027-01-01T00:00:00+00:00", "planned_units": None, "available_units": None,
+             "planned_percent": 133.333, "iterations": [{"name": "API"}, {"name": "Other"}]}
+    assert supplier_quota_issue_text(issue, "en").endswith(
+        "in its month window until 2027-01-01 00:00 UTC: 133.33% of what the window has is planned.")
+    assert supplier_quota_issue_text(issue, "ru").endswith(
+        "в окне month до 2027-01-01 00:00 UTC: запланировано 133.33% доступного в окне.")
+    # A reader who may see money gets it in the account's currency.
+    shown = {**issue, "planned_units": 400.0, "available_units": 300.0}
+    assert "400 USD planned, 300 USD available" in supplier_quota_issue_text(shown, "en")

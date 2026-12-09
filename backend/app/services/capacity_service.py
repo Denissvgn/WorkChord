@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 from collections import defaultdict
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import selectinload
@@ -22,6 +23,13 @@ def day_hours(calendar, day):
     if calendar.year != day.year:
         raise ValueError("Working date is outside the selected annual calendar")
     return YearRules(calendar).hours(day)
+
+
+def _with_baseline(task, dates):
+    """A projection task row carrying the baseline dates a publish would save, when it saves any."""
+    if dates is None:
+        return task
+    return SimpleNamespace(**{**task._asdict(), "baseline_start_date": dates[0], "baseline_end_date": dates[1]})
 
 
 def agreed_calendar(coverages, year):
@@ -129,6 +137,8 @@ class CapacityService:
         self.db = db
         # The supplier quota view of the iteration last checked by ``schedule_issues``.
         self.quota_plan = None
+        # Per profile and date, the saved commitment and productive hours ``schedule_issues`` last checked.
+        self.commitments = {}
 
     def require_owner(self, profile_id, *, write=True):
         """This person or an operator manages a person's availability.
@@ -381,7 +391,8 @@ class CapacityService:
             "available_hours": capacity.get("available_hours"),
         }}
 
-    async def _projection(self, profile_id, start, end):
+    async def _projection(self, profile_id, start, end, baseline_overrides=None):
+        """Project one profile's days; ``baseline_overrides`` maps task ids to the baseline dates to count instead."""
         await self.require_visible(profile_id)
         from sqlalchemy.orm import selectinload
         from app.models.task import Task
@@ -409,6 +420,8 @@ class CapacityService:
                 Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours,
             ).where(Task.assignee_id.in_(open_member_ids), Task.id.in_(included),
                     Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)))).all())
+            if baseline_overrides:
+                tasks = [_with_baseline(task, baseline_overrides.get(task.id)) for task in tasks]
             from app.services.capacity_adjustments import load_dated_availability
             dated = await load_dated_availability(self.db, [m.id for m in members])
             commitments = PeriodCommitments(tasks, members, member_coverages, start, end, dated)
@@ -468,11 +481,20 @@ class CapacityService:
                 "formula": "allocated = person calendar hours after absence × availability on that date; productive = allocated × (1 − utilization) × coefficient",
                 "rounding": "Round output hours to 4 decimals; calculate using unrounded values."}
 
-    async def schedule_issues(self, iteration, members):
-        """Return aggregate constraints without exposing private work or changing existing plans."""
+    async def schedule_issues(self, iteration, members, *, before=None, baseline_overrides=None):
+        """Return aggregate constraints without exposing private work or changing existing plans.
+
+        ``before`` is the ``commitments`` an earlier check of the same command recorded before a
+        publish. Saved commitments that already exceeded productive capacity on a date, and that
+        the publish does not increase there, then do not refuse it: they are reported as the
+        advisory ``committed_capacity_preexisting``. Overflow the publish adds still refuses.
+        ``baseline_overrides`` maps task ids to the baseline dates a publish would save, so that
+        a preview checks the commitments the publish will check.
+        """
         from app.services.work_metrics import working_today
 
         issues = []
+        self.commitments = {}
         # For an ongoing iteration, a past overlap cannot constrain work scheduled from today.
         today = working_today(iteration.working_timezone)
         start = today if iteration.start_date <= today <= iteration.end_date else iteration.start_date
@@ -497,7 +519,7 @@ class CapacityService:
                     issues.append({"profile_id":profile_id,"code":"calendar_reconciliation_required",
                         "missing_calendar_years":missing_years,"message":"Select a person calendar covering this plan before committing."})
                 continue
-            projection = await self._projection(profile_id, start, iteration.end_date)
+            projection = await self._projection(profile_id, start, iteration.end_date, baseline_overrides)
             if projection["calendar_uncertain"] or projection["outside_calendar_year"]:
                 issues.append({"profile_id": profile_id, "code": "calendar_reconciliation_required",
                     "missing_calendar_years": projection["missing_calendar_years"],
@@ -508,11 +530,21 @@ class CapacityService:
                                "to reconcile its annual rules before publishing a baseline. The draft forecast remains available."})
             if profile_id in plan.profile_ids:
                 continue
-            committed_overflow = [str(row["date"]) for row in projection["days"]
-                if row["productive_hours"] is not None and row["committed_effort_hours"] > row["productive_hours"] + .000001]
-            if committed_overflow:
-                issues.append({"profile_id": profile_id, "code": "committed_capacity_exceeded", "dates": committed_overflow,
-                    "message": "Saved commitments exceed productive capacity. Reconcile them before publishing another schedule."})
+            checked = self.commitments[profile_id] = {row["date"]: (row["committed_effort_hours"], row["productive_hours"])
+                for row in projection["days"] if row["productive_hours"] is not None}
+            overflow = [day for day, (committed, productive) in checked.items() if committed > productive + .000001]
+            prior = (before or {}).get(profile_id, {})
+
+            def predates(day):
+                committed, productive = prior.get(day, (0.0, None))
+                return productive is not None and committed > productive + .000001 and checked[day][0] <= committed + .000001
+
+            kept = [day for day in overflow if before is not None and predates(day)]
+            added = [day for day in overflow if day not in kept]
+            for code, days in (("committed_capacity_exceeded", added), ("committed_capacity_preexisting", kept)):
+                if days:
+                    issues.append(await self._commitment_issue(code, profile_id, days, iteration,
+                                                               baseline_overrides, publishing=before is not None))
             dates = [str(row["date"]) for row in projection["days"] if row["overallocated_hours"] and row["overallocated_hours"] > .000001]
             if dates:
                 context = await self._overallocation_context(profile_id, dates, iteration)
@@ -527,7 +559,81 @@ class CapacityService:
         issues.extend(plan.issues)
         return issues
 
-    async def _overallocation_context(self, profile_id, dates, iteration):
+    async def _commitment_issue(self, code, profile_id, days, iteration, baseline_overrides, *, publishing):
+        """Name the person, the days, the iterations sharing them and the tasks whose saved commitments
+        exceed productive capacity there, with what would resolve it.
+
+        Closing a finished iteration is not offered: its rows hold capacity, not commitments, so
+        closing it would lower productive capacity without releasing any commitment.
+        """
+        context = await self._overallocation_context(profile_id, [day.isoformat() for day in days], iteration,
+                                                     offer_close=False)
+        tasks, hidden = await self._commitment_holders(profile_id, days, baseline_overrides)
+        profile = context["profile_name"] or f"Profile {profile_id}"
+        ranges = ", ".join(row["start_date"] if row["start_date"] == row["end_date"]
+                           else f"{row['start_date']} to {row['end_date']}" for row in context["date_ranges"])
+        if code == "committed_capacity_preexisting":
+            message = (f"{profile}'s saved commitments already exceed productive capacity on {ranges}. This schedule "
+                       "adds nothing on those days, so it can be published; the overflow remains until those commitments change.")
+        else:
+            names = [f"{task['title']} ({task['iteration_name']})" for task in tasks[:5]]
+            if len(tasks) > 5:
+                names.append(f"{len(tasks) - 5} more")
+            if hidden:
+                names.append(f"{hidden} in projects you cannot open")
+            message = (f"This schedule adds work where {profile}'s saved commitments exceed productive capacity: {ranges}. "
+                       if publishing else f"{profile}'s saved commitments exceed productive capacity on {ranges}. ")
+            if names:
+                message += f"Committed there: {'; '.join(names)}. "
+            message += ("Move the new work to other days, publish with a rebaseline reason so committed tasks take their "
+                        "new dates, accept resolved work that still holds those days, or raise this person's availability on them.")
+            if not publishing:
+                message += " A schedule that adds no work on those days can still be published."
+        issue = {"profile_id": profile_id, "code": code, "dates": [day.isoformat() for day in days], **context,
+                 "tasks": tasks, "message": message}
+        if hidden:
+            issue["hidden_task_count"] = hidden
+        return issue
+
+    async def _commitment_holders(self, profile_id, days, baseline_overrides=None):
+        """The open tasks whose saved commitment holds hours on any of ``days``.
+
+        Tasks of projects the caller cannot read are counted, never named.
+        """
+        from app.models.task import Task
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES, included_work_ids
+
+        authority = self.db.info.get("authority")
+        with internal_authority(self.db):
+            members = {member.id: member for member in (await self.db.scalars(select(TeamMember).join(Iteration).where(
+                TeamMember.profile_id == profile_id, Iteration.closed_on.is_(None),
+                Iteration.start_date <= days[-1], Iteration.end_date >= days[0])
+                .options(selectinload(TeamMember.iteration)))).all()}
+            if not members:
+                return [], 0
+            included = await included_work_ids(self.db, {member.iteration_id for member in members.values()})
+            rows = (await self.db.execute(select(
+                Task.id, Task.title, Task.assignee_id, Task.status, Task.effort_hours,
+                Task.baseline_start_date, Task.baseline_end_date,
+            ).where(Task.assignee_id.in_(list(members)), Task.id.in_(included),
+                    Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)).order_by(Task.id))).all()
+        named, hidden = [], 0
+        for row in rows:
+            row = _with_baseline(row, (baseline_overrides or {}).get(row.id))
+            first, last = row.baseline_start_date, row.baseline_end_date
+            if not row.effort_hours or not first or not last or not any(first <= day <= last for day in days):
+                continue
+            other = members[row.assignee_id].iteration
+            if authority and not (authority.operator or authority.local or authority.allows(other.project_id, "read")):
+                hidden += 1
+                continue
+            named.append({"task_id": row.id, "title": row.title, "status": row.status, "effort_hours": row.effort_hours,
+                          "iteration_id": other.id, "iteration_name": other.name,
+                          "baseline_start_date": first.isoformat(), "baseline_end_date": last.isoformat()})
+        named.sort(key=lambda item: (item["baseline_start_date"], item["task_id"]))
+        return named, hidden
+
+    async def _overallocation_context(self, profile_id, dates, iteration, *, offer_close=True):
         """Name the profile, the conflicting day ranges and the iterations that share the profile on them.
 
         Iterations of projects the caller cannot read are counted, never named. Another open iteration
@@ -566,7 +672,7 @@ class CapacityService:
                 "is_current": other.id == iteration.id, "closable": False}
         # Closing releases capacity from the closing date only: offer it only when a conflict date is still ahead.
         from app.services.work_metrics import working_today
-        upcoming = days[-1] >= working_today(iteration.working_timezone)
+        upcoming = offer_close and days[-1] >= working_today(iteration.working_timezone)
         candidates = {row.iteration for row in rows if upcoming and row.iteration_id in shared
                       and row.iteration_id != iteration.id and row.iteration.closed_on is None}
         for other in sorted(await self._finished_iterations(candidates), key=lambda item: item.id):

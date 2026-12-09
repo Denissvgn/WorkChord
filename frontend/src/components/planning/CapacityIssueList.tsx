@@ -10,7 +10,9 @@ import { formatDate } from '../../utils/formatDate';
  * Lists what blocks a schedule: for a shared-capacity conflict the person, the days in conflict and the iterations
  * that share them; any other issue shows the server's sentence. A sharing iteration whose work is all finished is
  * named as closable, with a close action for a reader who may close it. A calendar year the forecast reaches is
- * named as the forecast's, with its last forecast date.
+ * named as the forecast's, with its last forecast date. Saved commitments over a person's productive capacity name
+ * the person, the days and the tasks committed on them: a refusal when the schedule adds to them, with what would
+ * resolve it, and a note when they predate the schedule and it adds nothing there.
  */
 export const CapacityIssueList = ({ issues, onIterationClosed }: {
     issues: CapacityIssue[];
@@ -36,12 +38,25 @@ export const CapacityIssueList = ({ issues, onIterationClosed }: {
                 return <li key={index}>{t('planSchedule.forecastOutsideYear', { year: issue.missing_calendar_years[0], date: day(issue.forecast_date) })}</li>;
             }
             const ranges = (issue.date_ranges ?? []).map(row => row.start_date === row.end_date ? day(row.start_date) : `${day(row.start_date)} – ${day(row.end_date)}`);
+            const profile = issue.profile_name ?? t('planSchedule.capacityConflictProfile', { id: issue.profile_id });
+            if (issue.code === 'committed_capacity_preexisting' && ranges.length > 0) {
+                return <li key={index}>{t('planSchedule.commitmentPreexisting', { profile, ranges: ranges.join(', ') })}</li>;
+            }
+            if (issue.code === 'committed_capacity_exceeded' && ranges.length > 0) {
+                const held = (issue.tasks ?? []).map(task => `${task.title} (${task.iteration_name})`).join('; ');
+                return <li key={index}>
+                    <p>{t('planSchedule.commitmentConflict', { profile, ranges: ranges.join(', ') })}</p>
+                    {held && <p>{t('planSchedule.commitmentHeldBy', { tasks: held })}</p>}
+                    {Boolean(issue.hidden_task_count) && <p>{t('planSchedule.capacityHidden', { count: issue.hidden_task_count })}</p>}
+                    <p>{t('planSchedule.commitmentRemedy')}</p>
+                </li>;
+            }
             if (issue.code !== 'shared_capacity_overallocated' || ranges.length === 0) return <li key={index}>{issue.message}</li>;
             const sharing = (issue.iterations ?? []).map(row => row.name).join(', ');
             const finished = (issue.iterations ?? []).filter(row => row.closable && !row.is_current);
             const closable = finished.filter(row => row.can_close && row.revision !== undefined);
             return <li key={index}>
-                <p>{t('planSchedule.capacityConflict', { profile: issue.profile_name ?? t('planSchedule.capacityConflictProfile', { id: issue.profile_id }), ranges: ranges.join(', ') })}</p>
+                <p>{t('planSchedule.capacityConflict', { profile, ranges: ranges.join(', ') })}</p>
                 {sharing && <p>{t('planSchedule.capacitySharedBy', { iterations: sharing })}</p>}
                 {Boolean(issue.hidden_iteration_count) && <p>{t('planSchedule.capacityHidden', { count: issue.hidden_iteration_count })}</p>}
                 {finished.length > 0 && <p>{t('planSchedule.capacityFinished', { iterations: finished.map(row => row.name).join(', ') })}</p>}

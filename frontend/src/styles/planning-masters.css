@@ -3554,8 +3554,9 @@
 .wc .scope-bar-readonly-item { display: inline-flex; min-width: 0; align-items: baseline; gap: 5px; }
 .wc .scope-bar-readonly-item strong { overflow: hidden; text-overflow: ellipsis; color: var(--wc-shell-ink); font-weight: 600; }
 .wc .scope-picker { position: relative; display: flex; min-width: 0; align-items: center; gap: 6px; }
-.wc .scope-picker-project { flex: 0 1 300px; }
-.wc .scope-picker-iteration { flex: 0 1 340px; }
+/* The minimums keep both fields readable beside the labels; a longer name is cut with an ellipsis and its title. */
+.wc .scope-picker-project { flex: 0 1 300px; min-width: 16rem; }
+.wc .scope-picker-iteration { flex: 0 1 340px; min-width: 17rem; }
 .wc .scope-picker-label { flex-shrink: 0; color: var(--wc-shell-muted); font-size: var(--wc-type-label); font-weight: 500; }
 .wc .scope-picker-field { position: relative; display: flex; min-width: 0; flex: 1 1 auto; align-items: center; }
 .wc .scope-picker-input {
@@ -4072,7 +4073,8 @@
   color: var(--wc-shell-ink);
   font-size: var(--wc-type-label);
 }
-.wc .session-badge strong { font-weight: 600; }
+/* A long account name is cut with an ellipsis; the account control's title carries the full name. */
+.wc .session-badge strong { min-width: 0; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .wc .session-badge-loading { color: var(--wc-shell-muted); }
 .wc .admin-view-indicator {
   display: inline-flex;
@@ -4179,6 +4181,9 @@
   overflow-y: auto; background: var(--bg); min-height: 0;
 }
 .wc .main.scroll-lock { overflow: hidden; }
+/* Banners at the top of a full-height page take their own height and the page below them gives way. */
+.wc .main.scroll-lock { display: flex; flex-direction: column; }
+.wc .main.scroll-lock > * { min-height: 0; }
 .wc .skip-link {
   position: fixed;
   inset-block-start: 8px;
@@ -4205,7 +4210,7 @@
 /* Below 768px the scope moves from the bar into the navigation drawer. */
 .wc .mobile-nav-scope { display: flex; flex-direction: column; padding: 0 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 .wc .mobile-nav-scope .scope-bar { flex: 0 0 auto; flex-direction: column; align-items: stretch; max-width: none; gap: 12px; }
-.wc .mobile-nav-scope .scope-picker { flex: 0 0 auto; flex-direction: column; align-items: stretch; gap: 4px; }
+.wc .mobile-nav-scope .scope-picker { flex: 0 0 auto; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; }
 .wc .mobile-nav-scope .scope-picker-label { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); }
 .wc .mobile-nav-scope .scope-picker-input { min-height: 44px; border-color: var(--border); background: var(--surface, #fff); color: var(--ink, inherit); }
 .wc .mobile-nav-scope .scope-picker-chevron { color: var(--muted); }
@@ -4218,17 +4223,40 @@
 @media (min-width: 1024px) and (max-width: 1180px) {
   .wc .workspace { grid-template-columns: 188px 1fr; }
 }
+/* Between 721px and 1023px the Help control keeps only its icon; its accessible name stays. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .wc .context-help-trigger { width: 44px; min-width: 44px; justify-content: center; padding: 0; }
+  .wc .context-help-trigger-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 @media (max-width: 1023px) {
   .wc .workspace { grid-template-columns: 1fr; }
   .wc .sidebar { display: none; }
   .wc .mobile-nav-trigger { display: inline-flex; }
+  /* Between 721px and 1023px the bar's room goes to the scope: the account control keeps only its icon. */
+  .wc .session-badge { width: 44px; min-width: 44px; justify-content: center; padding-inline: 0; }
+  .wc .session-badge > strong,
+  .wc .session-badge > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 @media (max-width: 1180px) {
   .wc .topnav { grid-template-columns: auto minmax(0, 1fr) auto; }
   /* The scope bar stays in the bar down to 768px; the page name takes its place only below that. */
   .wc .scope-picker-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .wc .scope-picker-project { flex-basis: 220px; }
-  .wc .scope-picker-iteration { flex-basis: 240px; }
+  .wc .scope-picker-project { flex-basis: 220px; min-width: 12.5rem; }
+  .wc .scope-picker-iteration { flex-basis: 240px; min-width: 13.75rem; }
   /* The bar gives its room to the scope: the shortcut hint goes, and the menu button keeps only its icon and name. */
   .wc .command-menu-trigger kbd { display: none; }
   .wc .mobile-nav-trigger-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -4254,6 +4282,33 @@
   .wc .mobile-nav-panel .sb-item,
   .wc .mobile-nav-panel .btn {
     min-height: 44px;
+  }
+}
+/* Between 768px and 900px the bar has the least room for the scope: the minimums shrink so both fields fit beside the icon controls. */
+@media (min-width: 768px) and (max-width: 900px) {
+  .wc .scope-picker-project { min-width: 10rem; }
+  .wc .scope-picker-iteration { min-width: 11rem; }
+}
+/* Up to 1600px the right-hand controls give their room to the scope bar: the command menu and the admin indicator keep only their icons (the words stay for assistive technology; the admin tooltip describes the state). */
+@media (max-width: 1600px) {
+  .wc .command-menu-trigger { width: 44px; min-width: 44px; justify-content: center; padding: 0; }
+  .wc .command-menu-trigger > span,
+  .wc .command-menu-trigger > kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .wc .admin-view-indicator { padding-inline: 8px; }
+  .wc .admin-view-indicator-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 @media (max-width: 720px) {

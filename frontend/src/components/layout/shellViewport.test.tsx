@@ -4,7 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
+import { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { grantTestAdmin, revokeTestAdmin } from '../../test/adminSession';
 import { AppTopNav } from './AppTopNav';
 import { AppSidebar } from './AppSidebar';
 import { Button } from '../common/Button';
@@ -114,6 +116,7 @@ describe('shell at fixed viewport widths', () => {
     afterEach(() => {
         window.matchMedia = originalMatchMedia;
         document.querySelectorAll('style[data-viewport]').forEach(node => node.remove());
+        revokeTestAdmin();
     });
 
     const renderShell = (path = '/plan') => renderWithProviders(
@@ -195,5 +198,111 @@ describe('shell at fixed viewport widths', () => {
         await user.click(await within(scope).findByRole('option', { name: /Backlog/ }));
         await waitFor(() => expect(iterationPicker()).toHaveValue('Backlog'));
         expect(isRendered(drawer)).toBe(true);
+    });
+
+    const russianScope = () => {
+        const project = 'Внедрение системы управления проектами и итерациями';
+        scopeServiceMocks.projects.getAll.mockResolvedValue([
+            { id: 1, name: project, sort_order: 1, initiative: null },
+        ]);
+        scopeServiceMocks.iterations.getAll.mockResolvedValue([
+            { id: 11, name: 'Итерация 20', calendar_id: 1, project_id: 1, start_date: '2026-12-01', end_date: '2026-12-31', working_days: 20, project: { id: 1, name: project, status: 'active', health: 'green' } },
+        ]);
+        return project;
+    };
+
+    it('keeps both pickers readable in Russian at 1280 px with admin view on', async () => {
+        await changeAppLanguage('ru');
+        const project = russianScope();
+        grantTestAdmin();
+        setViewport(1280);
+        renderShell('/plan?project=1&iteration=11');
+
+        const projectInput = await screen.findByRole('combobox', { name: 'Проект' });
+        await waitFor(() => expect(projectInput).toHaveValue(project));
+        expect(screen.getByRole('combobox', { name: 'Итерация' })).toHaveValue('Итерация 20');
+        expect(projectInput).toHaveAttribute('title', project);
+        expect(screen.getByTestId('admin-view-indicator')).toHaveAttribute('data-admin-view', 'on');
+
+        // The fields keep a minimum width, so the label and the value both fit beside the admin indicator.
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('16rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe('17rem');
+        // At this width the indicator keeps its icon; its words stay in the DOM for assistive technology.
+        const indicatorText = document.querySelector('.admin-view-indicator-text')!;
+        expect(window.getComputedStyle(indicatorText).position).toBe('absolute');
+        expect(indicatorText).toHaveTextContent('Режим администратора включён');
+    });
+
+    it('keeps the Russian pickers and the account controls to icons at 768 px', async () => {
+        await changeAppLanguage('ru');
+        russianScope();
+        setViewport(768);
+        renderShell('/plan?project=1&iteration=11');
+
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('10rem');
+        expect(window.getComputedStyle(document.querySelector('.command-menu-trigger span')!).position).toBe('absolute');
+    });
+
+    it('keeps the right-hand controls to icons up to 1600 px, where the scope bar needs the room', async () => {
+        await changeAppLanguage('ru');
+        russianScope();
+        grantTestAdmin();
+        setViewport(1600);
+        renderShell('/plan?project=1&iteration=11');
+
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
+        const command = screen.getByRole('button', { name: 'Открыть меню команд' });
+        expect(window.getComputedStyle(command).width).toBe('44px');
+        expect(command).toHaveAttribute('title', 'Открыть меню команд');
+        expect(window.getComputedStyle(command.querySelector('span')!).position).toBe('absolute');
+        expect(window.getComputedStyle(command.querySelector('kbd')!).position).toBe('absolute');
+        expect(window.getComputedStyle(document.querySelector('.admin-view-indicator-text')!).position).toBe('absolute');
+        // The Help label has room at this width and stays visible.
+        expect(window.getComputedStyle(document.querySelector('.context-help-trigger-label')!).position).toBe('static');
+    });
+
+    it('shows the admin indicator words and the command menu label again above 1600 px', async () => {
+        await changeAppLanguage('ru');
+        russianScope();
+        grantTestAdmin();
+        setViewport(1601);
+        renderShell('/plan?project=1&iteration=11');
+
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
+        expect(window.getComputedStyle(document.querySelector('.admin-view-indicator-text')!).position).toBe('static');
+        expect(window.getComputedStyle(document.querySelector('.command-menu-trigger span')!).position).toBe('static');
+    });
+
+    it('keeps only the Help icon between 721 px and 1023 px, and its accessible name', async () => {
+        await changeAppLanguage('ru');
+        russianScope();
+        setViewport(900);
+        renderShell('/plan?project=1&iteration=11');
+
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
+        const help = screen.getByRole('button', { name: /Открыть помощь/ });
+        expect(help).toHaveAttribute('title', 'Помощь');
+        expect(window.getComputedStyle(help.querySelector('.context-help-trigger-label')!).position).toBe('absolute');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('10rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe('11rem');
+    });
+
+    it('cuts a long account name with an ellipsis, so the name never pushes the bar wider', () => {
+        setViewport(1280);
+        const badge = document.createElement('div');
+        badge.className = 'wc';
+        badge.innerHTML = '<span class="session-badge"><strong>Доверенное локальное пространство для команды</strong></span>';
+        document.body.appendChild(badge);
+        try {
+            const name = badge.querySelector('strong')!;
+            const style = window.getComputedStyle(name);
+            expect(style.maxWidth).toBe('9rem');
+            expect(style.overflow).toBe('hidden');
+            expect(style.textOverflow).toBe('ellipsis');
+            expect(style.whiteSpace).toBe('nowrap');
+        } finally {
+            badge.remove();
+        }
     });
 });

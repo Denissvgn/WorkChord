@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { TeamList } from './TeamList';
 import { IterationCapacityLine } from '../iteration/IterationCapacityLine';
-import type { TeamMember } from '../../types/team';
+import type { CapacityAdjustment, TeamMember } from '../../types/team';
 
 const team = vi.hoisted(() => ({ getByIteration: vi.fn(), getWorkload: vi.fn(), getCapacity: vi.fn() }));
 vi.mock('../../services/teamService', () => ({ teamService: team }));
@@ -43,6 +44,28 @@ describe('capacity picture', () => {
         expect(await screen.findByText('78 h of 96 h')).toBeInTheDocument();
         expect(screen.getByText('1 person over capacity')).toBeInTheDocument();
         expect(screen.getByText('Hours throughout. One day is 8 h on these calendars.')).toBeInTheDocument();
+    });
+
+    it('lists the active dated adjustments of a row under its availability', async () => {
+        const adjustment = (id: number, start: string, end: string, percent: number): CapacityAdjustment => ({ id, team_member_id: 1,
+            start_date: start, end_date: end, availability_percent: percent, base_availability_percent: 100, reason: 'Shared', active: true });
+        team.getByIteration.mockResolvedValue([{ ...member(1, 'Adjusted'), active_adjustments: [
+            adjustment(5, '2027-01-04', '2027-01-05', 0), adjustment(6, '2027-01-06', '2027-01-06', 40)] }, member(2, 'Steady')]);
+        team.getWorkload.mockImplementation(async (id: number) => workload(id, 64, 8));
+        renderWithProviders(<TeamList iterationId={9} layout="table" onEdit={vi.fn()} />);
+        const list = await screen.findByRole('list', { name: 'Dated adjustments of Adjusted' });
+        expect(within(list).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+            '0% on Jan 4, 2027 – Jan 5, 2027', '40% on Jan 6, 2027']);
+        expect(screen.getByRole('row', { name: /Adjusted/ })).toHaveTextContent('100%');
+        expect(screen.queryByRole('list', { name: /Steady/ })).toBeNull();
+
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        try {
+            expect(await screen.findByRole('list', { name: 'Изменения доступности по датам: Adjusted' })).toHaveTextContent('40% — ');
+        } finally {
+            await i18n.changeLanguage('en');
+        }
     });
 
     it('labels an iteration card with planned hours against capacity, tasks and schedule state', async () => {

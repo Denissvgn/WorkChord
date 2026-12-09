@@ -187,3 +187,53 @@ def test_seed_refuses_incomplete_old_files_and_unknown_settings(tmp_path):
     assert not (tmp_path / 'a.env').exists()
     old.write_text('POSTGRES_PASSWORD=pg\nSETTINGS_ENCRYPTION_KEY=k\nAGENT_BOOTSTRAP_API_KEY=b\nWORKCHORD_ADMIN_API_KEY=a\n')
     assert seed.main(['--old-env', str(old), '--output', str(tmp_path / 'b.env'), '--set', 'POSTGRES_PASSWORD=x']) == 1
+
+
+def _receipt(tmp_path, **changes):
+    from hashlib import sha256
+    receipt = {'decision': 'SELF-HOSTED-SERVER-ACCEPTED', 'candidate': {'source_revision': 'a' * 40}, **changes}
+    unsigned = json.dumps(receipt, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(',', ':'))
+    receipt['receipt_digest'] = sha256(unsigned.encode()).hexdigest()
+    path = tmp_path / 'latest.json'
+    path.write_text(json.dumps(receipt))
+    return path, receipt['receipt_digest']
+
+
+def _stack(tmp_path, monkeypatch):
+    rows = [{'ContainerName': 'workchord-server-backend-1', 'Repository': 'workchord-backend', 'Tag': 'x', 'ID': 'abc'}]
+    containers = {'workchord-server-backend-1': {'Config': {'Labels': {record.SERVICE_LABEL: 'backend'}}}}
+    monkeypatch.setattr(record, 'docker', _fake_docker(rows, containers))
+    monkeypatch.setattr(record, 'git', _git)
+    return _folder(tmp_path)
+
+
+def test_record_names_the_accepted_receipt_and_keeps_the_previous_record_as_replaced(tmp_path, monkeypatch):
+    folder = _stack(tmp_path, monkeypatch)
+    receipt, digest = _receipt(tmp_path)
+    output = tmp_path / 'record' / 'deployment-record.json'
+    arguments = ['--folder', str(folder), '--env-file', str(tmp_path / 'server.env'), '--operator', 'ops',
+        '--credential-sink', str(tmp_path / 'sink'), '--output', str(output), '--receipt', str(receipt)]
+    record.main(arguments)
+    first = json.loads(output.read_text())
+    assert first['acceptance_receipt'] == {'path': str(receipt.resolve()), 'receipt_digest': digest,
+        'decision': 'SELF-HOSTED-SERVER-ACCEPTED', 'source_revision': 'a' * 40}
+    record.main(arguments)
+    second = json.loads(output.read_text())
+    assert second['replaces']['kind'] == 'record'
+    assert second['replaces']['recorded_at'] == first['written_at']
+    assert list((output.parent / 'deployments').iterdir())
+
+
+def test_record_refuses_a_receipt_that_is_not_accepted_or_was_changed(tmp_path, monkeypatch):
+    folder = _stack(tmp_path, monkeypatch)
+    output = tmp_path / 'record' / 'deployment-record.json'
+    base = ['--folder', str(folder), '--env-file', str(tmp_path / 'server.env'),
+        '--credential-sink', str(tmp_path / 'sink'), '--output', str(output)]
+    blocked, _ = _receipt(tmp_path, decision='blocked')
+    with pytest.raises(ValueError, match='not an accepted receipt'):
+        record.main([*base, '--receipt', str(blocked)])
+    changed, _ = _receipt(tmp_path)
+    changed.write_text(changed.read_text().replace('"candidate"', '"extra": 1, "candidate"'))
+    with pytest.raises(ValueError, match='digest does not match'):
+        record.main([*base, '--receipt', str(changed)])
+    assert not output.exists()

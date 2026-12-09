@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import logging
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from typing import Any, Literal
 
@@ -501,65 +501,152 @@ _SCHEDULE_BLOCKER_TEXT = {
 }
 
 
-def _quota_amount(value, unit: str | None) -> str:
+# What 100% stands for in a supplier quota issue's amounts. Subscription quota is measured as a percentage of
+# one weekly window (a multi-week figure such as 250% is two and a half weekly windows); API quota is money.
+QUOTA_PERCENT_BASE_WEEKLY_WINDOW = "weekly_window"
+
+
+def supplier_quota_issue_params(issue: dict) -> tuple[str, dict]:
+    """The message key of a supplier quota finding and the values its text is built from.
+
+    The values are raw (numbers unformatted, times in ISO 8601) so that each reader formats them in its own
+    language. ``percent_base`` names what 100% of ``planned_units`` and ``available_units`` stands for;
+    ``planned_percent`` is the planned amount as a percentage of ``available_units``.
+    """
+    code = issue.get("code")
+    params: dict[str, Any] = {
+        "supplier": issue.get("account_name") or issue.get("account_key") or "",
+        "quota_unit": issue.get("quota_unit"),
+        "percent_base": issue.get("percent_base"),
+    }
+    if issue.get("currency"):
+        params["currency"] = issue["currency"]
+    if code == "supplier_quota_overcommitted" and issue.get("catalog_key") is not None:
+        params.update(model=issue["catalog_key"], planned_hours=issue.get("planned_hours"),
+                      available_hours=issue.get("available_hours"), planned_units=issue.get("planned_units"),
+                      available_units=issue.get("available_units"),
+                      target_percent=issue.get("target_percent"),
+                      utilization_percent=issue.get("utilization_percent"))
+        return "supplier_quota_overcommitted", params
+    if code in ("supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift"):
+        params.update(window=issue.get("window_key"), resets_at=issue.get("instance_resets_at"),
+                      planned_units=issue.get("planned_units"), available_units=issue.get("available_units"))
+        if code == "supplier_quota_drift":
+            params["task_ids"] = [row["task_id"] for row in issue.get("tasks_at_risk") or []]
+            return code, params
+        params["planned_percent"] = issue.get("planned_percent")
+        if code == "supplier_quota_overcommitted":
+            return "supplier_quota_overcommitted_account", params
+        params.update(iterations=[row["name"] for row in issue.get("iterations") or []],
+                      hidden_iteration_count=issue.get("hidden_iteration_count") or 0)
+        return code, params
+    if code == "supplier_quota_unknown":
+        params.update(model=issue.get("catalog_key"), reason=issue.get("reason"))
+        return code, params
+    return str(code or ""), params
+
+
+def _quota_number(value) -> str:
+    """A quantity to two decimals at most, without trailing zeros."""
+    return f"{float(value):.2f}".rstrip("0").rstrip(".")
+
+
+def _quota_amount(value, params: dict, ru: bool) -> str | None:
+    """An amount of quota with its base: a percentage of a weekly window, or money."""
     if value is None:
-        return "—"
-    return f"{value:g}%" if unit == "percent" else f"{value:g}"
+        return None
+    if params.get("quota_unit") == "percent":
+        if params.get("percent_base") == QUOTA_PERCENT_BASE_WEEKLY_WINDOW:
+            return f"{_quota_number(value)}% недельного окна" if ru else f"{_quota_number(value)}% of a weekly window"
+        return f"{_quota_number(value)}%"
+    currency = params.get("currency")
+    return f"{_quota_number(value)} {currency}" if currency else _quota_number(value)
+
+
+def _quota_quantities(params: dict, ru: bool) -> str:
+    """Planned against available, each with its base; a percentage of what is available when money is hidden."""
+    planned = _quota_amount(params.get("planned_units"), params, ru)
+    available = _quota_amount(params.get("available_units"), params, ru)
+    if planned is not None and available is not None:
+        return f"запланировано {planned}, доступно {available}" if ru else f"{planned} planned, {available} available"
+    percent = params.get("planned_percent")
+    if percent is not None:
+        return (f"запланировано {_quota_number(percent)}% доступного в окне" if ru
+                else f"{_quota_number(percent)}% of what the window has is planned")
+    return ""
+
+
+def _quota_time(value) -> str:
+    """An account time (UTC) for reading: ``2026-12-10 18:00 UTC``."""
+    if not value:
+        return ""
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%Y-%m-%d %H:%M UTC")
+    except ValueError:
+        return str(value)
+
+
+_QUOTA_UNKNOWN_REASONS = {
+    "window_not_applicable": ("no quota window covers this model", "ни одно окно квоты не относится к этой модели"),
+    "quota_not_measured": ("the supplier quota has not been measured yet", "квота поставщика ещё не измерена"),
+}
 
 
 def supplier_quota_issue_text(issue: dict, language: LanguageCode = "en") -> str:
-    """Describe a supplier quota planning finding, naming the supplier, the model and the quantities."""
-    ru = language == "ru"
-    code = issue.get("code")
-    account = issue.get("account_name") or issue.get("account_key") or ""
-    model = issue.get("catalog_key")
-    unit = issue.get("quota_unit")
-    planned = _quota_amount(issue.get("planned_units"), unit)
-    available = _quota_amount(issue.get("available_units"), unit)
-    if code == "supplier_quota_overcommitted":
-        planned_hours = _quota_amount(issue.get("planned_hours"), None)
-        available_hours = _quota_amount(issue.get("available_hours"), None)
-        if model is None:
-            if ru:
-                return (f"Модели итерации вместе планируют больше квоты поставщика {account}: "
-                        f"запланировано {planned}, доступно {available}.")
-            return (f"The iteration's models together plan more than supplier {account} has: "
-                    f"{planned} planned, {available} available.")
+    """Describe a supplier quota planning finding, naming the supplier, the model and the quantities with their base."""
+    ru = normalize_language(language) == "ru"
+    key, params = (issue["message_key"], issue["params"]) if "params" in issue and "message_key" in issue \
+        else supplier_quota_issue_params(issue)
+    account, model = params.get("supplier") or "", params.get("model")
+    quantities = _quota_quantities(params, ru)
+    if key == "supplier_quota_overcommitted":
+        planned_hours = _quota_number(params.get("planned_hours") or 0)
+        available_hours = _quota_number(params.get("available_hours") or 0)
+
+        def units(value):
+            amount = _quota_amount(value, params, ru)
+            return f" ({amount})" if amount else ""
+
+        planned_units, available_units = units(params.get("planned_units")), units(params.get("available_units"))
         if ru:
             return (f"Запланировано больше квоты поставщика {account} для модели {model}: запланировано "
-                    f"{planned_hours} ч ({planned}), доступно {available_hours} ч ({available}) при целевой "
+                    f"{planned_hours} ч{planned_units}, доступно {available_hours} ч{available_units} при целевой "
                     "загрузке. Уменьшите работу модели или поднимите цель.")
-        return (f"More is planned than supplier {account} allows for model {model}: {planned_hours} h planned "
-                f"({planned}), {available_hours} h available ({available}) at the target utilization. "
+        return (f"More is planned than supplier {account} allows for model {model}: {planned_hours} h planned"
+                f"{planned_units}, {available_hours} h available{available_units} at the target utilization. "
                 "Reduce the model's work or raise its target.")
-    if code == "supplier_quota_shared_overcommit":
-        names = ", ".join(row["name"] for row in issue.get("iterations") or [])
-        hidden = issue.get("hidden_iteration_count") or 0
-        window = issue.get("window_key")
-        resets = issue.get("instance_resets_at")
+    window, resets = params.get("window"), _quota_time(params.get("resets_at"))
+    if key == "supplier_quota_overcommitted_account":
+        if ru:
+            return (f"Модели итерации вместе планируют больше квоты поставщика {account} в окне {window} "
+                    f"до {resets}" + (f": {quantities}." if quantities else "."))
+        return (f"The iteration's models together plan more than supplier {account} has in its {window} window "
+                f"until {resets}" + (f": {quantities}." if quantities else "."))
+    if key == "supplier_quota_shared_overcommit":
+        names = ", ".join(params.get("iterations") or [])
+        hidden = params.get("hidden_iteration_count") or 0
         if ru:
             more = f" и ещё {hidden}" if hidden else ""
             return (f"Открытые итерации ({names}{more}) вместе планируют больше квоты поставщика {account} "
-                    f"в окне {window} до {resets}: запланировано {planned}, доступно {available}.")
+                    f"в окне {window} до {resets}" + (f": {quantities}." if quantities else "."))
         more = f" and {hidden} more" if hidden else ""
         return (f"Open iterations ({names}{more}) together plan more than supplier {account} has in its {window} "
-                f"window until {resets}: {planned} planned, {available} available.")
-    if code == "supplier_quota_drift":
-        tasks = ", ".join(f"#{row['task_id']}" for row in issue.get("tasks_at_risk") or [])
-        window = issue.get("window_key")
+                f"window until {resets}" + (f": {quantities}." if quantities else "."))
+    if key == "supplier_quota_drift":
+        tasks = ", ".join(f"#{task_id}" for task_id in params.get("task_ids") or [])
         if ru:
-            return (f"Фактический остаток квоты поставщика {account} в окне {window} ({available}) меньше "
-                    f"работы, запланированной до сброса ({planned}). Под риском задачи: {tasks}.")
-        return (f"Supplier {account} has less left in its {window} window ({available}) than the work planned "
-                f"before the reset ({planned}). Tasks at risk: {tasks}.")
-    if code == "supplier_quota_unknown":
-        reason = issue.get("reason")
+            return (f"У поставщика {account} в окне {window} осталось меньше, чем запланировано до сброса {resets}"
+                    + (f" ({quantities})" if quantities else "") + f". Под риском задачи: {tasks}.")
+        return (f"Supplier {account} has less left in its {window} window than the work planned before it resets "
+                f"on {resets}" + (f" ({quantities})" if quantities else "") + f". Tasks at risk: {tasks}.")
+    if key == "supplier_quota_unknown":
+        reason = _QUOTA_UNKNOWN_REASONS.get(params.get("reason"), (params.get("reason"),) * 2)[1 if ru else 0]
         if ru:
             return (f"Квота поставщика {account} для модели {model} неизвестна ({reason}); "
                     "запланированную работу нельзя сравнить с квотой.")
         return (f"The quota of supplier {account} for model {model} is unknown ({reason}); "
                 "planned work cannot be compared with it.")
-    return str(issue.get("message") or code or "")
+    return str(issue.get("message") or issue.get("code") or "")
 
 
 SUPPLIER_QUOTA_ISSUE_CODES = frozenset({
