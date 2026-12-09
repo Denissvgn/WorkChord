@@ -316,7 +316,7 @@ async def test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_ref
     [error] = _detail(ended)["errors"]
     assert (error["loc"], error["type"]) == (["pricing"], "value_error")
     assert "effective_until must not be before effective_date" in error["msg"]
-    assert error["ctx"] == {"error": "effective_until must not be before effective_date"}
+    assert set(error) == {"type", "loc", "msg"}
 
 
 async def test_validation_refusals_carry_the_same_type_loc_and_msg_over_mcp_and_http(mcp_store, operator_key):
@@ -341,7 +341,7 @@ async def test_validation_refusals_carry_the_same_type_loc_and_msg_over_mcp_and_
     assert comparable(mcp_errors, 0) == comparable(http.json()["detail"], 1)
 
 
-def test_a_validation_context_holding_an_exception_is_returned_as_text():
+def test_a_validation_context_holding_an_exception_does_not_reach_the_refusal():
     from pydantic import BaseModel, field_validator
     from pydantic import ValidationError as PydanticValidationError
 
@@ -360,10 +360,7 @@ def test_a_validation_context_holding_an_exception_is_returned_as_text():
     assert isinstance(caught.value.errors(include_url=False)[0]["ctx"]["error"], ValueError)
     payload = json.loads(mcp_server._structured_tool_error(caught.value))
     assert payload["code"] == "agent_validation_error"
-    assert payload["errors"] == [{"type": "value_error", "loc": ["start"], "msg": "Value error, start must not be negative",
-                                  "ctx": {"error": "start must not be negative"}}]
-    assert mcp_server._json_safe_context({"when": timedelta(days=1), "nested": [ValueError("x"), 3]}) == {
-        "when": "1 day, 0:00:00", "nested": ["x", 3]}
+    assert payload["errors"] == [{"type": "value_error", "loc": ["start"], "msg": "Value error, start must not be negative"}]
 
 
 async def test_card_reads_refuse_the_input_http_refuses(mcp_store, operator_key):

@@ -328,28 +328,13 @@ def _reads_as_missing(exc: Exception) -> bool:
     return isinstance(exc, LookupError)
 
 
-def _json_safe_context(value: Any) -> Any:
-    """Return a validation context whose values survive JSON: others (exceptions, dates) become text."""
-    if isinstance(value, dict):
-        return {str(key): _json_safe_context(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple, set, frozenset)):
-        return [_json_safe_context(item) for item in value]
-    if value is None or isinstance(value, (str, int, float, bool)):
-        return value
-    return str(value)
-
-
 def _validation_error_entry(error: Mapping[str, Any]) -> dict[str, Any]:
-    """One refused field: type, location and the reason text REST gives, plus a JSON-safe context when it has one."""
-    entry: dict[str, Any] = {
+    """One refused field: the type, location and reason text REST gives, and nothing else."""
+    return {
         "type": error.get("type", "value_error"),
         "loc": list(error.get("loc", ())),
         "msg": error.get("msg", "Request validation failed"),
     }
-    context = _json_safe_context(error.get("ctx") or {})
-    if context:
-        entry["ctx"] = context
-    return entry
 
 
 def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | None = None) -> str:
