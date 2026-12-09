@@ -2,6 +2,7 @@
 
 import asyncio
 import importlib
+import json
 from datetime import datetime, timedelta
 from decimal import Decimal
 
@@ -9,7 +10,7 @@ import httpx
 import pytest
 import sqlalchemy as sa
 from alembic import command
-from sqlalchemy import create_engine, func, inspect, select
+from sqlalchemy import create_engine, func, inspect, select, update
 
 from app.config import get_settings
 from app.main import app
@@ -89,6 +90,9 @@ async def _store(factory, scenario):
         await db.flush()
         for actor_id in scenario.actors:
             db.add(AgentModelBinding(actor_id=actor_id, model_catalog_id=entry.id, is_default=True))
+        # The scenario's workers hold only tasks:read; the usage report needs a write scope, so give them work:execute.
+        await db.execute(update(AgentActor).where(AgentActor.id.in_(scenario.actors))
+                         .values(scopes=json.dumps(["tasks:read", "work:execute"])))
         await db.commit()
         return operator.id, pm.id, entry.id, local.id
 
@@ -100,6 +104,26 @@ def _measurement(used, *, observed=NOW, resets=RESETS, **extra):
 
 def _worker(scenario, index=0):
     return {"X-Agent-API-Key": scenario.actor_keys[index]}
+
+
+async def test_a_tasks_read_worker_is_refused_the_usage_report_over_rest_with_the_next_step(delivery_store, clock,
+                                                                                            operator_key):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes='["tasks:read"]'))
+        await db.commit()
+    async with _client() as client:
+        refused = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario),
+                                    json=_measurement("40"))
+    assert refused.status_code == 403
+    detail = refused.json()["detail"]
+    assert detail["code"] == "agent_permission_denied"
+    assert "work:execute" in detail["message"] and "planning:write" in detail["message"]
+    assert detail["next_step"]["kind"] == "grant_quota_report_scope"
+    assert detail["next_step"]["authority"] == "workspace_operator"
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(SupplierAccount)) == 0
 
 
 async def _ledger(factory, account_id):

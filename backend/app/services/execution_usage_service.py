@@ -47,6 +47,10 @@ def add_exact(bucket, key, amount):
         bucket[key] += amount
 
 
+EXECUTION_USAGE_WRITE_SCOPES = ("runs:write", "work:execute", "admin")
+EXECUTION_USAGE_READ_SCOPES = ("tasks:read", "runs:write", "work:execute", "planning:read", "admin")
+
+
 class ExecutionUsageService:
     def __init__(self, db):
         self.db = db
@@ -58,7 +62,7 @@ class ExecutionUsageService:
             report=ExecutionUsageWrite.model_validate(row.payload), reported_at=row.reported_at)
 
     async def _run(self, actor, run_id, *, writing=False):
-        scopes = ("runs:write", "work:execute", "admin") if writing else ("tasks:read", "runs:write", "work:execute", "planning:read", "admin")
+        scopes = EXECUTION_USAGE_WRITE_SCOPES if writing else EXECUTION_USAGE_READ_SCOPES
         if not any(actor_has_scope(actor, scope) for scope in scopes):
             raise AgentPermissionError("The actor cannot access execution usage")
         statement = select(AgentRun).where(AgentRun.id == run_id)

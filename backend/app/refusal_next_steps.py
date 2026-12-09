@@ -356,6 +356,26 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "A contributing run or the reviewer has no recorded profile, which a provenance record cannot add. Give the verifier a"
         " profile and assign it again; for runs that never recorded a profile, " + _ACCEPT_AS_OWNER_POLICY[0].lower()
         + _ACCEPT_AS_OWNER_POLICY[1:], _OWNER_ACCEPT_COMMANDS),
+    # A signed-in person, or the trusted-local browser, refused an agent read for want of a workspace role. Their session
+    # is valid, so the refusal is 403 and names whom to ask instead of sending them to sign in again.
+    "ask_for_workspace_role": _step(
+        "ask_for_workspace_role", AUTHORITY_WORKSPACE_OWNER,
+        "Ask a workspace owner to give you a workspace role (the principal_id in the refusal names you); a project role"
+        " alone does not admit you. Then repeat the request.",
+        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+    "ask_for_workspace_admin": _step(
+        "ask_for_workspace_admin", AUTHORITY_WORKSPACE_OWNER,
+        "Ask a workspace owner to give you the owner or operator workspace role (the principal_id in the refusal names"
+        " you); on a trusted-local workspace, confirm admin access with a local admin code under Settings, Access, Admin"
+        " access. Then repeat the request.",
+        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+    # An agent without a usage-report scope cannot record its harness quota; the REST route and the MCP tool refuse alike.
+    "report_quota_scope": _step(
+        "grant_quota_report_scope", AUTHORITY_OPERATOR,
+        "Ask a workspace operator to give this agent a role preset that holds one of the scopes the refusal names"
+        " (work:execute, verification:write, tasks:write, planning:write or admin), or to change its scopes. Then report"
+        " the usage again.",
+        _TEAM_STATUS_COMMANDS),
     "enable_routing_mode": _step(
         "enable_routing_mode", AUTHORITY_DEPLOYMENT_OPERATOR,
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"

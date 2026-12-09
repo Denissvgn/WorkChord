@@ -94,6 +94,36 @@ describe('Team page roster read through the API client', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
+    it('makes no roster read for a signed-in member with a stored agent key, so the session is not taken for expired', async () => {
+        // The member's session is the credential and the stored key is not sent beside it, so the server would refuse the read.
+        setAgentApiKey('stored-agent-key');
+        services.identity.get.mockResolvedValue({ ...managedSession, principal: { id: 1, kind: 'human', display_name: 'Ada' } });
+        const adapter = answerFromServer(401);
+        renderTeam();
+
+        const row = await screen.findByRole('button', { name: 'Open Builder' });
+        const cells = within(row.closest('tr') as HTMLElement);
+        await waitFor(() => expect(cells.getAllByText('Unknown')).toHaveLength(3));
+
+        expect(adapter).not.toHaveBeenCalledWith(expect.objectContaining({ url: '/agent/actors' }));
+        expect(sessionEnded).not.toHaveBeenCalled();
+        expect(screen.queryByText(EXPIRED_TEXT)).not.toBeInTheDocument();
+    });
+
+    it('shows Unknown and keeps the session when the server refuses the roster read with 403 for a missing role', async () => {
+        services.identity.get.mockResolvedValue({ ...managedSession, workspace_role: 'operator', admin: true });
+        const adapter = answerFromServer(403);
+        renderTeam();
+
+        const row = await screen.findByRole('button', { name: 'Open Builder' });
+        await waitFor(() => expect(adapter).toHaveBeenCalledWith(expect.objectContaining({ url: '/agent/actors' })));
+        const cells = within(row.closest('tr') as HTMLElement);
+        await waitFor(() => expect(cells.getAllByText('Unknown')).toHaveLength(3));
+
+        expect(sessionEnded).not.toHaveBeenCalled();
+        expect(screen.queryByText(EXPIRED_TEXT)).not.toBeInTheDocument();
+    });
+
     it('still reports an expired session for a required read', async () => {
         answerFromServer(401);
         renderTeam();

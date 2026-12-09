@@ -43,7 +43,7 @@ from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_supplier_quota import PM, _measurement, _store
 
 NOW = datetime.fromisoformat("2026-12-07T09:00:00+00:00")
-SCOPES = '["runs:write","tasks:read"]'
+SCOPES = '["runs:write","tasks:read","tasks:write"]'
 
 
 @pytest.fixture

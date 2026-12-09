@@ -350,7 +350,7 @@ async def test_parallel_run_starts_of_several_agents_cannot_reserve_beyond_the_t
                  for index in range(2)]
         db.add_all(extra)
         for actor_id in scenario.actors:
-            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read"]'
+            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read","tasks:write"]'
         await db.commit()
         actors = [*scenario.actors, *(actor.id for actor in extra)]
     account_id = await _api_account(factory, actors, charge="25")
@@ -403,7 +403,7 @@ async def test_a_used_up_weekly_window_holds_dispatch_until_its_measured_reset(d
     _, pm_id, _, _ = await _quota_store(factory, scenario)
     async with factory() as db:
         for actor_id in scenario.actors:
-            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read"]'
+            (await db.get(AgentActor, actor_id)).scopes = '["runs:write","tasks:read","tasks:write"]'
         await db.commit()
     worker, other = scenario.actors
     observed = WEEK_NOW
