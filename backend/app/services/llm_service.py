@@ -51,6 +51,72 @@ class LLMCallResult:
         return self.finish_reason == "length"
 
 
+PROVIDER_ERROR_MESSAGE_LIMIT = 500
+_BEARER = re.compile(r"(?i)bearer\s+\S+")
+
+
+class LLMProviderError(Exception):
+    """A provider answered a chat completion with a non-success HTTP status.
+
+    Carries the HTTP status and the provider's own error code, parameter and message (cut to
+    ``PROVIDER_ERROR_MESSAGE_LIMIT`` characters). The API key and any bearer token are removed
+    before the message is stored, so it is safe to log.
+    """
+
+    def __init__(self, status_code: int, code: Optional[str], message: str, param: Optional[str] = None):
+        self.status_code = status_code
+        self.code = code
+        self.param = param
+        self.message = message
+        super().__init__(f"HTTP {status_code} {code or 'error'}: {message}")
+
+    @classmethod
+    def from_response(cls, response: httpx.Response, secret: Optional[str]) -> "LLMProviderError":
+        """Read the provider's error body: ``{"error": {"code", "message", "param"}}`` or plain text."""
+        code = param = None
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        error = body.get("error") if isinstance(body, dict) else None
+        if isinstance(error, dict):
+            code = error.get("code") or error.get("type")
+            param = error.get("param")
+            message = error.get("message")
+        elif isinstance(error, str):
+            message = error
+        else:
+            message = body.get("message") if isinstance(body, dict) else None
+        if not isinstance(message, str) or not message:
+            message = response.text or response.reason_phrase or ""
+
+        def clean(value):
+            if not isinstance(value, str):
+                return None
+            if secret:
+                value = value.replace(secret, "[redacted]")
+            return _BEARER.sub("Bearer [redacted]", value)[:PROVIDER_ERROR_MESSAGE_LIMIT]
+
+        return cls(response.status_code, clean(code), clean(message) or "", clean(param))
+
+    @property
+    def unsupported_temperature(self) -> bool:
+        """Whether the model refused the request because of its temperature setting."""
+        return (self.status_code == 400 and self.code in {"unsupported_value", "unsupported_parameter"}
+                and ("temperature" in (self.param or "") or "temperature" in self.message.lower()))
+
+
+def provider_failure(exc: BaseException, secret: Optional[str] = None) -> str:
+    """Describe a failed provider call for a log line: status, code and message, never credentials."""
+    if isinstance(exc, LLMProviderError):
+        return f"HTTP {exc.status_code}, code {exc.code or 'none'}: {exc.message}"
+    text = str(exc)
+    if secret:
+        text = text.replace(secret, "[redacted]")
+    text = _BEARER.sub("Bearer [redacted]", text)[:PROVIDER_ERROR_MESSAGE_LIMIT]
+    return f"{type(exc).__name__}: {text}" if text else type(exc).__name__
+
+
 class LLMService:
     """Service for LLM-powered features."""
 
@@ -171,10 +237,10 @@ Respond in JSON format:
                     for s in data.get("suggested_subtasks", [])
                 ]
             )
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Task formalization provider failed; using deterministic fallback",
-                exc_info=True,
+                "Task formalization provider failed; using deterministic fallback: %s",
+                provider_failure(exc, self.api_key),
                 extra={"provider": self.provider},
             )
             return self._formalize_fallback(title, description, language)
@@ -246,10 +312,10 @@ Respond with just the improved description text."""
                 improved_description=improved.strip(),
                 language=language,
             )
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Task description improvement provider failed; using original description",
-                exc_info=True,
+                "Task description improvement provider failed; using original description: %s",
+                provider_failure(exc, self.api_key),
                 extra={"provider": self.provider},
             )
             return ImproveDescriptionResponse(
@@ -279,10 +345,10 @@ Respond with just the improved description text."""
             result = await self._call_llm_result(prompt)
             data = self._parse_json_object(result.content)
             return self._normalize_task_ai_response(data, context_pack, result, language)
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Task AI suggestion provider failed; using deterministic fallback",
-                exc_info=True,
+                "Task AI suggestion provider failed; using deterministic fallback: %s",
+                provider_failure(exc, self.api_key),
                 extra={"provider": self.provider},
             )
             return self._task_ai_fallback(
@@ -644,11 +710,11 @@ Context:
                 is_fallback=False,
                 raw_response_json={**data, "_language": language},
             )
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Triage classification provider failed; using deterministic fallback",
+                "Triage classification provider failed; using deterministic fallback: %s",
+                provider_failure(exc, self.api_key),
                 extra={"triage_item_id": triage_item.get("id"), "provider": self.provider},
-                exc_info=True,
             )
             return self._triage_classification_fallback(
                 triage_item=triage_item,
@@ -749,11 +815,11 @@ Context:
                     "Черновик задачи, созданный LLM.",
                 ),
             )
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Triage task-draft provider failed; using deterministic fallback",
+                "Triage task-draft provider failed; using deterministic fallback: %s",
+                provider_failure(exc, self.api_key),
                 extra={"triage_item_id": triage_item.get("id"), "provider": self.provider},
-                exc_info=True,
             )
             return self._triage_task_draft_fallback(
                 triage_item=triage_item,
@@ -1372,12 +1438,12 @@ Context:
                                 "Провайдер остановился из-за ограничения на число выходных токенов; детерминированные детали расписания всё равно включены.",
                             )
                         )
-            except Exception:
+            except Exception as exc:
                 # Provider enhancement is optional; deterministic details remain complete.
                 logger.warning(
-                    "Schedule explanation enhancement failed; using deterministic fallback",
+                    "Schedule explanation enhancement failed; using deterministic fallback: %s",
+                    provider_failure(exc, self.api_key),
                     extra={"decision_count": len(decisions), "provider": self.provider},
-                    exc_info=True,
                 )
 
         return response
@@ -1545,11 +1611,11 @@ Workload issues:
                 content=content,
                 finish_reason=getattr(self, "_last_finish_reason", None),
             )
-        except Exception:
+        except Exception as exc:
             logger.warning(
-                "Schedule explanation provider call failed; preserving deterministic response",
+                "Schedule explanation provider call failed; preserving deterministic response: %s",
+                provider_failure(exc, self.api_key),
                 extra={"provider": self.provider},
-                exc_info=True,
             )
             return None
 
@@ -1559,24 +1625,46 @@ Workload issues:
         self._last_finish_reason = result.finish_reason
         return result.content
 
+    def request_body(self, prompt: str, *, with_temperature: bool = True) -> dict[str, Any]:
+        """Build the chat completion request body from the service settings.
+
+        OpenAI's current models refuse ``max_tokens`` and take ``max_completion_tokens``; the other
+        OpenAI-compatible providers (openrouter, nvidia, custom) keep ``max_tokens``.
+        """
+        body: dict[str, Any] = {"model": self.model, "messages": [{"role": "user", "content": prompt}]}
+        if with_temperature:
+            body["temperature"] = self.temperature
+        limit = "max_completion_tokens" if (self.provider or "openai").lower() == "openai" else "max_tokens"
+        body[limit] = self.max_output_tokens
+        return body
+
     async def _call_llm_result(self, prompt: str) -> LLMCallResult:
-        """Call LLM API and preserve OpenAI-compatible finish metadata."""
+        """Call LLM API and preserve OpenAI-compatible finish metadata.
+
+        A non-success answer raises ``LLMProviderError`` with the provider's own error. A model that
+        refuses a custom temperature is asked once more without it; no other failure is retried.
+        """
         async with httpx.AsyncClient() as client:
-            response = await client.post(
-                self.api_url,
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": self.model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": self.temperature,
-                    "max_tokens": self.max_output_tokens
-                },
-                timeout=30.0
-            )
-            response.raise_for_status()
+            async def post(body):
+                response = await client.post(
+                    self.api_url,
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json"
+                    },
+                    json=body,
+                    timeout=30.0
+                )
+                if not response.is_success:
+                    raise LLMProviderError.from_response(response, self.api_key)
+                return response
+
+            try:
+                response = await post(self.request_body(prompt))
+            except LLMProviderError as exc:
+                if not exc.unsupported_temperature:
+                    raise
+                response = await post(self.request_body(prompt, with_temperature=False))
             data = response.json()
             choice = data["choices"][0]
             return LLMCallResult(
