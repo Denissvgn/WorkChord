@@ -52,6 +52,8 @@ export interface TriageListParams {
     source?: string;
     /** true: open items missing a project, a label or a priority; false: every other item. */
     needsDetails?: boolean;
+    /** Only items holding every label named, compared exactly. */
+    labels?: string[];
     limit?: number;
     offset?: number;
 }

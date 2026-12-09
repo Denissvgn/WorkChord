@@ -37,7 +37,11 @@ Choose an access mode before starting:
   described in [identity setup](identity-and-recovery.md). For the frontend
   below, use the callback `http://localhost:5173/api/auth/callback`.
 - **Isolated local workspace:** explicitly set `WORKCHORD_AUTH_MODE=trusted_local`
-  in `backend/.env`. Settings are readable there; changing them still requires operator credentials.
+  in `backend/.env`. Settings are readable there. Changing them takes either
+  operator credentials or a browser confirmed with a one-time local admin code
+  (from `python -m app.cli.local_admin_code`, entered under Settings, Access,
+  Admin access); see
+  [the admin view](identity-and-recovery.md#account-menu-and-the-admin-view).
 
 Changes from a signed-in browser, and admin changes from a trusted-local browser
 confirmed with a local admin code, must come from an origin listed in
@@ -108,6 +112,20 @@ Wrap assertions on state that an effect changes (a URL, a loaded list) in
 `waitFor` or a `findBy` query. To test an unsaved-changes route blocker, render
 with `renderWithDataRouter` from `src/test/renderWithProviders.tsx`; the
 default `renderWithProviders` uses a memory router, where `useBlocker` does not run.
+
+### Share a file with the frontend tests
+
+Continuous integration runs the frontend tests in a scratch copy that holds
+`frontend/` and a short list of files from elsewhere in the repository. A test
+that reads a file outside `frontend/` (for example
+`resolve(process.cwd(), '../config/x.json')`) passes on your machine and fails
+there unless the file is on that list. To share a file, add its repository
+path to `scripts/ci/shared_frontend_files.json`. The scratch copy step and the
+unit tests read that one list, and
+`python -m unittest scripts.ci.tests.test_frontend_outside_reads` fails when a
+test under `frontend/src` or `frontend/scripts` resolves a path outside
+`frontend/` that is not on it. A read of a whole folder with a computed file
+name is allowed when the folder holds at least one listed file.
 
 ## Integrations and hosting
 
@@ -261,13 +279,21 @@ The team policy gives the generated wiki one writer. Only `main` and
   .venv/bin/llm-wiki knowledge git-check --wiki-dir docs/llm_wiki --base origin/main
   ```
 
-- Refresh the wiki after merges, from a single normal checkout with the
-  canonical `origin`. One refresh covers everything merged since the last one:
+- Refresh the wiki after each merge to `main`, from a single normal checkout
+  with the canonical `origin`. A refresh covers everything merged since the
+  last one, so refreshing after every merge usually keeps it under llm-wiki's
+  safety limit:
 
   ```bash
   git switch -C llm-wiki/refresh origin/main
   .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
   ```
+
+  The tool refuses a sync that affects more than 50 source files (it counts new,
+  changed, removed and moved files) and reports the file counts. llm-wiki 6.2.0
+  has no option to change this limit.
+  Do not add `--force` yourself: show the owner the reported file counts and run
+  a forced sync only after the owner approves it, each time.
 
   Review the written pages, then stage the wiki directory, run
   `knowledge git-check --staged`, and deliver it as its own pull request.

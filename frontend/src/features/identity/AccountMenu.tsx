@@ -90,6 +90,9 @@ export const IdentityBadge = () => {
         ? t('identity.editingByRole')
         : (signedInPerson ? t('identity.editingFollowsRole') : t('identity.editingNote'));
 
+    // The admin view state in words, as the indicator in the bar says it, for anyone who cannot hover it.
+    const adminViewState = t(agentReadOnly ? 'adminView.agentSession.indicator' : hasAdminAccess ? 'adminView.indicator.on' : 'adminView.indicator.off');
+
     const performSignOut = () => { void context.signOut(); };
 
     const panel = open && <div
@@ -155,6 +158,7 @@ export const IdentityBadge = () => {
                         onClick={() => { close(false); void requestStepUp({ kind: 'local_code' }); }}>{t('identity.unlock')}</Button>}
                     {unlockPath === 'sign_in' && <a className="underline" href={signInAgainUrl()}>{t('adminView.signInAction')}</a>}
                 </div>
+                <p className="font-medium" data-testid="account-admin-view-state">{adminViewState}</p>
                 <p className="text-xs text-content-secondary">{editingNote}</p>
                 {signedInPerson && <Link className="text-xs underline" to="/team" onClick={() => close(false)}>
                     {t('identity.manageInTeam', { team: t('nav.team') })}

@@ -92,6 +92,13 @@ async def list_triage_items(
             "false: every other item. Combines with the other filters before limit and offset."
         ),
     ),
+    labels: Annotated[Optional[list[str]], Query(
+        alias="label",
+        description=(
+            "Only items holding this label, compared exactly; repeat for several, and an item must hold all of them. "
+            "Combines with the other filters before limit and offset."
+        ),
+    )] = None,
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
 ):
@@ -102,6 +109,7 @@ async def list_triage_items(
         q=q,
         source=source,
         needs_details=needs_details,
+        labels=labels,
         limit=limit,
         offset=offset,
     )

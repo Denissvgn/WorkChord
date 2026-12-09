@@ -404,7 +404,14 @@ async def test_the_operator_admin_key_submits_and_approves_and_is_recorded_as_th
     operator_headers = {"X-Admin-API-Key": "calibration-operator-key"}
     try:
         anonymous = await client.post(CONTRACTS, headers=_command("anonymous"), json={"key": "default", **_terms()})
-        assert anonymous.status_code == 401
+        if auth_mode == "managed":
+            assert anonymous.status_code == 401, anonymous.text
+        else:
+            # Without a credential the trusted-local caller is the local browser, whose session is valid.
+            assert anonymous.status_code == 403, anonymous.text
+            detail = anonymous.json()["detail"]
+            assert detail["code"] == "workspace_role_required"
+            assert detail["next_step"]["kind"] == "ask_for_workspace_admin"
         submitted = await client.post(
             CONTRACTS, headers={**operator_headers, **_command(f"submit-{auth_mode}")}, json={"key": "default", **_terms()}
         )

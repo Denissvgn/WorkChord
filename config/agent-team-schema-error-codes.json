@@ -1,0 +1,27 @@
+{
+  "codes": [
+    "binding_keys_too_long",
+    "binding_keys_unstable",
+    "controller_not_pm",
+    "default_binding_undeclared",
+    "entries_not_unique",
+    "manifest_too_large",
+    "reference_has_secret_query",
+    "reference_has_user_information",
+    "reference_not_bounded",
+    "role_rule_violated",
+    "secret_field_forbidden",
+    "server_feature_invalid",
+    "server_url_not_absolute",
+    "team_values_not_unique",
+    "too_many_members",
+    "tool_tag_keys_unstable",
+    "tool_tags_binding_undeclared",
+    "tool_tags_not_unique",
+    "tool_tags_too_many",
+    "tool_tags_unstable",
+    "verifiers_wrong_role",
+    "workers_below_minimum",
+    "workers_wrong_role"
+  ]
+}

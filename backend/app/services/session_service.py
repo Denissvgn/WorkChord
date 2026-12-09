@@ -5,8 +5,10 @@ from app.commands import commit_or_flush
 from datetime import timedelta
 import hashlib
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
+import logging
 import re
 import secrets
+import threading
 from typing import Annotated, Optional
 
 from fastapi import Depends, Request, Response
@@ -23,6 +25,18 @@ from app.utils.time import as_utc, utc_now
 
 
 _SESSION_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43,128}$")
+
+logger = logging.getLogger(__name__)
+
+UNTRUSTED_PROXY_WARNING_CODE = "untrusted_forwarding_proxy"
+UNTRUSTED_PROXY_WARNING = (
+    "Requests reach the backend from a private-network proxy that is not listed in "
+    "TRUSTED_PROXY_IPS and that sends X-Forwarded-For, so the proxy's address is recorded "
+    "for every client. Add that proxy's address or network to TRUSTED_PROXY_IPS."
+)
+# Set once per process; never holds an address or a header value.
+_untrusted_proxy_seen = threading.Event()
+_untrusted_proxy_lock = threading.Lock()
 
 
 def _token_digest(token: str) -> str:
@@ -55,6 +69,30 @@ def _parse_address(value: str) -> IPv4Address | IPv6Address | None:
     return address
 
 
+def _note_untrusted_proxy() -> None:
+    """Remember, and log once per process, that a forwarding proxy is not trusted."""
+    if _untrusted_proxy_seen.is_set():
+        return
+    with _untrusted_proxy_lock:
+        if _untrusted_proxy_seen.is_set():
+            return
+        _untrusted_proxy_seen.set()
+    logger.warning(UNTRUSTED_PROXY_WARNING)
+
+
+def untrusted_proxy_warnings() -> list[dict[str, str]]:
+    """Warnings for the detailed readiness answer; empty until such a request arrives."""
+    if not _untrusted_proxy_seen.is_set():
+        return []
+    return [{"code": UNTRUSTED_PROXY_WARNING_CODE, "message": UNTRUSTED_PROXY_WARNING}]
+
+
+def reset_untrusted_proxy_warning() -> None:
+    """Forget the warning; for tests that run several requests in one process."""
+    with _untrusted_proxy_lock:
+        _untrusted_proxy_seen.clear()
+
+
 async def get_client_ip(request: Request) -> str:
     """Return the client address, reading forwarding headers only from trusted proxies.
 
@@ -72,6 +110,8 @@ async def get_client_ip(request: Request) -> str:
 
     peer = _parse_address(direct_ip)
     if peer is None or not trusted(peer):
+        if peer is not None and peer.is_private and request.headers.get("X-Forwarded-For", "").strip():
+            _note_untrusted_proxy()
         return direct_ip
 
     entries = [

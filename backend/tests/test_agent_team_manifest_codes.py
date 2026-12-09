@@ -77,3 +77,56 @@ def test_listed_codes_match_the_codes_the_setup_service_emits() -> None:
         "config/agent-team-manifest-codes.json must list exactly the codes the setup modules emit; "
         "add the code there and translate it in the Team page text"
     )
+
+
+# The manifest rules that carry a stable code in the 422 detail, so the setup page can word them in its language.
+SCHEMA_ERROR_CODE_LIST = Path(__file__).resolve().parents[2] / "config" / "agent-team-schema-error-codes.json"
+
+
+def test_listed_schema_error_codes_match_the_rules_the_manifest_schema_raises() -> None:
+    listed = json.loads(SCHEMA_ERROR_CODE_LIST.read_text(encoding="utf-8"))["codes"]
+    tree = ast.parse(Path(schema.__file__).read_text(encoding="utf-8"))
+    raised = {
+        node.args[0].value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and getattr(node.func, "id", "") == "ManifestRuleError"
+        and node.args
+        and isinstance(node.args[0], ast.Constant)
+    }
+    assert listed == sorted(listed)
+    assert set(listed) == raised, (
+        "config/agent-team-schema-error-codes.json must list exactly the codes the manifest schema raises; "
+        "add the code there and translate it in the Team page text"
+    )
+
+
+def _duplicate_credential_detail() -> list[dict]:
+    import asyncio
+    import json as _json
+    from copy import deepcopy
+
+    from fastapi.exceptions import RequestValidationError
+    from pydantic import ValidationError
+
+    from app.main import redact_request_validation_input
+    from app.schemas.agent_team_setup import AgentTeamMaster
+    from tests.test_agent_team_setup import example_payload
+
+    payload = deepcopy(example_payload())
+    payload["workers"][0]["credential_ref"] = payload["controller"]["credential_ref"]
+    try:
+        AgentTeamMaster.model_validate(payload)
+    except ValidationError as exc:
+        response = asyncio.run(redact_request_validation_input(None, RequestValidationError(exc.errors())))  # type: ignore[arg-type]
+        return _json.loads(response.body)["detail"]
+    raise AssertionError("the duplicate credential_ref was accepted")
+
+
+def test_the_duplicate_credential_reference_response_keeps_its_stable_code_beside_the_english_message() -> None:
+    (item,) = _duplicate_credential_detail()
+    assert item["code"] == "team_values_not_unique"
+    assert item["params"] == {"field": "credential_ref"}
+    # Existing clients read type, loc and msg as before.
+    assert item["type"] == "value_error"
+    assert item["msg"] == "Value error, Agent-team credential_ref values must be unique"

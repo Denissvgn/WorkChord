@@ -15,8 +15,12 @@ export const ganttService = {
         return response.data;
     },
 
-    schedule: async (iterationId: number, expectedRevision?: number, expectedPlanningRevision?: number) => {
-        const response = await api.post<ScheduleResult>(`/iterations/${iterationId}/schedule`, { expected_revision: expectedRevision, expected_planning_revision: expectedPlanningRevision });
+    /** Applies the schedule; a rebaseline reason (at least 8 characters) lets committed tasks take their new dates. */
+    schedule: async (iterationId: number, expectedRevision?: number, expectedPlanningRevision?: number, rebaselineReason?: string) => {
+        const response = await api.post<ScheduleResult>(`/iterations/${iterationId}/schedule`, {
+            expected_revision: expectedRevision, expected_planning_revision: expectedPlanningRevision,
+            ...(rebaselineReason ? { rebaseline_reason: rebaselineReason } : {}),
+        });
         return response.data;
     },
 

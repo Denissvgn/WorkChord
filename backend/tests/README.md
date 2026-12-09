@@ -84,8 +84,10 @@ async def test_viewer_cannot_edit(client):
 The helper bypasses credential parsing: keys, cookies and bearer tokens are not
 read, and the roles are the ones passed, not the memberships in the database.
 Requests without the header still reach the real resolver, so tests of
-credential handling keep sending real credentials. The module docstring lists
-exactly what is bypassed and what still runs.
+credential handling keep sending real credentials. A route that authenticates
+an agent key in a dependency needs a real key: `mint_agent_key(db, actor_id)`
+stores one for an existing actor and `as_authority(..., agent_key=key)` sends
+it. The module docstring lists exactly what is bypassed and what still runs.
 
 Psycopg is a packaged runtime dependency. CI pins PostgreSQL 18.4 by digest,
 runs both dialect lanes, and validates the installed wheel outside the source

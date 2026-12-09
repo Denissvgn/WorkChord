@@ -29,7 +29,7 @@ under the account lock and inside the caller's transaction.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal, localcontext
 from typing import Any, Optional
 
@@ -112,8 +112,17 @@ async def linked_model_card(db, catalog_entry_id: Optional[int]) -> tuple[Option
     return cards[0], None
 
 
-def card_estimate(card, quantities: dict[str, Optional[Decimal]], currency: str) -> tuple[Optional[Decimal], Optional[dict], Optional[str]]:
-    """Σ canonical token quantities × the card's list price per million, in the card's currency."""
+def card_estimate(card, quantities: dict[str, Optional[Decimal]], currency: str,
+                  started_on: Optional[date] = None) -> tuple[Optional[Decimal], Optional[dict], Optional[str]]:
+    """Σ canonical token quantities × the card's list price per million, in the card's currency.
+
+    A run that started after the price's last day (``price_effective_until``) is not priced by the
+    card: the reason is ``card_price_expired``. A run on that day or earlier, or a price with no end
+    date, is priced as usual.
+    """
+    until = getattr(card, "price_effective_until", None)
+    if until is not None and started_on is not None and started_on > until:
+        return None, None, "card_price_expired"
     if card.price_currency != currency:
         return None, None, "card_currency_mismatch"
     rates: dict[str, Optional[Decimal]] = {
@@ -143,6 +152,7 @@ def card_estimate(card, quantities: dict[str, Optional[Decimal]], currency: str)
     snapshot = {"source": "model_card", "card_id": card.id, "card_key": card.key,
                 "card_revision": getattr(card, "revision", None), "currency": card.price_currency,
                 "price_effective_date": str(card.price_effective_date) if getattr(card, "price_effective_date", None) else None,
+                "price_effective_until": str(until) if until else None,
                 "per_million": {name: rates[name] for name in CANONICAL_TOKENS},
                 "cache_write_price": cache_write_basis, "quantities": present, "price_cliffs_applied": False}
     return total, snapshot, None
@@ -323,8 +333,12 @@ class SupplierRunService:
         charge.estimate_open = False
         charge.revision += 1
 
-    async def convert(self, account: SupplierAccount, report, catalog_entry_id: Optional[int]) -> Conversion:
-        """D5 order: reported cost in the account currency, the linked card's list prices, the report's pricing basis."""
+    async def convert(self, account: SupplierAccount, report, catalog_entry_id: Optional[int],
+                      started_on: Optional[date] = None) -> Conversion:
+        """Reported cost in the account currency, then the linked card's list prices, then the report's pricing basis.
+
+        ``started_on`` is the run's start date: a card price that ended before it is not used.
+        """
         from app.services.execution_usage_service import estimate_cost
 
         reasons: list[str] = []
@@ -334,7 +348,7 @@ class SupplierRunService:
             reasons.append("reported_cost_currency_mismatch")
         card, why = await linked_model_card(self.db, catalog_entry_id)
         if card is not None:
-            amount, snapshot, why = card_estimate(card, report.quantities, account.currency)
+            amount, snapshot, why = card_estimate(card, report.quantities, account.currency, started_on)
             if amount is not None:
                 return self._bounded(Conversion(amount, "card_estimate", True, snapshot, reasons))
         reasons.append(why)
@@ -450,7 +464,8 @@ class SupplierRunService:
             target, basis, estimate, flag, conversion = ZERO, "simulated", False, "none", Conversion(ZERO)
         else:
             conversion = Conversion(None, reasons=["coverage_unavailable"]) if report.coverage == "unavailable" \
-                else await self.convert(account, report, charge.catalog_entry_id)
+                else await self.convert(account, report, charge.catalog_entry_id,
+                                        as_utc(run.started_at).date() if run.started_at else None)
             details["conversion_reasons"] = [reason for reason in conversion.reasons if reason]
             if conversion.amount is None:
                 target, basis, estimate = charge.expected_amount, "provisional", True

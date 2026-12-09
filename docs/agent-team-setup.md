@@ -99,8 +99,8 @@ can change more than one member at once.
 Start from
 [`config/examples/agent-team-master.json`](../config/examples/agent-team-master.json).
 Replace deployment-specific URLs, runtime references, and model catalog keys.
-The JSON Schema is generated at
-`docs/contracts/agent-team-master-v1.schema.json`.
+The JSON Schema is not committed; generate it on demand with
+`.venv/bin/python scripts/generate_agent_team_contract.py --output <path>`.
 
 ### Start from the current team or a template
 
@@ -521,8 +521,9 @@ credential values; runtime references are read through the topology read above:
   > /secure/operator/agent-team-setup-report.json
 ```
 
-The report conforms to `agent-team-setup-report-v1`; its generated JSON Schema
-is `docs/contracts/agent-team-setup-report-v1.schema.json`. Use `status` when an
+The report conforms to `agent-team-setup-report-v1`; generate its JSON Schema on
+demand with `.venv/bin/python scripts/generate_agent_team_report_contract.py --output <path>`.
+Use `status` when an
 authorized operator needs the per-member reconciliation and runtime-handoff
 view. Neither projection claims task-contextual availability.
 
@@ -560,6 +561,20 @@ or trusted-local workspace and on a managed one.
      -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" -H "Content-Type: application/json" \
      -H "X-Command-Reason: Let the agent check admin screens" \
      -d '{"scopes": ["planning:read", "admin:read"]}'
+   ```
+
+   `X-Command-Reason` takes plain text in Latin-1 only, because that is all a
+   header value can carry. Send a reason in another script, for example
+   Russian, as `utf-8''` followed by its UTF-8 bytes percent-encoded; the
+   server decodes it and stores the reason as written. A reason, plain or
+   decoded, must be a single line of printable text: a broken encoding, or a
+   reason with a control character, a line break or a bidirectional control,
+   is refused with `command_reason_malformed`:
+
+   ```bash
+   REASON=$(python3 -c "import sys, urllib.parse; print(\"utf-8''\" + urllib.parse.quote(sys.argv[1], safe=\"!#\$&+^\`|\"))" \
+     "Дать агенту проверить экраны администратора")
+   curl ... -H "X-Command-Reason: $REASON" ...
    ```
 
 2. The agent exchanges its key for a read-only browser session:

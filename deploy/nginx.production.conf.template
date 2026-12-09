@@ -1,3 +1,9 @@
+# The access log records the path without its query string, and the error log
+# keeps only critical messages: nginx quotes the whole request line, query
+# included, in an error message (for example when the upstream is down), and
+# sign-in requests carry state and one-time codes in the query.
+error_log /dev/stderr crit;
+
 log_format workchord_attempt escape=json
     '{"timestamp":"$time_iso8601","request_id":"$request_id",'
     '"method":"$request_method","path":"$uri","status":$status,'

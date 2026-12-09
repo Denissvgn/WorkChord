@@ -32,6 +32,9 @@ class CommandState:
     evidence_returns: set[tuple[int, int]] = field(default_factory=set)
     # Tasks whose status this command moves into or out of postponed under manage authority.
     postponement_transitions: set[int] = field(default_factory=set)
+    # Tasks this command reopens after the reopen action's manage check allowed it: their move from
+    # closed or canceled back to work is a planning decision, authorized as manage for this command only.
+    reopened_tasks: set[int] = field(default_factory=set)
     # The routing check each task's assignee or routing change met in this command, for its response.
     routing_checks: dict[int, Any] = field(default_factory=dict)
     planning_revision: int | None = None

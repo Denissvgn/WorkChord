@@ -1468,6 +1468,51 @@
         "title": "CascadeUpdateInfo",
         "type": "object"
       },
+      "CodedRefusal": {
+        "description": "A review or acceptance refused for one specific cause, with the catalogue's next step when it has one.",
+        "properties": {
+          "code": {
+            "description": "Stable refusal code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "Why the command was refused.",
+            "title": "Message",
+            "type": "string"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefusalNextStep"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What may be done about it; absent when the code has none."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CodedRefusal",
+        "type": "object"
+      },
+      "CodedRefusalResponse": {
+        "description": "The error body of a coded refusal.",
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/CodedRefusal"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "CodedRefusalResponse",
+        "type": "object"
+      },
       "ContextTier": {
         "description": "Closed context-capacity tiers ordered by increasing capacity.",
         "enum": [
@@ -16301,15 +16346,26 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "The task changed since it was read, or a prerequisite is not closed."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedRefusalResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  ],
+                  "title": "Response 422 Owner Accept Task Api Tasks  Task Id  Owner Acceptance Post"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Refused with a code and its next step, or the request does not validate."
           }
         },
         "summary": "Owner Accept Task",
@@ -16406,15 +16462,26 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "The task changed since it was read, or a prerequisite is not closed."
+          },
           "422": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedRefusalResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HTTPValidationError"
+                    }
+                  ],
+                  "title": "Response 422 Review Task Api Tasks  Task Id  Review Post"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Refused with a code and its next step, or the request does not validate."
           }
         },
         "summary": "Review Task",

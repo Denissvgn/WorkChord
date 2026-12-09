@@ -206,6 +206,40 @@ def test_compose_runs_the_retention_loop_against_both_volumes() -> None:
     assert "wal-archive-retention" not in server["services"]
 
 
+ACCEPTANCE_SCRIPT = REPOSITORY_ROOT / "scripts/server/accept_self_hosted.sh"
+ACCEPTANCE_RUNBOOK = REPOSITORY_ROOT / "docs/runbooks/self-hosted-server-acceptance.md"
+RUNNING_CHECK = "compose ps --status running --services | grep -qx 'wal-archive-retention'"
+
+
+def _compose_up_lines(script: str) -> list[str]:
+    joined = script.replace("\\\n", " ")
+    return [line.split() for line in joined.splitlines() if line.strip().startswith("compose up ")]
+
+
+def _retention_started_and_checked(script: str) -> bool:
+    up_lines = _compose_up_lines(script)
+    if not any("wal-archive-retention" in words for words in up_lines):
+        return False
+    lines = script.replace("\\\n", " ").splitlines()
+    final_up = max(index for index, line in enumerate(lines) if line.strip().startswith("compose up "))
+    check = next((index for index, line in enumerate(lines) if RUNNING_CHECK in line), -1)
+    if check <= final_up:
+        return False
+    failure = "\n".join(lines[check : check + 5])
+    return "wal-archive-retention" in failure and "exit 1" in failure and ">&2" in failure
+
+
+def test_self_hosted_acceptance_starts_and_verifies_the_retention_service() -> None:
+    script = ACCEPTANCE_SCRIPT.read_text()
+    assert _retention_started_and_checked(script)
+    # Dropping the service from the compose up line, or the running check, is caught.
+    without_start = script.replace("postgres wal-archive-retention openbao", "postgres openbao")
+    assert without_start != script and not _retention_started_and_checked(without_start)
+    without_check = script.replace(RUNNING_CHECK, "true")
+    assert without_check != script and not _retention_started_and_checked(without_check)
+    assert "`wal-archive-retention`" in ACCEPTANCE_RUNBOOK.read_text()
+
+
 def _docker(*arguments: str, check: bool = True, **kwargs):
     return subprocess.run(
         ["docker", *arguments], capture_output=True, text=True, check=check, **kwargs

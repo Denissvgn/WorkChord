@@ -18,6 +18,7 @@ from app.services.identity_service import IdentityService
 from app.services.session_service import _get_session_by_token
 from app.security import admin_api_key_is_valid, same_secret
 from app.settings_read import READABLE_SETTINGS_PATHS, settings_reader
+from app.utils.command_reason import MalformedCommandReason, decode_command_reason
 
 
 PUBLIC_PATHS = {"/health", "/health/live", "/health/ready", "/.well-known/workchord-build.json", "/openapi.json", "/docs", "/redoc", "/docs/oauth2-redirect"}
@@ -364,6 +365,10 @@ async def resolve_http_identity(request, db):
             contexts.append(replace(context, read_only=True) if session.read_only else context)
         if local_observer is not None:
             contexts.append(Authority(None, "local", session_id=local_observer.id, local=True, read_only=True))
+        if contexts and cookie_session is not None and cookie_session.principal_id is None and cookie_session.read_only:
+            # A read-only browser session without a person counts as an observer credential when another credential
+            # travels with it, so the request is refused below instead of writing with the other credential.
+            contexts.append(Authority(None, "local", session_id=cookie_session.id, local=True, read_only=True))
     if len(contexts) > 1 and any(ctx.read_only for ctx in contexts):
         raise AuthorityError("conflicting_credentials", "Send an observer credential on its own.", 401)
     identities = {ctx.principal_id for ctx in contexts}
@@ -390,6 +395,13 @@ async def resolve_http_identity(request, db):
                               elevated_until=cookie_session.elevated_until if confirmed else None)
     if authority is not None:
         reason = request.headers.get("X-Command-Reason")
+        if reason:
+            try:
+                reason = decode_command_reason(reason)
+            except MalformedCommandReason as exc:
+                raise AuthorityError(
+                    "command_reason_malformed",
+                    f"X-Command-Reason cannot be used: {exc}.", 400) from exc
         authority = replace(authority, reason=reason[:2000] if reason else None,
             review_override=request.headers.get("X-Review-Override") == "true",
             correlation_id=request.headers.get("X-Correlation-ID", authority.correlation_id)[:128])

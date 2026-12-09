@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
@@ -7,7 +7,7 @@ import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { TaskWorkPanel } from './TaskWorkPanel';
 import { memberIdentity } from '../../test/identityFixtures';
 
-const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), reviews: vi.fn().mockResolvedValue([]), approvals: vi.fn().mockResolvedValue({ task_id: 42, approval_gate: false, approvals: [], waiting_on: [], advisory: true }), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) }));
+const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 
@@ -128,8 +128,21 @@ describe('criterion progress saves', () => {
         expect(screen.getByText(/This progress draft belongs to an older version/)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Save progress' })).toBeDisabled();
     });
+    it('shows the final state of each criterion of a closed accepted task instead of editable pending progress', () => {
+        const closed = { ...task, status: 'closed', accepted_at: '2026-11-22T10:00:00Z', is_accepted: true,
+            brief: { ...task.brief!, acceptance_criteria: [...task.brief!.acceptance_criteria, { id: 'second', revision: 1, text: 'Write it down', verification: '' }] },
+            progress: { criteria: [{ criterion_id: 'criterion', criterion_revision: 1, state: 'completed', evidence: 'Observed directly' }], artifacts: [], brief_revision: 1, artifact_revision: 0 },
+        } as Task;
+        renderWithProviders(<TaskWorkPanel task={closed} disabled={false} draftKey={null}
+            onNavigate={onNavigate} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />);
+        const progress = screen.getByRole('region', { name: 'Criterion progress' });
+        const rows = within(progress).getAllByRole('listitem');
+        expect(rows[0]).toHaveTextContent('MetInspect the resultEvidence: Observed directly');
+        expect(rows[1]).toHaveTextContent('Accepted without per-criterion evidenceWrite it down');
+        expect(screen.queryByRole('combobox', { name: 'Inspect the result' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Save progress' })).not.toBeInTheDocument();
+    });
 });
-
 
 it('keeps the initial aggregate map through a failed uncommit and explicit current comparison', async () => {
     sessionStorage.clear();

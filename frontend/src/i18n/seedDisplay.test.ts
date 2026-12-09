@@ -2,17 +2,20 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { changeAppLanguage } from './i18n';
-import { labelDisplay, labelGroupDisplay, templateBaselines, templateDisplay } from './seedDisplay';
+import {
+    githubRuleBaselines, labelBaselines, labelDisplay, labelGroupBaselines, labelGroupDisplay, savedViewBaselines, templateBaselines, templateDisplay,
+} from './seedDisplay';
 import { englishResources } from './resources.en';
 import { russianResources } from './resources.ru';
 import type { LabelGroupBrief } from '../types/label';
 import type { WorkTemplate } from '../types/template';
 
-// Latin words that may stay in Russian template text: API and PR are product terms.
-const LATIN_WORD_ALLOW_LIST = new Set(['API', 'PR']);
+// Latin words that may stay in Russian seed text: API, PR and GitHub are product terms.
+const LATIN_WORD_ALLOW_LIST = new Set(['API', 'PR', 'GitHub']);
 
+// Placeholders in braces, such as {github_event_type}, are filled in by the server and are not wording.
 const latinWordsIn = (text: string): string[] => (
-    (text.match(/[A-Za-z]+/g) ?? []).filter(word => !LATIN_WORD_ALLOW_LIST.has(word))
+    (text.replace(/\{[^{}]*\}/g, '').match(/[A-Za-z]+/g) ?? []).filter(word => !LATIN_WORD_ALLOW_LIST.has(word))
 );
 
 type SeedTemplateText = Pick<WorkTemplate, 'name' | 'description' | 'default_title' | 'default_description' | 'default_checklist'>;
@@ -39,13 +42,14 @@ const backendTemplateSeeds = (): Record<string, SeedTemplateText> => {
     return seeds;
 };
 
-const russianTemplateStrings = (): Array<[string, string]> => (
-    Object.entries(russianResources.translation.seedDisplay.templates).flatMap(([key, template]) => (
-        Object.values(template).flatMap(value => (
-            (Array.isArray(value) ? value : [value]).map(text => [key, text] as [string, string])
-        ))
-    ))
-);
+// Every string of every seed display group (templates, label groups, labels, saved views, GitHub rules).
+const seedStrings = (group: unknown, path = 'seedDisplay'): Array<[string, string]> => {
+    if (typeof group === 'string') return [[path, group]];
+    if (Array.isArray(group)) return group.flatMap((value, index) => seedStrings(value, `${path}[${index}]`));
+    if (group && typeof group === 'object') return Object.entries(group).flatMap(([key, value]) => seedStrings(value, `${path}.${key}`));
+    return [];
+};
+const russianSeedStrings = () => seedStrings(russianResources.translation.seedDisplay);
 
 // A label carries only the brief group (id, key, name, colour, active); the full group record is not on it.
 const embeddedGroup = (key: string, name: string): LabelGroupBrief => ({ id: 1, key, name, color: '#2563eb', is_active: true });
@@ -137,16 +141,33 @@ describe('seeded task template text', () => {
         ]);
     });
 
-    it('uses no Latin words in Russian template text outside the allow-list', () => {
-        const flagged = russianTemplateStrings()
-            .flatMap(([key, text]) => latinWordsIn(text).map(word => `${key}: ${word}`));
+    it('walks all five seed display groups', () => {
+        const groups = Object.keys(russianResources.translation.seedDisplay);
+        expect([...groups].sort()).toEqual(['githubRules', 'labelGroups', 'labels', 'savedViews', 'templates']);
+        for (const group of groups) {
+            expect(russianSeedStrings().some(([path]) => path.startsWith(`seedDisplay.${group}.`)), group).toBe(true);
+        }
+    });
+
+    it('uses no Latin words in Russian seed text outside the allow-list and placeholders', () => {
+        const flagged = russianSeedStrings().flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
 
         expect(flagged).toEqual([]);
     });
 
-    it('flags a Latin word in Russian template text', () => {
+    it('flags a Latin word in Russian seed text', () => {
         expect(latinWordsIn('Реализовать feature')).toEqual(['feature']);
         expect(latinWordsIn('Проверьте API и PR')).toEqual([]);
+        expect(latinWordsIn('Автоматизация GitHub: {github_event_type} для {repo} PR #{pr_number}')).toEqual([]);
+    });
+
+    it('flags a Latin word added to a label group description', () => {
+        const changed = structuredClone(russianResources.translation.seedDisplay) as { labelGroups: Record<string, { description: string }> };
+        changed.labelGroups.group_area.description = 'Метки product или инженерной области.';
+
+        const flagged = seedStrings(changed).flatMap(([path, text]) => latinWordsIn(text).map(word => `${path}: ${word}`));
+
+        expect(flagged).toEqual(['seedDisplay.labelGroups.group_area.description: product']);
     });
 
     it('shows the Russian name, description and checklist for a seeded template', async () => {
@@ -164,5 +185,151 @@ describe('seeded task template text', () => {
         expect(display.name).toBe('Ошибка');
         expect(display.default_title).toBe('Исправить ошибку');
         expect(display.default_checklist).toEqual(['Воспроизвести', 'Исправить', 'Проверить']);
+    });
+});
+
+// The seed tables of the other groups are read from the backend source in the same way as the templates: the
+// source text is cut at the table's start and end markers and each entry's quoted fields are matched.
+const backendTable = (source: string, start: string, end: string) => {
+    const from = source.indexOf(start);
+    const to = source.indexOf(end, from);
+    expect(from, `${start} is missing from the backend source`).toBeGreaterThanOrEqual(0);
+    expect(to, `${end} is missing from the backend source`).toBeGreaterThan(from);
+    return source.slice(from, to);
+};
+const quoted = (chunk: string, field: string) => chunk.match(new RegExp(`"${field}": "([^"]*)"`))?.[1] ?? '';
+
+const backendLabelSeeds = () => {
+    const table = backendTable(
+        readFileSync(resolve(process.cwd(), '../backend/app/services/label_service.py'), 'utf8'),
+        'DEFAULT_LABEL_GROUP_DEFINITIONS', 'CAPABILITY_LABEL_DESCRIPTIONS');
+    const groups: Record<string, { name: string; description: string }> = {};
+    const labels: Record<string, string> = {};
+    for (const chunk of table.split('"seed_key": "').slice(1)) {
+        const key = chunk.match(/^([^"]+)"/)?.[1] ?? '';
+        groups[key] = { name: quoted(chunk, 'name'), description: quoted(chunk, 'description') };
+        for (const [, slug, name] of chunk.matchAll(/\(\s*"([^"]+)",\s*"([^"]+)",\s*"#[0-9a-fA-F]+"\s*\)/g)) {
+            labels[`label_${slug.replace(':', '_')}`] = name;
+        }
+    }
+    return { groups, labels };
+};
+
+const backendSavedViewSeeds = () => {
+    const table = backendTable(
+        readFileSync(resolve(process.cwd(), '../backend/app/services/saved_view_service.py'), 'utf8'),
+        'DEFAULT_SAVED_VIEW_DEFINITIONS', 'DASHBOARD_CARD_SEED_ORDER');
+    const views: Record<string, { name: string; description: string }> = {};
+    for (const chunk of table.split('"seed_key": "').slice(1)) {
+        views[chunk.match(/^([^"]+)"/)?.[1] ?? ''] = { name: quoted(chunk, 'name'), description: quoted(chunk, 'description') };
+    }
+    return views;
+};
+
+const backendGithubRuleSeeds = () => {
+    const source = readFileSync(resolve(process.cwd(), '../backend/app/services/github_status_automation_service.py'), 'utf8');
+    const reason = source.match(/DEFAULT_REASON_TEMPLATE = \(\s*"([^"]*)"/)?.[1] ?? '';
+    const field = (chunk: string, name: string) => chunk.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? '';
+    return backendTable(source, 'DEFAULT_GITHUB_STATUS_AUTOMATION_RULES = [', 'DEFAULT_GITHUB_STATUS_AUTOMATION_RULE_TUPLES')
+        .split('GitHubStatusAutomationRuleCreate(').slice(1).map(chunk => ({
+            name: field(chunk, 'name'), description: field(chunk, 'description'), github_event_type: field(chunk, 'github_event_type'),
+            from_status: field(chunk, 'from_status'), target_status: field(chunk, 'target_status'),
+            reason_template: chunk.includes('reason_template=DEFAULT_REASON_TEMPLATE') ? reason : field(chunk, 'reason_template'),
+        }));
+};
+
+// The bundle keys use underscores where the API writes a hyphen in a seed key.
+const bundleKey = (seedKey: string) => seedKey.replace(/-/g, '_');
+const seededLabels = () => Object.fromEntries(Object.entries(backendLabelSeeds().labels).map(([key, name]) => [bundleKey(key), name]));
+const english = englishResources.translation.seedDisplay;
+const russian = russianResources.translation.seedDisplay;
+
+describe('seeded label group text', () => {
+    it('keeps each baseline equal to the backend seed', () => {
+        expect(Object.keys(backendLabelSeeds().groups)).toHaveLength(5);
+        expect(labelGroupBaselines).toEqual(backendLabelSeeds().groups);
+    });
+
+    it('keeps the English resource equal to the backend seed', () => {
+        expect(english.labelGroups).toEqual(backendLabelSeeds().groups);
+    });
+
+    it('has a Russian entry with a name and a description for every seeded group', () => {
+        for (const key of Object.keys(backendLabelSeeds().groups)) {
+            const entry = (russian.labelGroups as Record<string, { name?: string; description?: string } | undefined>)[key];
+            expect(entry?.name, key).toBeTruthy();
+            expect(entry?.description, key).toBeTruthy();
+        }
+    });
+});
+
+describe('seeded label text', () => {
+    it('keeps each baseline equal to the backend seed', () => {
+        expect(Object.keys(seededLabels()).length).toBeGreaterThan(20);
+        expect(labelBaselines).toEqual(seededLabels());
+    });
+
+    it('keeps the English resource equal to the backend seed', () => {
+        expect(Object.fromEntries(Object.entries(english.labels).map(([key, entry]) => [key, entry.name]))).toEqual(seededLabels());
+    });
+
+    it('has a Russian name for every seeded label', () => {
+        for (const key of Object.keys(seededLabels())) {
+            expect((russian.labels as Record<string, { name?: string } | undefined>)[key]?.name, key).toBeTruthy();
+        }
+    });
+});
+
+describe('seeded saved view text', () => {
+    it('keeps each baseline equal to the backend seed', () => {
+        expect(Object.keys(backendSavedViewSeeds()).length).toBeGreaterThan(8);
+        expect(savedViewBaselines).toEqual(backendSavedViewSeeds());
+    });
+
+    // The baseline decides whether a stored value is translated, so it must equal the seed; the English display text
+    // may use the product vocabulary instead of the seed wording, but every seeded view needs it.
+    it('has English display text with a name and a description for every seeded view', () => {
+        for (const key of Object.keys(backendSavedViewSeeds())) {
+            const entry = (english.savedViews as Record<string, { name?: string; description?: string } | undefined>)[key];
+            expect(entry?.name, key).toBeTruthy();
+            expect(entry?.description, key).toBeTruthy();
+        }
+    });
+
+    it('has a Russian entry with a name and a description for every seeded view', () => {
+        for (const key of Object.keys(backendSavedViewSeeds())) {
+            const entry = (russian.savedViews as Record<string, { name?: string; description?: string } | undefined>)[key];
+            expect(entry?.name, key).toBeTruthy();
+            expect(entry?.description, key).toBeTruthy();
+        }
+    });
+});
+
+describe('seeded GitHub rule text', () => {
+    const baselines = githubRuleBaselines.map(rule => ({ name: rule.name, description: rule.description, github_event_type: rule.github_event_type,
+        from_status: rule.from_status, target_status: rule.target_status, reason_template: rule.reason_template }));
+    const seeds = () => backendGithubRuleSeeds().map(({ name, description, github_event_type, from_status, target_status, reason_template }) => (
+        { name, description, github_event_type, from_status, target_status, reason_template }));
+
+    it('keeps each baseline equal to the backend seed, in the same order', () => {
+        expect(seeds()).toHaveLength(2);
+        expect(baselines).toEqual(seeds());
+    });
+
+    it('keeps the English resource equal to the backend seed', () => {
+        githubRuleBaselines.forEach((baseline, index) => {
+            const entry = (english.githubRules as Record<string, { name: string; description: string; reason_template: string }>)[baseline.seedKey];
+            const seed = seeds()[index];
+            expect(entry, baseline.seedKey).toEqual({ name: seed.name, description: seed.description, reason_template: seed.reason_template });
+        });
+    });
+
+    it('has a Russian entry with a name, a description and a reason template for every seeded rule', () => {
+        for (const baseline of githubRuleBaselines) {
+            const entry = (russian.githubRules as Record<string, { name?: string; description?: string; reason_template?: string } | undefined>)[baseline.seedKey];
+            expect(entry?.name, baseline.seedKey).toBeTruthy();
+            expect(entry?.description, baseline.seedKey).toBeTruthy();
+            expect(entry?.reason_template, baseline.seedKey).toBeTruthy();
+        }
     });
 });

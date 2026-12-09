@@ -450,6 +450,8 @@ async def get_assignment_reader(
     authority = service.db.info.get("authority")
     if _reads_work_as_person(authority) or authority is not None and authority.operator:
         return None
+    refuse_person_without_role(authority, "Reading agent assignments needs a project role or a workspace role.",
+                               variant="ask_for_project_or_workspace_role")
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Missing X-Agent-API-Key header",

@@ -100,8 +100,6 @@ export const AppTopNav = () => {
             </Link>
 
             <div className="topnav-center">
-                {/* Below 1024px the sidebar folds into the drawer; the bar still names where you are. */}
-                <p className="topnav-location" data-testid="topnav-location">{currentPageName}</p>
                 <div className="topnav-scope" data-slot="scope-bar" data-testid="topnav-scope-slot">
                     <ScopeBar />
                 </div>
@@ -159,7 +157,13 @@ export const AppTopNav = () => {
                         tabIndex={-1}
                     >
                         <div className="mobile-nav-head">
-                            <h2 id={MOBILE_NAV_TITLE_ID}>{t('nav.primaryNavigation')}</h2>
+                            {/* The drawer names the page you are on; the bar below 768px has no room for it. */}
+                            <div className="mobile-nav-title">
+                                <h2 id={MOBILE_NAV_TITLE_ID}>{t('nav.primaryNavigation')}</h2>
+                                <p className="mobile-nav-location" data-testid="mobile-nav-location">
+                                    {t('nav.currentPage')}: <strong>{currentPageName}</strong>
+                                </p>
+                            </div>
                             <Button type="button"  aria-label={t('actions.close')} title={t('actions.close')} onClick={requestClose} variant="ghost" iconOnly>
                                 <X aria-hidden="true" className="h-4 w-4" />
                             </Button>

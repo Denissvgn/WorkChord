@@ -1,7 +1,8 @@
 """Every verification and review refusal names the legal next step, over REST, MCP and the task page."""
 
+import ast
 import json
-import re
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -17,51 +18,182 @@ from app.services.agent_routing_service import AgentRoutingConflictError, AgentR
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError
 
 APP_DIR = Path(__file__).resolve().parents[1] / "app"
-# A quoted string that is shaped like a verification or review refusal code.
-CODE_SHAPE = re.compile(
-    r"""["']((?:verification_[a-z_]+)|(?:[a-z_]+_review_required)|(?:[a-z_]+_unverifiable)|(?:[a-z_]*outside_topology)"""
-    r"""|(?:caller_not_[a-z_]+)|(?:verifier_(?:not|outside)_[a-z_]+)|(?:model_aware_routing_preview_unavailable)"""
-    r"""|(?:manual_provenance_[a-z_]+)|(?:provenance_recorder_required)|(?:reviewer_profile_[a-z_]+)"""
-    r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required)|(?:prerequisites_not_closed)"""
-    r"""|(?:review_requires_resolved_leaf)|(?:delivery_prerequisites_not_accepted)|(?:brief_evidence_stale)|(?:criterion_evidence_missing)|(?:task_replaced)"""
-    r"""|(?:owner_approval_required)|(?:approval_(?:recorder|reason)_required)|(?:approval_revision_stale)|(?:approval_requires_leaf_work)"""
-    r"""|(?:agent_profile_is_person)|(?:profile_kind_person_agent_linked)|(?:pm_work_execute_refused)"""
-    r"""|(?:approval_record_limit)|(?:identity_migration_required)|(?:workspace_role_required)|(?:no_project_membership)|(?:brief_unreadable)|(?:dates_set_by_scheduler))["']""")
-REQUIRED = {
-    "verification_publisher_unverifiable", "verification_candidate_unverifiable", "verification_independence_unverifiable",
-    "verified_publisher_review_required", "accountable_review_required", "independent_review_required",
-    "agent_team_actor_outside_topology", "model_aware_routing_preview_unavailable",
-    "verifier_outside_topology", "caller_not_runtime_ready", "reviewer_profile_mismatch", "replacement_contribution_unattributed",
-    "rework_worker_outside_topology", "verification_criterion_stale",
-    "owner_acceptance_required", "override_reason_required", "owner_override_not_required", "provenance_recorder_required",
-    "manual_provenance_execution_recorded", "manual_provenance_requires_resolved_work", "manual_provenance_pr_not_task_evidence",
-    "manual_provenance_executor_unknown", "manual_provenance_executor_outside_project", "manual_provenance_executor_conflict",
-    "manual_provenance_human_recorder_required", "dates_set_by_scheduler", "agent_profile_is_person", "profile_kind_person_agent_linked",
-    "pm_work_execute_refused", "identity_migration_required", "workspace_role_required", "no_project_membership",
-    "owner_approval_required", "approval_recorder_required", "approval_reason_required", "approval_revision_stale",
-    "brief_unreadable",
+CATALOGUE = APP_DIR / "refusal_next_steps.py"
+CATALOGUE_CALLS = {"with_next_step", "next_step_for"}
+
+# Coded refusals in the review and verification code that deliberately have no next step.
+# Each group says why; the message the refusal carries already tells the caller what to do.
+NO_NEXT_STEP = {
+    # The request came through the wrong channel or identity; the message names the right one.
+    "agent_protocol_required": "an agent uses its assigned work commands, which the message names",
+    "attributable_reviewer_required": "the caller must act as an attributable person or operator, not a shared key",
+    # The agent work-package protocol reports these and its own verification is the remedy.
+    "package_verification_required": "the work package must pass its own verification protocol first",
+    "package_context_stale": "the work package must be verified again against the current task revision",
+    # Nothing is left to do, or the work itself must change first.
+    "acceptance_already_recorded": "the acceptance already stands; there is nothing to record",
+    "task_postponed": "postponed work is reactivated through planning before it can be verified",
+    "execution_output_conflict": "the worker's own recorded output contradicts itself and only the worker can correct it",
 }
 
 
-def source_refusal_codes():
-    found = set()
-    for path in APP_DIR.rglob("*.py"):
-        if "migrations" in path.parts or path.name == "refusal_next_steps.py":
-            continue
-        found.update(CODE_SHAPE.findall(path.read_text(encoding="utf-8")))
-    return found - NOT_REFUSAL_CODES
+def _name(node):
+    return node.id if isinstance(node, ast.Name) else node.attr if isinstance(node, ast.Attribute) else None
 
 
-def test_every_verification_refusal_code_in_the_source_has_a_next_step():
-    codes = source_refusal_codes()
-    assert REQUIRED <= codes, "the scan no longer finds the refusals this guard exists for"
-    missing = sorted(codes - set(NEXT_STEPS))
-    assert not missing, f"These refusal codes have no next step in app/refusal_next_steps.py: {missing}"
+def _calls_catalogue(node):
+    return any(isinstance(item, ast.Call) and _name(item.func) in CATALOGUE_CALLS for item in ast.walk(node))
+
+
+def app_modules():
+    """Every application module except migrations and the catalogue itself, parsed once."""
+    return {path: ast.parse(path.read_text(encoding="utf-8")) for path in sorted(APP_DIR.rglob("*.py"))
+            if "migrations" not in path.parts and path != CATALOGUE}
+
+
+def refusal_codes_in(modules):
+    """The codes the review and verification code refuses with, by walking the syntax trees.
+
+    A refusal is a call to ``ReviewRefused`` (or a subclass) or to a module-level helper whose first
+    parameter is ``code`` and that looks the code up in the catalogue. The modules that make such calls
+    are the review and verification code; in them, a call to any exception type whose ``detail`` serves
+    the catalogue, a ``code=`` keyword and a ``{"code": ...}`` literal count too. A code given as a
+    module or class constant is resolved to its value.
+    """
+    constants, bases, served = defaultdict(set), {}, {"ReviewRefused"}
+    helpers = {}
+    for path, tree in modules.items():
+        helpers[path] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        constants[target.id].add(node.value.value)
+            elif isinstance(node, ast.ClassDef):
+                bases[node.name] = {_name(base) for base in node.bases}
+                if any(isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "detail"
+                       and _calls_catalogue(item) for item in node.body):
+                    served.add(node.name)
+        for node in tree.body:
+            if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.args.args
+                    and node.args.args[0].arg == "code" and _calls_catalogue(node)):
+                helpers[path].add(node.name)
+    review_types = {"ReviewRefused"}
+    while True:
+        grown = {name for name, parents in bases.items() if parents & review_types} - review_types
+        grown_served = {name for name, parents in bases.items() if parents & served} - served
+        if not grown and not grown_served:
+            break
+        review_types |= grown
+        served |= grown_served
+    shared_helpers = set().union(*helpers.values())
+
+    def text(node):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return node.value
+        name = _name(node)
+        values = constants.get(name, set()) if name else set()
+        return next(iter(values)) if len(values) == 1 else None
+
+    def code_of(call):
+        keyword = next((item.value for item in call.keywords if item.arg == "code"), None)
+        return text(keyword) if keyword is not None else text(call.args[0]) if call.args else None
+
+    def refuses(path, call):
+        name = _name(call.func)
+        local = {node.name for node in modules[path].body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        return name in review_types or name in helpers[path] or (name in shared_helpers and name not in local)
+
+    codes = defaultdict(set)
+    for path, tree in modules.items():
+        calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+        review_code = any(refuses(path, call) for call in calls)
+        where = path.relative_to(APP_DIR).as_posix()
+        for call in calls:
+            if refuses(path, call) or review_code and _name(call.func) in served:
+                if code := code_of(call):
+                    codes[code].add(where)
+            elif review_code:
+                for keyword in call.keywords:
+                    if keyword.arg == "code" and (code := text(keyword.value)):
+                        codes[code].add(where)
+        if review_code:
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Dict):
+                    for key, value in zip(node.keys, node.values):
+                        if isinstance(key, ast.Constant) and key.value == "code" and (code := text(value)):
+                            codes[code].add(where)
+    return codes
+
+
+def source_strings(modules):
+    """Every string constant in the application, wherever a code is raised, returned or compared."""
+    return {node.value for tree in modules.values() for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+
+
+def test_every_review_refusal_code_in_the_source_has_a_next_step_or_a_reason():
+    codes = refusal_codes_in(app_modules())
+    # The walk still reaches each kind of refusal this guard exists for.
+    assert {"review_requires_resolved_leaf", "independent_review_required", "verification_publisher_unverifiable",
+            "verification_evidence_unavailable"} <= codes.keys(), "the walk no longer finds the review refusals"
+    missing = sorted(f"{code} ({', '.join(sorted(where))})" for code, where in codes.items()
+                     if code not in NEXT_STEPS and code not in NO_NEXT_STEP and code not in NOT_REFUSAL_CODES)
+    assert not missing, ("These refusal codes have no next step in app/refusal_next_steps.py; add one, or add the "
+                         f"code to NO_NEXT_STEP in this file with the reason it needs none: {missing}")
+
+
+def test_every_exemption_names_a_code_that_is_still_refused():
+    codes = refusal_codes_in(app_modules())
+    assert all(reason.strip() for reason in NO_NEXT_STEP.values())
+    stale = sorted(set(NO_NEXT_STEP) - codes.keys())
+    assert not stale, f"Remove exemptions for codes the review code no longer refuses with: {stale}"
+    assert not set(NO_NEXT_STEP) & set(NEXT_STEPS), "a code with a next step needs no exemption"
 
 
 def test_the_catalogue_names_no_code_the_source_no_longer_raises():
-    stale = sorted(set(NEXT_STEPS) - source_refusal_codes())
+    stale = sorted(set(NEXT_STEPS) - source_strings(app_modules()))
     assert not stale, f"Remove next steps for codes nothing raises: {stale}"
+
+
+REFUSAL_FORMS = """
+from app.refusal_next_steps import ReviewRefused, next_step_for
+
+NEW_CONSTANT = "refused_through_a_constant"
+
+
+class Codes:
+    CLASS_CONSTANT = "refused_through_a_class_constant"
+
+
+class NarrowerRefusal(ReviewRefused):
+    pass
+
+
+def _refuse(code, message):
+    raise SomeConflict(code, message, next_step=next_step_for(code))
+
+
+def review(task):
+    raise ReviewRefused("refused_positionally", "Refused.")
+    raise ReviewRefused(code="refused_by_keyword", message="Refused.", task_id=task.id)
+    raise ReviewRefused(NEW_CONSTANT, "Refused.")
+    raise ReviewRefused(Codes.CLASS_CONSTANT, "Refused.")
+    raise NarrowerRefusal("refused_by_a_subclass", "Refused.")
+    _refuse("refused_through_a_helper", "Refused.")
+    return {"code": "refused_in_a_literal", "message": "Refused."}
+"""
+
+
+def test_the_walk_reads_every_form_a_refusal_is_written_in():
+    path = APP_DIR / "services" / "refusal_forms.py"
+    codes = refusal_codes_in({path: ast.parse(REFUSAL_FORMS)})
+    assert set(codes) == {
+        "refused_positionally", "refused_by_keyword", "refused_through_a_constant", "refused_through_a_class_constant",
+        "refused_by_a_subclass", "refused_through_a_helper", "refused_in_a_literal",
+    }
+    unrelated = refusal_codes_in({path: ast.parse('def read():\n    return {"code": "not_a_refusal"}\n')})
+    assert not unrelated, "code outside the review and verification code is not collected"
 
 
 def route_templates():
@@ -166,3 +298,12 @@ def test_identity_migration_refusal_names_the_repairs_only_step():
     step = AuthorityError("identity_migration_required", "Apply the identity migration first.", 503).detail()["next_step"]
     assert (step["kind"], step["authority"]) == ("run_repairs_only", "deployment_operator")
     assert "./scripts/upgrade_database.sh --repairs-only" in step["message"]
+
+
+def test_the_shared_kind_list_matches_the_kinds_the_catalogue_returns():
+    """The interface tests read config/refusal-next-step-kinds.json, so it must hold exactly the catalogue's kinds."""
+    listed = json.loads((Path(__file__).resolve().parents[2] / "config" / "refusal-next-step-kinds.json").read_text(encoding="utf-8"))["kinds"]
+    served = sorted({step["kind"] for step in [*NEXT_STEPS.values(), *catalogue.VARIANTS.values()]})
+    assert listed == served, (
+        f"config/refusal-next-step-kinds.json and the catalogue differ; missing from the file: {sorted(set(served) - set(listed))},"
+        f" not served any more: {sorted(set(listed) - set(served))}")

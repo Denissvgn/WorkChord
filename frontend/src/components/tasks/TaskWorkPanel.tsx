@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
 import { iterationService } from '../../services/iterationService';
 import type { CriterionProgress, RefusalNextStep, Task } from '../../types/task';
+import { AcceptedCriteria } from './AcceptedCriteria';
+import { isClosedAccepted } from './closedAcceptance';
 import { getApiErrorMessage, getApiNextStep } from '../../utils/apiError';
 import { RefusalNextStepNote } from './RefusalNextStepNote';
 import { TaskRecordProvenance } from './TaskRecordProvenance';
@@ -278,7 +280,13 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <Button type="button" size="sm" variant="secondary" disabled={pending}
                 onClick={() => { setDraftVersion(task.version); setBase(initial); }}>{t('taskEditor.keepDraftWithCurrentVersion')}</Button>
         </div>}
-        {task.brief && <fieldset disabled={readOnly.readOnly || disabled || pending || reason.length > 0 || Boolean(task.canceled_at) || task.status === 'closed'} className="space-y-3"
+        {/* A closed, accepted task's criteria are final; its progress can no longer be edited. */}
+        {task.brief && isClosedAccepted(task) && <section className="space-y-3" aria-labelledby={`${id}-progress`}>
+            <h4 id={`${id}-progress`} className="font-medium text-content-primary">{t('domain.progress')}</h4>
+            {task.brief.acceptance_criteria.length === 0 ? <p className="text-sm text-content-secondary">{t('domain.noCriteria')}</p>
+                : <AcceptedCriteria task={task} criteria={task.brief.acceptance_criteria} />}
+        </section>}
+        {task.brief && !isClosedAccepted(task) && <fieldset disabled={readOnly.readOnly || disabled || pending || reason.length > 0 || Boolean(task.canceled_at) || task.status === 'closed'} className="space-y-3"
             aria-describedby={readOnly.reason ? `${id}-read-only` : undefined} title={readOnly.reason ?? undefined}>
             <legend className="mb-2 font-medium text-content-primary">{t('domain.progress')}</legend>
             <p className="text-sm text-content-secondary">{t('domain.progressHelp')}{acceptanceNote && ` ${acceptanceNote}`}</p>

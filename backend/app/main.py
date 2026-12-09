@@ -61,6 +61,7 @@ app = FastAPI(
 
 
 from app.services.planning_input_context import PlanningInputUnavailable
+from app.services.session_service import untrusted_proxy_warnings
 
 
 @app.exception_handler(PlanningInputUnavailable)
@@ -114,14 +115,24 @@ async def redact_request_validation_input(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
     """Return useful validation locations without echoing credentials or fences."""
-    errors = [
-        {
+    errors = []
+    for error in exc.errors():
+        item = {
             "type": error.get("type", "value_error"),
             "loc": list(error.get("loc", ())),
             "msg": error.get("msg", "Request validation failed"),
         }
-        for error in exc.errors()
-    ]
+        # A rule that carries a stable code (the team manifest rules) names it beside the English message.
+        cause = (error.get("ctx") or {}).get("error")
+        code = getattr(cause, "code", None)
+        if isinstance(code, str):
+            item["code"] = code
+            item["params"] = {
+                key: value
+                for key, value in (getattr(cause, "params", None) or {}).items()
+                if isinstance(value, (str, int, float, bool))
+            }
+        errors.append(item)
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={"detail": errors},
@@ -300,6 +311,10 @@ async def readiness_check(request: Request):
         request, settings.readiness_detail_token
     ):
         payload = {"status": "ready" if ready else "not_ready"}
+    else:
+        warnings = untrusted_proxy_warnings()
+        if warnings:
+            payload = {**payload, "warnings": warnings}
     return JSONResponse(status_code=200 if ready else 503, content=payload)
 
 

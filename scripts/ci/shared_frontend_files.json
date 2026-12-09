@@ -1,0 +1,13 @@
+[
+  "config/workflow-vocabulary.json",
+  "config/role-profile-assignment-modes.json",
+  "config/agent-team-manifest-codes.json",
+  "config/refusal-next-step-kinds.json",
+  "config/agent-team-schema-error-codes.json",
+  "backend/tests/fixtures/client-contract-v1.json",
+  "backend/tests/fixtures/admin-client-contract-v1.json",
+  "backend/app/services/template_service.py",
+  "backend/app/services/label_service.py",
+  "backend/app/services/saved_view_service.py",
+  "backend/app/services/github_status_automation_service.py"
+]
