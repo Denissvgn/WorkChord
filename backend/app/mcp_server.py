@@ -7,6 +7,7 @@ import sys
 from contextlib import asynccontextmanager, redirect_stdout
 from contextvars import ContextVar
 from decimal import Decimal
+from collections.abc import Mapping
 from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
@@ -329,6 +330,30 @@ def _reads_as_missing(exc: Exception) -> bool:
     return isinstance(exc, ValueError) and not isinstance(exc, PydanticValidationError) and "not found" in str(exc).lower()
 
 
+def _json_safe_context(value: Any) -> Any:
+    """Return a validation context whose values survive JSON: others (exceptions, dates) become text."""
+    if isinstance(value, dict):
+        return {str(key): _json_safe_context(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_json_safe_context(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
+def _validation_error_entry(error: Mapping[str, Any]) -> dict[str, Any]:
+    """One refused field: type, location and the reason text REST gives, plus a JSON-safe context when it has one."""
+    entry: dict[str, Any] = {
+        "type": error.get("type", "value_error"),
+        "loc": list(error.get("loc", ())),
+        "msg": error.get("msg", "Request validation failed"),
+    }
+    context = _json_safe_context(error.get("ctx") or {})
+    if context:
+        entry["ctx"] = context
+    return entry
+
+
 def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | None = None) -> str:
     """Return stable, machine-readable conflict and validation errors.
 
@@ -371,13 +396,7 @@ def _structured_tool_error(exc: Exception, *, access_notice: dict[str, Any] | No
         payload = {
             "code": "agent_validation_error",
             "message": "Request validation failed",
-            "errors": [
-                {
-                    "type": error.get("type", "value_error"),
-                    "loc": list(error.get("loc", ())),
-                }
-                for error in exc.errors(include_url=False, include_context=False)
-            ],
+            "errors": [_validation_error_entry(error) for error in exc.errors(include_url=False)],
         }
     else:
         payload = {"code": "agent_validation_error", "message": str(exc)}
