@@ -183,6 +183,20 @@ async def included_work_ids(db, iteration_ids):
         ~exists(select(descendant.c.id).where(descendant.c.parent_id == table.c.id)))
 
 
+def effectively_deferred_ids():
+    """Select the ids of tasks deferred by their own flag or by any ancestor's, as effective_work_flags reads them.
+
+    Deferral is inherited down the whole parent chain, whatever iteration or project a descendant has.
+    """
+    from sqlalchemy import select
+    from app.models.task import Task
+    table = Task.__table__
+    tree = select(table.c.id).where(table.c.is_deferred.is_(True)).cte("deferred_work_tree", recursive=True)
+    child = table.alias("deferred_work_child")
+    tree = tree.union(select(child.c.id).join(tree, child.c.parent_id == tree.c.id))
+    return select(tree.c.id)
+
+
 async def scoped_metric_tasks(db, *, project_id=None, iteration_id=None):
     from sqlalchemy import select
     from app.models.task import Task

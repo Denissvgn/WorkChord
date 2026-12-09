@@ -7,7 +7,7 @@ import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { TaskWorkPanel } from './TaskWorkPanel';
 import { memberIdentity } from '../../test/identityFixtures';
 
-const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), reviews: vi.fn().mockResolvedValue([]), approvals: vi.fn().mockResolvedValue({ task_id: 42, approval_gate: false, approvals: [], waiting_on: [], advisory: true }), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) }));
+const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 

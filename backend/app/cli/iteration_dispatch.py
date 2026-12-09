@@ -103,8 +103,24 @@ def _capacity(read, task, profile, now, project_day):
     productive, committed = day["productive_hours"], day["committed_effort_hours"]
     if not all(math.isfinite(v) for v in (available, productive, committed, day["overallocated_hours"])):
         raise Hold("capacity_unavailable")
-    if day["overallocated_hours"] > 0 or committed > productive:
+    if day["overallocated_hours"] > 0:
         raise Hold("shared_capacity_overallocated")
+    if committed > productive:
+        # Saved commitments, not allocations, exceed the day: name who, when, where and which tasks.
+        overflow = cap.get("committed_overflow") or {}
+        hold = Hold("committed_capacity_exceeded")
+        hold.details = {
+            "profile_id": profile, "profile_name": overflow.get("profile_name"),
+            "dates": overflow.get("dates") or [today.isoformat()],
+            "committed_effort_hours": committed, "productive_hours": productive,
+            "iterations": overflow.get("iterations")
+            or [{"iteration_id": r["iteration_id"]} for r in cap["allocations"]],
+            "tasks": overflow.get("tasks", []),
+            **({"hidden_task_count": overflow["hidden_task_count"]} if overflow.get("hidden_task_count") else {}),
+            **({"hidden_iteration_count": overflow["hidden_iteration_count"]}
+               if overflow.get("hidden_iteration_count") else {}),
+        }
+        raise hold
     baseline = (task.get("baseline_start_date") and task.get("baseline_end_date")
                 and task["baseline_start_date"] <= today.isoformat() <= task["baseline_end_date"])
     if available <= 0 or productive <= 0 or (committed == productive and not baseline):
@@ -844,7 +860,12 @@ def dispatch(args):
                 raise Hold("queue_changed_during_dispatch")
             task = context["task"]
             now = datetime.fromisoformat(latest["server_time"])
-            row["capacity"] = _capacity(read, task, row["profile_id"], now, working_today(project["timezone"], now))
+            try:
+                row["capacity"] = _capacity(read, task, row["profile_id"], now, working_today(project["timezone"], now))
+            except Hold as exc:
+                if details := getattr(exc, "details", None):
+                    row["capacity_hold"] = details
+                raise
             updated = worker.get(f"/agent/tasks/{task['id']}/context?assignment_id={row['assignment_id']}")
             if (updated["start_ready"] is not True or updated["task"]["version"] != task["version"]
                     or updated["assignment"] != context["assignment"] or updated["dependencies"] != context["dependencies"]):

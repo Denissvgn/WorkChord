@@ -789,6 +789,7 @@ export const russianResources = {
                 effectiveUntil: 'Действует до {{date}}',
                 effectiveBetween: 'Действует с {{start}} по {{end}}',
                 noEffectiveDate: 'Дата начала действия не указана',
+                priceExpired: 'Цена истекла: новые запуски по этой цене не тарифицируются',
                 cliffLine: 'Свыше {{tokens}} входных токенов: {{input}} вход / {{output}} выход',
                 benchmarkLine: '{{name}}: {{score}} {{unit}}',
                 benchmarkMeta: '{{source}}, {{when}}',
@@ -2853,6 +2854,7 @@ export const russianResources = {
                 openMenu: 'Открыть меню навигации',
                 navigationMenu: 'Навигация',
                 sidebar: 'Боковая панель',
+                currentPage: 'Текущая страница',
                 counters: {
                     requestsWaiting_one: '{{count}} запрос ждёт',
                     requestsWaiting_few: '{{count}} запроса ждут',

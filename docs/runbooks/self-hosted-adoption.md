@@ -149,11 +149,16 @@ python3 "$WORKCHORD_INSTANCE_HOME/scripts/server/seed_adoption_env.py" \
 Use the ports of the old stack. The two `--set` values keep behavior a client
 of the old stack may rely on; drop what you do not need. Session cookies are
 not marked `Secure` unless you pass `--session-cookie-secure`; mark them when
-a TLS reverse proxy fronts the instance. The script also copies, when set:
-`WORKCHORD_AUTH_MODE`, `MODEL_AWARE_ROUTING_MODE`, `CORS_ORIGINS`,
-`AGENT_TEAM_CREDENTIAL_SINK_REF`, `AGENT_SKILL_BUNDLES_PUBLIC` and
-`AGENT_SKILL_BUNDLE_TRUSTED_CHECKSUMS_SHA256`. Settings of the old file that
-WorkChord's Compose files do not read are not copied.
+a TLS reverse proxy fronts the instance. The script also copies, when set,
+every operator setting that `accept_self_hosted.sh` keeps across runs (its
+`carried_setting_names` list): among them `WORKCHORD_AUTH_MODE`,
+`MODEL_AWARE_ROUTING_MODE`, `CORS_ORIGINS`, `PUBLIC_BASE_URL`,
+`TRUSTED_PROXY_IPS`, the `OIDC_*` and `WORKCHORD_DEX_*` settings, session
+lifetimes, retention, delivery tuning, `ALLOW_PRIVATE_EGRESS_URLS` and
+`TIME_ENTRIES_ENABLED`. `--set` accepts the same names plus
+`MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS`, and refuses any other name.
+Settings of the old file that WorkChord's Compose files do not read are not
+copied.
 
 Back up the new `server.env` outside the host. The acceptance script refuses
 to run against an existing database without it.
@@ -465,6 +470,13 @@ volumes) and the accepted receipt's path and digest. It holds no secrets. Images
 but no registry digest. Start any scratch twin from the image IDs in this
 record. Writing a record again archives the previous one under
 `.runtime/autonomy/deployments/`.
+
+Later upgrades of this instance need no `--replaces-project`: the acceptance
+script records the running images before it builds or stops anything, and the
+new record names that snapshot as the deployment it replaces. A record that
+does not match the running containers is reported with a warning and marked
+`"stale": true` in the replaced block, without stopping the upgrade; see the
+[acceptance runbook](self-hosted-server-acceptance.md).
 
 Then:
 

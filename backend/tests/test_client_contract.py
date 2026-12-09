@@ -48,6 +48,22 @@ ADMIN_ROUTES = {
     "/api/agent/supplier-quota/measurements": {"post"},
     "/api/iterations/{iteration_id}/model-targets": {"get"},
     "/api/iterations/{iteration_id}/model-targets/{catalog_key}": {"get", "put"},
+    "/api/agent/team-setup/status": {"get"},
+    "/api/agent/team-setup/starting-points": {"get"},
+    "/api/agent/team-setup/validate": {"post"},
+    "/api/agent/team-setup/plan": {"post"},
+    "/api/agent/team-setup/apply": {"post"},
+    "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change": {"post"},
+    "/api/team-member-profiles": {"get", "post"},
+    "/api/team-member-profiles/{profile_id}": {"get", "put", "delete"},
+    "/api/team-member-profiles/{profile_id}/merge-preview": {"get"},
+    "/api/team-member-profiles/{profile_id}/merge": {"post"},
+    "/api/team-member-profiles/{profile_id}/skills": {"post"},
+    "/api/team-member-profiles/{profile_id}/skills/{skill_id}": {"put", "delete"},
+    "/api/team-member-profiles/{profile_id}/availability": {"get", "put"},
+    "/api/team-member-profiles/{profile_id}/absences": {"post"},
+    "/api/team-member-profiles/{profile_id}/absences/{absence_id}": {"put"},
+    "/api/team-member-profiles/{profile_id}/capacity": {"get"},
 }
 
 
@@ -74,11 +90,28 @@ def test_admin_contract_carries_supplier_routes_without_growing_the_client_contr
     assert schemas["SupplierAccountResponse"]["properties"]["revision"]
 
 
-def test_missing_admin_route_fails_contract_export(monkeypatch):
+@pytest.mark.parametrize("path,body", [
+    ("/api/agent/team-setup/apply", "AgentTeamApplyRequest"),
+    ("/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
+     "AgentTeamRuntimeIdentityChangeAcknowledgement"),
+])
+def test_admin_contract_declares_team_setup_command_headers_and_body(path, body):
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    admin = exporter["build_contract"]("admin")
+    operation = admin["paths"][path]["post"]
+    required = {p["name"] for p in operation["parameters"] if p["in"] == "header" and p.get("required")}
+    assert required == {"Idempotency-Key", "X-Agent-Rationale", "X-Correlation-ID"}
+    schema = operation["requestBody"]["content"]["application/json"]["schema"]
+    assert schema == {"$ref": f"#/components/schemas/{body}"}
+    assert admin["components"]["schemas"][body]["additionalProperties"] is False
+
+
+@pytest.mark.parametrize("path", sorted(ADMIN_ROUTES))
+def test_missing_admin_route_fails_contract_export(monkeypatch, path):
     exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
     app = exporter["app"]
     schema = deepcopy(app.openapi())
-    del schema["paths"]["/api/supplier-capacity"]
+    del schema["paths"][path]
     monkeypatch.setattr(app, "openapi", lambda: schema)
     with pytest.raises(ValueError, match="Client routes no longer registered"):
         exporter["build_contract"]("admin")
@@ -268,3 +301,31 @@ def test_planning_readiness_contract_includes_calendar_name():
     summary = contract["components"]["schemas"]["IterationPlanningReadinessSummary"]
     assert "calendar_name" in summary["properties"]
     assert "calendar_name" not in summary.get("required", [])
+
+
+@pytest.mark.parametrize("path", ["/api/tasks/{task_id}/review", "/api/tasks/{task_id}/owner-acceptance"])
+def test_review_routes_declare_the_coded_refusal_beside_the_validation_error(path):
+    exporter = runpy.run_path(str(ROOT / "scripts/generate_client_contract.py"))
+    contract = exporter["build_contract"]()
+    responses = contract["paths"][path]["post"]["responses"]
+    assert "409" in responses
+    refused = responses["422"]["content"]["application/json"]["schema"]
+    assert {"$ref": "#/components/schemas/CodedRefusalResponse"} in refused["anyOf"]
+    assert {"$ref": "#/components/schemas/HTTPValidationError"} in refused["anyOf"]
+    schemas = contract["components"]["schemas"]
+    assert schemas["CodedRefusalResponse"]["properties"]["detail"] == {"$ref": "#/components/schemas/CodedRefusal"}
+    refusal = schemas["CodedRefusal"]
+    assert {"code", "message"} <= set(refusal["required"])
+    assert {"$ref": "#/components/schemas/RefusalNextStep"} in refusal["properties"]["next_step"]["anyOf"]
+    assert schemas["HTTPValidationError"]["properties"]["detail"]["type"] == "array"
+
+
+def test_a_refused_review_body_matches_the_declared_refusal():
+    from app.refusal_next_steps import NEXT_STEPS, ReviewRefused
+    from app.schemas.task_domain import CodedRefusalResponse
+
+    code = next(iter(NEXT_STEPS))
+    body = {"detail": ReviewRefused(code, "Refused for a test.", task_id=7).detail()}
+    parsed = CodedRefusalResponse.model_validate(body)
+    assert parsed.detail.code == code and parsed.detail.next_step is not None
+    assert parsed.model_dump(mode="json", exclude_unset=True) == body

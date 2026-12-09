@@ -162,9 +162,10 @@ describe('shell at fixed viewport widths', () => {
         expect([window.innerWidth, window.innerHeight]).toEqual([375, 812]);
         const { user } = renderShell('/plan?project=all&iteration=backlog');
 
-        // The bar shows the page name instead of the scope, and the sidebar is folded away.
+        // The bar holds neither the scope nor the page name, and the sidebar is folded away.
         expect(display(screen.getByTestId('topnav-scope-slot'))).toBe('none');
-        expect(display(screen.getByTestId('topnav-location'))).toBe('block');
+        expect(screen.queryByTestId('topnav-location')).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('app-navbar')).queryByText('Plan', { selector: 'p, span, strong' })).toBeNull();
         expect(display(document.querySelector('.sidebar')!)).toBe('none');
 
         const menu = screen.getByRole('button', { name: 'Open navigation menu' });
@@ -172,6 +173,11 @@ describe('shell at fixed viewport widths', () => {
         await user.click(menu);
 
         const drawer = screen.getByRole('dialog', { name: 'Primary navigation' });
+        // The drawer header names the page instead, where it has the whole width.
+        const location = within(drawer).getByTestId('mobile-nav-location');
+        expect(location).toHaveTextContent('Current page: Plan');
+        expect(isRendered(location)).toBe(true);
+        expect(window.getComputedStyle(location).whiteSpace).not.toBe('nowrap');
         const scope = within(drawer).getByTestId('mobile-nav-scope');
         const projectPicker = () => within(scope).getByRole('combobox', { name: 'Project' });
         const iterationPicker = () => within(scope).getByRole('combobox', { name: 'Iteration' });
@@ -304,5 +310,21 @@ describe('shell at fixed viewport widths', () => {
         } finally {
             badge.remove();
         }
+    });
+});
+
+describe('navigation drawer pickers in both themes', () => {
+    it('colour the drawer pickers only with tokens the stylesheet defines, so dark mode never falls back to white', () => {
+        const rule = /\.wc \.mobile-nav-scope \.scope-picker-input\s*\{([^}]*)\}/.exec(css);
+        expect(rule).not.toBeNull();
+        const body = rule![1];
+        const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]));
+        const used = [...body.matchAll(/var\(\s*(--[\w-]+)/g)].map(match => match[1]);
+
+        expect(body).toMatch(/background:\s*var\(--panel\)/);
+        expect(body).toMatch(/(?:^|;)\s*color:\s*var\(--ink\)/);
+        expect(used.length).toBeGreaterThan(0);
+        expect(used.filter(name => !defined.has(name))).toEqual([]);
+        expect(body).not.toMatch(/#fff\b|#ffffff\b|\bwhite\b/i);
     });
 });

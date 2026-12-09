@@ -763,6 +763,7 @@ export const englishResources = {
                 effectiveUntil: 'Effective until {{date}}',
                 effectiveBetween: 'Effective {{start}} to {{end}}',
                 noEffectiveDate: 'No effective date stated',
+                priceExpired: 'Price expired: new runs are not charged at this price',
                 cliffLine: 'Above {{tokens}} input tokens: {{input}} in / {{output}} out',
                 benchmarkLine: '{{name}}: {{score}} {{unit}}',
                 benchmarkMeta: '{{source}}, {{when}}',
@@ -2764,6 +2765,7 @@ export const englishResources = {
                 openMenu: 'Open navigation menu',
                 navigationMenu: 'Navigation',
                 sidebar: 'Sidebar',
+                currentPage: 'Current page',
                 counters: {
                     requestsWaiting_one: '{{count}} request waiting',
                     requestsWaiting_other: '{{count}} requests waiting',

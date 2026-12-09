@@ -213,6 +213,14 @@ docker logs --tail 5 workchord-lan-gateway-lan-gateway-1
   different address, the gateway refuses everyone again; read the log and
   update the setting.
 
+The gateway, like the frontend behind it, keeps only critical nginx error
+messages, because an error message quotes the request line with its query
+string, and sign-in requests carry state and one-time codes there. Error detail
+for sign-in paths is therefore reduced: a refused client or an unreachable
+upstream is not described in the error log. Read the access log instead; its
+`status` and `upstream_status` fields show a refusal (`403`) or an upstream
+failure (`502`), and its `path` never includes the query.
+
 ## Client checks
 
 From a client on the approved network, after trusting the certificate:

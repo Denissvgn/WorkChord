@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the JSON Schema for the bounded agent-team setup report."""
+"""Generate the JSON Schema for the bounded agent-team setup report on demand.
+
+The schema is not committed to the repository: pass --output to write it where it is
+needed, such as a temporary folder.
+"""
 
 from __future__ import annotations
 
@@ -11,33 +15,22 @@ import sys
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 BACKEND_ROOT = REPOSITORY_ROOT / "backend"
-DEFAULT_OUTPUT = (
-    REPOSITORY_ROOT
-    / "docs"
-    / "contracts"
-    / "agent-team-setup-report-v1.schema.json"
-)
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate the agent-team-setup-report-v1 JSON Schema.",
+        description=(
+            "Generate the agent-team-setup-report-v1 JSON Schema on demand. "
+            "The schema is not committed to the repository."
+        ),
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_OUTPUT,
-        help=(
-            "Output path (defaults to "
-            f"{DEFAULT_OUTPUT.relative_to(REPOSITORY_ROOT)})."
-        ),
+        required=True,
+        help="Where to write the schema.",
     )
-    parser.add_argument(
-        "--check",
-        action="store_true",
-        help="Exit nonzero when the existing output differs.",
-    )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def rendered_schema() -> bytes:
@@ -59,18 +52,11 @@ def rendered_schema() -> bytes:
     ).encode("utf-8")
 
 
-def main() -> int:
-    args = parse_args()
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     output = args.output.resolve()
-    expected = rendered_schema()
-    if args.check:
-        try:
-            actual = output.read_bytes()
-        except OSError:
-            return 1
-        return 0 if actual == expected else 1
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(expected)
+    output.write_bytes(rendered_schema())
     return 0
 
 

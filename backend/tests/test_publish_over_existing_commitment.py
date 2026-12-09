@@ -19,7 +19,7 @@ from app.models.task import Task
 from app.services.agent_service import hash_api_key
 from app.services.identity_service import IdentityService
 from app.services import work_metrics
-from tests.test_capacity_adjustments import FIRST, SECOND, shared_person
+from tests.test_capacity_adjustments import FIRST, SECOND, THIRD, shared_person
 from tests.test_iteration_date_move import managed, operator
 from tests.test_review_provenance import database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory  # noqa: F401
@@ -220,3 +220,60 @@ async def test_agent_schedule_preview_reports_the_commitment_check_the_person_pr
     assert [issue["code"] for issue in previewed] == [code]
     assert commitment_issues(result["capacity_issues"]) == previewed
     assert result["preview"] is True and result["input_digest"]
+
+
+async def checked_commitment_issues(db_session_factory, iteration_id):
+    from app.services.capacity_service import CapacityService
+    from app.services.iteration_service import IterationService
+    from app.services.team_service import TeamService
+
+    async with db_session_factory() as read:
+        iteration = await IterationService(read).get_by_id(iteration_id)
+        members = await TeamService(read).get_by_iteration(iteration.id)
+        return commitment_issues(await CapacityService(read).schedule_issues(iteration, members))
+
+
+@database_engines
+async def test_an_ended_iteration_never_rechecks_its_past_days(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    # The iteration ended on Friday 2027-01-15; the publish comes the Monday after.
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: datetime(2027, 1, 18, 12, tzinfo=UTC))
+    _, projects, (other, current) = await shared_half_rows(db, profile_factory, team_member_factory)
+    db.add_all([committed(other, projects[0], "Committed analysis", FIRST, 10),
+                committed(current, projects[1], "Running review", FIRST, 2)])
+    await db.commit()
+
+    assert await checked_commitment_issues(db_session_factory, current.iteration_id) == []
+    async with operator() as api:
+        body = await preview(api, current.iteration_id)
+        assert commitment_issues(body["schedule_result"]["capacity_issues"]) == []
+        response = await publish(api, current.iteration_id, body)
+    assert response.status_code == 200, response.text
+    assert commitment_issues(response.json()["capacity_issues"]) == []
+
+
+@database_engines
+@pytest.mark.parametrize("now, expected", [
+    # Running: Tuesday's check starts on Tuesday, so Monday's overflow is no longer checked.
+    (datetime(2027, 1, 5, 12, tzinfo=UTC), [THIRD]),
+    # Not started yet: every day from the iteration's start is checked.
+    (datetime(2026, 12, 30, 12, tzinfo=UTC), [FIRST, THIRD]),
+])
+async def test_running_and_future_iterations_check_from_today_or_their_start(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, now, expected
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: now)
+    _, projects, (other, current) = await shared_half_rows(db, profile_factory, team_member_factory)
+    db.add_all([committed(other, projects[0], "Monday analysis", FIRST, 10),
+                committed(other, projects[0], "Wednesday analysis", THIRD, 10)])
+    await db.commit()
+
+    [issue] = await checked_commitment_issues(db_session_factory, current.iteration_id)
+    assert issue["code"] == "committed_capacity_exceeded"
+    assert issue["dates"] == [day.isoformat() for day in expected]
+

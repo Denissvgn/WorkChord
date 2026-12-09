@@ -67,7 +67,9 @@ export const QuickCapture = ({ target, onExpand, listRow = false, disabledReason
     };
     const label = t(target.kind === 'task' ? 'quickCapture.taskLabel' : 'quickCapture.triageLabel');
     return <form onSubmit={submit} className={clsx(listRow ? 'border-b border-border-subtle' : 'space-y-1')} aria-label={label}>
+        {/* With a reason shown, narrow rows wrap: the field keeps the first line and the reason and button go below it. */}
         <div className={clsx('flex items-center gap-2 focus-within:ring-2 focus-within:ring-focus',
+            disabledReason && 'flex-wrap gap-y-1 py-1 sm:flex-nowrap sm:py-0',
             listRow ? 'px-3 focus-within:ring-inset' : 'rounded-md border border-border bg-surface-card px-2 py-1')}>
             <Plus className="h-4 w-4 shrink-0 text-content-tertiary" aria-hidden="true" />
             <label htmlFor={`${id}-title`} className="sr-only">{label}</label>
@@ -75,9 +77,10 @@ export const QuickCapture = ({ target, onExpand, listRow = false, disabledReason
                 onChange={event => { setTitle(event.target.value); if (capture.isError) capture.reset(); }}
                 placeholder={t(target.kind === 'task' ? 'quickCapture.taskPlaceholder' : 'quickCapture.triagePlaceholder')}
                 aria-describedby={`${id}-hint`}
-                className={clsx('min-w-0 flex-1 bg-transparent text-sm text-content-primary outline-hidden placeholder:text-content-tertiary disabled:cursor-not-allowed', listRow ? 'min-h-8' : 'min-h-9')} />
+                className={clsx('bg-transparent text-sm text-content-primary outline-hidden placeholder:text-content-tertiary disabled:cursor-not-allowed', listRow ? 'min-h-8' : 'min-h-9',
+                    disabledReason ? 'min-w-32 shrink grow basis-[calc(100%-1.5rem)] sm:min-w-0 sm:basis-0' : 'min-w-0 flex-1')} />
             {disabledReason
-                ? <span id={`${id}-hint`} className="shrink-0 text-xs text-content-secondary">{disabledReason}</span>
+                ? <span id={`${id}-hint`} className="min-w-0 flex-1 ps-6 text-xs text-content-secondary sm:flex-none sm:ps-0">{disabledReason}</span>
                 : <span id={`${id}-hint`} className="hidden items-center gap-1 text-xs text-content-tertiary sm:inline-flex">
                     <CornerDownLeft className="h-3 w-3" aria-hidden="true" />{t('quickCapture.enterHint')}
                 </span>}

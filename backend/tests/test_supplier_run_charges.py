@@ -2,7 +2,7 @@
 
 import asyncio
 import importlib
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -483,6 +483,63 @@ def test_card_estimate_rules():
     assert card_estimate(card, {"input_tokens": None}, "USD")[2] == "token_quantity_unknown"
     assert card_estimate(card, {"cached_input_tokens": Decimal("5")}, "USD")[2] == "card_price_missing"
     assert card_estimate(card, {"cached_input_tokens": Decimal("0")}, "USD")[0] == 0
+    # A price without an end date applies on any start date.
+    assert card_estimate(card, {"input_tokens": Decimal("1000000")}, "USD", date(2030, 1, 1))[0] == Decimal("4")
+
+
+def test_card_estimate_honours_the_price_end_date():
+    card = SimpleNamespace(id=1, key="card", revision=1, price_currency="USD", price_input_per_million=Decimal("4"),
+                           price_output_per_million=None, price_cached_input_per_million=None,
+                           price_effective_date=date(2026, 11, 1), price_effective_until=date(2026, 12, 6))
+    tokens = {"input_tokens": Decimal("1000000")}
+    assert card_estimate(card, tokens, "USD", date(2026, 12, 7)) == (None, None, "card_price_expired")
+    amount, snapshot, reason = card_estimate(card, tokens, "USD", date(2026, 12, 6))
+    assert (amount, reason) == (Decimal("4"), None)
+    assert snapshot["price_effective_until"] == "2026-12-06" and snapshot["price_effective_date"] == "2026-11-01"
+    # An unknown start date keeps the card's price.
+    assert card_estimate(card, tokens, "USD")[0] == Decimal("4")
+
+
+@pytest.mark.parametrize("until, with_basis, expected", [
+    # The price ended the day before the run started: never the card price.
+    (NOW.date() - timedelta(days=1), False, ("provisional", "unconvertible", Decimal("10.000000"))),
+    (NOW.date() - timedelta(days=1), True, ("pricing_basis", "none", Decimal("2.000000"))),
+    # A run on the price's last day is charged at it.
+    (NOW.date(), False, ("card_estimate", "none", Decimal("4.000000"))),
+])
+async def test_a_run_after_the_card_price_ends_is_not_charged_at_it(
+        delivery_store, clock, monkeypatch, until, with_basis, expected):
+    factory, scenario, _ = delivery_store
+    _, _, entry_id, _ = await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    card = SimpleNamespace(id=7, key="promotion-card", revision=1, price_currency="USD",
+                           price_input_per_million=Decimal("2"), price_output_per_million=Decimal("10"),
+                           price_cached_input_per_million=None, price_effective_date=None,
+                           price_effective_until=until)
+
+    async def single_card(_db, catalog_entry_id):
+        return card, None
+
+    monkeypatch.setattr(supplier_run_service, "linked_model_card", single_card)
+    account_id = await _api_account(factory, [worker])
+    run_id = await _start(factory, worker, scenario.tasks["planned"], NOW)
+    clock(hours=1)
+    basis = UsagePricingBasis(currency="USD", unit="input_tokens", price_amount=Decimal("2"),
+                              price_quantity=Decimal("1000000"), version="v1", source="declared", quoted_at=NOW)
+    report = _report(NOW, NOW + timedelta(hours=1), quantities={"input_tokens": Decimal("1000000"),
+                                                                "output_tokens": Decimal("200000")},
+                     **({"pricing_basis": basis} if with_basis else {}))
+    await _report_usage(factory, worker, run_id, report)
+    charge = await _charge(factory, run_id)
+    assert (charge.basis, charge.flag, charge.booked_total) == expected
+    entry = (await _entries(factory, account_id, ["run_usage", "unreported_provisional"]))[-1]
+    assert entry.run_id == run_id
+    reasons = entry.details["conversion_reasons"]
+    if expected[0] == "card_estimate":
+        assert entry.price_snapshot["price_effective_until"] == until.isoformat() and reasons == []
+    else:
+        assert "card_price_expired" in reasons
 
 
 async def test_parallel_reports_from_several_agents_of_one_supplier(delivery_store, clock):
