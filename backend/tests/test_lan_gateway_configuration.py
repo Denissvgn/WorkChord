@@ -183,6 +183,45 @@ def test_dex_location_forwards_the_issuer_path_only_when_an_upstream_is_set() ->
     assert _template().count("access_log ") == 2
 
 
+# Every nginx configuration that sees sign-in requests (callback codes and state
+# travel in the query): the LAN gateway, the production gateway and the frontend.
+SIGN_IN_GATEWAYS = (TEMPLATE_FILE, "deploy/nginx.production.conf.template", "frontend/nginx.conf")
+# Variables that carry the query string: the request line, the full URI, the
+# arguments and the referer (a callback page's own URL).
+QUERY_VARIABLES = re.compile(r"\$(request|request_uri|args|query_string|arg_[a-z0-9_]+|http_referer)\b")
+
+
+def _uncommented(path: str) -> str:
+    return "\n".join(line.split("#", 1)[0] for line in (ROOT / path).read_text(encoding="utf-8").splitlines())
+
+
+def _log_formats(config: str) -> dict[str, str]:
+    return dict(re.findall(r"log_format\s+(\S+)\s+(?:escape=\S+\s+)?((?:'[^']*'\s*)+);", config))
+
+
+@pytest.mark.parametrize("path", SIGN_IN_GATEWAYS)
+def test_logs_cannot_write_the_query_of_a_sign_in_request(path: str) -> None:
+    config = _uncommented(path)
+    # nginx quotes the whole request line in error messages and cannot redact it,
+    # so only critical messages are kept, for the whole configuration.
+    assert re.findall(r"^[ \t]*(error_log\s+[^;]*;)", config, re.MULTILINE) == ["error_log /dev/stderr crit;"]
+    formats = _log_formats(config)
+    assert formats, f"{path} defines no log format"
+    for name, body in formats.items():
+        assert '"path":"$uri"' in body, name
+        assert not QUERY_VARIABLES.search(body), name
+    # Every access log names one of these formats, never the stock "combined" or "main".
+    access_logs = re.findall(r"^[ \t]*access_log\s+(\S+)(?:\s+(\S+))?\s*;", config, re.MULTILINE)
+    assert access_logs and all(log_format in formats for _, log_format in access_logs), access_logs
+
+
+def test_query_check_catches_formats_that_keep_the_query() -> None:
+    for variable in ("$request", "$request_uri", "$args", "$arg_code", "$query_string", "$http_referer"):
+        assert QUERY_VARIABLES.search(f'"line":"{variable}"'), variable
+    for variable in ("$request_id", "$request_method", "$request_time", "$uri"):
+        assert not QUERY_VARIABLES.search(f'"line":"{variable}"'), variable
+
+
 def test_env_example_covers_every_required_setting_with_placeholders_only() -> None:
     values = _env_example()
     required = set(re.findall(r"\$\{(WORKCHORD_LAN_[A-Z_]+):\?", (ROOT / COMPOSE_FILE).read_text()))
