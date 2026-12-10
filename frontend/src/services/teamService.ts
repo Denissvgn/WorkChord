@@ -36,6 +36,16 @@ export interface BindingCleanupPreview {
     live_work: boolean;
 }
 
+export interface AgentDeletionPreview {
+    revision: string;
+    name: string;
+    bindings: number;
+    project_grants: number;
+    setup_members: number;
+    setup_receipts: number;
+    blockers: string[];
+}
+
 export interface TeamCleanupPreview {
     revision: string;
     profiles: number;
@@ -46,6 +56,14 @@ export interface TeamCleanupPreview {
 }
 
 export const teamService = {
+    async previewAgentDeletion(id: number): Promise<AgentDeletionPreview> {
+        return (await api.get<AgentDeletionPreview>(`/team-directory/agents/${id}/deletion`)).data;
+    },
+
+    async deleteAgent(id: number, revision: string): Promise<AgentDeletionPreview> {
+        return (await api.post<AgentDeletionPreview>(`/team-directory/agents/${id}/deletion`, { revision })).data;
+    },
+
     async previewBindingCleanup(): Promise<BindingCleanupPreview> {
         return (await api.get<BindingCleanupPreview>('/team-directory/binding-cleanup')).data;
     },

@@ -1511,6 +1511,17 @@ export const russianResources = {
                 noOverdue: 'Нет просроченных задач',
             },
             teamPage: {
+                deletion: {
+                    action: 'Удалить агента…',
+                    namedAction: 'Удалить агента {{name}}',
+                    title: 'Безвозвратно удалить {{name}}?',
+                    counts: 'Будут удалены учётная запись агента, привязки моделей ({{bindings}}), права на проекты ({{project_grants}}) и записи настройки команды ({{setup_members}}).',
+                    receipts: 'В истории сохранятся подтверждения среды выполнения ({{count}}).',
+                    blocked: 'Удалению препятствуют следующие записи: {{reasons}}.',
+                    confirm: 'Удалить безвозвратно',
+                    done: 'Агент {{name}} удалён.',
+                    failed: 'Не удалось удалить агента.',
+                },
                 showDisabledAgents: 'Показать отключённых агентов ({{count}})',
                 cleanup: {
                     action: 'Очистить команду',

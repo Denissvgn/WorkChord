@@ -20,7 +20,7 @@ from app.schemas.team import (
     TeamMemberProfileSeedKeyBind,
     TeamMemberProfileMerge, TeamMemberProfileMergePreview, TeamMemberProfileMergeResult,
 )
-from app.schemas.team import BindingCleanupPreview, ModelCleanupPreview, TeamCleanupConfirmation, TeamCleanupPreview
+from app.schemas.team import AgentDeletionPreview, BindingCleanupPreview, ModelCleanupPreview, TeamCleanupConfirmation, TeamCleanupPreview
 from app.schemas.common import MessageResponse
 from app.http_authority import require_workspace_admin
 from app.services.profile_merge_service import ProfileMergeService
@@ -77,6 +77,27 @@ async def clean_team_directory(
 ):
     from app.services.team_cleanup import apply_team_cleanup
     return await apply_team_cleanup(db, operator, confirmation)
+
+
+@router.get("/team-directory/agents/{actor_id}/deletion", response_model=AgentDeletionPreview)
+async def preview_agent_deletion(
+    actor_id: int,
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.agent_deletion import agent_deletion
+    return await agent_deletion(db, actor_id)
+
+
+@router.post("/team-directory/agents/{actor_id}/deletion", response_model=AgentDeletionPreview)
+async def delete_disabled_agent(
+    actor_id: int,
+    confirmation: TeamCleanupConfirmation,
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.agent_deletion import agent_deletion
+    return await agent_deletion(db, actor_id, confirmation)
 
 
 @router.get("/team-directory/model-cleanup", response_model=ModelCleanupPreview)

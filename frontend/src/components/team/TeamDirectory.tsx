@@ -15,6 +15,7 @@ import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import type { PillTone } from '../ui';
+import { AgentDeletionDialog } from './AgentDeletionDialog';
 import { TeamCleanupDialog } from './TeamCleanupDialog';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
@@ -110,6 +111,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
 
 
     const [showDisabled, setShowDisabled] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
     const [cleanupOpen, setCleanupOpen] = useState(false);
     const directory = useMemo(
         () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
@@ -260,6 +262,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     )}
                 </div>
             )}
+            {deleteTarget && <AgentDeletionDialog key={deleteTarget.id} actor={deleteTarget} onClose={() => setDeleteTarget(null)} />}
             {cleanupOpen && <TeamCleanupDialog onClose={() => setCleanupOpen(false)} />}
             {withoutProjectRole.length > 0 && (
                 <div
@@ -313,6 +316,15 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                                 <Icon className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
                                                 <span className="min-w-0">{row.name}</span>
                                             </Button>
+                                            {canReviewCleanup && !row.profile && row.actors.filter(({ actor }) =>
+                                                actor.profile_id == null && !actor.enabled && actor.lifecycle_state === 'disabled'
+                                            ).map(({ actor }) => (
+                                                <Button key={actor.id} type="button" variant="ghost" size="sm"
+                                                    aria-label={t('teamPage.deletion.namedAction', { name: actor.name })}
+                                                    onClick={() => setDeleteTarget({ id: actor.id, name: actor.name })}>
+                                                    {t('teamPage.deletion.action')}
+                                                </Button>
+                                            ))}
                                             {beneath && <span className="block px-1 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
                                             {row.kind === 'person' && row.actors.length > 0 && (
                                                 <span className="block px-1 text-xs font-normal text-content-secondary" data-testid="person-actor-note">{t('teamPage.personActorNote')}</span>

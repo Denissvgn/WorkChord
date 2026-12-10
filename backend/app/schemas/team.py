@@ -56,6 +56,15 @@ class BindingCleanupPreview(TeamCleanupConfirmation):
     live_work: bool
 
 
+class AgentDeletionPreview(TeamCleanupConfirmation):
+    name: str
+    bindings: int
+    project_grants: int
+    setup_members: int
+    setup_receipts: int
+    blockers: list[str]
+
+
 class TeamCleanupPreview(TeamCleanupConfirmation):
     profiles: int
     agents: int

@@ -1462,6 +1462,17 @@ export const englishResources = {
                 noOverdue: 'No overdue tasks',
             },
             teamPage: {
+                deletion: {
+                    action: 'Delete agent…',
+                    namedAction: 'Delete agent {{name}}',
+                    title: 'Permanently delete {{name}}?',
+                    counts: 'This deletes the agent account, {{bindings}} model bindings, {{project_grants}} project grants and {{setup_members}} team setup entries.',
+                    receipts: 'Runtime acknowledgements kept in history: {{count}}.',
+                    blocked: 'Deletion blocked by {{reasons}}.',
+                    confirm: 'Permanently delete',
+                    done: 'Deleted {{name}}.',
+                    failed: 'Could not delete the agent.',
+                },
                 showDisabledAgents: 'Show disabled agents ({{count}})',
                 cleanup: {
                     action: 'Clean up team',
