@@ -62,6 +62,7 @@ ADMIN_PATHS = (
     # Agent team setup: the reads and commands the Team page sends.
     "/api/agent/team-setup/status", "/api/agent/team-setup/starting-points", "/api/agent/team-setup/validate",
     "/api/agent/team-setup/plan", "/api/agent/team-setup/apply",
+    "/api/agent/team-setup/teams", "/api/agent/team-setup/teams/{topology_key}/removal",
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     "/api/team-directory/agents/{actor_id}/deletion", "/api/team-directory/agents/{actor_id}/archive",
     "/api/team-directory/cleanup", "/api/team-directory/model-cleanup", "/api/team-directory/binding-cleanup",

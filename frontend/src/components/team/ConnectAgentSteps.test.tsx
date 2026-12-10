@@ -18,7 +18,7 @@ import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/maste
 import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
 vi.mock('../../services/agentService', () => ({ agentService: {
-    getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
+    getAgentTeamStatus: vi.fn(), getAgentTeamSetupTargets: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
 } }));
 vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn(), bindProfileKey: vi.fn() } }));
@@ -103,6 +103,7 @@ async function connect() {
 beforeEach(() => {
     vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear();
     service.getAgentTeamStatus.mockResolvedValue(structuredClone(status));
+    service.getAgentTeamSetupTargets.mockResolvedValue([{ topology_key: 'team', topology_revision: 7 }]);
     service.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(current), template: structuredClone(current) });
     service.getModelCatalog.mockResolvedValue([model]);
     service.getProfilePresets.mockResolvedValue([]);
@@ -146,6 +147,17 @@ describe('Connect agent steps', () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_key: null, topology_revision: null, topology_state: 'absent', caller_binding: 'operator', roster_scope: 'workspace' });
         renderWithProviders(<ConnectAgentSteps />);
         expect(await screen.findByText(/No team is configured yet/)).toBeVisible();
+    });
+
+    it('shows the configuration failure and keeps manifest management reachable', async () => {
+        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Conflict', '409', undefined, undefined, {
+            status: 409, data: { detail: { code: 'agent_team_stored_manifest_invalid', message: 'Stored manifest is invalid' } },
+        } as never));
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByText(i18n.t('agentTeamSetup.brokenConfig'))).toBeVisible();
+        expect(screen.queryByText(i18n.t('agentTeamSetup.connect.loadFailed'))).not.toBeInTheDocument();
+        await view.user.click(screen.getByText(i18n.t('agentTeamSetup.connect.advanced')));
+        expect(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.removal.action') })).toBeVisible();
     });
 
     it('does not claim a missing team or a full roster for a key bound to a team or to none', async () => {
@@ -1059,7 +1071,7 @@ describe('Connect agent steps', () => {
 
         await view.user.click(within(alert).getByRole('button', { name: 'Open advanced setup' }));
         expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
-        expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: i18n.t('agentTeamSetup.title') })).toBeInTheDocument();
     });
 
     describe('a member whose key delivery the server could not confirm', () => {
@@ -1105,7 +1117,7 @@ describe('Connect agent steps', () => {
             expect(within(screen.getByRole('region', { name: '4. Review' })).queryByRole('alert')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Continue to connect' })).toBeEnabled();
             await view.user.click(within(warning).getByRole('button', { name: `Start recovery for ${blockedName}` }));
-            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { name: i18n.t('agentTeamSetup.title') })).toBeInTheDocument();
             // Advanced setup opens with that member's plan prepared, its credential reference the only change.
             await waitFor(() => expect(service.planAgentTeamMaster.mock.calls.some(([manifest]) => (
                 [manifest.controller, ...manifest.workers, ...manifest.verifiers].find(item => item.actor_key === blockedSpec.actor_key)?.credential_ref
@@ -1176,7 +1188,7 @@ describe('Connect agent steps', () => {
             const view = renderWithProviders(<ConnectAgentSteps />);
             const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
             await view.user.click(within(recovery).getByRole('button', { name: 'Open advanced setup' }));
-            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+            expect(await screen.findByRole('heading', { name: i18n.t('agentTeamSetup.title') })).toBeInTheDocument();
         });
 
         it('shows the same cause and recovery as the immediate failure', async () => {
@@ -1406,15 +1418,17 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
     });
 
-    it('completes the advanced manifest workflow through all seven steps with validate, plan and apply', async () => {
+    it('reviews the saved manifest, applies a change and shows the updated diagnostics', async () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, steps: AGENT_TEAM_STEP_DEFINITIONS.map(({ id }) => ({ id, state: 'todo', blocker_codes: [], next_action: null })) });
         const view = renderWithProviders(<ConnectAgentSteps />);
         await screen.findByRole('radio', { name: 'Worker' });
-        await view.user.click(screen.getByText('Advanced: apply a team manifest'));
+        await view.user.click(screen.getByText(i18n.t('agentTeamSetup.connect.advanced')));
         expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
 
-        // The step list is rendered twice (desktop rail and compact summary); read the rail's copy only.
-        const rail = await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') });
+        const diagnostics = await screen.findByText(i18n.t('agentTeamSetup.diagnostics'), { selector: 'summary' });
+        expect(diagnostics.closest('details')).not.toHaveAttribute('open');
+        await view.user.click(diagnostics);
+        const rail = await screen.findByRole('region', { name: i18n.t('agentTeamSetup.readinessTitle') });
         const railSteps = () => within(rail).getAllByRole('list')
             .filter(list => list.hasAttribute('aria-labelledby'))
             .flatMap(list => within(list).getAllByRole('listitem'));
@@ -1424,10 +1438,8 @@ describe('Connect agent steps', () => {
             expect(railSteps()[index]).toHaveTextContent(i18n.t('agentTeamSetup.stepStates.todo'));
         });
 
-        await view.user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.current') }));
-        await view.user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await view.user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         await waitFor(() => expect(service.validateAgentTeamMaster).toHaveBeenCalledWith(current));
-        await view.user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
         await waitFor(() => expect(service.planAgentTeamMaster).toHaveBeenCalledWith(current, 7, 'team'));
         const apply = await screen.findByRole('button', { name: i18n.t('agentTeamSetup.applyActionFor', {
             action: i18n.t('agentTeamSetup.operations.createMember'), actionId: 'create-new', actor: 'existing-worker',

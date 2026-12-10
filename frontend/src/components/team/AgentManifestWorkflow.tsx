@@ -1,24 +1,17 @@
 import { AgentTeamStepList } from '../../components/settings/AgentTeamStepList';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import {
     ChevronDown,
     CircleAlert,
-    FileJson,
     KeyRound,
-    LoaderCircle,
     RefreshCw,
-    ShieldCheck,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
 import { AdminAccessGate } from '../../components/settings/AdminAccessGate';
 import { MasterProgress } from '../../components/ui/MasterProgress';
-import {
-    AGENT_TEAM_STEP_DEFINITIONS,
-    stateTone,
-} from '../../features/agentTeamSetup/masters';
 import { buildRecoveryManifest } from '../../features/agentTeamSetup/connectAgent';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
 import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
@@ -33,20 +26,27 @@ import {
 } from '../../features/agentTeamSetup/statusScopes';
 import { useManifestCodeText } from '../../features/agentTeamSetup/manifestCodes';
 import { useAgentTeamReadiness } from '../../features/agentTeamSetup/useAgentTeamReadiness';
+import { useReadOnly } from '../../features/identity/useReadOnly';
+import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
 import type {
+    AgentCommandMetadata,
     AgentTeamApplyResponse,
     AgentTeamMaster,
     AgentTeamPlan,
     AgentTeamPlanAction,
+    AgentTeamSetupTarget,
     AgentTeamValidation,
 } from '../../types/agent';
 import { captureFocusOrigin, focusOwnedTarget } from '../../utils/focusLifecycle';
 import { formatDateTime } from '../../utils/formatDate';
+import { normalizeApiError } from '../../utils/apiError';
+import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { RuntimeIdentity } from './RuntimeIdentity';
-import { DisabledReason } from '../../components/common/DisabledReason';
-
+import { AgentTeamRemovalDialog } from './AgentTeamRemovalDialog';
 import { Button } from '../../components/common/Button';
+import { Select } from '../../components/common/Select';
+import { QueryErrorState, QueryLoadingState } from '../../components/feedback/QueryState';
 const errorMessage = (error: unknown): string => {
     if (axios.isAxiosError(error)) {
         const detail = error.response?.data?.detail;
@@ -217,24 +217,124 @@ const AGENT_TEAM_ACTION_STATUS_TONES: Record<
     blocked: 'blocked',
 };
 
-const newCommandId = (prefix: string): string => (
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? `${prefix}-${crypto.randomUUID()}`
-        : `${prefix}-${Date.now().toString(36)}`
-);
+const TARGETS_KEY = ['agent-team-setup', 'setup-targets'] as const;
+const startingPointsKey = (teamKey?: string) => ['agent-team-setup', 'starting-points', teamKey] as const;
+const manifestText = (manifest: AgentTeamMaster) => `${JSON.stringify(manifest, null, 2)}\n`;
 
-const STARTER_MANIFEST = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
+interface WorkflowProps {
+    embedded?: boolean;
+    recoverMember?: string;
+    recoverTeamKey?: string;
+}
+
+const AgentManifestWorkflow = ({ embedded = false, ...props }: WorkflowProps) => {
+    const { t } = useTranslation();
+    const { hasAdminAccess } = useAdminAccess();
+    const { readOnly } = useReadOnly();
+    const canMutate = hasAdminAccess && !readOnly;
+    // feedback-policy: query loading,error,retry,empty - an empty list opens team creation.
+    const targets = useQuery({
+        queryKey: TARGETS_KEY,
+        queryFn: () => agentService.getAgentTeamSetupTargets(),
+        enabled: canMutate,
+        retry: false,
+    });
+
+    return (
+        <div className="wc agent-team-setup-page">
+            <div className={embedded ? 'wc-page-stack' : 'wc-page-wide wc-page-stack'}>
+                {!embedded && <Breadcrumbs items={[
+                    { label: t('nav.settings'), path: '/settings' },
+                    { label: t('agentTeamSetup.title') },
+                ]} />}
+                <h2 className="wc-page-title">{t('agentTeamSetup.title')}</h2>
+                {!canMutate ? (
+                    <AgentManifestEditor canMutate={false} targets={[]} selectedRevision={0} />
+                ) : targets.data ? (
+                    <TeamSelection targets={targets.data} {...props} />
+                ) : targets.isError ? (
+                    <QueryErrorState
+                        error={targets.error}
+                        fallback={t('agentTeamSetup.loadTeamsFailed')}
+                        isRetrying={targets.isFetching}
+                        onRetry={() => void targets.refetch()}
+                    />
+                ) : <QueryLoadingState message={t('agentTeamSetup.loadTeams')} />}
+            </div>
+        </div>
+    );
+};
+
+const TeamSelection = ({ targets, recoverMember, recoverTeamKey }: {
+    targets: AgentTeamSetupTarget[];
+    recoverMember?: string;
+    recoverTeamKey?: string;
+}) => {
+    const { t } = useTranslation();
+    const toast = useToast();
+    const queryClient = useQueryClient();
+    const [selection, setSelection] = useState(() => {
+        const initial = recoverTeamKey ? targets.find(team => team.topology_key === recoverTeamKey) : targets[0];
+        return { key: recoverTeamKey ?? initial?.topology_key, revision: initial?.topology_revision ?? 0, generation: 0 };
+    });
+    const select = (key: string) => setSelection({
+        key,
+        revision: targets.find(team => team.topology_key === key)?.topology_revision ?? 0,
+        generation: selection.generation + 1,
+    });
+    const removed = (key: string) => {
+        queryClient.setQueryData<AgentTeamSetupTarget[]>(TARGETS_KEY, current => current?.filter(team => team.topology_key !== key));
+        queryClient.removeQueries({ queryKey: startingPointsKey(key), exact: true });
+        setSelection({ key, revision: 0, generation: selection.generation + 1 });
+        toast.success(t('agentTeamSetup.removal.done', { team: key }));
+        // The roster and any work views can now show the disabled actors and released work.
+        void queryClient.invalidateQueries({
+            predicate: ({ queryKey }) => queryKey[0] !== 'agent-team-setup' || queryKey[1] !== 'removal',
+        });
+    };
+
+    return <AgentManifestEditor
+        key={selection.generation}
+        canMutate
+        targets={targets}
+        teamKey={selection.key}
+        selectedRevision={selection.revision}
+        focusOnMount={selection.generation > 0}
+        recoverMember={selection.generation === 0 ? recoverMember : undefined}
+        onSelect={select}
+        onRemoved={removed}
+        onApplied={result => {
+            if (result.resulting_topology_revision > 0) setSelection({
+                ...selection,
+                key: result.topology_key,
+                revision: result.resulting_topology_revision,
+            });
+        }}
+    />;
+};
 
 /**
  * `recoverMember` is the actor key of one member whose key delivery is to be recovered: the stored manifest is loaded,
  * only that member gets a new credential reference, and the dry run opens for review. When the stored team cannot be
  * read, or has no such member, the view stays empty and says so.
  */
-const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?: boolean; recoverMember?: string }) => {
+const AgentManifestEditor = ({
+    canMutate, targets, teamKey, selectedRevision, focusOnMount, recoverMember, onSelect, onApplied, onRemoved,
+}: {
+    canMutate: boolean;
+    targets: AgentTeamSetupTarget[];
+    teamKey?: string;
+    selectedRevision: number;
+    focusOnMount?: boolean;
+    recoverMember?: string;
+    onSelect?: (key: string) => void;
+    onApplied?: (result: AgentTeamApplyResponse) => void;
+    onRemoved?: (key: string) => void;
+}) => {
     const { i18n, t } = useTranslation();
     const codeText = useManifestCodeText();
     const queryClient = useQueryClient();
-    const readiness = useAgentTeamReadiness();
+    const readiness = useAgentTeamReadiness(teamKey);
     const fileInput = useRef<HTMLInputElement>(null);
     const planHeadingRef = useRef<HTMLHeadingElement>(null);
     const receiptHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -243,7 +343,10 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
     const pendingWorkflowFocus = useRef<WorkflowFocusIntent | null>(null);
     const pendingStatusRecoveryFocus = useRef<HTMLElement | null>(null);
     const commandInFlight = useRef(false);
-    const [editor, setEditor] = useState(STARTER_MANIFEST);
+    const [draft, setEditor] = useState<string | null>(null);
+    const [editorOpen, setEditorOpen] = useState(false);
+    const [showRemoval, setShowRemoval] = useState(false);
+    const [importing, setImporting] = useState(false);
     const [missingSection, setMissingSection] = useState<string | null>(null);
     const [validation, setValidation] = useState<AgentTeamValidation | null>(null);
     const [plan, setPlan] = useState<AgentTeamPlan | null>(null);
@@ -260,12 +363,21 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
     const [preservedStatusError, setPreservedStatusError] = useState<string | null>(null);
     const [statusRecoveryFocusVersion, setStatusRecoveryFocusVersion] = useState(0);
     const [workflowFocusVersion, setWorkflowFocusVersion] = useState(0);
-    const [runtimeDetailsOpen, setRuntimeDetailsOpen] = useState(() => (
-        typeof window === 'undefined' || typeof window.matchMedia !== 'function'
-            ? true
-            : !window.matchMedia('(max-width: 1100px)').matches
-    ));
-    const idempotencyKeys = useRef<Record<string, string>>({});
+    const applyAttempts = useRef(new Map<string, AgentCommandMetadata>());
+    const configured = targets.some(team => team.topology_key === teamKey);
+    // feedback-policy: query loading,error,retry,empty - the current draft loads automatically and an empty team can import or use a template.
+    const startingPoints = useQuery({
+        queryKey: startingPointsKey(teamKey),
+        queryFn: () => agentService.getAgentTeamStartingPoints(teamKey),
+        enabled: canMutate,
+        retry: false,
+        staleTime: 60_000,
+    });
+    const saved = startingPoints.data?.current;
+    const editor = draft ?? (saved ? manifestText(saved) : '');
+    useEffect(() => {
+        if (focusOnMount) workflowRegionRef.current?.focus();
+    }, [focusOnMount]);
 
     useEffect(() => {
         const intent = pendingWorkflowFocus.current;
@@ -304,27 +416,6 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
         }
     };
 
-    // feedback-policy: mutation pending,inline
-    const validateMutation = useMutation({
-        mutationFn: (manifest: AgentTeamMaster) => (
-            agentService.validateAgentTeamMaster(manifest)
-        ),
-        onSuccess: result => {
-            setValidation(result);
-            setPlan(null);
-            setLastReceipt(null);
-            setLocalError(null);
-        },
-        onError: error => {
-            const issues = axios.isAxiosError(error) ? fieldIssues(editor, error.response?.data?.detail, t) : [];
-            setEditorIssues(issues);
-            setLocalError(issues.length > 0 ? null : errorMessage(error));
-        },
-        onSettled: () => {
-            commandInFlight.current = false;
-        },
-    });
-
     // feedback-policy: mutation pending,inline - identity and revision refusals get their own recovery panel.
     const planMutation = useMutation({
         mutationFn: async ({
@@ -334,29 +425,34 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
             focusToken: number;
             manifest: AgentTeamMaster;
         }) => {
-            // Read the team again so the dry run is bound to its current key and revision.
-            const fresh = await readiness.refetch();
-            const team = fresh.data ?? readiness.status;
-            return agentService.planAgentTeamMaster(
-                manifest,
-                team?.topology_revision ?? 0,
-                team?.topology_key ?? null,
-            );
+            const validation = await agentService.validateAgentTeamMaster(manifest);
+            if (!validation.valid) return { validation, plan: null };
+            const fresh = await agentService.getAgentTeamSetupTargets();
+            const target = fresh.find(team => team.topology_key === teamKey);
+            // A draft bound to a saved team cannot silently become a create when that team disappears.
+            const revision = selectedRevision ? target?.topology_revision ?? selectedRevision : 0;
+            const plan = await agentService.planAgentTeamMaster(manifest, revision, teamKey ?? null);
+            return { validation, plan };
         },
-        onSuccess: (result, variables) => {
+        onSuccess: ({ validation, plan }, variables) => {
             if (pendingWorkflowFocus.current?.token !== variables.focusToken) return;
-            setPlan(result);
+            setValidation(validation);
+            setPlan(plan);
             setConfirmations({});
             setLastReceipt(null);
             setLocalError(null);
             setPlanConflict(null);
+            if (!plan) setEditorOpen(true);
             settleWorkflowFocus(variables.focusToken);
         },
         onError: (error, variables) => {
             cancelWorkflowFocus(variables.focusToken);
             const conflict = planConflictFrom(error, variables.editor);
             setPlanConflict(conflict);
-            setLocalError(conflict ? null : errorMessage(error));
+            const issues = axios.isAxiosError(error) ? fieldIssues(variables.editor, error.response?.data?.detail, t) : [];
+            setEditorIssues(issues);
+            if (issues.length) setEditorOpen(true);
+            setLocalError(conflict || issues.length ? null : errorMessage(error));
         },
         onSettled: () => {
             commandInFlight.current = false;
@@ -368,69 +464,31 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
         mutationFn: ({
             manifest,
             currentPlan,
-            action,
+            actions,
+            group,
         }: {
             manifest: AgentTeamMaster;
             currentPlan: AgentTeamPlan;
-            action: AgentTeamPlanAction;
+            actions: AgentTeamPlanAction[];
+            group: boolean;
             focusToken: number;
         }) => {
-            const idempotencyKey = (
-                idempotencyKeys.current[action.action_id]
-                ?? newCommandId(`team-${action.action_id}`)
-            );
-            idempotencyKeys.current[action.action_id] = idempotencyKey;
-            return agentService.applyAgentTeamAction(
-                manifest,
-                currentPlan,
-                action.action_id,
-                Boolean(confirmations[action.action_id]),
-                {
-                    idempotencyKey,
-                    rationale,
-                    correlationId: newCommandId('agent-team-ui'),
-                },
-            );
+            const actionIds = actions.map(action => action.action_id);
+            const confirmed = !group && Boolean(confirmations[actionIds[0]]);
+            const attempt = JSON.stringify([currentPlan.plan_digest, actionIds, confirmed, rationale]);
+            const metadata = applyAttempts.current.get(attempt) ?? createAgentCommandMetadata(rationale);
+            applyAttempts.current.set(attempt, metadata);
+            return group
+                ? agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata)
+                : agentService.applyAgentTeamAction(manifest, currentPlan, actionIds[0], confirmed, metadata);
         },
         onSuccess: async (result, variables) => {
-            delete idempotencyKeys.current[variables.action.action_id];
-            if (pendingWorkflowFocus.current?.token !== variables.focusToken) return;
+            applyAttempts.current.clear();
             setLastReceipt(result);
             setPlan(null);
             setValidation(null);
             setLocalError(null);
-            settleWorkflowFocus(variables.focusToken);
-            await queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] });
-        },
-        onError: (error, variables) => {
-            cancelWorkflowFocus(variables.focusToken);
-            setLocalError(errorMessage(error));
-        },
-        onSettled: () => {
-            commandInFlight.current = false;
-        },
-    });
-
-    // feedback-policy: query loading,error,retry,empty - the start buttons say when a starting point is unavailable.
-    const startingPoints = useQuery({
-        queryKey: ['agent-team-setup', 'starting-points'],
-        queryFn: () => agentService.getAgentTeamStartingPoints(),
-        enabled: readiness.status?.can_mutate === true,
-        staleTime: 60000,
-    });
-    // Apply every safe update at once; authority changes and confirmations keep their own step.
-    // feedback-policy: mutation pending,inline
-    const applySafeMutation = useMutation({
-        mutationFn: ({ manifest, currentPlan, actions }: { manifest: AgentTeamMaster; currentPlan: AgentTeamPlan; actions: AgentTeamPlanAction[]; focusToken: number }) =>
-            agentService.applyAgentTeamActions(manifest, currentPlan, actions.map(action => action.action_id), {
-                idempotencyKey: newCommandId('team-safe-batch'), rationale, correlationId: newCommandId('agent-team-ui'),
-            }),
-        onSuccess: async (result, variables) => {
-            if (pendingWorkflowFocus.current?.token !== variables.focusToken) return;
-            setLastReceipt(result);
-            setPlan(null);
-            setValidation(null);
-            setLocalError(null);
+            onApplied?.(result);
             settleWorkflowFocus(variables.focusToken);
             await queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] });
         },
@@ -446,34 +504,31 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
     const recoveryStarted = useRef(false);
     const [recoveryUnavailable, setRecoveryUnavailable] = useState(false);
     useEffect(() => {
-        if (!recoverMember || recoveryStarted.current || readiness.status?.can_mutate !== true) return;
+        if (!recoverMember || recoveryStarted.current || !canMutate) return;
         recoveryStarted.current = true;
         // A fresh read, so the new reference is built on the team as it is now.
-        void agentService.getAgentTeamStartingPoints().then(points => {
+        void agentService.getAgentTeamStartingPoints(teamKey).then(points => {
             const recovery = points.current ? buildRecoveryManifest(points.current, recoverMember) : null;
             if (!recovery) {
                 setRecoveryUnavailable(true);
                 return;
             }
-            const text = `${JSON.stringify(recovery.manifest, null, 2)}\n`;
+            const text = manifestText(recovery.manifest);
             setEditor(text);
             commandInFlight.current = true;
             const focusToken = beginWorkflowFocus('plan', captureFocusOrigin());
             planMutation.mutate({ manifest: recovery.manifest, focusToken, editor: text });
         }, () => setRecoveryUnavailable(true));
         // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once per recovery, when the setup can be changed
-    }, [recoverMember, readiness.status?.can_mutate]);
-    const busy = validateMutation.isPending
-        || planMutation.isPending
-        || applyMutation.isPending
-        || applySafeMutation.isPending;
-    const canMutate = readiness.status?.can_mutate === true;
-    // Without an admin or agent key the status cannot be read; say that plainly
-    // instead of echoing request headers, and do not offer a retry that cannot work.
-    const statusAccessDenied = readiness.isError
-        && axios.isAxiosError(readiness.error)
-        && [401, 403].includes(readiness.error.response?.status ?? 0);
-    const statusError = readiness.isError
+    }, [canMutate, recoverMember, teamKey]);
+    const busy = planMutation.isPending || applyMutation.isPending || importing;
+    const statusFailure = normalizeApiError(readiness.error, '');
+    const broken = configured && (
+        statusFailure.code === 'agent_team_stored_manifest_invalid'
+        || (startingPoints.isSuccess && !saved)
+    );
+    const statusAccessDenied = statusFailure.status === 401 || statusFailure.status === 403;
+    const statusError = readiness.isError && !broken
         ? (statusAccessDenied ? t('agentTeamSetup.statusNeedsKey') : errorMessage(readiness.error))
         : preservedStatusError;
     const statusScopes = deriveAgentTeamStatusScopes({
@@ -515,6 +570,7 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
             return manifest;
         } catch (error) {
             // Point at the line: a syntax position, or the JSON path the secret check names.
+            setEditorOpen(true);
             setEditorIssues([syntaxIssue(editor, error) ?? pathIssue(editor, errorMessage(error))]);
             setLocalError(null);
             return null;
@@ -529,26 +585,24 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
         const lineHeight = Number.parseFloat(getComputedStyle(target).lineHeight) || 18;
         target.scrollTop = Math.max(0, (line - 3) * lineHeight);
     };
-    const replaceEditor = (text: string) => {
-        const previous = editor;
+    const replaceEditor = (text: string | null) => {
+        const previous = draft;
+        resetDraft(text);
+        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous) });
+    };
+    const resetDraft = (text: string | null) => {
         setEditor(text);
         setValidation(null);
         setPlan(null);
+        setPlanConflict(null);
         setLastReceipt(null);
         setLocalError(null);
         setEditorIssues([]);
         setMissingSection(null);
         pendingWorkflowFocus.current = null;
-        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous) });
     };
-    const restoreEditor = (text: string) => {
-        setEditor(text);
-        setValidation(null);
-        setPlan(null);
-        setLastReceipt(null);
-        setLocalError(null);
-        setEditorIssues([]);
-        setMissingSection(null);
+    const restoreEditor = (text: string | null) => {
+        if (!commandInFlight.current) resetDraft(text);
     };
     // Steps that are written in the manifest open the section they describe.
     const STEP_SECTIONS: Partial<Record<string, string>> = {
@@ -557,10 +611,11 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
     const openStepSection = (stepId: string) => {
         const path = STEP_SECTIONS[stepId];
         if (!path) return;
+        setEditorOpen(true);
         const line = lineForExactPath(editor, path);
         if (line !== null) {
             setMissingSection(null);
-            goToLine(line);
+            window.setTimeout(() => goToLine(line), 0);
             return;
         }
         // The draft has no such section: say so and offer to add it, or point at the JSON problem.
@@ -574,19 +629,12 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
             setLocalError(t('agentTeamSetup.sectionNotAddable', { section: missingSection.split('.').pop() }));
             return;
         }
-        const previous = editor;
+        const previous = draft;
         toast.success(t('agentTeamSetup.sectionAdded', { section: missingSection.split('.').pop() }), {
             actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous),
         });
-        setEditor(next);
-        setValidation(null);
-        setPlan(null);
-        setLastReceipt(null);
-        setLocalError(null);
-        setEditorIssues([]);
-        pendingWorkflowFocus.current = null;
+        resetDraft(next);
         const line = lineForExactPath(next, missingSection);
-        setMissingSection(null);
         if (line === null) return;
         // The textarea shows the new text after the next render.
         window.setTimeout(() => {
@@ -597,24 +645,15 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
             target.setSelectionRange(start, end);
         }, 0);
     };
-    const draftStatus = validation
-        ? validation.valid === true ? 'valid' : 'invalid'
-        : editorIssues.length > 0 || localError
-            ? 'invalid'
-            : editor === STARTER_MANIFEST ? 'starter' : 'unvalidated';
-    const handleValidate = () => {
-        if (busy || commandInFlight.current) return;
-        const manifest = currentManifest();
-        if (manifest) {
-            commandInFlight.current = true;
-            validateMutation.mutate(manifest);
-        }
-    };
     const handlePlan = (origin: HTMLElement | null) => {
-        if (busy || commandInFlight.current) return;
+        if (!canMutate || busy || commandInFlight.current) return;
         const manifest = currentManifest();
         if (manifest) {
             commandInFlight.current = true;
+            setEditor(editor);
+            setValidation(null);
+            setPlan(null);
+            setLastReceipt(null);
             const focusToken = beginWorkflowFocus(
                 'plan',
                 origin ?? captureFocusOrigin(),
@@ -629,14 +668,15 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
         if (adapted === null) return;
         setPlanConflict(null);
         replaceEditor(adapted);
-        // The recovery panel closes; keep the operator in the draft they now validate again.
+        setEditorOpen(true);
         window.setTimeout(() => editorRef.current?.focus(), 0);
     };
     const handleApply = (
-        action: AgentTeamPlanAction,
+        actions: AgentTeamPlanAction[],
         origin: HTMLElement | null,
+        group = false,
     ) => {
-        if (busy || commandInFlight.current) return;
+        if (!canMutate || busy || commandInFlight.current || !rationaleReady || !actions.length) return;
         const manifest = currentManifest();
         if (!manifest || !plan) return;
         commandInFlight.current = true;
@@ -647,66 +687,44 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
         applyMutation.mutate({
             manifest,
             currentPlan: plan,
-            action,
+            actions,
+            group,
             focusToken,
         });
     };
     // Safe updates need no confirmation and change no authority, so they can go together.
-    const safeActions = (plan?.actions ?? []).filter(action => actionCanApply(action) && !action.requires_explicit_confirmation && !action.authority_change);
-    // Actions that change nothing lead to a summary instead of a card each.
     const planActions = plan?.actions ?? [];
+    const ordinaryActions = planActions.filter(action => actionCanApply(action) && !action.requires_explicit_confirmation && !action.authority_change);
+    const controllerKey = validation?.normalized_manifest?.controller?.actor_key;
+    const initialController = plan?.expected_topology_revision === 0
+        ? planActions.find(action => action.actor_key === controllerKey)
+        : undefined;
+    const safeActions = !initialController || ordinaryActions.includes(initialController) ? ordinaryActions : [];
     const actionableActions = planActions.filter(action => action.operation !== 'no_change');
     const unchangedActions = planActions.filter(action => action.operation === 'no_change');
-    const planNeedsRationale = planActions.some(actionCanApply);
-    const handleApplySafe = (origin: HTMLElement | null) => {
-        if (busy || commandInFlight.current || !plan) return;
-        const manifest = currentManifest();
-        if (!manifest) return;
-        commandInFlight.current = true;
-        const focusToken = beginWorkflowFocus('receipt', origin ?? captureFocusOrigin());
-        applySafeMutation.mutate({ manifest, currentPlan: plan, actions: safeActions, focusToken });
-    };
+    const repairAction = broken && !actionableActions.some(actionCanApply) ? unchangedActions[0] : undefined;
+    const planNeedsRationale = Boolean(repairAction)
+        || (initialController ? actionCanApply(initialController) : planActions.some(actionCanApply));
     const loadFile = async (file: File | undefined) => {
-        if (!file) return;
+        if (!file || busy || commandInFlight.current) return;
+        setImporting(true);
         try {
             const nextEditor = await file.text();
-            parseAgentTeamMasterEditor(nextEditor);
-            setEditor(`${JSON.stringify(JSON.parse(nextEditor), null, 2)}\n`);
-            setValidation(null);
-            setPlan(null);
-            setLastReceipt(null);
-            setLocalError(null);
-            pendingWorkflowFocus.current = null;
+            const manifest = parseAgentTeamMasterEditor(nextEditor);
+            replaceEditor(manifestText(manifest));
         } catch (error) {
             setLocalError(errorMessage(error));
         } finally {
+            setImporting(false);
             if (fileInput.current) fileInput.current.value = '';
         }
     };
 
-    const memberCounts = useMemo(() => ({
+    const memberCounts = {
         ready: readiness.status?.members.filter(member => member.runtime_ready).length ?? 0,
         total: readiness.status?.members.length ?? 0,
-    }), [readiness.status]);
+    };
     const confirmedProgress = readiness.progress;
-    const setupComplete = Boolean(
-        readiness.status
-        && confirmedProgress
-        && confirmedProgress.done === confirmedProgress.total,
-    );
-    const currentSetupDefinition = readiness.status
-        ? AGENT_TEAM_STEP_DEFINITIONS.find(
-            definition => readiness.steps[definition.id]?.state !== 'done',
-        ) ?? null
-        : null;
-    const currentSetupStep = currentSetupDefinition
-        ? readiness.steps[currentSetupDefinition.id]
-        : null;
-    const currentSetupTone = setupComplete ? 'done' : stateTone(currentSetupStep?.state);
-    const currentSetupStepId = currentSetupDefinition?.id ?? null;
-    const mobileBlockerCodes = currentSetupStep?.blocker_codes.length
-        ? currentSetupStep.blocker_codes
-        : readiness.status?.blocker_codes ?? [];
     const runtimeAction = t(`agentTeamSetup.statusScopes.runtime.actions.${
         statusScopes.topology === 'notConfigured'
             ? 'topologyRequired'
@@ -724,498 +742,168 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
     };
 
     const renderPlanAction = (action: AgentTeamPlanAction) => {
-        const index = planActions.indexOf(action);
-                                            const actionHeadingId = `agent-team-plan-action-${index}`;
-                                            const actionLabel = operationLabel(action.operation);
-                                            const actionHeading = t(
-                                                'agentTeamSetup.actionHeadingFor',
-                                                {
-                                                    action: actionLabel,
-                                                    actionId: action.action_id,
-                                                    actor: action.actor_key,
-                                                },
-                                            );
-                                            const actionApplying = (
-                                                applyMutation.isPending
-                                                && applyMutation.variables?.action.action_id
-                                                    === action.action_id
-                                            );
-                                            return (
-                                            <section
-                                                key={action.action_id}
-                                                className="agent-team-plan-action"
-                                                aria-labelledby={actionHeadingId}
-                                            >
-                                                <div className="between agent-team-plan-action-layout">
-                                                    <div>
-                                                        <h4
-                                                            id={actionHeadingId}
-                                                            className="agent-team-plan-action-title"
-                                                        >
-                                                            {actionHeading}
-                                                        </h4>
-                                                        <div className="row wrap">
-                                                            <strong className="mono agent-team-action-id">
-                                                                {action.action_id}
-                                                            </strong>
-                                                            <span className="pill agent-team-technical-pill">
-                                                                {t(AGENT_TEAM_RECONCILIATION_KEYS[
-                                                                    action.reconciliation_class
-                                                                ])}
-                                                            </span>
-                                                            {action.authority_change && (
-                                                                <span className="pill warn">
-                                                                    {t('agentTeamSetup.authorityChange')}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <div
-                                                            className="muted mono agent-team-technical-line"
-                                                            style={{ marginTop: 5 }}
-                                                        >
-                                                            {action.actor_key}
-                                                        </div>
-                                                        {action.blocker_code && (
-                                                            <div className="agent-team-code-list" style={{ marginTop: 5 }} data-testid="plan-action-code">
-                                                                <strong style={{ color: 'var(--blocked)' }}>{codeText(action.blocker_code).label}</strong>
-                                                                <span className="muted">{codeText(action.blocker_code).recovery}</span>
-                                                                <small className="mono muted">{action.blocker_code}</small>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    {action.operation !== 'no_change' && (
-<div className="col agent-team-plan-action-controls">
-                                                        {action.requires_explicit_confirmation && (
-                                                            <label className="row agent-team-action-confirmation">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={Boolean(confirmations[action.action_id])}
-                                                                    disabled={busy}
-                                                                    onChange={event => setConfirmations(current => ({
-                                                                        ...current,
-                                                                        [action.action_id]: event.target.checked,
-                                                                    }))}
-                                                                />
-                                                                {t('agentTeamSetup.confirmActionFor', {
-                                                                    action: actionLabel,
-                                                                    actionId: action.action_id,
-                                                                    actor: action.actor_key,
-                                                                })}
-                                                            </label>
-                                                        )}
-                                                        <Button
-                                                            type="button"
-
-                                                            aria-busy={actionApplying || undefined}
-                                                            aria-label={t('agentTeamSetup.applyActionFor', {
-                                                                action: actionLabel,
-                                                                actionId: action.action_id,
-                                                                actor: action.actor_key,
-                                                            })}
-                                                            disabled={
-                                                                applyMutation.isPending
-                                                                || applySafeMutation.isPending
-                                                                || !rationaleReady
-                                                                || !actionCanApply(action)
-                                                                || (
-                                                                    action.requires_explicit_confirmation
-                                                                    && !confirmations[action.action_id]
-                                                                )
-                                                            }
-                                                            onClick={event => handleApply(
-                                                                action,
-                                                                event.currentTarget,
-                                                            )}
-                                                         variant="secondary">
-                                                            {actionApplying && (
-                                                                <LoaderCircle
-                                                                    size={13}
-                                                                    className="animate-spin"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            )}
-                                                            {actionApplying
-                                                                ? t('agentTeamSetup.applying')
-                                                                : t('agentTeamSetup.applyAction')}
-                                                        </Button>
-                                                    </div>
-)}
-                                                </div>
-                                            </section>
-                                            );
+        const headingId = 'agent-team-plan-action-' + action.action_id;
+        const labels = {
+            action: operationLabel(action.operation),
+            actor: typeof action.after?.display_name === 'string'
+                ? action.after.display_name
+                : action.actor_key,
+        };
+        const individualApply = actionCanApply(action) && !ordinaryActions.includes(action)
+            && (!initialController || action === initialController);
+        const applying = applyMutation.isPending
+            && !applyMutation.variables?.group
+            && applyMutation.variables?.actions[0] === action;
+        return (
+            <section key={action.action_id} className="agent-team-plan-action" aria-labelledby={headingId}>
+                <div className="between agent-team-plan-action-layout">
+                    <div className="min-w-0">
+                        <h4 id={headingId} className="agent-team-plan-action-title wrap-anywhere">{t('agentTeamSetup.actionHeadingFor', labels)}</h4>
+                        <div className="row wrap">
+                            <span className="pill agent-team-technical-pill">{t(AGENT_TEAM_RECONCILIATION_KEYS[action.reconciliation_class])}</span>
+                            {action.authority_change && <span className="pill warn">{t('agentTeamSetup.authorityChange')}</span>}
+                        </div>
+                        {action.blocker_code && (
+                            <div className="agent-team-code-list mt-2" data-testid="plan-action-code">
+                                <strong className="text-feedback-danger-foreground">{codeText(action.blocker_code).label}</strong>
+                                <span className="muted">{codeText(action.blocker_code).recovery}</span>
+                                <small className="mono muted">{action.blocker_code}</small>
+                            </div>
+                        )}
+                    </div>
+                    {individualApply && (
+                        <div className="col agent-team-plan-action-controls">
+                            {action.requires_explicit_confirmation && (
+                                <label className="row agent-team-action-confirmation">
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(confirmations[action.action_id])}
+                                        disabled={busy}
+                                        onChange={event => setConfirmations(current => ({ ...current, [action.action_id]: event.target.checked }))}
+                                    />
+                                    {t('agentTeamSetup.confirmActionFor', labels)}
+                                </label>
+                            )}
+                            <Button
+                                variant="secondary"
+                                isLoading={applying}
+                                aria-label={t('agentTeamSetup.applyActionFor', labels)}
+                                disabled={busy || !rationaleReady || (action.requires_explicit_confirmation && !confirmations[action.action_id])}
+                                onClick={event => handleApply([action], event.currentTarget)}
+                            >
+                                {t('agentTeamSetup.applyAction')}
+                            </Button>
+                        </div>
+                    )}
+                </div>
+            </section>
+        );
     };
 
+    const canChooseTeam = targets.length > 1 || (targets.length > 0 && !configured);
+    const showStartActions = !editor && !saved;
+    const template = startingPoints.data?.template;
+    const importButton = (label: string) => (
+        <Button type="button" variant="secondary" disabled={busy} onClick={() => fileInput.current?.click()}>
+            {label}
+        </Button>
+    );
+
     return (
-        <div className="wc agent-team-setup-page">
-            <div className={embedded ? "wc-page-stack" : "wc-page-wide wc-page-stack"}>
-                {!embedded && <Breadcrumbs items={[
-                    { label: t('nav.settings'), path: '/settings' },
-                    { label: t('agentTeamSetup.title') },
-                ]} />}
-
-                <header className="wc-page-head">
-                    <div className="wc-page-copy">
-                        <div className="row" style={{ gap: 10 }}>
-                            <ShieldCheck size={22} aria-hidden="true" />
-                            <h2 className="wc-page-title">{t('agentTeamSetup.title')}</h2>
-                        </div>
-                        <p className="wc-page-sub">{t('agentTeamSetup.description')}</p>
-                    </div>
-                    <div className="wc-page-actions">
-                        <Button
-                            type="button"
-
-                            onClick={() => readiness.refetch()}
-                            disabled={readiness.isFetching}
-                         variant="secondary" size="sm">
-                            <RefreshCw size={13} aria-hidden="true" />
-                            {readiness.isFetching
-                                ? t('actions.refreshing')
-                                : t('actions.refresh')}
-                        </Button>
-                    </div>
-                </header>
-
-                <section
-                    className="agent-team-status-summary"
-                    aria-labelledby="agent-team-status-heading"
-                    aria-busy={readiness.isFetching}
-                >
-                    <h2 id="agent-team-status-heading" className="sr-only">
-                        {t('agentTeamSetup.statusScopes.label')}
-                    </h2>
-                    <dl className="agent-team-status-scopes">
-                        <div className="agent-team-status-scope">
-                            <dt>{t('agentTeamSetup.statusScopes.topology.title')}</dt>
-                            <dd className="agent-team-status-state">
-                                <span className={`pill ${topologyTone[statusScopes.topology]}`}>
-                                    {t(`agentTeamSetup.statusScopes.topology.states.${statusScopes.topology}`)}
-                                </span>
-                            </dd>
-                            <dd className="agent-team-status-evidence">
-                                {readiness.status?.topology_key
-                                    ? t('agentTeamSetup.statusScopes.topology.recordEvidence', {
-                                        key: readiness.status.topology_key,
-                                        revision: readiness.status.topology_revision ?? '—',
-                                    })
-                                    : t('agentTeamSetup.statusScopes.topology.noRecordEvidence')}
-                            </dd>
-                        </div>
-                        <div className="agent-team-status-scope">
-                            <dt>{t('agentTeamSetup.statusScopes.authority.title')}</dt>
-                            <dd className="agent-team-status-state">
-                                <span className={`pill ${authorityTone[statusScopes.authority]}`}>
-                                    {t(`agentTeamSetup.statusScopes.authority.states.${statusScopes.authority}`)}
-                                </span>
-                            </dd>
-                            <dd className="agent-team-status-evidence">
-                                {t(`agentTeamSetup.statusScopes.authority.evidence.${statusScopes.authority}`)}
-                            </dd>
-                        </div>
-                        <div className="agent-team-status-scope">
-                            <dt>{t('agentTeamSetup.statusScopes.runtime.title')}</dt>
-                            <dd className="agent-team-status-state">
-                                <span className={`pill ${runtimeTone[statusScopes.runtime]}`}>
-                                    {t(`agentTeamSetup.statusScopes.runtime.states.${statusScopes.runtime}`)}
-                                </span>
-                            </dd>
-                            <dd className="agent-team-status-evidence">
-                                {readiness.status
-                                    ? t('agentTeamSetup.statusScopes.runtime.memberEvidence', {
-                                        ready: memberCounts.ready,
-                                        total: memberCounts.total,
-                                    })
-                                    : t('agentTeamSetup.statusScopes.runtime.noEvidence')}
-                            </dd>
-                        </div>
-                    </dl>
-                    <p className="agent-team-status-freshness" role="status">
-                        {readiness.isFetching && !lastConfirmed
-                            ? t('agentTeamSetup.statusScopes.checking')
-                            : readiness.isFetching && lastConfirmed
-                                ? t('agentTeamSetup.statusScopes.refreshingLastConfirmed', {
-                                    date: lastConfirmed,
-                                })
-                            : lastConfirmed
-                                ? t('agentTeamSetup.statusScopes.lastConfirmed', {
-                                    date: lastConfirmed,
-                                })
-                                : t('agentTeamSetup.statusScopes.notConfirmed')}
-                    </p>
-                </section>
-
-                {localError && (
-                    <div className="card card-pad" role="alert" style={{ borderColor: 'var(--blocked-line)' }}>
-                        <div className="row" style={{ alignItems: 'flex-start' }}>
-                            <CircleAlert size={17} aria-hidden="true" style={{ color: 'var(--blocked)' }} />
-                            <div>
-                                <h2 className="wc-state-heading">
-                                    {t('agentTeamSetup.errorTitle')}
-                                </h2>
-                                <div className="muted mono" style={{ marginTop: 4 }}>
-                                    {localError}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {activePlanConflict && (
-                    <div className="card card-pad" role="alert" style={{ borderColor: 'var(--blocked-line)' }}>
-                        <div className="row" style={{ alignItems: 'flex-start' }}>
-                            <CircleAlert size={17} aria-hidden="true" style={{ color: 'var(--blocked)' }} />
-                            {activePlanConflict.kind === 'identity' ? (
-                                <div className="col" style={{ gap: 8 }}>
-                                    <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.identityTitle')}</h2>
-                                    <p className="muted" style={{ margin: 0 }}>
-                                        {activePlanConflict.teamKey
-                                            ? t('agentTeamSetup.planConflict.identityBody', { draft: activePlanConflict.draftKey, team: activePlanConflict.teamKey })
-                                            : t('agentTeamSetup.planConflict.identityNoTeamBody', { draft: activePlanConflict.draftKey })}
-                                    </p>
-                                    {activePlanConflict.teamKey && (
-                                        <div className="row wrap">
-                                            <Button
-                                                type="button"
-                                                variant="secondary"
-                                                disabled={busy}
-                                                onClick={() => adaptDraftToTeam(activePlanConflict.teamKey as string)}
-                                            >
-                                                {t('agentTeamSetup.planConflict.useTeamKey', { team: activePlanConflict.teamKey })}
-                                            </Button>
-                                            <span className="muted">{t('agentTeamSetup.planConflict.identityNext')}</span>
-                                        </div>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="col" style={{ gap: 8 }}>
-                                    <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.revisionTitle')}</h2>
-                                    <p className="muted" style={{ margin: 0 }}>
-                                        {t('agentTeamSetup.planConflict.revisionBody', {
-                                            expected: activePlanConflict.expected ?? '—',
-                                            current: activePlanConflict.current ?? '—',
-                                        })}
-                                    </p>
-                                    <div className="row wrap">
-                                        <Button
-                                            type="button"
-                                            variant="secondary"
-                                            disabled={busy || validation?.valid !== true}
-                                            onClick={event => handlePlan(event.currentTarget)}
-                                        >
-                                            {t('agentTeamSetup.planConflict.retryPlan')}
-                                        </Button>
+        <div className="space-y-4">
+            <section
+                ref={workflowRegionRef}
+                className="wc-master-focus-region space-y-4"
+                aria-label={t('agentTeamSetup.workflowTitle')}
+                tabIndex={-1}
+            >
+                <AdminAccessGate accessGranted={canMutate} headingLevel={3} surface="setup">
+                    <section className="card card-pad space-y-4" aria-label={t('agentTeamSetup.savedTeam')}>
+                        {teamKey && (
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                {canChooseTeam ? (
+                                    <div className="w-64 min-w-0 max-w-full">
+                                        <Select label={t('agentTeamSetup.savedTeam')} disabled={busy || showRemoval} value={teamKey} onChange={event => onSelect?.(event.target.value)}>
+                                            {!configured && <option value={teamKey}>{teamKey}</option>}
+                                            {targets.map(team => (
+                                                <option key={team.topology_key} value={team.topology_key}>{team.topology_key}</option>
+                                            ))}
+                                        </Select>
                                     </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
-
-                {statusError && (
-                    <div className="card card-pad" role="alert" style={{ borderColor: 'var(--blocked-line)' }}>
-                        <div className="between" style={{ alignItems: 'flex-start' }}>
-                            <div className="row" style={{ alignItems: 'flex-start' }}>
-                                <CircleAlert size={17} aria-hidden="true" style={{ color: 'var(--blocked)' }} />
-                                <div>
-                                    <h2 className="wc-state-heading">
-                                        {t('agentTeamSetup.statusUnavailableTitle')}
-                                    </h2>
-                                    <div className={statusAccessDenied ? 'muted' : 'muted mono'} style={{ marginTop: 4 }}>
-                                        {statusError}
-                                    </div>
-                                </div>
+                                ) : <h3 className="m-0 min-w-0 wrap-anywhere text-base font-semibold">{teamKey}</h3>}
+                                {configured && (
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="secondary"
+                                        disabled={applyMutation.isPending}
+                                        onClick={() => setShowRemoval(true)}
+                                    >
+                                        {t('agentTeamSetup.removal.action')}
+                                    </Button>
+                                )}
                             </div>
-                            {!statusAccessDenied && <Button
-                                type="button"
-
-                                disabled={readiness.isFetching}
-                                onClick={event => {
-                                    void retryStatus(event.currentTarget);
-                                }}
-                             variant="secondary" size="sm">
-                                <RefreshCw size={13} aria-hidden="true" />
-                                {t('queryFeedback.retry')}
-                            </Button>}
-                        </div>
-                    </div>
-                )}
-
-                {readiness.status && confirmedProgress && progressText && (
-                    <section
-                        className="agent-team-mobile-context card"
-                        aria-labelledby="agent-team-mobile-readiness-title"
-                    >
-                        <h2 id="agent-team-mobile-readiness-title">
-                            {t('agentTeamSetup.readinessTitle')}
-                        </h2>
-                        <p className="agent-team-mobile-context-progress">{t('agentTeamSetup.appliedTopology')}</p>
-                        <div className="agent-team-mobile-context-head">
-                            <div>
-                                <h3>
-                                    {setupComplete
-                                        ? t('agentTeamSetup.setupComplete')
-                                        : t('agentTeamSetup.currentCheckNamed', {
-                                            check: t(currentSetupDefinition!.titleKey),
-                                        })}
-                                </h3>
-                            </div>
-                            <span className={`pill ${currentSetupTone}`}>
-                                {t(`agentTeamSetup.stepStates.${currentSetupTone}`)}
-                            </span>
-                        </div>
-                        <p className="agent-team-mobile-context-action">
-                            {setupComplete
-                                ? t('agentTeamSetup.allChecksCompleteBody')
-                                : t(`agentTeamSetup.steps.${currentSetupDefinition!.id}.action`)}
-                        </p>
-                        {mobileBlockerCodes.length > 0 && (
-                            <ul
-                                className="agent-team-mobile-blockers"
-                                aria-label={t('agentTeamSetup.blockersLabel')}
-                            >
-                                {mobileBlockerCodes.map(code => (
-                                    <li key={code} className="pill warn">
-                                        <span>{codeText(code).recovery}</span>
-                                        <small className="mono">{code}</small>
-                                    </li>
-                                ))}
-                            </ul>
                         )}
-                        <p className="agent-team-mobile-context-progress" aria-hidden="true">
-                            {progressText}
-                        </p>
-                        <MasterProgress
-                            completed={confirmedProgress.done}
-                            label={t('agentTeamSetup.summaryProgress')}
-                            total={confirmedProgress.total}
-                            valueText={progressText}
+                        <input
+                            ref={fileInput}
+                            type="file"
+                            aria-label={t('agentTeamSetup.import')}
+                            accept="application/json,.json"
+                            hidden
+                            onChange={event => void loadFile(event.target.files?.[0])}
                         />
-                        <details className="agent-team-mobile-steps">
-                            <summary aria-label={t('agentTeamSetup.allChecks')}>
-                                <span>{t('agentTeamSetup.allChecks')}</span>
-                                <span className="tnum" aria-hidden="true">{progressText}</span>
-                            </summary>
-                            <AgentTeamStepList
-                                currentStepId={currentSetupStepId}
-                                idPrefix="agent-team-mobile"
-                                steps={readiness.steps}
-                            />
-                        </details>
-                    </section>
-                )}
-
-                <div className="wc-master agent-team-master-layout">
-                    <aside
-                        className="wc-master-rail"
-                        aria-labelledby="agent-team-readiness-heading"
-                    >
-                        <header className="wc-master-rail-head agent-team-rail-head">
-                            <h2
-                                id="agent-team-readiness-heading"
-                                className="wc-master-rail-title"
-                            >
-                                {t('agentTeamSetup.readinessTitle')}
-                            </h2>
-                            <p className="wc-master-rail-progress-text">{t('agentTeamSetup.appliedTopology')}</p>
-                            {readiness.status && confirmedProgress && progressText ? (
-                                <>
-                                    <p className="wc-master-rail-progress-text" aria-hidden="true">
-                                        {progressText}
-                                    </p>
-                                    <MasterProgress
-                                        completed={confirmedProgress.done}
-                                        label={t('agentTeamSetup.railProgress')}
-                                        total={confirmedProgress.total}
-                                        valueText={progressText}
-                                    />
-                                </>
-                            ) : (
-                                <p className="wc-master-rail-progress-text" role="status">
-                                    {statusError
-                                        ? t('agentTeamSetup.statusUnavailableTitle')
-                                        : t('agentTeamSetup.statusScopes.checking')}
-                                </p>
-                            )}
-                        </header>
-                        {readiness.status && confirmedProgress && (
-                            <AgentTeamStepList
-                                currentStepId={currentSetupStepId}
-                                idPrefix="agent-team-desktop"
-                                steps={readiness.steps}
-                                onOpenSection={canMutate ? openStepSection : undefined}
+                        {broken && (
+                            <p role="alert" className="m-0 text-sm text-feedback-danger-foreground">
+                                {t('agentTeamSetup.brokenConfig')}
+                            </p>
+                        )}
+                        {configured && !broken && memberCounts.total > 0 && (
+                            <p className="m-0 text-sm text-content-secondary">
+                                {t('agentTeamSetup.membersReadyCount', memberCounts)}
+                            </p>
+                        )}
+                        {recoveryUnavailable && (
+                            <p role="status" className="m-0 text-sm text-content-secondary" data-testid="recovery-unavailable">
+                                {t('agentTeamSetup.start.recoveryUnavailable')}
+                            </p>
+                        )}
+                        {startingPoints.isPending && configured && !draft && !broken && (
+                            <p className="m-0 text-sm text-content-secondary" role="status">{t('agentTeamSetup.loadDraft')}</p>
+                        )}
+                        {startingPoints.isError && (
+                            <QueryErrorState
+                                message={t('agentTeamSetup.start.unavailable')}
+                                isRetrying={startingPoints.isFetching}
+                                onRetry={() => void startingPoints.refetch()}
                             />
                         )}
-                    </aside>
-
-                    <section
-                        ref={workflowRegionRef}
-                        className="wc-master-main wc-master-focus-region"
-                        aria-labelledby="agent-team-workflow-heading"
-                        tabIndex={-1}
-                    >
-                        <h2 id="agent-team-workflow-heading" className="sr-only">
-                            {t('agentTeamSetup.workflowTitle')}
-                        </h2>
-                        {readiness.isPending && !readiness.status ? (
-                            <div className="card card-pad" role="status">
-                                <div className="row">
-                                    <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-                                    {t('agentTeamSetup.statusScopes.checking')}
-                                </div>
-                            </div>
-                        ) : (
-                        <AdminAccessGate accessGranted={canMutate} headingLevel={3} surface="setup">
-                            <div className="col" style={{ gap: 16 }}>
-                            <section className="card card-pad agent-team-master-card">
-                                <div className="between agent-team-master-panel-head">
-                                    <div className="agent-team-master-panel-copy">
-                                        <h3 className="wc-master-section-title">
-                                            {t('agentTeamSetup.masterTitle')}
-                                        </h3>
-                                        <p className="muted" style={{ margin: '4px 0 0' }}>
-                                            {t('agentTeamSetup.masterHelp')}
-                                        </p>
-                                    </div>
-                                    <div className="row agent-team-master-starts">
-                                        <input
-                                            ref={fileInput}
-                                            type="file"
-                                            accept="application/json,.json"
-                                            hidden
-                                            onChange={event => loadFile(event.target.files?.[0])}
-                                        />
-                                        {/* Start from something real instead of an empty object. */}
-                                        <Button
-                                            type="button"
-
-                                            disabled={!canMutate || busy || !startingPoints.data?.current}
-                                            title={startingPoints.data && !startingPoints.data.current ? t('agentTeamSetup.start.noCurrent') : undefined}
-                                            onClick={() => startingPoints.data?.current && replaceEditor(`${JSON.stringify(startingPoints.data.current, null, 2)}\n`)}
-                                         variant="secondary">
-                                            {t('agentTeamSetup.start.current')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-
-                                            disabled={!canMutate || busy || !startingPoints.data}
-                                            onClick={() => startingPoints.data && replaceEditor(`${JSON.stringify(startingPoints.data.template, null, 2)}\n`)}
-                                         variant="secondary">
+                        {showStartActions && (
+                            <>
+                                {!configured && <p className="m-0 text-sm text-content-secondary">
+                                    {teamKey ? t('agentTeamSetup.rebuildTeam', { team: teamKey }) : t('agentTeamSetup.emptyTeam')}
+                                </p>}
+                                <div className="flex flex-wrap gap-2">
+                                    {(!configured || broken) && (
+                                        <Button disabled={busy || !template} onClick={() => { if (template) replaceEditor(manifestText(template)); }}>
                                             {t('agentTeamSetup.start.template')}
                                         </Button>
-                                        <Button
-                                            type="button"
-
-                                            onClick={() => fileInput.current?.click()}
-                                            disabled={!canMutate || busy}
-                                         variant="secondary">
-                                            <FileJson size={13} aria-hidden="true" />
-                                            {t('agentTeamSetup.import')}
-                                        </Button>
-                                    </div>
+                                    )}
+                                    {importButton(t(broken ? 'agentTeamSetup.importReplacement' : 'agentTeamSetup.import'))}
                                 </div>
-                                {startingPoints.isError && <p className="muted" role="status" style={{ marginTop: 8 }}>{t('agentTeamSetup.start.unavailable')}</p>}
-                                {recoveryUnavailable && <p className="muted" role="status" style={{ marginTop: 8 }} data-testid="recovery-unavailable">{t('agentTeamSetup.start.recoveryUnavailable')}</p>}
-                                <div className="agent-team-master-editor-grid" style={{ marginTop: 14 }}>
+                            </>
+                        )}
+                        {editor.trim() && <AgentTeamManifestPreview text={editor} teamKey={teamKey} />}
+                        <details open={editorOpen} onToggle={event => setEditorOpen(event.currentTarget.open)}>
+                            <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium max-sm:min-h-11">{t('agentTeamSetup.editJson')}</summary>
+                            <div className="mt-3 space-y-3">
+                                {!showStartActions && <div className="flex flex-wrap gap-2">
+                                    {importButton(t('agentTeamSetup.import'))}
+                                    {draft !== null && saved && (
+                                        <Button variant="secondary" disabled={busy} onClick={() => replaceEditor(null)}>
+                                            {t('agentTeamSetup.start.current')}
+                                        </Button>
+                                    )}
+                                </div>}
                                 <div className="field">
                                     <label className="field-lbl" htmlFor="agent-team-master-editor">
                                         {t('agentTeamSetup.secretFreeJson')}
@@ -1229,16 +917,7 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
                                         spellCheck={false}
                                         value={editor}
                                         disabled={!canMutate || busy}
-                                        onChange={event => {
-                                            setEditor(event.target.value);
-                                            setValidation(null);
-                                            setPlan(null);
-                                            setLastReceipt(null);
-                                            setLocalError(null);
-                                            setEditorIssues([]);
-                                            setMissingSection(null);
-                                            pendingWorkflowFocus.current = null;
-                                        }}
+                                        onChange={event => resetDraft(event.target.value)}
                                     />
                                     <div className="field-hint">
                                         <KeyRound size={12} aria-hidden="true" />{' '}
@@ -1266,407 +945,463 @@ const AgentManifestWorkflow = ({ embedded = false, recoverMember }: { embedded?:
                                         </ul>
                                     )}
                                 </div>
-                                <div className="agent-team-master-preview"><AgentTeamManifestPreview text={editor} /></div>
-                                </div>
-                                <div className="between agent-team-master-footer" style={{ marginTop: 12 }}>
-                                    <div
-                                        className="mono muted agent-team-technical-line"
-                                        aria-live="polite"
-                                    >
-                                        {`${t('agentTeamSetup.draftLabel')}: ${t(`agentTeamSetup.draftStatus.${draftStatus}`)}`}
-                                        {validation?.manifest_digest
-                                            ? ` · ${t('agentTeamSetup.digest')}: ${validation.manifest_digest}`
-                                            : ''}
-                                    </div>
-                                    <div className="row agent-team-master-actions">
-                                        <Button
-                                            type="button"
+                            </div>
+                        </details>
 
-                                            disabled={!canMutate || busy}
-                                            onClick={handleValidate}
-                                         variant="secondary">
-                                            {validateMutation.isPending
-                                                ? t('agentTeamSetup.validating')
-                                                : t('agentTeamSetup.validate')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            // The plan step is the next step until a plan exists; then applying it is.
-
-                                            disabled={!canMutate || busy || validation?.valid !== true}
-                                            onClick={event => handlePlan(event.currentTarget)}
-                                            variant={plan ? "secondary" : "primary"}>
-                                            {planMutation.isPending && (
-                                                <LoaderCircle
-                                                    size={13}
-                                                    className="animate-spin"
-                                                    aria-hidden="true"
-                                                />
-                                            )}
-                                            {planMutation.isPending
-                                                ? t('agentTeamSetup.planning')
-                                                : t('agentTeamSetup.dryRun')}
-                                        </Button>
-                                    </div>
-                                </div>
-                                {canMutate && !busy && validation?.valid !== true && (
-                                    <DisabledReason className="agent-team-technical-line" reason={t(validation ? 'disabledReasons.fixManifest' : 'disabledReasons.validateFirst')} />
-                                )}
-                                {validation && validation.blocker_codes.length > 0 && (
-                                    <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')} data-testid="validation-codes">
-                                        {validation.blocker_codes.map(code => (
-                                            <li key={code}>
-                                                <strong>{codeText(code).label}</strong>
-                                                <span className="muted">{codeText(code).recovery}</span>
-                                                <small className="mono muted">{code}</small>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </section>
-
-                            {plan && (
-                                <section className="card">
-                                    <div className="card-head between">
-                                        <div>
-                                            <h3
-                                                ref={planHeadingRef}
-                                                className="wc-master-section-title wc-master-focus-heading"
-                                                tabIndex={-1}
-                                            >
-                                                {t('agentTeamSetup.planTitle')}
-                                            </h3>
-                                            <div className="muted mono agent-team-technical-line">
-                                                {t('agentTeamSetup.topologyRevision', {
-                                                    revision: plan.expected_topology_revision,
-                                                })} · {plan.plan_digest}
-                                            </div>
-                                        </div>
-                                        {/* The count is the changes to apply; a plan whose actions are all unchanged shows none, so it never reads as that many changes. */}
-                                        {actionableActions.length > 0 && <span className="pill">{actionableActions.length}</span>}
-                                    </div>
-                                    <div className="card-pad col">
-                                        {/* Members the plan leaves unchanged although their key delivery is unconfirmed; the plan is not blocked by them. */}
-                                        {(plan.warnings ?? []).filter(warning => warning.code === 'credential_delivery_uncertain').map(warning => (
-                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-delivery-warning">
-                                                {t('agentTeamSetup.planDeliveryWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
-                                            </p>
-                                        ))}
-                                        {/* Members whose actor already has a link to a person's profile: the link is kept, and routing gives the agent no work through it. */}
-                                        {(plan.warnings ?? []).filter(warning => warning.code === 'agent_profile_is_person').map(warning => (
-                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-person-profile-warning">
-                                                {t('agentTeamSetup.planPersonProfileWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
-                                            </p>
-                                        ))}
-                                        {(plan.warnings ?? []).filter(warning => EXTRA_SCOPE_WARNING_KEYS[warning.code] && warning.scopes?.length).map(warning => (
-                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-extra-scopes-warning">
-                                                {t(EXTRA_SCOPE_WARNING_KEYS[warning.code], {
-                                                    name: `${warning.display_name} (${warning.actor_name})`,
-                                                    scopes: (warning.scopes ?? []).join(', '),
-                                                })}
-                                            </p>
-                                        ))}
-                                        {planNeedsRationale && (
-                                            <div className="field">
-                                                <label className="field-lbl" htmlFor="agent-team-rationale">
-                                                    {t('agentTeamSetup.rationale')}
-                                                </label>
-                                                <input
-                                                    id="agent-team-rationale"
-                                                    className="input"
-                                                    value={rationale}
-                                                    disabled={busy}
-                                                    aria-describedby="agent-team-rationale-hint"
-                                                    placeholder={t('agentTeamSetup.rationalePlaceholder')}
-                                                    onChange={event => setRationale(event.target.value)}
-                                                />
-                                                <div id="agent-team-rationale-hint" className="field-hint">{t('agentTeamSetup.rationaleHint')}</div>
-                                            </div>
-                                        )}
-                                        {actionableActions.length === 0 && (
-                                            <p className="muted agent-team-no-actions" role="status">
-                                                {unchangedActions.length > 0
-                                                    ? t('agentTeamSetup.nothingToApply', { count: unchangedActions.length })
-                                                    : t('agentTeamSetup.noActions')}
-                                            </p>
-                                        )}
-                                        {actionableActions.length > 0 && !planNeedsRationale && (
-                                            <p className="muted agent-team-no-actions" role="status">
-                                                {t('agentTeamSetup.nothingApplicable')}
-                                            </p>
-                                        )}
-                                        {safeActions.length > 1 && (
-                                            <div className="between agent-team-safe-batch">
-                                                <p className="muted" style={{ margin: 0 }}>{t('agentTeamSetup.safeBatchHelp')}</p>
+                        {validation && validation.blocker_codes.length > 0 && (
+                            <div role="alert">
+                                <p className="text-sm font-semibold">{t('agentTeamSetup.validationIssues')}</p>
+                                <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')} data-testid="validation-codes">
+                                    {validation.blocker_codes.map(code => (
+                                        <li key={code}>
+                                            <strong>{codeText(code).label}</strong>
+                                            <span className="muted">{codeText(code).recovery}</span>
+                                            <small className="mono muted">{code}</small>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {!plan && editor.trim() && (
+                            <Button
+                                type="button"
+                                disabled={busy}
+                                isLoading={planMutation.isPending}
+                                onClick={event => handlePlan(event.currentTarget)}
+                            >
+                                {t(planMutation.isPending ? 'agentTeamSetup.reviewingChanges' : 'agentTeamSetup.reviewChanges')}
+                            </Button>
+                        )}
+                    </section>
+                    {localError && (
+                        <div className="space-y-2">
+                            <QueryErrorState message={localError} title={t('agentTeamSetup.errorTitle')} />
+                            {plan && applyMutation.isError && (
+                                <Button variant="secondary" onClick={event => handlePlan(event.currentTarget)}>
+                                    {t('agentTeamSetup.planConflict.retryPlan')}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                    {activePlanConflict && (
+                        <div className="card card-pad" role="alert" style={{ borderColor: 'var(--blocked-line)' }}>
+                            <div className="row" style={{ alignItems: 'flex-start' }}>
+                                <CircleAlert size={17} aria-hidden="true" style={{ color: 'var(--blocked)' }} />
+                                {activePlanConflict.kind === 'identity' ? (
+                                    <div className="col" style={{ gap: 8 }}>
+                                        <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.identityTitle')}</h2>
+                                        <p className="muted" style={{ margin: 0 }}>
+                                            {activePlanConflict.teamKey
+                                                ? t('agentTeamSetup.planConflict.identityBody', { draft: activePlanConflict.draftKey, team: activePlanConflict.teamKey })
+                                                : t('agentTeamSetup.planConflict.identityNoTeamBody', { draft: activePlanConflict.draftKey })}
+                                        </p>
+                                        {activePlanConflict.teamKey && (
+                                            <div className="row wrap">
                                                 <Button
                                                     type="button"
-
-                                                    disabled={busy || !rationaleReady}
-                                                    onClick={event => handleApplySafe(event.currentTarget)}
-                                                 variant="primary">
-                                                    {applySafeMutation.isPending ? t('agentTeamSetup.applying') : t('agentTeamSetup.applySafe', { count: safeActions.length })}
+                                                    variant="secondary"
+                                                    disabled={busy}
+                                                    onClick={() => adaptDraftToTeam(activePlanConflict.teamKey as string)}
+                                                >
+                                                    {t('agentTeamSetup.planConflict.useTeamKey', { team: activePlanConflict.teamKey })}
                                                 </Button>
+                                                <span className="muted">{t('agentTeamSetup.planConflict.identityNext')}</span>
                                             </div>
                                         )}
-                                        {actionableActions.map(renderPlanAction)}
-                                        {unchangedActions.length > 0 && (
-                                            <details className="agent-team-unchanged">
-                                                <summary className="agent-team-unchanged-summary">
-                                                    {t('agentTeamSetup.unchangedSummary', { count: unchangedActions.length })}
-                                                    <ChevronDown size={15} aria-hidden="true" />
-                                                </summary>
-                                                <div className="col agent-team-unchanged-list">
-                                                    {unchangedActions.map(renderPlanAction)}
-                                                </div>
-                                            </details>
-                                        )}
                                     </div>
-                                </section>
-                            )}
+                                ) : (
+                                    <div className="col" style={{ gap: 8 }}>
+                                        <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.revisionTitle')}</h2>
+                                        <p className="muted" style={{ margin: 0 }}>
+                                            {t('agentTeamSetup.planConflict.revisionBody', {
+                                                expected: activePlanConflict.expected ?? '—',
+                                                current: activePlanConflict.current ?? '—',
+                                            })}
+                                        </p>
+                                        <div className="row wrap">
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                disabled={busy}
+                                                onClick={event => handlePlan(event.currentTarget)}
+                                            >
+                                                {t('agentTeamSetup.planConflict.retryPlan')}
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
 
-                            {lastReceipt && (
-                                <section className="card card-pad">
+                    {plan && (
+                        <section className="card">
+                            <div className="card-head between">
+                                <div>
                                     <h3
-                                        ref={receiptHeadingRef}
+                                        ref={planHeadingRef}
                                         className="wc-master-section-title wc-master-focus-heading"
                                         tabIndex={-1}
                                     >
-                                        {t('agentTeamSetup.receiptTitle')}
+                                        {t('agentTeamSetup.planTitle')}
                                     </h3>
-                                    <div className="muted agent-team-technical-line" style={{ marginTop: 6 }}>
-                                        <span className="mono">{lastReceipt.apply_id}</span>
-                                        {' · '}
-                                        <span className={`pill sm ${AGENT_TEAM_APPLY_STATUS_TONES[lastReceipt.status]}`}>
-                                            {t(AGENT_TEAM_APPLY_STATUS_KEYS[lastReceipt.status])}
-                                        </span>
-                                        {' · '}
-                                        <span className="mono">
-                                            {t('agentTeamSetup.topologyRevision', {
-                                                revision: lastReceipt.resulting_topology_revision,
-                                            })}
-                                        </span>
-                                    </div>
-                                    <ul className="agent-team-receipts">
-                                        {lastReceipt.receipts.map(receipt => (
-                                            <li
-                                                key={receipt.action_id}
-                                                className={`pill agent-team-technical-pill ${
-                                                    AGENT_TEAM_ACTION_STATUS_TONES[receipt.status]
-                                                }`}
-                                            >
-                                                <span className="mono">{receipt.action_id}</span>
-                                                <span aria-hidden="true">:</span>
-                                                {t(AGENT_TEAM_ACTION_STATUS_KEYS[receipt.status])}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </section>
-                            )}
+                                </div>
                             </div>
-                        </AdminAccessGate>
-                        )}
-                    </section>
+                            <div className="card-pad col">
+                                {/* Members the plan leaves unchanged although their key delivery is unconfirmed; the plan is not blocked by them. */}
+                                {(plan.warnings ?? []).filter(warning => warning.code === 'credential_delivery_uncertain').map(warning => (
+                                    <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-delivery-warning">
+                                        {t('agentTeamSetup.planDeliveryWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
+                                    </p>
+                                ))}
+                                {/* Members whose actor already has a link to a person's profile: the link is kept, and routing gives the agent no work through it. */}
+                                {(plan.warnings ?? []).filter(warning => warning.code === 'agent_profile_is_person').map(warning => (
+                                    <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-person-profile-warning">
+                                        {t('agentTeamSetup.planPersonProfileWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
+                                    </p>
+                                ))}
+                                {(plan.warnings ?? []).filter(warning => EXTRA_SCOPE_WARNING_KEYS[warning.code] && warning.scopes?.length).map(warning => (
+                                    <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-extra-scopes-warning">
+                                        {t(EXTRA_SCOPE_WARNING_KEYS[warning.code], {
+                                            name: `${warning.display_name} (${warning.actor_name})`,
+                                            scopes: (warning.scopes ?? []).join(', '),
+                                        })}
+                                    </p>
+                                ))}
+                                {planNeedsRationale && (
+                                    <div className="field">
+                                        <label className="field-lbl" htmlFor="agent-team-rationale">
+                                            {t('agentTeamSetup.rationale')}
+                                        </label>
+                                        <input
+                                            id="agent-team-rationale"
+                                            className="input"
+                                            value={rationale}
+                                            disabled={busy}
+                                            aria-describedby="agent-team-rationale-hint"
+                                            placeholder={t('agentTeamSetup.rationalePlaceholder')}
+                                            onChange={event => setRationale(event.target.value)}
+                                        />
+                                        <div id="agent-team-rationale-hint" className="field-hint">{t('agentTeamSetup.rationaleHint')}</div>
+                                    </div>
+                                )}
+                                {actionableActions.length === 0 && !repairAction && (
+                                    <p className="muted agent-team-no-actions" role="status">
+                                        {unchangedActions.length > 0
+                                            ? t('agentTeamSetup.nothingToApply', { count: unchangedActions.length })
+                                            : t('agentTeamSetup.noActions')}
+                                    </p>
+                                )}
+                                {initialController && !ordinaryActions.includes(initialController) && (
+                                    <p className="muted agent-team-no-actions" role="status">
+                                        {t('agentTeamSetup.applyControllerFirst')}
+                                    </p>
+                                )}
+                                {actionableActions.length > 0 && !planNeedsRationale && !initialController && (
+                                    <p className="muted agent-team-no-actions" role="status">
+                                        {t('agentTeamSetup.nothingApplicable')}
+                                    </p>
+                                )}
+                                {(safeActions.length > 0 || repairAction) && (
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        {repairAction && <p className="text-sm text-content-secondary">{t('agentTeamSetup.repairConfig')}</p>}
+                                        <Button
+                                            disabled={busy || !rationaleReady}
+                                            onClick={event => handleApply(repairAction ? [repairAction] : safeActions, event.currentTarget, !repairAction)}
+                                            isLoading={applyMutation.isPending && (applyMutation.variables?.group || Boolean(repairAction))}
+                                        >
+                                            {t('agentTeamSetup.applyChanges')}
+                                        </Button>
+                                    </div>
+                                )}
+                                {actionableActions.map(renderPlanAction)}
+                                {unchangedActions.length > 0 && (
+                                    <details className="agent-team-unchanged">
+                                        <summary className="agent-team-unchanged-summary">
+                                            {t('agentTeamSetup.unchangedSummary', { count: unchangedActions.length })}
+                                            <ChevronDown size={15} aria-hidden="true" />
+                                        </summary>
+                                        <div className="col agent-team-unchanged-list">
+                                            {unchangedActions.map(renderPlanAction)}
+                                        </div>
+                                    </details>
+                                )}
+                            </div>
+                        </section>
+                    )}
 
-                    <aside
-                        className="wc-master-aux agent-team-runtime-aux"
-                        aria-labelledby="agent-team-runtime-heading"
-                    >
-                        <h2
-                            id="agent-team-runtime-heading"
-                            className="wc-master-aux-scope-title"
-                        >
-                            {t('agentTeamSetup.runtimeDetails')}
-                        </h2>
-                        <details
-                            className="agent-team-runtime-details"
-                            open={runtimeDetailsOpen}
-                            onToggle={event => setRuntimeDetailsOpen(event.currentTarget.open)}
-                        >
-                            <summary className="agent-team-runtime-summary">
-                                <span className="agent-team-runtime-summary-copy">
-                                    <strong>{t('agentTeamSetup.runtimeDetails')}</strong>
-                                    <span>{runtimeAction}</span>
+                    {lastReceipt && (
+                        <section className="card card-pad">
+                            <h3
+                                ref={receiptHeadingRef}
+                                className="wc-master-section-title wc-master-focus-heading"
+                                tabIndex={-1}
+                            >
+                                {t('agentTeamSetup.receiptTitle')}
+                            </h3>
+                            <div className="muted agent-team-technical-line" style={{ marginTop: 6 }}>
+                                <span className="mono">{lastReceipt.apply_id}</span>
+                                {' · '}
+                                <span className={`pill sm ${AGENT_TEAM_APPLY_STATUS_TONES[lastReceipt.status]}`}>
+                                    {t(AGENT_TEAM_APPLY_STATUS_KEYS[lastReceipt.status])}
                                 </span>
-                                <span className="agent-team-runtime-summary-state">
+                                {' · '}
+                                <span className="mono">
+                                    {t('agentTeamSetup.topologyRevision', {
+                                        revision: lastReceipt.resulting_topology_revision,
+                                    })}
+                                </span>
+                            </div>
+                            <ul className="agent-team-receipts">
+                                {lastReceipt.receipts.map(receipt => (
+                                    <li
+                                        key={receipt.action_id}
+                                        className={`pill agent-team-technical-pill ${
+                                            AGENT_TEAM_ACTION_STATUS_TONES[receipt.status]
+                                        }`}
+                                    >
+                                        <span className="mono">{receipt.action_id}</span>
+                                        <span aria-hidden="true">:</span>
+                                        {t(AGENT_TEAM_ACTION_STATUS_KEYS[receipt.status])}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                </AdminAccessGate>
+            </section>
+            {canMutate && teamKey && showRemoval && (
+                <AgentTeamRemovalDialog teamKey={teamKey} onClose={() => setShowRemoval(false)} onRemoved={() => onRemoved?.(teamKey)} />
+            )}
+            <details className="card card-pad">
+                <summary className="cursor-pointer rounded-sm py-2 text-sm font-semibold max-sm:min-h-11">
+                    {t('agentTeamSetup.diagnostics')}
+                </summary>
+                <div className="mt-4 space-y-4">
+                    {statusError && (
+                        <QueryErrorState
+                            title={t('agentTeamSetup.statusUnavailableTitle')}
+                            message={statusError}
+                            isRetrying={readiness.isFetching}
+                            onRetry={statusAccessDenied ? undefined : () => {
+                                const origin = captureFocusOrigin();
+                                if (origin) void retryStatus(origin);
+                            }}
+                        />
+                    )}
+                    <section
+                        className="agent-team-status-summary"
+                        aria-labelledby="agent-team-status-heading"
+                        aria-busy={readiness.isFetching}
+                    >
+                        <h2 id="agent-team-status-heading" className="sr-only">
+                            {t('agentTeamSetup.statusScopes.label')}
+                        </h2>
+                        <dl className="agent-team-status-scopes">
+                            <div className="agent-team-status-scope">
+                                <dt>{t('agentTeamSetup.statusScopes.topology.title')}</dt>
+                                <dd className="agent-team-status-state">
+                                    <span className={`pill ${topologyTone[statusScopes.topology]}`}>
+                                        {t(`agentTeamSetup.statusScopes.topology.states.${statusScopes.topology}`)}
+                                    </span>
+                                </dd>
+                                <dd className="agent-team-status-evidence">
+                                    {readiness.status?.topology_key
+                                        ? t('agentTeamSetup.statusScopes.topology.recordEvidence', {
+                                            key: readiness.status.topology_key,
+                                            revision: readiness.status.topology_revision ?? '—',
+                                        })
+                                        : t('agentTeamSetup.statusScopes.topology.noRecordEvidence')}
+                                </dd>
+                            </div>
+                            <div className="agent-team-status-scope">
+                                <dt>{t('agentTeamSetup.statusScopes.authority.title')}</dt>
+                                <dd className="agent-team-status-state">
+                                    <span className={`pill ${authorityTone[statusScopes.authority]}`}>
+                                        {t(`agentTeamSetup.statusScopes.authority.states.${statusScopes.authority}`)}
+                                    </span>
+                                </dd>
+                                <dd className="agent-team-status-evidence">
+                                    {t(`agentTeamSetup.statusScopes.authority.evidence.${statusScopes.authority}`)}
+                                </dd>
+                            </div>
+                            <div className="agent-team-status-scope">
+                                <dt>{t('agentTeamSetup.statusScopes.runtime.title')}</dt>
+                                <dd className="agent-team-status-state">
                                     <span className={`pill ${runtimeTone[statusScopes.runtime]}`}>
                                         {t(`agentTeamSetup.statusScopes.runtime.states.${statusScopes.runtime}`)}
                                     </span>
-                                    <span className="agent-team-runtime-summary-count">
-                                        {readiness.status
-                                            ? t('agentTeamSetup.membersReadyCount', {
-                                                ready: memberCounts.ready,
-                                                total: memberCounts.total,
-                                            })
-                                            : t('agentTeamSetup.notReadable')}
-                                    </span>
-                                    <ChevronDown
-                                        className="agent-team-runtime-summary-chevron"
-                                        size={16}
-                                        aria-hidden="true"
-                                    />
-                                </span>
-                            </summary>
-                            <div className="agent-team-runtime-details-body">
-                        <section className="card card-pad">
-                            <h3 className="wc-master-aux-title">
-                                {t('agentTeamSetup.statusScopes.topology.title')}
-                            </h3>
-                            <div className="between" style={{ marginTop: 10 }}>
-                                <span className="muted">{t('agentTeamSetup.currentState')}</span>
-                                <span className={`pill ${topologyTone[statusScopes.topology]}`}>
-                                    {t(`agentTeamSetup.statusScopes.topology.states.${statusScopes.topology}`)}
+                                </dd>
+                                <dd className="agent-team-status-evidence">
+                                    {readiness.status
+                                        ? t('agentTeamSetup.statusScopes.runtime.memberEvidence', {
+                                            ready: memberCounts.ready,
+                                            total: memberCounts.total,
+                                        })
+                                        : t('agentTeamSetup.statusScopes.runtime.noEvidence')}
+                                </dd>
+                            </div>
+                        </dl>
+                        <p className="agent-team-status-freshness" role="status">
+                            {readiness.isFetching && !lastConfirmed
+                                ? t('agentTeamSetup.statusScopes.checking')
+                                : readiness.isFetching && lastConfirmed
+                                    ? t('agentTeamSetup.statusScopes.refreshingLastConfirmed', {
+                                        date: lastConfirmed,
+                                    })
+                                : lastConfirmed
+                                    ? t('agentTeamSetup.statusScopes.lastConfirmed', {
+                                        date: lastConfirmed,
+                                    })
+                                    : t('agentTeamSetup.statusScopes.notConfirmed')}
+                        </p>
+                    </section>
+
+                    {!statusError && !broken && (
+                        <Button variant="secondary" size="sm" onClick={() => void readiness.refetch()} isLoading={readiness.isFetching}>
+                            <RefreshCw size={13} aria-hidden="true" />
+                            {t('actions.refresh')}
+                        </Button>
+                    )}
+                    {confirmedProgress && progressText && (
+                        <section aria-label={t('agentTeamSetup.readinessTitle')} className="space-y-3">
+                            <MasterProgress
+                                completed={confirmedProgress.done}
+                                total={confirmedProgress.total}
+                                label={t('agentTeamSetup.summaryProgress')}
+                                valueText={progressText}
+                            />
+                            <AgentTeamStepList
+                                currentStepId={null}
+                                idPrefix="agent-team-diagnostics"
+                                steps={readiness.steps}
+                                onOpenSection={canMutate && !busy ? openStepSection : undefined}
+                            />
+                        </section>
+                    )}
+                    {readiness.status && <p className="m-0 text-sm text-content-secondary">{runtimeAction}</p>}
+                    {Boolean(readiness.status?.blocker_codes.length) && (
+                        <ul className="agent-team-code-list" aria-label={t('agentTeamSetup.blockersLabel')}>
+                            {readiness.status?.blocker_codes.map(code => (
+                                <li key={code}>
+                                    <strong>{codeText(code).label}</strong>
+                                    <span className="muted">{codeText(code).recovery}</span>
+                                    <small className="mono muted">{code}</small>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {readiness.status?.members.map(member => (
+                        <section key={member.actor_key} className="card card-pad">
+                            <div className="between">
+                                <h3 className="agent-team-member-title">{member.display_name}</h3>
+                                <span className="pill opt">
+                                    {t(`agentTeamSetup.roles.${member.role}`)}
                                 </span>
                             </div>
-                            <div className="divider" />
-                            <div className="mono muted">
-                                {readiness.status
-                                    ? readiness.status.topology_key ?? t('agentTeamSetup.noTopology')
-                                    : t('agentTeamSetup.notReadable')}
-                            </div>
-                            <div className="mono muted">
-                                {t('agentTeamSetup.topologyRevision', {
-                                    revision: readiness.status?.topology_revision ?? '—',
+                            <div className="muted mono" style={{ marginTop: 5 }}>{member.actor_key}</div>
+                            <dl className="agent-team-member-facts">
+                                <div>
+                                    <dt>{t('agentTeamSetup.memberConfiguration')}</dt>
+                                    <dd>
+                                        <span className={`pill ${member.configured ? 'done' : 'warn'}`}>
+                                            {t(member.configured
+                                                ? 'agentTeamSetup.configured'
+                                                : 'agentTeamSetup.notConfigured')}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.statusScopes.runtime.title')}</dt>
+                                    <dd>
+                                        <span className={`pill ${member.runtime_ready ? 'done' : 'blocked'}`}>
+                                            {t(member.runtime_ready
+                                                ? 'agentTeamSetup.statusScopes.runtime.states.ready'
+                                                : 'agentTeamSetup.statusScopes.runtime.states.blocked')}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.acknowledgement')}</dt>
+                                    <dd>{t(`agentTeamSetup.acknowledgementStates.${member.acknowledgement_state ?? 'unknown'}`)}</dd>
+                                </div>
+                                <RuntimeIdentity identity={member.runtime_identity} acknowledgementState={member.acknowledgement_state} />
+                                <div>
+                                    <dt>{t('agentTeamSetup.modelAttestation')}</dt>
+                                    <dd>{t('agentTeamSetup.notIndependentlyAttested')}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.memberLifecycle')}</dt>
+                                    <dd>{t(`agentTeamSetup.lifecycleStates.${member.lifecycle_state}`)}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.connectionEvidence')}</dt>
+                                    <dd>{t(`agentTeamSetup.connectionStates.${member.connection_state}`)}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.lastObserved')}</dt>
+                                    <dd>{member.last_seen_at
+                                        ? formatDateTime(member.last_seen_at, i18n.language)
+                                        : t('agentTeamSetup.neverObserved')}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t('agentTeamSetup.dispatchAvailability')}</dt>
+                                    <dd>{t('agentTeamSetup.availabilityNotEvaluated')}</dd>
+                                </div>
+                            </dl>
+                            <div className="muted" style={{ marginTop: 6 }}>
+                                {t('agentTeamSetup.queueEvidence', {
+                                    queued: member.queued_assignments ?? '—',
+                                    accepted: member.accepted_assignments ?? '—',
+                                    running: member.running_runs ?? '—',
                                 })}
                             </div>
-                            <p className="muted">
-                                {readiness.status?.pending_action_ids.length
-                                    ? t('agentTeamSetup.pendingReconciliationActions', {
-                                        count: readiness.status.pending_action_ids.length,
-                                    })
-                                    : t('agentTeamSetup.topologyRecordHelp')}
-                            </p>
-                        </section>
-                        <section className="card card-pad">
-                            <div className="between">
-                                <h3 className="wc-master-aux-title">
-                                    {t('agentTeamSetup.statusScopes.runtime.title')}
-                                </h3>
-                                <span className={`pill ${runtimeTone[statusScopes.runtime]}`}>
-                                    {t(`agentTeamSetup.statusScopes.runtime.states.${statusScopes.runtime}`)}
-                                </span>
+                            <div className="muted" style={{ marginTop: 6 }}>
+                                {member.skill_package.name}@{member.skill_package.version}
                             </div>
-                            <div className="between" style={{ marginTop: 10 }}>
-                                <span className="muted">{t('agentTeamSetup.membersReady')}</span>
-                                <strong>{readiness.status ? `${memberCounts.ready}/${memberCounts.total}` : t('agentTeamSetup.notReadable')}</strong>
-                            </div>
-                            <p className="muted">
-                                {runtimeAction}
-                            </p>
-                        </section>
-                        {readiness.status?.members.map(member => (
-                            <section key={member.actor_key} className="card card-pad">
-                                <div className="between">
-                                    <h3 className="agent-team-member-title">{member.display_name}</h3>
-                                    <span className="pill opt">
-                                        {t(`agentTeamSetup.roles.${member.role}`)}
-                                    </span>
-                                </div>
-                                <div className="muted mono" style={{ marginTop: 5 }}>{member.actor_key}</div>
-                                <dl className="agent-team-member-facts">
-                                    <div>
-                                        <dt>{t('agentTeamSetup.memberConfiguration')}</dt>
-                                        <dd>
-                                            <span className={`pill ${member.configured ? 'done' : 'warn'}`}>
-                                                {t(member.configured
-                                                    ? 'agentTeamSetup.configured'
-                                                    : 'agentTeamSetup.notConfigured')}
-                                            </span>
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.statusScopes.runtime.title')}</dt>
-                                        <dd>
-                                            <span className={`pill ${member.runtime_ready ? 'done' : 'blocked'}`}>
-                                                {t(member.runtime_ready
-                                                    ? 'agentTeamSetup.statusScopes.runtime.states.ready'
-                                                    : 'agentTeamSetup.statusScopes.runtime.states.blocked')}
-                                            </span>
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.acknowledgement')}</dt>
-                                        <dd>{t(`agentTeamSetup.acknowledgementStates.${member.acknowledgement_state ?? 'unknown'}`)}</dd>
-                                    </div>
-                                    <RuntimeIdentity identity={member.runtime_identity} acknowledgementState={member.acknowledgement_state} />
-                                    <div>
-                                        <dt>{t('agentTeamSetup.modelAttestation')}</dt>
-                                        <dd>{t('agentTeamSetup.notIndependentlyAttested')}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.memberLifecycle')}</dt>
-                                        <dd>{t(`agentTeamSetup.lifecycleStates.${member.lifecycle_state}`)}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.connectionEvidence')}</dt>
-                                        <dd>{t(`agentTeamSetup.connectionStates.${member.connection_state}`)}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.lastObserved')}</dt>
-                                        <dd>{member.last_seen_at
-                                            ? formatDateTime(member.last_seen_at, i18n.language)
-                                            : t('agentTeamSetup.neverObserved')}</dd>
-                                    </div>
-                                    <div>
-                                        <dt>{t('agentTeamSetup.dispatchAvailability')}</dt>
-                                        <dd>{t('agentTeamSetup.availabilityNotEvaluated')}</dd>
-                                    </div>
-                                </dl>
-                                <div className="muted" style={{ marginTop: 6 }}>
-                                    {t('agentTeamSetup.queueEvidence', {
-                                        queued: member.queued_assignments ?? '—',
-                                        accepted: member.accepted_assignments ?? '—',
-                                        running: member.running_runs ?? '—',
-                                    })}
-                                </div>
-                                <div className="muted" style={{ marginTop: 6 }}>
-                                    {member.skill_package.name}@{member.skill_package.version}
-                                </div>
-                                {member.handoff && (
-                                    <details className="agent-team-runtime-handoff">
-                                        <summary>
-                                            {t('agentTeamSetup.handoffFor', {
-                                                actor: member.actor_key,
-                                                name: member.display_name,
-                                            })}
-                                        </summary>
-                                        <dl className="agent-team-handoff-facts">
+                            {member.handoff && (
+                                <details className="agent-team-runtime-handoff">
+                                    <summary>
+                                        {t('agentTeamSetup.handoffFor', {
+                                            actor: member.actor_key,
+                                            name: member.display_name,
+                                        })}
+                                    </summary>
+                                    <dl className="agent-team-handoff-facts">
+                                        <div>
+                                            <dt>{t('agentTeamSetup.credentialReference')}</dt>
+                                            <dd className="mono">{member.handoff.credential_ref}</dd>
+                                        </div>
+                                        <div>
+                                            <dt>{t('agentTeamSetup.serverUrl')}</dt>
+                                            <dd className="mono">{member.handoff.server_url}</dd>
+                                        </div>
+                                        {member.handoff.network_access && (
                                             <div>
-                                                <dt>{t('agentTeamSetup.credentialReference')}</dt>
-                                                <dd className="mono">{member.handoff.credential_ref}</dd>
-                                            </div>
-                                            <div>
-                                                <dt>{t('agentTeamSetup.serverUrl')}</dt>
-                                                <dd className="mono">{member.handoff.server_url}</dd>
-                                            </div>
-                                            {member.handoff.network_access && (
-                                                <div>
-                                                    <dt>{t('agentTeamSetup.networkAccess')}</dt>
+                                                <dt>{t('agentTeamSetup.networkAccess')}</dt>
+                                                <dd className="mono">
+                                                    {member.handoff.network_access.mode !== 'loopback_only'
+                                                        ? member.handoff.network_access.public_origin
+                                                        : t('agentTeamSetup.networkLoopbackOnly')}
+                                                </dd>
+                                                {member.handoff.network_access.certificate && (
                                                     <dd className="mono">
-                                                        {member.handoff.network_access.mode !== 'loopback_only'
-                                                            ? member.handoff.network_access.public_origin
-                                                            : t('agentTeamSetup.networkLoopbackOnly')}
+                                                        {t('agentTeamSetup.networkCertificate', {
+                                                            issuer: member.handoff.network_access.certificate.issuer
+                                                                ?? t('agentTeamSetup.networkIssuerUnknown'),
+                                                            fingerprint: member.handoff.network_access.certificate.sha256_fingerprint,
+                                                        })}
                                                     </dd>
-                                                    {member.handoff.network_access.certificate && (
-                                                        <dd className="mono">
-                                                            {t('agentTeamSetup.networkCertificate', {
-                                                                issuer: member.handoff.network_access.certificate.issuer
-                                                                    ?? t('agentTeamSetup.networkIssuerUnknown'),
-                                                                fingerprint: member.handoff.network_access.certificate.sha256_fingerprint,
-                                                            })}
-                                                        </dd>
-                                                    )}
-                                                </div>
-                                            )}
-                                        </dl>
-                                    </details>
-                                )}
-                            </section>
-                        ))}
-                            </div>
-                        </details>
-                    </aside>
+                                                )}
+                                            </div>
+                                        )}
+                                    </dl>
+                                </details>
+                            )}
+                        </section>
+                    ))}
                 </div>
-            </div>
+            </details>
         </div>
     );
 };

@@ -456,7 +456,7 @@ describe('Team page', () => {
         expect(connect.getByRole('heading', { level: 2, name: 'Connect an agent' })).toBeVisible();
         expect(connect.getByRole('heading', { name: 'Hidden: Connecting an agent' })).toBeVisible();
         expect(connect.getByText(/The steps for connecting an agent and editing its runtime/)).toBeVisible();
-        expect(connect.getByText('Advanced: apply a team manifest')).toBeVisible();
+        expect(connect.getByText('Manage team manifest')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         // The steps carry their own next action, so the header offers no competing actions here.

@@ -28,7 +28,10 @@ from app.models.agent import (
     TaskEvent,
 )
 from app.models.task import Task, TaskDependency, TaskStatus
-from app.services.execution_planning_window import LIVE_ASSIGNMENT_STATES, LIVE_RUN_STATE, assignment_matches, require_window_authority, window_authority_matches
+from app.services.execution_planning_window import (
+    LIVE_ASSIGNMENT_STATES, LIVE_RUN_STATE, assignment_matches, current_window, require_window_authority,
+    task_context, window_authority_matches,
+)
 from app.models.iteration import Iteration
 from app.models.project import Project, ProjectUpdateEntry
 from app.models.team_member import TeamMember, TeamMemberProfile
@@ -5045,6 +5048,7 @@ class AgentWorkService:
         *,
         reason: str,
         release_healthy: bool,
+        preserve_other_work: bool = False,
     ) -> AgentActorDrainResponse:
         """Cancel an actor's live assignments, end its runs and clear its claims on locked tasks.
 
@@ -5059,7 +5063,7 @@ class AgentWorkService:
         cancelled_assignment_ids: list[int] = []
         cancelled_run_ids: list[int] = []
         released_claim_task_ids: list[int] = []
-        released: list[tuple[Task, list[AgentTaskAssignment], list[AgentRun], bool]] = []
+        released: list[tuple[Task, list[AgentTaskAssignment], list[AgentRun], bool, bool]] = []
         healthy_tasks: list[int] = []
         healthy_assignment_ids: list[int] = []
         healthy_run_ids: list[int] = []
@@ -5098,7 +5102,12 @@ class AgentWorkService:
                     )
                     if involved:
                         healthy_run_ids.extend(run.id for run in runs)
-            released.append((task, assignments, runs, holds_claim))
+            shared = preserve_other_work and (
+                any(item.actor_id != actor.id for item in task_assignments)
+                or any(item.actor_id != actor.id for item in task_runs)
+                or task.claimed_by not in (None, actor.id)
+            )
+            released.append((task, assignments, runs, holds_claim, shared))
         if healthy_tasks:
             raise AgentHeldWorkConflict(
                 "agent_actor_holds_healthy_work",
@@ -5109,7 +5118,7 @@ class AgentWorkService:
                 assignment_ids=sorted(healthy_assignment_ids),
                 running_run_ids=sorted(healthy_run_ids),
             )
-        for task, assignments, runs, holds_claim in released:
+        for task, assignments, runs, holds_claim, shared in released:
             for assignment in assignments:
                 assignment.state = "cancelled"
                 assignment.reason = f"Drained from its actor: {reason}"
@@ -5118,11 +5127,17 @@ class AgentWorkService:
                 await self._end_recovered_run(task, run, now, f"Drained from its actor: {reason}")
                 cancelled_run_ids.append(run.id)
             if holds_claim:
+                window = current_window(task) if shared else None
                 task.claimed_by = None
                 task.claim_expires_at = None
                 task.claim_id = None
                 released_claim_task_ids.append(task.id)
-            if runs or holds_claim or any(item.state == "accepted" for item in assignments):
+                if window is not None:
+                    # Preserve the existing assignment and authority evidence across this claim release.
+                    task.execution_planning_window = {**window, "task_context": task_context(task)}
+            # Clearing this actor's hold on a shared task must leave the other
+            # actor's assignment and execution fence valid.
+            if not shared and (runs or holds_claim or any(item.state == "accepted" for item in assignments)):
                 await self.task_service.reserve_task_version(task, task.version)
         if cancelled_assignment_ids or cancelled_run_ids or released_claim_task_ids:
             self._advance_dispatch_queue(principal, actor, boundary, scope="recovery:write")
@@ -5243,6 +5258,7 @@ class AgentWorkService:
         data: AgentActorUpdate,
         *,
         drain_held_work: bool = False,
+        preserve_other_work: bool = False,
         reason: str = "The actor was disabled",
         expected_queue_revision: int | None = None,
     ) -> AgentActorResponse:
@@ -5252,6 +5268,7 @@ class AgentWorkService:
         runs or claims is refused with that work listed, unless ``drain_held_work`` drains it
         in the same transaction. A disabled actor can no longer authenticate, so even a live
         lease is released. ``drain_held_work`` also drains an actor that is already disabled.
+        ``preserve_other_work`` keeps other actors' live task versions valid during a drain.
         """
         self._require_any_scope(principal, "admin")
         actor, tasks = await self._lock_actor_holdings(actor_id)
@@ -5287,6 +5304,7 @@ class AgentWorkService:
                     )
                 drained = await self._release_actor_holdings(
                     principal, actor, tasks, None, reason=reason, release_healthy=True,
+                    preserve_other_work=preserve_other_work,
                 )
                 await self._record_drain(
                     principal, drained, reason=reason, rationale=None, correlation_id=None,

@@ -900,6 +900,19 @@ export interface AgentTeamMemberSpec {
     declared_tool_tags?: Record<string, string[]>;
 }
 
+export interface AgentTeamSetupTarget {
+    topology_key: string;
+    topology_revision: number;
+}
+
+export interface AgentTeamRemovalPreview extends AgentTeamSetupTarget {
+    revision: string;
+    agents: { actor_id: number; actor_name: string; display_name: string }[];
+    assignments: number;
+    runs: number;
+    claims: number;
+}
+
 export interface AgentTeamMaster {
     schema_version: 'agent-team-master-v1';
     topology_key: string;
