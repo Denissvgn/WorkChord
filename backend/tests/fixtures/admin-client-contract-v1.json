@@ -5373,6 +5373,59 @@
         "title": "SupplierWindowUpdate",
         "type": "object"
       },
+      "TeamCleanupConfirmation": {
+        "properties": {
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "TeamCleanupConfirmation",
+        "type": "object"
+      },
+      "TeamCleanupPreview": {
+        "properties": {
+          "agents": {
+            "title": "Agents",
+            "type": "integer"
+          },
+          "assignments": {
+            "title": "Assignments",
+            "type": "integer"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "profiles": {
+            "title": "Profiles",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "profiles",
+          "agents",
+          "people",
+          "assignments",
+          "runs"
+        ],
+        "title": "TeamCleanupPreview",
+        "type": "object"
+      },
       "TeamMemberProfileCreate": {
         "description": "Schema for creating a reusable team-member profile.",
         "properties": {
@@ -8310,6 +8363,66 @@
         "summary": "Read Supplier Capacity",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/team-directory/cleanup": {
+      "get": {
+        "operationId": "preview_team_cleanup_api_team_directory_cleanup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview Team Cleanup",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "clean_team_directory_api_team_directory_cleanup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clean Team Directory",
+        "tags": [
+          "Team"
         ]
       }
     },

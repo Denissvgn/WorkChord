@@ -19,7 +19,24 @@ import type {
     VacationImportResponse,
 } from '../types/team';
 
+export interface TeamCleanupPreview {
+    revision: string;
+    profiles: number;
+    agents: number;
+    people: number;
+    assignments: number;
+    runs: number;
+}
+
 export const teamService = {
+    async previewCleanup(): Promise<TeamCleanupPreview> {
+        return (await api.get<TeamCleanupPreview>('/team-directory/cleanup')).data;
+    },
+
+    async cleanDirectory(revision: string): Promise<TeamCleanupPreview> {
+        return (await api.post<TeamCleanupPreview>('/team-directory/cleanup', { revision })).data;
+    },
+
     getAll: async () => {
         const response = await api.get<TeamMemberOption[]>('/team-members');
         return response.data;

@@ -15,6 +15,7 @@ import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import type { PillTone } from '../ui';
+import { TeamCleanupDialog } from './TeamCleanupDialog';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
@@ -108,10 +109,16 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         : rosterQuery.isSuccess && !teamPending ? 'loaded' : 'loading';
 
 
-    const rows = useMemo(
+    const [showDisabled, setShowDisabled] = useState(false);
+    const [cleanupOpen, setCleanupOpen] = useState(false);
+    const directory = useMemo(
         () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
         [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
+    const currentRows = directory.filter(row => row.profile || row.actors.some(({ actor }) =>
+        actor.enabled || actor.lifecycle_state === 'onboarding' || actor.queued_assignments || actor.accepted_assignments || actor.running_runs));
+    const rows = showDisabled ? directory : currentRows;
+    const canReviewCleanup = hasAdminAccess && !readOnlyReason && rosterState === 'loaded';
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     // On a managed server an agent sees only the projects its principal holds a role in; the server never grants one itself.
     const withoutProjectRole = rosterState === 'loaded'
@@ -240,6 +247,20 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             ) : (
                 <AdminLockedSurface surface="members" headingLevel={2} compact returnFocusTo="team-tab-members" />
             ))}
+            {(directory.length > currentRows.length || canReviewCleanup) && (
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    {directory.length > currentRows.length && (
+                        <label className="mr-auto flex items-center gap-2 text-sm text-content-secondary">
+                            <input type="checkbox" checked={showDisabled} onChange={event => setShowDisabled(event.target.checked)} />
+                            {t('teamPage.showDisabledAgents', { count: directory.length - currentRows.length })}
+                        </label>
+                    )}
+                    {canReviewCleanup && (
+                        <Button type="button" variant="secondary" onClick={() => setCleanupOpen(true)}>{t('teamPage.cleanup.action')}</Button>
+                    )}
+                </div>
+            )}
+            {cleanupOpen && <TeamCleanupDialog onClose={() => setCleanupOpen(false)} />}
             {withoutProjectRole.length > 0 && (
                 <div
                     className="space-y-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground"

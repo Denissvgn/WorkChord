@@ -1462,6 +1462,16 @@ export const englishResources = {
                 noOverdue: 'No overdue tasks',
             },
             teamPage: {
+                showDisabledAgents: 'Show disabled agents ({{count}})',
+                cleanup: {
+                    action: 'Clean up team',
+                    title: 'Remove non-person members?',
+                    counts: 'Agent and hybrid profiles to remove: {{profiles}}. Agent identities to disable: {{agents}}. Person profiles to keep, including their linked agents: {{people}}.',
+                    work: 'Assignments to release: {{assignments}}. Runs to end: {{runs}}. These agents will release their claims. Tasks and agent history are kept.',
+                    confirm: 'Remove members',
+                    failed: 'Team cleanup failed.',
+                    done: 'Team cleanup complete.',
+                },
                 title: 'Team',
                 importCapacity: 'Import capacity',
                 editCapacity: 'Edit capacity assignment',

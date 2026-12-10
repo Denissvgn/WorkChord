@@ -20,6 +20,7 @@ from app.schemas.team import (
     TeamMemberProfileSeedKeyBind,
     TeamMemberProfileMerge, TeamMemberProfileMergePreview, TeamMemberProfileMergeResult,
 )
+from app.schemas.team import TeamCleanupConfirmation, TeamCleanupPreview
 from app.schemas.common import MessageResponse
 from app.http_authority import require_workspace_admin
 from app.services.profile_merge_service import ProfileMergeService
@@ -45,6 +46,37 @@ async def get_team_members(
     members = await service.get_by_iteration(iteration_id)
     await service.attach_active_adjustments(members)
     return members
+
+
+async def cleanup_operator(db: Annotated[AsyncSession, Depends(get_db, scope="function")]):
+    from app.authority import AuthorityError
+    from app.http_authority import require_workspace_admin_authority
+    from app.routers.agent import workspace_admin_actor
+
+    authority = require_workspace_admin_authority(db.info.get("authority"))
+    if authority.kind == "agent":
+        raise AuthorityError("operator_required", "Team cleanup requires a workspace operator.")
+    return await workspace_admin_actor(db, authority)
+
+
+@router.get("/team-directory/cleanup", response_model=TeamCleanupPreview)
+async def preview_team_cleanup(
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.team_cleanup import observe_team_cleanup
+    preview, _, _ = await observe_team_cleanup(db, operator)
+    return preview
+
+
+@router.post("/team-directory/cleanup", response_model=TeamCleanupPreview)
+async def clean_team_directory(
+    confirmation: TeamCleanupConfirmation,
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.team_cleanup import apply_team_cleanup
+    return await apply_team_cleanup(db, operator, confirmation)
 
 
 @router.get("/employees/unique", response_model=list[dict])
