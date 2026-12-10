@@ -461,6 +461,7 @@ export interface AgentActorWarning {
 
 export interface AgentActorRosterItem extends AgentActor {
     actor_revision: number;
+    directory_archived?: boolean;
     profile_revision: string | null;
     profile: AgentActorRosterProfile | null;
     eligible_model_bindings: AgentModelBinding[];
@@ -929,6 +930,18 @@ export interface AgentTeamMaster {
     };
 }
 
+export interface AgentTeamStartingPoints {
+    current: AgentTeamMaster | null;
+    template: AgentTeamMaster;
+    archive_cleanup?: {
+        topology_revision: number;
+        actor_ids: number[];
+        manifest: AgentTeamMaster | null;
+        needs_replacement: boolean;
+    } | null;
+    reserved_actor_keys?: string[];
+}
+
 export interface AgentTeamValidation {
     schema_version: 'agent-team-validation-v1';
     valid: boolean;
@@ -1094,6 +1107,7 @@ export interface AgentTeamMemberStatus {
     configured: boolean;
     lifecycle_state: AgentTeamLifecycle;
     enabled: boolean;
+    directory_archived?: boolean;
     profile_key: string;
     profile_revision: string | null;
     binding_revisions: Record<string, number>;

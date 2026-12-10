@@ -350,6 +350,7 @@ const AgentManifestEditor = ({
     const [missingSection, setMissingSection] = useState<string | null>(null);
     const [validation, setValidation] = useState<AgentTeamValidation | null>(null);
     const [plan, setPlan] = useState<AgentTeamPlan | null>(null);
+    const [archiveCleanupIds, setArchiveCleanupIds] = useState<number[] | null>(null);
     const [lastReceipt, setLastReceipt] = useState<AgentTeamApplyResponse | null>(null);
     const [localError, setLocalError] = useState<string | null>(null);
     const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null);
@@ -374,6 +375,7 @@ const AgentManifestEditor = ({
         staleTime: 60_000,
     });
     const saved = startingPoints.data?.current;
+    const archiveCleanup = startingPoints.data?.archive_cleanup;
     const editor = draft ?? (saved ? manifestText(saved) : '');
     useEffect(() => {
         if (focusOnMount) workflowRegionRef.current?.focus();
@@ -420,13 +422,26 @@ const AgentManifestEditor = ({
     const planMutation = useMutation({
         mutationFn: async ({
             manifest,
+            cleanup,
         }: {
             editor: string;
             focusToken: number;
             manifest: AgentTeamMaster;
+            cleanup?: { expectedRevision: number; actorIds: number[] };
         }) => {
             const validation = await agentService.validateAgentTeamMaster(manifest);
             if (!validation.valid) return { validation, plan: null };
+            if (cleanup && teamKey) {
+                const plan = await agentService.planAgentTeamMaster(manifest, cleanup.expectedRevision, teamKey);
+                const archivedActorIds = new Set(plan.actions
+                    .filter(action => action.operation === 'disable_member' && action.preconditions.directory_archived === true)
+                    .map(action => action.target_actor_id));
+                if (plan.topology_key !== teamKey || plan.expected_topology_revision !== cleanup.expectedRevision
+                    || cleanup.actorIds.some(id => !archivedActorIds.has(id))) {
+                    throw new Error(t('agentTeamSetup.archiveCleanupChanged'));
+                }
+                return { validation, plan };
+            }
             const fresh = await agentService.getAgentTeamSetupTargets();
             const target = fresh.find(team => team.topology_key === teamKey);
             // A draft bound to a saved team cannot silently become a create when that team disappears.
@@ -438,6 +453,7 @@ const AgentManifestEditor = ({
             if (pendingWorkflowFocus.current?.token !== variables.focusToken) return;
             setValidation(validation);
             setPlan(plan);
+            setArchiveCleanupIds(variables.cleanup?.actorIds ?? null);
             setConfirmations({});
             setLastReceipt(null);
             setLocalError(null);
@@ -447,6 +463,12 @@ const AgentManifestEditor = ({
         },
         onError: (error, variables) => {
             cancelWorkflowFocus(variables.focusToken);
+            if (variables.cleanup) {
+                setEditor(null);
+                setLocalError(errorMessage(error));
+                void queryClient.invalidateQueries({ queryKey: startingPointsKey(teamKey), exact: true });
+                return;
+            }
             const conflict = planConflictFrom(error, variables.editor);
             setPlanConflict(conflict);
             const issues = axios.isAxiosError(error) ? fieldIssues(variables.editor, error.response?.data?.detail, t) : [];
@@ -474,17 +496,19 @@ const AgentManifestEditor = ({
             focusToken: number;
         }) => {
             const actionIds = actions.map(action => action.action_id);
-            const confirmed = !group && Boolean(confirmations[actionIds[0]]);
-            const attempt = JSON.stringify([currentPlan.plan_digest, actionIds, confirmed, rationale]);
+            const confirmedIds = actionIds.filter(id => confirmations[id]);
+            const attempt = JSON.stringify([currentPlan.plan_digest, actionIds, confirmedIds, rationale]);
             const metadata = applyAttempts.current.get(attempt) ?? createAgentCommandMetadata(rationale);
             applyAttempts.current.set(attempt, metadata);
-            return group
-                ? agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata)
-                : agentService.applyAgentTeamAction(manifest, currentPlan, actionIds[0], confirmed, metadata);
+            if (!group) return agentService.applyAgentTeamAction(manifest, currentPlan, actionIds[0], confirmedIds.length > 0, metadata);
+            return confirmedIds.length
+                ? agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata, confirmedIds)
+                : agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata);
         },
         onSuccess: async (result, variables) => {
             applyAttempts.current.clear();
             setLastReceipt(result);
+            if (archiveCleanupIds !== null && result.status === 'completed') setEditor(null);
             setPlan(null);
             setValidation(null);
             setLocalError(null);
@@ -661,6 +685,17 @@ const AgentManifestEditor = ({
             planMutation.mutate({ manifest, focusToken, editor });
         }
     };
+    const reviewArchiveCleanup = (origin: HTMLElement) => {
+        if (!canMutate || busy || commandInFlight.current || !archiveCleanup?.manifest) return;
+        const text = manifestText(archiveCleanup.manifest);
+        resetDraft(text);
+        commandInFlight.current = true;
+        const focusToken = beginWorkflowFocus('plan', origin);
+        planMutation.mutate({
+            manifest: archiveCleanup.manifest, editor: text, focusToken,
+            cleanup: { expectedRevision: archiveCleanup.topology_revision, actorIds: archiveCleanup.actor_ids },
+        });
+    };
     // A refused dry run's recovery applies only to the draft it was refused for.
     const activePlanConflict = planConflict?.editor === editor ? planConflict : null;
     const adaptDraftToTeam = (teamKey: string) => {
@@ -693,13 +728,19 @@ const AgentManifestEditor = ({
         });
     };
     // Safe updates need no confirmation and change no authority, so they can go together.
-    const planActions = plan?.actions ?? [];
+    const planActions = (plan?.actions ?? []).filter(action => (
+        archiveCleanupIds === null || (action.operation === 'disable_member' && action.preconditions.directory_archived === true
+            && action.target_actor_id !== null && archiveCleanupIds.includes(action.target_actor_id))
+    ));
     const ordinaryActions = planActions.filter(action => actionCanApply(action) && !action.requires_explicit_confirmation && !action.authority_change);
     const controllerKey = validation?.normalized_manifest?.controller?.actor_key;
     const initialController = plan?.expected_topology_revision === 0
         ? planActions.find(action => action.actor_key === controllerKey)
         : undefined;
     const safeActions = !initialController || ordinaryActions.includes(initialController) ? ordinaryActions : [];
+    const cleanupActions = archiveCleanupIds === null ? [] : planActions.filter(actionCanApply);
+    const groupedActions = archiveCleanupIds === null ? safeActions : cleanupActions;
+    const groupNeedsConfirmation = groupedActions.some(action => action.requires_explicit_confirmation && !confirmations[action.action_id]);
     const actionableActions = planActions.filter(action => action.operation !== 'no_change');
     const unchangedActions = planActions.filter(action => action.operation === 'no_change');
     const repairAction = broken && !actionableActions.some(actionCanApply) ? unchangedActions[0] : undefined;
@@ -720,9 +761,10 @@ const AgentManifestEditor = ({
         }
     };
 
+    const visibleMembers = readiness.status?.members.filter(member => !member.directory_archived) ?? [];
     const memberCounts = {
-        ready: readiness.status?.members.filter(member => member.runtime_ready).length ?? 0,
-        total: readiness.status?.members.length ?? 0,
+        ready: visibleMembers.filter(member => member.runtime_ready).length,
+        total: visibleMembers.length,
     };
     const confirmedProgress = readiness.progress;
     const runtimeAction = t(`agentTeamSetup.statusScopes.runtime.actions.${
@@ -784,7 +826,7 @@ const AgentManifestEditor = ({
                                     {t('agentTeamSetup.confirmActionFor', labels)}
                                 </label>
                             )}
-                            <Button
+                            {archiveCleanupIds === null && <Button
                                 variant="secondary"
                                 isLoading={applying}
                                 aria-label={t('agentTeamSetup.applyActionFor', labels)}
@@ -792,7 +834,7 @@ const AgentManifestEditor = ({
                                 onClick={event => handleApply([action], event.currentTarget)}
                             >
                                 {t('agentTeamSetup.applyAction')}
-                            </Button>
+                            </Button>}
                         </div>
                     )}
                 </div>
@@ -861,6 +903,16 @@ const AgentManifestEditor = ({
                             <p className="m-0 text-sm text-content-secondary">
                                 {t('agentTeamSetup.membersReadyCount', memberCounts)}
                             </p>
+                        )}
+                        {configured && !broken && saved && archiveCleanup && (draft === null || editor === manifestText(saved)) && (
+                            <div className="space-y-2">
+                                {archiveCleanup.needs_replacement && <p className="m-0 text-sm text-content-secondary">{t('agentTeamSetup.archiveCleanupNeedsReplacement')}</p>}
+                                {archiveCleanup.manifest && (
+                                    <Button type="button" variant="secondary" disabled={busy || showRemoval} onClick={event => reviewArchiveCleanup(event.currentTarget)}>
+                                        {t('agentTeamSetup.reviewArchiveCleanup')}
+                                    </Button>
+                                )}
+                            </div>
                         )}
                         {recoveryUnavailable && (
                             <p role="status" className="m-0 text-sm text-content-secondary" data-testid="recovery-unavailable">
@@ -1102,15 +1154,15 @@ const AgentManifestEditor = ({
                                         {t('agentTeamSetup.nothingApplicable')}
                                     </p>
                                 )}
-                                {(safeActions.length > 0 || repairAction) && (
+                                {(groupedActions.length > 0 || repairAction) && (
                                     <div className="flex flex-wrap items-center gap-3">
                                         {repairAction && <p className="text-sm text-content-secondary">{t('agentTeamSetup.repairConfig')}</p>}
                                         <Button
-                                            disabled={busy || !rationaleReady}
-                                            onClick={event => handleApply(repairAction ? [repairAction] : safeActions, event.currentTarget, !repairAction)}
+                                            disabled={busy || !rationaleReady || groupNeedsConfirmation}
+                                            onClick={event => handleApply(repairAction ? [repairAction] : groupedActions, event.currentTarget, !repairAction)}
                                             isLoading={applyMutation.isPending && (applyMutation.variables?.group || Boolean(repairAction))}
                                         >
-                                            {t('agentTeamSetup.applyChanges')}
+                                            {t(archiveCleanupIds === null ? 'agentTeamSetup.applyChanges' : 'agentTeamSetup.applyArchiveCleanup')}
                                         </Button>
                                     </div>
                                 )}
@@ -1291,7 +1343,7 @@ const AgentManifestEditor = ({
                             ))}
                         </ul>
                     )}
-                    {readiness.status?.members.map(member => (
+                    {visibleMembers.map(member => (
                         <section key={member.actor_key} className="card card-pad">
                             <div className="between">
                                 <h3 className="agent-team-member-title">{member.display_name}</h3>

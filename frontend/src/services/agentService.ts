@@ -28,6 +28,7 @@ import type {
     AgentTeamPlan,
     AgentTeamRemovalPreview,
     AgentTeamSetupTarget,
+    AgentTeamStartingPoints,
     AgentTeamStatus,
     AgentTeamValidation,
     ModelAwareAgentTaskAssignmentCreate,
@@ -119,12 +120,13 @@ export const agentService = {
         return response.data;
     },
 
-    /** Apply several plan actions in one request; used for the safe updates only. */
+    /** Apply several actions from one plan with their exact confirmations. */
     async applyAgentTeamActions(
         manifest: AgentTeamMaster,
         plan: AgentTeamPlan,
         actionIds: string[],
         metadata: AgentCommandMetadata,
+        confirmedActionIds: string[] = [],
     ): Promise<AgentTeamApplyResponse> {
         const response = await api.post<AgentTeamApplyResponse>(
             '/agent/team-setup/apply',
@@ -133,7 +135,7 @@ export const agentService = {
                 expected_topology_revision: plan.expected_topology_revision,
                 plan_digest: plan.plan_digest,
                 approved_action_ids: actionIds,
-                confirmed_action_ids: [],
+                confirmed_action_ids: confirmedActionIds,
             },
             { headers: commandHeaders(metadata) },
         );
@@ -159,8 +161,8 @@ export const agentService = {
     },
 
     /** The applied manifest and a catalog-filled template to start editing from. */
-    async getAgentTeamStartingPoints(topologyKey?: string): Promise<{ current: AgentTeamMaster | null; template: AgentTeamMaster }> {
-        const response = await api.get<{ current: AgentTeamMaster | null; template: AgentTeamMaster }>('/agent/team-setup/starting-points', {
+    async getAgentTeamStartingPoints(topologyKey?: string): Promise<AgentTeamStartingPoints> {
+        const response = await api.get<AgentTeamStartingPoints>('/agent/team-setup/starting-points', {
             ...keyGatedRead,
             params: topologyKey ? { topology_key: topologyKey } : undefined,
         });

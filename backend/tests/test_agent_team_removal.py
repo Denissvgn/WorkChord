@@ -62,6 +62,110 @@ async def template(service, key):
     return AgentTeamMaster.model_validate(points["template"])
 
 
+async def test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor(
+    managed_store, deployed_agent_skill_release,
+):
+    factory, scenario, _, _ = managed_store
+    async with factory() as db:
+        catalog = AgentModelCatalogEntry(
+            key="general", provider="test", configured_model_alias="general",
+            reasoning_tier=2, context_tier="medium", modality_tags=["text"],
+            cost_tier="medium", latency_tier="balanced", enabled=True,
+        )
+        db.add(catalog)
+        await db.commit()
+        catalog_id = catalog.id
+        service = AgentTeamSetupService(db, credential_sink=CapturingCredentialSink())
+        team = await template(service, "team-with-archives")
+        sibling = await template(service, "unaffected-team")
+        team_receipt = await apply(service, await setup_request(service, team), "create-archived-team-fixture")
+        await apply(service, await setup_request(service, sibling), "create-sibling-team-fixture")
+        other_status = await service.status(operator(), topology_key=sibling.topology_key)
+        retiring = (team.workers[0], team.verifiers[0])
+        actor_ids = []
+        for spec in retiring:
+            actor = await db.scalar(select(AgentActor).where(AgentActor.name == spec.actor_name))
+            actor.lifecycle_state = "disabled"
+            actor.profile_id = None
+            actor_ids.append(actor.id)
+            db.add(TaskEvent(event_type="task.activity", actor_type="agent", actor_id=actor.id,
+                             task_id=scenario.tasks["planned"]))
+        await db.commit()
+
+    async with client(**ADMIN) as admin:
+        for actor_id in actor_ids:
+            path = f"/api/team-directory/agents/{actor_id}"
+            preview = (await admin.get(path + "/deletion")).json()
+            assert preview["action"] == "archive"
+            result = await admin.post(path + "/archive", json={"revision": preview["revision"]})
+            assert result.status_code == 200, result.text
+        bound = await admin.post("/api/agent/model-bindings", json={
+            "actor_id": actor_ids[0], "model_catalog_id": catalog_id,
+        }, headers={
+            "Idempotency-Key": "archived-actor-binding", "X-Correlation-ID": "archived-actor-binding",
+            "X-Agent-Rationale": "Check a stale actor picker choice",
+        })
+        assert bound.status_code == 409, bound.text
+        assert bound.json()["detail"]["code"] == "agent_actor_archived"
+        status = (await admin.get(f"{ROOT}/status", params={"topology_key": team.topology_key})).json()
+        archived = [member for member in status["members"] if member["directory_archived"]]
+        assert {member["actor_id"] for member in archived} == set(actor_ids)
+        assert all(member["handoff"] is None for member in archived)
+        assert next(member for member in status["members"] if member["role"] == "pm")["handoff"]
+
+    async with factory() as db:
+        service = AgentTeamSetupService(db, credential_sink=CapturingCredentialSink())
+        points = await service.starting_points(operator(), server_url="https://test", topology_key=team.topology_key)
+        cleanup = points["archive_cleanup"]
+        assert cleanup["actor_ids"] == [actor_ids[1]]
+        assert cleanup["needs_replacement"] is True
+        assert cleanup["topology_revision"] == team_receipt.resulting_topology_revision
+        draft = AgentTeamMaster.model_validate(cleanup["manifest"])
+        revision = cleanup["topology_revision"]
+        plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=draft, expected_topology_revision=revision))
+        removal = next(action for action in plan.actions if action.target_actor_id == actor_ids[1])
+        assert removal.operation == "disable_member"
+        assert removal.preconditions["directory_archived"] is True
+        result = await apply(service, AgentTeamApplyRequest(
+            manifest=draft, expected_topology_revision=revision, plan_digest=plan.plan_digest,
+            approved_action_ids=(removal.action_id,), confirmed_action_ids=(removal.action_id,),
+        ), "remove-archived-verifier")
+        assert result.status == "completed"
+        next_points = await service.starting_points(operator(), server_url="https://test", topology_key=team.topology_key)
+        assert next_points["current"]["verifiers"] == []
+        assert retiring[1].actor_key in next_points["reserved_actor_keys"]
+        assert next_points["archive_cleanup"]["manifest"] is None
+
+        worker = draft.workers[0].model_copy(update={
+            "actor_name": "replacement-for-archived-worker",
+            "runtime_ref": "runtime://replacement-for-archived-worker",
+            "credential_ref": f"{draft.credential_sink_ref}/replacement-for-archived-worker",
+        })
+        replacement_draft = draft.model_copy(update={"workers": (worker,)})
+        revision = result.resulting_topology_revision
+        plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=replacement_draft, expected_topology_revision=revision))
+        replacement = next(action for action in plan.actions if action.target_actor_id == actor_ids[0])
+        assert replacement.operation == "replace_member"
+        assert replacement.preconditions["directory_archived"] is True
+        result = await apply(service, AgentTeamApplyRequest(
+            manifest=replacement_draft, expected_topology_revision=revision, plan_digest=plan.plan_digest,
+            approved_action_ids=(replacement.action_id,), confirmed_action_ids=(replacement.action_id,),
+        ), "replace-archived-worker")
+        assert result.status == "completed"
+        after = await service.status(operator(), topology_key=team.topology_key)
+        new_worker = next(member for member in after.members if member.role == "worker")
+        assert new_worker.actor_id != actor_ids[0]
+        assert new_worker.handoff and not new_worker.directory_archived
+        unchanged = await service.status(operator(), topology_key=sibling.topology_key)
+        assert unchanged.topology_revision == other_status.topology_revision
+        assert [member.actor_id for member in unchanged.members] == [member.actor_id for member in other_status.members]
+        for actor_id in actor_ids:
+            assert (await db.get(AgentActor, actor_id)).directory_archived
+            assert await db.scalar(select(TaskEvent.id).where(
+                TaskEvent.actor_id == actor_id, TaskEvent.event_type == "task.activity",
+            )) is not None
+
+
 @pytest.mark.parametrize("planning_edit", [False, True])
 async def test_removal_of_invalid_team_releases_its_work_and_allows_replacement(
     managed_store, deployed_agent_skill_release, planning_edit,

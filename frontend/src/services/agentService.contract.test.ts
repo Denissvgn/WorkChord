@@ -58,6 +58,7 @@ const cases: Case[] = [
     { name: 'reads the team status', send: () => agentService.getAgentTeamStatus(), method: 'get', url: '/agent/team-setup/status' },
     { name: 'reads the status of one topology', send: () => agentService.getAgentTeamStatus('delivery-team'), method: 'get', url: '/agent/team-setup/status' },
     { name: 'reads the starting points', send: () => agentService.getAgentTeamStartingPoints(), method: 'get', url: '/agent/team-setup/starting-points' },
+    { name: 'reads the visible actor roster', send: () => agentService.getActorRoster(true, true), method: 'get', url: '/agent/actors' },
     { name: 'validates a manifest', send: () => agentService.validateAgentTeamMaster(manifest), method: 'post', url: '/agent/team-setup/validate' },
     { name: 'plans without a topology key', send: () => agentService.planAgentTeamMaster(manifest, 0), method: 'post', url: '/agent/team-setup/plan' },
     { name: 'plans for a named topology', send: () => agentService.planAgentTeamMaster(manifest, 3, 'delivery-team'), method: 'post', url: '/agent/team-setup/plan' },
@@ -66,6 +67,11 @@ const cases: Case[] = [
     {
         name: 'applies several safe actions',
         send: () => agentService.applyAgentTeamActions(manifest, plan, ['update-profile:builder', 'update-profile:checker'], metadata),
+        method: 'post', url: '/agent/team-setup/apply',
+    },
+    {
+        name: 'applies a group of explicitly confirmed removals',
+        send: () => agentService.applyAgentTeamActions(manifest, plan, ['disable:old'], metadata, ['disable:old']),
         method: 'post', url: '/agent/team-setup/apply',
     },
     {

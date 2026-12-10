@@ -394,7 +394,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
             // The roster is read again first: an agent that was linked or removed meanwhile is left as it is.
             let roster: AgentActorRosterItem[];
             try {
-                roster = await agentService.getActorRoster(true);
+                roster = await agentService.getActorRoster(true, true);
             } catch (cause) {
                 throw stopped(t('teamProfiles.linkCheckFailed'), { cause });
             }

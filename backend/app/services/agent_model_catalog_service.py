@@ -1107,9 +1107,20 @@ class AgentModelCatalogService:
         request_payload = self._audited_request(data, command)
 
         async def mutate() -> _MutationResult:
-            target_actor = await self.db.get(AgentActor, data.actor_id)
+            if self.db.get_bind().dialect.name == "sqlite":
+                await self.db.execute(
+                    text("UPDATE agent_actors SET id = id WHERE id = :actor_id"),
+                    {"actor_id": data.actor_id},
+                )
+            target_actor = await self.db.get(
+                AgentActor, data.actor_id, with_for_update=True, populate_existing=True,
+            )
             if target_actor is None:
                 raise LookupError("Agent actor not found")
+            if target_actor.directory_archived:
+                raise AgentModelConflictError(
+                    "agent_actor_archived", "Archived agents cannot receive new model bindings",
+                )
             catalog = await self._catalog_entry(
                 catalog_id=data.model_catalog_id,
                 for_update=True,

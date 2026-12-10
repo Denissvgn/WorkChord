@@ -690,8 +690,23 @@ class AgentTeamSetupService:
                 topology_key=manifest.topology_key,
                 revision=0,
             )
+        retired_keys = {
+            member.actor_key for member in topology.members
+            if member.lifecycle_state == "disabled"
+            and member.actor is not None and member.actor.directory_archived
+        }
+        if retired_keys:
+            try:
+                saved = load_stored_agent_team_master(topology.manifest_payload)
+            except ValueError:
+                retired_keys.clear()
+            else:
+                retired_keys.difference_update(member.actor_key for member in saved.all_members)
+                retired_keys.difference_update(member.actor_key for member in manifest.all_members)
         members: list[AgentTeamCurrentMember] = []
         for member in topology.members:
+            if member.actor_key in retired_keys:
+                continue
             try:
                 desired = load_stored_agent_team_member(
                     member.desired_member_payload
@@ -1253,6 +1268,18 @@ class AgentTeamSetupService:
                         authority_change=True,
                     )
                 else:
+                    if mapped_actor.directory_archived:
+                        if action.operation == "no_change":
+                            actions.append(action)
+                            continue
+                        if desired is not None and desired.actor_name == mapped_actor.name:
+                            actions.append(self._action_with(
+                                action,
+                                reconciliation_class=AgentTeamReconciliationClass.BLOCKED_CONFLICT.value,
+                                operation="blocked",
+                                blocker_code="agent_team_actor_archived",
+                            ))
+                            continue
                     member_record_result = await self.db.execute(
                         select(AgentTeamTopologyMember).where(
                             AgentTeamTopologyMember.topology_id
@@ -1269,11 +1296,13 @@ class AgentTeamSetupService:
                         )
                     )
                     member_record = member_record_result.scalar_one_or_none()
+                    needs_credential_recovery = (
+                        not mapped_actor.directory_archived
+                        and member_record is not None
+                        and member_record.credential_delivery_state in {"pending", "uncertain"}
+                    )
                     if (
-                        member_record is not None
-                        and member_record.credential_delivery_state
-                        in {"pending", "uncertain"}
-                        and action.operation == "no_change"
+                        needs_credential_recovery and action.operation == "no_change"
                     ):
                         # The plan leaves this member as it is: it stays
                         # disabled until its delivery is recovered, and the
@@ -1286,11 +1315,7 @@ class AgentTeamSetupService:
                                 display_name=current.desired_spec.display_name,
                             )
                         )
-                    elif (
-                        member_record is not None
-                        and member_record.credential_delivery_state
-                        in {"pending", "uncertain"}
-                    ):
+                    elif needs_credential_recovery:
                         adjusted = self._action_with(
                             action,
                             reconciliation_class=(
@@ -1353,6 +1378,10 @@ class AgentTeamSetupService:
                                     mapped_actor.queue_revision
                                 ),
                             }
+                            if mapped_actor.directory_archived:
+                                updates["preconditions"] = {
+                                    **action.preconditions, "directory_archived": True,
+                                }
                             if (
                                 action.operation == "replace_member"
                                 and desired is not None
@@ -1909,6 +1938,17 @@ class AgentTeamSetupService:
             )
         )
 
+    async def _require_unarchived_setup_actor(self, actor_id: int) -> None:
+        archived = await self.db.scalar(
+            select(AgentActor.directory_archived).where(AgentActor.id == actor_id).with_for_update()
+        )
+        if archived:
+            raise AgentTeamSetupConflictError(
+                "agent_team_actor_archived",
+                "This agent is archived. Connect a replacement to continue setup.",
+                actor_id=actor_id,
+            )
+
     async def _apply_create_or_update(
         self,
         *,
@@ -1918,6 +1958,8 @@ class AgentTeamSetupService:
         run: AgentTeamApplyRun,
         kept_privileged_scopes: frozenset[str] = frozenset(),
     ) -> tuple[AgentTeamActionReceipt, bool]:
+        if action.target_actor_id is not None:
+            await self._require_unarchived_setup_actor(action.target_actor_id)
         record = await self._member_record(
             topology.id,
             member.actor_key,
@@ -2325,6 +2367,16 @@ class AgentTeamSetupService:
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
     ) -> tuple[AgentTeamActionReceipt, bool]:
+        if action.preconditions.get("directory_archived"):
+            archived = await self.db.scalar(select(AgentActor.id).where(
+                AgentActor.id == action.target_actor_id, AgentActor.directory_archived,
+            ).with_for_update())
+            if archived is None:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_actor_revision_conflict",
+                    "The agent is no longer archived; review the plan again",
+                    actor_id=action.target_actor_id,
+                )
         record = await self._member_record(
             topology.id,
             member.actor_key,
@@ -2435,7 +2487,7 @@ class AgentTeamSetupService:
         await self.db.flush()
 
         old_actor_id = old_actor.id if old_actor is not None else None
-        if old_actor is not None:
+        if old_actor is not None and not old_actor.directory_archived:
             old_actor.enabled = False
             old_actor.lifecycle_state = "disabled"
             old_actor.queue_revision += 1
@@ -2602,6 +2654,8 @@ class AgentTeamSetupService:
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
     ) -> tuple[AgentTeamActionReceipt, bool]:
+        if action.target_actor_id is not None:
+            await self._require_unarchived_setup_actor(action.target_actor_id)
         record = await self._member_record(
             topology.id,
             member.actor_key,
@@ -2802,7 +2856,20 @@ class AgentTeamSetupService:
             # the actor row until the disable commits means its holdings are read only
             # after a concurrent hand-off has finished, and none can follow. No task
             # lock is requested afterwards, so the shared lock order is kept.
-            await work_service._lock_actors((record.actor_id,))
+            locked_actor = (await work_service._lock_actors((record.actor_id,))).get(record.actor_id)
+            if (
+                locked_actor is not None
+                and (
+                    (action.expected_actor_revision is not None
+                     and locked_actor.queue_revision != action.expected_actor_revision)
+                    or (action.preconditions.get("directory_archived") and not locked_actor.directory_archived)
+                )
+            ):
+                raise AgentTeamSetupConflictError(
+                    "agent_team_actor_revision_conflict",
+                    "Actor changed before removal from the team; review the plan again",
+                    actor_id=locked_actor.id,
+                )
             held = await work_service.held_work(record.actor_id)
             if any(held.values()):
                 # Disabling never strands work: the PM drains the member first.
@@ -2817,7 +2884,7 @@ class AgentTeamSetupService:
         before_revision = record.object_revision
         record.lifecycle_state = "disabled"
         record.object_revision += 1
-        if record.actor is not None:
+        if record.actor is not None and not record.actor.directory_archived:
             record.actor.enabled = False
             record.actor.lifecycle_state = "disabled"
             record.actor.queue_revision += 1
@@ -3325,7 +3392,7 @@ class AgentTeamSetupService:
         member: AgentTeamMemberSpec,
     ) -> AgentTeamRuntimeHandoff | None:
         actor = member_record.actor
-        if actor is None:
+        if actor is None or actor.directory_archived:
             return None
         if member_record.issued_runtime_instance_id is None:
             # The migration and the model default issue one for every member, so this is a damaged row. It
@@ -4053,9 +4120,17 @@ class AgentTeamSetupService:
         """
         topology, _ = await self._select_status_topology(actor, topology_key)
         current = None
+        archive_cleanup = None
+        reserved_actor_keys: list[str] = []
         if topology is not None:
             try:
-                current = load_stored_agent_team_master(topology.manifest_payload).model_dump(mode="json")
+                saved = load_stored_agent_team_master(topology.manifest_payload)
+                current = saved.model_dump(mode="json")
+                archive_cleanup = self._archive_cleanup_draft(topology, saved)
+                reserved_actor_keys = sorted(
+                    {record.actor_key for record in topology.members}
+                    - {member.actor_key for member in saved.all_members}
+                )
             except ValueError:
                 pass  # The template and removal are available with an unreadable stored configuration.
         latest: dict[str, Any] = {}
@@ -4096,7 +4171,40 @@ class AgentTeamSetupService:
             "verifiers": [member("verifier", "independent-verifier", "Independent Verification Runtime", "qa-verification-agent",
                                  ["verification"], "verifier-v1", "verification-default", "workchord-reviewer")],
         }
-        return {"current": current, "template": template}
+        return {
+            "current": current, "template": template, "archive_cleanup": archive_cleanup,
+            "reserved_actor_keys": reserved_actor_keys,
+        }
+
+    @staticmethod
+    def _archive_cleanup_draft(topology: AgentTeamTopology, saved: AgentTeamMaster) -> dict[str, Any] | None:
+        archived = {
+            (record.actor_key, record.actor.name): record.actor.id
+            for record in topology.members
+            if record.actor is not None and record.actor.directory_archived
+        }
+        archived_by_key = {
+            member.actor_key: archived[member.actor_key, member.actor_name]
+            for member in saved.all_members
+            if (member.actor_key, member.actor_name) in archived
+        }
+        if not archived_by_key:
+            return None
+
+        workers = tuple(member for member in saved.workers if member.actor_key not in archived_by_key)
+        needs_worker = len(workers) < saved.readiness_policy.minimum_execution_workers
+        if needs_worker:
+            workers = saved.workers
+        verifiers = tuple(member for member in saved.verifiers if member.actor_key not in archived_by_key)
+        draft = saved.model_copy(update={"workers": workers, "verifiers": verifiers})
+        retained = {member.actor_key for member in draft.all_members}
+        remove_ids = [actor_id for key, actor_id in archived_by_key.items() if key not in retained]
+        return {
+            "topology_revision": topology.revision,
+            "actor_ids": remove_ids,
+            "manifest": draft.model_dump(mode="json") if remove_ids else None,
+            "needs_replacement": needs_worker or saved.controller.actor_key in archived_by_key,
+        }
 
     async def status(
         self,
@@ -4369,6 +4477,7 @@ class AgentTeamSetupService:
         for desired in manifest.all_members:
             record = records.get(desired.actor_key)
             actor = record.actor if record is not None else None
+            directory_archived = actor is not None and actor.directory_archived
             blockers: set[str] = set()
             contract_outdated = _member_contract_outdated(record, desired)
             if contract_outdated:
@@ -4401,7 +4510,7 @@ class AgentTeamSetupService:
                     member_record=record,
                     member=desired,
                 )
-                if handoff is None:
+                if handoff is None and not directory_archived:
                     blockers.add("runtime_instance_not_issued")
                 if actor.role != desired.role:
                     blockers.add("actor_role_mismatch")
@@ -4530,6 +4639,7 @@ class AgentTeamSetupService:
                     configured=record is not None and actor is not None,
                     lifecycle_state=lifecycle,
                     enabled=bool(actor and actor.enabled),
+                    directory_archived=directory_archived,
                     profile_key=desired.profile_key,
                     profile_revision=profile_revision,
                     binding_revisions=binding_revisions,

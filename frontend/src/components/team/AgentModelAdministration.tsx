@@ -425,6 +425,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
     });
 
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const bindingActors = actors.filter(actor => !actor.directory_archived);
+    const bindingActorId = bindingForm.id || bindingActors.some(actor => actor.id === bindingForm.actorId)
+        ? bindingForm.actorId
+        : null;
     const actorLabel = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
     const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
@@ -492,10 +496,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
     };
 
     const confirmBindingDraft = () => {
-        if (!bindingForm.actorId || !bindingForm.modelCatalogId) return;
+        if (!bindingActorId || !bindingForm.modelCatalogId) return;
         const saved = bindingForm.id ? bindings.find(binding => binding.id === bindingForm.id) : undefined;
         askReason(
-            bindingChange(bindingForm.id ? 'edit' : 'create', bindingForm.actorId, bindingForm.modelCatalogId, saved),
+            bindingChange(bindingForm.id ? 'edit' : 'create', bindingActorId, bindingForm.modelCatalogId, saved),
             submitBinding,
         );
     };
@@ -560,11 +564,11 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
     const submitBinding = () => {
         if (
             !canAdminister
-            || !bindingForm.actorId
+            || !bindingActorId
             || !bindingForm.modelCatalogId
         ) return;
         const createData: AgentModelBindingCreate = {
-            actor_id: bindingForm.actorId,
+            actor_id: bindingActorId,
             model_catalog_id: bindingForm.modelCatalogId,
             is_default: bindingForm.isDefault,
             enabled: true,
@@ -1033,10 +1037,16 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
                                         {t('modelAdministration.actor')}
                                         <RequiredIndicator />
                                     </span>
-                                    <Select className="input" value={bindingForm.actorId ?? ''} onChange={event => setBindingForm({ ...bindingForm, actorId: Number(event.target.value) || null })} disabled={Boolean(bindingForm.id)} required>
-                                        <option value="">{t('modelAdministration.selectActor')}</option>
-                                        {actors.map(actor => <option key={actor.id} value={actor.id}>{actorLabel(actor)}</option>)}
-                                    </Select>
+                                    {bindingForm.id && bindingActorId ? (
+                                        <Select className="input" value={bindingActorId} disabled>
+                                            <option value={bindingActorId}>{actorLabelById(bindingActorId)}</option>
+                                        </Select>
+                                    ) : (
+                                        <Select className="input" value={bindingActorId ?? ''} onChange={event => setBindingForm({ ...bindingForm, actorId: Number(event.target.value) || null })} disabled={bindingActors.length === 0} required>
+                                            <option value="">{t(bindingActors.length ? 'modelAdministration.selectActor' : 'modelAdministration.noBindingActors')}</option>
+                                            {bindingActors.map(actor => <option key={actor.id} value={actor.id}>{actorLabel(actor)}</option>)}
+                                        </Select>
+                                    )}
                                 </label>
                                 <label className="field">
                                     <span className="field-lbl">
@@ -1055,7 +1065,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
                                     <Button type="button" variant="ghost" onClick={bindingGuard.requestClose}>
                                         {t('actions.cancel')}
                                     </Button>
-                                    <Button type="submit" isLoading={createBindingMutation.isPending || updateBindingMutation.isPending} disabled={isMutating}>
+                                    <Button type="submit" isLoading={createBindingMutation.isPending || updateBindingMutation.isPending} disabled={isMutating || (!bindingForm.id && !bindingActorId)}>
                                         <Plus aria-hidden="true" className="mr-2 h-4 w-4" />
                                         {bindingForm.id ? t('actions.save') : t('actions.create')}
                                     </Button>

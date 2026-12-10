@@ -596,6 +596,27 @@ describe('AgentModelAdministration', () => {
         ));
     });
 
+    it('excludes archived actors from new bindings and clears a choice archived while the form is open', async () => {
+        agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
+        const archived = rosterFixture({ id: 2, name: 'retired-actor', display_name: 'Retired agent', directory_archived: true, enabled: false });
+        const visible = rosterFixture({ id: 3, name: 'new-actor', display_name: 'New agent', enabled: false });
+        agentServiceMock.getActorRoster.mockResolvedValue([archived, visible]);
+        const { user, queryClient } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        expect(await screen.findByText(/Retired agent \(retired-actor\)/)).toBeVisible();
+        await user.click(within(screen.getByTestId('page-header')).getByRole('button', { name: 'Add a binding' }));
+        const drawer = within(screen.getByRole('dialog', { name: 'Create model binding' }));
+        const picker = drawer.getByRole('combobox', { name: 'Actor' });
+        expect(drawer.queryByRole('option', { name: /Retired agent/ })).not.toBeInTheDocument();
+        await user.selectOptions(picker, '3');
+        expect(picker).toHaveValue('3');
+
+        act(() => queryClient.setQueryData(['agent-actor-roster', true], [archived, { ...visible, directory_archived: true }]));
+        await waitFor(() => expect(picker).toHaveValue(''));
+        expect(drawer.getByRole('option', { name: 'No agents available' })).toBeVisible();
+        expect(drawer.getByRole('button', { name: 'Create' })).toBeDisabled();
+    });
+
     it('tells actors with the same display name and role apart in the picker and the bindings table', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
         adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));

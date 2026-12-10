@@ -14,11 +14,13 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    and_,
     event,
     exists,
     false,
     text,
 )
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, column_property, mapped_column, relationship
 
 from app.database import Base
@@ -98,6 +100,26 @@ class AgentActor(Base):
     )
     # Informational: the harness reported a session limit until this time. Nothing schedules from it.
     session_limited_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+
+    @hybrid_property
+    def directory_archived(self) -> bool:
+        return (
+            self.directory_archived_revision is not None
+            and self.directory_archived_revision == self.queue_revision
+            and not self.enabled
+            and self.profile_id is None
+            and self.lifecycle_state == "disabled"
+        )
+
+    @directory_archived.inplace.expression
+    @classmethod
+    def _directory_archived_expression(cls):
+        return and_(
+            cls.directory_archived_revision.is_not_distinct_from(cls.queue_revision),
+            cls.enabled.is_(False),
+            cls.profile_id.is_(None),
+            cls.lifecycle_state == "disabled",
+        )
 
     claimed_tasks: Mapped[list["Task"]] = relationship(
         "Task", back_populates="claimed_agent"

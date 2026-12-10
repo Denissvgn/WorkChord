@@ -129,7 +129,9 @@ async def test_archive_from_directory_preserves_actor_and_history(managed_store,
         assert (await admin.post(url + "/archive", json={"revision": plan["revision"]})).status_code == 409
         assert (await admin.get(url + "/deletion")).json()["protected_reason"] == "archived"
         roster_url = "/api/agent/actors?include_disabled=true"
-        assert actor.id in {a["id"] for a in (await admin.get(roster_url)).json()}
+        full_roster = {a["id"]: a for a in (await admin.get(roster_url)).json()}
+        assert full_roster[actor.id]["directory_archived"] is True
+        assert full_roster[scenario.actors[0]]["directory_archived"] is False
         assert actor.id not in {a["id"] for a in (await admin.get(roster_url + "&directory_only=true")).json()}
     async with factory() as db:
         assert not (await db.get(AgentActor, actor.id)).enabled

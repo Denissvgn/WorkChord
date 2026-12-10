@@ -1194,6 +1194,7 @@ class AgentTeamMemberStatus(AgentTeamSetupModel):
     configured: bool
     lifecycle_state: AgentTeamMemberLifecycle
     enabled: bool
+    directory_archived: bool = False
     profile_key: str = Field(pattern=STABLE_KEY_PATTERN)
     profile_revision: str | None = None
     binding_revisions: dict[str, int] = Field(default_factory=dict)
