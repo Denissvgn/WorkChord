@@ -97,6 +97,30 @@ describe('Team page', () => {
     });
     afterEach(() => { revokeTestAdmin(); clearAgentApiKey(); vi.useRealTimers(); });
 
+    it('resolves a copied actor link within a shared profile and preserves the task origin', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 8, eligible_model_bindings: [] }), actor({})]);
+        renderTeam('/team?actorId=9&project=3&iteration=7&fromTask=41');
+        const link = await screen.findByRole('link', { name: /claude-sonnet/ });
+        expect(link).toHaveAttribute('href', '/team?project=3&iteration=7&fromTask=41&tab=models&bindingId=5');
+        expect(screen.getByText('Return to task').closest('a')).toHaveAttribute('href', '/tasks?task=41&project=3&iteration=7');
+    });
+
+    it('keeps an unresolved actor selection out of the editor', async () => {
+        grantTestAdmin();
+        renderTeam('/team?actorId=900');
+        expect(await screen.findByText('This record is unavailable.')).toBeVisible();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('opens a historical actor link while the directory hides disabled agents', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 20, display_name: 'Old worker', profile_id: null, enabled: false, lifecycle_state: 'disabled' })]);
+        renderTeam('/team?actorId=20');
+        expect(await screen.findByRole('dialog', { name: /Old worker/ })).toBeVisible();
+        expect(screen.queryByRole('button', { name: /^Open Old worker/ })).not.toBeInTheDocument();
+    });
+
     it('reviews cleanup before applying it and keeps disabled identities available in history', async () => {
         grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 20, display_name: 'Old worker', profile_id: null, enabled: false, lifecycle_state: 'disabled' })]);

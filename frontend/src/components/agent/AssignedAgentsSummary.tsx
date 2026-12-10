@@ -1,3 +1,4 @@
+import { TeamRecordLink } from '../team/TeamRecordLink';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
@@ -32,14 +33,16 @@ export const AssignedAgentsSummary = ({ taskId }: { taskId: number }) => {
                             <ul className="space-y-2">
                                 {assignments.data.map(row => (
                                     <li key={row.id} className="text-sm">
-                                        <span className="font-medium">{name(row)}</span>
+                                        <TeamRecordLink target={{ tab: 'members', actorId: row.actor_id }} taskId={taskId}>{name(row)}</TeamRecordLink>
                                         {' · '}
                                         {KNOWN_PURPOSES.has(row.purpose) ? t(`taskRouting.assignedPurpose_${row.purpose}`) : row.purpose}
                                         {' · '}
                                         {KNOWN_STATES.has(row.state) ? t(`taskRouting.assignedState_${row.state}`) : row.state}
+                                        {row.state === 'queued' && <> · <TeamRecordLink target={{ tab: 'quotas', actorId: row.actor_id }} taskId={taskId}>{t('teamPage.actorQuota')}</TeamRecordLink></>}
                                         {row.model && (
                                             <span className="block text-content-secondary">
-                                                {t('taskRouting.assignedModel', { model: row.model.configured_model_alias })}
+                                                {row.model_binding_id ? <TeamRecordLink target={{ tab: 'models', bindingId: row.model_binding_id }} taskId={taskId}>{t('taskRouting.assignedModel', { model: row.model.configured_model_alias })}</TeamRecordLink>
+                                                    : t('taskRouting.assignedModel', { model: row.model.configured_model_alias })}
                                                 {row.model_binding_status === 'stale' && <> · {t('taskRouting.assignedModelStale')}</>}
                                             </span>
                                         )}

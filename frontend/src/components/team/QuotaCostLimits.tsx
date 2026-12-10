@@ -11,14 +11,14 @@ import { QuotaChangeDialog, type QuotaChange } from './QuotaChangeDialog';
 import { checkAllocations, formatQuotaAmount, monthWindow, parseAmount, toNumber } from './quotaAdminModel';
 
 type Pending =
-    | { kind: 'total'; amount: number; change: QuotaChange }
-    | { kind: 'allocation'; actorId: number; amount: number; change: QuotaChange };
+    | { kind: 'total'; revision: number; amount: number; change: QuotaChange }
+    | { kind: 'allocation'; revision: number; actorId: number; amount: number; change: QuotaChange };
 
 /**
  * An API account's total cost limit and each agent's share of it. The page refuses shares that sum above the
  * total before anything is sent, and every change to a limit is confirmed with the old and new amounts.
  */
-export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount; canEdit: boolean }) => {
+export const QuotaCostLimits = ({ account, canEdit, actorId }: { actorId?: number; account: SupplierAccount; canEdit: boolean }) => {
     const { t, i18n } = useTranslation();
     const toast = useToast();
     const queryClient = useQueryClient();
@@ -42,16 +42,20 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
     const save = useMutation({
         mutationFn: async (next: Pending & { reason: string }) => {
             if (next.kind === 'total') {
-                return supplierQuotaService.setMonthLimit(account.id, window?.key ?? 'month', next.amount, account.revision, next.reason || undefined);
+                return supplierQuotaService.setMonthLimit(account.id, window?.key ?? 'month', next.amount, next.revision, next.reason || undefined);
             }
-            return supplierQuotaService.setAllocation(account.id, next.actorId, next.amount, account.revision, next.reason || undefined);
+            return supplierQuotaService.setAllocation(account.id, next.actorId, next.amount, next.revision, next.reason || undefined);
         },
         onSuccess: (_data, next) => {
             toast.success(t(next.kind === 'total' ? 'quotaAdmin.limits.totalSaved' : 'quotaAdmin.limits.allocationSaved'));
             if (next.kind === 'total') setTotalDraft('');
             else setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => Number(key) !== next.actorId)));
             setPending(null);
-            void queryClient.invalidateQueries({ queryKey: ['supplier-accounts'] });
+            for (const key of [['supplier-accounts'], ['supplier-capacity', account.id], ['supplier-ledger', account.id],
+                ['agent-model-catalog'], ['agent-model-bindings'], ['agent-actor-roster'], ['agent-assignments'],
+                ['tasks', 'assignee-detail'], ['routing-preview'], ['capacity']]) {
+                void queryClient.invalidateQueries({ queryKey: key });
+            }
         },
         onError: error => {
             toast.error(getApiErrorMessage(error, t('quotaAdmin.limits.saveFailed')));
@@ -69,7 +73,7 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
         const amount = parseAmount(totalDraft);
         if (amount === null || amount <= 0) return;
         setPending({
-            kind: 'total', amount,
+            kind: 'total', revision: account.revision, amount,
             change: {
                 subject: t('quotaAdmin.limits.total'), from: total === null ? null : shown(total), to: shown(amount),
                 raises: total !== null && amount > total, sensitive: true,
@@ -80,7 +84,7 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
         const amount = parseAmount(drafts[actorId] ?? '');
         if (amount === null) return;
         setPending({
-            kind: 'allocation', actorId, amount,
+            kind: 'allocation', revision: account.revision, actorId, amount,
             change: { subject: label, from: previous === null ? null : shown(previous), to: shown(amount), raises: previous === null || amount > previous, sensitive: true },
         });
     };
@@ -119,7 +123,7 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
                 <p className="text-sm text-content-secondary">{t('quotaAdmin.limits.noAgents')}</p>
             ) : (
                 <ul className="space-y-2">
-                    {rows.map(({ actor, saved, amount }) => {
+                    {rows.filter(row => actorId === undefined || row.actor.id === actorId).map(({ actor, saved, amount }) => {
                         const draft = drafts[actor.id];
                         const label = actor.display_name || actor.name;
                         const parsed = draft === undefined ? null : parseAmount(draft);

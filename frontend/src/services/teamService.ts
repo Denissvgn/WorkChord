@@ -100,6 +100,9 @@ export const teamService = {
         return response.data;
     },
 
+    bindProfileKey: async (id: number, seedKey: string) =>
+        (await api.post<TeamMemberProfile>(`/team-member-profiles/${id}/seed-key`, { seed_key: seedKey })).data,
+
     updateProfile: async (profileId: number, data: TeamMemberProfileUpdate, revisions: ObservedRevisions) => {
         const response = await api.put<TeamMemberProfile>(`/team-member-profiles/${profileId}`, data, { headers: revisionHeaders(revisions) });
         return response.data;

@@ -21,7 +21,7 @@ vi.mock('../../services/agentService', () => ({ agentService: {
     getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
 } }));
-vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn() } }));
+vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn(), bindProfileKey: vi.fn() } }));
 vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: true }), useKeylessReader: () => keylessReader({ settings: false }) }));
 const service = vi.mocked(agentService);
 const teams = vi.mocked(teamService);
@@ -65,8 +65,8 @@ const planFor = (manifest: AgentTeamMaster, actorKey = manifest.workers.at(-1)!.
     }],
 });
 
-async function toReview(modelKey = 'catalog-model') {
-    const view = renderWithProviders(<ConnectAgentSteps />);
+async function toReview(modelKey = 'catalog-model', profileId?: number) {
+    const view = renderWithProviders(<ConnectAgentSteps profileId={profileId} />);
     await screen.findByRole('radio', { name: 'Worker' });
     expect(screen.getByRole('radio', { name: 'Reviewer' })).toBeVisible();
     expect(screen.queryByRole('radio', { name: 'PM' })).not.toBeInTheDocument();
@@ -751,6 +751,33 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         expect(screen.getByText(/Create Codex Worker 1 \(workchord-codex-worker-1\)\./)).toBeInTheDocument();
         expect(service.getProfilePresets).toHaveBeenCalledTimes(1);
+    });
+
+    it('binds a second worker to the exact selected profile in the reviewed manifest', async () => {
+        teams.getProfiles.mockResolvedValue([{ id: 42, seed_key: 'backend-engineering', display_name: 'Backend Engineering',
+            automation_enabled: true, profile_kind: 'agent', assignment_modes: ['execution'], skills: [], created_at: '', updated_at: '' }]);
+        const view = await toReview('catalog-model', 42);
+        expect(await screen.findByText('Profile key backend-engineering')).toBeVisible();
+        const manifest = service.validateAgentTeamMaster.mock.calls[0][0];
+        expect(manifest.workers[0]).toEqual(current.workers[0]);
+        expect(manifest.workers[1].profile_key).toBe('backend-engineering');
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(service.planAgentTeamMaster.mock.calls[0][0]).toEqual(manifest);
+    });
+
+    it('requires an explicit permanent key before connecting from an existing unkeyed profile', async () => {
+        const profile = { id: 42, seed_key: null, display_name: 'Backend Engineering', automation_enabled: true,
+            profile_kind: 'agent' as const, assignment_modes: ['execution' as const], skills: [], created_at: '', updated_at: '' };
+        teams.getProfiles.mockResolvedValue([profile]);
+        const view = renderWithProviders(<ConnectAgentSteps profileId={profile.id} />);
+        const bind = await screen.findByRole('button', { name: 'Bind permanent key' });
+        expect(bind).toBeDisabled();
+        expect(screen.queryByRole('radio', { name: 'Worker' })).toBeNull();
+        await view.user.type(within(bind.closest('form')!).getByRole('textbox'), 'backend-engineering');
+        teams.getProfiles.mockResolvedValue([{ ...profile, seed_key: 'backend-engineering' }]);
+        await view.user.click(bind);
+        expect(teams.bindProfileKey).toHaveBeenCalledWith(42, 'backend-engineering');
+        expect(await screen.findByRole('radio', { name: 'Worker' })).toBeVisible();
     });
 
     it('connects a Worker on Codex in five steps while preserving every existing member in validate, plan and apply', async () => {
