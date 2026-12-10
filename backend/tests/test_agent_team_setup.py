@@ -712,10 +712,10 @@ async def test_confirmed_identity_replacement_disables_old_actor(
     replacement_payload = example_payload()
     replacement_payload["workers"][0].update(
         {
-            "actor_name": "workchord-backend-worker-v2",
-            "runtime_ref": "runtime://backend-worker-v2",
+            "actor_name": "worker-v2",
+            "runtime_ref": "runtime://worker-v2",
             "credential_ref": (
-                "agent-team-secure-sink/backend-worker-v2"
+                "agent-team-secure-sink/worker-v2"
             ),
         }
     )
@@ -1022,7 +1022,8 @@ async def test_revision_bound_acknowledgement_with_database_scenarios(delivery_s
         await test_fresh_apply_replay_onboarding_and_runtime_readiness(db, onboarding_access_mode)
 
 
-async def test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest(db_session: AsyncSession) -> None:
+@both_databases
+async def test_starting_points_offer_a_neutral_catalog_filled_template(db_session: AsyncSession) -> None:
     from app.services.identity_service import initialize_control_plane
     await initialize_control_plane(db_session)
     db_session.add(AgentModelCatalogEntry(key="general-default", provider="configured-provider", configured_model_alias="general-default",
@@ -1032,21 +1033,26 @@ async def test_starting_points_offer_a_valid_catalog_filled_template_and_the_app
     admin = operator()
     points = await service.starting_points(admin, server_url="http://localhost:8001")
     assert points["current"] is None
-    template = points["template"]
-    example = example_payload()
-    # The template carries this server's own role packages, the same ones the generated example pins.
-    for role_key in ("controller",):
-        assert template[role_key]["skill_package"] == example[role_key]["skill_package"]
-    assert template["workers"][0]["skill_package"] == example["workers"][0]["skill_package"]
-    assert template["verifiers"][0]["skill_package"] == example["verifiers"][0]["skill_package"]
-    validation = await service.validate(admin, AgentTeamManifestRequest(manifest=AgentTeamMaster.model_validate(template)))
+    template = AgentTeamMaster.model_validate(points["template"])
+    example = AgentTeamMaster.model_validate(example_payload())
+    assert template.workers[0].actor_key == "worker"
+    assert template.workers[0].profile_key == "general-purpose-worker"
+    for member, sample in zip(template.all_members, example.all_members, strict=True):
+        assert (member.actor_key, member.display_name, member.profile_key, member.skill_package) == (
+            sample.actor_key, sample.display_name, sample.profile_key, sample.skill_package,
+        )
+        assert sample.actor_name == sample.actor_key
+        assert member.actor_name.startswith("team-")
+        assert member.runtime_ref == f"runtime://{member.actor_name}"
+        assert member.credential_ref == f"{template.credential_sink_ref}/{member.actor_name}"
+    validation = await service.validate(admin, AgentTeamManifestRequest(manifest=template))
     assert validation.valid is True, validation
 
 
-async def _named_team(db_session: AsyncSession, key: str):
+async def _named_team(db_session: AsyncSession, key: str, *, payload: dict[str, Any] | None = None):
     """Apply the example as a team whose topology is not named like the template."""
     from app.models.agent import AgentTeamApplyRun, AgentTeamTopology
-    manifest, service, admin = await _apply_example(db_session, {**example_payload(), "topology_key": "delivery-team"}, key)
+    manifest, service, admin = await _apply_example(db_session, {**(payload or example_payload()), "topology_key": "delivery-team"}, key)
     topology = (await db_session.execute(select(AgentTeamTopology))).scalar_one()
     runs = len((await db_session.execute(select(AgentTeamApplyRun))).scalars().all())
     return manifest, service, admin, topology, runs
@@ -1103,13 +1109,32 @@ async def test_plan_after_a_real_revision_change_is_a_revision_conflict(db_sessi
     await _assert_dry_run_changed_nothing(db_session, topology, runs)
 
 
-async def test_template_on_a_configured_team_names_that_team(db_session: AsyncSession) -> None:
-    _, service, admin, topology, runs = await _named_team(db_session, "named-team-template")
-    template = (await service.starting_points(admin, server_url="http://localhost:8001"))["template"]
-    assert template["topology_key"] == "delivery-team"
+@both_databases
+async def test_template_on_a_configured_team_preserves_its_member_identities(db_session: AsyncSession) -> None:
+    payload = example_payload()
+    payload["workers"][0].update(
+        actor_key="backend-worker",
+        actor_name="workchord-backend-worker",
+        profile_key="backend-implementation-agent",
+        runtime_ref="runtime://backend-worker",
+        credential_ref="agent-team-secure-sink/backend-worker",
+    )
+    manifest, service, admin, topology, runs = await _named_team(db_session, "named-team-template", payload=payload)
+    points = await service.starting_points(admin, server_url="http://localhost:8001")
+    assert points["current"] == manifest.model_dump(mode="json")
+    template = AgentTeamMaster.model_validate(points["template"])
+    assert template.topology_key == "delivery-team"
+    assert template.workers[0].profile_key == "general-purpose-worker"
+    for member, saved in zip(template.all_members, manifest.all_members, strict=True):
+        assert (member.actor_key, member.actor_name, member.runtime_ref, member.credential_ref) == (
+            saved.actor_key, saved.actor_name, saved.runtime_ref, saved.credential_ref,
+        )
     plan = await service.plan(admin, AgentTeamPlanRequest(
-        manifest=AgentTeamMaster.model_validate(template), expected_topology_revision=1, expected_topology_key="delivery-team"))
+        manifest=template, expected_topology_revision=1, expected_topology_key="delivery-team"))
     assert plan.topology_key == "delivery-team"
+    assert all(action.reconciliation_class in {
+        AgentTeamReconciliationClass.NO_CHANGE, AgentTeamReconciliationClass.SAFE_UPDATE,
+    } for action in plan.actions)
     await _assert_dry_run_changed_nothing(db_session, topology, runs)
 
 

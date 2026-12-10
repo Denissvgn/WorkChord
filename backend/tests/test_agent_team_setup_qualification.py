@@ -99,6 +99,7 @@ def topology_payload(
     payload = deepcopy(example_payload())
     payload["workers"][0].update(
         {
+            "profile_key": "backend-implementation-agent",
             "default_model_binding_key": "implementation-routine",
             "model_binding_keys": ["implementation-routine"],
         }
@@ -1359,7 +1360,7 @@ async def test_setup_scenario_09_live_roster_and_routing_matrix_is_topology_boun
     task_factory,
 ) -> None:
     topology = await provision_ready_topology(db_session)
-    routine_actor = topology.actors["backend-worker"]
+    routine_actor = topology.actors["worker"]
     advanced_actor = topology.actors["operations-worker"]
     verifier_actor = topology.actors["independent-verifier"]
     routine = default_candidate(routine_actor)
@@ -1390,7 +1391,7 @@ async def test_setup_scenario_09_live_roster_and_routing_matrix_is_topology_boun
     routine_base = await routing_base(
         db_session,
         topology=topology,
-        actor_key="backend-worker",
+        actor_key="worker",
         team_member_factory=team_member_factory,
         task_factory=task_factory,
         title="Routine topology-bound backend change",
@@ -1600,13 +1601,13 @@ async def test_setup_scenario_10_feature_off_preserves_setup_and_work_evidence(
     base = await routing_base(
         db_session,
         topology=topology,
-        actor_key="backend-worker",
+        actor_key="worker",
         team_member_factory=team_member_factory,
         task_factory=task_factory,
         title="First rollback evidence task",
     )
     iteration = base.task.iteration
-    candidate = default_candidate(topology.actors["backend-worker"])
+    candidate = default_candidate(topology.actors["worker"])
     first_assessment = await _create_assessment_with_parity(
         db_session,
         base=base,
@@ -1780,12 +1781,12 @@ async def test_setup_scenario_12_revision_and_cross_topology_paths_fail_closed(
     base = await routing_base(
         db_session,
         topology=primary,
-        actor_key="backend-worker",
+        actor_key="worker",
         team_member_factory=team_member_factory,
         task_factory=task_factory,
         title="Membership revision qualification task",
     )
-    candidate = default_candidate(primary.actors["backend-worker"])
+    candidate = default_candidate(primary.actors["worker"])
     assessment = await _create_assessment_with_parity(
         db_session,
         base=base,

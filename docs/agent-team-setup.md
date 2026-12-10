@@ -98,7 +98,11 @@ can change more than one member at once.
 
 Start from
 [`config/examples/agent-team-master.json`](../config/examples/agent-team-master.json).
-Replace deployment-specific URLs, runtime references, and model catalog keys.
+The example defines a PM, a general-purpose worker, and an independent reviewer.
+Set the server URL, runtime and credential references, and model catalog keys
+for your workspace. Choose a specialist profile if the work needs one. A new
+team on the same server needs a unique topology key, actor names, and runtime
+and credential references.
 The JSON Schema is not committed; generate it on demand with
 `.venv/bin/python scripts/generate_agent_team_contract.py --output <path>`.
 
@@ -108,11 +112,11 @@ The manifest editor offers two starting points without copying files:
 
 - **Start from the current team** loads the applied master. If no team is
   applied yet, use a template.
-- **Start from a template** loads one filled from this server's own catalogs,
-  with the latest role package and its digest for each role and the first
-  enabled model catalog entry. On a configured team the template uses that
-  team's topology key, so its dry run previews changes to the team. Before any
-  team is applied it uses `default-agent-team`.
+- **Use template** loads a starter with a general-purpose worker, current role
+  packages, and the first enabled model catalog entry. For a configured team,
+  it uses that team's topology key and reuses the identities of its PM, first
+  worker, and first reviewer when present. Before any team is applied, it uses
+  `default-agent-team`.
 
 `GET /api/agent/team-setup/starting-points` returns both (`current` is null
 before any team is applied). Problems are listed with the manifest line they
@@ -181,7 +185,7 @@ Apply only exact reviewed action IDs. There is intentionally no bulk
   apply config/examples/agent-team-master.json \
   --plan /secure/operator/agent-team-plan.json \
   --approve create-primary-pm \
-  --approve create-backend-worker \
+  --approve create-worker \
   --idempotency-key agent-team-approved-20260728
 ```
 

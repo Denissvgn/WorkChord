@@ -56,6 +56,15 @@ PROFILE_PRESETS: list[dict[str, Any]] = [
         "skills": ["iteration-capacity", "schedule-control", "agent-routing", "pm-control"],
     },
     {
+        "key": "general-purpose-worker",
+        "display_name": "General-Purpose Worker",
+        "headline": "General-purpose execution worker",
+        "summary": "Executes assigned work, records evidence, and reports follow-up work through Triage.",
+        "profile_kind": "agent",
+        "assignment_modes": ["execution"],
+        "skills": ["agent-discovery-triage"],
+    },
+    {
         "key": "backend-implementation-agent",
         "display_name": "Backend Implementation Agent",
         "headline": "Python/API/data implementation worker",
