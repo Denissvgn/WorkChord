@@ -1738,6 +1738,66 @@
         "type": "object",
         "x-secret-free": true
       },
+      "BindingCleanupAgent": {
+        "properties": {
+          "bindings": {
+            "title": "Bindings",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bindings"
+        ],
+        "title": "BindingCleanupAgent",
+        "type": "object"
+      },
+      "BindingCleanupPreview": {
+        "properties": {
+          "agents": {
+            "items": {
+              "$ref": "#/components/schemas/BindingCleanupAgent"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "bindings": {
+            "title": "Bindings",
+            "type": "integer"
+          },
+          "hidden_by_catalog": {
+            "title": "Hidden By Catalog",
+            "type": "integer"
+          },
+          "live_work": {
+            "title": "Live Work",
+            "type": "boolean"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "agents",
+          "bindings",
+          "hidden_by_catalog",
+          "live_work"
+        ],
+        "title": "BindingCleanupPreview",
+        "type": "object"
+      },
       "CalendarSelection": {
         "properties": {
           "additional_calendar_ids": {
@@ -2020,6 +2080,72 @@
           "message"
         ],
         "title": "MessageResponse",
+        "type": "object"
+      },
+      "ModelCleanupDuplicate": {
+        "properties": {
+          "keep": {
+            "title": "Keep",
+            "type": "string"
+          },
+          "remove": {
+            "title": "Remove",
+            "type": "string"
+          }
+        },
+        "required": [
+          "remove",
+          "keep"
+        ],
+        "title": "ModelCleanupDuplicate",
+        "type": "object"
+      },
+      "ModelCleanupPreview": {
+        "properties": {
+          "bindings": {
+            "title": "Bindings",
+            "type": "integer"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "disabled": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Disabled",
+            "type": "array"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCleanupDuplicate"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "disabled",
+          "duplicates",
+          "bindings",
+          "remaining",
+          "blockers"
+        ],
+        "title": "ModelCleanupPreview",
         "type": "object"
       },
       "NetworkAccess": {
@@ -5373,6 +5499,59 @@
         "title": "SupplierWindowUpdate",
         "type": "object"
       },
+      "TeamCleanupConfirmation": {
+        "properties": {
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "TeamCleanupConfirmation",
+        "type": "object"
+      },
+      "TeamCleanupPreview": {
+        "properties": {
+          "agents": {
+            "title": "Agents",
+            "type": "integer"
+          },
+          "assignments": {
+            "title": "Assignments",
+            "type": "integer"
+          },
+          "people": {
+            "title": "People",
+            "type": "integer"
+          },
+          "profiles": {
+            "title": "Profiles",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "profiles",
+          "agents",
+          "people",
+          "assignments",
+          "runs"
+        ],
+        "title": "TeamCleanupPreview",
+        "type": "object"
+      },
       "TeamMemberProfileCreate": {
         "description": "Schema for creating a reusable team-member profile.",
         "properties": {
@@ -8310,6 +8489,186 @@
         "summary": "Read Supplier Capacity",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/team-directory/binding-cleanup": {
+      "get": {
+        "operationId": "preview_binding_cleanup_api_team_directory_binding_cleanup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview Binding Cleanup",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "apply_binding_cleanup_api_team_directory_binding_cleanup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Binding Cleanup",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-directory/cleanup": {
+      "get": {
+        "operationId": "preview_team_cleanup_api_team_directory_cleanup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview Team Cleanup",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "clean_team_directory_api_team_directory_cleanup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clean Team Directory",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-directory/model-cleanup": {
+      "get": {
+        "operationId": "preview_model_cleanup_api_team_directory_model_cleanup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview Model Cleanup",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "apply_model_cleanup_api_team_directory_model_cleanup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Model Cleanup",
+        "tags": [
+          "Team"
         ]
       }
     },

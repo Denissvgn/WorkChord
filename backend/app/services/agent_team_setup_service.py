@@ -1671,6 +1671,10 @@ class AgentTeamSetupService:
                     not binding.enabled
                     or binding.is_default != desired_default
                 )
+                if binding.archived_at is not None:
+                    binding.archived_at = None
+                    binding.tool_tags = []
+                    binding.data_policy_tags = []
                 binding.enabled = True
                 binding.is_default = desired_default
                 if changed:
@@ -3213,7 +3217,7 @@ class AgentTeamSetupService:
             result = await self.db.execute(
                 select(AgentModelBinding)
                 .options(selectinload(AgentModelBinding.model_catalog))
-                .where(AgentModelBinding.actor_id == actor.id)
+                .where(AgentModelBinding.actor_id == actor.id, AgentModelBinding.archived_at.is_(None))
             )
             verified = {
                 binding.model_catalog.key: set(binding.tool_tags or [])

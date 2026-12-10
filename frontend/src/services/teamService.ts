@@ -19,7 +19,57 @@ import type {
     VacationImportResponse,
 } from '../types/team';
 
+export interface ModelCleanupPreview {
+    revision: string;
+    disabled: string[];
+    duplicates: { remove: string; keep: string }[];
+    bindings: number;
+    remaining: number;
+    blockers: string[];
+}
+
+export interface BindingCleanupPreview {
+    revision: string;
+    agents: { id: number; name: string; bindings: number }[];
+    bindings: number;
+    hidden_by_catalog: number;
+    live_work: boolean;
+}
+
+export interface TeamCleanupPreview {
+    revision: string;
+    profiles: number;
+    agents: number;
+    people: number;
+    assignments: number;
+    runs: number;
+}
+
 export const teamService = {
+    async previewBindingCleanup(): Promise<BindingCleanupPreview> {
+        return (await api.get<BindingCleanupPreview>('/team-directory/binding-cleanup')).data;
+    },
+
+    async cleanBindings(revision: string): Promise<BindingCleanupPreview> {
+        return (await api.post<BindingCleanupPreview>('/team-directory/binding-cleanup', { revision })).data;
+    },
+
+    async previewModelCleanup(): Promise<ModelCleanupPreview> {
+        return (await api.get<ModelCleanupPreview>('/team-directory/model-cleanup')).data;
+    },
+
+    async cleanModels(revision: string): Promise<ModelCleanupPreview> {
+        return (await api.post<ModelCleanupPreview>('/team-directory/model-cleanup', { revision })).data;
+    },
+
+    async previewCleanup(): Promise<TeamCleanupPreview> {
+        return (await api.get<TeamCleanupPreview>('/team-directory/cleanup')).data;
+    },
+
+    async cleanDirectory(revision: string): Promise<TeamCleanupPreview> {
+        return (await api.post<TeamCleanupPreview>('/team-directory/cleanup', { revision })).data;
+    },
+
     getAll: async () => {
         const response = await api.get<TeamMemberOption[]>('/team-members');
         return response.data;

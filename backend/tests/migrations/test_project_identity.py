@@ -85,8 +85,9 @@ def database_rows(engine):
 
 # Columns later revisions add, with the value every retained row receives.
 LATER_COLUMNS = {
+    "agent_model_bindings": {"archived_at": None},
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
-    "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
+    "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]", "archived_at": None},
     "tasks": {"execution_planning_window": None},
     "team_member_profiles": {"merged_into_profile_id": None, "merged_at": None},
     "iterations": {
@@ -180,6 +181,12 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # Later revisions record review provenance and the execution planning window.
         assert runs["columns"].pop("execution_provenance") == {"type": {"family": "json"}, "nullable": True}
         assert after_catalog["agent_task_assignments"]["columns"].pop("review_selection") == {"type": {"family": "json"}, "nullable": True}
+        bindings = after_catalog["agent_model_bindings"]
+        assert bindings["columns"].pop("archived_at")["nullable"] is True
+        bindings["checks"].remove("ck_model_binding_archive_disabled")
+        catalog = after_catalog["agent_model_catalog_entries"]
+        assert catalog["columns"].pop("archived_at")["nullable"] is True
+        catalog["checks"].remove("ck_model_catalog_archive_disabled")
         assert after_catalog["agent_model_catalog_entries"]["columns"].pop("publisher_key") == {"type": {"family": "text"}, "nullable": True}
         assert after_catalog["agent_model_catalog_entries"]["columns"].pop("local_first") == {"type": {"family": "boolean"}, "nullable": False}
         assert after_catalog["agent_model_catalog_entries"]["columns"].pop("effort") == {"type": {"family": "text"}, "nullable": False}

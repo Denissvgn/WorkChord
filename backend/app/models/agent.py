@@ -191,6 +191,7 @@ class AgentModelCatalogEntry(Base):
             "length(trim(configured_model_alias)) > 0",
             name="ck_agent_model_catalog_alias_not_blank",
         ),
+        CheckConstraint("archived_at IS NULL OR NOT enabled", name="ck_model_catalog_archive_disabled"),
         Index("ix_agent_model_catalog_enabled", "enabled"),
     )
 
@@ -212,6 +213,7 @@ class AgentModelCatalogEntry(Base):
         Boolean, default=False, server_default=false(), nullable=False
     )
     latency_tier: Mapped[str] = mapped_column(String(20), nullable=False)
+    archived_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     # Built-in or declared qualification keys this entry holds at its effort setting.
     qualification_keys: Mapped[list[Any]] = mapped_column(
         JSON, default=list, server_default=text("'[]'"), nullable=False
@@ -239,7 +241,9 @@ class AgentModelBinding(Base):
     """Versioned runtime capability binding owned by one exact actor."""
 
     __tablename__ = "agent_model_bindings"
+    archived_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     __table_args__ = (
+        CheckConstraint("archived_at IS NULL OR NOT enabled", name="ck_model_binding_archive_disabled"),
         CheckConstraint(
             "revision >= 1",
             name="ck_agent_model_bindings_revision",

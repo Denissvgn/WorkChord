@@ -13,7 +13,7 @@ import TeamPage from './TeamPage';
 import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
 const services = vi.hoisted(() => ({
-    team: { getProfiles: vi.fn() },
+    team: { previewCleanup: vi.fn(), cleanDirectory: vi.fn(), getProfiles: vi.fn() },
     agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
@@ -111,6 +111,35 @@ describe('Team page', () => {
         renderTeam('/team?actorId=900');
         expect(await screen.findByText('This record is unavailable.')).toBeVisible();
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('opens a historical actor link while the directory hides disabled agents', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 20, display_name: 'Old worker', profile_id: null, enabled: false, lifecycle_state: 'disabled' })]);
+        renderTeam('/team?actorId=20');
+        expect(await screen.findByRole('dialog', { name: /Old worker/ })).toBeVisible();
+        expect(screen.queryByRole('button', { name: /^Open Old worker/ })).not.toBeInTheDocument();
+    });
+
+    it('reviews cleanup before applying it and keeps disabled identities available in history', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 20, display_name: 'Old worker', profile_id: null, enabled: false, lifecycle_state: 'disabled' })]);
+        const plan = { revision: 'a'.repeat(64), people: 1, profiles: 2, agents: 0, assignments: 0, runs: 0 };
+        services.team.previewCleanup.mockResolvedValue(plan);
+        services.team.cleanDirectory.mockResolvedValue(plan);
+        const { user } = renderTeam();
+        const open = await screen.findByRole('button', { name: 'Clean up team' });
+        expect(screen.queryByRole('button', { name: /^Open Old worker/ })).toBeNull();
+        await user.click(screen.getByRole('checkbox', { name: /Show disabled agents/ }));
+        expect(screen.getByRole('button', { name: /^Open Old worker/ })).toBeInTheDocument();
+        await user.click(open);
+        const dialog = await screen.findByRole('dialog');
+        await within(dialog).findByText(/profiles to remove: 2/);
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+        expect(services.team.cleanDirectory).not.toHaveBeenCalled();
+        await user.click(open);
+        await user.click(await screen.findByRole('button', { name: 'Remove members' }));
+        expect(services.team.cleanDirectory.mock.calls[0][0]).toBe(plan.revision);
     });
 
     it('lists people and agents in one table with the model and connection state of each agent', async () => {
