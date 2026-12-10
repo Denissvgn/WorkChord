@@ -337,7 +337,7 @@ class TeamService:
         return await self._get_profile_by_id(profile.id)
 
     @schedule_input_command("profile")
-    async def delete_profile(self, profile_id: int) -> bool:
+    async def delete_profile(self, profile_id: int, *, expected_revisions: dict[int, int] | None = None) -> bool:
         """Delete a reusable profile and detach linked team members."""
         profile = await self._get_profile_by_id(profile_id)
         if not profile:

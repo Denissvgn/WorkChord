@@ -26,6 +26,44 @@ def _dedupe_keywords(values: list[Any]) -> list[str]:
     return result
 
 
+class TeamCleanupConfirmation(BaseModel):
+    revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class ModelCleanupDuplicate(BaseModel):
+    remove: str
+    keep: str
+
+
+class ModelCleanupPreview(TeamCleanupConfirmation):
+    disabled: list[str]
+    duplicates: list[ModelCleanupDuplicate]
+    bindings: int
+    remaining: int
+    blockers: list[str]
+
+
+class BindingCleanupAgent(BaseModel):
+    id: int
+    name: str
+    bindings: int
+
+
+class BindingCleanupPreview(TeamCleanupConfirmation):
+    agents: list[BindingCleanupAgent]
+    bindings: int
+    hidden_by_catalog: int
+    live_work: bool
+
+
+class TeamCleanupPreview(TeamCleanupConfirmation):
+    profiles: int
+    agents: int
+    people: int
+    assignments: int
+    runs: int
+
+
 class VacationCreate(PlanningInputRevisions):
     """Schema for creating a vacation."""
     start_date: date

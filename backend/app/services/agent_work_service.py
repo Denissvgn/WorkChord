@@ -5237,6 +5237,7 @@ class AgentWorkService:
         *,
         drain_held_work: bool = False,
         reason: str = "The actor was disabled",
+        expected_queue_revision: int | None = None,
     ) -> AgentActorResponse:
         """Apply an administrative actor update in one transaction, never leaving a disabled actor holding work.
 
@@ -5247,6 +5248,8 @@ class AgentWorkService:
         """
         self._require_any_scope(principal, "admin")
         actor, tasks = await self._lock_actor_holdings(actor_id)
+        if expected_queue_revision is not None and actor.queue_revision != expected_queue_revision:
+            raise PlanningConflict("team_cleanup_stale", "An agent changed. Review the team cleanup again.")
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
@@ -5293,6 +5296,10 @@ class AgentWorkService:
                 if field_name == "enabled":
                     actor.lifecycle_state = "active" if value else "disabled"
                 queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
+        # Onboarding identities are already disabled for ordinary work but can still acknowledge a handoff.
+        if disabling and actor.lifecycle_state != "disabled":
+            actor.lifecycle_state = "disabled"
+            queue_policy_changed = True
         if queue_policy_changed:
             actor.queue_revision += 1
         record_admin_read_grant(self.db, actor.id, previous_scopes, actor_scopes(actor))

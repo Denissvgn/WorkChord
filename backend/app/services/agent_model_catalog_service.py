@@ -287,6 +287,7 @@ class AgentModelCatalogService:
         else:
             raise ValueError("Catalog lookup requires an id or key")
         if for_update:
+            query = query.where(AgentModelCatalogEntry.archived_at.is_(None))
             if self.db.get_bind().dialect.name == "sqlite":
                 assert catalog_id is not None
                 await self.db.execute(
@@ -312,6 +313,7 @@ class AgentModelCatalogService:
             .where(AgentModelBinding.id == binding_id)
         )
         if for_update:
+            query = query.where(AgentModelBinding.archived_at.is_(None))
             if self.db.get_bind().dialect.name == "sqlite":
                 await self.db.execute(
                     text(
@@ -333,7 +335,7 @@ class AgentModelCatalogService:
         query = (
             select(AgentModelBinding)
             .options(selectinload(AgentModelBinding.model_catalog))
-            .where(AgentModelBinding.model_catalog_id == catalog_id)
+            .where(AgentModelBinding.model_catalog_id == catalog_id, AgentModelBinding.archived_at.is_(None))
             .order_by(AgentModelBinding.id)
         )
         if for_update:
@@ -463,7 +465,7 @@ class AgentModelCatalogService:
         """List bounded provider-neutral model declarations."""
 
         self._require_read(actor)
-        query = select(AgentModelCatalogEntry).order_by(
+        query = select(AgentModelCatalogEntry).where(AgentModelCatalogEntry.archived_at.is_(None)).order_by(
             AgentModelCatalogEntry.key,
             AgentModelCatalogEntry.id,
         )
@@ -566,6 +568,8 @@ class AgentModelCatalogService:
         query = (
             select(AgentModelBinding)
             .options(selectinload(AgentModelBinding.model_catalog))
+            .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+            .where(AgentModelCatalogEntry.archived_at.is_(None), AgentModelBinding.archived_at.is_(None))
             .order_by(AgentModelBinding.actor_id, AgentModelBinding.id)
         )
         if actor_id is not None:
@@ -1123,17 +1127,25 @@ class AgentModelCatalogService:
                     AgentModelBinding.model_catalog_id == data.model_catalog_id,
                 )
             )
-            if existing_result.scalar_one_or_none() is not None:
+            binding = existing_result.scalar_one_or_none()
+            if binding is not None and binding.archived_at is None:
                 raise AgentModelConflictError(
                     "agent_model_binding_conflict",
                     "Actor already has a binding for this model catalog entry",
                 )
             if data.is_default:
                 await self._require_default_slot(data.actor_id)
-            binding = AgentModelBinding(
-                **data.model_dump(mode="python"),
-            )
-            self.db.add(binding)
+            if binding is None:
+                binding = AgentModelBinding(**data.model_dump(mode="python"))
+                self.db.add(binding)
+            else:
+                # The pair has a durable ID. An explicit create starts its next revision.
+                binding.archived_at = None
+                binding.enabled = data.enabled
+                binding.is_default = data.is_default
+                binding.tool_tags = list(data.tool_tags)
+                binding.data_policy_tags = list(data.data_policy_tags)
+                binding.revision += 1
             await self.db.flush()
             audit = await self._mutation_audit_event(
                 principal=actor,

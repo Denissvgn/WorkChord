@@ -29,7 +29,7 @@ def sqlite_url(path: Path) -> str:
 
 
 def test_single_head_invariant() -> None:
-    assert head_revision() == "20261210_0061"
+    assert head_revision() == "20261210_0063"
 
 
 @pytest.mark.sqlite
@@ -94,7 +94,7 @@ def test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in(tmp_path, configu
             db.commit()
         before, _, after = run_alembic_upgrade(backup=False, run_repairs=False)
         assert before.current_revision == "20261127_0033"
-        assert after.current_revision == "20261210_0061"
+        assert after.current_revision == "20261210_0063"
         with engine.connect() as db:
             assert db.execute(text(
                 "SELECT name, enabled, project_id, target_branch FROM github_status_automation_rules ORDER BY sort_order"
