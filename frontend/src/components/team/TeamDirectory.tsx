@@ -117,7 +117,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const withoutProjectRole = rosterState === 'loaded'
         ? (rosterQuery.data ?? []).filter(actor => actor.project_access === false && actor.lifecycle_state !== 'disabled')
         : [];
-    const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
+    const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key || (canReadRoster && rosterQuery.isSuccess && row.actors.some(entry => `actor-${entry.actor.id}` === drawer.key))) ?? null : null;
+    const pickedActor = drawer?.mode === 'edit' && drawerRow?.actors.find(entry => drawer.key === `actor-${entry.actor.id}`);
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
     useEffect(() => {
         onEmptyChange?.(isEmpty);
@@ -345,11 +346,12 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     </table>
                 </TableFrame>
             )}
+            {drawer?.mode === 'edit' && !drawerRow && rosterState !== 'loading' && <p role="status">{t('teamPage.recordUnavailable')}</p>}
             {lastContactShown && <p className="text-sm text-content-secondary" data-testid="last-contact-note">{t('teamPage.lastContactNote')}</p>}
             {drawer && (drawer.mode === 'add' || drawerRow) && (
                 <TeamProfileManager
                     key={drawer.mode === 'add' ? 'add' : drawer.key}
-                    row={drawerRow}
+                    row={pickedActor && drawerRow ? { ...drawerRow, actors: [pickedActor], status: pickedActor.status } : drawerRow}
                     directory={rows}
                     onClose={() => onDrawerChange(null)}
                     onCreated={id => onDrawerChange({ mode: 'edit', key: `profile-${id}` })}

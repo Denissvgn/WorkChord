@@ -98,7 +98,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     onReload: () => void;
 }) => {
     const { t, i18n } = useTranslation();
-    const assigneeDisplay = useTaskAssigneeDisplay(task, task.iteration_id);
+    const assigneeDisplay = useTaskAssigneeDisplay(task, task.iteration_id, true);
     const scopeLink = useScopeLink();
     const toast = useToast();
     const queryClient = useQueryClient();
@@ -224,7 +224,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                             {t('stoppedWork.supersededBy', { id: task.successor_task_id })}
                         </Button>
                     )}
-                    <TaskAssigneeDisplay task={task} iterationId={task.iteration_id} />
+                    <TaskAssigneeDisplay linkProfile task={task} iterationId={task.iteration_id} />
                     {task.owner && ownerDiffers && <span className="text-content-secondary">{t('taskView.owner')} <b className="font-semibold text-content-primary">{task.owner.name}</b></span>}
                     {task.end_date && <span className="text-content-secondary">{t('taskView.due')} <b className="font-semibold text-content-primary">{formatDate(task.end_date, i18n.language)}</b></span>}
                     <span className="flex-1" />

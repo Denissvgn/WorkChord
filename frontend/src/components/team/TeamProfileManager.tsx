@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { teamService } from '../../services/teamService';
@@ -18,6 +18,10 @@ import { QueryErrorState } from '../feedback/QueryState';
 import { SlideOverDrawer } from '../ui';
 import { PersonCapacity } from '../tasks/PersonCapacity';
 import { DraftDismissalDialog } from '../tasks/DraftDismissalDialog';
+import { formatQuotaAmount, toNumber } from './quotaAdminModel';
+import { supplierQuotaService } from '../../services/supplierQuotaService';
+import type { SupplierAccount } from '../../types/supplierQuota';
+import { TeamRecordLink } from './TeamRecordLink';
 import { useDraftDismissal } from '../tasks/useDraftDismissal';
 import { usePlanningObservation } from '../../features/usePlanningObservation';
 import { planningInputService, type ObservedPlanningInput } from '../../services/planningInputService';
@@ -131,10 +135,15 @@ const useInvalidateTeam = () => {
 };
 
 /** The read-only model and connection of an agent, with the one sentence on when it receives work. */
-const AgentSection = ({ row }: { row: DirectoryRow }) => {
+const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<typeof useDraftDismissal>['request'] }) => {
     const { t } = useTranslation();
+    const { hasAdminAccess } = useAdminAccess();
     // Actor details (last seen, eligible models) come from the same roster read, so they are shown only when its status is known.
     const readable = statusKnown(row.status) && row.actors.length > 0;
+    // feedback-policy: query loading,error,empty - the quota link also opens the owning view to retry a restricted or failed read.
+    const accounts = useQuery({ queryKey: ['supplier-accounts'], queryFn: supplierQuotaService.list,
+        enabled: readable && hasAdminAccess, retry: false });
+    const quotaFor = (id: number) => hasAdminAccess && accounts.isSuccess ? accounts.data.find(account => account.actors.some(actor => actor.id === id)) : undefined;
     return (
         <section aria-labelledby="team-drawer-agent" className="space-y-2">
             <h3 id="team-drawer-agent" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
@@ -142,17 +151,20 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
             {!readable && (
                 <StatusList status={row.status ?? UNKNOWN_STATUS} />
             )}
-            {readable && row.actors.length === 1 && <ActorBinding entry={row.actors[0]} />}
+            {readable && row.actors.length === 1 && <p className="text-sm font-medium">{rosterActorLabel(row.actors[0].actor, key => t(key))}</p>}
+            {readable && row.actors.length === 1 && <ActorBinding account={quotaFor(row.actors[0].actor.id)} guard={guard} entry={row.actors[0]} />}
             {readable && row.actors.length > 1 && row.actors.map(entry => {
                 const label = rosterActorLabel(entry.actor, key => t(key));
                 return (
                     <div key={entry.actor.id} role="group" aria-label={label} className="space-y-1 border-t border-border pt-2">
-                        <p className="text-sm font-medium text-content-primary">{label}</p>
-                        <ActorBinding entry={entry} />
+                        <p className="text-sm font-medium text-content-primary"><TeamRecordLink guard={guard} target={{ tab: 'members', actorId: entry.actor.id }}>{label}</TeamRecordLink></p>
+                        <ActorBinding account={quotaFor(entry.actor.id)} guard={guard} entry={entry} />
                     </div>
                 );
             })}
             {row.rosterState === 'unavailable' && <AdminLockedSurface surface="memberConnection" headingLevel={4} compact returnFocusTo="team-drawer-agent" />}
+            {hasAdminAccess && row.profile?.automation_enabled && row.kind !== 'person' &&
+                <TeamRecordLink guard={guard} target={{ tab: 'connect', profileId: row.profile.id }}>{t('teamPage.connectAnother')}</TeamRecordLink>}
             <WaitingConnection row={row} />
         </section>
     );
@@ -245,18 +257,29 @@ const StatusList = ({ status, lastSeenAt }: { status: AgentStatus; lastSeenAt?: 
 };
 
 /** One actor's connection, when it was last seen, its default model and every model it may use. */
-const ActorBinding = ({ entry }: { entry: DirectoryActor }) => {
-    const { t } = useTranslation();
+const ActorBinding = ({ entry, guard, account }: { account?: SupplierAccount; entry: DirectoryActor; guard?: ReturnType<typeof useDraftDismissal>['request'] }) => {
+    const { t, i18n } = useTranslation();
+    const allocation = account?.cost_limits?.allocations.find(item => item.actor_id === entry.actor.id);
+    const remaining = formatQuotaAmount(toNumber(allocation?.remaining), account?.quota_unit, account?.currency, i18n.language);
     const bindings = statusKnown(entry.status) ? entry.actor.eligible_model_bindings : [];
     return (
         <>
+            {entry.role && <p className="text-sm">{t('teamPage.columns.role')} · {t(`teamPage.roles.${entry.role}`)}</p>}
             <StatusList status={entry.status} lastSeenAt={entry.actor.last_seen_at} />
+            <TeamRecordLink guard={guard} target={{ tab: 'quotas', actorId: entry.actor.id, accountId: account?.id }}>{account?.name ?? t('teamPage.actorQuota')}{account?.kind === 'api' && account.state === 'active' && ` · ${t('quotaAdmin.limits.setAllocation')}`}</TeamRecordLink>
+            {remaining !== null && <p className="text-sm">{t('quotaAdmin.limits.remaining')} · {remaining}</p>}
+            {allocation?.limit_reached && <p className="text-sm text-feedback-warning-foreground">{t('quotaAdmin.limits.allocationReached')}</p>}
             <IdentityChangeRemedy actorId={entry.actor.id} />
+            <details className="text-sm">
+                <summary className="cursor-pointer">{t('taskRouting.workload')}</summary>
+                <p>{t('agentTeamSetup.queueEvidence', { queued: entry.actor.queued_assignments,
+                    accepted: entry.actor.accepted_assignments, running: entry.actor.running_runs })}</p>
+            </details>
             {bindings.length > 0 && (
                 <ul className="space-y-1 text-sm" aria-label={t('teamProfiles.modelBinding')}>
                     {bindings.map(binding => (
                         <li key={binding.id} className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium text-content-primary">{binding.model_catalog ? modelName(binding, effort => t(`modelAdministration.effort_${effort}`)) :binding.model_catalog_key}</span>
+                            <TeamRecordLink guard={guard} target={{ tab: 'models', bindingId: binding.id }}>{binding.model_catalog ? modelName(binding, effort => t(`modelAdministration.effort_${effort}`)) : binding.model_catalog_key}</TeamRecordLink>
                             {binding.model_catalog && <span className="text-content-secondary">{binding.model_catalog.provider}</span>}
                             {binding.is_default && <span className="text-content-secondary">· {t('teamProfiles.defaultModel')}</span>}
                         </li>
@@ -438,7 +461,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
             footer={<div className="flex justify-end"><Button type="button" variant="ghost" onClick={guard.requestClose}>{t('actions.close')}</Button></div>}>
             <div className="space-y-6 p-5">
                 {error && <div className="rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">{error}</div>}
-                <AgentSection row={row} />
+                <AgentSection row={row} guard={guard.request} />
                 <section aria-labelledby="team-drawer-no-profile" className="space-y-3">
                     <h3 id="team-drawer-no-profile" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
                     <p className="text-sm text-content-secondary">{t('teamProfiles.noProfileYet')}</p>
@@ -831,7 +854,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 )}
 
                 <DisabledReason reason={readOnly.reason} />
-                {agent && row && <AgentSection row={row} />}
+                {agent && row && <AgentSection row={row} guard={guard.request} />}
 
                 <form id={formId} onSubmit={submitProfile} className="space-y-3" aria-label={t('teamProfiles.profile')}>
                     <fieldset disabled={readOnly.readOnly} title={readOnly.reason ?? undefined} className="m-0 min-w-0 space-y-3 border-0 p-0">

@@ -98,6 +98,9 @@ describe('the model cards view', () => {
         const large = await screen.findByRole('listitem', { name: 'Alpha Large' });
         expect(within(large).getByText(/12.5 h available \(40% of the quota left\)/)).toBeVisible();
         expect(within(large).getByText('Capacity is still being learned')).toBeVisible();
+        const worker = within(large).getByRole('link', { name: 'Second Worker' });
+        expect(worker).toHaveAttribute('href', '/team?actorId=2');
+        expect(within(worker.closest('li')!).getByRole('link', { name: /alpha\.large/ })).toHaveAttribute('href', '/team?tab=models&bindingId=12');
         const small = screen.getByRole('listitem', { name: 'Alpha Small' });
         expect(within(small).getByText('No agent is connected to this model.')).toBeVisible();
     });

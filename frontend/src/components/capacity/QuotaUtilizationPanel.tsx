@@ -89,7 +89,7 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
                 {issue.code === 'supplier_quota_overcommitted' && match && onEditTarget && <Button size="sm" variant="secondary" onClick={() => onEditTarget(quotaKey(match))}>
                     {t('capacity.quota.editTarget', { model })}
                 </Button>}
-                {issue.code === 'supplier_quota_unknown' && <Link className="inline-flex items-center gap-1 text-action underline" to={scopeLink('/team')}>
+                {issue.code === 'supplier_quota_unknown' && <Link className="inline-flex items-center gap-1 text-action underline" to={scopeLink(issue.account_id ? `/team?tab=quotas&accountId=${issue.account_id}&fromPlanStep=team` : '/team?tab=quotas&fromPlanStep=team')}>
                     {t('capacity.quota.issue.supplier_quota_unknown.open')}<ArrowRight aria-hidden="true" size={13} />
                 </Link>}
             </p>

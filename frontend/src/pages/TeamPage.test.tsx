@@ -97,6 +97,22 @@ describe('Team page', () => {
     });
     afterEach(() => { revokeTestAdmin(); clearAgentApiKey(); vi.useRealTimers(); });
 
+    it('resolves a copied actor link within a shared profile and preserves the task origin', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 8, eligible_model_bindings: [] }), actor({})]);
+        renderTeam('/team?actorId=9&project=3&iteration=7&fromTask=41');
+        const link = await screen.findByRole('link', { name: /claude-sonnet/ });
+        expect(link).toHaveAttribute('href', '/team?project=3&iteration=7&fromTask=41&tab=models&bindingId=5');
+        expect(screen.getByText('Return to task').closest('a')).toHaveAttribute('href', '/tasks?task=41&project=3&iteration=7');
+    });
+
+    it('keeps an unresolved actor selection out of the editor', async () => {
+        grantTestAdmin();
+        renderTeam('/team?actorId=900');
+        expect(await screen.findByText('This record is unavailable.')).toBeVisible();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
     it('lists people and agents in one table with the model and connection state of each agent', async () => {
         grantTestAdmin();
         renderTeam();

@@ -1,3 +1,4 @@
+import { TeamRecordLink } from './TeamRecordLink';
 import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +71,7 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
                         return (
                             <li key={key} className="space-y-1 rounded-md border border-border p-2 text-sm" data-testid={`quota-weight-${key}`}>
                                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                                    <span className="wrap-break-word font-medium">{key}</span>
+                                    <TeamRecordLink target={{ tab: 'models', catalogKey: key }}>{key}</TeamRecordLink>
                                     <span data-testid={`quota-weight-value-${key}`}>
                                         {inUse === null
                                             ? t('quotaAdmin.weights.learning', { count: weight?.sample_count ?? 0, required: weight?.samples_required ?? 3 })

@@ -115,6 +115,28 @@ describe('QuotaAdministration', () => {
         expect(screen.getByText(/Session limit until/)).toBeInTheDocument();
     });
 
+    it('edits the linked allocation against the reviewed revision while counting sibling shares', async () => {
+        const { user, queryClient } = renderWithProviders(<QuotaAdministration accountId={2} actorId={12} />, { identity: confirmedLocalIdentity() });
+        const share = await screen.findByLabelText('Share of Beta');
+        expect(screen.queryByLabelText('Share of Alpha')).not.toBeInTheDocument();
+        await user.type(share, '70');
+        expect(screen.getByRole('button', { name: 'Set share' })).toBeDisabled();
+        await user.clear(share);
+        await user.type(share, '50');
+        await user.click(screen.getByRole('button', { name: 'Set share' }));
+        const dialog = await screen.findByRole('dialog');
+        act(() => { queryClient.setQueryData(['supplier-accounts'], [api({ revision: 10 })]); });
+        await user.type(within(dialog).getByRole('textbox'), 'Resume the queued task');
+        await user.click(within(dialog).getByRole('button', { name: 'Confirm change' }));
+        expect(service.setAllocation).toHaveBeenCalledWith(2, 12, 50, 9, 'Resume the queued task');
+    });
+
+    it('refuses to open another account when the selected actor moved', async () => {
+        renderWithProviders(<QuotaAdministration accountId={1} actorId={12} />, { identity: confirmedLocalIdentity() });
+        expect(await screen.findByText('No accessible supplier account matches this selection.')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Set share' })).not.toBeInTheDocument();
+    });
+
     it('lets an admin create an API account', async () => {
         service.create.mockResolvedValue(api());
         const { user } = renderQuotas();

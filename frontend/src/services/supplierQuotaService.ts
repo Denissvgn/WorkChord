@@ -15,7 +15,15 @@ const base = (accountId: number) => `/supplier-accounts/${accountId}`;
  * write the server refuses with `step_up_required` is confirmed and sent again by the API client.
  */
 export const supplierQuotaService = {
-    list: async () => (await api.get<SupplierAccount[]>('/supplier-accounts')).data,
+    list: async () => {
+        const { data } = await api.get<SupplierAccount[]>('/supplier-accounts');
+        if (!Array.isArray(data)) throw new Error('Invalid supplier account response');
+        return data;
+    },
+    resolveModel: async (catalogKey: string) => (await api.get<{
+        status: 'set' | 'none' | 'ambiguous'; reason: string | null;
+        candidates: { account_id: number; account_key: string }[];
+    }>('/supplier-accounts/resolve', { params: { catalog_key: catalogKey } })).data,
     create: async (data: SupplierAccountCreate) => (await api.post<SupplierAccount>('/supplier-accounts', data)).data,
     rename: async (accountId: number, expectedRevision: number, name: string) => (
         await api.patch<SupplierAccount>(base(accountId), { expected_revision: expectedRevision, name })

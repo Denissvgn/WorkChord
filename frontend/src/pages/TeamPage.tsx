@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { recordId, teamCollection, taskReturnHref } from '../navigation/teamRecords';
 import clsx from 'clsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +26,21 @@ const TeamPage = () => {
     const { t } = useTranslation();
     const readOnly = useReadOnly();
     const [searchParams, setSearchParams] = useSearchParams();
-    const [drawer, setDrawer] = useState<DrawerTarget>(null);
+    const profileId = recordId(searchParams, 'profileId');
+    const actorId = recordId(searchParams, 'actorId');
+    const returnTask = taskReturnHref(searchParams);
+    const drawer: DrawerTarget = profileId !== undefined ? { mode: 'edit', key: `profile-${profileId}` }
+        : actorId !== undefined ? { mode: 'edit', key: `actor-${actorId}` }
+        : searchParams.has('add') ? { mode: 'add' } : null;
+    const setDrawer = (target: DrawerTarget) => {
+        const next = teamCollection(searchParams, 'members');
+        if (target?.mode === 'add') next.set('add', '1');
+        if (target?.mode === 'edit') {
+            const [kind, id] = target.key.split('-');
+            next.set(kind + 'Id', id);
+        }
+        setSearchParams(next);
+    };
     const [modelActions, setModelActions] = useState<ModelHeaderActions | null>(null);
     // An empty members list offers Add person itself, so the header does not repeat it.
     const [membersEmpty, setMembersEmpty] = useState(false);
@@ -33,14 +48,7 @@ const TeamPage = () => {
     const membersTabRef = useRef<HTMLAnchorElement>(null);
     const activeTab = parseTab(searchParams.get('tab'));
 
-    const tabParams = (tab: TeamTab) => {
-        const next = new URLSearchParams(searchParams);
-        if (tab === 'members') next.delete('tab');
-        else next.set('tab', tab);
-        // The selected waiting actor belongs to the Connect step it was chosen in.
-        next.delete('actor');
-        return next;
-    };
+    const tabParams = (tab: TeamTab) => teamCollection(searchParams, tab);
     // Selecting or leaving a handoff is a navigation step, so Back and Forward move between the list and each actor's handoff.
     const selectActor = (actorKey: string | null, options?: { replace?: boolean }) => {
         const next = new URLSearchParams(searchParams);
@@ -57,7 +65,7 @@ const TeamPage = () => {
                 purpose={t('teamPage.purpose')}
                 primaryAction={activeTab === 'models' ? modelActions?.primaryAction : activeTab === 'members' && !membersEmpty && (
                     <DisabledControl reason={readOnly.reason}>
-                        {props => <Button {...props} type="button" onClick={() => { openTab('members'); setDrawer({ mode: 'add' }); }}>
+                        {props => <Button {...props} type="button" onClick={() => setDrawer({ mode: 'add' })}>
                             <Plus className="h-4 w-4" aria-hidden="true" />
                             {t('teamPage.addPerson')}
                         </Button>}
@@ -65,12 +73,13 @@ const TeamPage = () => {
                 )}
                 overflowItems={activeTab === 'models' ? modelActions?.overflowItems : undefined}
                 secondaryActions={activeTab !== 'connect' && (
-                    <Button type="button" variant="secondary" onClick={() => { setDrawer(null); openTab('connect'); }}>
+                    <Button type="button" variant="secondary" onClick={() => openTab('connect')}>
                         {t('teamPage.connectAgent')}
                     </Button>
                 )}
             />
             <PlanReturnBar />
+            {returnTask && <Link className="text-action underline" to={returnTask}>{t('teamPage.returnToTask')}</Link>}
             <div
                 role="tablist"
                 tabIndex={-1}
@@ -96,7 +105,6 @@ const TeamPage = () => {
                         aria-controls={`team-panel-${tab}`}
                         tabIndex={activeTab === tab ? 0 : -1}
                         to={{ search: tabParams(tab).toString() }}
-                        onClick={() => setDrawer(null)}
                         className={clsx(
                             'border-b-2 px-4 py-3 text-sm font-medium focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-action',
                             activeTab === tab ? 'border-action text-action' : 'border-transparent text-content-secondary hover:bg-surface-muted',
@@ -114,17 +122,17 @@ const TeamPage = () => {
                     </>
                 )}
                 {activeTab === 'models' && (
-                    <AgentModelAdministration onHeaderActionsChange={setModelActions} />
+                    <AgentModelAdministration bindingId={recordId(searchParams, 'bindingId')} catalogKey={searchParams.get('catalogKey')} onHeaderActionsChange={setModelActions} />
                 )}
                 {activeTab === 'cards' && (
                     <section className="space-y-3" aria-label={t('modelCards.title')}>
                         <p className="text-sm text-content-secondary">{t('modelCards.description')}</p>
-                        <ModelCardsView />
+                        <ModelCardsView cardKey={searchParams.get('cardKey')} />
                     </section>
                 )}
-                {activeTab === 'quotas' && <QuotaAdministration />}
+                {activeTab === 'quotas' && <QuotaAdministration accountId={recordId(searchParams, 'accountId')} actorId={actorId} />}
                 {activeTab === 'connect' && (
-                    <ConnectAgentSteps selectedActor={searchParams.get('actor')} onSelectActor={selectActor} />
+                    <ConnectAgentSteps key={profileId} profileId={profileId} selectedActor={searchParams.get('actor')} onSelectActor={selectActor} />
                 )}
             </div>
         </PageLayout>

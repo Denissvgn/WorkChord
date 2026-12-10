@@ -11,6 +11,7 @@ import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
+import { TeamRecordLink } from './TeamRecordLink';
 import { QuotaCostLimits } from './QuotaCostLimits';
 import { QuotaLedger } from './QuotaLedger';
 import { QuotaModelWeights } from './QuotaModelWeights';
@@ -70,8 +71,9 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
 
 /** One supplier account: its windows, holds, agents, limits, model weights and ledger, with the admin commands when the person may use them. */
 export const QuotaAccountPanel = ({
-    account, others, canEdit, now,
+    account, others, canEdit, now, actorId,
 }: {
+    actorId?: number;
     account: SupplierAccount;
     /** The other active accounts, the sources a merge can take agents from. */
     others: SupplierAccount[];
@@ -175,7 +177,7 @@ export const QuotaAccountPanel = ({
                     <ul className="space-y-1 text-sm">
                         {account.actors.map(actor => (
                             <li key={actor.id} className="flex flex-wrap items-center gap-x-2">
-                                <span className="wrap-break-word font-medium">{actor.display_name || actor.name}</span>
+                                <TeamRecordLink target={{ tab: 'members', actorId: actor.id }}>{actor.display_name || actor.name}</TeamRecordLink>
                                 {!actor.enabled && <Pill tone="gray">{t('quotaAdmin.account.disabled')}</Pill>}
                                 {sessionLimited(actor.session_limited_until, now) && (
                                     <Pill tone="yellow">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatDateTime(actor.session_limited_until, i18n.language) })}</Pill>
@@ -187,7 +189,7 @@ export const QuotaAccountPanel = ({
                 {flagged.length > 0 && <p className="text-sm text-content-secondary">{flagged.map(([flag, count]) => t('quotaAdmin.agents.flagged', { count, flag: t(`quotaAdmin.flag.${flag}`, { defaultValue: flag }) })).join(' · ')}</p>}
             </section>
 
-            {account.kind === 'api' && <QuotaCostLimits account={account} canEdit={canEdit} />}
+            {account.kind === 'api' && <QuotaCostLimits actorId={actorId} account={account} canEdit={canEdit} />}
             <QuotaModelWeights account={account} canEdit={canEdit} />
             {canEdit && <QuotaLedger account={account} />}
 

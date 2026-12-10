@@ -485,7 +485,9 @@ describe('capacity inside Plan', () => {
         await user.click(toggle('Capacity'));
         expect(within(await screen.findByRole('table')).getAllByRole('row')).toHaveLength(4);
         expect(screen.getByTestId('location')).toHaveTextContent('/plan?project=1&iteration=1');
-        expect(within(section('team')).queryByRole('link')).not.toBeInTheDocument();
+        const profiles = within(section('team')).getAllByRole('link');
+        expect(profiles.map(link => link.getAttribute('href'))).toEqual([1, 2, 3].map(id =>
+            `/team?project=1&iteration=1&fromPlanStep=team&profileId=${id}`));
     });
 
     it('copies every previous iteration row with its availability and skips existing members on repeat', async () => {
