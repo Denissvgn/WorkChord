@@ -1113,11 +1113,15 @@
     },
     "src/components/team/TeamProfileManager.tsx": {
       "counts": [
-        0,
+        1,
         7
       ],
-      "fingerprint": "0e987835e0dacd09",
+      "fingerprint": "85fd1079f6573d1f",
       "calls": [
+        {
+          "kind": "query",
+          "signature": "8fe0c44799daffe6"
+        },
         {
           "kind": "mutation",
           "signature": "864e5275922e65bc"

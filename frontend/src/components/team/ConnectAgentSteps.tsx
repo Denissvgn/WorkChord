@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
+import { ProfileSetupKey } from './ProfileSetupKey';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
@@ -76,7 +77,7 @@ export type ConnectOrigin = { project?: string | null; iteration?: string | null
  */
 export type ConnectActorSelection = { selectedActor?: string | null; onSelectActor?: (actorKey: string | null, options?: { replace?: boolean }) => void };
 
-export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
+export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor, profileId }: { profileId?: number; showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
@@ -224,6 +225,16 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); return;
             }
             const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, previousAttempt.current);
+            if (profileId !== undefined) {
+                const latest = await profiles.refetch();
+                const target = latest.data?.find(item => item.id === profileId);
+                if (latest.error || !target?.seed_key || !target.automation_enabled || target.profile_kind === 'human'
+                    || !built.member.assignment_modes.every(mode => target.assignment_modes.some(allowed => allowed === mode))) {
+                    showIssues([connectIssue('agent_team_profile_incompatible')]);
+                    return;
+                }
+                built.member.profile_key = target.seed_key;
+            }
             const validation = await agentService.validateAgentTeamMaster(built.manifest);
             if (!validation.valid || validation.blocker_codes.length) {
                 showIssues((validation.blocker_codes.length ? validation.blocker_codes : ['validation_failed']).map(code => connectIssue(code)));
@@ -305,17 +316,27 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const loadReasons = [status, points, catalog].map(query => (query.isError ? serverReason(query.error) : null))
         .filter((reason): reason is NonNullable<typeof reason> => Boolean(reason && (reason.message || reason.code)))
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
+    const scopedProfile = profileId === undefined ? undefined : profiles.data?.find(item => item.id === profileId);
+    const compatible = scopedProfile?.automation_enabled && scopedProfile.profile_kind !== 'human';
     const available = hasAdminAccess && status.data?.can_mutate && points.data && catalog.data;
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
     // Names the PM the active topology already has. This step shows only once the team status is read, so the holder is known.
     const pmHolder = available && status.data ? currentPM(points.data.current, status.data) : null;
     const roles: AgentTeamRole[] = ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
+    const roleAllowed = (value: AgentTeamRole) => {
+        if (!scopedProfile || !points.data) return true;
+        const template = points.data.template;
+        const member = value === 'pm' ? template.controller : value === 'worker' ? template.workers[0] : template.verifiers[0];
+        return member?.assignment_modes.every(mode => scopedProfile.assignment_modes.some(allowed => allowed === mode)) ?? false;
+    };
     const locked = applied || uncertain || deliveryBlocked;
     const editStep = (index: number) => { if (!locked && !busy) setStep(index); };
     const stepIssues = issues.filter(issue => issue.step === step);
-    const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data) : [];
+    const inProfile = ({ member }: { member: AgentTeamMemberSpec }) => profileId === undefined
+        || Boolean(scopedProfile?.seed_key && member.profile_key === scopedProfile.seed_key);
+    const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data).filter(inProfile) : [];
     const listOpen = resumeOpen ?? waiting.length <= 3;
-    const recovery = points.data && status.data && !status.isError ? recoveryMembers(points.data.current, status.data) : [];
+    const recovery = points.data && status.data && !status.isError ? recoveryMembers(points.data.current, status.data).filter(inProfile) : [];
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
     /** `replace` rewrites the current history entry: it cleans up an address that named an actor that no longer waits, so Back is not trapped by it. */
     const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
@@ -353,7 +374,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     };
     const returnToWaiting = () => { const from = candidate?.member.actor_key ?? null; closeHandoff(from); select(null); };
     // Reload, Back and Forward change the address: the same actor opens again while it still waits, otherwise nothing of another actor opens.
-    const ready = Boolean(available && !advanced);
+    const ready = Boolean(available && !advanced && (profileId === undefined || profiles.isSuccess));
     useEffect(() => {
         if (!ready || handledKey.current === selectedKey) return;
         const previous = handledKey.current;
@@ -418,7 +439,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     <Button variant="secondary" onClick={() => { void status.refetch(); void points.refetch(); void catalog.refetch(); }}>{t(`${P}.retryLoading`)}</Button>
                 </div>}
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
-                {available && !advanced && <>
+                {available && !advanced && profileId !== undefined && <>
+                    {profiles.isPending ? <p role="status">{t('common.loading')}</p>
+                        : profiles.isError ? <Button onClick={() => void profiles.refetch()}>{t(`${P}.retryLoading`)}</Button>
+                            : !compatible ? <p role="status">{t('teamPage.recordUnavailable')}</p>
+                                : !scopedProfile.seed_key ? <ProfileSetupKey profile={scopedProfile} />
+                                    : <p>{t('agentTeamSetup.connect.profileName', { name: scopedProfile.display_name })}</p>}
+                </>}
+                {available && !advanced && (profileId === undefined || (profiles.isSuccess && compatible && scopedProfile.seed_key)) && <>
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
                         <Button className="max-sm:h-auto max-sm:min-h-11" disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
@@ -487,7 +515,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             <legend className="mb-3 text-sm">{t(`${P}.roleQuestion`)}</legend>
                             {roles.map(value => <label key={value} className="flex cursor-pointer items-start gap-3 py-2">
                                 <input type="radio" aria-label={t(`${P}.roles.${value}.name`)} aria-describedby={`role-description-${value}`} name="agent-role"
-                                    checked={role === value} disabled={busy} onChange={() => { setRole(value); reset(); }} className="mt-1" />
+                                    checked={role === value} disabled={busy || !roleAllowed(value)} onChange={() => { setRole(value); reset(); }} className="mt-1" />
                                 <span>
                                     <strong className="text-sm">{t(`${P}.roles.${value}.name`)}</strong>
                                     <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{t(`${P}.roles.${value}.description`)}</span>
@@ -595,7 +623,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         </div>)}
                         <div className="flex gap-3 border-t border-border pt-4">
                             {step > 0 && !locked && <Button variant="secondary" disabled={busy} onClick={() => editStep(step - 1)}>{t(`${P}.back`)}</Button>}
-                            {step < STEP_INDEX.model && <Button disabled={busy || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
+                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
                             {(step === STEP_INDEX.model || (step === STEP_INDEX.review && !candidate)) && (
                                 <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
                             )}

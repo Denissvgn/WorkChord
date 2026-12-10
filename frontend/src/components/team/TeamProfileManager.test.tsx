@@ -36,6 +36,7 @@ const planningMock = vi.hoisted(() => ({ readInitial: vi.fn() }));
 const agentServiceMock = vi.hoisted(() => ({
     linkActorProfile: vi.fn(), getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), acknowledgeRuntimeIdentityChange: vi.fn(),
 }));
+vi.mock('../../services/supplierQuotaService', () => ({ supplierQuotaService: { list: async () => [] } }));
 vi.mock('../../services/agentService', () => ({ agentService: agentServiceMock }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));

@@ -1,3 +1,4 @@
+import { ModelQuotaLinks } from './ModelQuotaLinks';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -172,7 +173,9 @@ export interface ModelHeaderActions {
     overflowItems: OverflowMenuItem[];
 }
 
-export const AgentModelAdministration = ({ onHeaderActionsChange }: {
+export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, catalogKey }: {
+    bindingId?: number;
+    catalogKey?: string | null;
     onHeaderActionsChange?: (actions: ModelHeaderActions | null) => void;
 }) => {
     const { t } = useTranslation();
@@ -817,6 +820,13 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         return <QueryLoadingState message={t('modelAdministration.loading')} />;
     }
 
+    const selectedBinding = bindings.find(item => item.id === bindingId);
+    const selectedCatalog = catalogKey != null ? catalog.find(item => item.key === catalogKey)
+        : catalog.find(item => item.id === selectedBinding?.model_catalog_id);
+    if ((bindingId !== undefined && (!selectedBinding || (catalogKey != null && selectedBinding.model_catalog_key !== catalogKey)))
+        || (catalogKey != null && !selectedCatalog)) return <p role="status">{t('teamPage.recordUnavailable')}</p>;
+    const shownBindings = bindingId !== undefined ? bindings.filter(item => item.id === bindingId)
+        : catalogKey != null ? bindings.filter(item => item.model_catalog_key === catalogKey) : bindings;
     const conflictNotice = conflictMessage ? (
         <div className="rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground" role="alert">
             <div className="flex items-start gap-2">
@@ -862,6 +872,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     return (
         <div className="space-y-5">
             {unlockPanel}
+            {selectedCatalog && <ModelQuotaLinks catalogKey={selectedCatalog.key} />}
             {!canAdminister && (hasAgentKey ? agentKeyNote
                 : <p className="text-sm text-content-secondary">{t('modelAdministration.readerNote')}</p>)}
             {!catalogDrawerOpen && !bindingDrawerOpen && conflictNotice}
@@ -890,7 +901,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelCatalog entries={catalog} canAdminister={canAdminister} busy={isMutating} onEdit={editCatalog} onToggle={toggleCatalog} />
+                        <ModelCatalog entries={selectedCatalog ? [selectedCatalog] : catalog} canAdminister={canAdminister} busy={isMutating} onEdit={editCatalog} onToggle={toggleCatalog} />
                     )}
                 </div>
 
@@ -1002,7 +1013,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={toggleBinding} />
+                        <ModelBindings bindings={shownBindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={toggleBinding} />
                     )}
                 </div>
 

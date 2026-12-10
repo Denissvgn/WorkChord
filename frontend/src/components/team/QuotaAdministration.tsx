@@ -41,7 +41,7 @@ const formReady = (form: CreateForm) => {
  * the server lets read quota sees the state; only a person with admin authority gets the editing controls.
  * The list is read again every 30 seconds while the page is visible, so a usage report shows without a reload.
  */
-export const QuotaAdministration = () => {
+export const QuotaAdministration = ({ accountId, actorId }: { accountId?: number; actorId?: number }) => {
     const { t } = useTranslation();
     const toast = useToast();
     const queryClient = useQueryClient();
@@ -88,7 +88,11 @@ export const QuotaAdministration = () => {
     }
 
     const all = accounts.data;
-    const visible = all.filter(account => showDisabled || account.state === 'active');
+    const targeted = accountId !== undefined || actorId !== undefined;
+    const visible = all.filter(account => targeted
+        ? (accountId === undefined || account.id === accountId) && (actorId === undefined || account.actors.some(actor => actor.id === actorId))
+        : showDisabled || account.state === 'active');
+    if (targeted && !visible.length) return <p role="status">{t('teamPage.quotaUnavailable')}</p>;
     const hiddenCount = all.length - all.filter(account => account.state === 'active').length;
     const set = (patch: Partial<CreateForm>) => setForm(current => ({ ...current, ...patch }));
     const submit = (event: FormEvent) => {
@@ -103,7 +107,7 @@ export const QuotaAdministration = () => {
                 {canEdit && <Button type="button" onClick={() => setCreating(true)}>{t('quotaAdmin.create.open')}</Button>}
             </div>
             {!canEdit && <AdminLockedSurface surface="quotas" compact returnFocusTo="team-tab-quotas" extra={<p>{t('quotaAdmin.readOnly')}</p>} />}
-            {hiddenCount > 0 && (
+            {!targeted && hiddenCount > 0 && (
                 <Button type="button" variant="ghost" aria-pressed={showDisabled} onClick={() => setShowDisabled(value => !value)}>
                     {t(showDisabled ? 'quotaAdmin.hideDisabled' : 'quotaAdmin.showDisabled', { count: hiddenCount })}
                 </Button>
@@ -114,7 +118,8 @@ export const QuotaAdministration = () => {
                 <div className="space-y-3">
                     {visible.map(account => (
                         <QuotaAccountPanel
-                            key={account.id}
+                            key={`${account.id}-${actorId ?? 'all'}`}
+                            actorId={actorId}
                             account={account}
                             others={all.filter(other => other.id !== account.id && other.state === 'active')}
                             canEdit={canEdit}

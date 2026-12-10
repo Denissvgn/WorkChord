@@ -26,6 +26,7 @@ import {
     type CardAgent,
     type ModelCardFilters,
 } from './modelCardsModel';
+import { TeamRecordLink } from './TeamRecordLink';
 import { actorName } from './directoryModel';
 import { REPO_BLOB_URL } from '../../features/agentTeamSetup/connectAgent';
 
@@ -148,7 +149,8 @@ const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (c
  * agents that can run it with what they can still take. With `onChoose` each usable agent offers a Choose
  * action; the view saves nothing itself. Capacity is shown as hours and percent only.
  */
-export const ModelCardsView = ({ initialDomain = '', onChoose }: {
+export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
+    cardKey?: string | null;
     initialDomain?: string;
     onChoose?: (choice: ModelCardChoice) => void;
 }) => {
@@ -170,7 +172,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
     const cards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
     const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
-    const visible = useMemo(() => filterCards(cards, filters), [cards, filters]);
+    const visible = useMemo(() => filterCards(cardKey == null ? cards : cards.filter(card => card.key === cardKey), filters), [cards, filters, cardKey]);
     const agentsOf = (card: ModelCard) => cardAgents(card, bindings, actors);
     const comparedCards = compared.map(key => cards.find(card => card.key === key)).filter((card): card is ModelCard => card !== undefined);
 
@@ -180,6 +182,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
         return <QueryErrorState error={failed} fallback={t('modelCards.loadFailed')} onRetry={() => { void cardsQuery.refetch(); void bindingsQuery.refetch(); void rosterQuery.refetch(); }} />;
     }
     if (cardsQuery.isPending || bindingsQuery.isPending || rosterQuery.isPending) return <QueryLoadingState message={t('modelCards.loading')} />;
+    if (cardKey != null && !cards.some(card => card.key === cardKey)) return <p role="status">{t('teamPage.recordUnavailable')}</p>;
     if (cards.length === 0) return <QueryEmptyState title={t('modelCards.emptyTitle')} description={t('modelCards.emptyBody')} />;
 
     const providers = distinctCardValues(cards, card => [card.provider]);
@@ -236,11 +239,16 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
                             <li key={card.key} className="card min-w-0 space-y-3" aria-label={card.name}>
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                        <h3 className="wrap-break-word font-semibold text-content-primary">{card.name}</h3>
+                                        <h3 className="wrap-break-word font-semibold text-content-primary">
+                                            {onChoose || cardKey === card.key ? card.name : <TeamRecordLink target={{ tab: 'cards', cardKey: card.key }}>{card.name}</TeamRecordLink>}
+                                        </h3>
                                         <p className="text-xs text-content-secondary">{card.provider}{card.tier_label ? ` · ${card.tier_label}` : ''}</p>
                                     </div>
                                     {retired && <span className="rounded-full bg-feedback-warning-muted px-2 py-0.5 text-xs font-semibold text-feedback-warning-foreground">{t('modelCards.retired')}</span>}
                                 </div>
+                                {!onChoose && card.catalog_keys.length > 0 && <ul className="flex flex-wrap gap-2">
+                                    {card.catalog_keys.map(key => <li key={key}><TeamRecordLink target={{ tab: 'models', catalogKey: key }}>{key}</TeamRecordLink></li>)}
+                                </ul>}
                                 {card.verdict && <p className="text-sm">{card.verdict}</p>}
                                 <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
                                     <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.price')}</dt><dd><PriceBlock card={card} /></dd></div>
@@ -259,7 +267,10 @@ export const ModelCardsView = ({ initialDomain = '', onChoose }: {
                                                 const name = agent.actor ? actorName(agent.actor) : `#${agent.binding.actor_id}`;
                                                 return (
                                                     <li key={agent.binding.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                                                        <span className="min-w-0 wrap-break-word"><span className="font-medium">{name}</span>{' · '}<Capacity agent={agent} /></span>
+                                                        <span className="min-w-0 wrap-break-word"><span className="font-medium">{onChoose ? name : <TeamRecordLink target={{ tab: 'members', actorId: agent.binding.actor_id }}>{name}</TeamRecordLink>}</span>{' · '}<Capacity agent={agent} /></span>
+                                                        {!onChoose && <TeamRecordLink target={{ tab: 'models', bindingId: agent.binding.id }}>
+                                                            {t('teamProfiles.modelBinding')} · {agent.binding.model_catalog_key ?? agent.binding.id}
+                                                        </TeamRecordLink>}
                                                         {onChoose && (
                                                             <Button type="button" size="sm" variant="secondary" className="max-sm:min-h-11"
                                                                 disabled={retired || !agent.chooseable || !agent.actor}

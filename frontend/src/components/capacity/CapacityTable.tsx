@@ -1,3 +1,4 @@
+import { TeamRecordLink } from '../team/TeamRecordLink';
 import { Fragment } from 'react';
 import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -72,7 +73,7 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                         <span className="flex items-start gap-2">
                             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-secondary" aria-label={t(agent ? 'capacity.agent' : 'capacity.person')} />
                             <span>
-                                {member.profile?.display_name ?? member.name}
+                                {member.profile_id ? <TeamRecordLink target={{ tab: 'members', profileId: member.profile_id }}>{member.profile?.display_name ?? member.name}</TeamRecordLink> : member.name}
                                 {planned && <span className="block text-xs font-normal text-content-secondary">{planned.catalog_key} · {planned.account_name}</span>}
                             </span>
                         </span>

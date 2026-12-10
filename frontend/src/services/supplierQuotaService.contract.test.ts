@@ -11,6 +11,7 @@ type Method = keyof typeof api;
 
 beforeEach(() => {
     for (const mock of Object.values(api)) mock.mockReset().mockResolvedValue({ data: {} });
+    api.get.mockResolvedValue({ data: [] });
 });
 
 /** The single request the service sent, in the shape the contract check reads. */
@@ -25,6 +26,7 @@ type Case = { name: string; send: () => Promise<unknown>; method: string; url: s
 
 const supplierCases: Record<keyof typeof supplierQuotaService, Case[]> = {
     list: [{ name: 'lists accounts', send: () => supplierQuotaService.list(), method: 'get', url: '/supplier-accounts' }],
+    resolveModel: [{ name: 'resolves accounts for a catalog model', send: () => supplierQuotaService.resolveModel('deep-reasoning'), method: 'get', url: '/supplier-accounts/resolve' }],
     create: [
         { name: 'creates with the required fields', send: () => supplierQuotaService.create({ name: 'Team plan', provider: 'anthropic', kind: 'subscription' }), method: 'post', url: '/supplier-accounts' },
         {
