@@ -30,6 +30,19 @@ class TeamCleanupConfirmation(BaseModel):
     revision: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+class ModelCleanupDuplicate(BaseModel):
+    remove: str
+    keep: str
+
+
+class ModelCleanupPreview(TeamCleanupConfirmation):
+    disabled: list[str]
+    duplicates: list[ModelCleanupDuplicate]
+    bindings: int
+    remaining: int
+    blockers: list[str]
+
+
 class TeamCleanupPreview(TeamCleanupConfirmation):
     profiles: int
     agents: int

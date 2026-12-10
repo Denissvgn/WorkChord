@@ -19,6 +19,15 @@ import type {
     VacationImportResponse,
 } from '../types/team';
 
+export interface ModelCleanupPreview {
+    revision: string;
+    disabled: string[];
+    duplicates: { remove: string; keep: string }[];
+    bindings: number;
+    remaining: number;
+    blockers: string[];
+}
+
 export interface TeamCleanupPreview {
     revision: string;
     profiles: number;
@@ -29,6 +38,14 @@ export interface TeamCleanupPreview {
 }
 
 export const teamService = {
+    async previewModelCleanup(): Promise<ModelCleanupPreview> {
+        return (await api.get<ModelCleanupPreview>('/team-directory/model-cleanup')).data;
+    },
+
+    async cleanModels(revision: string): Promise<ModelCleanupPreview> {
+        return (await api.post<ModelCleanupPreview>('/team-directory/model-cleanup', { revision })).data;
+    },
+
     async previewCleanup(): Promise<TeamCleanupPreview> {
         return (await api.get<TeamCleanupPreview>('/team-directory/cleanup')).data;
     },

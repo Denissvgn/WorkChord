@@ -2022,6 +2022,72 @@
         "title": "MessageResponse",
         "type": "object"
       },
+      "ModelCleanupDuplicate": {
+        "properties": {
+          "keep": {
+            "title": "Keep",
+            "type": "string"
+          },
+          "remove": {
+            "title": "Remove",
+            "type": "string"
+          }
+        },
+        "required": [
+          "remove",
+          "keep"
+        ],
+        "title": "ModelCleanupDuplicate",
+        "type": "object"
+      },
+      "ModelCleanupPreview": {
+        "properties": {
+          "bindings": {
+            "title": "Bindings",
+            "type": "integer"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "disabled": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Disabled",
+            "type": "array"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCleanupDuplicate"
+            },
+            "title": "Duplicates",
+            "type": "array"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "disabled",
+          "duplicates",
+          "bindings",
+          "remaining",
+          "blockers"
+        ],
+        "title": "ModelCleanupPreview",
+        "type": "object"
+      },
       "NetworkAccess": {
         "additionalProperties": false,
         "description": "The origin a remote host must use, and what it must trust and resolve.",
@@ -8421,6 +8487,66 @@
           }
         },
         "summary": "Clean Team Directory",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-directory/model-cleanup": {
+      "get": {
+        "operationId": "preview_model_cleanup_api_team_directory_model_cleanup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Preview Model Cleanup",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "apply_model_cleanup_api_team_directory_model_cleanup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCleanupPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Model Cleanup",
         "tags": [
           "Team"
         ]

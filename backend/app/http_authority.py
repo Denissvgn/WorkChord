@@ -150,6 +150,7 @@ STEP_UP_ROUTES = (
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),
     ("POST", "/team-directory/cleanup"),
+    ("POST", "/team-directory/model-cleanup"),
     ("POST", "/iterations/{iteration_id}/snapshots/{filename}/restore"),
     ("POST", "/iterations/{iteration_id}/import"),
     ("POST", "/team-member-profiles/{profile_id}/seed-key"),

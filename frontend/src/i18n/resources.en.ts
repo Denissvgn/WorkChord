@@ -2586,6 +2586,13 @@ export const englishResources = {
                 sessionOnly: 'The key is kept only in this browser tab and is never shown after saving.',
             },
             modelAdministration: {
+                cleanup: {
+                    action: 'Clean up models', title: 'Review model cleanup', confirm: 'Remove models',
+                    disabled: 'Disabled entries', duplicates: 'Duplicate entries', keep: 'Keep {{key}}',
+                    impact: 'Bindings to retire: {{bindings}}. Models remaining: {{remaining}}. Recorded usage and model cards are preserved.',
+                    empty: 'The catalog has no disabled entries or matching duplicates.',
+                    done: 'Model catalog cleaned.',
+                },
                 title: 'Model and actor evidence',
                 description: 'Inspect the exact actor roster and provider-neutral runtime declarations used by model-aware routing.',
                 accessRequiredTitle: 'Agent key required',

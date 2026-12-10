@@ -38,6 +38,8 @@ import { InlineEmptyState } from '../ui';
 import type { OverflowMenuItem } from '../ui/OverflowMenu';
 import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
+import { ModelCleanupDialog } from './ModelCleanupDialog';
+import { useReadOnly } from '../../features/identity/useReadOnly';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
 import { MODEL_EFFORT_LEVELS, REASONING_TIERS, catalogModelName, reasoningTierLabel, rosterActorLabel } from './directoryModel';
@@ -182,6 +184,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const queryClient = useQueryClient();
     const toast = useToast();
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
+    const [cleanupOpen, setCleanupOpen] = useState(false);
+    const { readOnly } = useReadOnly();
     const [catalogForm, setCatalogForm] = useState<CatalogForm>(EMPTY_CATALOG_FORM);
     const [bindingForm, setBindingForm] = useState<BindingForm>(EMPTY_BINDING_FORM);
     // What each drawer was opened with: a draft is whatever differs from it.
@@ -872,6 +876,11 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             </h3>
                             <p className="text-sm text-content-secondary">{t('modelAdministration.modelCatalogDescription')}</p>
                         </div>
+                        {usesAdminAccess && !readOnly && (
+                            <Button type="button" variant="secondary" disabled={isMutating} onClick={() => setCleanupOpen(true)}>
+                                {t('modelAdministration.cleanup.action')}
+                            </Button>
+                        )}
                     </div>}
                     {catalog.length === 0 ? (
                         <InlineEmptyState
@@ -1042,6 +1051,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                     </SlideOverDrawer>
                 )}
             </section>}
+            {cleanupOpen && <ModelCleanupDialog onClose={() => setCleanupOpen(false)} />}
             {confirmationDialog}
             {/* Mounted only while its drawer is open: the router honours one blocker, so an idle one would shadow the open one. */}
             {catalogDrawerOpen && <DraftDismissalDialog guard={catalogGuard} title={t('teamProfiles.unsavedTitle')} />}

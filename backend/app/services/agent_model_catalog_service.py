@@ -287,6 +287,7 @@ class AgentModelCatalogService:
         else:
             raise ValueError("Catalog lookup requires an id or key")
         if for_update:
+            query = query.where(AgentModelCatalogEntry.archived_at.is_(None))
             if self.db.get_bind().dialect.name == "sqlite":
                 assert catalog_id is not None
                 await self.db.execute(
@@ -463,7 +464,7 @@ class AgentModelCatalogService:
         """List bounded provider-neutral model declarations."""
 
         self._require_read(actor)
-        query = select(AgentModelCatalogEntry).order_by(
+        query = select(AgentModelCatalogEntry).where(AgentModelCatalogEntry.archived_at.is_(None)).order_by(
             AgentModelCatalogEntry.key,
             AgentModelCatalogEntry.id,
         )
@@ -566,6 +567,8 @@ class AgentModelCatalogService:
         query = (
             select(AgentModelBinding)
             .options(selectinload(AgentModelBinding.model_catalog))
+            .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+            .where(AgentModelCatalogEntry.archived_at.is_(None))
             .order_by(AgentModelBinding.actor_id, AgentModelBinding.id)
         )
         if actor_id is not None:

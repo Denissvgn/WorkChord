@@ -31,6 +31,12 @@ const adminAccessMock = vi.hoisted(() => ({
 
 const localSession = () => testAdminIdentity() ?? localIdentity();
 
+const cleanupService = vi.hoisted(() => ({ previewModelCleanup: vi.fn(), cleanModels: vi.fn() }));
+vi.mock('../../services/teamService', async importOriginal => {
+    const actual = await importOriginal<typeof import('../../services/teamService')>();
+    return { ...actual, teamService: { ...actual.teamService, ...cleanupService } };
+});
+
 const agentServiceMock = vi.hoisted(() => ({
     getCapabilities: vi.fn(),
     getActorRoster: vi.fn(),
@@ -186,6 +192,26 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture()]);
         agentServiceMock.updateModelCatalogEntry.mockResolvedValue({});
         agentServiceMock.updateModelBinding.mockResolvedValue({});
+    });
+
+    it('reviews the exact duplicate and disabled keys before cleaning the catalog', async () => {
+        agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
+        adminAccessMock.useAdminAccess.mockReturnValue(adminAccess({ hasAdminAccess: true }));
+        const plan = { revision: 'c'.repeat(64), disabled: ['old-key'], duplicates: [{ remove: 'copy', keep: 'kept' }],
+            bindings: 2, remaining: 1, blockers: [] };
+        cleanupService.previewModelCleanup.mockResolvedValue(plan);
+        cleanupService.cleanModels.mockResolvedValue(plan);
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const open = await screen.findByRole('button', { name: 'Clean up models' });
+        await user.click(open);
+        const dialog = await screen.findByRole('dialog');
+        await user.click(await within(dialog).findByText('Duplicate entries (1)'));
+        expect(within(dialog).getByText('Keep kept')).toBeVisible();
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+        expect(cleanupService.cleanModels).not.toHaveBeenCalled();
+        await user.click(open);
+        await user.click(await screen.findByRole('button', { name: 'Remove models' }));
+        expect(cleanupService.cleanModels.mock.calls[0][0]).toBe(plan.revision);
     });
 
     it('lists catalog and bindings and saves both edits with an admin agent key and audit reason', async () => {
