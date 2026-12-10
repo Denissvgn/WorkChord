@@ -162,9 +162,9 @@ export const agentService = {
         return response.data;
     },
 
-    async getActorRoster(includeDisabled = false): Promise<AgentActorRosterItem[]> {
+    async getActorRoster(includeDisabled = false, directoryOnly = false): Promise<AgentActorRosterItem[]> {
         const response = await api.get<AgentActorRosterItem[]>('/agent/actors', {
-            params: { include_disabled: includeDisabled },
+            params: { include_disabled: includeDisabled, ...(directoryOnly && { directory_only: true }) },
             ...keyGatedRead,
         });
         return response.data;

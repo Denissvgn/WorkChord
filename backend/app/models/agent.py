@@ -77,6 +77,8 @@ class AgentActor(Base):
         String(40), default="assigned_only", nullable=False
     )
     max_parallel_work: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    # A subsequent queue revision (including reactivation) needs its own directory review.
+    directory_archived_revision: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     queue_revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), default=utc_now, nullable=False

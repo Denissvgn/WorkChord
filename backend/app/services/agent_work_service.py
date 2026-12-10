@@ -1077,6 +1077,7 @@ class AgentWorkService:
         actor: AgentActor,
         *,
         include_disabled: bool = False,
+        directory_only: bool = False,
     ) -> list[AgentActorRosterItem]:
         """Return bounded exact-actor/profile/binding evidence without key material."""
         self._require_any_scope(
@@ -1098,6 +1099,12 @@ class AgentWorkService:
             .order_by(AgentActor.display_name, AgentActor.id)
             .limit(MAX_BOUNDED_LIST_ITEMS + 1)
         )
+        if directory_only:
+            query = query.where(or_(
+                AgentActor.directory_archived_revision.is_distinct_from(AgentActor.queue_revision),
+                AgentActor.enabled.is_(True), AgentActor.profile_id.is_not(None),
+                AgentActor.lifecycle_state != "disabled",
+            ))
         if not include_disabled:
             query = query.where(
                 AgentActor.enabled.is_(True),

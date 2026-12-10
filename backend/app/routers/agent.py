@@ -899,12 +899,13 @@ async def list_agent_actors(
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
     include_disabled: Annotated[bool, Query()] = False,
+    directory_only: Annotated[bool, Query()] = False,
 ):
     """Return the secret-free actor roster for scoped PM planning."""
     try:
         return await service.list_actor_roster(
             actor,
-            include_disabled=include_disabled,
+            include_disabled=include_disabled, directory_only=directory_only,
         )
     except Exception as exc:
         _handle_agent_error(exc, structured=True)

@@ -149,6 +149,8 @@ STEP_UP_ROUTES = (
     ("POST", "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change"),
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),
+    ("POST", "/team-directory/agents/{actor_id}/deletion"),
+    ("POST", "/team-directory/agents/{actor_id}/archive"),
     ("POST", "/team-directory/cleanup"),
     ("POST", "/team-directory/model-cleanup"),
     ("POST", "/team-directory/binding-cleanup"),

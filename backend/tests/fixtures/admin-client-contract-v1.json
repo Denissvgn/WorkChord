@@ -53,6 +53,90 @@
         "title": "AbsenceUpdate",
         "type": "object"
       },
+      "AgentDeletionPreview": {
+        "properties": {
+          "action": {
+            "enum": [
+              "delete",
+              "archive",
+              "blocked"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "assignments": {
+            "title": "Assignments",
+            "type": "integer"
+          },
+          "bindings": {
+            "title": "Bindings",
+            "type": "integer"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_grants": {
+            "title": "Project Grants",
+            "type": "integer"
+          },
+          "protected_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "enabled",
+                  "profile",
+                  "work",
+                  "archived"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protected Reason"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "setup_members": {
+            "title": "Setup Members",
+            "type": "integer"
+          },
+          "setup_receipts": {
+            "title": "Setup Receipts",
+            "type": "integer"
+          },
+          "task_events": {
+            "title": "Task Events",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "task_events",
+          "assignments",
+          "action",
+          "name",
+          "bindings",
+          "project_grants",
+          "setup_members",
+          "setup_receipts",
+          "blockers"
+        ],
+        "title": "AgentDeletionPreview",
+        "type": "object"
+      },
       "AgentTeamActionReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -8489,6 +8573,150 @@
         "summary": "Read Supplier Capacity",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/team-directory/agents/{actor_id}/archive": {
+      "post": {
+        "operationId": "archive_disabled_agent_api_team_directory_agents__actor_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDeletionPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Disabled Agent",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/team-directory/agents/{actor_id}/deletion": {
+      "get": {
+        "operationId": "preview_agent_deletion_api_team_directory_agents__actor_id__deletion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDeletionPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Agent Deletion",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "delete_disabled_agent_api_team_directory_agents__actor_id__deletion_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCleanupConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentDeletionPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Disabled Agent",
+        "tags": [
+          "Team"
         ]
       }
     },

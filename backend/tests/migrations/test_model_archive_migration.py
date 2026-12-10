@@ -57,7 +57,7 @@ def test_archive_downgrade_preserves_catalog_state(
 def test_archived_binding_prevents_lossy_downgrade(dialect, request, tmp_path, configure_database):
     from sqlalchemy.orm import Session
 
-    from app.models.agent import AgentActor, AgentModelBinding
+    from app.models.agent import AgentModelBinding
     from app.utils.time import utc_now
     from tests.test_model_catalog_cleanup import model
 
@@ -74,11 +74,15 @@ def test_archived_binding_prevents_lossy_downgrade(dialect, request, tmp_path, c
             config = alembic_config(connection=db)
             command.upgrade(config, "20261210_0063")
             with Session(db) as session:
-                actor = AgentActor(name="archived", display_name="Archived", api_key_hash="archive-fixture")
+                actor_id = session.execute(text("""
+                    INSERT INTO agent_actors (name, display_name, api_key_hash, created_at)
+                    VALUES ('archived', 'Archived', 'archive-fixture', CURRENT_TIMESTAMP)
+                    RETURNING id
+                """)).scalar_one()
                 entry = model("example")
-                session.add_all([actor, entry])
+                session.add(entry)
                 session.flush()
-                session.add(AgentModelBinding(actor_id=actor.id, model_catalog_id=entry.id,
+                session.add(AgentModelBinding(actor_id=actor_id, model_catalog_id=entry.id,
                                               enabled=False, archived_at=utc_now()))
                 session.commit()
             with pytest.raises(RuntimeError, match="Preserve their archive state"):
