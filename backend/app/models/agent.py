@@ -241,7 +241,9 @@ class AgentModelBinding(Base):
     """Versioned runtime capability binding owned by one exact actor."""
 
     __tablename__ = "agent_model_bindings"
+    archived_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     __table_args__ = (
+        CheckConstraint("archived_at IS NULL OR NOT enabled", name="ck_model_binding_archive_disabled"),
         CheckConstraint(
             "revision >= 1",
             name="ck_agent_model_bindings_revision",

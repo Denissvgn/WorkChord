@@ -2586,6 +2586,15 @@ export const englishResources = {
                 sessionOnly: 'The key is kept only in this browser tab and is never shown after saving.',
             },
             modelAdministration: {
+                bindingCleanup: {
+                    action: 'Clean up bindings', title: 'Review binding cleanup', confirm: 'Remove bindings',
+                    done: 'Bindings removed.', empty: 'No bindings belong to disabled agents.',
+                    impact_one: 'Remove {{count}} binding owned by a disabled agent. Historical records stay available.',
+                    impact_other: 'Remove {{count}} bindings owned by disabled agents. Historical records stay available.',
+                    hidden_one: '{{count}} of these bindings belongs to an archived model.',
+                    hidden_other: '{{count}} of these bindings belong to archived models.',
+                    agents: 'Disabled agents ({{count}})', busy: 'Finish or reassign work using these bindings before cleanup.',
+                },
                 cleanup: {
                     action: 'Clean up models', title: 'Review model cleanup', confirm: 'Remove models',
                     disabled: 'Disabled entries', duplicates: 'Duplicate entries', keep: 'Keep {{key}}',

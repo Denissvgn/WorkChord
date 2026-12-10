@@ -39,7 +39,7 @@ async def model_cleanup(db: AsyncSession, confirmation: TeamCleanupConfirmation 
     by_id = {entry.id: entry for entry in entries}
     bindings_query = (select(AgentModelBinding, AgentActor.enabled, AgentActor.lifecycle_state)
                       .join(AgentActor, AgentActor.id == AgentModelBinding.actor_id)
-                      .where(AgentModelBinding.model_catalog_id.in_(by_id)).order_by(AgentModelBinding.id))
+                      .where(AgentModelBinding.model_catalog_id.in_(by_id), AgentModelBinding.archived_at.is_(None)).order_by(AgentModelBinding.id))
     if applying:
         bindings_query = bindings_query.with_for_update()
     bindings = (await db.execute(bindings_query.limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()

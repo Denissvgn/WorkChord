@@ -43,6 +43,19 @@ class ModelCleanupPreview(TeamCleanupConfirmation):
     blockers: list[str]
 
 
+class BindingCleanupAgent(BaseModel):
+    id: int
+    name: str
+    bindings: int
+
+
+class BindingCleanupPreview(TeamCleanupConfirmation):
+    agents: list[BindingCleanupAgent]
+    bindings: int
+    hidden_by_catalog: int
+    live_work: bool
+
+
 class TeamCleanupPreview(TeamCleanupConfirmation):
     profiles: int
     agents: int

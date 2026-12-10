@@ -20,7 +20,7 @@ from app.schemas.team import (
     TeamMemberProfileSeedKeyBind,
     TeamMemberProfileMerge, TeamMemberProfileMergePreview, TeamMemberProfileMergeResult,
 )
-from app.schemas.team import ModelCleanupPreview, TeamCleanupConfirmation, TeamCleanupPreview
+from app.schemas.team import BindingCleanupPreview, ModelCleanupPreview, TeamCleanupConfirmation, TeamCleanupPreview
 from app.schemas.common import MessageResponse
 from app.http_authority import require_workspace_admin
 from app.services.profile_merge_service import ProfileMergeService
@@ -96,6 +96,25 @@ async def apply_model_cleanup(
 ):
     from app.services.model_catalog_cleanup import model_cleanup
     return await model_cleanup(db, confirmation)
+
+
+@router.get("/team-directory/binding-cleanup", response_model=BindingCleanupPreview)
+async def preview_binding_cleanup(
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.model_binding_cleanup import binding_cleanup
+    return await binding_cleanup(db)
+
+
+@router.post("/team-directory/binding-cleanup", response_model=BindingCleanupPreview)
+async def apply_binding_cleanup(
+    confirmation: TeamCleanupConfirmation,
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.model_binding_cleanup import binding_cleanup
+    return await binding_cleanup(db, confirmation)
 
 
 @router.get("/employees/unique", response_model=list[dict])

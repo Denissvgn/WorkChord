@@ -184,7 +184,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const queryClient = useQueryClient();
     const toast = useToast();
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
-    const [cleanupOpen, setCleanupOpen] = useState(false);
+    const [cleanup, setCleanup] = useState<'models' | 'bindings' | null>(null);
     const { readOnly } = useReadOnly();
     const [catalogForm, setCatalogForm] = useState<CatalogForm>(EMPTY_CATALOG_FORM);
     const [bindingForm, setBindingForm] = useState<BindingForm>(EMPTY_BINDING_FORM);
@@ -877,7 +877,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             <p className="text-sm text-content-secondary">{t('modelAdministration.modelCatalogDescription')}</p>
                         </div>
                         {usesAdminAccess && !readOnly && (
-                            <Button type="button" variant="secondary" disabled={isMutating} onClick={() => setCleanupOpen(true)}>
+                            <Button type="button" variant="secondary" disabled={isMutating} onClick={() => setCleanup('models')}>
                                 {t('modelAdministration.cleanup.action')}
                             </Button>
                         )}
@@ -980,9 +980,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                 )}
             </section>
 
-            {(catalog.length > 0 || bindingDrawerOpen) && <section aria-label={bindings.length === 0 ? t('modelAdministration.modelBindings') : undefined} aria-labelledby={bindings.length > 0 ? "bindings-heading" : undefined}>
+            {(catalog.length > 0 || bindingDrawerOpen || usesAdminAccess) && <section aria-labelledby="bindings-heading">
                 <div className="card space-y-4">
-                    {bindings.length > 0 && <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                             <h3 id="bindings-heading" className="flex items-center gap-2 font-semibold text-content-primary">
                                 <Link2 aria-hidden="true" className="h-4 w-4 text-action" />
@@ -990,7 +990,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             </h3>
                             <p className="text-sm text-content-secondary">{t('modelAdministration.modelBindingsDescription')}</p>
                         </div>
-                    </div>}
+                        {usesAdminAccess && !readOnly && <Button type="button" variant="secondary" disabled={isMutating} onClick={() => setCleanup('bindings')}>
+                            {t('modelAdministration.bindingCleanup.action')}
+                        </Button>}
+                    </div>
                     {bindings.length === 0 ? (
                         <InlineEmptyState
                             description={t('emptyStates.team.bindingsBody')}
@@ -1051,7 +1054,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                     </SlideOverDrawer>
                 )}
             </section>}
-            {cleanupOpen && <ModelCleanupDialog onClose={() => setCleanupOpen(false)} />}
+            {cleanup && <ModelCleanupDialog kind={cleanup} onClose={() => setCleanup(null)} />}
             {confirmationDialog}
             {/* Mounted only while its drawer is open: the router honours one blocker, so an idle one would shadow the open one. */}
             {catalogDrawerOpen && <DraftDismissalDialog guard={catalogGuard} title={t('teamProfiles.unsavedTitle')} />}
