@@ -100,6 +100,17 @@ async def delete_disabled_agent(
     return await agent_deletion(db, actor_id, confirmation)
 
 
+@router.post("/team-directory/agents/{actor_id}/archive", response_model=AgentDeletionPreview)
+async def archive_disabled_agent(
+    actor_id: int,
+    confirmation: TeamCleanupConfirmation,
+    operator: Annotated[object, Depends(cleanup_operator)],
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    from app.services.agent_deletion import agent_deletion
+    return await agent_deletion(db, actor_id, confirmation, operation="archive")
+
+
 @router.get("/team-directory/model-cleanup", response_model=ModelCleanupPreview)
 async def preview_model_cleanup(
     operator: Annotated[object, Depends(cleanup_operator)],

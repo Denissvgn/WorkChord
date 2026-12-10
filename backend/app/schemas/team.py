@@ -57,6 +57,10 @@ class BindingCleanupPreview(TeamCleanupConfirmation):
 
 
 class AgentDeletionPreview(TeamCleanupConfirmation):
+    task_events: int
+    assignments: int
+    action: Literal["delete", "archive", "blocked"]
+    protected_reason: Literal["enabled", "profile", "work", "archived"] | None = None
     name: str
     bindings: int
     project_grants: int

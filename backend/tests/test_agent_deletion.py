@@ -1,8 +1,10 @@
 import json
 
-from sqlalchemy import select
+import pytest
 
-from app.models.agent import (AgentActor, AgentModelBinding, AgentRun, AgentTeamManagedObject,
+from sqlalchemy import func, select
+
+from app.models.agent import (AgentActor, AgentModelBinding, AgentRun, AgentTaskAssignment, AgentTeamManagedObject,
                               AgentTeamTopology, AgentTeamTopologyMember, TaskEvent)
 from app.models.identity import Principal, ProjectMembership
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -83,3 +85,55 @@ async def test_agent_history_and_profile_are_protected(managed_store):
         plan = (await admin.get(url)).json()
         assert "agent_runs" in plan["blockers"] and "linked profile or non-agent identity" in plan["blockers"]
         assert (await admin.post(url, json={"revision": plan["revision"]})).status_code == 409
+
+
+@pytest.mark.parametrize("history", ["assignments", "large_event_history"])
+async def test_archive_from_directory_preserves_actor_and_history(managed_store, history):
+    factory, scenario, tokens, _ = managed_store
+    async with factory() as db:
+        actor = AgentActor(name="retired", display_name="Retired", api_key_hash="retired-fixture",
+                           lifecycle_state="disabled", enabled=False)
+        db.add(actor)
+        await db.flush()
+        task = scenario.tasks["planned"]
+        if history == "assignments":
+            assignment = AgentTaskAssignment(actor_id=actor.id, task_id=task, task_version=1,
+                                             purpose="execution", state="cancelled")
+            db.add(assignment)
+        else:
+            db.add_all(TaskEvent(actor_id=actor.id, actor_type="agent", event_type="task.activity",
+                                 task_id=task) for _ in range(650))
+        await db.commit()
+    url = f"/api/team-directory/agents/{actor.id}"
+    async with client(tokens[0]) as member:
+        assert (await member.post(url + "/archive", json={"revision": "0"*64},
+                    headers={"X-CSRF-Token": "csrf-0", "Origin": "https://test"})).status_code == 403
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as admin:
+        plan = (await admin.get(url + "/deletion")).json()
+        assert plan["action"] == "archive"
+        args = {"revision": plan["revision"]}
+        assert (await admin.post(url + "/deletion", json=args)).status_code == 409
+        async with factory() as db:
+            running = AgentRun(actor_id=actor.id, status="running")
+            db.add(running)
+            await db.commit()
+        assert (await admin.post(url + "/archive", json=args)).status_code == 409
+        blocked = (await admin.get(url + "/deletion")).json()
+        assert (blocked["action"], blocked["protected_reason"]) == ("blocked", "work")
+        async with factory() as db:
+            (await db.get(AgentRun, running.id)).status = "completed"
+            await db.commit()
+        plan = (await admin.get(url + "/deletion")).json()
+        result = await admin.post(url + "/archive", json={"revision": plan["revision"]})
+        assert result.status_code == 200 and result.json() == plan
+        assert (await admin.post(url + "/archive", json={"revision": plan["revision"]})).status_code == 409
+        assert (await admin.get(url + "/deletion")).json()["protected_reason"] == "archived"
+        roster_url = "/api/agent/actors?include_disabled=true"
+        assert actor.id in {a["id"] for a in (await admin.get(roster_url)).json()}
+        assert actor.id not in {a["id"] for a in (await admin.get(roster_url + "&directory_only=true")).json()}
+    async with factory() as db:
+        assert not (await db.get(AgentActor, actor.id)).enabled
+        if history == "assignments":
+            assert (await db.get(AgentTaskAssignment, assignment.id)).actor_id == actor.id
+        else:
+            assert await db.scalar(select(func.count(TaskEvent.id)).where(TaskEvent.actor_id == actor.id)) == 650

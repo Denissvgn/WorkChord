@@ -150,6 +150,7 @@ STEP_UP_ROUTES = (
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),
     ("POST", "/team-directory/agents/{actor_id}/deletion"),
+    ("POST", "/team-directory/agents/{actor_id}/archive"),
     ("POST", "/team-directory/cleanup"),
     ("POST", "/team-directory/model-cleanup"),
     ("POST", "/team-directory/binding-cleanup"),

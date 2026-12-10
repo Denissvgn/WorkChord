@@ -26,7 +26,7 @@ async def observe_team_cleanup(db, operator):
     for profile_id, iteration_id, revision in allocations:
         targets[profile_id][iteration_id] = revision
 
-    roster = await AgentWorkService(db).list_actor_roster(operator, include_disabled=True)
+    roster = await AgentWorkService(db).list_actor_roster(operator, include_disabled=True, directory_only=True)
     agents = sorted((actor for actor in roster if actor.profile_id not in people and (
         actor.enabled or actor.lifecycle_state != "disabled" or actor.queued_assignments
         or actor.accepted_assignments or actor.running_runs

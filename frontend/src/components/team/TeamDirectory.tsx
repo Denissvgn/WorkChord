@@ -90,8 +90,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     // A rejected key shows Unknown and is not taken for an expired session.
     // feedback-policy: query loading,error,retry,empty
     const rosterQuery = useQuery({
-        queryKey: ['agent-actor-roster', true],
-        queryFn: () => agentService.getActorRoster(true),
+        queryKey: ['agent-actor-roster', true, 'directory'],
+        queryFn: () => agentService.getActorRoster(true, true),
         enabled: canReadRoster,
         retry: false,
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.

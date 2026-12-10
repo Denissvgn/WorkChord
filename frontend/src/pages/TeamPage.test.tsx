@@ -375,8 +375,8 @@ describe('Team page', () => {
         // The roster stays cached; only the refresh fails.
         services.agent.getActorRoster.mockRejectedValue({ response: { status: 503, data: { detail: 'Unavailable' } } });
         await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-actor-roster'] }); });
-        expect(queryClient.getQueryState(['agent-actor-roster', true])?.status).toBe('error');
-        expect(queryClient.getQueryData(['agent-actor-roster', true])).toHaveLength(3);
+        expect(queryClient.getQueryState(['agent-actor-roster', true, 'directory'])?.status).toBe('error');
+        expect(queryClient.getQueryData(['agent-actor-roster', true, 'directory'])).toHaveLength(3);
 
         await waitFor(() => expect(within(rowFor('Builder')).queryByText(RECENT)).not.toBeInTheDocument());
         // Both agents now read Unknown, so each cell says it once for the two of them.
@@ -916,7 +916,7 @@ describe('Team page', () => {
         expect(readsBefore).toBeGreaterThan(1);
         await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-actor-roster'] }); });
         expect(services.agent.getActorRoster.mock.calls.length).toBeGreaterThan(readsBefore);
-        expect(queryClient.getQueryState(['agent-actor-roster', true])?.status).toBe('success');
+        expect(queryClient.getQueryState(['agent-actor-roster', true, 'directory'])?.status).toBe('success');
         expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible();
         expect(binding().getByText(RECENT)).toBeVisible();
 

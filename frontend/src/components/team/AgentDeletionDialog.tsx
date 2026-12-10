@@ -20,9 +20,10 @@ export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; n
     });
     // feedback-policy: mutation pending,inline,toast
     const deletion = useMutation({
-        mutationFn: (revision: string) => teamService.deleteAgent(actor.id, revision),
+        mutationFn: ({ action, revision }: { action: 'archive' | 'delete'; revision: string }) =>
+            action === 'archive' ? teamService.archiveAgent(actor.id, revision) : teamService.deleteAgent(actor.id, revision),
         onSuccess: plan => {
-            toast.success(t('teamPage.deletion.done', { name: plan.name }));
+            toast.success(t(plan.action === 'archive' ? 'teamPage.deletion.archived' : 'teamPage.deletion.done', { name: plan.name }));
             onClose();
             void client.invalidateQueries();
         },
@@ -33,22 +34,27 @@ export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; n
         void preview.refetch();
     };
     return <ConfirmDialog open
-        title={t('teamPage.deletion.title', { name: plan?.name ?? actor.name })}
+        title={t(plan?.action === 'delete' ? 'teamPage.deletion.title' : plan?.action === 'archive'
+            ? 'teamPage.deletion.archiveTitle' : 'teamPage.deletion.reviewTitle', { name: plan?.name ?? actor.name })}
         description={deletion.isError ? <QueryErrorState error={deletion.error}
             message={getApiErrorMessage(deletion.error, t('teamPage.deletion.failed'))} onRetry={reviewAgain} />
             : preview.isError ? <QueryErrorState error={preview.error} onRetry={reviewAgain} />
             : !plan || preview.isFetching ? <QueryLoadingState />
             : <span className="block space-y-2">
-                {plan.blockers.length ? <span>{t('teamPage.deletion.blocked', { reasons: plan.blockers.join(', ') })}</span>
+                {plan.action === 'blocked' ? <span>{t(`teamPage.deletion.reason.${plan.protected_reason ?? 'work'}`)}</span>
+                    : plan.action === 'archive' ? <>
+                        <span className="block">{t('teamPage.deletion.archiveDescription')}</span>
+                        <span className="block">{t('teamPage.deletion.history', { ...plan })}</span>
+                    </>
                     : <><span className="block">{t('teamPage.deletion.counts', { ...plan })}</span>
                         <span className="block">{t('teamPage.deletion.receipts', { count: plan.setup_receipts })}</span></>}
             </span>}
-        confirmLabel={t('teamPage.deletion.confirm')}
+        confirmLabel={t(plan?.action === 'archive' ? 'teamPage.deletion.archiveConfirm' : plan?.action === 'delete' ? 'teamPage.deletion.confirm' : 'teamPage.deletion.reviewAction')}
         cancelLabel={t('actions.cancel')}
         closeLabel={t('actions.close')}
-        confirmDisabled={!plan || preview.isFetching || preview.isError || deletion.isError || plan.blockers.length > 0}
+        confirmDisabled={!plan || preview.isFetching || preview.isError || deletion.isError || plan.action === 'blocked'}
         pending={deletion.isPending}
-        onConfirm={() => { if (plan && !deletion.isPending) deletion.mutate(plan.revision); }}
+        onConfirm={() => { if (plan && plan.action !== 'blocked' && !deletion.isPending) deletion.mutate({ action: plan.action, revision: plan.revision }); }}
         onCancel={() => { if (!deletion.isPending) onClose(); }}
     />;
 }
