@@ -199,6 +199,7 @@ export function buildConnectedMember(
     points: AgentTeamStartingPoints,
     status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string,
     additionalPM = false,
+    namespace?: string,
 ): {
     team: Pick<AgentTeamMaster, 'topology_key' | 'credential_sink_ref' | 'server_url'>;
     member: AgentTeamMemberSpec;
@@ -229,7 +230,8 @@ export function buildConnectedMember(
     while (occupied.has(`${runtime}-${role}-${index}`)) index += 1;
     const key = `${runtime}-${role}-${index}`;
     const actorKey = replacement?.actor_key ?? pendingPM?.actor_key ?? key;
-    const identity = replacement ? `${key}-${replacement.actor_id}` : actorKey;
+    const identityKey = replacement ? `${key}-${replacement.actor_id}` : actorKey;
+    const identity = namespace ? `${namespace}-${identityKey}` : identityKey;
     const member: AgentTeamMemberSpec = {
         ...structuredClone(source), role, actor_key: actorKey, actor_name: pendingPM?.actor_name ?? `workchord-${identity}`,
         display_name: pendingPM?.display_name ?? `${runtimeRecordNames[runtime]} ${roleRecordNames[role]} ${index}`,
@@ -238,6 +240,10 @@ export function buildConnectedMember(
     };
     assertAgentTeamMasterSecretFree(member);
     return { team: { topology_key, server_url, credential_sink_ref }, member, replacement };
+}
+
+export function newAgentIdentityNamespace(): string {
+    return Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -250,9 +256,11 @@ export function buildRecoveryManifest(current: AgentTeamMaster, actorKey: string
     const member = teamMembers(manifest).find(item => item.actor_key === actorKey);
     if (!member) return null;
     const used = new Set(teamMembers(manifest).map(item => item.credential_ref));
+    const base = member.credential_ref.startsWith(`${manifest.credential_sink_ref}/`)
+        ? member.credential_ref : `${manifest.credential_sink_ref}/${actorKey}`;
     let index = 2;
-    while (used.has(`${manifest.credential_sink_ref}/${actorKey}-${index}`)) index += 1;
-    member.credential_ref = `${manifest.credential_sink_ref}/${actorKey}-${index}`;
+    while (used.has(`${base}-${index}`)) index += 1;
+    member.credential_ref = `${base}-${index}`;
     assertAgentTeamMasterSecretFree(manifest);
     return { manifest, member };
 }

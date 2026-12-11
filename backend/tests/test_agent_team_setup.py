@@ -39,6 +39,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamMaster,
     AgentTeamPlanRequest,
     AgentTeamReconciliationClass,
+    AgentTeamRename,
     AgentTeamRuntimeAcknowledgement,
     parse_agent_team_master,
     reconcile_agent_team_master,
@@ -1491,6 +1492,8 @@ async def test_connect_bootstraps_one_pm_and_then_adds_a_worker(db_session: Asyn
     points = await service.starting_points(admin, server_url=master.server_url, topology_key=master.topology_key)
     assert points["current"]["workers"] == points["current"]["verifiers"] == []
     assert points["template"]["workers"]
+    assert {item["role"] for item in points["role_packages"]} == {"pm", "worker", "verifier"}
+    assert {"role": "pm", **master.controller.skill_package.model_dump()} in points["role_packages"]
     assert set(sink.keys) == {master.controller.actor_key}
 
     worker = await connect(master.workers[0], 1)
@@ -1499,6 +1502,139 @@ async def test_connect_bootstraps_one_pm_and_then_adds_a_worker(db_session: Asyn
     assert points["current"]["controller"] == master.controller.model_dump(mode="json")
     assert points["current"]["workers"] == [master.workers[0].model_dump(mode="json")]
     assert not points["current"]["verifiers"]
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member(db_session):
+    master = AgentTeamMaster.model_validate(example_payload())
+    await _catalog_for(db_session, master)
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink)
+    admin = operator()
+
+    async def connect(team_key, member, revision, name=None):
+        actor_name = f"{team_key}-{member.actor_key}"
+        request = AgentTeamConnectPlanRequest(
+            topology_key=team_key, expected_topology_revision=revision, team_display_name=name,
+            member=member.model_copy(update={
+                "actor_name": actor_name, "runtime_ref": f"runtime://{actor_name}",
+                "credential_ref": f"{sink.reference}/{actor_name}",
+            }),
+        )
+        plan = await service.plan_connection(admin, request, server_url=master.server_url)
+        apply = AgentTeamConnectApplyRequest(
+            **request.model_dump(), plan_digest=plan.plan_digest, confirmed_action_id=plan.actions[0].action_id,
+        )
+        command = AgentPlanningCommandContext(
+            idempotency_key=actor_name, rationale="Connect a member", correlation_id=actor_name,
+        )
+        receipt = await service.apply_connection(admin, apply, command=command, server_url=master.server_url)
+        replay = await service.apply_connection(admin, apply, command=command, server_url=master.server_url)
+        assert replay.replayed and replay.apply_id == receipt.apply_id
+        return receipt
+
+    await connect("support", master.controller, 0, "Support")
+    before = await service.status(admin, topology_key="support")
+    renamed = await service.rename_team(admin, "support", AgentTeamRename(
+        display_name=" Service Desk ", expected_name_revision=1,
+    ))
+    assert renamed.display_name == "Service Desk" and renamed.name_revision == 2
+    after = await service.status(admin, topology_key="support")
+    assert after.topology_revision == before.topology_revision
+    assert after.members[0].handoff == before.members[0].handoff
+    with pytest.raises(AgentTeamSetupConflictError, match="name changed"):
+        await service.rename_team(admin, "support", AgentTeamRename(display_name="Stale", expected_name_revision=1))
+    assert (await service.preview_waiting_removal("support", master.controller.actor_key)).blocker == "primary_pm"
+
+    await connect("delivery", master.controller, 0, "Delivery")
+    worker = master.workers[0]
+    removed = await connect("support", worker, 1)
+    revoked_key = sink.keys[worker.actor_key]
+    retained = await connect("delivery", worker, 1)
+    retained_key = sink.keys[worker.actor_key]
+    preview = await service.preview_waiting_removal("support", worker.actor_key)
+    with pytest.raises(AgentTeamSetupConflictError, match="team changed"):
+        await service.remove_waiting_member(admin, "delivery", worker.actor_key, preview.revision)
+    await service.remove_waiting_member(admin, "support", worker.actor_key, preview.revision)
+    await service.remove_waiting_member(admin, "support", worker.actor_key, preview.revision)
+    points = await service.starting_points(admin, server_url=master.server_url, topology_key="support")
+    assert points["current"]["workers"] == []
+    assert points["topology_revision"] == 3
+    points["current"]["readiness_policy"]["maximum_runtime_staleness_seconds"] = 900
+    revised = AgentTeamMaster.model_validate(points["current"])
+    plan = await service.plan(admin, AgentTeamPlanRequest(
+        manifest=revised, expected_topology_revision=3, review_team_settings=True,
+    ))
+    assert all(action.operation != "disable_member" for action in plan.actions)
+    edited = await service.apply(admin, AgentTeamApplyRequest(
+        manifest=revised, expected_topology_revision=3, review_team_settings=True,
+        plan_digest=plan.plan_digest, approved_action_ids=("update-team-settings",),
+    ), command=AgentPlanningCommandContext(
+        idempotency_key="after-removal", rationale="Adjust team readiness", correlation_id="after-removal",
+    ))
+    assert edited.status == "completed"
+    points = await service.starting_points(admin, server_url=master.server_url, topology_key="support")
+    assert points["current"]["workers"] == []
+    assert points["current"]["readiness_policy"]["maximum_runtime_staleness_seconds"] == 900
+    history = await db_session.get(AgentActor, removed.receipts[0].target_actor_id)
+    assert history is not None and history.lifecycle_state == "disabled"
+    assert await AgentService(db_session).authenticate_onboarding(revoked_key) is None
+    other = await AgentService(db_session).authenticate_onboarding(retained_key)
+    assert other is not None and other.id == retained.receipts[0].target_actor_id
+    assert [(team.topology_key, team.display_name) for team in await service.list_setup_targets()] == [
+        ("support", "Service Desk"), ("delivery", "Delivery"),
+    ]
+    before_connect = await service.preview_waiting_removal("delivery", worker.actor_key)
+    delivery = await service.status(admin, topology_key="delivery")
+    handoff = next(row.handoff for row in delivery.members if row.actor_key == worker.actor_key)
+    assert handoff is not None
+    await db_session.commit()
+    await service.acknowledge_runtime(retained_key, AgentTeamRuntimeAcknowledgement(
+        topology_key=handoff.topology_key, topology_revision=handoff.topology_revision,
+        actor_key=handoff.actor_key, role=handoff.role, skill_package=handoff.skill_package,
+        profile_revision=handoff.profile_revision, model_binding_revisions=handoff.model_binding_revisions,
+        server_features=handoff.required_server_features, supported_assignment_modes=handoff.supported_assignment_modes,
+        runtime_instance_id=handoff.runtime_instance_id,
+    ))
+    with pytest.raises(AgentTeamSetupConflictError, match="team changed"):
+        await service.remove_waiting_member(admin, "delivery", worker.actor_key, before_connect.revision)
+    assert (await service.preview_waiting_removal("delivery", worker.actor_key)).blocker == "connected"
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_team_settings_are_independently_reviewed_and_applied(db_session):
+    saved, service, admin = await _apply_example(db_session, example_payload(), "setup-settings")
+    payload = saved.model_dump(mode="json")
+    payload["readiness_policy"]["maximum_runtime_staleness_seconds"] = 900
+    payload["workers"][0]["display_name"] = "Specialist"
+    proposed = AgentTeamMaster.model_validate(payload)
+
+    async def apply_change(revision, operation, command_key):
+        plan = await service.plan(admin, AgentTeamPlanRequest(
+            manifest=proposed, expected_topology_revision=revision, review_team_settings=True,
+        ))
+        settings = next(action for action in plan.actions if action.operation == "update_team_settings")
+        assert settings.before["readiness_policy"]["maximum_runtime_staleness_seconds"] == 300
+        action = next(action for action in plan.actions if action.operation == operation)
+        result = await service.apply(admin, AgentTeamApplyRequest(
+            manifest=proposed, expected_topology_revision=revision, plan_digest=plan.plan_digest,
+            review_team_settings=True, approved_action_ids=(action.action_id,),
+        ), command=AgentPlanningCommandContext(
+            idempotency_key=command_key, rationale="Apply the selected change", correlation_id=command_key,
+        ))
+        assert result.receipts[0].operation == operation
+        assert result.receipts[0].status == "applied"
+        return await service.starting_points(admin, server_url=saved.server_url, topology_key=saved.topology_key)
+
+    partial = await apply_change(1, "update_member", "review-member")
+    assert partial["current"]["workers"][0]["display_name"] == "Specialist"
+    assert partial["current"]["readiness_policy"]["maximum_runtime_staleness_seconds"] == 300
+    completed = await apply_change(2, "update_team_settings", "review-readiness")
+    assert completed["current"]["readiness_policy"]["maximum_runtime_staleness_seconds"] == 900
+    legacy = await service.plan(admin, AgentTeamPlanRequest(manifest=proposed, expected_topology_revision=3))
+    assert all(action.operation != "update_team_settings" for action in legacy.actions)
 
 
 @pytest.mark.asyncio

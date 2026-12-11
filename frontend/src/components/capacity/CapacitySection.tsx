@@ -18,7 +18,7 @@ import { PlanQuickAddCapacity } from './PlanQuickAddCapacity';
 import { addCapacityRows, refreshCapacity } from './capacityMutations';
 import { useIdentity } from '../../features/identity/identityContext';
 import { useReadOnly } from '../../features/identity/useReadOnly';
-import { ConnectAgentSteps } from '../team/ConnectAgentSteps';
+import { TeamConnect } from '../team/TeamConnect';
 import { UndispatchableAgentRows } from './UndispatchableAgentRows';
 import { QuotaUtilizationPanel } from './QuotaUtilizationPanel';
 import { quotaByMember } from './quotaPlanning';
@@ -124,7 +124,16 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         </SlideOverDrawer>}
         {/* A link (?connect=1) does not open the drawer in a read-only session; Plan says why under its header. */}
         {connecting && !readOnly.readOnly && <SlideOverDrawer open title={t('teamPage.connectAgent')} onClose={closeConnect}>
-            <div className="p-5"><ConnectAgentSteps showTitle={false} origin={{ project: iteration.project?.name, iteration: iteration.name }} /></div>
+            <div className="p-5"><TeamConnect showTitle={false} origin={{ project: iteration.project?.name, iteration: iteration.name }}
+                location={{ teamKey: searchParams.get('connectTeam'), actorKey: searchParams.get('connectActor'), creating: searchParams.has('connectCreate') }}
+                onNavigate={({ teamKey, actorKey, creating }, options) => {
+                    const next = new URLSearchParams(searchParams);
+                    for (const [param, value] of Object.entries({ connectTeam: teamKey, connectActor: actorKey, connectCreate: creating ? '1' : null })) {
+                        if (value) next.set(param, value);
+                        else next.delete(param);
+                    }
+                    setSearchParams(next, { replace: options?.replace });
+                }} /></div>
         </SlideOverDrawer>}
         {importing && <ImportTeamModal iterationId={iteration.id} onClose={() => setImporting(false)} onSuccess={() => { setImporting(false); void refreshCapacity(client); }} />}
     </div>;

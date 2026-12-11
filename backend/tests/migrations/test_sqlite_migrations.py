@@ -29,7 +29,30 @@ def sqlite_url(path: Path) -> str:
 
 
 def test_single_head_invariant() -> None:
-    assert head_revision() == "20261211_0066"
+    assert head_revision() == "20261211_0067"
+
+
+@pytest.mark.sqlite
+def test_team_name_upgrade_preserves_the_topology_revision(tmp_path, configure_database):
+    path = tmp_path / "team-names.db"
+    configure_database(sqlite_url(path))
+    engine = create_engine(f"sqlite:///{path}")
+    try:
+        with engine.connect() as db:
+            config = alembic_config(connection=db)
+            command.upgrade(config, "20261211_0066")
+            db.execute(text(
+                "INSERT INTO agent_team_topologies "
+                "(topology_key, revision, manifest_digest, manifest_payload, state, blocker_codes, created_at, updated_at) "
+                "VALUES ('prior-team', 7, :digest, '{}', 'configured', '[]', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ), {"digest": "a" * 64})
+            db.commit()
+            command.upgrade(config, "head")
+            assert db.execute(text(
+                "SELECT topology_key, revision, display_name, name_revision, manifest_digest FROM agent_team_topologies"
+            )).one() == ("prior-team", 7, "prior-team", 1, "a" * 64)
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.sqlite
@@ -94,7 +117,7 @@ def test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in(tmp_path, configu
             db.commit()
         before, _, after = run_alembic_upgrade(backup=False, run_repairs=False)
         assert before.current_revision == "20261127_0033"
-        assert after.current_revision == "20261211_0066"
+        assert after.current_revision == "20261211_0067"
         with engine.connect() as db:
             assert db.execute(text(
                 "SELECT name, enabled, project_id, target_branch FROM github_status_automation_rules ORDER BY sort_order"

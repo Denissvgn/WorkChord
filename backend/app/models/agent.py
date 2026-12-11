@@ -388,6 +388,8 @@ class AgentTeamTopology(Base):
         unique=True,
         nullable=False,
     )
+    display_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    name_revision: Mapped[int] = mapped_column(Integer, server_default="1", nullable=False)
     revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     manifest_digest: Mapped[str] = mapped_column(String(64), nullable=False)
     manifest_payload: Mapped[str] = mapped_column(Text, nullable=False)

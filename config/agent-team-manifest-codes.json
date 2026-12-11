@@ -52,6 +52,7 @@
     "stored_contract_outdated",
     "topology_not_configured",
     "topology_not_runtime_ready",
-    "verifier_not_runtime_ready"
+    "verifier_not_runtime_ready",
+    "workers_below_minimum"
   ]
 }

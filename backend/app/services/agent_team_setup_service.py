@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.agent_team_credentials import CredentialDeliveryError, AgentTeamCredentialSink, FilesystemAgentTeamCredentialSink
 
-from app.commands import atomic_command, commit_or_flush, current_command, lock_planning
+from app.commands import atomic_command, command_transaction, commit_or_flush, current_command, lock_planning
 
 import hashlib
 import json
@@ -45,6 +45,7 @@ from app.models.agent import (
     new_runtime_instance_id,
 )
 from app.models.identity import CommandAudit
+from app.models.pm import PMProjectOwner
 from app.models.team_member import TeamMemberProfile
 from app.schemas.agent import AgentActorUpdate
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
@@ -63,6 +64,9 @@ from app.schemas.agent_team_setup import (
     AgentTeamApplyResponse,
     AgentTeamConnectApplyRequest,
     AgentTeamConnectPlanRequest,
+    AgentTeamDirectoryEntry,
+    AgentTeamDirectoryMember,
+    AgentTeamDirectoryTeam,
     AgentTeamCurrentMember,
     AgentTeamCurrentSnapshot,
     AgentTeamManifestRequest,
@@ -77,6 +81,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamReconciliationPlan,
     AgentTeamRemovalAgent,
     AgentTeamRemovalPreview,
+    AgentTeamRename,
+    AgentTeamWaitingRemovalPreview,
     AgentTeamRuntimeAcknowledgement,
     AgentTeamRuntimeAcknowledgementResponse,
     AgentTeamRuntimeHandoff,
@@ -88,7 +94,6 @@ from app.schemas.agent_team_setup import (
     AgentTeamSetupReportCounts,
     AgentTeamSetupReportEvidence,
     AgentTeamSetupStep,
-    AgentTeamSetupTarget,
     AgentTeamSkillPackage,
     AgentTeamStatusResponse,
     AgentTeamTopologyMemberRead,
@@ -133,8 +138,10 @@ EXTRA_SCOPES_KEPT_ACTION = "agent_extra_scopes_kept"
 EXTRA_SCOPES_REVOKED_ACTION = "agent_extra_scopes_revoked"
 EXTRA_SCOPE_OPERATIONS = frozenset({"keep_extra_scopes", "revoke_extra_scopes"})
 TEAM_REMOVED_EVENT = "agent.team_removed"
+WAITING_MEMBER_REMOVED_EVENT = "agent.waiting_member_removed"
 TEAM_REMOVED_CODE = "agent_team_removed"
 TEAM_ACK_ARCHIVED_EVENT = "agent.team_runtime_acknowledgement_archived"
+TEAM_SETTINGS_FIELDS = frozenset({"server_url", "credential_sink_ref", "required_server_features", "readiness_policy"})
 
 
 def is_privileged_scope(scope: str) -> bool:
@@ -724,6 +731,10 @@ class AgentTeamSetupService:
             else:
                 retired_keys.difference_update(member.actor_key for member in saved.all_members)
                 retired_keys.difference_update(member.actor_key for member in manifest.all_members)
+        try:
+            declared = {member.actor_key for member in load_stored_agent_team_master(topology.manifest_payload).all_members}
+        except ValueError:
+            declared = None
         members: list[AgentTeamCurrentMember] = []
         for member in topology.members:
             if member.actor_key in retired_keys:
@@ -746,6 +757,7 @@ class AgentTeamSetupService:
                     topology_key=topology.topology_key,
                     object_revision=member.object_revision,
                     lifecycle_state=member.lifecycle_state,
+                    declared=declared is None or member.actor_key in declared,
                     desired_spec=desired,
                 )
             )
@@ -1453,6 +1465,31 @@ class AgentTeamSetupService:
                 actions.extend(extra_actions)
                 warnings.extend(extra_warnings)
 
+        if request.review_team_settings and topology is not None:
+            try:
+                saved = load_stored_agent_team_master(topology.manifest_payload)
+            except ValueError:
+                saved = None  # The existing repair flow can replace an unreadable manifest.
+            if saved is not None:
+                before = saved.model_dump(mode="json", include=TEAM_SETTINGS_FIELDS)
+                after = manifest.model_dump(mode="json", include=TEAM_SETTINGS_FIELDS)
+                if before != after:
+                    settings_blockers = compatibility - {"credential_sink_unavailable"}
+                    if saved.credential_sink_ref != manifest.credential_sink_ref:
+                        settings_blockers = compatibility
+                    blocker = min(settings_blockers, default=None)
+                    settings = {
+                        "action_id": "update-team-settings",
+                        "actor_key": manifest.controller.actor_key,
+                        "reconciliation_class": AgentTeamReconciliationClass.SAFE_UPDATE.value,
+                        "operation": "update_team_settings",
+                        "before": before,
+                        "after": after,
+                        "blocker_code": blocker,
+                        "preconditions": {"topology_key": manifest.topology_key, "revision": topology.revision},
+                    }
+                    actions.append(AgentTeamPlanAction(**settings, action_digest=_digest(settings)))
+
         blocker_codes = tuple(
             sorted(
                 {
@@ -1719,6 +1756,7 @@ class AgentTeamSetupService:
                 "connect_member": member.actor_key,
                 "topology_id": topology.id if topology is not None else None,
                 "last_removal": await self._latest_removal_event_id(request.topology_key),
+                **({"team_display_name": request.team_display_name} if request.team_display_name is not None else {}),
             }),
         )
         return manifest, payload, plan
@@ -1771,6 +1809,7 @@ class AgentTeamSetupService:
                 "plan_digest": request.plan_digest,
                 "approved_action_ids": list(request.approved_action_ids),
                 "confirmed_action_ids": list(request.confirmed_action_ids),
+                **({"review_team_settings": True} if request.review_team_settings else {}),
                 "rationale": command.rationale,
                 "correlation_id": command.correlation_id,
             }
@@ -3160,48 +3199,12 @@ class AgentTeamSetupService:
                 "agent_team_member_revision_conflict",
                 "Managed member changed before disable",
             )
-        if record.actor_id is not None:
-            from app.services.agent_work_service import AgentWorkService
-
-            work_service = AgentWorkService(self.db)
-            # Assigning or beginning work locks the task and then the actor row. Holding
-            # the actor row until the disable commits means its holdings are read only
-            # after a concurrent hand-off has finished, and none can follow. No task
-            # lock is requested afterwards, so the shared lock order is kept.
-            locked_actor = (await work_service._lock_actors((record.actor_id,))).get(record.actor_id)
-            if (
-                locked_actor is not None
-                and (
-                    (action.expected_actor_revision is not None
-                     and locked_actor.queue_revision != action.expected_actor_revision)
-                    or (action.preconditions.get("directory_archived") and not locked_actor.directory_archived)
-                )
-            ):
-                raise AgentTeamSetupConflictError(
-                    "agent_team_actor_revision_conflict",
-                    "Actor changed before removal from the team; review the plan again",
-                    actor_id=locked_actor.id,
-                )
-            held = await work_service.held_work(record.actor_id)
-            if any(held.values()):
-                # Disabling never strands work: the PM drains the member first.
-                raise AgentTeamSetupConflictError(
-                    "agent_team_member_holds_work",
-                    "Managed member still holds work; drain the actor, then apply the disable again",
-                    action_id=action.action_id,
-                    actor_key=action.actor_key,
-                    actor_id=record.actor_id,
-                    **held,
-                )
         before_revision = record.object_revision
-        record.lifecycle_state = "disabled"
-        record.object_revision += 1
-        if record.actor is not None and not record.actor.directory_archived:
-            record.actor.enabled = False
-            record.actor.lifecycle_state = "disabled"
-            record.actor.queue_revision += 1
-        if topology.primary_actor_id == record.actor_id:
-            topology.primary_actor_id = None
+        await self._disable_member(
+            topology, record, expected_actor_revision=action.expected_actor_revision,
+            require_archived=action.preconditions.get("directory_archived") is True,
+            action_id=action.action_id,
+        )
         await self._stage_event(
             event_type="agent.team_setup_action",
             actor_id=run.principal_actor_id if run.principal_actor_id else None,
@@ -3231,6 +3234,52 @@ class AgentTeamSetupService:
             ),
             True,
         )
+
+    async def _member_owns_projects(self, record: AgentTeamTopologyMember) -> bool:
+        return record.role == "pm" and await self.db.scalar(
+            select(PMProjectOwner.project_id).where(PMProjectOwner.member_id == record.id).limit(1)
+        ) is not None
+
+    async def _disable_member(
+        self, topology: AgentTeamTopology, record: AgentTeamTopologyMember, *,
+        expected_actor_revision: int | None = None, require_archived: bool = False, **context: Any,
+    ) -> None:
+        from app.services.agent_work_service import AgentWorkService
+
+        if await self._member_owns_projects(record):
+            raise AgentTeamSetupConflictError(
+                "agent_team_member_owns_projects", "Transfer the PM's projects before removing it.",
+                actor_key=record.actor_key, **context,
+            )
+        if record.actor_id is not None:
+            work_service = AgentWorkService(self.db)
+            # Assigning or beginning work locks the task and then the actor. Hold the
+            # actor lock while checking work, without taking any subsequent task lock.
+            locked_actor = (await work_service._lock_actors((record.actor_id,))).get(record.actor_id)
+            if locked_actor is not None and (
+                (expected_actor_revision is not None and locked_actor.queue_revision != expected_actor_revision)
+                or (require_archived and not locked_actor.directory_archived)
+            ):
+                raise AgentTeamSetupConflictError(
+                    "agent_team_actor_revision_conflict",
+                    "Actor changed before removal from the team; review the plan again",
+                    actor_id=locked_actor.id,
+                )
+            held = await work_service.held_work(record.actor_id)
+            if any(held.values()):
+                raise AgentTeamSetupConflictError(
+                    "agent_team_member_holds_work",
+                    "Managed member still holds work; drain the actor, then apply the disable again",
+                    actor_key=record.actor_key, actor_id=record.actor_id, **context, **held,
+                )
+        record.lifecycle_state = "disabled"
+        record.object_revision += 1
+        if record.actor is not None and not record.actor.directory_archived:
+            record.actor.enabled = False
+            record.actor.lifecycle_state = "disabled"
+            record.actor.queue_revision += 1
+        if topology.primary_actor_id == record.actor_id:
+            topology.primary_actor_id = None
 
     async def _apply_extra_scopes(
         self,
@@ -3425,10 +3474,13 @@ class AgentTeamSetupService:
                 False,
                 True,
             )
-        if action.reconciliation_class in {
-            AgentTeamReconciliationClass.BLOCKED_CONFLICT,
-            AgentTeamReconciliationClass.UNMANAGED,
-        }:
+        if (
+            action.blocker_code == "workers_below_minimum"
+            or (action.operation == "update_team_settings" and action.blocker_code)
+            or action.reconciliation_class in {
+                AgentTeamReconciliationClass.BLOCKED_CONFLICT, AgentTeamReconciliationClass.UNMANAGED,
+            }
+        ):
             return (
                 AgentTeamActionReceipt(
                     action_id=action.action_id,
@@ -3462,6 +3514,20 @@ class AgentTeamSetupService:
                 False,
                 False,
             )
+
+        if action.operation == "update_team_settings":
+            await self._stage_event(
+                event_type="agent.team_settings_updated",
+                actor_id=run.principal_actor_id or None,
+                correlation_id=run.correlation_id,
+                idempotency_key=run.idempotency_key,
+                payload={"topology_key": manifest.topology_key, "before": action.before, "after": action.after},
+            )
+            return AgentTeamActionReceipt(
+                action_id=action.action_id, action_digest=action.action_digest,
+                reconciliation_class=action.reconciliation_class, operation=action.operation,
+                actor_key=action.actor_key, status=AgentTeamActionStatus.APPLIED,
+            ), True, False
 
         topology, created = await self._ensure_topology_for_apply(
             manifest,
@@ -3860,6 +3926,8 @@ class AgentTeamSetupService:
         if mutated and topology is not None:
             if request.expected_topology_revision > 0:
                 topology.revision += 1
+            elif request.team_display_name is not None:
+                topology.display_name = request.team_display_name
             topology.manifest_payload = payload
             topology.manifest_digest = plan.manifest_digest
             await self._refresh_member_handoff(topology, manifest, request.member)
@@ -3886,7 +3954,14 @@ class AgentTeamSetupService:
         command: AgentPlanningCommandContext,
     ) -> AgentTeamApplyResponse:
         """Apply only exact approved action IDs and persist resumable receipts."""
+        if request.review_team_settings:
+            async with command_transaction(self.db):
+                return await self._apply(actor, request, command=command)
+        return await self._apply(actor, request, command=command)
 
+    async def _apply(
+        self, actor: AgentActor, request: AgentTeamApplyRequest, *, command: AgentPlanningCommandContext,
+    ) -> AgentTeamApplyResponse:
         self._require_operator(actor)
         self._require_workspace_operator_role()
         idempotency_key = validate_idempotency_key(
@@ -3923,6 +3998,7 @@ class AgentTeamSetupService:
                 actor,
                 AgentTeamPlanRequest(
                     manifest=manifest,
+                    review_team_settings=request.review_team_settings,
                     expected_topology_revision=(
                         request.expected_topology_revision
                     ),
@@ -4021,6 +4097,22 @@ class AgentTeamSetupService:
             for record in run.action_receipts
         ]
         actions_by_id = {action.action_id: action for action in plan.actions}
+        settings_action = actions_by_id.get("update-team-settings")
+        # A partial apply must still satisfy the effective worker minimum. Count the
+        # actual member changes before applying settings or a reviewed removal.
+        saved = None
+        if request.review_team_settings and prior_topology is not None:
+            try:
+                saved = load_stored_agent_team_master(prior_topology.manifest_payload)
+            except ValueError:
+                pass  # An unreadable manifest is being repaired from the submitted configuration.
+        working_workers = {member.actor_key for member in (saved or manifest).workers}
+        desired_workers = {member.actor_key for member in manifest.workers}
+        minimum = manifest.readiness_policy.minimum_execution_workers
+        if settings_action is not None and (
+            settings_action.action_id not in approved or settings_action.blocker_code
+        ):
+            minimum = settings_action.before["readiness_policy"]["minimum_execution_workers"]
         # Privileged extras an update or adoption keeps: only those a confirmed
         # keep_extra_scopes action of this plan lists.
         confirmed_privileged_scopes = {
@@ -4041,6 +4133,7 @@ class AgentTeamSetupService:
                     "replace_member": 5,
                     "disable_member": 6,
                     "no_change": 7,
+                    "update_team_settings": 8,
                 }.get(actions_by_id[value].operation, 9),
                 value,
             ),
@@ -4048,6 +4141,13 @@ class AgentTeamSetupService:
             if action_id in completed_ids:
                 continue
             action = actions_by_id[action_id]
+            if request.review_team_settings:
+                removes_worker = action.operation in {"disable_member", "replace_member"} and (
+                    action.actor_key in working_workers and action.actor_key not in desired_workers
+                )
+                worker_count = len(working_workers) - int(removes_worker)
+                if (removes_worker or action.operation == "update_team_settings") and minimum > max(1, worker_count):
+                    action = action.model_copy(update={"blocker_code": "workers_below_minimum"})
             try:
                 receipt, action_mutated, action_blocked = (
                     await self._execute_action(
@@ -4074,6 +4174,13 @@ class AgentTeamSetupService:
                 action_mutated = True
                 action_blocked = True
             await self._record_action_receipt(run, receipt)
+            if request.review_team_settings and receipt.status == AgentTeamActionStatus.APPLIED and action.operation in {
+                "create_member", "adopt_member", "update_member", "replace_member", "disable_member",
+            }:
+                if action.actor_key in desired_workers:
+                    working_workers.add(action.actor_key)
+                else:
+                    working_workers.discard(action.actor_key)
             receipts.append(receipt)
             mutated = mutated or action_mutated
             blocked = blocked or action_blocked
@@ -4096,6 +4203,8 @@ class AgentTeamSetupService:
                 if receipt.status
                 in {AgentTeamActionStatus.APPLIED, AgentTeamActionStatus.NO_CHANGE}
             }
+            if settings_action is not None and settings_action.action_id not in applied_action_ids:
+                effective_payload.update(settings_action.before)
             effective_members = {
                 member.actor_key: member.model_dump(mode="json")
                 for member in manifest.all_members
@@ -4116,6 +4225,7 @@ class AgentTeamSetupService:
                 if (
                     action.action_id in applied_action_ids
                     or action.operation in EXTRA_SCOPE_OPERATIONS
+                    or action.operation == "update_team_settings"
                 ):
                     # A member's extra scopes are not part of its contract.
                     continue
@@ -4136,11 +4246,11 @@ class AgentTeamSetupService:
                             item
                             for item in plan.actions
                             if item.actor_key == actor_key
-                            and item.operation not in EXTRA_SCOPE_OPERATIONS
+                            and item.operation not in EXTRA_SCOPE_OPERATIONS | {"update_team_settings"}
                         ),
                         None,
                     )
-                    if disable_action is None or disable_action.action_id not in applied_action_ids:
+                    if disable_action is not None and disable_action.action_id not in applied_action_ids:
                         effective_members[actor_key] = previous.model_dump(mode="json")
             controller_key = manifest.controller.actor_key
             effective_payload["controller"] = effective_members[controller_key]
@@ -4205,25 +4315,8 @@ class AgentTeamSetupService:
                 and topology.revision == request.expected_topology_revision
             ):
                 topology.revision += 1
-            topology.manifest_digest = effective_manifest.digest()
-            topology.manifest_payload = effective_json
             resulting_revision = topology.revision
-            await self._refresh_handoffs(topology, effective_manifest)
-            status = await self._status_for_topology(
-                topology,
-                can_mutate=True,
-                persist_state=False,
-            )
-            topology.state = (
-                "runtime_ready"
-                if status.runtime_ready
-                else "blocked"
-                if status.blocker_codes
-                else "onboarding"
-            )
-            topology.blocker_codes = _canonical_json(
-                list(status.blocker_codes)
-            )
+            await self._save_effective_manifest(topology, effective_manifest, effective_json)
         pending = tuple(
             sorted(
                 action.action_id
@@ -4363,12 +4456,170 @@ class AgentTeamSetupService:
             ),
         )
 
-    async def list_setup_targets(self) -> list[AgentTeamSetupTarget]:
+    async def list_setup_targets(self) -> list[AgentTeamDirectoryTeam]:
         """List team identities without reading configuration or runtime readiness."""
         rows = await self.db.execute(
-            select(AgentTeamTopology.topology_key, AgentTeamTopology.revision).order_by(AgentTeamTopology.id)
+            select(AgentTeamTopology.topology_key, AgentTeamTopology.revision, AgentTeamTopology.display_name,
+                   AgentTeamTopology.name_revision, AgentTeamTopologyMember.actor_id, AgentTeamTopologyMember.actor_key)
+            .outerjoin(AgentTeamTopologyMember)
+            .order_by(AgentTeamTopology.id, AgentTeamTopologyMember.id)
         )
-        return [AgentTeamSetupTarget(topology_key=key, topology_revision=revision) for key, revision in rows]
+        entries = {}
+        for key, revision, name, name_revision, actor_id, actor_key in rows:
+            entry = entries.setdefault(key, {
+                "topology_key": key, "topology_revision": revision,
+                "display_name": name or key, "name_revision": name_revision, "members": [],
+            })
+            if actor_id is not None:
+                entry["members"].append(AgentTeamDirectoryMember(actor_key=actor_key, actor_id=actor_id))
+        return [AgentTeamDirectoryTeam(**entry) for entry in entries.values()]
+
+    @staticmethod
+    def _directory_entry(team: AgentTeamTopology) -> AgentTeamDirectoryEntry:
+        return AgentTeamDirectoryEntry(
+            topology_key=team.topology_key,
+            topology_revision=team.revision,
+            display_name=team.display_name or team.topology_key,
+            name_revision=team.name_revision,
+        )
+
+    @atomic_command
+    async def rename_team(
+        self, operator: AgentActor, topology_key: str, data: AgentTeamRename,
+    ) -> AgentTeamDirectoryEntry:
+        self._require_operator(operator)
+        team = await self._topology(topology_key, for_update=True)
+        if team is None:
+            raise NotFoundError("Agent team not found")
+        previous = team.display_name or team.topology_key
+        if previous == data.display_name:
+            return self._directory_entry(team)
+        if team.name_revision != data.expected_name_revision:
+            raise AgentTeamSetupConflictError(
+                "agent_team_name_revision_conflict", "The team name changed. Review the current name before saving.",
+                current_name_revision=team.name_revision,
+            )
+        team.display_name = data.display_name
+        team.name_revision += 1
+        authority = self.db.info.get("authority")
+        audit = CommandAudit(
+            principal_id=authority.principal_id if authority else None,
+            action="agent.team_renamed",
+            source=authority.source if authority else "operator",
+            correlation_id=authority.correlation_id if authority else uuid4().hex,
+            details={
+                "topology_key": topology_key,
+                "previous_name": previous,
+                "display_name": team.display_name,
+                "name_revision": team.name_revision,
+            },
+        )
+        self.db.add(audit)
+        return self._directory_entry(team)
+
+    async def _save_effective_manifest(
+        self, topology: AgentTeamTopology, manifest: AgentTeamMaster, encoded: str,
+    ) -> None:
+        topology.manifest_digest = manifest.digest()
+        topology.manifest_payload = encoded
+        await self._refresh_handoffs(topology, manifest)
+        status = await self._status_for_topology(topology, can_mutate=True, persist_state=False)
+        topology.state = "runtime_ready" if status.runtime_ready else "blocked" if status.blocker_codes else "onboarding"
+        topology.blocker_codes = _canonical_json(list(status.blocker_codes))
+
+    async def _observe_waiting_removal(
+        self, topology: AgentTeamTopology, actor_key: str,
+    ) -> tuple[AgentTeamWaitingRemovalPreview, AgentTeamTopologyMember, AgentTeamMaster]:
+        from app.services.agent_work_service import AgentWorkService
+
+        manifest = load_stored_agent_team_master(topology.manifest_payload)
+        record = next((row for row in topology.members if row.actor_key == actor_key), None)
+        if record is None or record.actor is None or all(row.actor_key != actor_key for row in manifest.all_members):
+            raise NotFoundError("Waiting agent not found in this team")
+        status = await self._status_for_topology(topology, can_mutate=True, persist_state=False)
+        member = next(row for row in status.members if row.actor_key == actor_key)
+        waiting = member.credential_delivery_state in {"pending", "uncertain"} or (
+            member.lifecycle_state != AgentTeamMemberLifecycle.DISABLED and (
+                member.acknowledgement_state != "current"
+                or bool(member.runtime_identity.refused_instance_id)
+                or member.runtime_identity.state == "stale"
+                or (member.enabled and member.connection_state in {"unobserved", "stale"})
+            )
+        )
+        held = await AgentWorkService(self.db).held_work(record.actor.id)
+        blocker = None
+        if not waiting or record.actor.directory_archived:
+            blocker = "connected"
+        elif manifest.controller.actor_key == actor_key or topology.primary_actor_id == record.actor_id:
+            blocker = "primary_pm"
+        elif await self._member_owns_projects(record):
+            blocker = "project_owner"
+        elif any(held.values()):
+            blocker = "held_work"
+        elif record.role == "worker" and manifest.readiness_policy.minimum_execution_workers > max(1, len(manifest.workers) - 1):
+            blocker = "minimum_workers"
+        return AgentTeamWaitingRemovalPreview(
+            revision=_digest({
+                "team": [topology.id, topology.topology_key, topology.revision],
+                "member": [record.id, record.actor.id, record.object_revision, record.actor.queue_revision],
+                "acknowledgement": record.runtime_acknowledgement_digest,
+                "held_work": held, "blocker": blocker,
+            }),
+            agent=AgentTeamRemovalAgent(
+                actor_id=record.actor.id, actor_name=record.actor.name, display_name=record.actor.display_name,
+            ),
+            blocker=blocker,
+        ), record, manifest
+
+    async def preview_waiting_removal(self, topology_key: str, actor_key: str) -> AgentTeamWaitingRemovalPreview:
+        topology = await self._topology(topology_key, load_members=True)
+        if topology is None:
+            raise NotFoundError("Agent team not found")
+        preview, _, _ = await self._observe_waiting_removal(topology, actor_key)
+        return preview
+
+    @atomic_command
+    async def remove_waiting_member(
+        self, operator: AgentActor, topology_key: str, actor_key: str, revision: str,
+    ) -> None:
+        self._require_operator(operator)
+        await lock_planning(self.db, observe_only=True)
+        topology = await self._topology(topology_key, for_update=True, load_members=True)
+        correlation = f"waiting-removal:{revision}"
+        previous = await self.db.scalar(select(TaskEvent.payload).where(
+            TaskEvent.event_type == WAITING_MEMBER_REMOVED_EVENT, TaskEvent.correlation_id == correlation,
+        ))
+        if previous is not None:
+            receipt = _json_loads(previous, {})
+            if (receipt.get("topology_key"), receipt.get("actor_key")) == (topology_key, actor_key):
+                return
+        if topology is None:
+            raise NotFoundError("Agent team not found")
+        preview, record, manifest = await self._observe_waiting_removal(topology, actor_key)
+        if preview.blocker is not None or not secrets.compare_digest(preview.revision, revision):
+            raise AgentTeamSetupConflictError(
+                "agent_team_waiting_removal_stale",
+                "The agent or team changed. Review the current connection before removing it.",
+                blocker=preview.blocker,
+            )
+        assert record.actor is not None
+        await self._disable_member(topology, record, expected_actor_revision=record.actor.queue_revision)
+        record.actor.api_key_hash = hash_api_key(secrets.token_urlsafe(32))
+        record.handoff_digest = None
+        payload = manifest.model_dump(mode="json")
+        for group in ("workers", "verifiers", "additional_pms"):
+            if group in payload:
+                payload[group] = [row for row in payload[group] if row["actor_key"] != actor_key]
+        effective = load_stored_agent_team_master(_canonical_json(payload))
+        topology.revision += 1
+        await self._save_effective_manifest(topology, effective, _canonical_json(effective.model_dump(mode="json")))
+        await self._stage_event(
+            event_type=WAITING_MEMBER_REMOVED_EVENT,
+            actor_id=operator.id if operator.id > 0 else None,
+            correlation_id=correlation,
+            idempotency_key=None,
+            payload={"topology_key": topology_key, "actor_key": actor_key, "target_actor_id": record.actor_id},
+        )
 
     async def _observe_removal(
         self, topology: AgentTeamTopology, *, lock_members: bool,
@@ -4529,7 +4780,8 @@ class AgentTeamSetupService:
                     - {member.actor_key for member in current.all_members}
                 )
         latest: dict[str, Any] = {}
-        for entry in self._skill_catalog().skills:
+        role_catalog = self._skill_catalog().skills
+        for entry in role_catalog:
             version = tuple(int(part) for part in entry.version.split("."))
             if entry.role not in latest or version > latest[entry.role][0]:
                 latest[entry.role] = (version, entry)
@@ -4612,6 +4864,12 @@ class AgentTeamSetupService:
         return {
             "current": current.model_dump(mode="json") if current is not None else None,
             "template": template,
+            "topology_revision": topology.revision if topology is not None else 0,
+            "role_packages": [
+                {"role": entry.role, "name": entry.name, "version": entry.version, "sha256": sha256}
+                for entry in role_catalog
+                for sha256 in sorted({archive.sha256 for archive in entry.archives})
+            ],
             "archive_cleanup": archive_cleanup,
             "reserved_actor_keys": reserved_actor_keys,
         }
@@ -5574,7 +5832,7 @@ class AgentTeamSetupService:
             .with_for_update()
         )
         member = result.scalar_one_or_none()
-        if member is None:
+        if member is None or member.lifecycle_state == "disabled":
             raise AgentPermissionError(
                 "Onboarding identity is not bound to an agent-team topology"
             )

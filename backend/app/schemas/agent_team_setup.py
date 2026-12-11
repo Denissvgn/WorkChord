@@ -599,6 +599,7 @@ class AgentTeamCurrentMember(AgentTeamSetupModel):
     topology_key: str | None = Field(default=None, pattern=STABLE_KEY_PATTERN)
     object_revision: int = Field(ge=1)
     lifecycle_state: AgentTeamMemberLifecycle
+    declared: bool = True
     desired_spec: AgentTeamMemberSpec
 
 
@@ -631,6 +632,7 @@ class AgentTeamPlanAction(AgentTeamSetupModel):
         "unmanaged",
         "keep_extra_scopes",
         "revoke_extra_scopes",
+        "update_team_settings",
     ]
     actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
     target_actor_id: int | None = Field(default=None, ge=1)
@@ -866,7 +868,9 @@ def reconcile_agent_team_master(
         )
 
     for existing in sorted(current.members, key=lambda item: item.actor_key):
-        if existing.actor_key in desired_by_key:
+        if existing.actor_key in desired_by_key or (
+            existing.lifecycle_state == AgentTeamMemberLifecycle.DISABLED and not existing.declared
+        ):
             continue
         managed = existing.topology_key == desired.topology_key
         actions.append(
@@ -916,6 +920,28 @@ class AgentTeamManifestRequest(AgentTeamSetupModel):
     manifest: AgentTeamMaster
 
 
+class AgentTeamRolePackage(AgentTeamSkillPackage):
+    role: Literal["pm", "worker", "verifier"]
+
+
+class AgentTeamArchiveCleanup(AgentTeamSetupModel):
+    topology_revision: int = Field(ge=0)
+    actor_ids: tuple[int, ...]
+    manifest: dict[str, Any] | None
+    needs_replacement: bool
+
+
+class AgentTeamStartingPoints(AgentTeamSetupModel):
+    # Templates can describe missing server catalog entries. Stored manifests can
+    # contain an older role contract. Validate either through the setup workflow.
+    current: dict[str, Any] | None
+    template: dict[str, Any]
+    topology_revision: int = Field(ge=0)
+    role_packages: tuple[AgentTeamRolePackage, ...]
+    archive_cleanup: AgentTeamArchiveCleanup | None
+    reserved_actor_keys: tuple[str, ...]
+
+
 class AgentTeamValidateResponse(AgentTeamSetupModel):
     schema_version: Literal["agent-team-validation-v1"] = "agent-team-validation-v1"
     valid: bool
@@ -930,6 +956,7 @@ class AgentTeamValidateResponse(AgentTeamSetupModel):
 class AgentTeamPlanRequest(AgentTeamSetupModel):
     manifest: AgentTeamMaster
     expected_topology_revision: int = Field(ge=0)
+    review_team_settings: bool = Field(default=False, exclude_if=lambda value: not value)
     # The team the caller means to change, when it has one in mind. A draft that
     # names another topology is refused as an identity mismatch, not as a stale
     # revision: refreshing cannot fix it, only the draft's topology_key can.
@@ -947,11 +974,19 @@ class AgentTeamConnectPlanRequest(AgentTeamSetupModel):
     expected_topology_revision: int = Field(ge=0)
     member: AgentTeamMemberSpec
     additional_pm: bool = Field(default=False, exclude_if=lambda value: not value)
+    team_display_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @field_validator("team_display_name")
+    @classmethod
+    def validate_team_display_name(cls, value: str | None) -> str | None:
+        return validate_team_display_name(value) if value is not None else None
 
     @model_validator(mode="after")
     def validate_additional_pm(self):
         if self.additional_pm and self.member.role != "pm":
             raise ValueError("An additional PM must have the PM role")
+        if self.team_display_name is not None and self.expected_topology_revision != 0:
+            raise ValueError("Set the team name when creating a team")
         return self
 
 
@@ -965,6 +1000,34 @@ class AgentTeamConnectApplyRequest(AgentTeamConnectPlanRequest):
 class AgentTeamSetupTarget(AgentTeamSetupModel):
     topology_key: str
     topology_revision: int
+
+
+def validate_team_display_name(value: str) -> str:
+    name = value.strip()
+    if not name or len(name) > 255 or any(ord(char) < 32 or ord(char) == 127 for char in name):
+        raise ValueError("Enter a team name with 1 to 255 characters on one line")
+    return name
+
+
+class AgentTeamDirectoryEntry(AgentTeamSetupTarget):
+    display_name: str
+    name_revision: int
+
+
+class AgentTeamDirectoryMember(AgentTeamSetupModel):
+    actor_id: int
+    actor_key: str
+
+
+class AgentTeamDirectoryTeam(AgentTeamDirectoryEntry):
+    members: tuple[AgentTeamDirectoryMember, ...]
+
+
+class AgentTeamRename(AgentTeamSetupModel):
+    display_name: str
+    expected_name_revision: int = Field(ge=1)
+
+    _display_name = field_validator("display_name")(validate_team_display_name)
 
 
 class AgentTeamRemovalAgent(AgentTeamSetupModel):
@@ -985,10 +1048,17 @@ class AgentTeamRemovalConfirmation(AgentTeamSetupModel):
     revision: str = Field(pattern=SHA256_PATTERN)
 
 
+class AgentTeamWaitingRemovalPreview(AgentTeamSetupModel):
+    revision: str = Field(pattern=SHA256_PATTERN)
+    agent: AgentTeamRemovalAgent
+    blocker: Literal["connected", "primary_pm", "project_owner", "held_work", "minimum_workers"] | None = None
+
+
 class AgentTeamApplyRequest(AgentTeamSetupModel):
     manifest: AgentTeamMaster
     expected_topology_revision: int = Field(ge=0)
     plan_digest: str = Field(pattern=SHA256_PATTERN)
+    review_team_settings: bool = Field(default=False, exclude_if=lambda value: not value)
     approved_action_ids: tuple[str, ...] = Field(
         min_length=1,
         max_length=MAX_AGENT_TEAM_ACTIONS,

@@ -921,11 +921,21 @@ export interface AgentTeamConnectRequest {
     expected_topology_revision: number;
     member: AgentTeamMemberSpec;
     additional_pm?: boolean;
+    team_display_name?: string;
 }
 
 export interface AgentTeamSetupTarget {
     topology_key: string;
     topology_revision: number;
+    display_name?: string;
+    name_revision?: number;
+    members?: { actor_id: number; actor_key: string }[];
+}
+
+export interface AgentTeamWaitingRemovalPreview {
+    revision: string;
+    agent: { actor_id: number; actor_name: string; display_name: string };
+    blocker: 'connected' | 'primary_pm' | 'project_owner' | 'held_work' | 'minimum_workers' | null;
 }
 
 export interface AgentTeamRemovalPreview extends AgentTeamSetupTarget {
@@ -963,6 +973,8 @@ export interface AgentTeamStartingPoints {
         needs_replacement: boolean;
     } | null;
     reserved_actor_keys?: string[];
+    topology_revision?: number;
+    role_packages?: (AgentTeamSkillPackage & { role: AgentTeamRole })[];
 }
 
 export interface AgentTeamValidation {
