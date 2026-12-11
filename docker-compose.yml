@@ -3,6 +3,7 @@ name: workchord
 services:
   postgres:
     image: postgres:18.4-bookworm@sha256:1961f96e6029a02c3812d7cb329a3b03a3ac2bb067058dec17b0f5596aca9296
+    init: true
     environment:
       POSTGRES_DB: workchord
       POSTGRES_USER: postgres
@@ -24,6 +25,8 @@ services:
       - archive_command=mkdir -p /var/lib/postgresql/wal-archive && test ! -f /var/lib/postgresql/wal-archive/%f && cp %p /var/lib/postgresql/wal-archive/%f
       - -c
       - log_min_duration_statement=500ms
+      - -c
+      - "log_line_prefix=%m [%p] %a "
       - -c
       - shared_preload_libraries=pg_stat_statements
       - -c
@@ -47,7 +50,7 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d workchord"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "workchord"]
       interval: 2s
       timeout: 5s
       retries: 30
@@ -189,6 +192,7 @@ services:
       - DATABASE_POSTGRESQL_REQUIRED=true
       - STRICT_MUTATION_VERSIONS=${STRICT_MUTATION_VERSIONS:-false}
       - DATABASE_PROCESS_ROLE=delivery_worker
+      - DATABASE_APPLICATION_NAME=workchord-delivery-worker
       - DATABASE_POOL_SIZE=8
       - DATABASE_MAX_OVERFLOW=2
       - DEPLOYMENT_ENVIRONMENT=development

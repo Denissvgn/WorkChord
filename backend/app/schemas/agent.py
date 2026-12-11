@@ -1,7 +1,7 @@
 """Agent integration API schemas."""
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_serializer, model_validator
@@ -611,6 +611,61 @@ class AgentPipelineResponse(BaseModel):
     active_outside_run: list[TaskResponse]
     verification_required: list[TaskResponse]
     recovery_required: list[AgentPipelineRecoveryTask]
+
+
+AgentPipelineStage = Literal[
+    "needs_definition", "ready_to_assign", "assigned_waiting", "start_ready",
+    "executing", "active_outside_run", "verification_required", "recovery_required",
+]
+
+
+class AgentPipelinePageQuery(BaseModel):
+    """Column, scope and filters for a bounded Pipeline read."""
+
+    stage: AgentPipelineStage | None = None
+    limit: int = Field(default=30, ge=1, le=100)
+    cursor: str | None = Field(default=None, max_length=128)
+    project_id: int | None = Field(default=None, gt=0)
+    iteration_id: int | None = Field(default=None, gt=0)
+    backlog: bool = False
+    search: str = Field(default="", max_length=1024)
+    agent: str = Field(default="", max_length=255)
+    filter_project_id: int | None = Field(default=None, gt=0)
+    assignee_id: int | None = Field(default=None, ge=-1)
+    milestone_id: int | None = Field(default=None, gt=0)
+    priority: int | None = None
+    status: str | None = Field(default=None, max_length=30)
+    has_dependency: bool | None = None
+    is_overdue: bool | None = None
+    is_iteration_overflow: bool | None = None
+    is_blocked: bool | None = None
+    agent_ready: bool | None = None
+    needs_attention: bool | None = None
+    planning_issue: Literal[
+        "unassigned", "missing-effort", "any", "unscheduled", "at-risk", "agent-definition",
+    ] | None = None
+    start_date_from: date | None = None
+    start_date_to: date | None = None
+    end_date_from: date | None = None
+    end_date_to: date | None = None
+    label_slugs: list[str] = Field(default_factory=list, max_length=100)
+    label_group_keys: list[str] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_page_scope(self):
+        if self.backlog and self.iteration_id is not None:
+            raise ValueError("Choose either an iteration or the Backlog")
+        if self.cursor is not None and self.stage is None:
+            raise ValueError("Supply the stage when continuing a Pipeline page")
+        return self
+
+
+class AgentPipelinePage(BaseModel):
+    stage: AgentPipelineStage
+    items: list[AgentPipelineRecoveryTask]
+    next_cursor: str | None
+    counts: dict[AgentPipelineStage, int]
+    agents: list[str]
 
 
 class AgentRunDetailResponse(AgentRunResponse):

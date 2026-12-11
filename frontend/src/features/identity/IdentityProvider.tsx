@@ -39,6 +39,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     const [error, setError] = useState<string | null>(null);
     const [bannerHosts, setBannerHosts] = useState(0);
     const [credentialEpoch, setCredentialEpoch] = useState(0);
+    const expiryRefresh = useRef<Promise<unknown> | null>(null);
     const [verified, setVerified] = useState<{ resolved?: WorkspaceIdentity; lastAuthenticated: WorkspaceIdentity | null }>({ lastAuthenticated: null });
     const previous = useRef(sessionStorage.getItem('workchord-principal-scope'));
     const fetchIdentity = useCallback(async ({ signal }: { signal: AbortSignal }) => {
@@ -105,14 +106,17 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     }, [identity, queryClient, scope]);
     useEffect(() => {
         const handleExpiry = () => {
+            if (expiryRefresh.current || expiredSession) return;
             setExpired(true);
             setSessionIntegrity(null, identity?.principal?.kind === 'human' || Boolean(identity?.agent_admin_session));
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' && query.getObserversCount() === 0 });
-            void refreshIdentity();
+            expiryRefresh.current = refreshIdentity({ cancelRefetch: false }).finally(() => {
+                expiryRefresh.current = null;
+            });
         };
         window.addEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
         return () => window.removeEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
-    }, [queryClient, refreshIdentity, identity?.principal?.kind, identity?.agent_admin_session]);
+    }, [queryClient, refreshIdentity, identity?.principal?.kind, identity?.agent_admin_session, expiredSession]);
     const performSignOut = async () => {
         try {
             await identityService.logout();
@@ -139,17 +143,20 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
         return () => setBannerHosts(count => count - 1);
     }, []);
     const bannersClaimed = bannerHosts > 0;
-    const login = `/api/auth/login?return_to=${encodeURIComponent(location.pathname + location.search)}`;
+    const retrySignIn = location.pathname === '/sign-in/retry';
+    const returnTo = retrySignIn ? '/' : location.pathname + location.search;
+    const login = `/api/auth/login?return_to=${encodeURIComponent(returnTo)}`;
     const publicRoute = location.pathname === '/welcome' || location.pathname.startsWith('/plan/share/');
     const mayEnter = identity?.mode === 'trusted_local' || identity?.authenticated || expiredSession && lastAuthenticated !== null;
     // The second window of a confirmation sign-in lands here, says it is done and closes.
     if (location.pathname === ELEVATION_COMPLETE_PATH) return <ElevationComplete />;
-    if (!publicRoute && !mayEnter) {
+    if (retrySignIn || (!publicRoute && !mayEnter)) {
         return <main className="wc min-h-screen bg-surface-canvas px-6 py-16 text-content-primary">
             <section className="mx-auto max-w-lg space-y-5">
                 <h1 className="text-2xl font-semibold">{t('identity.signInTitle')}</h1>
                 {identityQuery.isPending ? <p role="status">{t('common.loading')}</p> : <>
-                    <p className="text-content-secondary">{t(identity?.configured ? 'identity.signInBody' : 'identity.setupRequired')}</p>
+                    <p className="text-content-secondary">{t(retrySignIn
+                        ? 'identity.signInExpired' : identity?.configured ? 'identity.signInBody' : 'identity.setupRequired')}</p>
                     {identityQuery.isError && <p role="alert">{getApiErrorMessage(identityQuery.error, t('identity.unavailable'))}</p>}
                     <div className="flex flex-wrap items-center gap-3">
                         {identity?.configured && <a className="inline-flex min-h-11 items-center gap-2 rounded-md bg-action px-4 py-2 font-medium text-content-inverse" href={login}>

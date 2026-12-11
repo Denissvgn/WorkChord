@@ -66,6 +66,7 @@ ADMIN_PATHS = (
     "/api/agent/team-setup/teams", "/api/agent/team-setup/teams/{topology_key}/removal",
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     "/api/agent/actors",
+    "/api/agent/pipeline/page",
     "/api/team-directory/agents/{actor_id}/deletion", "/api/team-directory/agents/{actor_id}/archive",
     "/api/team-directory/cleanup", "/api/team-directory/model-cleanup", "/api/team-directory/binding-cleanup",
     # Team member profiles: the profile, its merge, skills, availability, absences and capacity.

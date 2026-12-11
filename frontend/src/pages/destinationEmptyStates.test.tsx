@@ -137,6 +137,9 @@ const respond = (fullUrl: string) => {
         return { needs_definition: [], ready_to_assign: [], assigned_waiting: [], start_ready: [], executing: [],
             verification_required: [], recovery_required: [], ...scenario.pipeline };
     }
+    if (url === '/agent/pipeline/page') {
+        return { stage: 'needs_definition', items: [], counts: {}, agents: [], next_cursor: null };
+    }
     if (scenario.models && url === '/agent/capabilities') return { scopes: ['admin'] };
     if (scenario.models && url === '/agent/model-catalog') return scenario.models.catalog;
     if (scenario.models && url === '/agent/model-bindings') return scenario.models.bindings;

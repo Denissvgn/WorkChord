@@ -19,15 +19,39 @@ until bao status >/dev/null 2>&1; do
     sleep 1
 done
 
-bao secrets enable transit >/dev/null 2>&1 || true
-if ! bao read "transit/keys/$AUTONOMY_SIGNER_KEY" >/dev/null 2>&1; then
-    bao write "transit/keys/$AUTONOMY_SIGNER_KEY" \
+umask 077
+mkdir -p "$(dirname "$AUTONOMY_SIGNER_TOKEN_FILE")"
+exec 9>"$AUTONOMY_SIGNER_TOKEN_FILE.lock"
+flock -x 9
+
+transit_mount_type() {
+    mounts="$(bao secrets list)" || return 1
+    printf '%s\n' "$mounts" | awk '$1 == "transit/" {print $2}'
+}
+
+mount_type="$(transit_mount_type)"
+if [ -z "$mount_type" ]; then
+    bao secrets enable transit >/dev/null
+    mount_type="$(transit_mount_type)"
+fi
+if [ "$mount_type" != transit ]; then
+    echo "Expected a Transit secrets engine at transit/" >&2
+    exit 1
+fi
+
+signer_path="transit/keys/$AUTONOMY_SIGNER_KEY"
+if ! signer_key_response="$(bao read -format=json "$signer_path" 2>&1)"; then
+    if [ "$signer_key_response" != "No value found at $signer_path" ]; then
+        echo "Unable to read the OpenBao Transit signer key" >&2
+        exit 1
+    fi
+    bao write "$signer_path" \
         type=ed25519 \
         exportable=false \
         allow_plaintext_backup=false >/dev/null
+    signer_key_response="$(bao read -format=json "$signer_path")"
 fi
 
-signer_key_response="$(bao read -format=json "transit/keys/$AUTONOMY_SIGNER_KEY")"
 signer_public_key="$(
     printf '%s' "$signer_key_response" \
         | tr -d '\n' \
@@ -41,13 +65,7 @@ fi
 bao policy write workchord-server-acceptance \
     /opt/workchord/openbao-acceptance-policy.hcl >/dev/null
 
-if [ -s "$AUTONOMY_SIGNER_TOKEN_FILE" ]; then
-    previous_token="$(sed -n '1p' "$AUTONOMY_SIGNER_TOKEN_FILE")"
-    if [ -n "$previous_token" ]; then
-        bao token revoke "$previous_token" >/dev/null 2>&1 || true
-    fi
-fi
-
+# Previously issued tokens can finish an acceptance run within their short TTL.
 acceptance_token="$(
     bao token create \
         -orphan \
@@ -58,14 +76,18 @@ acceptance_token="$(
         -field=token
 )"
 
-umask 077
-mkdir -p "$(dirname "$AUTONOMY_SIGNER_TOKEN_FILE")"
-printf '%s\n' "$acceptance_token" >"$AUTONOMY_SIGNER_TOKEN_FILE"
-printf '%s\n' "$signer_public_key" >"$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_FILE"
-chmod 0444 "$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_FILE"
+publish_file() {
+    mkdir -p "$(dirname "$1")"
+    temporary="$(mktemp "$1.XXXXXX")"
+    if ! printf '%s\n' "$3" >"$temporary" ||
+        ! chmod "$2" "$temporary" || ! mv -f "$temporary" "$1"; then
+        rm -f "$temporary"
+        return 1
+    fi
+}
+
+publish_file "$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_FILE" 0444 "$signer_public_key"
 if [ -n "${AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_OUTPUT:-}" ]; then
-    mkdir -p "$(dirname "$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_OUTPUT")"
-    printf '%s\n' "$signer_public_key" \
-        >"$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_OUTPUT"
-    chmod 0444 "$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_OUTPUT"
+    publish_file "$AUTONOMY_TRUSTED_SIGNER_PUBLIC_KEY_OUTPUT" 0444 "$signer_public_key"
 fi
+publish_file "$AUTONOMY_SIGNER_TOKEN_FILE" 0600 "$acceptance_token"

@@ -1,10 +1,11 @@
 import { TaskAssigneeDisplay } from './TaskAssigneeDisplay';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { isGraphLimitError } from '../../utils/graphLimitError';
 import { Calendar, Folder } from 'lucide-react';
 import clsx from 'clsx';
 import type { Task } from '../../types/task';
-import type { AgentPipelineTask } from '../../types/agent';
+import { PIPELINE_COLUMNS } from '../../types/agent';
 import { priorityChipClassName } from '../ui/tone';
 import { AdminAccessGate } from '../settings/AdminAccessGate';
 import { QueryErrorState, QueryLoadingState, QueryStaleState } from '../feedback/QueryState';
@@ -13,12 +14,7 @@ import { Button } from '../common/Button';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import { firstRunPlanHref } from '../../features/firstRun/firstRunSteps';
 import { useScopeLink } from '../../features/scope/useScopeLink';
-import { usePipeline } from './usePipeline';
-import { taskMatchesFilters } from '../../utils/taskFilters';
-import { pipelineTasksInScope } from '../../features/overview/overviewSignals';
-import type { TaskFilters } from './TaskFiltersBar';
-import type { LabelGroup } from '../../types/label';
-import type { ScopeIteration, ScopeProject } from '../../features/scope/workScope';
+import type { usePipelineBoard } from './usePipelineBoard';
 
 /** Stages that wait on a planning decision rather than on an agent. */
 const HUMAN_GATED_STAGES: ReadonlySet<string> = new Set(['needs_definition', 'ready_to_assign', 'recovery_required']);
@@ -30,95 +26,37 @@ const STAGE_ACTION_KEYS: Partial<Record<string, string>> = {
     verification_required: 'agentPipeline.actions.review',
 };
 
-export function PipelineView({ query, project, iteration, search, agent, filters, labelGroups, onOpenTask, hasActiveFilters = false, onClearFilters }: {
-    query: ReturnType<typeof usePipeline>;
-    project: ScopeProject | undefined;
-    iteration: ScopeIteration | undefined;
-    search: string;
-    agent: string;
-    filters: TaskFilters;
-    labelGroups: LabelGroup[];
+export function PipelineView({ query, onOpenTask, hasActiveFilters = false, onClearFilters }: {
+    query: ReturnType<typeof usePipelineBoard>;
     onOpenTask: (task: Task) => void;
     hasActiveFilters?: boolean;
     onClearFilters?: () => void;
 }) {
     const scopeLink = useScopeLink();
     const { t } = useTranslation();
-    const [params, setParams] = useSearchParams();
-    const { pipeline, canRead, usableData, isPending, isError, error, refetch } = query;
-    const filterAndSegment = (tasks: AgentPipelineTask[]) => pipelineTasksInScope(tasks, project, iteration).filter(task => (
-        (!agent || task.claimed_by?.display_name === agent || task.assignee?.name === agent)
-        && (!search || `${task.title} ${task.description ?? ''}`.toLowerCase().includes(search.toLowerCase()))
-        && taskMatchesFilters(task, filters, labelGroups)
-    ));
-    const columns = [
-        {
-            id: 'needs_definition' as const,
-            title: t('agentPipeline.columns.needs_definition.title'),
-            tasks: filterAndSegment(pipeline.needs_definition),
-            description: t('agentPipeline.columns.needs_definition.description')
-        },
-        {
-            id: 'ready_to_assign' as const,
-            title: t('agentPipeline.columns.ready_to_assign.title'),
-            tasks: filterAndSegment(pipeline.ready_to_assign),
-            description: t('agentPipeline.columns.ready_to_assign.description')
-        },
-        {
-            id: 'assigned_waiting' as const,
-            title: t('agentPipeline.columns.assigned_waiting.title'),
-            tasks: filterAndSegment(pipeline.assigned_waiting),
-            description: t('agentPipeline.columns.assigned_waiting.description')
-        },
-        {
-            id: 'start_ready' as const,
-            title: t('agentPipeline.columns.start_ready.title'),
-            tasks: filterAndSegment(pipeline.start_ready),
-            description: t('agentPipeline.columns.start_ready.description')
-        },
-        {
-            id: 'executing' as const,
-            title: t('agentPipeline.columns.executing.title'),
-            tasks: filterAndSegment(pipeline.executing),
-            description: t('agentPipeline.columns.executing.description')
-        },
-        {
-            id: 'active_outside_run' as const,
-            title: t('agentPipeline.columns.active_outside_run.title'),
-            tasks: filterAndSegment(pipeline.active_outside_run ?? []),
-            description: t('agentPipeline.columns.active_outside_run.description')
-        },
-        {
-            id: 'verification_required' as const,
-            title: t('agentPipeline.columns.verification_required.title'),
-            tasks: filterAndSegment(pipeline.verification_required),
-            description: t('agentPipeline.columns.verification_required.description')
-        },
-        {
-            id: 'recovery_required' as const,
-            title: t('agentPipeline.columns.recovery_required.title'),
-            tasks: filterAndSegment(pipeline.recovery_required),
-            description: t('agentPipeline.columns.recovery_required.description')
-        }
-    ];
-    // The selected stage lives in the URL; by default the first stage that holds work.
-    const requestedStage = params.get('stage');
-    const activeStage = columns.find(column => column.id === requestedStage)
-        ?? columns.find(column => column.tasks.length > 0) ?? columns[0];
+    const [, setParams] = useSearchParams();
+    const { page, canRead, isPending, isError, isFetching, error, refresh } = query;
+    const columns = PIPELINE_COLUMNS.map(id => ({
+        id,
+        title: t(`agentPipeline.columns.${id}.title`),
+        description: t(`agentPipeline.columns.${id}.description`),
+        count: page?.counts[id] ?? 0,
+        tasks: page?.stage === id ? page.items : [],
+    }));
+    const activeStage = columns.find(column => column.id === page?.stage) ?? columns[0];
     const setStageParam = (stage: string) => setParams(previous => {
         const next = new URLSearchParams(previous);
         next.set('stage', stage);
         return next;
     }, { replace: true });
     const filteredTaskCount = columns.reduce(
-        (count, column) => count + column.tasks.length,
+        (count, column) => count + column.count,
         0,
     );
     // Nothing visible: the stage's list gives way to the empty state, with one action. Clear filters when filters hide
     // the work; otherwise (no agent work at all yet) the first-run step that brings work in. The stage strip stays.
-    const showEmpty = usableData && filteredTaskCount === 0;
-    const noAgentWork = Object.values(pipeline).every(tasks => tasks.length === 0);
-    const emptyState = noAgentWork || !hasActiveFilters || !onClearFilters ? (
+    const showEmpty = page && filteredTaskCount === 0;
+    const emptyState = !hasActiveFilters || !onClearFilters ? (
         <NextStepEmptyState
             title={t('agentPipeline.emptyTitle')}
             description={t('emptyStates.pipeline.body')}
@@ -133,11 +71,18 @@ export function PipelineView({ query, project, iteration, search, agent, filters
         />
     );
     if (!canRead) return <AdminAccessGate headingLevel={2} saveVariant="secondary" surface="pipeline"><span /></AdminAccessGate>;
-    if (isPending && !usableData) return <QueryLoadingState message={t('agentPipeline.loading')} />;
-    if (isError && !usableData) return <QueryErrorState error={error} message={t('agentPipeline.pipelineUnavailable')} onRetry={() => { void refetch(); }} />;
+    if (isGraphLimitError(error)) return (
+        <QueryErrorState
+            message={t('agentPipeline.collectionLimit')}
+            isRetrying={isFetching}
+            onRetry={() => { void refresh(); }}
+        />
+    );
+    if (isPending && !page) return <QueryLoadingState message={t('agentPipeline.loading')} />;
+    if (isError && !page) return <QueryErrorState error={error} message={t('agentPipeline.pipelineUnavailable')} onRetry={() => { void refresh(); }} />;
 
     return <div className="space-y-4" data-testid="pipeline-view">
-        {isError && usableData && <QueryStaleState message={t('agentPipeline.staleWarning')} onRetry={() => { void refetch(); }} />}
+        {isError && page && <QueryStaleState message={t('agentPipeline.staleWarning')} onRetry={() => { void refresh(); }} />}
         <p className="text-xs text-content-secondary" role="status">{t('agentPipeline.showingActiveTasks', { count: filteredTaskCount })}</p>
             {/* One strip, left to right: the stages a task moves through. */}
             <nav aria-label={t('agentPipeline.stagesLabel')} className="overflow-x-auto">
@@ -156,7 +101,7 @@ export function PipelineView({ query, project, iteration, search, agent, filters
                              variant="plain">
                                 <span className="flex w-full items-center justify-between gap-2">
                                     <span className="font-semibold text-content-primary">{column.title}</span>
-                                    <span className="tabular-nums text-content-secondary">{column.tasks.length}</span>
+                                    <span className="tabular-nums text-content-secondary">{column.count}</span>
                                 </span>
                                 {HUMAN_GATED_STAGES.has(column.id) && (
                                     <span className="rounded-full bg-feedback-warning-muted px-2 py-0.5 text-xs text-feedback-warning-foreground">{t('agentPipeline.needsDecision')}</span>
@@ -171,7 +116,7 @@ export function PipelineView({ query, project, iteration, search, agent, filters
             {showEmpty ? emptyState : (
             <section aria-labelledby="pipeline-stage-title" className="card card-pad space-y-3">
                 <div>
-                    <h2 id="pipeline-stage-title" className="text-base font-semibold">{t('agentPipeline.stageHeading', { stage: activeStage.title, count: activeStage.tasks.length })}</h2>
+                    <h2 id="pipeline-stage-title" className="text-base font-semibold">{t('agentPipeline.stageHeading', { stage: activeStage.title, count: activeStage.count })}</h2>
                     <p className="text-sm text-content-secondary">{activeStage.tasks.some(task => task.rework_handoff?.state === 'held')
                         ? t('agentPipeline.reworkRecoveryDescription') : activeStage.description}</p>
                     {HUMAN_GATED_STAGES.has(activeStage.id) && <p className="mt-1 text-sm text-feedback-warning-foreground">{t(`agentPipeline.decisionHelp.${activeStage.id}`)}</p>}
@@ -234,6 +179,20 @@ export function PipelineView({ query, project, iteration, search, agent, filters
                             );
                         })}
                     </ul>
+                )}
+                {(query.hasNextPage || query.hasLoadedAdditionalPages) && (
+                    <div className="flex flex-wrap gap-2">
+                        {query.hasNextPage && (
+                            <Button variant="secondary" size="sm" isLoading={query.isFetchingNextPage} disabled={isFetching}
+                                onClick={() => { void query.fetchNextPage(); }}>
+                                {t('agentPipeline.loadMore')}
+                            </Button>
+                        )}
+                        {query.hasLoadedAdditionalPages && (
+                            <Button variant="plain" size="sm" disabled={isFetching}
+                                onClick={() => { void refresh(); }}>{t('agentPipeline.refresh')}</Button>
+                        )}
+                    </div>
                 )}
             </section>
             )}

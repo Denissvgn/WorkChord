@@ -29,6 +29,17 @@ from tests.test_managed_authority import managed_store, client
 from tests.test_delivery_scenarios import delivery_store
 
 
+def test_callback_access_log_omits_state_and_code():
+    import logging
+
+    from app.main import redact_sign_in_access_log
+
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
+                               ("127.0.0.1:42", "GET", "/api/auth/callback?code=mock-code&state=mock-state", "1.1", 303), None)
+    assert redact_sign_in_access_log(record)
+    assert record.getMessage() == '127.0.0.1:42 - "GET /api/auth/callback HTTP/1.1" 303'
+
+
 async def test_oidc_code_flow_rotates_and_revokes_real_sessions(managed_store, monkeypatch):
     factory, _, _, _ = managed_store
     monkeypatch.setenv("OIDC_ISSUER_URL", "https://issuer.example")
@@ -78,6 +89,11 @@ async def test_oidc_code_flow_rotates_and_revokes_real_sessions(managed_store, m
             assert stored.session_token_hash != raw
         replay = await browser.get("/api/auth/callback", params={"code": "fixture-grant", "state": authorization["state"][0]})
         assert replay.status_code == 401
+        browser_replay = await browser.get("/api/auth/callback",
+            params={"code": "fixture-grant", "state": authorization["state"][0]}, headers={"Accept": "text/html"})
+        assert browser_replay.status_code == 303
+        assert browser_replay.headers["location"] == "/sign-in/retry"
+        assert browser_replay.headers["referrer-policy"] == "no-referrer"
         rotation = await browser.post("/api/session/rotate", headers={"X-CSRF-Token": me["csrf_token"], "Origin": "https://test"})
         assert rotation.status_code == 200, rotation.text
         async with client(**{"Authorization": "Bearer " + raw}) as old:

@@ -3,15 +3,14 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import type { GanttTask } from '../../types/gantt';
-import type { AgentPipeline } from '../../types/agent';
+import type { AgentPipelineColumn } from '../../types/agent';
 import { TaskRow } from './TaskRow';
 import { agentRowValues, useAgentRowFacts } from './useAgentRowFacts';
 import { TaskReadView } from './TaskReadView';
 import { KanbanCard } from './KanbanBoard/KanbanCard';
 import { GanttChart } from '../gantt/GanttChart';
 import { PipelineView } from './PipelineView';
-import type { usePipeline } from './usePipeline';
-import { defaultFilters } from '../../utils/taskFilterDefaults';
+import type { usePipelineBoard } from './usePipelineBoard';
 
 const services = vi.hoisted(() => ({ team: vi.fn(), detail: vi.fn(), task: vi.fn() }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: services.team } }));
@@ -27,6 +26,11 @@ vi.mock('@tanstack/react-virtual', () => ({ useVirtualizer: (options: { count: n
     getTotalSize: () => options.count * 50,
     getVirtualItems: () => options.horizontal ? [] : Array.from({ length: options.count }, (_, index) => ({ index, start: index * 50, size: 50 })),
 }) }));
+
+const pipelineQuery = (item: Task, stage: AgentPipelineColumn) => ({
+    page: { stage, items: [item], counts: { [stage]: 1 } },
+    canRead: true, isPending: false, isError: false,
+}) as ReturnType<typeof usePipelineBoard>;
 
 const base = {
     id: 101, title: 'Import holidays', version: 3, iteration_id: 2, project_id: 1, status: 'planned',
@@ -63,8 +67,6 @@ describe('assignee consistency across task views', () => {
         listOptions.splice(0, 1, { ...options[0], agentConnected: connected });
         const task: Task = { ...base, status, agent_working, claimed_by };
         services.task.mockResolvedValue(task);
-        const pipeline: AgentPipeline = { needs_definition: [], ready_to_assign: [], assigned_waiting: [], start_ready: [], executing: [], verification_required: [], recovery_required: [] };
-        pipeline.executing = [task];
         const gantt = { ...task, agent_readiness: undefined } as unknown as GanttTask;
         delete (gantt as unknown as Partial<Task>).agent_readiness;
         delete (gantt as unknown as Partial<Task>).agent_working;
@@ -73,7 +75,7 @@ describe('assignee consistency across task views', () => {
             <section aria-label="List"><ListRow task={task} /></section>
             <section aria-label="Board"><KanbanCard task={task} /></section>
             <section aria-label="Gantt"><GanttChart iterationId={2} startDate="2026-11-16" endDate="2026-11-30" tasks={[gantt]} weekends={[]} holidays={[]} memberVacations={{}} /></section>
-            <section aria-label="Pipeline"><PipelineView query={{ pipeline, usableData: pipeline, canRead: true, isPending: false, isError: false } as ReturnType<typeof usePipeline>} project={undefined} iteration={undefined} search="" agent="" filters={defaultFilters} labelGroups={[]} onOpenTask={vi.fn()} /></section>
+            <section aria-label="Pipeline"><PipelineView query={pipelineQuery(task, 'executing')} onOpenTask={vi.fn()} /></section>
             <section aria-label="Read view">{readView(task)}</section>
         </>, { initialEntries: ['/tasks?stage=executing'] });
         for (const name of ['List', 'Board', 'Gantt', 'Pipeline', 'Read view']) {
@@ -146,8 +148,7 @@ describe('assignee consistency across task views', () => {
         services.task.mockClear();
         services.task.mockResolvedValue({ ...base, agent_working: false });
         const card = { ...base, agent_working: null } as Task;
-        const pipeline: AgentPipeline = { needs_definition: [card], ready_to_assign: [], assigned_waiting: [], start_ready: [], executing: [], verification_required: [], recovery_required: [] };
-        renderWithProviders(<PipelineView query={{ pipeline, usableData: pipeline, canRead: true, isPending: false, isError: false } as ReturnType<typeof usePipeline>} project={undefined} iteration={undefined} search="" agent="" filters={defaultFilters} labelGroups={[]} onOpenTask={vi.fn()} />,
+        renderWithProviders(<PipelineView query={pipelineQuery(card, 'needs_definition')} onOpenTask={vi.fn()} />,
             { initialEntries: ['/tasks?layout=pipeline&stage=needs_definition'] });
         await waitFor(() => expect(document.querySelector('[data-agent-dispatch]')).toHaveTextContent('Not sent to the agent yet'));
         expect(services.task).toHaveBeenCalledWith(101);

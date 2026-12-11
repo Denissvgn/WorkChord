@@ -8,6 +8,7 @@ import json
 import logging
 from datetime import date, datetime, timedelta
 from enum import Enum
+from time import monotonic
 from typing import Any, Optional, Sequence
 from uuid import uuid4
 
@@ -735,7 +736,14 @@ class OutboundWebhookService:
         finally:
             delivery.lease_token = None
             delivery.lease_expires_at = None
+        outcome = {
+            OutboundWebhookDeliveryStatus.DELIVERED.value: "delivered",
+            OutboundWebhookDeliveryStatus.PENDING.value: "retry",
+            OutboundWebhookDeliveryStatus.FAILED.value: "terminal",
+        }[delivery.status]
         await commit_or_flush(self.db)
+        metrics.increment("workchord_delivery_attempts_total", labels={"outcome": outcome})
+        logger.info("Outbound delivery outcome", extra={"outcome": outcome})
 
     def _claim_conditions(
         self,
@@ -1038,16 +1046,22 @@ async def run_due_outbound_delivery_jobs(
     *,
     limit: int = 50,
     worker_id: Optional[str] = None,
+    report_status: bool = False,
 ) -> int:
     """Callable one-shot entry point for embedded or external workers."""
     from app.database import async_session_maker
 
     require_background_writes_enabled("outbound delivery worker")
     async with async_session_maker() as db:
-        return await OutboundWebhookService(db).run_due_jobs(
+        processed = await OutboundWebhookService(db).run_due_jobs(
             limit=limit,
             worker_id=worker_id,
         )
+        if report_status:
+            from app.observability import delivery_queue_snapshot
+
+            logger.info("Delivery queue polled", extra=await delivery_queue_snapshot(db))
+        return processed
 
 
 async def outbound_delivery_worker_loop(
@@ -1059,10 +1073,14 @@ async def outbound_delivery_worker_loop(
     """Poll durable outbound jobs until application shutdown."""
     require_background_writes_enabled("outbound delivery worker")
     activity.worker_started()
+    next_report = 0.0
     try:
         while not stop_event.is_set():
             try:
-                await run_due_outbound_delivery_jobs(limit=batch_size)
+                report_status = monotonic() >= next_report
+                await run_due_outbound_delivery_jobs(limit=batch_size, report_status=report_status)
+                if report_status:
+                    next_report = monotonic() + 60
             except Exception:
                 # The process boundary stays alive after a transient database error;
                 # claimed rows become available when their leases expire.
