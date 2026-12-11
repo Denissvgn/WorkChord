@@ -26,6 +26,8 @@ import type {
     AgentTeamApplyResponse,
     AgentTeamMaster,
     AgentTeamPlan,
+    AgentTeamRemovalPreview,
+    AgentTeamSetupTarget,
     AgentTeamStatus,
     AgentTeamValidation,
     ModelAwareAgentTaskAssignmentCreate,
@@ -157,9 +159,29 @@ export const agentService = {
     },
 
     /** The applied manifest and a catalog-filled template to start editing from. */
-    async getAgentTeamStartingPoints(): Promise<{ current: AgentTeamMaster | null; template: AgentTeamMaster }> {
-        const response = await api.get<{ current: AgentTeamMaster | null; template: AgentTeamMaster }>('/agent/team-setup/starting-points', keyGatedRead);
+    async getAgentTeamStartingPoints(topologyKey?: string): Promise<{ current: AgentTeamMaster | null; template: AgentTeamMaster }> {
+        const response = await api.get<{ current: AgentTeamMaster | null; template: AgentTeamMaster }>('/agent/team-setup/starting-points', {
+            ...keyGatedRead,
+            params: topologyKey ? { topology_key: topologyKey } : undefined,
+        });
         return response.data;
+    },
+
+    async getAgentTeamSetupTargets(): Promise<AgentTeamSetupTarget[]> {
+        const response = await api.get<AgentTeamSetupTarget[]>('/agent/team-setup/teams', keyGatedRead);
+        return response.data;
+    },
+
+    async previewAgentTeamRemoval(topologyKey: string): Promise<AgentTeamRemovalPreview> {
+        const response = await api.get<AgentTeamRemovalPreview>(
+            `/agent/team-setup/teams/${encodeURIComponent(topologyKey)}/removal`,
+            keyGatedRead,
+        );
+        return response.data;
+    },
+
+    async removeAgentTeam(topologyKey: string, revision: string): Promise<void> {
+        await api.post(`/agent/team-setup/teams/${encodeURIComponent(topologyKey)}/removal`, { revision });
     },
 
     async getActorRoster(includeDisabled = false, directoryOnly = false): Promise<AgentActorRosterItem[]> {

@@ -28,7 +28,7 @@ from app.schemas.supplier_quota import (
     SupplierCorrectionCreate,
     SupplierQuotaMeasurement,
 )
-from app.services import supplier_quota_service
+from app.services import supplier_quota_service, supplier_run_service
 from app.services.agent_service import hash_api_key
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, month_bounds
 from app.services.upgrade_service import alembic_config
@@ -49,7 +49,8 @@ CATALOG_KEY = "anthropic.claude-opus-5-5.high"
 @pytest.fixture
 def clock(monkeypatch):
     state = {"now": NOW}
-    monkeypatch.setattr(supplier_quota_service, "utc_now", lambda: state["now"])
+    for service in (supplier_quota_service, supplier_run_service):
+        monkeypatch.setattr(service, "utc_now", lambda: state["now"])
 
     def move(**delta):
         state["now"] = state["now"] + timedelta(**delta)

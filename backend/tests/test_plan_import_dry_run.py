@@ -416,15 +416,14 @@ async def test_a_dry_run_over_its_budget_is_refused_and_rolled_back(managed_stor
         else:
             await asyncio.sleep(3)
         return result
-    monkeypatch.setattr(export, "_process_import", slow)
-    monkeypatch.setattr(import_review_service, "DRY_RUN_BUDGET_SECONDS", 0.5)
-
-    refused = await dry_run(PM_KEY, path, data)
+    with monkeypatch.context() as forced_timeout:
+        forced_timeout.setattr(export, "_process_import", slow)
+        forced_timeout.setattr(import_review_service, "DRY_RUN_BUDGET_SECONDS", 0.5)
+        refused = await dry_run(PM_KEY, path, data)
 
     assert refused.status_code == 409, refused.text
     assert refused.json()["detail"]["code"] == "import_dry_run_too_slow"
     assert await persisted(factory) == before
-    monkeypatch.setattr(export, "_process_import", original)
     again = await dry_run(PM_KEY, path, data)
     assert again.status_code == 200, again.text
     assert await persisted(factory) == before

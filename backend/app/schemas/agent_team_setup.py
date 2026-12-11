@@ -928,6 +928,29 @@ class AgentTeamPlanRequest(AgentTeamSetupModel):
     )
 
 
+class AgentTeamSetupTarget(AgentTeamSetupModel):
+    topology_key: str
+    topology_revision: int
+
+
+class AgentTeamRemovalAgent(AgentTeamSetupModel):
+    actor_id: int
+    actor_name: str
+    display_name: str
+
+
+class AgentTeamRemovalPreview(AgentTeamSetupTarget):
+    revision: str = Field(pattern=SHA256_PATTERN)
+    agents: tuple[AgentTeamRemovalAgent, ...]
+    assignments: int
+    runs: int
+    claims: int
+
+
+class AgentTeamRemovalConfirmation(AgentTeamSetupModel):
+    revision: str = Field(pattern=SHA256_PATTERN)
+
+
 class AgentTeamApplyRequest(AgentTeamSetupModel):
     manifest: AgentTeamMaster
     expected_topology_revision: int = Field(ge=0)

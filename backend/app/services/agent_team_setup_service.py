@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.agent_team_credentials import CredentialDeliveryError, AgentTeamCredentialSink, FilesystemAgentTeamCredentialSink
 
-from app.commands import commit_or_flush
+from app.commands import atomic_command, commit_or_flush, current_command, lock_planning
 
 import hashlib
 import json
@@ -42,6 +42,7 @@ from app.models.agent import (
 )
 from app.models.identity import CommandAudit
 from app.models.team_member import TeamMemberProfile
+from app.schemas.agent import AgentActorUpdate
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
 from app.services.agent_skill_bundle_service import (
     AgentSkillBundleService,
@@ -68,6 +69,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamPlanWarning,
     AgentTeamReconciliationClass,
     AgentTeamReconciliationPlan,
+    AgentTeamRemovalAgent,
+    AgentTeamRemovalPreview,
     AgentTeamRuntimeAcknowledgement,
     AgentTeamRuntimeAcknowledgementResponse,
     AgentTeamRuntimeHandoff,
@@ -79,6 +82,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamSetupReportCounts,
     AgentTeamSetupReportEvidence,
     AgentTeamSetupStep,
+    AgentTeamSetupTarget,
     AgentTeamSkillPackage,
     AgentTeamStatusResponse,
     AgentTeamTopologyMemberRead,
@@ -90,6 +94,7 @@ from app.schemas.agent_team_setup import (
     parse_agent_team_master,
     reconcile_agent_team_master,
 )
+from app.utils.not_found import NotFoundError
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.services.agent_profile_catalog_service import (
     ALL_PROFILE_PRESETS,
@@ -120,6 +125,9 @@ from app.utils.time import as_utc, utc_now
 EXTRA_SCOPES_KEPT_ACTION = "agent_extra_scopes_kept"
 EXTRA_SCOPES_REVOKED_ACTION = "agent_extra_scopes_revoked"
 EXTRA_SCOPE_OPERATIONS = frozenset({"keep_extra_scopes", "revoke_extra_scopes"})
+TEAM_REMOVED_EVENT = "agent.team_removed"
+TEAM_REMOVED_CODE = "agent_team_removed"
+TEAM_ACK_ARCHIVED_EVENT = "agent.team_runtime_acknowledgement_archived"
 
 
 def is_privileged_scope(scope: str) -> bool:
@@ -1410,9 +1418,23 @@ class AgentTeamSetupService:
             core["warnings"] = [
                 item.model_dump(mode="json") for item in warnings
             ]
+        # A reviewed plan expires when its team is removed, even if a replacement
+        # later has the same key and revision. Keep existing digests for other teams.
+        last_removal = await self._latest_removal_event_id(manifest.topology_key)
         return AgentTeamReconciliationPlan(
             **core,
-            plan_digest=_digest(core),
+            plan_digest=_digest({**core, "last_removal": last_removal} if last_removal is not None else core),
+        )
+
+    async def _latest_removal_event_id(self, topology_key: str) -> int | None:
+        return await self.db.scalar(
+            select(func.max(TaskEvent.id)).where(
+                TaskEvent.event_type == TEAM_REMOVED_EVENT,
+                TaskEvent.actor_type == "operator",
+                TaskEvent.actor_id.is_(None),
+                TaskEvent.task_id.is_(None),
+                TaskEvent.correlation_id == f"agent-team-removal:{topology_key}",
+            )
         )
 
     async def _find_apply_run(
@@ -1478,6 +1500,10 @@ class AgentTeamSetupService:
                 "Idempotency key was already used for another setup request",
             )
         if run.response_payload is None:
+            if run.status == "blocked" and TEAM_REMOVED_CODE in _json_loads(run.blocker_codes, []):
+                raise AgentTeamSetupConflictError(
+                    TEAM_REMOVED_CODE, "This setup attempt belongs to a removed team. Review changes again."
+                )
             return None
         response = AgentTeamApplyResponse.model_validate_json(
             run.response_payload
@@ -3375,6 +3401,9 @@ class AgentTeamSetupService:
         )
         assert idempotency_key is not None
         manifest = parse_agent_team_master(request.manifest)
+        if current_command(self.db) is not None:
+            # Hold the same team row as removal until the command commits.
+            await self._topology(manifest.topology_key, for_update=True)
         principal_key = self._principal_key(actor)
         request_digest = self._apply_request_digest(request, command)
         existing_run = await self._find_apply_run(
@@ -3579,12 +3608,6 @@ class AgentTeamSetupService:
         )
         resulting_revision = request.expected_topology_revision
         if topology is not None:
-            if (
-                mutated
-                and request.expected_topology_revision > 0
-                and topology.revision == request.expected_topology_revision
-            ):
-                topology.revision += 1
             # A partial apply must publish the effective state, not the full
             # proposal. Keep old member specs for unapproved/blocked actions;
             # otherwise status and handoffs would advertise pins that were
@@ -3705,10 +3728,17 @@ class AgentTeamSetupService:
                     for record in effective_records:
                         record.runtime_acknowledgement_digest = None
                         record.runtime_acknowledgement_payload = None
-            topology.manifest_digest = effective_manifest.digest()
-            topology.manifest_payload = _canonical_json(
+            effective_json = _canonical_json(
                 effective_manifest.model_dump(mode="json")
             )
+            if (
+                (mutated or topology.manifest_payload != effective_json)
+                and request.expected_topology_revision > 0
+                and topology.revision == request.expected_topology_revision
+            ):
+                topology.revision += 1
+            topology.manifest_digest = effective_manifest.digest()
+            topology.manifest_payload = effective_json
             resulting_revision = topology.revision
             await self._refresh_handoffs(topology, effective_manifest)
             status = await self._status_for_topology(
@@ -3871,7 +3901,148 @@ class AgentTeamSetupService:
             ),
         )
 
-    async def starting_points(self, actor: AgentActor, *, server_url: str) -> dict[str, Any]:
+    async def list_setup_targets(self) -> list[AgentTeamSetupTarget]:
+        """List team identities without reading configuration or runtime readiness."""
+        rows = await self.db.execute(
+            select(AgentTeamTopology.topology_key, AgentTeamTopology.revision).order_by(AgentTeamTopology.id)
+        )
+        return [AgentTeamSetupTarget(topology_key=key, topology_revision=revision) for key, revision in rows]
+
+    async def _observe_removal(
+        self, topology: AgentTeamTopology, *, lock_members: bool,
+    ) -> tuple[AgentTeamRemovalPreview, list[tuple[AgentTeamTopologyMember, AgentActor | None]]]:
+        from app.services.agent_work_service import AgentWorkService
+
+        query = (
+            select(AgentTeamTopologyMember, AgentActor)
+            .outerjoin(AgentActor, AgentActor.id == AgentTeamTopologyMember.actor_id)
+            .where(AgentTeamTopologyMember.topology_id == topology.id)
+            .order_by(AgentTeamTopologyMember.id)
+        )
+        if lock_members:
+            query = query.with_for_update(of=AgentTeamTopologyMember)
+        members = list((await self.db.execute(query)).tuples())
+        work = AgentWorkService(self.db)
+        agents = []
+        assignments = runs = claims = 0
+        evidence = []
+        for member, actor in members:
+            evidence.append((member.id, member.actor_key, member.object_revision, member.actor_id))
+            if actor is None:
+                continue
+            held = await work.held_work(actor.id)
+            evidence.append((actor.id, actor.queue_revision, actor.enabled, actor.lifecycle_state,
+                             actor.name, actor.display_name, held))
+            agents.append(AgentTeamRemovalAgent(actor_id=actor.id, actor_name=actor.name, display_name=actor.display_name))
+            assignments += len(held["assignment_ids"])
+            runs += len(held["running_run_ids"])
+            claims += len(held["claimed_task_ids"])
+        # This data may be corrupt or contain a legacy secret. Only hash it,
+        # without running the portability checks that reject a broken manifest.
+        observed = [
+            topology.id, topology.topology_key, topology.created_at.isoformat(),
+            topology.revision, topology.manifest_payload,
+            await self._latest_removal_event_id(topology.topology_key),
+            evidence,
+        ]
+        revision = hashlib.sha256(
+            json.dumps(observed, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        return AgentTeamRemovalPreview(
+            topology_key=topology.topology_key, topology_revision=topology.revision, revision=revision,
+            agents=tuple(agents), assignments=assignments, runs=runs, claims=claims,
+        ), members
+
+    async def preview_removal(self, topology_key: str) -> AgentTeamRemovalPreview:
+        topology = await self._topology(topology_key)
+        if topology is None:
+            raise NotFoundError("Agent team not found")
+        preview, _ = await self._observe_removal(topology, lock_members=False)
+        return preview
+
+    async def _archive_removal_acknowledgement(
+        self, topology: AgentTeamTopology, member: AgentTeamTopologyMember,
+    ) -> None:
+        acknowledgement = _json_loads(member.runtime_acknowledgement_payload, None)
+        if not isinstance(acknowledgement, dict):
+            return
+        try:
+            digest = _digest(acknowledgement)
+            if digest != member.runtime_acknowledgement_digest:
+                return
+            await self._stage_event(
+                event_type=TEAM_ACK_ARCHIVED_EVENT,
+                actor_id=None,
+                correlation_id=f"agent-team-removal:{topology.topology_key}",
+                idempotency_key=None,
+                payload={"actor_id": member.actor_id, "digest": digest, "acknowledgement": acknowledgement},
+            )
+        except ValueError:
+            # Unusable evidence must not prevent removing the team.
+            return
+
+    @atomic_command
+    async def remove_team(self, operator: AgentActor, topology_key: str, revision: str) -> None:
+        """Release held work and remove exactly one team's configuration and mappings."""
+        from app.services.agent_work_service import AgentWorkService
+
+        self._require_operator(operator)
+        # Task commands take the planning reservation before locking tasks and actors.
+        await lock_planning(self.db, observe_only=True)
+        topology = await self._topology(topology_key, for_update=True)
+        if topology is None:
+            return  # A retry after a committed removal is safe.
+        preview, members = await self._observe_removal(topology, lock_members=True)
+        if not secrets.compare_digest(preview.revision, revision):
+            raise AgentTeamSetupConflictError(
+                "agent_team_removal_stale", "The team or its held work changed. Review removal again."
+            )
+        work = AgentWorkService(self.db)
+        for member, actor in members:
+            if actor is not None:
+                await self._archive_removal_acknowledgement(topology, member)
+                await work.update_actor(
+                    operator, actor.id, AgentActorUpdate(enabled=False), drain_held_work=True,
+                    preserve_other_work=True,
+                    expected_queue_revision=actor.queue_revision, reason=f"Operator removed agent team {topology_key}",
+                )
+                actor.api_key_hash = hash_api_key(secrets.token_urlsafe(32))
+            await self.db.delete(member)
+
+        mappings = await self.db.scalars(
+            select(AgentTeamManagedObject).where(AgentTeamManagedObject.topology_id == topology.id)
+        )
+        for mapping in mappings:
+            await self.db.delete(mapping)
+        # Preserve apply receipts. A previously interrupted request must not resume
+        # against a replacement (completed requests still replay their receipts).
+        unfinished = await self.db.scalars(
+            select(AgentTeamApplyRun).where(
+                AgentTeamApplyRun.topology_key == topology_key,
+                AgentTeamApplyRun.response_payload.is_(None),
+                or_(AgentTeamApplyRun.topology_id == topology.id, AgentTeamApplyRun.topology_id.is_(None)),
+            )
+        )
+        for run in unfinished:
+            run.status = "blocked"
+            run.blocker_codes = _canonical_json([TEAM_REMOVED_CODE])
+        await self.db.flush()
+        await self.db.delete(topology)
+        await self._stage_event(
+            event_type=TEAM_REMOVED_EVENT, actor_id=None,
+            correlation_id=f"agent-team-removal:{topology_key}", idempotency_key=None,
+            payload={
+                "topology_key": topology_key,
+                "topology_id": topology.id,
+                "topology_revision": topology.revision,
+                "actor_ids": [agent.actor_id for agent in preview.agents],
+                "assignments": preview.assignments, "runs": preview.runs, "claims": preview.claims,
+            },
+        )
+
+    async def starting_points(
+        self, actor: AgentActor, *, server_url: str, topology_key: str | None = None,
+    ) -> dict[str, Any]:
         """Two places to start editing: the applied manifest, and a template.
 
         The template is filled from this server's own catalogs (the latest role
@@ -3880,8 +4051,13 @@ class AgentTeamSetupService:
         On a configured team the template names that team's topology, so its dry
         run previews changes to the team instead of a second, unrelated topology.
         """
-        topology, _ = await self._select_status_topology(actor, None)
-        current = json.loads(topology.manifest_payload) if topology is not None else None
+        topology, _ = await self._select_status_topology(actor, topology_key)
+        current: AgentTeamMaster | None = None
+        if topology is not None:
+            try:
+                current = load_stored_agent_team_master(topology.manifest_payload)
+            except ValueError:
+                pass  # The template and removal are available with an unreadable stored configuration.
         latest: dict[str, Any] = {}
         for entry in self._skill_catalog().skills:
             version = tuple(int(part) for part in entry.version.split("."))
@@ -3894,29 +4070,73 @@ class AgentTeamSetupService:
             return {"name": entry.name, "version": entry.version, "sha256": entry.archives[0].sha256 if entry.archives else ""}
         enabled_model = await self.db.scalar(
             select(AgentModelCatalogEntry.key).where(AgentModelCatalogEntry.enabled.is_(True)).order_by(AgentModelCatalogEntry.key).limit(1))
-        sink = "agent-team-secure-sink"
-        def member(role: str, key: str, display: str, profile: str, modes: list[str], preset: str, binding: str, skill: str) -> dict[str, Any]:
+        sink = self.credential_sink.reference or "agent-team-secure-sink"
+        # Fresh references avoid colliding with other teams or removed actors.
+        namespace = f"team-{secrets.token_hex(8)}"
+
+        def member(
+            role: str,
+            key: str,
+            display: str,
+            profile: str,
+            modes: list[str],
+            preset: str,
+            binding: str,
+            skill: str,
+            *,
+            existing: AgentTeamMemberSpec | None,
+        ) -> dict[str, Any]:
             model = enabled_model or binding
-            return {"actor_key": key, "actor_name": f"workchord-{key}", "assignment_modes": modes, "credential_ref": f"{sink}/{key}",
-                    "default_model_binding_key": model, "display_name": display, "model_binding_keys": [model],
-                    "profile_key": profile, "role": role, "runtime_ref": f"runtime://{key}", "scope_preset": preset,
-                    "skill_package": package(role, skill)}
+            identity = f"{namespace}-{key}"
+            actor_key = key if topology is None else identity
+            actor_name = identity
+            runtime_ref = f"runtime://{identity}"
+            credential_ref = f"{sink}/{identity}"
+            if existing is not None:
+                # Keep the saved identity so reconciliation updates the member in place.
+                actor_key = existing.actor_key
+                actor_name = existing.actor_name
+                runtime_ref = existing.runtime_ref
+                if existing.credential_ref == sink or existing.credential_ref.startswith(f"{sink}/"):
+                    credential_ref = existing.credential_ref
+            return {
+                "actor_key": actor_key,
+                "actor_name": actor_name,
+                "assignment_modes": modes,
+                "credential_ref": credential_ref,
+                "default_model_binding_key": model,
+                "display_name": display,
+                "model_binding_keys": [model],
+                "profile_key": profile,
+                "role": role,
+                "runtime_ref": runtime_ref,
+                "scope_preset": preset,
+                "skill_package": package(role, skill),
+            }
+
         template = {
             "schema_version": AGENT_TEAM_MASTER_FEATURE,
-            "topology_key": topology.topology_key if topology is not None else "default-agent-team",
+            "topology_key": topology.topology_key if topology is not None else topology_key or "default-agent-team",
             "server_url": server_url,
             "credential_sink_ref": sink,
             "required_server_features": sorted({"actor-roster-v1", AGENT_TEAM_MASTER_FEATURE, MODEL_AWARE_ROUTING_FEATURE}),
             "readiness_policy": {"maximum_runtime_staleness_seconds": 300, "minimum_execution_workers": 1,
                                  "require_independent_verifier_when_assessed": True},
-            "controller": member("pm", "primary-pm", "Primary Planning Controller", "pm-planning-agent", ["ownership"], "pm-v1",
-                                 "planning-default", "workchord-pm"),
-            "workers": [member("worker", "backend-worker", "Backend Implementation Runtime", "backend-implementation-agent",
-                               ["execution"], "worker-v1", "implementation-default", "workchord-worker")],
-            "verifiers": [member("verifier", "independent-verifier", "Independent Verification Runtime", "qa-verification-agent",
-                                 ["verification"], "verifier-v1", "verification-default", "workchord-reviewer")],
+            "controller": member(
+                "pm", "primary-pm", "Primary PM", "pm-planning-agent", ["ownership"], "pm-v1",
+                "planning-default", "workchord-pm", existing=current.controller if current else None,
+            ),
+            "workers": [member(
+                "worker", "worker", "Worker", "general-purpose-worker", ["execution"], "worker-v1",
+                "implementation-default", "workchord-worker", existing=current.workers[0] if current else None,
+            )],
+            "verifiers": [member(
+                "verifier", "independent-verifier", "Independent Reviewer", "qa-verification-agent", ["verification"],
+                "verifier-v1", "verification-default", "workchord-reviewer",
+                existing=current.verifiers[0] if current and current.verifiers else None,
+            )],
         }
-        return {"current": current, "template": template}
+        return {"current": current.model_dump(mode="json") if current else None, "template": template}
 
     async def status(
         self,
@@ -4772,6 +4992,17 @@ class AgentTeamSetupService:
         actor: AgentActor,
         acknowledgement: AgentTeamRuntimeAcknowledgement,
     ) -> AgentTeamRuntimeAcknowledgementResponse:
+        # Acquire the team before its member, in the same order as setup and removal.
+        bound_topology = await self.db.scalar(
+            select(AgentTeamTopology.id)
+            .join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id)
+            .where(AgentTeamTopologyMember.actor_id == actor.id)
+            .with_for_update(of=AgentTeamTopology)
+        )
+        if bound_topology is None:
+            raise AgentPermissionError(
+                "Onboarding identity is not bound to an agent-team topology"
+            )
         result = await self.db.execute(
             select(AgentTeamTopologyMember)
             .options(

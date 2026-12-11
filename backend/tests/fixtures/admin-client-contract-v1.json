@@ -1196,6 +1196,96 @@
         "type": "object",
         "x-secret-free": true
       },
+      "AgentTeamRemovalAgent": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_id",
+          "actor_name",
+          "display_name"
+        ],
+        "title": "AgentTeamRemovalAgent",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRemovalConfirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "AgentTeamRemovalConfirmation",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamRemovalPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "agents": {
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamRemovalAgent"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "assignments": {
+            "title": "Assignments",
+            "type": "integer"
+          },
+          "claims": {
+            "title": "Claims",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Revision",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "topology_key": {
+            "title": "Topology Key",
+            "type": "string"
+          },
+          "topology_revision": {
+            "title": "Topology Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topology_key",
+          "topology_revision",
+          "revision",
+          "agents",
+          "assignments",
+          "runs",
+          "claims"
+        ],
+        "title": "AgentTeamRemovalPreview",
+        "type": "object",
+        "x-secret-free": true
+      },
       "AgentTeamRuntimeHandoff": {
         "additionalProperties": false,
         "properties": {
@@ -1586,6 +1676,26 @@
           "state"
         ],
         "title": "AgentTeamSetupStep",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamSetupTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "topology_key": {
+            "title": "Topology Key",
+            "type": "string"
+          },
+          "topology_revision": {
+            "title": "Topology Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topology_key",
+          "topology_revision"
+        ],
+        "title": "AgentTeamSetupTarget",
         "type": "object",
         "x-secret-free": true
       },
@@ -7117,6 +7227,23 @@
         "operationId": "get_agent_team_starting_points_api_agent_team_setup_starting_points_get",
         "parameters": [
           {
+            "in": "query",
+            "name": "topology_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topology Key"
+            }
+          },
+          {
             "in": "header",
             "name": "X-Agent-API-Key",
             "required": false,
@@ -7252,6 +7379,119 @@
           }
         },
         "summary": "Get Agent Team Setup Status",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/teams": {
+      "get": {
+        "description": "Find saved teams even when readiness cannot be read.",
+        "operationId": "list_agent_team_setup_targets_api_agent_team_setup_teams_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentTeamSetupTarget"
+                  },
+                  "title": "Response List Agent Team Setup Targets Api Agent Team Setup Teams Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Agent Team Setup Targets",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/teams/{topology_key}/removal": {
+      "get": {
+        "description": "Preview removal using the stored team and its actual membership.",
+        "operationId": "preview_agent_team_removal_api_agent_team_setup_teams__topology_key__removal_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_key",
+            "required": true,
+            "schema": {
+              "title": "Topology Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamRemovalPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Agent Team Removal",
+        "tags": [
+          "Agent"
+        ]
+      },
+      "post": {
+        "description": "Remove only the reviewed team and release work held by its actors.",
+        "operationId": "remove_agent_team_api_agent_team_setup_teams__topology_key__removal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_key",
+            "required": true,
+            "schema": {
+              "title": "Topology Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamRemovalConfirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Agent Team",
         "tags": [
           "Agent"
         ]

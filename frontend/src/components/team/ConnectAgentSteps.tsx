@@ -13,6 +13,7 @@ import {
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
+import { normalizeApiError } from '../../utils/apiError';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
@@ -316,6 +317,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const loadReasons = [status, points, catalog].map(query => (query.isError ? serverReason(query.error) : null))
         .filter((reason): reason is NonNullable<typeof reason> => Boolean(reason && (reason.message || reason.code)))
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
+    const invalidTeam = normalizeApiError(status.error, '').code === 'agent_team_stored_manifest_invalid';
     const scopedProfile = profileId === undefined ? undefined : profiles.data?.find(item => item.id === profileId);
     const compatible = scopedProfile?.automation_enabled && scopedProfile.profile_kind !== 'human';
     const available = hasAdminAccess && status.data?.can_mutate && points.data && catalog.data;
@@ -414,22 +416,23 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
 
     return <SharedUnlockContext.Provider value={{ noteId: 'connect-unlock-note' }}>
         <div className="space-y-6">
-            <div className="flex items-start justify-between gap-4">
+            {(!advanced || !hasAdminAccess) && <div className="flex items-start justify-between gap-4">
                 <div>
                     {/* A resumed handoff is headed by its own step heading, which names the agent, so the page title is not repeated above it. */}
-                    {showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
-                    <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
+                    {!advanced && showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
+                    {!advanced && !invalidTeam && <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>}
                 </div>
-                {hasAdminAccess && (status.isError || status.data?.can_mutate === false) && (
+                {((advanced && !hasAdminAccess) || (hasAdminAccess && !invalidTeam && (status.isError || status.data?.can_mutate === false))) && (
                     <AdminUnlockButton controls={unlock.controls} />
                 )}
-            </div>
+            </div>}
             {originLine}
             {hasAdminAccess && !advanced && !confirming && teamSummary('connect-team-header')}
             {unlock.panel}
-            {!hasAdminAccess ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
+            {!advanced && (!hasAdminAccess ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
                 {loading && <p role="status" className="text-sm">{t(`${P}.loading`)}</p>}
-                {failed && <div role="alert" className="space-y-2 text-sm">
+                {invalidTeam && <p role="alert" className="text-sm text-feedback-danger-foreground">{t('agentTeamSetup.brokenConfig')}</p>}
+                {failed && !invalidTeam && <div role="alert" className="space-y-2 text-sm">
                     <p>{t(`${P}.loadFailed`)}</p>
                     {loadReasons.map(reason => <p key={reason.code ?? reason.message}>
                         {reason.message && <span>{t(`${P}.serverReason`, { reason: reason.message })}</span>}
@@ -439,14 +442,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     <Button variant="secondary" onClick={() => { void status.refetch(); void points.refetch(); void catalog.refetch(); }}>{t(`${P}.retryLoading`)}</Button>
                 </div>}
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
-                {available && !advanced && profileId !== undefined && <>
+                {available && profileId !== undefined && <>
                     {profiles.isPending ? <p role="status">{t('common.loading')}</p>
                         : profiles.isError ? <Button onClick={() => void profiles.refetch()}>{t(`${P}.retryLoading`)}</Button>
                             : !compatible ? <p role="status">{t('teamPage.recordUnavailable')}</p>
                                 : !scopedProfile.seed_key ? <ProfileSetupKey profile={scopedProfile} />
                                     : <p>{t('agentTeamSetup.connect.profileName', { name: scopedProfile.display_name })}</p>}
                 </>}
-                {available && !advanced && (profileId === undefined || (profiles.isSuccess && compatible && scopedProfile.seed_key)) && <>
+                {available && (profileId === undefined || (profiles.isSuccess && compatible && scopedProfile.seed_key)) && <>
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
                         <Button className="max-sm:h-auto max-sm:min-h-11" disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
@@ -639,10 +642,15 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         </div>
                     </section>
                 </>}
-            </>}
+            </>)}
             <details open={advanced} onToggle={event => { setAdvanced(event.currentTarget.open); if (!event.currentTarget.open) setRecoverKey(null); }} className="border-t border-border pt-4">
-                <summary className="cursor-pointer text-sm font-medium">{t(`${P}.advanced`)}</summary>
-                {advanced && <div className="mt-5"><AgentManifestWorkflow key={recoverKey ?? 'advanced'} embedded recoverMember={recoverKey ?? undefined} /></div>}
+                <summary className="cursor-pointer py-2 text-sm font-medium max-sm:min-h-11">{t(`${P}.advanced`)}</summary>
+                {advanced && <div className="mt-5">
+                    <AgentManifestWorkflow key={recoverKey ?? 'advanced'} embedded
+                        recoverMember={recoverKey ?? undefined}
+                        recoverTeamKey={recoverKey ? status.data?.topology_key ?? undefined : undefined}
+                    />
+                </div>}
             </details>
         </div>
         <SlideOverDrawer open={adding} title={t(`${P}.addModel`)} onClose={() => { if (!busy) setAdding(false); }} closeDisabled={busy}

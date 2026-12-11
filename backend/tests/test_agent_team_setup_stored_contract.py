@@ -264,7 +264,7 @@ async def store_team_under_earlier_rules(
             for member in issued.members
             if member.handoff is not None
         }
-        assert set(handoffs) == {"primary-pm", "backend-worker", *VERIFIER_KEYS}
+        assert set(handoffs) == {"primary-pm", "worker", *VERIFIER_KEYS}
         if acknowledged:
             for actor_key, handoff in handoffs.items():
                 await service.acknowledge_runtime(
@@ -402,7 +402,7 @@ def test_stored_contract_keeps_shape_checks_and_names_the_broken_role_rule() -> 
             for member in stored.all_members
         } == {
             "primary-pm": None,
-            "backend-worker": None,
+            "worker": None,
             "independent-verifier": (
                 "Role and immutable skill package are incompatible"
             ),
@@ -637,7 +637,7 @@ async def test_plan_and_apply_replace_contracts_stored_under_earlier_role_rules(
         for receipt in applied.receipts
     } == {
         "primary-pm": ("no_change", "no_change"),
-        "backend-worker": ("no_change", "no_change"),
+        "worker": ("no_change", "no_change"),
         "independent-verifier": ("update_member", "applied"),
         "second-verifier": ("update_member", "applied"),
     }
@@ -699,7 +699,7 @@ async def test_outdated_stored_contract_keeps_only_its_own_member_out(
     service, sink = team.service, team.sink
 
     # Members with a current contract still finish onboarding.
-    for actor_key in ("primary-pm", "backend-worker"):
+    for actor_key in ("primary-pm", "worker"):
         response = await service.acknowledge_runtime(
             sink.keys[actor_key],
             acknowledgement_for(team.handoffs[actor_key]),
@@ -733,14 +733,14 @@ async def test_outdated_stored_contract_keeps_only_its_own_member_out(
         member.actor_key: member.runtime_ready for member in status.members
     } == {
         "primary-pm": True,
-        "backend-worker": True,
+        "worker": True,
         "independent-verifier": False,
         "second-verifier": False,
     }
     assert status.runtime_ready is False
     assert OUTDATED in status.blocker_codes
     controller_id = records["primary-pm"].actor_id
-    worker_id = records["backend-worker"].actor_id
+    worker_id = records["worker"].actor_id
     assert controller_id is not None and worker_id is not None
     boundary = await service.membership_boundary(controller_id)
     assert boundary is not None
@@ -778,14 +778,14 @@ async def test_working_team_stored_under_earlier_role_rules_recovers_in_place(
         for member in status.members
     } == {
         "primary-pm": (True, ()),
-        "backend-worker": (True, ()),
+        "worker": (True, ()),
         "independent-verifier": (False, (OUTDATED,)),
         "second-verifier": (False, (OUTDATED,)),
     }
     boundary = await service.membership_boundary(actor_ids["primary-pm"])
     assert boundary is not None
     assert boundary.runtime_ready_actor_ids == frozenset(
-        {actor_ids["primary-pm"], actor_ids["backend-worker"]}
+        {actor_ids["primary-pm"], actor_ids["worker"]}
     )
 
     applied = await apply_every_action(
@@ -886,7 +886,7 @@ async def test_partly_approved_replacement_leaves_the_rest_plannable(
         receipt.actor_key: receipt.operation for receipt in second.receipts
     } == {
         "primary-pm": "no_change",
-        "backend-worker": "no_change",
+        "worker": "no_change",
         "independent-verifier": "no_change",
         "second-verifier": "update_member",
     }
@@ -947,7 +947,7 @@ async def test_lost_credential_on_an_outdated_contract_recovers_and_updates_it(
         for receipt in applied.receipts
     } == {
         "primary-pm": ("no_change", "no_change", None),
-        "backend-worker": ("no_change", "no_change", None),
+        "worker": ("no_change", "no_change", None),
         lost: ("replace_member", "applied", None),
         "second-verifier": ("update_member", "applied", None),
     }

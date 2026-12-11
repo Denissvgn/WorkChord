@@ -146,6 +146,7 @@ STEP_UP_ROUTES = (
     ("POST", "/outbound-webhooks/targets"),
     ("PUT", "/outbound-webhooks/targets/{target_id}"),
     ("POST", "/agent/team-setup/apply"),
+    ("POST", "/agent/team-setup/teams/{topology_key}/removal"),
     ("POST", "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change"),
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),

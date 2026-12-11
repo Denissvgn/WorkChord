@@ -1,50 +1,44 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-type Member = Record<string, unknown> & { skill_package?: { name?: string; version?: string } };
+type Member = Record<string, unknown>;
 
-const asMembers = (value: unknown): Member[] => Array.isArray(value) ? value.filter((item): item is Member => Boolean(item) && typeof item === 'object') : [];
+const asMember = (value: unknown): value is Member => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const asMembers = (value: unknown): Member[] => Array.isArray(value) ? value.filter(asMember) : [];
+const stringField = (value: unknown) => typeof value === 'string' && value.trim() ? value : null;
 
-/** What the JSON describes, read beside it: the controller, workers and verifiers, and what each is missing. */
-export const AgentTeamManifestPreview = ({ text }: { text: string }) => {
+export const AgentTeamManifestPreview = ({ text, teamKey }: { text: string; teamKey?: string }) => {
     const { t } = useTranslation();
     const parsed = useMemo(() => {
-        try { return JSON.parse(text) as Record<string, unknown>; } catch { return null; }
+        try {
+            const value: unknown = JSON.parse(text);
+            return asMember(value) ? value : null;
+        } catch { return null; }
     }, [text]);
-    if (!parsed || typeof parsed !== 'object') {
-        return <p className="text-sm text-content-secondary">{t('agentTeamSetup.preview.unreadable')}</p>;
-    }
-    const controller = parsed.controller && typeof parsed.controller === 'object' ? [parsed.controller as Member] : [];
+    if (!parsed) return null;
+    const topology = stringField(parsed.topology_key);
     const groups = [
-        ['controller', controller], ['workers', asMembers(parsed.workers)], ['verifiers', asMembers(parsed.verifiers)],
+        ['controller', asMember(parsed.controller) ? [parsed.controller] : []],
+        ['workers', asMembers(parsed.workers)],
+        ['verifiers', asMembers(parsed.verifiers)],
     ] as const;
-    const required = ['actor_key', 'profile_key', 'runtime_ref', 'credential_ref', 'default_model_binding_key'];
     return (
-        <section className="space-y-3" aria-labelledby="manifest-preview-title">
-            <h4 id="manifest-preview-title" className="text-sm font-semibold">{t('agentTeamSetup.preview.title')}</h4>
-            <p className="text-xs text-content-secondary">
-                {t('agentTeamSetup.preview.topology', { key: String(parsed.topology_key ?? t('agentTeamSetup.preview.missing')) })}
-            </p>
-            {groups.map(([group, members]) => (
-                <div key={group} className="space-y-1">
-                    <h5 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">
-                        {t(`agentTeamSetup.preview.${group}`, { count: members.length })}
-                    </h5>
-                    {members.length === 0
-                        ? <p className="text-sm text-feedback-warning-foreground">{t('agentTeamSetup.preview.none')}</p>
-                        : <ul className="space-y-1">{members.map((member, index) => {
-                            const missing = required.filter(key => !member[key]);
-                            return <li key={`${group}-${index}`} className="rounded-md border border-border px-2 py-1.5 text-sm">
-                                <span className="font-medium">{String(member.display_name ?? member.actor_key ?? t('agentTeamSetup.preview.unnamed'))}</span>
-                                <span className="block text-xs text-content-secondary">
-                                    {[member.actor_key, member.skill_package?.name && `${member.skill_package.name} ${member.skill_package.version ?? ''}`.trim(), member.default_model_binding_key]
-                                        .filter(Boolean).map(String).join(' · ')}
-                                </span>
-                                {missing.length > 0 && <span className="block text-xs text-feedback-warning-foreground">{t('agentTeamSetup.preview.missingFields', { fields: missing.join(', ') })}</span>}
-                            </li>;
-                        })}</ul>}
-                </div>
-            ))}
+        <section className="space-y-2" aria-label={t('agentTeamSetup.preview.title')}>
+            {topology && topology !== teamKey && (
+                <p className="m-0 wrap-anywhere text-sm font-medium">{t('agentTeamSetup.preview.topology', { key: topology })}</p>
+            )}
+            <dl className="m-0 grid gap-2 sm:grid-cols-3">
+                {groups.map(([group, members]) => (
+                    <div className="min-w-0 rounded-md bg-surface-muted px-3 py-2" key={group}>
+                        <dt className="text-xs font-medium text-content-secondary">{t(`agentTeamSetup.preview.${group}`, { count: members.length })}</dt>
+                        <dd className="m-0 wrap-anywhere text-sm">
+                            {members.length ? members.map(member => (
+                                stringField(member.display_name) ?? stringField(member.actor_key) ?? t('agentTeamSetup.preview.unnamed')
+                            )).join(', ') : t('agentTeamSetup.preview.none')}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
         </section>
     );
 };

@@ -398,12 +398,6 @@
   color: var(--ink-3);
   font-size: var(--wc-type-meta);
 }
-.wc .agent-team-master-layout {
-  min-height: 680px;
-}
-.wc .agent-team-mobile-context {
-  display: none;
-}
 .wc .wc-state-heading {
   margin: 0;
   color: inherit;
@@ -411,52 +405,14 @@
   font-weight: 600;
   line-height: var(--wc-leading-ui);
 }
-.wc .agent-team-master-panel-head,
-.wc .agent-team-master-footer,
 .wc .agent-team-plan-action-layout {
   align-items: flex-start;
 }
-.wc .agent-team-master-panel-head > :first-child,
-.wc .agent-team-master-footer > :first-child,
 .wc .agent-team-plan-action-layout > :first-child {
   min-width: 0;
 }
-.wc .agent-team-master-actions,
 .wc .agent-team-plan-action-controls {
   align-items: flex-end;
-}
-/* Layout follows the width the editor card actually gets, not the viewport:
-   the card sits inside the Team page column beside other chrome. */
-.wc .agent-team-master-card {
-  container-type: inline-size;
-  container-name: agent-manifest;
-  min-width: 0;
-}
-.wc .agent-team-master-panel-head,
-.wc .agent-team-master-footer {
-  flex-wrap: wrap;
-}
-.wc .agent-team-master-panel-copy {
-  flex: 1 1 20rem;
-}
-.wc .agent-team-master-starts,
-.wc .agent-team-master-actions {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.wc .agent-team-master-editor-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-.wc .agent-team-master-editor-grid > * {
-  min-width: 0;
-}
-@container agent-manifest (min-width: 50rem) {
-  .wc .agent-team-master-editor-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
-  }
 }
 .wc .agent-team-master-editor {
   height: auto;
@@ -483,7 +439,6 @@
   font-weight: 600;
   line-height: var(--wc-leading-ui);
 }
-.wc .agent-team-action-id,
 .wc .agent-team-technical-pill {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -539,19 +494,6 @@
   padding: 0;
   list-style: none;
   gap: 8px;
-}
-.wc .agent-team-runtime-details {
-  min-width: 0;
-}
-.wc .agent-team-runtime-summary {
-  display: none;
-}
-.wc .agent-team-runtime-details-body,
-.wc .agent-team-runtime-details:not([open]) > .agent-team-runtime-details-body {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 16px;
 }
 .wc .agent-team-member-title {
   min-width: 0;
@@ -3012,75 +2954,6 @@
     white-space: nowrap;
     border: 0;
   }
-  .wc .agent-team-master-layout > .agent-team-runtime-aux {
-    display: block;
-    grid-column: 1 / -1;
-    overflow: visible;
-    padding: 16px;
-    border-block-start: 1px solid var(--border);
-    border-inline-start: 0;
-  }
-  .wc .agent-team-runtime-summary {
-    display: flex;
-    min-height: 52px;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--wc-r-md);
-    background: var(--panel);
-    color: var(--ink);
-    cursor: pointer;
-    list-style: none;
-  }
-  .wc .agent-team-runtime-summary::-webkit-details-marker {
-    display: none;
-  }
-  .wc .agent-team-runtime-summary-copy {
-    display: flex;
-    min-width: 0;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .wc .agent-team-runtime-summary-copy > strong {
-    font-size: var(--wc-type-base);
-    font-weight: 600;
-    line-height: var(--wc-leading-ui);
-  }
-  .wc .agent-team-runtime-summary-copy > span {
-    color: var(--ink-3);
-    font-size: var(--wc-type-meta);
-    line-height: var(--wc-leading-body);
-  }
-  .wc .agent-team-runtime-summary-state {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .wc .agent-team-runtime-summary-count {
-    color: var(--ink-3);
-    font-size: var(--wc-type-meta);
-    font-variant-numeric: tabular-nums;
-  }
-  .wc .agent-team-runtime-summary-chevron {
-    flex: 0 0 auto;
-    color: var(--ink-3);
-    transition: transform var(--wc-motion-medium) var(--wc-ease-standard);
-  }
-  .wc .agent-team-runtime-details[open] .agent-team-runtime-summary-chevron {
-    transform: rotate(180deg);
-  }
-  .wc .agent-team-runtime-details-body {
-    padding-block-start: 16px;
-  }
-  .wc .agent-team-runtime-details:not([open]) > .agent-team-runtime-details-body {
-    display: none;
-  }
   .wc .wc-content-rail { grid-template-columns: 1fr; }
   /* At one column, date risk and effort sit under the header, not under every task. */
   .wc .wc-content-rail > .sticky-rail { order: -1; position: static; }
@@ -3148,141 +3021,17 @@
   .wc .wc-page-actions > * {
     max-width: 100%;
   }
-  .wc .agent-team-mobile-context {
-    display: grid;
-    gap: 10px;
-    padding: 16px;
-  }
-  .wc .agent-team-mobile-context-head {
-    display: flex;
-    min-width: 0;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .wc .agent-team-mobile-context-head > div {
-    min-width: 0;
-  }
-  .wc .agent-team-mobile-context > h2 {
-    margin: 0;
-    color: var(--ink-3);
-    font-size: var(--wc-type-meta);
-    font-weight: 600;
-    line-height: var(--wc-leading-ui);
-  }
-  .wc .agent-team-mobile-context-head h3 {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--wc-type-heading);
-    font-weight: 600;
-    line-height: var(--wc-leading-ui);
-  }
-  .wc .agent-team-mobile-context-action {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: var(--wc-type-base);
-    line-height: var(--wc-leading-body);
-  }
-  .wc .agent-team-mobile-blockers {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .wc .agent-team-mobile-blockers .pill {
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .wc .agent-team-mobile-blockers .pill {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-  .wc .agent-team-mobile-blockers small {
-    color: var(--ink-3);
-    font-size: var(--wc-type-meta);
-  }
-  .wc .agent-team-mobile-context-progress {
-    margin: 0;
-    color: var(--ink-3);
-    font-size: var(--wc-type-meta);
-    font-variant-numeric: tabular-nums;
-  }
-  .wc .agent-team-mobile-steps {
-    margin-block-start: 2px;
-    border-block-start: 1px solid var(--border);
-  }
-  .wc .agent-team-mobile-steps > summary {
-    display: flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-radius: var(--wc-r-sm);
-    color: var(--ink-2);
-    cursor: pointer;
-    font-size: var(--wc-type-label);
-    font-weight: 600;
-    list-style: none;
-  }
-  .wc .agent-team-mobile-steps > summary::-webkit-details-marker {
-    display: none;
-  }
-  .wc .agent-team-mobile-steps .agent-team-step-groups {
-    padding: 8px 0 0;
-    border-block-start: 1px solid var(--border);
-  }
-  .wc .agent-team-mobile-steps .agent-team-setup-steps {
-    padding-inline: 0;
-  }
-  .wc .agent-team-mobile-steps .agent-team-step-scope {
-    padding-inline: 0;
-  }
-  .wc .agent-team-mobile-steps .step-item {
-    padding-inline: 0;
-  }
   .wc .wc-master { grid-template-columns: minmax(0, 1fr); }
   .wc .wc-master-rail { display: none; }
   .wc .wc-master-main { padding: 16px 20px 88px; }
-  .wc .agent-team-master-layout {
-    height: auto;
-    min-height: 0;
-    align-content: start;
-  }
-  .wc .agent-team-master-layout > .agent-team-runtime-aux {
-    padding: 12px 20px max(88px, calc(72px + env(safe-area-inset-bottom)));
-    border-block-start: 1px solid var(--border);
-    background: transparent;
-  }
-  .wc .agent-team-master-layout > .wc-master-main {
-    overflow: visible;
-    padding: 4px 20px 16px;
-  }
-  .wc .agent-team-master-panel-head,
-  .wc .agent-team-master-footer,
   .wc .agent-team-plan-action-layout {
     align-items: stretch;
     flex-direction: column;
   }
-  /* Stacked column: the 20rem row basis would otherwise become a height. */
-  .wc .agent-team-master-panel-copy {
-    flex: 0 0 auto;
-  }
-  .wc .agent-team-master-panel-head > .row,
-  .wc .agent-team-master-actions,
   .wc .agent-team-plan-action-controls {
     width: 100%;
     align-items: stretch;
   }
-  .wc .agent-team-master-actions {
-    flex-direction: column;
-  }
-  .wc .agent-team-master-panel-head .btn,
-  .wc .agent-team-master-actions > .btn,
   .wc .agent-team-plan-action-controls > .btn {
     width: 100%;
     height: auto;
@@ -3308,7 +3057,6 @@
     font-size: 16px;
   }
   .wc .agent-team-action-confirmation,
-  .wc .agent-team-runtime-summary,
   .wc .agent-team-runtime-handoff > summary {
     min-height: 44px;
   }
@@ -3399,17 +3147,6 @@
   :root {
     --wc-page-gutter-x: 16px;
     --wc-page-gutter-y: 16px;
-  }
-  .wc .agent-team-runtime-summary,
-  .wc .agent-team-mobile-context-head {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .wc .agent-team-runtime-summary-state {
-    justify-content: flex-start;
-  }
-  .wc.agent-team-setup-page .wc-page-actions > .btn {
-    width: 100%;
   }
   .wc .plan-checkpoint-title {
     grid-template-columns: 32px minmax(0, 1fr);
@@ -4626,10 +4363,6 @@
     align-items: center;
   }
 
-  .wc .agent-team-runtime-summary {
-    min-height: 44px;
-  }
-
   .wc .agent-team-action-confirmation input {
     width: 20px;
     height: 20px;
@@ -4670,8 +4403,7 @@
   }
   .wc .wc-slide-over,
   .wc .master-progress > span,
-  .wc .overview-task-open-icon,
-  .wc .agent-team-runtime-summary-chevron {
+  .wc .overview-task-open-icon {
     transition: none !important;
   }
   .wc .wc-slide-over,

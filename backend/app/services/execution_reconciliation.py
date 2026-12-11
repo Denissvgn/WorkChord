@@ -19,7 +19,7 @@ from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement
 from app.services.agent_model_catalog_service import AgentModelConflictError
 from app.services.agent_routing_policy import ROUTING_DECISION_AUTHORITY
 from app.services.agent_service import acts_as_authenticated_operator, actor_has_scope
-from app.services.agent_team_setup_service import _digest
+from app.services.agent_team_setup_service import TEAM_ACK_ARCHIVED_EVENT, _digest
 from app.sql_semantics import json_text_field
 from app.utils.time import as_utc
 
@@ -66,6 +66,22 @@ async def _ack_at_begin(db, run, supplied):
             )
         )
         archived = _object(member.runtime_acknowledgement_payload) if member else {}
+        digest = anchor.get("acknowledgement_digest")
+        if digest and (member is None or member.runtime_acknowledgement_digest != digest or not archived):
+            archive = await db.scalar(
+                select(TaskEvent.payload)
+                .where(
+                    TaskEvent.task_id.is_(None),
+                    TaskEvent.actor_type == "operator",
+                    TaskEvent.event_type == TEAM_ACK_ARCHIVED_EVENT,
+                    _json_value(db, TaskEvent.payload, "actor_id", integer=True) == run.actor_id,
+                    _json_value(db, TaskEvent.payload, "digest") == digest,
+                )
+                .order_by(TaskEvent.id.desc())
+                .limit(1)
+            )
+            if archive is not None:
+                archived = _object(archive).get("acknowledgement", {})
     else:
         archived = supplied
     if (

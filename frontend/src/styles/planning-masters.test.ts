@@ -20,21 +20,6 @@ const cssRule = (selector: string) => {
 };
 
 describe('responsive shell contracts', () => {
-    it('switches the manifest editor and preview on the card width and lets its actions wrap', () => {
-        expect(cssRule('.wc .agent-team-master-card')).toContain('container-type: inline-size;');
-        expect(cssRule('.wc .agent-team-master-editor-grid')).toContain('grid-template-columns: minmax(0, 1fr);');
-        expect(planningMastersCss).toMatch(
-            /@container agent-manifest \(min-width: 50rem\) \{\s*\.wc \.agent-team-master-editor-grid \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(14rem, 18rem\);/,
-        );
-        expect(cssRule('.wc .agent-team-master-starts,\n.wc .agent-team-master-actions')).toContain('flex-wrap: wrap;');
-        expect(cssRule('.wc .agent-team-master-panel-copy')).toContain('flex: 1 1 20rem;');
-        expect(agentTeamMasterSource).not.toContain('lg:grid-cols-[minmax(0,1fr)_18rem]');
-        const stacked = planningMastersCss.indexOf('.wc .agent-team-master-panel-copy {\n    flex: 0 0 auto;');
-        expect(stacked, 'stacked head must reset the row flex basis').toBeGreaterThan(
-            planningMastersCss.indexOf('@media (max-width: 768px) {'),
-        );
-    });
-
     it('places Work now beside Agents now and the figures on desktop and stacks them when narrow', () => {
         expect(cssRule('.wc .overview-grid')).toContain('grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);');
         const narrowStart = planningMastersCss.indexOf('@media (max-width: 900px) {\n  .wc .overview-grid');
@@ -168,12 +153,7 @@ describe('responsive shell contracts', () => {
         expect(cssRule('.wc .agent-team-runtime-handoff > summary'))
             .toContain('border-radius: var(--wc-r-sm);');
 
-        const mobileStart = planningMastersCss.indexOf('@media (max-width: 768px)');
-        const mobileEnd = planningMastersCss.indexOf('@media (max-width: 640px)', mobileStart);
-        const mobileRules = planningMastersCss.slice(mobileStart, mobileEnd);
-        expect(mobileRules).toMatch(
-            /\.wc \.agent-team-mobile-steps > summary\s*{[^}]*border-radius: var\(--wc-r-sm\);/s,
-        );
+        expect(agentTeamMasterSource).toMatch(/<summary className="[^"]*\brounded-sm\b/);
     });
 
     it('preserves interactive step states without making passive checks look clickable', () => {
@@ -198,22 +178,10 @@ describe('responsive shell contracts', () => {
             .toContain('font-size: var(--wc-type-meta);');
         expect(agentTeamMasterSource).not.toContain('fontSize:');
 
-        const mobileStart = planningMastersCss.indexOf('@media (max-width: 768px)');
-        const mobileEnd = planningMastersCss.indexOf('@media (max-width: 640px)', mobileStart);
-        const mobileRules = planningMastersCss.slice(mobileStart, mobileEnd);
-        expect(mobileRules).toMatch(
-            /\.wc \.agent-team-mobile-context > h2\s*{[^}]*font-size: var\(--wc-type-meta\);/s,
-        );
-        expect(mobileRules).toMatch(
-            /\.wc \.agent-team-mobile-context-head h3\s*{[^}]*font-size: var\(--wc-type-heading\);/s,
-        );
     });
 
-    it('keeps Agent Setup context, editor geometry, and touch controls usable', () => {
-        const tabletStart = planningMastersCss.indexOf('@media (max-width: 1100px)');
-        const tabletEnd = planningMastersCss.indexOf('@media (max-width: 768px)', tabletStart);
-        const tabletRules = planningMastersCss.slice(tabletStart, tabletEnd);
-        const mobileStart = tabletEnd;
+    it('keeps the manifest editor and confirmation controls usable on touch screens', () => {
+        const mobileStart = planningMastersCss.indexOf('@media (max-width: 768px)');
         const mobileEnd = planningMastersCss.indexOf('@media (max-width: 640px)', mobileStart);
         const mobileRules = planningMastersCss.slice(mobileStart, mobileEnd);
         const coarseStart = planningMastersCss.indexOf(
@@ -230,20 +198,7 @@ describe('responsive shell contracts', () => {
         expect(planningMastersCss).toContain('min-height: clamp(22rem, 48vh, 32rem);');
         expect(planningMastersCss).toContain('resize: vertical;');
 
-        expect(tabletRules).toContain(
-            '.wc .agent-team-master-layout > .agent-team-runtime-aux',
-        );
-        expect(tabletRules).toContain('display: block;');
-        expect(tabletRules).toContain('.wc .agent-team-runtime-summary');
-        expect(tabletRules).toContain(
-            '.wc .agent-team-runtime-details:not([open]) > .agent-team-runtime-details-body',
-        );
-
         for (const selector of [
-            '.wc .agent-team-mobile-context',
-            '.wc .agent-team-mobile-steps',
-            '.wc .agent-team-master-panel-head',
-            '.wc .agent-team-master-actions',
             '.wc .agent-team-plan-action-layout',
             '.wc .agent-team-plan-action-controls',
             '.wc .agent-team-action-confirmation',
@@ -253,18 +208,11 @@ describe('responsive shell contracts', () => {
         }
         expect(mobileRules).toContain('min-height: clamp(18rem, 48dvh, 26rem);');
         expect(mobileRules).toContain('font-size: 16px;');
-        expect(mobileRules).not.toMatch(
-            /agent-team-master-layout > \.agent-team-runtime-aux\s*{[^}]*grid-row/s,
-        );
-        expect(mobileRules).not.toMatch(
-            /agent-team-master-layout > \.wc-master-main\s*{[^}]*grid-row/s,
-        );
 
         for (const selector of [
             '.wc.agent-team-setup-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"])',
             '.wc.agent-team-setup-page textarea',
             '.wc .agent-team-action-confirmation',
-            '.wc .agent-team-runtime-summary',
             '.wc .agent-team-runtime-handoff > summary',
         ]) {
             expect(coarseRules).toContain(selector);

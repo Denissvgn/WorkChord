@@ -17,7 +17,7 @@ from app.models.team_member import TeamMemberProfile
 from app.project_access import project_access_notice, with_access_notice
 from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
 from app.authority import AGENT_TASK_WRITE_SCOPES, AuthorityError
-from app.http_authority import is_workspace_admin
+from app.http_authority import is_workspace_admin, require_workspace_admin_authority
 from app.refusal_next_steps import next_step_for
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
 from app.schemas.agent import (
@@ -86,16 +86,20 @@ from app.schemas.agent_routing import (
     AgentRoutingPreviewResponse,
 )
 from app.schemas.agent_team_setup import (
+    STABLE_KEY_PATTERN,
     AgentTeamApplyRequest,
     AgentTeamApplyResponse,
     AgentTeamManifestRequest,
     AgentTeamPlanRequest,
     AgentTeamReconciliationPlan,
+    AgentTeamRemovalConfirmation,
+    AgentTeamRemovalPreview,
     AgentTeamRuntimeAcknowledgement,
     AgentTeamRuntimeAcknowledgementResponse,
     AgentTeamRuntimeIdentityChangeAcknowledgement,
     AgentTeamRuntimeIdentityChangeReceipt,
     AgentTeamSetupReport,
+    AgentTeamSetupTarget,
     AgentTeamStatusResponse,
     AgentTeamTopologyResponse,
     AgentTeamValidateResponse,
@@ -719,14 +723,70 @@ async def get_agent_team_starting_points(
     response: Response,
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+    topology_key: Annotated[str | None, Query(pattern=STABLE_KEY_PATTERN)] = None,
 ):
     """The applied manifest and a catalog-filled template, so setup never starts from an empty object."""
     try:
-        result = await service.starting_points(actor, server_url=external_server_url(request))
+        result = await service.starting_points(actor, server_url=external_server_url(request), topology_key=topology_key)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
     response.headers["Cache-Control"] = "private, no-store"
     return result
+
+
+async def require_team_removal_operator(
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+) -> AgentActor:
+    authority = require_workspace_admin_authority(db.info.get("authority"))
+    if authority.kind == "agent" or authority.source == "agent_bootstrap":
+        raise AuthorityError("operator_required", "Removing an agent team requires a workspace operator.")
+    return await workspace_admin_actor(db, authority)
+
+
+@router.get("/agent/team-setup/teams", response_model=list[AgentTeamSetupTarget])
+async def list_agent_team_setup_targets(
+    response: Response,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Find saved teams even when readiness cannot be read."""
+    response.headers["Cache-Control"] = "private, no-store"
+    return await service.list_setup_targets()
+
+
+@router.get("/agent/team-setup/teams/{topology_key}/removal", response_model=AgentTeamRemovalPreview)
+async def preview_agent_team_removal(
+    topology_key: str,
+    response: Response,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Preview removal using the stored team and its actual membership."""
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return await service.preview_removal(topology_key)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/team-setup/teams/{topology_key}/removal",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def remove_agent_team(
+    topology_key: str,
+    data: AgentTeamRemovalConfirmation,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Remove only the reviewed team and release work held by its actors."""
+    try:
+        await service.remove_team(operator, topology_key, data.revision)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
 
 
 @router.get(

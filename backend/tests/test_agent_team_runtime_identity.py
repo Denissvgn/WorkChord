@@ -38,7 +38,7 @@ from tests.test_agent_team_setup_stored_contract import (
 )
 
 pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
-WORKER = "backend-worker"
+WORKER = "worker"
 
 
 class SameReceiptSink(CapturingCredentialSink):
@@ -370,9 +370,9 @@ async def test_a_replaced_member_issues_a_new_identity_and_the_takeover_is_a_vis
     applied = await apply_every_action(
         service,
         worker_manifest(
-            actor_name="workchord-backend-worker-v2",
-            runtime_ref="runtime://backend-worker-v2",
-            credential_ref="agent-team-secure-sink/backend-worker-v2",
+            actor_name="worker-v2",
+            runtime_ref="runtime://worker-v2",
+            credential_ref="agent-team-secure-sink/worker-v2",
         ),
         expected_revision=1,
         key="runtime-identity-replace-worker",
@@ -426,7 +426,7 @@ async def test_a_recovered_credential_issues_a_new_identity(db_session: AsyncSes
 
     applied = await apply_every_action(
         service,
-        worker_manifest(credential_ref="agent-team-secure-sink/backend-worker-recovery"),
+        worker_manifest(credential_ref="agent-team-secure-sink/worker-recovery"),
         expected_revision=1,
         key="runtime-identity-recover-worker",
     )
@@ -437,7 +437,7 @@ async def test_a_recovered_credential_issues_a_new_identity(db_session: AsyncSes
     # A recovery delivers a new credential to the same actor (a replacement would create a new one), and
     # still issues a new identity.
     assert record.actor_id == actor_before
-    assert record.credential_ref == "agent-team-secure-sink/backend-worker-recovery"
+    assert record.credential_ref == "agent-team-secure-sink/worker-recovery"
     assert record.issued_runtime_instance_id != issued_before
 
     recovered = await worker_status(service)
@@ -539,9 +539,9 @@ async def test_identity_flow_on_each_database(delivery_store) -> None:
         applied = await apply_every_action(
             service,
             worker_manifest(
-                actor_name="workchord-backend-worker-v2",
-                runtime_ref="runtime://backend-worker-v2",
-                credential_ref="agent-team-secure-sink/backend-worker-v2",
+                actor_name="worker-v2",
+                runtime_ref="runtime://worker-v2",
+                credential_ref="agent-team-secure-sink/worker-v2",
             ),
             expected_revision=1,
             key="runtime-identity-flow-replace",
@@ -654,9 +654,9 @@ async def test_the_limit_belongs_to_the_current_handoff(db_session: AsyncSession
     applied = await apply_every_action(
         service,
         worker_manifest(
-            actor_name="workchord-backend-worker-v2",
-            runtime_ref="runtime://backend-worker-v2",
-            credential_ref="agent-team-secure-sink/backend-worker-v2",
+                actor_name="worker-v2",
+                runtime_ref="runtime://worker-v2",
+                credential_ref="agent-team-secure-sink/worker-v2",
         ),
         expected_revision=1,
         key="ack-limit-replacement",

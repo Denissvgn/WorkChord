@@ -15,6 +15,9 @@ import AgentManifestWorkflow from './AgentManifestWorkflow';
 
 const agentServiceMock = vi.hoisted(() => ({
     getAgentTeamStatus: vi.fn(),
+    getAgentTeamSetupTargets: vi.fn(),
+    previewAgentTeamRemoval: vi.fn(),
+    removeAgentTeam: vi.fn(),
     validateAgentTeamMaster: vi.fn(),
     planAgentTeamMaster: vi.fn(),
     applyAgentTeamAction: vi.fn(),
@@ -56,6 +59,33 @@ const statusFixture: AgentTeamStatus = {
     can_mutate: false,
     next_action: 'Acknowledge the worker runtime',
 };
+
+const saved = { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' };
+const savedTarget = { topology_key: 'delivery-team', topology_revision: 4 };
+const refusal = (detail: Record<string, unknown>) => new AxiosError('Conflict', '409', undefined, undefined,
+    { status: 409, data: { detail } } as never);
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget]);
+    agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: saved, template: saved });
+    agentServiceMock.getAgentTeamStatus.mockResolvedValue(statusFixture);
+    agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ valid: true, blocker_codes: [] });
+    agentServiceMock.planAgentTeamMaster.mockResolvedValue({ actions: [], blocker_codes: [] });
+});
+
+const openDetails = async (label: string) => {
+    const summary = await screen.findByText(i18n.t(label), { selector: 'summary' });
+    if (!summary.closest('details')?.open) await userEvent.setup().click(summary);
+    return summary.closest('details')!;
+};
+
+const openEditor = async () => {
+    await openDetails('agentTeamSetup.editJson');
+    return await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+};
+
+const openDiagnostics = () => openDetails('agentTeamSetup.diagnostics');
 
 const runtimeMemberFixture = (
     actorKey: string,
@@ -130,32 +160,13 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         useAdminAccessMock.mockReset();
     });
 
-    it('does not invent setup completion before status is confirmed', () => {
-        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
-        agentServiceMock.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
-
-        renderWithProviders(<AgentManifestWorkflow />);
-
-        const readinessRail = screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(within(readinessRail).getByRole('heading', {
-            level: 2,
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        })).toBeVisible();
-        expect(within(readinessRail).queryByRole('progressbar')).not.toBeInTheDocument();
-        expect(readinessRail.querySelectorAll('.step-item')).toHaveLength(0);
-        expect(readinessRail).toHaveTextContent(
-            i18n.t('agentTeamSetup.statusScopes.checking'),
-        );
-    });
-
     it('separates configured topology, read-only authority, and blocked runtime for a PM', async () => {
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
 
         renderWithProviders(<AgentManifestWorkflow />, { identity: localIdentity() });
 
-        expect(await screen.findByText('delivery-team')).toBeVisible();
+        await openDiagnostics();
+        expect(await screen.findByText(i18n.t('agentTeamSetup.statusScopes.topology.recordEvidence', { key: 'delivery-team', revision: 4 }))).toBeVisible();
         const scopes = screen.getByLabelText(
             i18n.t('agentTeamSetup.statusScopes.label'),
         );
@@ -181,7 +192,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.import'),
         })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         })).not.toBeInTheDocument();
         expect(screen.getByText(
             i18n.t('adminView.locked.title', { surface: i18n.t('adminView.surfaces.setup.name') }),
@@ -204,7 +215,8 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        expect(await screen.findByText('delivery-team')).toBeVisible();
+        await openDiagnostics();
+        expect(await screen.findByText(i18n.t('agentTeamSetup.statusScopes.topology.recordEvidence', { key: 'delivery-team', revision: 4 }))).toBeVisible();
         agentServiceMock.getAgentTeamStatus.mockReturnValueOnce(new Promise(resolve => {
             resolveRefresh = resolve;
         }));
@@ -214,13 +226,13 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         expect(await screen.findByText(/^Refreshing · last confirmed/)).toBeVisible();
         expect(screen.getByRole('button', {
-            name: i18n.t('actions.refreshing'),
+            name: i18n.t('actions.refresh'),
         })).toBeDisabled();
 
         resolveRefresh?.(statusFixture);
-        expect(await screen.findByRole('button', {
+        await waitFor(() => expect(screen.getByRole('button', {
             name: i18n.t('actions.refresh'),
-        })).toBeEnabled();
+        })).toBeEnabled());
     });
 
     it('explains runtime blockers with localized recovery labels and secondary codes', async () => {
@@ -228,9 +240,8 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         const codes = ['actor_not_active', 'role_package_not_acknowledged', 'runtime_unobserved', 'stored_contract_outdated'];
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, blocker_codes: codes });
         renderWithProviders(<AgentManifestWorkflow />);
-        const context = await screen.findByRole('region', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
+        const diagnostics = await openDiagnostics();
+        const context = await within(diagnostics).findByRole('list', { name: i18n.t('agentTeamSetup.blockersLabel') });
         for (const code of codes) {
             expect(within(context).getByText(i18n.t(`agentTeamSetup.codes.${code}.recovery`)))
                 .toBeVisible();
@@ -250,112 +261,14 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             blocker_codes: ['role_package_missing', 'a_code_from_a_newer_server'],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const list = await screen.findByTestId('validation-codes');
         expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.label'))).toBeVisible();
         expect(within(list).getByText(i18n.t('agentTeamSetup.codes.role_package_missing.recovery'))).toBeVisible();
         expect(within(list).getByText('role_package_missing')).toBeVisible();
         expect(within(list).getByText(i18n.t('agentTeamSetup.unknownCode.label'))).toBeVisible();
         expect(within(list).getByText('a_code_from_a_newer_server')).toBeVisible();
-    });
-
-    it('keeps the current blocker and runtime recovery reachable outside desktop rails', async () => {
-        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
-
-        renderWithProviders(<AgentManifestWorkflow />);
-
-        const mobileContext = await screen.findByRole('region', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(mobileContext).toHaveTextContent(
-            i18n.t('agentTeamSetup.steps.master.title'),
-        );
-        expect(mobileContext).toHaveTextContent(
-            i18n.t('agentTeamSetup.steps.master.action'),
-        );
-        expect(mobileContext).toHaveTextContent('minimum_workers_not_runtime_ready');
-        expect(within(mobileContext).getByRole('progressbar', {
-            name: i18n.t('agentTeamSetup.summaryProgress'),
-        })).toHaveAttribute(
-            'aria-valuetext',
-            i18n.t('agentTeamSetup.checksComplete', { done: 1, total: 7 }),
-        );
-        expect(within(mobileContext).getByRole('progressbar'))
-            .toHaveAttribute('aria-valuenow', '1');
-        expect(within(mobileContext).getByRole('progressbar'))
-            .toHaveAttribute('aria-valuemax', '7');
-        expect(mobileContext.querySelectorAll(
-            '.agent-team-mobile-steps .step-item',
-        )).toHaveLength(7);
-        const setupRail = screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(within(setupRail).getByRole('progressbar', {
-            name: i18n.t('agentTeamSetup.railProgress'),
-        })).toHaveAttribute('aria-valuenow', '1');
-        expect(within(setupRail).getByText(
-            i18n.t('agentTeamSetup.steps.master.title'),
-        ).closest('li')).toHaveAttribute('aria-current', 'step');
-
-        const runtimeSummary = screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.runtimeDetails'),
-        }).querySelector('summary');
-        expect(runtimeSummary).not.toBeNull();
-        expect(runtimeSummary).toHaveTextContent(
-            i18n.t('agentTeamSetup.statusScopes.runtime.states.blocked'),
-        );
-        expect(runtimeSummary).toHaveTextContent(
-            i18n.t('agentTeamSetup.statusScopes.runtime.actions.blocked'),
-        );
-    });
-
-    it('announces complete setup without leaving a false current check', async () => {
-        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: false }));
-        agentServiceMock.getAgentTeamStatus.mockResolvedValue({
-            ...statusFixture,
-            topology_state: 'active',
-            runtime_ready: true,
-            blocker_codes: [],
-            steps: [
-                'authority',
-                'master',
-                'controller',
-                'workers',
-                'bindings',
-                'verifier',
-                'review',
-            ].map(id => ({
-                id,
-                state: 'done',
-                blocker_codes: [],
-                next_action: null,
-            })),
-        });
-
-        renderWithProviders(<AgentManifestWorkflow />);
-
-        const completeContext = await screen.findByRole('region', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(within(completeContext).getByRole('heading', {
-            level: 3,
-            name: i18n.t('agentTeamSetup.setupComplete'),
-        })).toBeVisible();
-        expect(completeContext).toHaveTextContent(
-            i18n.t('agentTeamSetup.allChecksCompleteBody'),
-        );
-        expect(within(completeContext).getByRole('progressbar'))
-            .toHaveAttribute('aria-valuenow', '7');
-        expect(within(completeContext).getByRole('progressbar'))
-            .toHaveAttribute('aria-valuemax', '7');
-        expect(completeContext).not.toHaveTextContent(
-            i18n.t('agentTeamSetup.currentCheckNamed', {
-                check: i18n.t('agentTeamSetup.steps.review.title'),
-            }),
-        );
-        expect(document.querySelector(
-            '.agent-team-step-groups [aria-current="step"]',
-        )).not.toBeInTheDocument();
+        expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
     });
 
     it('shows the labeled secret-free editor and exact planning actions to an operator', async () => {
@@ -367,9 +280,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
         expect(editor).toBeEnabled();
         expect(editor).toHaveClass('agent-team-master-editor');
@@ -378,8 +289,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.import'),
         })).toBeEnabled();
         expect(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         })).toBeEnabled();
+        expect(editor).toHaveValue(JSON.stringify(saved, null, 2) + '\n');
         expect(screen.queryByRole('main')).not.toBeInTheDocument();
         expect(screen.getByRole('region', {
             name: i18n.t('agentTeamSetup.workflowTitle'),
@@ -396,48 +308,12 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         const { container } = renderWithProviders(<AgentManifestWorkflow />);
 
-        expect(await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        })).toBeVisible();
+        expect(await openEditor()).toBeVisible();
         expect(screen.queryByRole('main')).not.toBeInTheDocument();
-        expect(screen.getAllByRole('complementary')).toHaveLength(2);
-        const readinessRail = screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(readinessRail).toBeVisible();
-        expect(screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.runtimeDetails'),
-        })).toBeVisible();
-        expect(screen.getByRole('region', {
-            name: i18n.t('agentTeamSetup.statusScopes.label'),
-        })).toBeVisible();
-        const compactReadiness = screen.getByRole('region', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(compactReadiness).toBeVisible();
-        expect(screen.getByRole('region', {
-            name: i18n.t('agentTeamSetup.workflowTitle'),
-        })).toBeVisible();
-        expect(within(readinessRail).getByRole('heading', {
-            level: 2,
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        })).toBeVisible();
-        expect(within(compactReadiness).getByRole('heading', {
-            level: 2,
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        })).toBeVisible();
-        expect(screen.getByRole('heading', {
-            level: 2,
-            name: i18n.t('agentTeamSetup.workflowTitle'),
-        })).toBeVisible();
-        expect(screen.getByRole('heading', {
-            level: 2,
-            name: i18n.t('agentTeamSetup.runtimeDetails'),
-        })).toBeVisible();
-        expect(screen.getByRole('heading', {
-            level: 3,
-            name: i18n.t('agentTeamSetup.masterTitle'),
-        })).toBeVisible();
+        expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+        const diagnostics = await openDiagnostics();
+        expect(within(diagnostics).getByRole('region', { name: i18n.t('agentTeamSetup.statusScopes.label') })).toBeVisible();
+        expect(within(diagnostics).getAllByRole('progressbar')).toHaveLength(1);
         expect(accessibleNameViolations(container)).toEqual([]);
         expect(summaryNameViolations(container)).toEqual([]);
     });
@@ -456,9 +332,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         fireEvent.change(editor, {
             target: {
                 value: JSON.stringify({
@@ -468,12 +342,12 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             },
         });
         await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         }));
 
         expect(editor).toBeDisabled();
         expect(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validating'),
+            name: i18n.t('agentTeamSetup.reviewingChanges'),
         })).toBeDisabled();
 
         resolveValidation?.({
@@ -487,9 +361,8 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             blocker_codes: [],
         });
 
-        expect(await screen.findByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
-        })).toBeEnabled();
+        expect(await screen.findByRole('heading', { name: i18n.t('agentTeamSetup.planTitle') })).toBeVisible();
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledWith(saved, 4, 'delivery-team');
         expect(editor).toBeEnabled();
     });
 
@@ -503,12 +376,10 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: '{' } });
         await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         }));
         // The problem is named with its line, and the line is one click away.
         expect(screen.getByRole('alert')).toHaveTextContent(
@@ -613,6 +484,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
+        await openDiagnostics();
         const member = (await screen.findByText('Backend Worker')).closest('section');
         expect(member).not.toBeNull();
         const memberView = within(member as HTMLElement);
@@ -663,6 +535,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         const { container } = renderWithProviders(<AgentManifestWorkflow />);
 
+        await openDiagnostics();
         expect(await screen.findAllByText('Shared Worker Name')).toHaveLength(2);
         expect(screen.getByText(i18n.t('agentTeamSetup.handoffFor', {
             actor: 'backend-worker-a',
@@ -695,10 +568,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             warnings: [{ code: 'credential_delivery_uncertain', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker' }],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const warning = await screen.findByTestId('plan-delivery-warning');
         expect(warning).toHaveAttribute('role', 'status');
         expect(warning).toHaveTextContent('The key delivery for Backend Worker (workchord-backend-worker) is still unconfirmed.');
@@ -707,7 +579,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('names a member whose agent is already linked to a person\'s profile, in English and Russian', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
             schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
@@ -724,10 +596,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             warnings: [{ code: 'agent_profile_is_person', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker' }],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const warning = await screen.findByTestId('plan-person-profile-warning');
         expect(warning).toHaveAttribute('role', 'status');
         expect(warning).toHaveTextContent('Backend Worker (workchord-backend-worker) is linked to a person’s profile');
@@ -752,15 +623,15 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         const validateWith = async (detail: unknown[], language: 'en' | 'ru') => {
             const user = userEvent.setup();
-            useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+            useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
             agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
             agentServiceMock.validateAgentTeamMaster.mockRejectedValue(rejected(detail));
             await ensureLanguageResources('ru');
             await act(async () => { await i18n.changeLanguage(language); });
             renderWithProviders(<AgentManifestWorkflow />);
-            const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+            const editor = await openEditor();
             fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team', workers: [{ actor_key: 'a', credential_ref: 'x', surprise: 1 }] }) } });
-            await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+            await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
             return await screen.findByRole('alert');
         };
 
@@ -806,7 +677,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('names the scopes a member keeps beyond its preset and offers keeping or revoking them', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
             schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
@@ -836,10 +707,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             ],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const notes = await screen.findAllByTestId('plan-extra-scopes-warning');
         expect(notes.map(note => note.textContent)).toEqual([
             i18n.t('agentTeamSetup.planKeepExtraScopes', { name: 'Backend Worker (workchord-backend-worker)', scopes: 'tasks:read' }),
@@ -863,7 +733,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('shows a plan action blocker as translated text with a recovery line and the raw code', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
             schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
@@ -881,10 +751,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             warnings: [],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const code = await screen.findByTestId('plan-action-code');
         expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.label'))).toBeVisible();
         expect(within(code).getByText(i18n.t('agentTeamSetup.codes.stable_identity_drift.recovery'))).toBeVisible();
@@ -893,7 +762,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
     it('says a PM member\'s work:execute is never kept and how to remove it', async () => {
         const user = userEvent.setup();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
             schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
@@ -918,10 +787,9 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             warnings: [{ code: 'pm_holds_work_execute', actor_key: 'primary-pm', actor_name: 'workchord-primary-pm', display_name: 'Primary PM', scopes: ['work:execute'] }],
         });
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const note = await screen.findByTestId('plan-extra-scopes-warning');
         expect(note).toHaveTextContent('Primary PM (workchord-primary-pm) is a PM member and holds work:execute, which a PM agent may no longer hold, so no apply keeps it.');
         expect(note).toHaveTextContent('confirm its revoke extra scopes action.');
@@ -1025,9 +893,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         const { container } = renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         fireEvent.change(editor, {
             target: {
                 value: JSON.stringify({
@@ -1036,11 +902,8 @@ describe('AgentManifestWorkflow authority and readiness', () => {
                 }),
             },
         });
-        await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
-        }));
         await user.click(await screen.findByRole('button', {
-            name: i18n.t('agentTeamSetup.dryRun'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         }));
 
         const actionName = i18n.t('agentTeamSetup.operations.updateMember');
@@ -1084,13 +947,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             }),
         })).toBeVisible();
         expect(accessibleNameViolations(container)).toEqual([]);
-        await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.dryRun'),
-        }));
-        await waitFor(() => {
-            expect(planHeading).toHaveFocus();
-        });
-        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledTimes(2);
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledTimes(1);
         expect(screen.getAllByText(
             i18n.t('agentTeamSetup.reconciliationClasses.safeUpdate'),
         )).toHaveLength(2);
@@ -1177,9 +1034,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         fireEvent.change(editor, {
             target: {
                 value: JSON.stringify({
@@ -1188,13 +1043,11 @@ describe('AgentManifestWorkflow authority and readiness', () => {
                 }),
             },
         });
-        await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
-        }));
         await user.click(await screen.findByRole('button', {
-            name: i18n.t('agentTeamSetup.dryRun'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         }));
 
+        await openDiagnostics();
         const refresh = screen.getByRole('button', {
             name: i18n.t('actions.refresh'),
         });
@@ -1241,9 +1094,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const editor = await screen.findByRole('textbox', {
-            name: i18n.t('agentTeamSetup.secretFreeJson'),
-        });
+        const editor = await openEditor();
         fireEvent.change(editor, {
             target: {
                 value: JSON.stringify({
@@ -1252,11 +1103,8 @@ describe('AgentManifestWorkflow authority and readiness', () => {
                 }),
             },
         });
-        await user.click(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.validate'),
-        }));
         const dryRun = await screen.findByRole('button', {
-            name: i18n.t('agentTeamSetup.dryRun'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         });
         await user.click(dryRun);
 
@@ -1264,7 +1112,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             'Plan could not be created',
         );
         expect(screen.getByRole('button', {
-            name: i18n.t('agentTeamSetup.dryRun'),
+            name: i18n.t('agentTeamSetup.reviewChanges'),
         })).toBe(dryRun);
         expect(dryRun).toHaveFocus();
     });
@@ -1281,6 +1129,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
+        await openDiagnostics();
         const retry = await screen.findByRole('button', {
             name: i18n.t('queryFeedback.retry'),
         });
@@ -1311,18 +1160,15 @@ describe('AgentManifestWorkflow authority and readiness', () => {
 
         renderWithProviders(<AgentManifestWorkflow />);
 
-        const alert = await screen.findByRole('alert');
+        const diagnostics = await openDiagnostics();
+        const alert = await within(diagnostics).findByRole('alert');
         expect(alert).toHaveTextContent(
             'agent_team_topology_revision_conflict',
         );
         expect(alert).toHaveTextContent(
             i18n.t('agentTeamSetup.statusUnavailableTitle'),
         );
-        const readinessRail = screen.getByRole('complementary', {
-            name: i18n.t('agentTeamSetup.readinessTitle'),
-        });
-        expect(within(readinessRail).queryByRole('progressbar')).not.toBeInTheDocument();
-        expect(readinessRail.querySelectorAll('.step-item')).toHaveLength(0);
+        expect(within(diagnostics).queryByRole('progressbar')).not.toBeInTheDocument();
     });
 });
 
@@ -1330,67 +1176,17 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
     beforeEach(() => {
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
-        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: null });
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: saved, template: saved });
     });
-    const editorBox = () => screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
-    const draftLine = (status: string) => `${i18n.t('agentTeamSetup.draftLabel')}: ${i18n.t(`agentTeamSetup.draftStatus.${status}`)}`;
+    const editorBox = () => openEditor();
     const shortcuts = () => screen.getAllByRole('button', { name: /^Open the .* section in the manifest$/ });
-
-    it('names the applied team in the rail and labels the draft state in the editor', async () => {
-        const user = userEvent.setup();
-        renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await editorBox();
-        expect(screen.getAllByText(i18n.t('agentTeamSetup.appliedTopology')).length).toBeGreaterThanOrEqual(1);
-        expect(screen.getByText(draftLine('starter'))).toBeInTheDocument();
-
-        await user.type(editor, ' ');
-        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
-
-        fireEvent.change(editor, { target: { value: '{ "workers": ' } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        expect(await screen.findByText(draftLine('invalid'))).toBeInTheDocument();
-
-        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true,
-            manifest_digest: 'c'.repeat(64), normalized_manifest: {}, blocker_codes: [] });
-        fireEvent.change(editor, { target: { value: '{ "schema_version": "agent-team-master-v1", "workers": [] }' } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        expect(await screen.findByText(new RegExp(`${draftLine('valid')} · .*${'c'.repeat(64)}`))).toBeInTheDocument();
-        await user.type(editor, ' ');
-        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
-    });
-
-    it('reports a validation response that is not valid as having problems', async () => {
-        const user = userEvent.setup();
-        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: false,
-            manifest_digest: 'd'.repeat(64), normalized_manifest: {}, blocker_codes: ['credential_sink_unavailable'] });
-        renderWithProviders(<AgentManifestWorkflow />);
-        await editorBox();
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        expect(await screen.findByText(new RegExp(draftLine('invalid')))).toBeInTheDocument();
-        expect(screen.queryByText(draftLine('valid'), { exact: false })).toBeNull();
-    });
-
-    it('undoing a replacement clears validation, plan and issues', async () => {
-        const user = userEvent.setup();
-        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: { schema_version: 'agent-team-master-v1', workers: [] } });
-        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true,
-            manifest_digest: 'e'.repeat(64), normalized_manifest: {}, blocker_codes: [] });
-        renderWithProviders(<AgentManifestWorkflow />);
-        await editorBox();
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        expect(await screen.findByText(new RegExp('e'.repeat(64)))).toBeInTheDocument();
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
-        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
-        await user.click(await screen.findByRole('button', { name: i18n.t('feedback.undo') }));
-        expect(await screen.findByText(draftLine('starter'))).toBeInTheDocument();
-        expect(screen.queryByText(new RegExp('e'.repeat(64)))).toBeNull();
-    });
 
     it('offers undo after adding a section and explains when it cannot be added', async () => {
         const user = userEvent.setup();
         renderWithProviders(<AgentManifestWorkflow />);
         const editor = await editorBox() as HTMLTextAreaElement;
         const original = editor.value;
+        await openDiagnostics();
         const workers = shortcuts().find(button => /Workers/i.test(button.getAttribute('aria-label') ?? ''))!;
         await user.click(workers);
         await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.addSection', { section: 'workers' }) }));
@@ -1409,6 +1205,7 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
         const user = userEvent.setup();
         renderWithProviders(<AgentManifestWorkflow />);
         const editor = await editorBox() as HTMLTextAreaElement;
+        await openDiagnostics();
         const shortcut = shortcuts().find(button => /Workers/i.test(button.getAttribute('aria-label') ?? ''))!;
         await user.click(shortcut);
         expect(await screen.findByText(i18n.t('agentTeamSetup.sectionMissing', { section: 'workers' }))).toBeInTheDocument();
@@ -1418,7 +1215,7 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
         expect(editor.value.slice(editor.selectionStart, editor.selectionEnd)).toContain('"workers"');
         expect(screen.queryByText(i18n.t('agentTeamSetup.sectionMissing', { section: 'workers' }))).not.toBeInTheDocument();
         await user.click(shortcut);
-        expect(editor).toHaveFocus();
+        await waitFor(() => expect(editor).toHaveFocus());
     });
 
     it('points at the syntax problem when the draft cannot be read', async () => {
@@ -1426,6 +1223,7 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
         renderWithProviders(<AgentManifestWorkflow />);
         const editor = await editorBox();
         fireEvent.change(editor, { target: { value: '{ "schema_version": ' } });
+        await openDiagnostics();
         await user.click(shortcuts()[1]);
         expect(await screen.findByRole('alert')).toBeInTheDocument();
     });
@@ -1439,29 +1237,14 @@ describe('AgentManifestWorkflow guided start', () => {
     beforeEach(() => {
         useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
         agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([]);
         agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template });
-    });
-
-    it('lays the editor out by its own card width, with wrapping actions beside a preview that follows the editor', async () => {
-        renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
-        const card = editor.closest('.agent-team-master-card');
-        expect(card).not.toBeNull();
-        const head = card!.querySelector('.agent-team-master-panel-head')!;
-        expect(head.querySelector('.agent-team-master-panel-copy')).toHaveTextContent(i18n.t('agentTeamSetup.masterTitle'));
-        const starts = head.querySelector('.agent-team-master-starts')!;
-        expect(within(starts as HTMLElement).getAllByRole('button')).toHaveLength(3);
-        const grid = editor.closest('.agent-team-master-editor-grid')!;
-        expect(grid.className).not.toMatch(/\blg:/);
-        expect(grid.lastElementChild).toHaveClass('agent-team-master-preview');
-        expect(grid.lastElementChild).toHaveTextContent(i18n.t('agentTeamSetup.preview.title'));
     });
 
     it('starts from a catalog template, previews it, and points server field errors at their line', async () => {
         const user = userEvent.setup();
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
-        expect(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.current') })).toBeDisabled();
+        const editor = await openEditor();
         await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
         expect((editor as HTMLTextAreaElement).value).toContain('"backend-worker"');
         expect(screen.getByText('Backend Implementation Runtime')).toBeInTheDocument();
@@ -1469,7 +1252,7 @@ describe('AgentManifestWorkflow guided start', () => {
 
         agentServiceMock.validateAgentTeamMaster.mockRejectedValue(new AxiosError('Unprocessable', '422', undefined, undefined,
             { status: 422, data: { detail: [{ loc: ['body', 'manifest', 'workers', 0, 'role'], msg: 'Input should be worker' }] } } as never));
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('workers[0].role');
         expect(alert).toHaveTextContent('Input should be worker');
@@ -1492,9 +1275,8 @@ describe('AgentManifestWorkflow guided start', () => {
             topology_revision: 5, apply_run_id: 1, status: 'completed', receipts: [], manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64) });
         renderWithProviders(<AgentManifestWorkflow />);
         await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
-        const batch = await screen.findByRole('button', { name: 'Apply 2 safe updates' });
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
+        const batch = await screen.findByRole('button', { name: i18n.t('agentTeamSetup.applyChanges') });
         expect(batch).toBeDisabled();
         await user.type(screen.getByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') }), 'Roll out the reviewed workers');
         await user.click(batch);
@@ -1520,8 +1302,7 @@ describe('AgentManifestWorkflow guided start', () => {
         agentServiceMock.planAgentTeamMaster.mockResolvedValue(plan);
         renderWithProviders(<AgentManifestWorkflow />);
         await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         return user;
     };
 
@@ -1538,8 +1319,8 @@ describe('AgentManifestWorkflow guided start', () => {
         expect(details).not.toHaveAttribute('open');
         await user.click(summary);
         expect(details).toHaveAttribute('open');
-        expect(within(details as HTMLElement).getByText('backend-worker', { selector: 'div' })).toBeInTheDocument();
-        expect(within(details as HTMLElement).getByText('keep-b')).toBeInTheDocument();
+        expect(within(details as HTMLElement).getByRole('heading', { name: /backend-worker/ })).toBeInTheDocument();
+        expect(within(details as HTMLElement).getByRole('heading', { name: /frontend-worker/ })).toBeInTheDocument();
     });
 
     it('says nothing can be applied when every action is blocked', async () => {
@@ -1550,34 +1331,33 @@ describe('AgentManifestWorkflow guided start', () => {
 
     it('lists the changed member first and keeps unchanged evidence on demand', async () => {
         await openPlan(planWith([['keep-a', 'no_change', 'backend-worker'], ['update-b', 'update_member', 'frontend-worker']]));
-        const apply = await screen.findByRole('button', { name: /^Apply .*\(update-b\)$/ });
+        const apply = await screen.findByRole('button', { name: i18n.t('agentTeamSetup.applyChanges') });
         expect(apply).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).toBeInTheDocument();
         expect(screen.queryByText(/Nothing needs applying/)).not.toBeInTheDocument();
         const disclosure = screen.getByText('Unchanged members: 1').closest('details') as HTMLElement;
         expect(disclosure).not.toHaveAttribute('open');
         expect(within(disclosure).queryByRole('button')).not.toBeInTheDocument();
-        expect(within(disclosure).getByText('keep-a')).toBeInTheDocument();
+        expect(within(disclosure).getByText(/backend-worker/)).toBeInTheDocument();
         expect(apply.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    const refusal = (detail: Record<string, unknown>) => new AxiosError('Conflict', '409', undefined, undefined,
-        { status: 409, data: { detail } } as never);
     const planFor = (topologyKey: string, revision: number) => ({ schema_version: 'agent-team-reconciliation-plan-v1', topology_key: topologyKey,
         expected_topology_revision: revision, manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [], actions: [] });
 
     it('explains a template for another topology and adapts it to the configured team', async () => {
         const user = userEvent.setup();
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget]);
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: saved, template });
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
             normalized_manifest: template, blocker_codes: [] });
         agentServiceMock.planAgentTeamMaster.mockRejectedValueOnce(refusal({ code: 'agent_team_topology_identity_mismatch',
             message: 'The draft names another topology', draft_topology_key: 'default-agent-team', configured_topology_keys: ['delivery-team'],
             expected_topology_key: 'delivery-team' }));
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const editor = await openEditor();
+        fireEvent.change(editor, { target: { value: JSON.stringify(template) } });
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
 
         // The dry run names the team it is meant for, at the revision just read.
         expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledWith(
@@ -1593,10 +1373,8 @@ describe('AgentManifestWorkflow guided start', () => {
         expect(screen.queryByText(i18n.t('agentTeamSetup.planConflict.identityTitle'))).not.toBeInTheDocument();
         await waitFor(() => expect(editor).toHaveFocus());
         // The adapted draft is validated again before its scoped preview.
-        expect(screen.getByRole('button', { name: i18n.t('agentTeamSetup.dryRun') })).toBeDisabled();
         agentServiceMock.planAgentTeamMaster.mockResolvedValueOnce(planFor('delivery-team', 4));
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
         expect(await screen.findByRole('heading', { level: 3, name: i18n.t('agentTeamSetup.planTitle') })).toBeVisible();
         expect(agentServiceMock.planAgentTeamMaster).toHaveBeenLastCalledWith(
             expect.objectContaining({ topology_key: 'delivery-team' }), 4, 'delivery-team');
@@ -1604,16 +1382,17 @@ describe('AgentManifestWorkflow guided start', () => {
 
     it('offers a fresh plan, not a key change, when the team revision really changed', async () => {
         const user = userEvent.setup();
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget]);
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: saved, template });
         const draft = { ...template, topology_key: 'delivery-team' };
         agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
             normalized_manifest: draft, blocker_codes: [] });
         agentServiceMock.planAgentTeamMaster.mockRejectedValueOnce(refusal({ code: 'agent_team_topology_revision_conflict',
             message: 'Topology revision changed; request a fresh setup plan', expected_topology_revision: 4, current_topology_revision: 5 }));
         renderWithProviders(<AgentManifestWorkflow />);
-        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const editor = await openEditor();
         fireEvent.change(editor, { target: { value: JSON.stringify(draft) } });
-        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
-        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
 
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent(i18n.t('agentTeamSetup.planConflict.revisionTitle'));
@@ -1622,7 +1401,7 @@ describe('AgentManifestWorkflow guided start', () => {
         expect(within(alert).queryByRole('button', { name: /delivery-team/ })).not.toBeInTheDocument();
 
         // The team moved on: the retry reads it again and plans against the new revision.
-        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true, topology_revision: 5 });
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([{ ...savedTarget, topology_revision: 5 }]);
         agentServiceMock.planAgentTeamMaster.mockResolvedValueOnce(planFor('delivery-team', 5));
         await user.click(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.planConflict.retryPlan') }));
         const heading = await screen.findByRole('heading', { level: 3, name: i18n.t('agentTeamSetup.planTitle') });
@@ -1670,8 +1449,8 @@ describe('AgentManifestWorkflow key-delivery recovery for one member', () => {
         agentServiceMock.getAgentTeamStartingPoints.mockRejectedValue(new Error('down'));
         renderWithProviders(<AgentManifestWorkflow embedded recoverMember="codex-worker-1" />);
         expect(await screen.findByTestId('recovery-unavailable')).toHaveTextContent(i18n.t('agentTeamSetup.start.recoveryUnavailable'));
-        expect((await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') }) as HTMLTextAreaElement).value)
-            .toBe('{\n  "schema_version": "agent-team-master-v1"\n}\n');
+        expect((await openEditor() as HTMLTextAreaElement).value)
+            .toBe('');
         expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
     });
 
@@ -1680,5 +1459,54 @@ describe('AgentManifestWorkflow key-delivery recovery for one member', () => {
         renderWithProviders(<AgentManifestWorkflow embedded recoverMember="missing-worker" />);
         expect(await screen.findByTestId('recovery-unavailable')).toBeInTheDocument();
         expect(agentServiceMock.planAgentTeamMaster).not.toHaveBeenCalled();
+    });
+});
+
+describe('removing a team with an unreadable manifest', () => {
+    it('reviews only the selected team, refreshes a stale preview, and keeps that key selected for rebuilding', async () => {
+        const user = userEvent.setup();
+        const other = { topology_key: 'another-team', topology_revision: 9 };
+        useAdminAccessMock.mockReturnValue(adminAccess({ hasAdminAccess: true }));
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget, other]);
+        agentServiceMock.getAgentTeamStatus.mockRejectedValue(refusal({ code: 'agent_team_stored_manifest_invalid' }));
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: saved });
+        const preview = {
+            ...savedTarget, revision: 'a'.repeat(64), assignments: 2, runs: 1, claims: 1,
+            agents: [{ actor_id: 17, actor_name: 'team-worker', display_name: 'Assigned Worker' }],
+        };
+        agentServiceMock.previewAgentTeamRemoval.mockResolvedValueOnce(preview)
+            .mockResolvedValue({ ...preview, revision: 'b'.repeat(64), assignments: 3 });
+        agentServiceMock.removeAgentTeam.mockRejectedValueOnce(refusal({
+            code: 'agent_team_removal_stale', message: 'The team changed.',
+        })).mockResolvedValue(undefined);
+
+        renderWithProviders(<AgentManifestWorkflow />);
+        expect(await screen.findByText(i18n.t('agentTeamSetup.brokenConfig'))).toBeVisible();
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.removal.action') }));
+        const dialog = within(await screen.findByRole('dialog', { name: i18n.t('agentTeamSetup.removal.title', { team: savedTarget.topology_key }) }));
+        expect(await dialog.findByText('Assigned Worker (team-worker)')).toBeVisible();
+        expect(dialog.queryByText(other.topology_key)).not.toBeInTheDocument();
+        expect(dialog.getByText('2', { selector: 'dd' })).toBeVisible();
+        const confirm = dialog.getByRole('button', { name: i18n.t('agentTeamSetup.removal.confirm') });
+        await user.click(confirm);
+        expect(await dialog.findByText('The team changed.')).toBeVisible();
+        expect(confirm).toBeDisabled();
+        await user.click(dialog.getByRole('button', { name: i18n.t('queryFeedback.retry') }));
+        expect(await dialog.findByText('3', { selector: 'dd' })).toBeVisible();
+
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([other]);
+        await user.click(confirm);
+        expect(agentServiceMock.removeAgentTeam.mock.calls).toEqual([
+            [savedTarget.topology_key, 'a'.repeat(64)],
+            [savedTarget.topology_key, 'b'.repeat(64)],
+        ]);
+        expect(await screen.findByText(i18n.t('agentTeamSetup.rebuildTeam', { team: savedTarget.topology_key }))).toBeVisible();
+        expect(agentServiceMock.previewAgentTeamRemoval).toHaveBeenCalledTimes(2);
+        expect(screen.getByRole('combobox', { name: i18n.t('agentTeamSetup.savedTeam') })).toHaveValue(savedTarget.topology_key);
+        expect(screen.queryByRole('button', { name: i18n.t('agentTeamSetup.removal.action') })).not.toBeInTheDocument();
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.reviewChanges') }));
+        await waitFor(() => expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledWith(saved, 0, savedTarget.topology_key));
     });
 });
