@@ -18,6 +18,7 @@ from pydantic import (
 )
 
 from app.schemas.network_access import NetworkAccess
+from app.schemas.pm import PMProjectOwnerRead
 from app.schemas.project_access import ProjectAccessNotice
 from app.autonomy.canonical import (
     StrictContractModel,
@@ -385,7 +386,7 @@ class AgentTeamReadinessPolicy(AgentTeamSetupModel):
 class AgentTeamMaster(AgentTeamSetupModel):
     """Canonical portable desired-state document for one agent team."""
 
-    schema_version: Literal["agent-team-master-v1"] = (
+    schema_version: Literal["agent-team-master-v1", "agent-team-master-v2"] = (
         AGENT_TEAM_MASTER_SCHEMA_VERSION
     )
     topology_key: str = Field(pattern=STABLE_KEY_PATTERN, max_length=100)
@@ -396,6 +397,9 @@ class AgentTeamMaster(AgentTeamSetupModel):
         max_length=64,
     )
     controller: AgentTeamMemberSpec
+    additional_pms: tuple[AgentTeamMemberSpec, ...] = Field(
+        default=(), max_length=MAX_AGENT_TEAM_MEMBERS - 1, exclude_if=lambda value: not value,
+    )
     workers: tuple[AgentTeamMemberSpec, ...] = Field(max_length=MAX_AGENT_TEAM_MEMBERS - 1)
     verifiers: tuple[AgentTeamMemberSpec, ...] = Field(
         default=(),
@@ -443,8 +447,12 @@ class AgentTeamMaster(AgentTeamSetupModel):
     def validate_complete_topology(self) -> "AgentTeamMaster":
         if self.controller.role != "pm":
             raise ManifestRuleError(
-                "controller_not_pm", "controller must be the single primary PM"
+                "controller_not_pm", "controller must be the primary PM"
             )
+        if self.additional_pms and self.schema_version != "agent-team-master-v2":
+            raise ManifestRuleError("additional_pms_require_v2", "Additional PMs require agent-team-master-v2")
+        if any(member.role != "pm" for member in self.additional_pms):
+            raise ManifestRuleError("additional_pms_wrong_role", "additional_pms may contain only PM members")
         if any(member.role != "worker" for member in self.workers):
             raise ManifestRuleError(
                 "workers_wrong_role", "workers may contain only worker-role members"
@@ -493,7 +501,7 @@ class AgentTeamMaster(AgentTeamSetupModel):
 
     @property
     def all_members(self) -> tuple[AgentTeamMemberSpec, ...]:
-        return (self.controller, *self.workers, *self.verifiers)
+        return (self.controller, *self.additional_pms, *self.workers, *self.verifiers)
 
     def canonical_bytes(self) -> bytes:
         return canonical_json_bytes(self)
@@ -553,7 +561,7 @@ def parse_agent_team_master(value: Any) -> AgentTeamMaster:
     if not isinstance(value, Mapping):
         raise ValueError("Agent-team manifest must be a JSON object")
     version = value.get("schema_version")
-    if version != AGENT_TEAM_MASTER_SCHEMA_VERSION:
+    if version not in {AGENT_TEAM_MASTER_SCHEMA_VERSION, "agent-team-master-v2"}:
         raise UnsupportedAgentTeamMasterVersion(
             "Unsupported agent-team master schema version"
         )
@@ -938,6 +946,13 @@ class AgentTeamConnectPlanRequest(AgentTeamSetupModel):
     topology_key: str = Field(pattern=STABLE_KEY_PATTERN, max_length=100)
     expected_topology_revision: int = Field(ge=0)
     member: AgentTeamMemberSpec
+    additional_pm: bool = Field(default=False, exclude_if=lambda value: not value)
+
+    @model_validator(mode="after")
+    def validate_additional_pm(self):
+        if self.additional_pm and self.member.role != "pm":
+            raise ValueError("An additional PM must have the PM role")
+        return self
 
 
 class AgentTeamConnectApplyRequest(AgentTeamConnectPlanRequest):
@@ -1246,6 +1261,8 @@ class AgentTeamMemberStatus(AgentTeamSetupModel):
     declared_tool_tags: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     unverified_tool_tags: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     tool_capability_next_action: str | None = Field(default=None, max_length=500)
+    primary_pm: bool | None = Field(default=None, exclude_if=lambda value: value is None)
+    pm_harness_sessions_required: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class AgentTeamSetupStep(AgentTeamSetupModel):
@@ -1376,6 +1393,7 @@ class AgentTeamTopologyMemberRead(AgentTeamSetupModel):
     model_binding_keys: tuple[str, ...] = Field(default=(), max_length=16)
     default_model_binding_key: str | None = None
     runtime_ref: str = Field(min_length=1, max_length=1_024)
+    primary_pm: bool | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AgentTeamTopologyResponse(AgentTeamSetupModel):
@@ -1395,6 +1413,7 @@ class AgentTeamTopologyResponse(AgentTeamSetupModel):
     ]
     runtime_ready: bool
     availability: Literal["availability_unknown"] = "availability_unknown"
+    pm_project_owners: tuple[PMProjectOwnerRead, ...] = Field(default=(), exclude_if=lambda value: not value)
     members: tuple[AgentTeamTopologyMemberRead, ...] = Field(
         default=(),
         max_length=MAX_AGENT_TEAM_MEMBERS,

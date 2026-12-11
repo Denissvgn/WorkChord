@@ -4,7 +4,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from sqlalchemy import and_, event, false, func, inspect, or_, select, true
@@ -12,6 +12,9 @@ from sqlalchemy.orm import Session, with_loader_criteria
 from sqlalchemy.sql.elements import TextClause
 
 from app.config import get_settings
+
+if TYPE_CHECKING:
+    from app.services.pm_ownership_service import PMOwnership
 
 
 # An agent credential reaches the /api/tasks routes with any one of these scopes;
@@ -67,6 +70,7 @@ class Authority:
     # An agent's admin:read on one of the listed admin reads, for this request
     # only: it reads like an admin and changes nothing (app.admin_read).
     admin_read: bool = False
+    pm_ownership: "PMOwnership | None" = None
 
     @property
     def is_local_person(self):
@@ -96,6 +100,12 @@ class Authority:
                 or self.is_local_person and self.local_admin)
 
     def allows(self, project_id, action="read"):
+        if not self.allows_project_role(project_id, action):
+            return False
+        return (action == "read" or self.pm_ownership is None or self.operator
+                or self.pm_ownership.owner(project_id)[0] == self.actor_id)
+
+    def allows_project_role(self, project_id, action):
         if self.read_only and action != "read":
             return False
         if self.kind == "agent":
@@ -126,8 +136,10 @@ def require_project(db, project_id, action="read"):
         if get_settings().workchord_auth_mode == "trusted_local":
             return
         raise AuthorityError("authentication_required", "Sign in to continue.", 401)
-    if not authority.allows(project_id, action):
+    if not authority.allows_project_role(project_id, action):
         raise AuthorityError()
+    if action != "read" and authority.pm_ownership is not None and not authority.operator:
+        authority.pm_ownership.require(authority.actor_id, project_id)
 
 
 def require_operator(db):
@@ -349,6 +361,10 @@ def scope_orm_operation(state):
             if not projectless.permits(state.session, authority, deleting=state.is_delete):
                 raise projectless.refusal(table_name)
             return
+        if state.is_insert and authority.pm_ownership is not None:
+            ownership = authority.pm_ownership
+            if ownership.by_project or ownership.primary_actor_id != authority.actor_id:
+                raise AuthorityError("unscoped_write_denied", "Use a project-scoped command for this change.")
     if (not authority.operator and (state.is_insert or state.is_update)
             and getattr(getattr(state.statement, "table", None), "name", None) == "projects"):
         _guard_bulk_project_review_policy(state)
@@ -415,9 +431,13 @@ def _check_bulk_write(state, authority):
                     raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
             elif getattr(column, "name", str(column)) == "status" and getattr(value, "value", None) in {"active", "resolved"}:
                 action = "execute"
-    if not authority.operator and not authority.local and table is not None:
+    ownership = authority.pm_ownership
+    project_delegated = ownership is not None and (ownership.by_project or ownership.primary_actor_id != authority.actor_id)
+    if not authority.operator and (not authority.local or project_delegated) and table is not None:
         from app.database import Base
-        if name == "application_snapshots":
+        if name == "projects":
+            project_column, source = table.c.id, table
+        elif name == "application_snapshots":
             target = Base.metadata.tables["iterations"]
             project_column = func.coalesce(table.c.project_id, target.c.project_id)
             source = table.outerjoin(target, table.c.iteration_id == target.c.id)
@@ -437,6 +457,10 @@ def _check_bulk_write(state, authority):
             project_column = target.c.project_id
             source = table.join(target, table.c.task_id == target.c.id)
         else:
+            if ownership is not None:
+                ownership.require(authority.actor_id, None)
+            if authority.local:
+                return
             raise AuthorityError("unscoped_write_denied", "This write requires explicit owner or operator authority.")
         projects = state.session.connection().execute(select(project_column).select_from(source).where(*state.statement._where_criteria).distinct()).scalars().all()
         keys = {getattr(key, "name", str(key)) for key in (getattr(state.statement, "_values", {}) or {})}
@@ -712,6 +736,9 @@ def append_command_audit(session, _flush_context):
     for obj, table, project_id, action, fields in pending:
         details = {"entity_id": getattr(obj, "id", None), "changed_fields": fields,
                    "review_override": authority.review_override}
+        pm_writer = session.info.get("pm_writer")
+        if pm_writer is not None:
+            details.update(pm_installation_id=pm_writer.installation_id, pm_session_generation=pm_writer.generation)
         if owner_overrides:
             # Every write of this command belongs to an owner's override of publisher independence.
             details["owner_acceptance_override_task_ids"] = owner_overrides

@@ -11,8 +11,11 @@ import json
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
+
+if TYPE_CHECKING:
+    from app.services.pm_ownership_service import PMOwnership
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import IntegrityError
@@ -22,6 +25,7 @@ from sqlalchemy.orm import selectinload
 from app.agent_contract import (
     AGENT_CONTRACT_FEATURES,
     AGENT_TEAM_MASTER_FEATURE,
+    AGENT_TEAM_MULTI_PM_FEATURE,
     MODEL_AWARE_ROUTING_FEATURE,
     RUNTIME_INSTANCE_IDENTITY_FEATURE,
 )
@@ -309,6 +313,13 @@ class AgentTeamMembershipBoundary:
     # Every actor bound to the topology, disabled members included. Work can be taken away from any of
     # them; only runtime-ready members can be given work.
     owner_actor_ids: frozenset[int] = frozenset()
+    project_ownership: "PMOwnership | None" = None
+    required_ready_actor_ids: frozenset[int] | None = None
+
+    def responsible_pm(self, project_id: int | None) -> int | None:
+        if self.project_ownership is not None:
+            return self.project_ownership.owner(project_id)[0]
+        return self.primary_actor_id
 
 
 RUNTIME_READINESS_RULE = (
@@ -332,11 +343,12 @@ def readiness_refusal_context(
 ) -> dict[str, Any]:
     """Name the non-ready actors and the readiness rule for a refusal.
 
-    ``required_actor_ids`` marks the actors whose presence the refused request needs; without it every
-    non-ready actor blocks the request.
+    ``required_actor_ids`` can narrow the team boundary to the exact actors the request needs.
     """
 
     seconds = boundary.maximum_runtime_staleness_seconds
+    if required_actor_ids is None:
+        required_actor_ids = boundary.required_ready_actor_ids
     return {
         "topology_key": boundary.topology_key,
         "topology_revision": boundary.topology_revision,
@@ -970,6 +982,21 @@ class AgentTeamSetupService:
                 expected_topology_revision=request.expected_topology_revision,
                 current_topology_revision=snapshot.revision,
             )
+        topology = await self._topology(manifest.topology_key) if snapshot.revision else None
+        if topology is not None:
+            primary_key = next((row.actor_key for row in snapshot.members
+                                if row.actor_id is not None and row.actor_id == topology.primary_actor_id), None)
+            if primary_key is None:
+                try:
+                    primary_key = load_stored_agent_team_master(topology.manifest_payload).controller.actor_key
+                except ValueError:
+                    pass  # A valid proposal can repair the manifest for a team with no bound primary.
+            if primary_key is not None and manifest.controller.actor_key != primary_key:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_primary_transfer_required",
+                    "Use the primary PM transfer command to change the controller seat.",
+                    actor_key=primary_key,
+                )
         await self._forget_confirmations_not_held(manifest.topology_key)
         baseline = reconcile_agent_team_master(manifest, snapshot)
         compatibility = set(await self._compatibility_blockers(manifest))
@@ -1477,7 +1504,7 @@ class AgentTeamSetupService:
         member = request.member
         member_payload = member.model_dump(mode="json")
         if topology is None:
-            if member.role != "pm":
+            if member.role != "pm" or request.additional_pm:
                 raise AgentTeamSetupConflictError(
                     "agent_team_initial_controller_required",
                     "Connect a PM first to create the team",
@@ -1514,9 +1541,16 @@ class AgentTeamSetupService:
                     raise AgentTeamSetupConflictError(
                         "agent_team_action_stale", "The archived agent no longer occupies a saved team slot",
                     )
-            if member.role == "pm":
+            if request.additional_pm and previous is None:
+                if topology.primary_actor_id is None:
+                    raise AgentTeamSetupConflictError(
+                        "agent_team_initial_controller_required", "Connect the primary PM first.",
+                    )
+                payload["schema_version"] = AGENT_TEAM_MULTI_PM_FEATURE
+                payload.setdefault("additional_pms", []).append(member_payload)
+            elif member.role == "pm" and (previous is None or previous.actor_key == saved.controller.actor_key):
                 controller = saved.controller
-                if replacement is None and (
+                if request.additional_pm or replacement is None and (
                     topology.primary_actor_id is not None
                     or any(record.role == "pm" for record in topology.members)
                     or (controller.actor_key, controller.actor_name)
@@ -1529,7 +1563,7 @@ class AgentTeamSetupService:
                     )
                 payload["controller"] = member_payload
             else:
-                section = "workers" if member.role == "worker" else "verifiers"
+                section = {"pm": "additional_pms", "worker": "workers", "verifier": "verifiers"}[member.role]
                 entries = payload.setdefault(section, [])
                 if previous is None:
                     entries.append(member_payload)
@@ -2231,6 +2265,7 @@ class AgentTeamSetupService:
         member: AgentTeamMemberSpec,
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
+        is_controller: bool,
         kept_privileged_scopes: frozenset[str] = frozenset(),
     ) -> tuple[AgentTeamActionReceipt, bool]:
         if action.target_actor_id is not None:
@@ -2326,7 +2361,7 @@ class AgentTeamSetupService:
                     }
                 ),
             )
-            if member.role == "pm":
+            if is_controller:
                 topology.primary_actor_id = actor.id
             await commit_or_flush(self.db)
             try:
@@ -2589,7 +2624,7 @@ class AgentTeamSetupService:
                     }
                 ),
             )
-            if member.role == "pm":
+            if is_controller:
                 topology.primary_actor_id = actor.id
 
         await self._stage_event(
@@ -2641,6 +2676,7 @@ class AgentTeamSetupService:
         member: AgentTeamMemberSpec,
         action: AgentTeamPlanAction,
         run: AgentTeamApplyRun,
+        is_controller: bool,
     ) -> tuple[AgentTeamActionReceipt, bool]:
         if action.preconditions.get("directory_archived"):
             archived = await self.db.scalar(select(AgentActor.id).where(
@@ -2753,6 +2789,7 @@ class AgentTeamSetupService:
             enabled=False,
             lifecycle_state="onboarding",
             role=member.role,
+            pm_write_generation=0 if old_actor and old_actor.pm_write_generation is not None and member.role == "pm" else None,
             profile_id=profile.id,
             work_policy="assigned_only",
             max_parallel_work=1,
@@ -2801,7 +2838,7 @@ class AgentTeamSetupService:
                 }
             ),
         )
-        if member.role == "pm":
+        if is_controller:
             topology.primary_actor_id = replacement.id
         elif topology.primary_actor_id == old_actor_id:
             topology.primary_actor_id = None
@@ -3453,6 +3490,7 @@ class AgentTeamSetupService:
                 member=desired,
                 action=action,
                 run=run,
+                is_controller=desired.actor_key == manifest.controller.actor_key,
                 kept_privileged_scopes=(confirmed_privileged_scopes or {}).get(
                     action.actor_key, frozenset()
                 ),
@@ -3490,6 +3528,7 @@ class AgentTeamSetupService:
                     member=desired,
                     action=action,
                     run=run,
+                    is_controller=desired.actor_key == manifest.controller.actor_key,
                 )
             return receipt, mutated or created, receipt.status == AgentTeamActionStatus.BLOCKED
         if action.operation == "disable_member":
@@ -4103,28 +4142,19 @@ class AgentTeamSetupService:
                     )
                     if disable_action is None or disable_action.action_id not in applied_action_ids:
                         effective_members[actor_key] = previous.model_dump(mode="json")
-            for role in ("controller", "workers", "verifiers"):
-                if role == "controller":
-                    actor_key = effective_payload[role]["actor_key"]
-                    effective_payload[role] = effective_members[actor_key]
+            controller_key = manifest.controller.actor_key
+            effective_payload["controller"] = effective_members[controller_key]
+            for section, role in (("workers", "worker"), ("verifiers", "verifier"), ("additional_pms", "pm")):
+                desired_rows = [
+                    item for key, item in sorted(effective_members.items())
+                    if key != controller_key and item["role"] == role
+                ]
+                if section != "additional_pms" or desired_rows:
+                    effective_payload[section] = desired_rows
                 else:
-                    proposed_role_keys = {
-                        item["actor_key"] for item in effective_payload[role]
-                    }
-                    retained_prior = [
-                        actor_key for actor_key, item in persisted_members.items()
-                        if actor_key in effective_members
-                        and actor_key not in proposed_role_keys
-                        and item.role == ("worker" if role == "workers" else "verifier")
-                    ]
-                    role_keys = proposed_role_keys | set(retained_prior)
-                    effective_payload[role] = [
-                        effective_members[key]
-                        for key in sorted(role_keys)
-                        if key in effective_members
-                        and effective_members[key]["role"]
-                        == ("worker" if role == "workers" else "verifier")
-                    ]
+                    effective_payload.pop(section, None)
+            if effective_payload.get("additional_pms"):
+                effective_payload["schema_version"] = AGENT_TEAM_MULTI_PM_FEATURE
             # This projection can intentionally retain a stored member for a
             # blocked or unapproved action. The submitted manifest was already
             # validated with today's strict rules; validate the effective
@@ -4576,6 +4606,9 @@ class AgentTeamSetupService:
                 existing=current.verifiers[0] if current and current.verifiers else None,
             )],
         }
+        if current and current.additional_pms:
+            template["schema_version"] = AGENT_TEAM_MULTI_PM_FEATURE
+            template["additional_pms"] = [pm.model_dump(mode="json") for pm in current.additional_pms]
         return {
             "current": current.model_dump(mode="json") if current is not None else None,
             "template": template,
@@ -4603,7 +4636,8 @@ class AgentTeamSetupService:
         if needs_worker:
             workers = saved.workers
         verifiers = tuple(member for member in saved.verifiers if member.actor_key not in archived_by_key)
-        draft = saved.model_copy(update={"workers": workers, "verifiers": verifiers})
+        additional_pms = tuple(member for member in saved.additional_pms if member.actor_key not in archived_by_key)
+        draft = saved.model_copy(update={"workers": workers, "verifiers": verifiers, "additional_pms": additional_pms})
         retained = {member.actor_key for member in draft.all_members}
         remove_ids = [actor_id for key, actor_id in archived_by_key.items() if key not in retained]
         return {
@@ -4679,6 +4713,7 @@ class AgentTeamSetupService:
         any topology. Credential references never leave this method.
         """
         from app.authority import internal_authority
+        from app.services.pm_ownership_service import PMOwnershipService
 
         with internal_authority(self.db):
             if actor is not None:
@@ -4694,6 +4729,9 @@ class AgentTeamSetupService:
                 return AgentTeamTopologyResponse(topology_state="absent", runtime_ready=False)
             status = await self._status_for_topology(topology, can_mutate=False, persist_state=False)
             rows = {row.actor_key: row for row in topology.members}
+            owners = await PMOwnershipService(self.db).list(topology.topology_key)
+            authority = self.db.info.get("authority")
+            visible_owners = tuple(row for row in owners if authority is None or authority.allows(row.project_id, "read"))
         members = []
         for member in status.members:
             row = rows.get(member.actor_key)
@@ -4712,6 +4750,7 @@ class AgentTeamSetupService:
                 model_binding_keys=tuple(json.loads(row.model_binding_keys or "[]")),
                 default_model_binding_key=row.default_model_binding_key,
                 runtime_ref=row.runtime_ref,
+                primary_pm=member.primary_pm,
             ))
         return AgentTeamTopologyResponse(
             topology_key=status.topology_key,
@@ -4720,6 +4759,7 @@ class AgentTeamSetupService:
             topology_state=status.topology_state,
             runtime_ready=status.runtime_ready,
             members=tuple(members),
+            pm_project_owners=visible_owners,
         )
 
     async def report(
@@ -4827,6 +4867,7 @@ class AgentTeamSetupService:
         *,
         can_mutate: bool,
         persist_state: bool,
+        project_pm: tuple[int | None, int] | None = None,
     ) -> AgentTeamStatusResponse:
         try:
             manifest = load_stored_agent_team_master(topology.manifest_payload)
@@ -4837,6 +4878,10 @@ class AgentTeamSetupService:
                 topology_key=topology.topology_key,
             ) from exc
         records = {member.actor_key: member for member in topology.members}
+        required_pm_key = manifest.controller.actor_key if project_pm is None else next(
+            (row.actor_key for row in topology.members if row.actor_id is not None and row.actor_id == project_pm[0]),
+            None,
+        )
         now = utc_now()
         member_statuses: list[AgentTeamMemberStatus] = []
         desired_by_key = {
@@ -4896,6 +4941,9 @@ class AgentTeamSetupService:
             acknowledgement_state = "missing"
             runtime_identity = AgentTeamRuntimeIdentityStatus()
             handoff = None
+            last_seen_at = actor.last_seen_at if actor is not None else None
+            shared_pm = bool(actor is not None and desired.role == "pm" and actor.pm_write_generation is not None)
+            required = desired.role != "pm" or desired.actor_key == required_pm_key
             lifecycle = (
                 AgentTeamMemberLifecycle(record.lifecycle_state)
                 if record is not None
@@ -4996,11 +5044,25 @@ class AgentTeamSetupService:
                         if credential_state == "uncertain"
                         else "credential_not_delivered"
                     )
-                if actor.last_seen_at is None:
+                if shared_pm:
+                    from app.services.pm_harness_service import PMHarnessService
+
+                    status = await PMHarnessService(self.db, setup=self).status_for_member(
+                        record, actor, profile_revision, binding_revisions,
+                    )
+                    active = next((row for row in status.installations if row.id == status.active_installation_id), None)
+                    last_seen_at = active.last_seen_at if active else None
+                    blockers.difference_update({"runtime_acknowledgement_stale", "role_package_not_acknowledged"})
+                    runtime_identity = AgentTeamRuntimeIdentityStatus()
+                    package_acknowledged = active is not None
+                    acknowledgement_state = "current" if active else "missing"
+                    if active is None:
+                        blockers.add("pm_harness_session_required")
+                if last_seen_at is None:
                     connection_state = "unobserved"
                     blockers.add("runtime_unobserved")
                 elif (
-                    as_utc(now) - as_utc(actor.last_seen_at)
+                    as_utc(now) - as_utc(last_seen_at)
                     > timedelta(
                         seconds=(
                             manifest.readiness_policy
@@ -5021,9 +5083,9 @@ class AgentTeamSetupService:
                 and lifecycle == AgentTeamMemberLifecycle.RUNTIME_READY
                 and not blockers
             )
-            if runtime_ready:
+            if required and runtime_ready:
                 runtime_ready_by_role[desired.role] += 1
-            if any(
+            if required and any(
                 "binding" in code
                 or code == "role_package_not_acknowledged"
                 or code
@@ -5056,7 +5118,7 @@ class AgentTeamSetupService:
                     runtime_identity=runtime_identity,
                     credential_delivery_state=credential_state,
                     connection_state=connection_state,
-                    last_seen_at=actor.last_seen_at if actor else None,
+                    last_seen_at=last_seen_at,
                     queued_assignments=(
                         assignment_counts.get(actor.id, {}).get("queued", 0)
                         if actor is not None
@@ -5080,12 +5142,15 @@ class AgentTeamSetupService:
                     tool_capability_next_action=self._tool_capability_action(
                         tool_gaps
                     ),
+                    primary_pm=(desired.actor_key == manifest.controller.actor_key) if desired.role == "pm" else None,
+                    pm_harness_sessions_required=shared_pm,
                 )
             )
 
+        required_members = [row for row in member_statuses if row.role != "pm" or row.actor_key == required_pm_key]
         topology_blockers: set[str] = set()
         if runtime_ready_by_role["pm"] != 1:
-            topology_blockers.add("primary_pm_not_runtime_ready")
+            topology_blockers.add("project_pm_not_runtime_ready" if project_pm else "primary_pm_not_runtime_ready")
         if (
             runtime_ready_by_role["worker"]
             < manifest.readiness_policy.minimum_execution_workers
@@ -5100,20 +5165,18 @@ class AgentTeamSetupService:
             topology_blockers.add("binding_or_package_drift")
         if any(
             member.credential_delivery_state == "uncertain"
-            for member in member_statuses
+            for member in required_members
         ):
             topology_blockers.add("credential_delivery_uncertain")
-        if any(not member.runtime_ready for member in member_statuses):
+        if any(not member.runtime_ready for member in required_members):
             topology_blockers.add("declared_member_not_runtime_ready")
         contracts_outdated = any(
             "stored_contract_outdated" in member.blocker_codes
-            for member in member_statuses
+            for member in required_members
         )
         if contracts_outdated:
             topology_blockers.add("stored_contract_outdated")
-        runtime_ready = not topology_blockers and all(
-            member.runtime_ready for member in member_statuses
-        )
+        runtime_ready = not topology_blockers
 
         latest_run = max(
             topology.apply_runs,
@@ -5133,7 +5196,7 @@ class AgentTeamSetupService:
                 {
                     code
                     for member in member_statuses
-                    if member.role == "pm"
+                    if member.actor_key == required_pm_key
                     for code in member.blocker_codes
                 }
             )
@@ -5363,6 +5426,10 @@ class AgentTeamSetupService:
             if actor is None:
                 # The request reports the invalid credential.
                 return
+            if actor.enabled and actor.pm_write_generation is not None:
+                raise AgentTeamSetupConflictError(
+                    "pm_harness_session_required", "Use the registered installation's enrollment handoff.",
+                )
             with internal_authority(accounting):
                 principal = await accounting.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
             if principal is not None and not principal.enabled:
@@ -5510,6 +5577,11 @@ class AgentTeamSetupService:
         if member is None:
             raise AgentPermissionError(
                 "Onboarding identity is not bound to an agent-team topology"
+            )
+        await self.db.refresh(actor, attribute_names=["pm_write_generation", "enabled"])
+        if actor.enabled and actor.pm_write_generation is not None:
+            raise AgentTeamSetupConflictError(
+                "pm_harness_session_required", "Use the registered installation's enrollment handoff.",
             )
         # Name an outdated contract first: no handoff can be current for it.
         desired = load_stored_agent_team_member(member.desired_member_payload)
@@ -5808,6 +5880,8 @@ class AgentTeamSetupService:
     async def membership_boundary(
         self,
         actor_id: int,
+        *,
+        project_id: int | None = None,
     ) -> AgentTeamMembershipBoundary | None:
         """Return the live, drift-aware topology boundary for one bound actor."""
 
@@ -5829,10 +5903,15 @@ class AgentTeamSetupService:
         topology = await self._topology(topology_key, load_members=True)
         if topology is None:
             return None
+        from app.services.pm_ownership_service import project_ownership
+
+        ownership = await project_ownership(self.db, topology)
+        project_pm = ownership.owner(project_id) if project_id in ownership.by_project else None
         status = await self._status_for_topology(
             topology,
             can_mutate=False,
             persist_state=False,
+            project_pm=project_pm,
         )
         runtime_ready_actor_ids = frozenset(
             member.actor_id
@@ -5866,6 +5945,11 @@ class AgentTeamSetupService:
             topology_key=topology.topology_key,
             topology_revision=topology.revision,
             primary_actor_id=topology.primary_actor_id,
+            project_ownership=ownership,
+            required_ready_actor_ids=frozenset(
+                row.actor_id for row in status.members if row.actor_id is not None
+                and (row.role != "pm" or row.actor_id == ownership.owner(project_id)[0])
+            ),
             member_actor_ids=frozenset(
                 member.actor_id
                 for member in topology.members
@@ -5886,10 +5970,12 @@ class AgentTeamSetupService:
         self,
         principal: AgentActor,
         target_actor_id: int,
+        *,
+        project_id: int | None = None,
     ) -> AgentTeamMembershipBoundary | None:
         """Fail closed when a bound caller selects outside its active roster."""
 
-        boundary = await self.membership_boundary(principal.id)
+        boundary = await self.membership_boundary(principal.id, project_id=project_id)
         if boundary is None:
             return None
         if target_actor_id not in boundary.runtime_ready_actor_ids:
@@ -5945,7 +6031,7 @@ class AgentTeamSetupService:
         caller with that authority.
         """
 
-        boundary = await self.membership_boundary(principal.id)
+        boundary = await self.membership_boundary(principal.id, project_id=project_id)
         if observed_boundaries is not None:
             observed_boundaries[principal.id] = boundary
         if boundary is not None:
@@ -5980,7 +6066,7 @@ class AgentTeamSetupService:
             )
         if verifier_actor_id is None or not self._project_allows(project_id, action):
             return AgentRoutingTopologyReadiness.unavailable(), {}
-        boundary = await self.membership_boundary(verifier_actor_id)
+        boundary = await self.membership_boundary(verifier_actor_id, project_id=project_id)
         if boundary is None:
             return AgentRoutingTopologyReadiness.unavailable(), {}
         if verifier_actor_id in boundary.runtime_ready_actor_ids:
@@ -6001,9 +6087,10 @@ class AgentTeamSetupService:
         self,
         actor: AgentActor,
         *,
+        project_id: int | None = None,
         observed_boundaries: dict[int, AgentTeamMembershipBoundary | None] | None = None,
     ) -> AgentRoutingTopologyReadiness:
         """Project authoritative setup state into the rollout readiness hook."""
 
-        readiness, _ = await self.readiness_gate(actor, observed_boundaries=observed_boundaries)
+        readiness, _ = await self.readiness_gate(actor, project_id=project_id, observed_boundaries=observed_boundaries)
         return readiness

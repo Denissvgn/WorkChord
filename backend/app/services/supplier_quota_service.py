@@ -575,6 +575,12 @@ class SupplierQuotaService:
             reason = "supplier_account_unlinked"
         elif actor.supplier_account_id is not None:
             account = await self._account(actor.supplier_account_id)
+        elif actor.pm_write_generation is not None:
+            if data.windows:
+                raise SupplierQuotaError(
+                    "supplier_account_not_set", "Assign this PM a supplier account in Team → Quotas before reporting usage.", 409,
+                )
+            reason = "supplier_account_not_set"
         else:
             provider, harness, reason = await self._origin(actor, data.harness)
             if reason in {"supplier_provider_unknown", "supplier_harness_unknown"} and data.windows:

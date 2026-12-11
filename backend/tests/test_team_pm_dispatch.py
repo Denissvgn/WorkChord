@@ -43,7 +43,7 @@ async def assignment_api(transport, db_session_factory, monkeypatch):
     async with server.session_manager.run() if server else nullcontext():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application),
                                      base_url="http://localhost:8001") as client:
-            async def send(key, payload, receipt, *, assignment_id=None, error=None):
+            async def send(key, payload, receipt, *, assignment_id=None, error=None, error_status=None):
                 headers = {"X-Agent-API-Key": key}
                 rationale = "Schedule a ready team member"
                 if server:
@@ -73,7 +73,7 @@ async def assignment_api(transport, db_session_factory, monkeypatch):
                 else:
                     response = await client.patch(f"{path}/{assignment_id}", headers=headers, json=payload)
                 if error:
-                    assert response.status_code == (403 if error == "permission_denied" else 409), response.text
+                    assert response.status_code == (error_status or (403 if error == "permission_denied" else 409)), response.text
                     assert response.json()["detail"]["code"] == error
                     return
                 assert response.status_code == (201 if assignment_id is None else 200), response.text

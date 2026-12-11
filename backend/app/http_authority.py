@@ -147,6 +147,10 @@ STEP_UP_ROUTES = (
     ("PUT", "/outbound-webhooks/targets/{target_id}"),
     ("POST", "/agent/team-setup/apply"),
     ("POST", "/agent/team-setup/connection/apply"),
+    ("POST", "/agent/actors/{actor_id}/pm-harnesses"),
+    ("DELETE", "/agent/actors/{actor_id}/pm-harnesses/{installation_id}"),
+    ("PUT", "/agent/team-setup/teams/{topology_key}/project-owners/{project_id}"),
+    ("PUT", "/agent/team-setup/teams/{topology_key}/primary-pm"),
     ("POST", "/agent/team-setup/teams/{topology_key}/removal"),
     ("POST", "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change"),
     ("POST", "/agent/actors"),
@@ -305,6 +309,13 @@ async def resolve_http_identity(request, db):
     agent_key = request.headers.get("X-Agent-API-Key")
     admin_key = request.headers.get("X-Admin-API-Key")
     authorization = request.headers.get("Authorization")
+    from app.services.pm_harness_service import is_pm_harness_credential
+    if authorization:
+        scheme, _, bearer = authorization.partition(" ")
+        if scheme.lower() == "bearer" and is_pm_harness_credential(bearer):
+            if agent_key and not same_secret(agent_key, bearer):
+                raise AuthorityError("conflicting_credentials", "Send one agent credential per request.", 401)
+            agent_key, authorization = bearer, None
     with internal_authority(db):
         if agent_key:
             from app.services.agent_service import AgentService
@@ -322,6 +333,7 @@ async def resolve_http_identity(request, db):
                 contexts.append(Authority(principal.id, "system", workspace_role="operator", source="agent_bootstrap"))
             else:
                 contexts.append(await identity.actor_context(actor))
+                db.info["agent_request_key"] = agent_key
         if admin_key:
             if not admin_api_key_is_valid(admin_key):
                 raise AuthorityError("authentication_required", "The operator credential is invalid.", 401)
@@ -459,6 +471,19 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
     if admin_read is not None:
         await record_admin_read(db, authority, admin_read, request.method)
+    from app.commands import current_command
+    from app.services.pm_harness_service import observe_pm_harness
+    from app.services.pm_ownership_service import begin_pm_command
+
+    mode = current_command(db)
+    harness_exchange = request.method == "POST" and relative.startswith("/agent/me/pm-harnesses/") and (
+        relative.endswith("/enroll") or relative.endswith("/activate")
+    )
+    if (authority.actor_role == "pm" and not authority.read_only and request.method not in {"GET", "HEAD"}
+            and not harness_exchange and (mode is None or mode.mode == "apply")):
+        authority = await begin_pm_command(db, authority, db.info.get("agent_request_key"))
+    if not harness_exchange:
+        await observe_pm_harness(db)
     request.state.authority = authority
     db.info["authority"] = authority
     revision_header = request.headers.get("X-Expected-Revisions")

@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.26.2",
+  "catalog_version": "1.26.3",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,15 +8,15 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.24.2.tar.gz",
-          "sha256": "e9926498c72b95f7c582bb3292bf2bbb5bb207948a43b0a3ffb6213fadcee1f2",
+          "path": "workchord-pm-1.24.3.tar.gz",
+          "sha256": "9b983f45053880e540caba51ebf538d5d70392a13f31a175e45df170b7aa8ff8",
           "size": 389168
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.24.2.zip",
-          "sha256": "958c62b228bbf12e88910cd483044a30e318e00787a9211f20092ec3180f22a1",
-          "size": 374976
+          "path": "workchord-pm-1.24.3.zip",
+          "sha256": "939d2c906505873a8f58dd1a56587a91d00167edb823da8ad82e94dd0eceb739",
+          "size": 375736
         }
       ],
       "entrypoint": "SKILL.md",
@@ -58,8 +58,8 @@
         },
         {
           "path": "references/system-map-and-authority.md",
-          "sha256": "726ab50aeadc6ab07aa5a8d773bd8da2aa7fca7295bfcc4dfbcb005b1f930891",
-          "size": 28769
+          "sha256": "fc6e934442fd98e27ca10796c847ea27ed6c9c0dd1309ead6018453ddeae4d00",
+          "size": 29529
         },
         {
           "path": "references/team-capacity-and-calendar.md",
@@ -119,7 +119,7 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.24.2"
+      "version": "1.24.3"
     },
     {
       "api_contract": "workchord-agent/v1",
@@ -300,5 +300,5 @@
       "version": "1.23.2"
     }
   ],
-  "source_revision": "sha256:a569d37f44508d761d7a2ef55ed4d4a52048f3a4072a6249c3a23c00aeb48caa"
+  "source_revision": "sha256:dc70e7248c43bf145253ccf90cc9accac4e071311a1defc38c871ac73bb82157"
 }

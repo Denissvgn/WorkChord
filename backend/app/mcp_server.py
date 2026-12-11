@@ -142,6 +142,8 @@ class MCPAgentKeyMiddleware:
                     scheme, _, supplied = bearer.partition(" ")
                     if scheme.lower() != "bearer" or supplied != agent_key:
                         raise MCPAuthError("Conflicting MCP credentials")
+                    if any(name.lower() == b"x-agent-api-key" and value.decode("latin1") != agent_key for name, value in headers):
+                        raise MCPAuthError("Conflicting MCP credentials")
                     headers = [(name, value) for name, value in headers if name.lower() != b"authorization"]
                     if not any(name.lower() == b"x-agent-api-key" for name, _ in headers):
                         headers.append((b"x-agent-api-key", agent_key.encode()))
@@ -318,7 +320,16 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
         async with command_transaction(db, mode="preview" if preview else "apply"):
             actor = await _authenticate_agent_key(db, api_key)
             _require_scope_requirement(actor, required_scope)
-            db.info["authority"] = await IdentityService(db).actor_context(actor, source="mcp")
+            from app.maintenance import scope_requirement_is_mutating
+            from app.services.pm_harness_service import observe_pm_harness
+            from app.services.pm_ownership_service import begin_pm_command
+
+            authority = await IdentityService(db).actor_context(actor, source="mcp")
+            if not preview and scope_requirement_is_mutating(required_scope):
+                authority = await begin_pm_command(db, authority, api_key)
+                _require_scope_requirement(actor, required_scope)
+            db.info["authority"] = authority
+            await observe_pm_harness(db)
             yield db, actor
 
 

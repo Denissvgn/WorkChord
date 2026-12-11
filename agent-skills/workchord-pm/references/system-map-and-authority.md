@@ -63,7 +63,13 @@ Treat this as PM phase 1.
 2. Read actor identity, enabled state, role, profile binding, scopes, work policy, and concurrency limit when exposed.
 3. When the server advertises `agent-team-master-v1`, read
    `agent_get_team_setup_status` or `GET /api/agent/team-setup/status` and
-   confirm this PM is the current controller of a runtime-ready topology.
+   confirm this PM is configured and ready in the bound topology. When the
+   server advertises `agent-team-master-v2`, read `agent_get_team_topology`
+   or `GET /api/agent/team-setup/topology`. Use the PM marked `primary_pm`
+   for team-wide work and projects without a delegate. For the selected
+   project, confirm the responsible PM in `pm_project_owners` and check its
+   project grants independently. On `pm_project_owner_required`, pass the
+   decision to that PM.
 4. Read projects, iterations, governed labels, reusable templates, and Tasks, Pipeline view.
 5. Read the selected project summary, iteration summary, relevant task tree, Triage queue, and current updates.
 6. Check server/API compatibility against the installed skill manifest when one is present.
@@ -77,6 +83,12 @@ Treat this as PM phase 1.
   validation, planning, apply, adoption, replacement, or activation surfaces.
 
 Do not create actors, reveal keys, rotate secrets, edit runtime configuration, or broaden scopes as a normal PM action.
+
+For `pm_harness_session_required`, `pm_harness_writer_changed`, or
+`pm_harness_session_expired`, leave the mutation pending and report the
+refusal to the operator. Resume once the harness is running with a current
+writing session. Reload the selected work and the last receipt. Use the same
+idempotency key and command payload to recover an ambiguous response.
 
 Treat an externally relied-on target date, release boundary, scope promise, or
 reported health commitment as a stakeholder commitment. Before changing one,

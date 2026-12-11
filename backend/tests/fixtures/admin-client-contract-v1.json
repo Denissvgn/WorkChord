@@ -1275,6 +1275,11 @@
         "additionalProperties": false,
         "description": "Confirm the one action returned by Connect.",
         "properties": {
+          "additional_pm": {
+            "default": false,
+            "title": "Additional Pm",
+            "type": "boolean"
+          },
           "confirmed_action_id": {
             "maxLength": 128,
             "pattern": "^[a-z0-9](?:[a-z0-9._:-]{0,126}[a-z0-9])?$",
@@ -1316,6 +1321,11 @@
         "additionalProperties": false,
         "description": "Review one connection against the saved topology.",
         "properties": {
+          "additional_pm": {
+            "default": false,
+            "title": "Additional Pm",
+            "type": "boolean"
+          },
           "expected_topology_revision": {
             "minimum": 0.0,
             "title": "Expected Topology Revision",
@@ -1358,6 +1368,15 @@
         "additionalProperties": false,
         "description": "Canonical portable desired-state document for one agent team.",
         "properties": {
+          "additional_pms": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AgentTeamMemberSpec"
+            },
+            "maxItems": 127,
+            "title": "Additional Pms",
+            "type": "array"
+          },
           "controller": {
             "$ref": "#/components/schemas/AgentTeamMemberSpec"
           },
@@ -1380,8 +1399,11 @@
             "type": "array"
           },
           "schema_version": {
-            "const": "agent-team-master-v1",
             "default": "agent-team-master-v1",
+            "enum": [
+              "agent-team-master-v1",
+              "agent-team-master-v2"
+            ],
             "title": "Schema Version",
             "type": "string"
           },
@@ -1715,6 +1737,22 @@
           "package_acknowledged": {
             "title": "Package Acknowledged",
             "type": "boolean"
+          },
+          "pm_harness_sessions_required": {
+            "default": false,
+            "title": "Pm Harness Sessions Required",
+            "type": "boolean"
+          },
+          "primary_pm": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Pm"
           },
           "profile_key": {
             "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
@@ -3532,6 +3570,448 @@
           "steps"
         ],
         "title": "NetworkAccessPlatformSteps",
+        "type": "object"
+      },
+      "PMHarnessActivation": {
+        "additionalProperties": false,
+        "properties": {
+          "credential": {
+            "format": "password",
+            "title": "Credential",
+            "type": "string",
+            "writeOnly": true
+          },
+          "expected_generation": {
+            "minimum": 0.0,
+            "title": "Expected Generation",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_generation",
+          "credential"
+        ],
+        "title": "PMHarnessActivation",
+        "type": "object"
+      },
+      "PMHarnessAttach": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,29}$",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "model_binding_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Model Binding Key",
+            "type": "string"
+          },
+          "runtime_ref": {
+            "pattern": "^runtime://[A-Za-z0-9._/-]{1,1014}$",
+            "title": "Runtime Ref",
+            "type": "string"
+          },
+          "supplier_account_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Account Id"
+          }
+        },
+        "required": [
+          "label",
+          "kind",
+          "runtime_ref",
+          "model_binding_key",
+          "supplier_account_id"
+        ],
+        "title": "PMHarnessAttach",
+        "type": "object"
+      },
+      "PMHarnessEnrollment": {
+        "additionalProperties": false,
+        "properties": {
+          "credential": {
+            "format": "password",
+            "title": "Credential",
+            "type": "string",
+            "writeOnly": true
+          },
+          "grant": {
+            "format": "password",
+            "title": "Grant",
+            "type": "string",
+            "writeOnly": true
+          },
+          "handoff_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Handoff Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grant",
+          "credential",
+          "handoff_digest"
+        ],
+        "title": "PMHarnessEnrollment",
+        "type": "object"
+      },
+      "PMHarnessHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "credential_filename": {
+            "title": "Credential Filename",
+            "type": "string"
+          },
+          "credential_ref": {
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "handoff_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Handoff Digest",
+            "type": "string"
+          },
+          "installation_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Installation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "installation_id",
+          "handoff_digest",
+          "credential_ref",
+          "credential_filename",
+          "expires_at"
+        ],
+        "title": "PMHarnessHandoff",
+        "type": "object"
+      },
+      "PMHarnessRead": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "grant_expires_at": {
+            "format": "date-time",
+            "title": "Grant Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "model_binding_key": {
+            "title": "Model Binding Key",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "runtime_ref": {
+            "title": "Runtime Ref",
+            "type": "string"
+          },
+          "supplier_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Account Id"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "runtime_ref",
+          "model_binding_key",
+          "supplier_account_id",
+          "acknowledged_at",
+          "last_seen_at",
+          "revoked_at",
+          "grant_expires_at",
+          "current"
+        ],
+        "title": "PMHarnessRead",
+        "type": "object"
+      },
+      "PMHarnessStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "active_installation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Installation Id"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "generation": {
+            "title": "Generation",
+            "type": "integer"
+          },
+          "installations": {
+            "items": {
+              "$ref": "#/components/schemas/PMHarnessRead"
+            },
+            "title": "Installations",
+            "type": "array"
+          },
+          "legacy_acknowledged_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legacy Acknowledged At"
+          },
+          "legacy_runtime_instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legacy Runtime Instance Id"
+          },
+          "model_binding_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Binding Keys",
+            "type": "array"
+          },
+          "sessions_required": {
+            "title": "Sessions Required",
+            "type": "boolean"
+          },
+          "supplier_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Account Id"
+          }
+        },
+        "required": [
+          "supplier_account_id",
+          "model_binding_keys",
+          "legacy_runtime_instance_id",
+          "legacy_acknowledged_at",
+          "generation",
+          "sessions_required",
+          "active_installation_id",
+          "expires_at",
+          "installations"
+        ],
+        "title": "PMHarnessStatus",
+        "type": "object"
+      },
+      "PMHarnessWriter": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "generation": {
+            "title": "Generation",
+            "type": "integer"
+          },
+          "installation_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Installation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "installation_id",
+          "generation",
+          "expires_at"
+        ],
+        "title": "PMHarnessWriter",
+        "type": "object"
+      },
+      "PMPrimaryTransfer": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_key": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Actor Key",
+            "type": "string"
+          },
+          "expected_topology_revision": {
+            "minimum": 1.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actor_key",
+          "expected_topology_revision"
+        ],
+        "title": "PMPrimaryTransfer",
+        "type": "object"
+      },
+      "PMProjectOwnerRead": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Key"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "actor_key",
+          "revision"
+        ],
+        "title": "PMProjectOwnerRead",
+        "type": "object"
+      },
+      "PMProjectOwnerUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Key"
+          },
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "expected_topology_revision": {
+            "minimum": 1.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "actor_key",
+          "expected_revision",
+          "expected_topology_revision"
+        ],
+        "title": "PMProjectOwnerUpdate",
         "type": "object"
       },
       "ProjectAccessNotice": {
@@ -8043,6 +8523,336 @@
         ]
       }
     },
+    "/api/agent/actors/{actor_id}/pm-harnesses": {
+      "get": {
+        "description": "Read the connection and writing session state of a configured PM.",
+        "operationId": "list_actor_pm_harnesses_api_agent_actors__actor_id__pm_harnesses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMHarnessStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Actor Pm Harnesses",
+        "tags": [
+          "Agent"
+        ]
+      },
+      "post": {
+        "description": "Send a one-time enrollment grant to the private credential folder.",
+        "operationId": "attach_actor_pm_harness_api_agent_actors__actor_id__pm_harnesses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMHarnessAttach"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMHarnessHandoff"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Attach Actor Pm Harness",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/actors/{actor_id}/pm-harnesses/{installation_id}": {
+      "delete": {
+        "description": "Revoke one registration and every session issued to it.",
+        "operationId": "revoke_actor_pm_harness_api_agent_actors__actor_id__pm_harnesses__installation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "installation_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{32}$",
+              "title": "Installation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Actor Pm Harness",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/me/pm-harnesses": {
+      "get": {
+        "description": "Read the current writing generation before explicitly taking control.",
+        "operationId": "get_my_pm_harnesses_api_agent_me_pm_harnesses_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMHarnessStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get My Pm Harnesses",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/me/pm-harnesses/{installation_id}/activate": {
+      "post": {
+        "description": "Open a writing session for the selected installation at an observed generation.",
+        "operationId": "activate_my_pm_harness_api_agent_me_pm_harnesses__installation_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "installation_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{32}$",
+              "title": "Installation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMHarnessActivation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMHarnessWriter"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate My Pm Harness",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/me/pm-harnesses/{installation_id}/enroll": {
+      "post": {
+        "description": "Exchange the PM key and one-time grant for a bound installation.",
+        "operationId": "enroll_my_pm_harness_api_agent_me_pm_harnesses__installation_id__enroll_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "installation_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-f0-9]{32}$",
+              "title": "Installation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMHarnessEnrollment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMHarnessRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enroll My Pm Harness",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
     "/api/agent/supplier-quota/measurements": {
       "post": {
         "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe first measurement of an agent without an account creates its\nsubscription account (``<provider>-<harness>-subscription``) and links it.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",
@@ -8757,6 +9567,168 @@
           }
         },
         "summary": "List Agent Team Setup Targets",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/teams/{topology_key}/primary-pm": {
+      "put": {
+        "description": "Transfer team-wide authority to an already connected PM.",
+        "operationId": "transfer_agent_team_primary_pm_api_agent_team_setup_teams__topology_key__primary_pm_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_key",
+            "required": true,
+            "schema": {
+              "title": "Topology Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMPrimaryTransfer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamSetupTarget"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transfer Agent Team Primary Pm",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/teams/{topology_key}/project-owners": {
+      "get": {
+        "description": "Read the team's delegated projects and ownership revisions.",
+        "operationId": "list_agent_team_project_owners_api_agent_team_setup_teams__topology_key__project_owners_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_key",
+            "required": true,
+            "schema": {
+              "title": "Topology Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PMProjectOwnerRead"
+                  },
+                  "title": "Response List Agent Team Project Owners Api Agent Team Setup Teams  Topology Key  Project Owners Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Agent Team Project Owners",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/teams/{topology_key}/project-owners/{project_id}": {
+      "put": {
+        "description": "Assign one project to a configured PM in the team.",
+        "operationId": "set_agent_team_project_owner_api_agent_team_setup_teams__topology_key__project_owners__project_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topology_key",
+            "required": true,
+            "schema": {
+              "title": "Topology Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PMProjectOwnerUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PMProjectOwnerRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Agent Team Project Owner",
         "tags": [
           "Agent"
         ]

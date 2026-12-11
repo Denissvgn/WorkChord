@@ -26,6 +26,10 @@ import type {
     AgentTeamApplyResponse,
     AgentTeamConnectRequest,
     AgentTeamMaster,
+    PMHarnessAttach,
+    PMHarnessHandoff,
+    PMHarnessStatus,
+    PMProjectOwner,
     AgentTeamPlan,
     AgentTeamRemovalPreview,
     AgentTeamSetupTarget,
@@ -192,6 +196,35 @@ export const agentService = {
     async getAgentTeamSetupTargets(): Promise<AgentTeamSetupTarget[]> {
         const response = await api.get<AgentTeamSetupTarget[]>('/agent/team-setup/teams', keyGatedRead);
         return response.data;
+    },
+
+    async getPMHarnesses(actorId: number): Promise<PMHarnessStatus> {
+        return (await api.get<PMHarnessStatus>(`/agent/actors/${actorId}/pm-harnesses`, keyGatedRead)).data;
+    },
+
+    async attachPMHarness(actorId: number, data: PMHarnessAttach): Promise<PMHarnessHandoff> {
+        return (await api.post<PMHarnessHandoff>(`/agent/actors/${actorId}/pm-harnesses`, data)).data;
+    },
+
+    async revokePMHarness(actorId: number, installation: string): Promise<void> {
+        await api.delete(`/agent/actors/${actorId}/pm-harnesses/${encodeURIComponent(installation)}`);
+    },
+
+    async getPMProjectOwners(topology: string): Promise<PMProjectOwner[]> {
+        return (await api.get<PMProjectOwner[]>(`/agent/team-setup/teams/${encodeURIComponent(topology)}/project-owners`, keyGatedRead)).data;
+    },
+
+    async setPMProjectOwner(topology: string, projectId: number, actorKey: string | null, revision: number,
+        topologyRevision: number): Promise<PMProjectOwner> {
+        return (await api.put<PMProjectOwner>(`/agent/team-setup/teams/${encodeURIComponent(topology)}/project-owners/${projectId}`, {
+            actor_key: actorKey, expected_revision: revision, expected_topology_revision: topologyRevision,
+        })).data;
+    },
+
+    async transferPrimaryPM(topology: string, actorKey: string, revision: number): Promise<AgentTeamSetupTarget> {
+        return (await api.put<AgentTeamSetupTarget>(`/agent/team-setup/teams/${encodeURIComponent(topology)}/primary-pm`, {
+            actor_key: actorKey, expected_topology_revision: revision,
+        })).data;
     },
 
     async previewAgentTeamRemoval(topologyKey: string): Promise<AgentTeamRemovalPreview> {

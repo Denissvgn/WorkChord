@@ -42,6 +42,7 @@ import { ConnectionSteps } from './ConnectionSteps';
 import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { MemberConnectionSummary } from './ConnectionState';
 import { IdentityChangeRemedy } from './IdentityChangeRemedy';
+import { PMHarnessPanel } from './PMHarnessPanel';
 import type { AgentActorRosterItem, AgentTeamMemberSpec } from '../../types/agent';
 import { ProfileMergeDialog } from './ProfileMergeDialog';
 
@@ -138,6 +139,7 @@ const useInvalidateTeam = () => {
 const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<typeof useDraftDismissal>['request'] }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
+    const { status, manifest } = useWaitingAgents(hasAdminAccess);
     // Actor details (last seen, eligible models) come from the same roster read, so they are shown only when its status is known.
     const readable = statusKnown(row.status) && row.actors.length > 0;
     // feedback-policy: query loading,error,empty - the quota link also opens the owning view to retry a restricted or failed read.
@@ -166,6 +168,11 @@ const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<ty
             {hasAdminAccess && row.profile?.automation_enabled && row.kind !== 'person' &&
                 <TeamRecordLink guard={guard} target={{ tab: 'connect', profileId: row.profile.id }}>{t('teamPage.connectAnother')}</TeamRecordLink>}
             <WaitingConnection row={row} />
+            {hasAdminAccess && manifest && !status.isError && row.actors.flatMap(entry => {
+                const member = status.data?.members.find(item => item.actor_id === entry.actor.id && typeof item.primary_pm === 'boolean');
+                return member ? [<PMHarnessPanel key={entry.actor.id} actorId={entry.actor.id}
+                    actorName={rosterActorLabel(entry.actor, key => t(key))} server={manifest.server_url} accountName={quotaFor(entry.actor.id)?.name} />] : [];
+            })}
         </section>
     );
 };

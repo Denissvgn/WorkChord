@@ -94,6 +94,7 @@ _SECRET_VALUE_PATTERNS = (
     re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
     re.compile(r"(?i)\bbearer\s+[a-z0-9._~+/=-]{12,}"),
     re.compile(r"\bpmag_[A-Za-z0-9_-]{20,}"),
+    re.compile(r"\bwcpm-[gis]\.[A-Za-z0-9_-]{32,}"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"[a-z][a-z0-9+.-]*://[^/@\s:]+:[^/@\s]+@", re.IGNORECASE),
 )

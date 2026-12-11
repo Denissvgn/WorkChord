@@ -246,6 +246,11 @@ class AgentService:
 
     async def authenticate(self, api_key: str, *, touch: bool = True) -> Optional[AgentActor]:
         """Authenticate an API key against stored enabled agent actors."""
+        from app.services.pm_harness_service import authenticate_pm_harness, is_pm_harness_credential
+        if is_pm_harness_credential(api_key):
+            return await authenticate_pm_harness(self.db, api_key)
+        if hasattr(self.db, "info"):
+            self.db.info.pop("pm_harness_credential", None)
         key_hash = hash_api_key(api_key)
         result = await self.db.execute(
             select(AgentActor).where(
@@ -271,6 +276,8 @@ class AgentService:
                 settings.maintenance_mode == "off"
                 and touch_due
                 and touch
+                and actor.pm_write_generation is None
+                and not getattr(self.db, "info", {}).get("pm_write_command")
                 and not await self._runtime_instance_refused(actor.id)
             ):
                 actor.last_seen_at = now

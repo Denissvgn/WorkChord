@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 from alembic import command
-from sqlalchemy import create_engine, event, inspect, select
+from sqlalchemy import MetaData, Table, create_engine, event, inspect, select
 from sqlalchemy.exc import IntegrityError
 
 from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
@@ -45,9 +45,12 @@ def _populate(db):
 
 
 def _rows(db):
-    return {table.name: [tuple(row) for row in db.execute(select(table).order_by(table.c.id))]
-            for table in (Task.__table__, TaskDependency.__table__, TaskStatusLog.__table__,
-                          AgentTaskAssignment.__table__, AgentRun.__table__)}
+    metadata = MetaData()
+    rows = {}
+    for model in (Task, TaskDependency, TaskStatusLog, AgentTaskAssignment, AgentRun):
+        table = Table(model.__tablename__, metadata, autoload_with=db, resolve_fks=False)
+        rows[table.name] = [tuple(row) for row in db.execute(select(table).order_by(table.c.id))]
+    return rows
 
 
 @pytest.mark.parametrize(

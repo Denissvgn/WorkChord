@@ -1507,6 +1507,9 @@ class TaskService:
         if hint is None:
             return
         iteration_id, project_id = hint
+        authority = self.db.info.get("authority")
+        if authority is not None and authority.pm_ownership is not None and not self.db.info.get("authority_internal"):
+            require_project(self.db, project_id, "edit")
         if iteration_id is None:
             from app.commands import lock_backlog_project
             projects = {project_id}

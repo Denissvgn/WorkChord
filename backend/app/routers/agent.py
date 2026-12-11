@@ -80,6 +80,19 @@ from app.schemas.agent import (
 )
 from app.schemas.common import MessageResponse
 from app.schemas.maintenance import MaintenanceOwnerAcknowledgement
+from app.schemas.pm import (
+    InstallationId,
+    PMHarnessActivation,
+    PMHarnessAttach,
+    PMHarnessEnrollment,
+    PMHarnessHandoff,
+    PMHarnessRead,
+    PMHarnessStatus,
+    PMHarnessWriter,
+    PMPrimaryTransfer,
+    PMProjectOwnerRead,
+    PMProjectOwnerUpdate,
+)
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
 from app.schemas.agent_routing import (
     AgentRoutingPreviewCreate,
@@ -154,6 +167,8 @@ from app.schemas.agent_run_read import AgentRunReadItem
 from app.services.agent_run_read_service import AgentRunReadService, run_harness_sessions
 
 from app.services.accepted_prerequisites import with_acceptance_state
+from app.services.pm_harness_service import PMHarnessService
+from app.services.pm_ownership_service import PMOwnershipService
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -206,6 +221,7 @@ async def get_agent_actor(
     api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
 ) -> AgentActor:
     """Authenticate an agent API key."""
+    api_key = api_key or service.db.info.get("agent_request_key")
     if not api_key:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -268,6 +284,127 @@ def require_agent_write(
 
 def _refuse_structured(exc: AgentPermissionError) -> NoReturn:
     _handle_agent_error(exc, structured=True)
+
+
+async def require_pm_operator(request: Request):
+    authority = require_workspace_admin_authority(getattr(request.state, "authority", None))
+    if authority.kind == "agent" or authority.source == "agent_bootstrap":
+        raise AuthorityError("operator_required", "A workspace operator manages PM connections and ownership.")
+    return authority
+
+
+PMOperator = Annotated[Any, Depends(require_pm_operator)]
+AgentRequestDB = Annotated[AsyncSession, Depends(get_db, scope="function")]
+
+
+@router.get("/agent/actors/{actor_id}/pm-harnesses", response_model=PMHarnessStatus)
+async def list_actor_pm_harnesses(actor_id: int, db: AgentRequestDB, operator: PMOperator):
+    """Read the connection and writing session state of a configured PM."""
+    try:
+        return await PMHarnessService(db).status(actor_id)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/actors/{actor_id}/pm-harnesses", response_model=PMHarnessHandoff, status_code=201,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def attach_actor_pm_harness(actor_id: int, data: PMHarnessAttach, db: AgentRequestDB, operator: PMOperator):
+    """Send a one-time enrollment grant to the private credential folder."""
+    try:
+        return await PMHarnessService(db).attach(actor_id, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.delete(
+    "/agent/actors/{actor_id}/pm-harnesses/{installation_id}", status_code=204,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def revoke_actor_pm_harness(actor_id: int, installation_id: InstallationId, db: AgentRequestDB, operator: PMOperator):
+    """Revoke one registration and every session issued to it."""
+    try:
+        await PMHarnessService(db).revoke(actor_id, installation_id)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.get("/agent/me/pm-harnesses", response_model=PMHarnessStatus)
+async def get_my_pm_harnesses(actor: Annotated[AgentActor, Depends(get_agent_actor)], db: AgentRequestDB):
+    """Read the current writing generation before explicitly taking control."""
+    try:
+        return await PMHarnessService(db).status(actor.id)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/me/pm-harnesses/{installation_id}/enroll", response_model=PMHarnessRead,
+    dependencies=[Depends(require_agent_scopes("planning:write", on_refusal=_refuse_structured))],
+)
+async def enroll_my_pm_harness(
+    installation_id: InstallationId, data: PMHarnessEnrollment,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)], db: AgentRequestDB,
+):
+    """Exchange the PM key and one-time grant for a bound installation."""
+    try:
+        return await PMHarnessService(db).enroll(actor.id, installation_id, data, raw_key=db.info["agent_request_key"])
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/me/pm-harnesses/{installation_id}/activate", response_model=PMHarnessWriter,
+    dependencies=[Depends(require_agent_scopes("planning:write", on_refusal=_refuse_structured))],
+)
+async def activate_my_pm_harness(
+    installation_id: InstallationId, data: PMHarnessActivation,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)], db: AgentRequestDB,
+):
+    """Open a writing session for the selected installation at an observed generation."""
+    try:
+        return await PMHarnessService(db).activate(actor.id, installation_id, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.get("/agent/team-setup/teams/{topology_key}/project-owners", response_model=tuple[PMProjectOwnerRead, ...])
+async def list_agent_team_project_owners(topology_key: str, db: AgentRequestDB, operator: PMOperator):
+    """Read the team's delegated projects and ownership revisions."""
+    try:
+        return await PMOwnershipService(db).list(topology_key)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.put(
+    "/agent/team-setup/teams/{topology_key}/project-owners/{project_id}", response_model=PMProjectOwnerRead,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def set_agent_team_project_owner(
+    topology_key: str, project_id: int, data: PMProjectOwnerUpdate, db: AgentRequestDB, operator: PMOperator,
+):
+    """Assign one project to a configured PM in the team."""
+    try:
+        return await PMOwnershipService(db).update(
+            topology_key, project_id, data, require_manager=get_settings().workchord_auth_mode == "managed",
+            authority=operator,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.put(
+    "/agent/team-setup/teams/{topology_key}/primary-pm", response_model=AgentTeamSetupTarget,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def transfer_agent_team_primary_pm(topology_key: str, data: PMPrimaryTransfer, db: AgentRequestDB, operator: PMOperator):
+    """Transfer team-wide authority to an already connected PM."""
+    try:
+        return await PMOwnershipService(db).transfer_primary(topology_key, data, authority=operator)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
 
 
 def _admin_header_actor() -> AgentActor:
@@ -364,6 +501,7 @@ async def get_agent_admin_actor(
     admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
 ) -> AgentActor:
     """Authenticate a workspace admin, a stored admin actor, or the bootstrap provisioning key."""
+    agent_api_key = agent_api_key or service.db.info.get("agent_request_key")
     actor = await workspace_admin_actor(service.db, service.db.info.get("authority"))
     if actor is not None:
         return actor
@@ -394,6 +532,7 @@ async def require_agent_read_access(
     admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
 ) -> None:
     """Allow pipeline reads from a workspace admin or a scoped agent key."""
+    agent_api_key = agent_api_key or service.db.info.get("agent_request_key")
     if admin_api_key_is_valid(admin_api_key):
         return
     if is_workspace_admin(service.db.info.get("authority"), write=False):
@@ -474,6 +613,7 @@ async def get_topology_reader(
     The team is workspace-wide, so people need a workspace role, a trusted-local
     browser, or operator access; a project role alone does not admit them.
     """
+    agent_api_key = agent_api_key or service.db.info.get("agent_request_key")
     if agent_api_key:
         return await get_agent_admin_actor(service, agent_api_key, None)
     authority = service.db.info.get("authority")

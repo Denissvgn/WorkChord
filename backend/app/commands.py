@@ -148,6 +148,12 @@ async def command_transaction(db: AsyncSession, *, mode="apply", commit=True):
         if mode == "preview":
             await db.rollback()
         elif commit:
+            writer = db.info.get("pm_writer")
+            if writer is not None:
+                from app.authority import AuthorityError
+                from app.utils.time import utc_now
+                if writer.expires_at <= utc_now():
+                    raise AuthorityError("pm_harness_session_expired", "Take control again before writing.", 409)
             await db.commit()
         else:
             await db.flush()
@@ -156,6 +162,8 @@ async def command_transaction(db: AsyncSession, *, mode="apply", commit=True):
         raise
     finally:
         db.info.pop("command", None)
+        db.info.pop("pm_writer", None)
+        db.info.pop("pm_write_command", None)
         db.info.pop("time_entry_commands", None)
         for key in ["request_expected_revisions", "command_triage_projects", "review_rework_tasks", "domain_queue_actors", "command_task_projects", "derived_rollups", "claim_bound_discovery", "authority_audited", "authority_audit_pending", "closed_prerequisite_checks", "delivery_changed_nodes", "delivery_graph_changed", "delivery_reconciling", "delivery_scope_changed", "discussion_events", "observation_acceptance_preservations", "reactivation_checks", "supplier_measurement_actor"]:
             db.info.pop(key, None)

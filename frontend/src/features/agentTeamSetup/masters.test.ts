@@ -46,6 +46,10 @@ describe('agent team setup master state', () => {
             schema_version: 'agent-team-master-v1',
             runtime_ref: `pmag_${'a'.repeat(24)}`,
         }))).toThrow(/Credential-shaped value/);
+        expect(() => parseAgentTeamMasterEditor(JSON.stringify({
+            schema_version: 'agent-team-master-v2',
+            runtime_ref: `runtime://codex/wcpm-s.${'a'.repeat(64)}`,
+        }))).toThrow(/Credential-shaped value/);
     });
 
     it('parses a secret-free object without inventing completion state', () => {

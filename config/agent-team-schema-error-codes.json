@@ -1,5 +1,7 @@
 {
   "codes": [
+    "additional_pms_require_v2",
+    "additional_pms_wrong_role",
     "binding_keys_too_long",
     "binding_keys_unstable",
     "controller_not_pm",

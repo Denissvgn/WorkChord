@@ -1340,6 +1340,22 @@ describe('Connect agent steps', () => {
         expect(screen.getByTestId('pm-unavailable')).toHaveTextContent(`This team already has a PM: ${current.controller.display_name} (${current.controller.actor_name})`);
     });
 
+    it('can review a new PM when the team already has a configured primary', async () => {
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(current.controller, { primary_pm: true })] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.click(await screen.findByRole('radio', { name: 'Add another PM' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+
+        expect(await screen.findByRole('button', { name: 'Continue to connect' })).toBeEnabled();
+        const [request] = service.planAgentTeamConnection.mock.calls[0];
+        expect(request).toMatchObject({ additional_pm: true, member: { role: 'pm' } });
+        expect(request.member.actor_key).not.toBe(current.controller.actor_key);
+    });
+
     it('reads the current PM from the status first, then from a manifest controller that is not pending', () => {
         expect(currentPM(null, status)).toBeNull();
         expect(currentPM(current, { ...status, members: [memberStatus(current.controller, { configured: false })] })).toBeNull();

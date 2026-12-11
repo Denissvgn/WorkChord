@@ -67,7 +67,7 @@ class ReworkReadCache:
     projects: dict = field(default_factory=dict)
     teams: dict = field(default_factory=dict)
     bindings: dict = field(default_factory=dict)
-    modes: dict = field(default_factory=dict)
+    modes: dict[tuple[int, int | None], str] = field(default_factory=dict)
     retained_outputs: dict = field(default_factory=dict)
     # Supplier limit refusal code (or None) per agent actor, read in one batch per request.
     supplier_blockers: dict = field(default_factory=dict)
@@ -79,7 +79,7 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
 
     query = select(
         AgentIdempotencyRecord.id, AgentIdempotencyRecord.actor_id, AgentIdempotencyRecord.target_id,
-        AgentIdempotencyRecord.idempotency_key, AgentIdempotencyRecord.response_payload,
+        AgentIdempotencyRecord.idempotency_key, AgentIdempotencyRecord.response_payload, AgentTaskAssignment,
     ).join(
         AgentTaskAssignment, AgentTaskAssignment.id == AgentIdempotencyRecord.target_id,
     ).where(
@@ -100,6 +100,7 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
     if len(receipts) != 1:
         return None
     receipt = receipts[0]
+    stored_review = receipt.AgentTaskAssignment
     try:
         verdict = AgentReviewVerdictResponse.model_validate(json.loads(receipt.response_payload)["response"])
     except (KeyError, TypeError, ValueError):
@@ -110,6 +111,8 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
             or issued.assigned_by_actor_id != receipt.actor_id or issued.team_member_id != task.assignee_id
             or issued.routing_snapshot != lineage or issued.queue_class != "rework" or issued.state != "queued"
             or review.id != receipt.target_id or review.actor_id != receipt.actor_id or review.task_id != task.id
+            or review.assigned_by_actor_id != stored_review.assigned_by_actor_id
+            or review.review_selection != stored_review.review_selection
             or review.model_binding_id is not None or verdict.task.id != task.id or verdict.task.status != "active"
             or verdict.task.brief_revision != task.brief_revision or verdict.task.artifact_revision != task.artifact_revision):
         return None
@@ -134,7 +137,7 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
             or event.get("observed_model") not in (reviewer.get("catalog_key"), reviewer.get("configured_model_alias"))
             or event.get("reviewed_candidate_digest") not in (None, candidate.get("digest"))):
         return None
-    return receipt.id, review, event_id
+    return receipt.id, stored_review, event_id
 
 
 async def _rejected_execution(db, task, worker, sources, candidate):
@@ -235,7 +238,7 @@ async def _supervised_recovery_origin(db, source, submit_receipt_id, manager_id,
             "issued_task_version": issued.task_version, "submitted_task_version": source.task_version}
 
 
-async def _lock_handback_team(db, worker_id, actor_ids):
+async def _lock_handback_team(db, worker_id, actor_ids, issuing_pm_ids):
     """Fence the roster and its contributing members until an exact begin commits."""
     topology_id = await db.scalar(select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == worker_id))
     if topology_id is None:
@@ -244,11 +247,12 @@ async def _lock_handback_team(db, worker_id, actor_ids):
         AgentTeamTopology.state != "disabled").with_for_update(read=True))
     if version is None:
         return None
-    members = (await db.scalars(select(AgentTeamTopologyMember.actor_id).where(
-        AgentTeamTopologyMember.topology_id == topology_id, AgentTeamTopologyMember.actor_id.in_(actor_ids),
-        AgentTeamTopologyMember.lifecycle_state != "disabled",
+    members = (await db.execute(select(AgentTeamTopologyMember.actor_id, AgentTeamTopologyMember.lifecycle_state).where(
+        AgentTeamTopologyMember.topology_id == topology_id,
+        AgentTeamTopologyMember.actor_id.in_(actor_ids | issuing_pm_ids),
     ).order_by(AgentTeamTopologyMember.id).with_for_update(read=True))).all()
-    return (topology_id, version) if set(members) == actor_ids else None
+    active = {actor_id for actor_id, lifecycle in members if lifecycle != "disabled"}
+    return (topology_id, version) if actor_ids.issubset(active) else None
 
 
 async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, lock=False, cache=None, issuing_verdict=None):
@@ -317,11 +321,14 @@ async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, l
                 or prior_handoff.get("worker_binding") != rework_binding_identity(proof)
                 or prior_handoff.get("reviewer_profile_id") != reviewer["profile_id"]):
             return None
-    members = {worker.id, review.actor_id, review.assigned_by_actor_id, *(c.get("actor_id") for c in contributors)}
+    members = {worker.id, review.actor_id, *(c.get("actor_id") for c in contributors)}
+    issuing_pms = {review.assigned_by_actor_id}
+    if source.queue_class in {"normal", "recovery"} and source.assigned_by_actor_id is not None:
+        issuing_pms.add(source.assigned_by_actor_id)
     # The roster and exact bindings are server-side eligibility checks for this
     # submitted candidate. Project-only actors cannot list other actors' records.
     with internal_authority(db):
-        locked_team = await _lock_handback_team(db, worker.id, members) if lock else None
+        locked_team = await _lock_handback_team(db, worker.id, members, issuing_pms) if lock else None
         if lock and locked_team is None:
             return None
         if worker.id not in scoped.teams:
@@ -329,16 +336,24 @@ async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, l
     team = scoped.teams[worker.id]
     capacity = select(TeamMember.profile_id).where(TeamMember.id == task.assignee_id)
     capacity_profile = await db.scalar(capacity.with_for_update(read=True) if lock else capacity)
-    if (team is None or team.primary_actor_id is None or review.assigned_by_actor_id != team.primary_actor_id
+    if (team is None
             or (lock and (team.topology_id, team.topology_revision) != locked_team)
             or not {worker.id, review.actor_id}.issubset(team.runtime_ready_actor_ids)
-            or (source.queue_class == "normal" and source.assigned_by_actor_id != team.primary_actor_id)
             or source.queue_class not in {"normal", "rework", "recovery"}
             or not members.issubset(team.member_actor_ids) or capacity_profile != worker.profile_id):
         return None
+    from app.services.pm_ownership_service import assignment_pm_at_issue
+
+    if await assignment_pm_at_issue(db, review, task.project_id, team) is None:
+        return None
+    source_pm = None
+    if source.queue_class in {"normal", "recovery"}:
+        source_pm = await assignment_pm_at_issue(db, source, task.project_id, team)
+        if source_pm is None:
+            return None
     recovery_origin = None
     if source.queue_class == "recovery":
-        recovery_origin = await _supervised_recovery_origin(db, source, submit_receipt_id, team.primary_actor_id, reviewer["profile_id"])
+        recovery_origin = await _supervised_recovery_origin(db, source, submit_receipt_id, source_pm, reviewer["profile_id"])
         if recovery_origin is None:
             return None
     verifier_query = select(AgentActor).where(AgentActor.id == review.actor_id).execution_options(populate_existing=True)

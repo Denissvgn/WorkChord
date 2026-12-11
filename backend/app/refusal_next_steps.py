@@ -70,6 +70,10 @@ _APPROVAL_READ_COMMANDS = {"rest": "GET /api/tasks/{task_id}/approvals", "mcp": 
 _APPROVAL_RECORD_COMMANDS = {"rest": "POST /api/tasks/{task_id}/approvals", "mcp": "agent_record_owner_approval"}
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    "supplier_account_not_set": _step(
+        "assign_supplier_account", AUTHORITY_OPERATOR,
+        "Choose the supplier account the agent uses in Team → Quotas.",
+        {"rest": "PUT /api/supplier-accounts/{account_id}/actors/{actor_id}"}),
     # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
     "brief_unreadable": _step(
         "rewrite_brief", AUTHORITY_ANY,

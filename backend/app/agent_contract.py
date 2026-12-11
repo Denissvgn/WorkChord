@@ -10,6 +10,8 @@ EXECUTION_PLANNING_WINDOW_FEATURE = "iteration-window-execution-recovery-v1"
 ANNUAL_CALENDAR_FEATURE = "annual-calendar-coverage-v1"
 SKILL_BUNDLES_FEATURE = "skill-bundles-v1"
 AGENT_TEAM_MASTER_FEATURE = "agent-team-master-v1"
+AGENT_TEAM_MULTI_PM_FEATURE = "agent-team-master-v2"
+PM_HARNESS_FEATURE = "pm-harness-sessions-v1"
 WORK_DELIVERY_LINKS_FEATURE = "work-delivery-links-v1"
 GITHUB_RECONCILIATION_FEATURE = "github-reconciliation-v1"
 DELIVERY_PREREQUISITE_BRANCHES_FEATURE = "delivery-prerequisite-branches-v1"
@@ -24,6 +26,8 @@ AGENT_CONTRACT_FEATURES: tuple[str, ...] = (
     "agent-capabilities-v1",
     "actor-roster-v1",
     AGENT_TEAM_MASTER_FEATURE,
+    AGENT_TEAM_MULTI_PM_FEATURE,
+    PM_HARNESS_FEATURE,
     "actor-task-assignments",
     "my-work-v1",
     "snapshot-pagination-v1",
