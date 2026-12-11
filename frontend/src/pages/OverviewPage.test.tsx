@@ -7,7 +7,7 @@ import { memberIdentity } from '../test/identityFixtures';
 import { expectPageChrome } from '../test/pageChrome';
 import { useScopeStore } from '../features/scope/scopeStore';
 import { useGetStartedVisibility } from '../features/firstRun/getStartedVisibility';
-import type { AgentPipeline } from '../types/agent';
+import { PIPELINE_COLUMNS, type AgentPipeline, type AgentPipelinePage } from '../types/agent';
 import type { Iteration, PlanCheckpoint } from '../types/iteration';
 import type { Task, TaskReference } from '../types/task';
 import i18n from '../i18n/i18n';
@@ -20,6 +20,7 @@ const api = vi.hoisted(() => ({
     readiness: vi.fn(),
     tasks: vi.fn(),
     pipeline: vi.fn(),
+    pipelinePage: vi.fn(),
     task: vi.fn(),
     lookup: vi.fn(),
     iteration: vi.fn(),
@@ -30,7 +31,9 @@ const access = vi.hoisted(() => ({ hasAdminAccess: true }));
 
 vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess(access), useKeylessReader: () => keylessReader({ workViews: access.hasAdminAccess }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
-vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
+vi.mock('../services/agentService', () => ({ agentService: {
+    getPipeline: api.pipeline, getPipelinePage: api.pipelinePage, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }),
+} }));
 vi.mock('../services/iterationService', () => ({
     iterationService: {
         getAll: api.iterations,
@@ -254,6 +257,17 @@ describe('Overview', () => {
         api.readiness.mockResolvedValue(readinessResponse());
         api.tasks.mockImplementation(async (id: number) => TASKS_BY_ITERATION[id] ?? []);
         api.pipeline.mockResolvedValue(pipelineResponse());
+        api.pipelinePage.mockImplementation(async ({ stage, project_id, iteration_id, backlog }): Promise<AgentPipelinePage> => {
+            const pipeline: AgentPipeline = await api.pipeline();
+            const scoped = (column: keyof AgentPipeline) => (pipeline[column] ?? []).filter(item => (
+                (project_id === undefined || item.project_id === project_id)
+                && (iteration_id === undefined || item.iteration_id === iteration_id)
+                && (!backlog || item.iteration_id == null)
+            ));
+            const counts = Object.fromEntries(PIPELINE_COLUMNS.map(column => [column, scoped(column).length])) as AgentPipelinePage['counts'];
+            const selected = stage ?? PIPELINE_COLUMNS.find(column => counts[column]) ?? PIPELINE_COLUMNS[0];
+            return { stage: selected, items: scoped(selected), counts, next_cursor: null, agents: [] };
+        });
         api.task.mockImplementation(async (id: number) => task(id));
         api.iteration.mockImplementation(async (id: number) => ITERATIONS.find(item => item.id === id));
         api.projects.mockResolvedValue([]);

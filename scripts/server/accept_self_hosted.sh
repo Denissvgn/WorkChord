@@ -286,6 +286,11 @@ fi
 if [ "$isolated" = "true" ]; then compose pull postgres; fi
 compose pull openbao evidence-store evidence-store-bootstrap valkey $identity_services
 compose build backend frontend
+if [ -n "$identity_overlay" ]; then
+    compose run --rm --no-deps --entrypoint python \
+        --volume "$WORKCHORD_DEX_CONFIG_FILE:/tmp/workchord-dex-config.yaml:ro" backend \
+        -m app.cli.validate_dex_registration /tmp/workchord-dex-config.yaml
+fi
 if [ "$isolated" = "true" ]; then
     compose config --images >"$runtime_dir/images.txt"
     python3 "$script_dir/isolated_rehearsal.py" images --runtime-root "$runtime_dir" <"$runtime_dir/images.txt"

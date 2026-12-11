@@ -17,6 +17,7 @@ from typing import Mapping
 
 
 MetricKey = tuple[str, tuple[tuple[str, str], ...]]
+worker_operation: ContextVar[str | None] = ContextVar("workchord_worker_operation", default=None)
 
 
 def _metric_key(name: str, labels: Mapping[str, str] | None = None) -> MetricKey:

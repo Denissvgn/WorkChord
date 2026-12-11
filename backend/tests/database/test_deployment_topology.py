@@ -113,9 +113,9 @@ def test_local_compose_makes_postgresql_the_integration_database() -> None:
         "log_lock_waits=on",
     ):
         assert setting in command
+    assert services["postgres"]["init"] is True
     assert services["postgres"]["healthcheck"]["test"] == [
-        "CMD-SHELL",
-        "pg_isready -U postgres -d workchord",
+        "CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "workchord",
     ]
     assert services["migration"]["depends_on"]["postgres"]["condition"] == "service_healthy"
     assert services["backend"]["depends_on"]["repair"]["condition"] == "service_completed_successfully"

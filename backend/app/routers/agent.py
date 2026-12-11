@@ -74,6 +74,8 @@ from app.schemas.agent import (
     TaskEventCreate,
     TaskEventResponse,
     AgentPipelineResponse,
+    AgentPipelinePage,
+    AgentPipelinePageQuery,
     AgentProjectUpdateCreate,
     AgentProjectUpdateResponse,
     AgentRunDetailResponse,
@@ -2025,6 +2027,21 @@ async def get_agent_pipeline(
     """Retrieve all current tasks grouped by their agent pipeline columns."""
     cols = await service.get_pipeline()
     return AgentPipelineResponse(**cols)
+
+
+@router.get("/agent/pipeline/page", response_model=AgentPipelinePage)
+async def get_agent_pipeline_page(
+    query: Annotated[AgentPipelinePageQuery, Query()],
+    service: Annotated[AgentService, Depends(get_agent_service)],
+    _: Annotated[None, Depends(require_pipeline_read_access)],
+):
+    """Return one Pipeline column page with counts for the authorized scope."""
+    from app.services.pipeline_read_service import InvalidPipelineCursor, PipelineReadService
+
+    try:
+        return await PipelineReadService(service.db, service.task_service).page(query)
+    except InvalidPipelineCursor as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/agent/runs", response_model=list[AgentRunReadItem])

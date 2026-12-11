@@ -852,6 +852,21 @@ export interface AgentPipeline {
     recovery_required: AgentPipelineTask[];
 }
 
+export const PIPELINE_COLUMNS = [
+    'needs_definition', 'ready_to_assign', 'assigned_waiting', 'start_ready',
+    'executing', 'active_outside_run', 'verification_required', 'recovery_required',
+] as const;
+
+export type AgentPipelineColumn = typeof PIPELINE_COLUMNS[number];
+
+export interface AgentPipelinePage {
+    stage: AgentPipelineColumn;
+    items: AgentPipelineTask[];
+    next_cursor: string | null;
+    counts: Record<AgentPipelineColumn, number>;
+    agents: string[];
+}
+
 export interface TaskTimelineItem {
     item_type: 'task_event' | 'status_log' | 'agent_run' | 'agent_run_event';
     timestamp: string;

@@ -135,7 +135,8 @@ EXPLAIN_QUERIES: tuple[tuple[str, str], ...] = (
         FROM outbound_webhook_deliveries
         WHERE status = 'pending'
           AND attempt_count < max_attempts
-          AND (next_retry_at IS NULL OR next_retry_at <= clock_timestamp())
+          AND (next_retry_at IS NULL OR next_retry_at <= statement_timestamp())
+          AND (lease_expires_at IS NULL OR lease_expires_at <= statement_timestamp())
         ORDER BY next_retry_at NULLS FIRST, created_at NULLS LAST, id
         LIMIT 50
         """,
@@ -220,6 +221,7 @@ def _snapshot(args: argparse.Namespace) -> int:
     contract = capacity_contract()
     with psycopg.connect(
         database_url,
+        application_name="workchord-load-collector",
         row_factory=dict_row,
         options="-c statement_timeout=30000 -c lock_timeout=5000",
     ) as connection:
@@ -235,7 +237,7 @@ def _snapshot(args: argparse.Namespace) -> int:
                        current_setting('TimeZone') AS timezone,
                        current_setting('search_path') AS search_path,
                        current_setting('max_connections')::integer AS max_connections,
-                       current_setting('shared_preload_libraries') AS shared_preload_libraries,
+                       (SELECT setting FROM pg_settings WHERE name = 'shared_preload_libraries') AS shared_preload_libraries,
                        current_setting('track_io_timing') AS track_io_timing,
                        current_setting('track_wal_io_timing') AS track_wal_io_timing,
                        pg_database_size(current_database())::bigint AS database_size_bytes,
@@ -264,7 +266,9 @@ def _snapshot(args: argparse.Namespace) -> int:
                 """
                 SELECT EXISTS (
                     SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements'
-                ) AS installed
+                ) AS installed,
+                (has_schema_privilege('public', 'USAGE') AND
+                 has_table_privilege(to_regclass('public.pg_stat_statements'), 'SELECT')) IS TRUE AS accessible_view
                 """,
             )
             cursor.execute(
@@ -282,8 +286,12 @@ def _snapshot(args: argparse.Namespace) -> int:
             )
             tables = [dict(row) for row in cursor.fetchall()]
 
+            preload_setting = facts["shared_preload_libraries"]
+            stats_preloaded = None if preload_setting is None else "pg_stat_statements" in {
+                library.strip().strip('"') for library in preload_setting.split(",")
+            }
             statements: list[dict[str, Any]] = []
-            if extension["installed"]:
+            if extension["installed"] and extension["accessible_view"] and stats_preloaded:
                 cursor.execute(
                     """
                     SELECT queryid::text, calls::bigint, rows::bigint,
@@ -365,8 +373,8 @@ def _snapshot(args: argparse.Namespace) -> int:
             "wal": wal,
             "pg_stat_statements": {
                 "installed": bool(extension["installed"]),
-                "preloaded": "pg_stat_statements"
-                in str(facts["shared_preload_libraries"]).split(","),
+                "preloaded": stats_preloaded,
+                "readable": bool(extension["accessible_view"]),
                 "ranked_without_query_text": statements,
             },
             "tables": tables,

@@ -289,6 +289,28 @@ async def test_project_reads_hide_unrelated_ids_counts_and_people(managed_store)
         assert me.json()["authenticated"] is True
 
 
+async def test_pipeline_pages_and_counts_follow_project_access(managed_store):
+    _, scenario, tokens, _ = managed_store
+    async with client() as anonymous:
+        assert (await anonymous.get("/api/agent/pipeline/page")).status_code == 401
+    async with client(tokens[0]) as member:
+        legacy = await member.get("/api/agent/pipeline")
+        assert legacy.status_code == 200, legacy.text
+        expected = legacy.json()
+        assert any(expected.values())
+        for stage, tasks in expected.items():
+            reply = await member.get("/api/agent/pipeline/page", params={"stage": stage})
+            assert reply.status_code == 200, reply.text
+            data = reply.json()
+            assert data["counts"] == {name: len(items) for name, items in expected.items()}
+            assert [item["id"] for item in data["items"]] == [item["id"] for item in tasks]
+            assert all(item["project_id"] == scenario.projects[0] for item in data["items"])
+        hidden = await member.get("/api/agent/pipeline/page", params={"project_id": scenario.projects[1]})
+        assert hidden.status_code == 200, hidden.text
+        assert not hidden.json()["items"]
+        assert not any(hidden.json()["counts"].values())
+
+
 async def test_cookie_mutations_require_request_integrity(managed_store):
     _, scenario, tokens, _ = managed_store
     path = f"/api/tasks/{scenario.tasks['planned']}"

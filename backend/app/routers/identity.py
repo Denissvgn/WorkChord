@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Annotated, Literal
 import secrets
 
-from fastapi import APIRouter, Depends, Request, Response, Query
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, select, update
@@ -251,9 +251,17 @@ async def login(request: Request, db: Database, return_to: str = "/"):
 @router.get("/callback")
 async def callback(request: Request, db: Database, code: str, state: str):
     settings = get_settings()
-    session, raw, target = await IdentityService(db).finish_login(code, state, request.cookies.get("workchord_login"),
-        ip_address=await get_client_ip(request), user_agent=request.headers.get("User-Agent"),
-        session_token=request.cookies.get(settings.session_cookie_name))
+    try:
+        session, raw, target = await IdentityService(db).finish_login(code, state, request.cookies.get("workchord_login"),
+            ip_address=await get_client_ip(request), user_agent=request.headers.get("User-Agent"),
+            session_token=request.cookies.get(settings.session_cookie_name))
+    except AuthorityError as exc:
+        if exc.code != "invalid_login_state" or "text/html" not in request.headers.get("Accept", ""):
+            raise
+        # Propagate the failure through the request transaction so it rolls back.
+        raise HTTPException(status_code=303, headers={
+            "Location": "/sign-in/retry", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+        }) from exc
     response = RedirectResponse(target, status_code=303, headers={"Cache-Control": "no-store"})
     options = _cookie_options()
     options["max_age"] = settings.auth_session_max_age_seconds

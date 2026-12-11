@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAccess, keylessReader } from '../test/adminAccessMock';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { expectPageChrome } from '../test/pageChrome';
@@ -8,7 +8,7 @@ import { ScopeBar } from '../components/layout/ScopeBar';
 import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import { useScopeStore } from '../features/scope/scopeStore';
 import type { Task } from '../types/task';
-import type { AgentPipeline } from '../types/agent';
+import { type AgentPipeline, type AgentPipelineColumn, type AgentPipelinePage, PIPELINE_COLUMNS } from '../types/agent';
 import TasksPage from './TasksPage';
 import i18n from '../i18n/i18n';
 import { localIdentity } from '../test/identityFixtures';
@@ -18,7 +18,10 @@ const access = vi.hoisted(() => ({ hasAdminAccess: true }));
 const readerAccess = vi.hoisted(() => ({ workViews: true }));
 vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess(access), useKeylessReader: () => keylessReader(readerAccess) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
-vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
+vi.mock('../services/agentService', () => ({ agentService: {
+    getPipelinePage: async (params: PageRequest) => fixturePage(await api.pipeline(params), params),
+    getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }),
+} }));
 vi.mock('../services/iterationService', () => ({ iterationService: { getAll: api.iterations } }));
 vi.mock('../services/taskService', () => ({ taskService: { getById: api.task, lookup: vi.fn().mockResolvedValue({ items: [], has_more: false }) } }));
 vi.mock('../services/savedViewService', () => ({ savedViewService: { getAll: vi.fn().mockResolvedValue([]) } }));
@@ -46,6 +49,39 @@ const pipeline = (tasks: Task[] = []): AgentPipeline => ({
     needs_definition: tasks, ready_to_assign: [], assigned_waiting: [], start_ready: [],
     executing: [], active_outside_run: [], verification_required: [], recovery_required: [],
 });
+
+type PageRequest = {
+    stage?: AgentPipelineColumn;
+    cursor?: string;
+    project_id?: number;
+    iteration_id?: number;
+    backlog?: boolean;
+    search?: string;
+    agent?: string;
+    label_slugs?: string[];
+};
+
+function fixturePage(data: AgentPipeline, params: PageRequest): AgentPipelinePage {
+    const names = (row: Task) => [row.assignee?.name, row.claimed_by?.display_name];
+    const matchesScope = (row: Task) => (
+        (!params.project_id || params.project_id === row.project_id)
+        && (!params.iteration_id || params.iteration_id === row.iteration_id)
+        && (!params.backlog || row.iteration_id === null)
+        && (!params.search || `${row.title} ${row.description ?? ''}`.toLowerCase().includes(params.search.toLowerCase()))
+        && (!params.label_slugs?.length || row.tags.some(tag => params.label_slugs?.includes(tag)))
+    );
+    const scoped = PIPELINE_COLUMNS.map(stage => (data[stage] ?? []).filter(matchesScope));
+    const columns = scoped.map(rows => rows.filter(row => !params.agent || names(row).includes(params.agent)));
+    const stage = params.stage ?? PIPELINE_COLUMNS[columns.findIndex(rows => rows.length)] ?? PIPELINE_COLUMNS[0];
+    const rows = columns[PIPELINE_COLUMNS.indexOf(stage)];
+    const offset = Number(params.cursor ?? 0);
+    const next = offset + 30;
+    return {
+        stage, items: rows.slice(offset, next), next_cursor: rows.length > next ? String(next) : null,
+        counts: Object.fromEntries(PIPELINE_COLUMNS.map((column, i) => [column, columns[i].length])) as AgentPipelinePage['counts'],
+        agents: [...new Set(scoped.flat().flatMap(names).filter((name): name is string => Boolean(name)))],
+    };
+}
 const LocationProbe = () => { const location = useLocation(); return <output data-testid="pipeline-location">{location.pathname}{location.search}{location.hash}</output>; };
 const renderTasks = (url = '/tasks?layout=pipeline&project=all&iteration=1') => renderWithProviders(<>
     <ScopeBar />
@@ -81,6 +117,26 @@ describe('Tasks pipeline view', () => {
         Element.prototype.scrollIntoView = vi.fn();
     });
 
+    it('stops polling an oversized pipeline and loads it after an explicit retry', async () => {
+        vi.useFakeTimers();
+        api.pipeline.mockRejectedValueOnce({
+            response: { status: 413, data: { detail: { code: 'collection_limit_exceeded' } } },
+        });
+        const view = renderTasks();
+        try {
+            await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
+            expect(api.pipeline).toHaveBeenCalledTimes(1);
+            expect(screen.getByRole('alert')).toHaveTextContent(i18n.t('agentPipeline.collectionLimit'));
+            fireEvent.click(screen.getByRole('button', { name: i18n.t('queryFeedback.retry') }));
+            await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+            expect(api.pipeline).toHaveBeenCalledTimes(2);
+            expect(screen.getByTestId('task-card-1')).toBeInTheDocument();
+        } finally {
+            view.unmount();
+            vi.useRealTimers();
+        }
+    });
+
     it('offers three Tasks views and shows all eight response stage counts with human decision marks', async () => {
         const response = Object.fromEntries(stages.map((stage, index) => [stage, Array.from({ length: index + 1 }, (_, n) => task(index * 10 + n + 1))])) as unknown as AgentPipeline;
         api.pipeline.mockResolvedValue(response);
@@ -95,7 +151,7 @@ describe('Tasks pipeline view', () => {
             expect(screen.getByTestId(`column-${stage}`)).toHaveTextContent(String(response[stage]?.length));
         }
         await user.click(screen.getByTestId('column-executing'));
-        expect(screen.getAllByTestId(/^task-card-/)).toHaveLength(5);
+        expect(await screen.findAllByTestId(/^task-card-/)).toHaveLength(5);
         expect(screen.getAllByText('Why it is here: Add acceptance criteria.')).toHaveLength(5);
         expect(screen.getAllByText('Estimate unknown')).toHaveLength(5);
     });
@@ -106,7 +162,7 @@ describe('Tasks pipeline view', () => {
         await strip();
         expect(screen.getByTestId('column-active_outside_run')).toHaveTextContent(i18n.t('agentPipeline.columns.active_outside_run.title'));
         await user.click(screen.getByTestId('column-active_outside_run'));
-        expect(screen.getByTestId('task-card-61')).toBeInTheDocument();
+        expect(await screen.findByTestId('task-card-61')).toBeInTheDocument();
         expect(screen.getByText(i18n.t('agentPipeline.nextAccountable', { name: 'Capacity Agent' }))).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: i18n.t('agentPipeline.actions.recover') })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('column-active_outside_run')).queryByText(i18n.t('agentPipeline.needsDecision'))).not.toBeInTheDocument();
@@ -158,24 +214,24 @@ describe('Tasks pipeline view', () => {
         await user.click(within(toolbar).getByRole('button', { name: /More filters/ }));
         await user.selectOptions(within(screen.getByRole('dialog', { name: 'More filters' })).getByRole('combobox', { name: 'Agent' }), 'Builder');
         await user.keyboard('{Escape}');
-        expect(screen.getAllByTestId(/^task-card-/)).toHaveLength(2);
+        expect(await screen.findAllByTestId(/^task-card-/)).toHaveLength(2);
         expect(screen.getByRole('list', { name: 'Active filters' })).toHaveTextContent('Agent: Builder');
         await user.type(within(toolbar).getByRole('searchbox'), 'searchable');
-        expect(screen.getAllByTestId(/^task-card-/)).toHaveLength(1);
+        expect(await screen.findAllByTestId(/^task-card-/)).toHaveLength(1);
         expect(screen.getByTestId('task-card-41')).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Remove filter Agent: Builder' }));
-        expect(screen.getAllByTestId(/^task-card-/)).toHaveLength(2);
+        expect(await screen.findAllByTestId(/^task-card-/)).toHaveLength(2);
         await user.click(screen.getByRole('combobox', { name: 'Project' }));
         await user.click(screen.getByRole('option', { name: 'Orchard' }));
         await waitFor(() => expect(screen.queryByTestId('task-card-42')).not.toBeInTheDocument());
         expect(screen.getByTestId('pipeline-location')).toHaveTextContent('project=3');
         expect(screen.getByTestId('pipeline-location')).toHaveTextContent('iteration=1');
         expect(within(toolbar).getByRole('searchbox')).toHaveValue('');
-        expect(screen.getByTestId('task-card-44')).toBeVisible();
+        expect(await screen.findByTestId('task-card-44')).toBeVisible();
         await user.click(screen.getByRole('combobox', { name: 'Iteration' }));
         await user.click(screen.getByRole('option', { name: /^Backlog/ }));
         expect(screen.getByTestId('pipeline-location')).toHaveTextContent('iteration=backlog');
-        expect(screen.getByTestId('task-card-41')).toBeVisible();
+        expect(await screen.findByTestId('task-card-41')).toBeVisible();
         expect(screen.getByTestId('task-card-43')).toBeVisible();
         expect(screen.queryByTestId('task-card-42')).not.toBeInTheDocument();
         await user.click(within(toolbar).getByRole('button', { name: /More filters/ }));
@@ -238,7 +294,7 @@ describe('Tasks pipeline view', () => {
         expect(screen.queryByTestId('task-card-2')).not.toBeInTheDocument();
         expect(screen.getByTestId('column-needs_definition')).toHaveTextContent('1');
         await user.click(screen.getByRole('button', { name: 'Clear' }));
-        expect(screen.getAllByTestId(/^task-card-/)).toHaveLength(2);
+        expect(await screen.findAllByTestId(/^task-card-/)).toHaveLength(2);
         expect(screen.getByTestId('column-needs_definition')).toHaveTextContent('2');
     });
 
@@ -264,6 +320,25 @@ describe('Tasks pipeline view', () => {
         expect(screen.getByTestId('task-card-1')).toBeVisible();
         expect(screen.getByRole('heading', { name: 'Hidden: Run logs and run actions' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
+    });
+
+    it('opens a task beyond page one and refreshes the counts after a stage change', async () => {
+        const tasks = Array.from({ length: 501 }, (_, i) => task(i + 1));
+        api.pipeline.mockResolvedValue(pipeline(tasks));
+        const { user } = renderTasks();
+        await strip();
+        expect(screen.getByTestId('column-needs_definition')).toHaveTextContent('501');
+        expect(screen.queryByTestId('task-card-31')).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: i18n.t('agentPipeline.loadMore') }));
+        await user.click(await screen.findByTestId('task-card-31'));
+        expect(await screen.findByText('Shared task view: Work item 31')).toBeVisible();
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        api.pipeline.mockResolvedValue({ ...pipeline(tasks.slice(1)), executing: [tasks[0]] });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentPipeline.refresh') }));
+        await waitFor(() => expect(screen.getByTestId('column-needs_definition')).toHaveTextContent('500'));
+        await user.click(screen.getByTestId('column-executing'));
+        expect(await screen.findByTestId('task-card-1')).toBeVisible();
     });
 
     it('offers one unlock, not two, when the pipeline itself cannot be read', async () => {

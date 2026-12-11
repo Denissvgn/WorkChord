@@ -556,6 +556,7 @@ export const englishResources = {
 
                 "signInTitle": "Sign in to WorkChord",
                 "signInBody": "Use your team account to access your projects.",
+                "signInExpired": "This sign-in attempt has expired or was already used. Select Sign in to start again.",
                 "setupRequired": "Sign-in needs to be configured by the workspace operator. Ask them to configure the trusted identity provider.",
                 "unavailable": "Cannot check your identity. Check the connection and try again.",
                 "signIn": "Sign in",
@@ -1465,6 +1466,8 @@ export const englishResources = {
                 deletion: {
                     action: 'Clean up agent…',
                     namedAction: 'Clean up agent {{name}}',
+                    missing: 'This agent is no longer available. Refresh the directory to see the current list.',
+                    refreshDirectory: 'Refresh directory',
                     title: 'Permanently delete {{name}}?',
                     counts: 'This deletes the agent account, {{bindings}} model bindings, {{project_grants}} project grants and {{setup_members}} team setup entries.',
                     receipts: 'Runtime acknowledgements kept in history: {{count}}.',
@@ -2151,6 +2154,9 @@ export const englishResources = {
                 description: 'Monitor autonomous agent developers, leases, runs, and bounded execution evidence.',
                 loading: 'Loading the agent pipeline…',
                 pipelineUnavailable: 'The agent pipeline could not be loaded.',
+                collectionLimit: 'The pipeline has too many active tasks to load at once. Try again after the number of active tasks drops.',
+                loadMore: 'Load more tasks',
+                refresh: 'Refresh tasks',
                 staleWarning: 'The last confirmed pipeline is shown because refresh failed.',
                 emptyTitle: 'No active pipeline tasks',
                 emptyDescription: 'Qualified agent work will appear here when it enters the pipeline.',

@@ -32,9 +32,21 @@ from app.mcp_server import mcp, mount_mcp_http
 settings = get_settings()
 
 
+def redact_sign_in_access_log(record: logging.LogRecord) -> bool:
+    # Uvicorn supplies the path and query in its third access-log argument.
+    if isinstance(record.args, tuple) and len(record.args) == 5:
+        client, method, request_target, version, response_status = record.args
+        path, _, _ = request_target.partition("?")
+        if path == f"{settings.api_prefix}/auth/callback":
+            record.args = (client, method, path, version, response_status)
+    return True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan handler."""
+    access_log = logging.getLogger("uvicorn.access")
+    access_log.addFilter(redact_sign_in_access_log)
     try:
         async with mcp.session_manager.run():
             # Web startup is entirely assert-only. Dedicated migration/repair
@@ -48,6 +60,7 @@ async def lifespan(app: FastAPI):
                     "WORKCHORD_ADMIN_STEP_UP_ENABLED is false: sensitive admin writes do not need a fresh re-authentication.")
             yield
     finally:
+        access_log.removeFilter(redact_sign_in_access_log)
         await close_database()
 
 

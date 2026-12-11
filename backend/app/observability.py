@@ -141,7 +141,7 @@ def _resident_set_size_bytes() -> int | None:
         return None
 
 
-async def _queue_snapshot(db: AsyncSession) -> dict[str, Any]:
+async def delivery_queue_snapshot(db: AsyncSession) -> dict[str, Any]:
     from app.models.outbound_webhook import (
         OutboundWebhookDelivery,
         OutboundWebhookDeliveryStatus,
@@ -291,7 +291,7 @@ async def readiness_snapshot() -> tuple[bool, dict[str, Any]]:
                     await db.rollback()
 
                 try:
-                    queue = await _queue_snapshot(db)
+                    queue = await delivery_queue_snapshot(db)
                 except SQLAlchemyError as exc:
                     queue_error_kind = type(exc).__name__
                     queue = {

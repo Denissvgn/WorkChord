@@ -21,8 +21,7 @@ import {
 import { PipelineView } from '../components/tasks/PipelineView';
 import { PipelineTaskEvidence } from '../components/tasks/PipelineTaskEvidence';
 import { AtRiskTaskReasons } from '../components/tasks/AtRiskTaskReasons';
-import { usePipeline } from '../components/tasks/usePipeline';
-import { labelService } from '../services/labelService';
+import { usePipelineBoard } from '../components/tasks/usePipelineBoard';
 import { BacklogPanel } from '../components/tasks/BacklogPanel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -181,10 +180,10 @@ const TasksPage = () => {
     // The toolbar sits outside the full-screen dialog, so full-screen mode needs its own host inside it.
     const selectionBarHost = isFullScreen ? fullscreenSelectionHost : toolbarSelectionHost;
     const viewMode = viewModeFromParam(searchParams.get('layout'));
-    const pipelineQuery = usePipeline(viewMode === 'pipeline');
     const agentFilter = searchParams.get('agent') ?? '';
-    // feedback-policy: query loading,error,retry,empty - TaskFiltersBar reports option errors and retry.
-    const { data: pipelineLabelGroups = [] } = useQuery({ queryKey: ['label-groups'], queryFn: () => labelService.getGroups(), enabled: viewMode === 'pipeline' });
+    const pipelineQuery = usePipelineBoard(viewMode === 'pipeline', {
+        project, iteration, stage: searchParams.get('stage'), search: searchText, agent: agentFilter, filters,
+    });
     const requestedTaskMode = searchParams.get('mode');
     const rawPlanningIssue = searchParams.get(PLANNING_TASK_ISSUE_PARAM);
     const requestedPlanningIssue = parsePlanningTaskIssue(rawPlanningIssue);
@@ -802,8 +801,7 @@ const TasksPage = () => {
                         )}
                         {viewMode === 'pipeline' && (
                             <div className="h-full overflow-y-auto px-4 pb-6">
-                                <PipelineView query={pipelineQuery} project={project} iteration={iteration}
-                                    search={searchText} agent={agentFilter} filters={filters} labelGroups={pipelineLabelGroups}
+                                <PipelineView query={pipelineQuery}
                                     onOpenTask={openTask}
                                     hasActiveFilters={listHasActiveFilters || agentFilter !== ''}
                                     onClearFilters={() => { clearListConditions(); setTaskContextParam('agent', null); }} />

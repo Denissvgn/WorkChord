@@ -73,6 +73,12 @@ async def test_active_task_without_a_run_is_its_own_stage_on_rest_and_mcp(delive
 
     async with client() as reader:
         response = await reader.get("/api/agent/pipeline")
+        for stage, items in response.json().items():
+            paged = await reader.get("/api/agent/pipeline/page", params={"stage": stage, "limit": 100})
+            assert paged.status_code == 200, paged.text
+            page = paged.json()
+            assert [item["id"] for item in page["items"]] == [item["id"] for item in items]
+            assert page["counts"][stage] == len(items)
     assert response.status_code == 200, response.text
     rest = response.json()
     async with factory() as db:

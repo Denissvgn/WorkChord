@@ -710,6 +710,215 @@
         "title": "AgentDeletionPreview",
         "type": "object"
       },
+      "AgentMergeApprovalReceipt": {
+        "description": "A non-closing independent approval of one exact submitted candidate, waiting for its merge.",
+        "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The verifier actor of an agent's approval.",
+            "title": "Actor Id"
+          },
+          "approver_kind": {
+            "default": "agent",
+            "description": "agent: an assigned verifier, which closes the task from this receipt after the merge. person: the independent reviewer. operator: an accountable review override with its recorded reason. A person's or operator's approval closes the task when WorkChord verifies the merge; work that depends on it starts only after that.",
+            "enum": [
+              "agent",
+              "person",
+              "operator"
+            ],
+            "title": "Approver Kind",
+            "type": "string"
+          },
+          "artifact_revision": {
+            "title": "Artifact Revision",
+            "type": "integer"
+          },
+          "assignment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The review assignment of an agent's approval.",
+            "title": "Assignment Id"
+          },
+          "brief_revision": {
+            "title": "Brief Revision",
+            "type": "integer"
+          },
+          "candidate_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Digest"
+          },
+          "close_ready": {
+            "description": "The task can close from this receipt now.",
+            "title": "Close Ready",
+            "type": "boolean"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_task_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Task Version"
+          },
+          "commit_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Sha"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hold_reason": {
+            "description": "The merge hold recorded when the approval was made.",
+            "title": "Hold Reason",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "merge_hold": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge.",
+            "title": "Merge Hold"
+          },
+          "override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An operator's recorded reason for the override.",
+            "title": "Override Reason"
+          },
+          "pr_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pr Url"
+          },
+          "principal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The principal the approval is attributed to.",
+            "title": "Principal Id"
+          },
+          "reviewed_task_version": {
+            "title": "Reviewed Task Version",
+            "type": "integer"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "stale_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stale Reasons",
+            "type": "array"
+          },
+          "state": {
+            "description": "pending waits for a verified merge, closed closed the task, stale can never close it because the task's context or submission changed after the approval.",
+            "enum": [
+              "pending",
+              "closed",
+              "stale"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "task_id",
+          "state",
+          "close_ready",
+          "reviewed_task_version",
+          "brief_revision",
+          "artifact_revision",
+          "hold_reason",
+          "created_at"
+        ],
+        "title": "AgentMergeApprovalReceipt",
+        "type": "object"
+      },
       "AgentModelBindingResponse": {
         "additionalProperties": false,
         "description": "Persisted binding projection.",
@@ -1018,6 +1227,902 @@
           "updated_at"
         ],
         "title": "AgentModelCatalogResponse",
+        "type": "object"
+      },
+      "AgentPipelinePage": {
+        "properties": {
+          "agents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "needs_definition",
+                "ready_to_assign",
+                "assigned_waiting",
+                "start_ready",
+                "executing",
+                "active_outside_run",
+                "verification_required",
+                "recovery_required"
+              ]
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AgentPipelineRecoveryTask"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "stage": {
+            "enum": [
+              "needs_definition",
+              "ready_to_assign",
+              "assigned_waiting",
+              "start_ready",
+              "executing",
+              "active_outside_run",
+              "verification_required",
+              "recovery_required"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "items",
+          "next_cursor",
+          "counts",
+          "agents"
+        ],
+        "title": "AgentPipelinePage",
+        "type": "object"
+      },
+      "AgentPipelineRecoveryTask": {
+        "description": "Recovery stage task with the outstanding rework hold, when present.",
+        "properties": {
+          "acceptance_unknown": {
+            "default": false,
+            "title": "Acceptance Unknown",
+            "type": "boolean"
+          },
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "accepted_awaiting_merge": {
+            "default": false,
+            "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
+            "title": "Accepted Awaiting Merge",
+            "type": "boolean"
+          },
+          "actual_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual End Date"
+          },
+          "actual_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Start Date"
+          },
+          "agent_readiness": {
+            "$ref": "#/components/schemas/TaskAgentReadiness"
+          },
+          "agent_working": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Working"
+          },
+          "artifact_revision": {
+            "default": 0,
+            "title": "Artifact Revision",
+            "type": "integer"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline End Date"
+          },
+          "baseline_provenance": {
+            "default": "legacy_unknown",
+            "title": "Baseline Provenance",
+            "type": "string"
+          },
+          "baseline_revision": {
+            "default": 0,
+            "title": "Baseline Revision",
+            "type": "integer"
+          },
+          "baseline_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Start Date"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brief_migration_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Brief Migration Notes",
+            "type": "array"
+          },
+          "brief_provenance": {
+            "default": "legacy_text",
+            "title": "Brief Provenance",
+            "type": "string"
+          },
+          "brief_revision": {
+            "default": 0,
+            "title": "Brief Revision",
+            "type": "integer"
+          },
+          "canceled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled At"
+          },
+          "canceled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Reason"
+          },
+          "children": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TaskResponse"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "claim_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Expires At"
+          },
+          "claimed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskClaimedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_holds": {
+            "description": "Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Delivery Holds",
+            "type": "array"
+          },
+          "dependencies": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "displayed_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The state to show: the stored status, or canceled / superseded for withdrawn work. Canceled work keeps the status it had when it was canceled; read this instead of status to count or show it.",
+            "title": "Displayed State"
+          },
+          "effective_is_deferred": {
+            "default": false,
+            "title": "Effective Is Deferred",
+            "type": "boolean"
+          },
+          "effective_is_optional": {
+            "default": false,
+            "title": "Effective Is Optional",
+            "type": "boolean"
+          },
+          "effort_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Days"
+          },
+          "effort_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Hours"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "estimate_provenance": {
+            "default": "unknown",
+            "title": "Estimate Provenance",
+            "type": "string"
+          },
+          "execution_mode": {
+            "default": "scheduled",
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "external_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Key"
+          },
+          "external_links": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalLinkResponse"
+            },
+            "title": "External Links",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_accepted": {
+            "default": false,
+            "title": "Is Accepted",
+            "type": "boolean"
+          },
+          "is_composite": {
+            "default": false,
+            "title": "Is Composite",
+            "type": "boolean"
+          },
+          "is_deferred": {
+            "default": false,
+            "title": "Is Deferred",
+            "type": "boolean"
+          },
+          "is_delayed": {
+            "default": false,
+            "title": "Is Delayed",
+            "type": "boolean"
+          },
+          "is_implemented": {
+            "default": false,
+            "title": "Is Implemented",
+            "type": "boolean"
+          },
+          "is_iteration_overflow": {
+            "default": false,
+            "title": "Is Iteration Overflow",
+            "type": "boolean"
+          },
+          "is_late_start": {
+            "default": false,
+            "title": "Is Late Start",
+            "type": "boolean"
+          },
+          "is_optional": {
+            "default": false,
+            "title": "Is Optional",
+            "type": "boolean"
+          },
+          "is_outside_constraints": {
+            "default": false,
+            "title": "Is Outside Constraints",
+            "type": "boolean"
+          },
+          "is_overdue": {
+            "default": false,
+            "title": "Is Overdue",
+            "type": "boolean"
+          },
+          "is_project_target_overflow": {
+            "default": false,
+            "title": "Is Project Target Overflow",
+            "type": "boolean"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "iteration_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Revision"
+          },
+          "legacy_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legacy Description"
+          },
+          "max_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max End Date"
+          },
+          "merge_approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentMergeApprovalReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one."
+          },
+          "merge_hold": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval.",
+            "title": "Merge Hold"
+          },
+          "metric_contract_version": {
+            "default": 2,
+            "title": "Metric Contract Version",
+            "type": "integer"
+          },
+          "milestone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskMilestone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "milestone_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Id"
+          },
+          "min_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Start Date"
+          },
+          "nominal_day_hours": {
+            "default": 8,
+            "title": "Nominal Day Hours",
+            "type": "number"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Profile Id"
+          },
+          "ownership_provenance": {
+            "default": "unassigned",
+            "title": "Ownership Provenance",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "prerequisite_acceptance_flags": {
+            "description": "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base.",
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteAcceptanceFlag"
+            },
+            "title": "Prerequisite Acceptance Flags",
+            "type": "array"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskProject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "request_count": {
+            "default": 0,
+            "title": "Request Count",
+            "type": "integer"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "rework_handoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentReworkHandoff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routing_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutingCheck"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee."
+          },
+          "sort_order": {
+            "default": 0,
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "successor_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replacement",
+                  "supersession"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the successor delivers it: a clean replacement or an earlier supersession.",
+            "title": "Successor Kind"
+          },
+          "successor_task_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The task that delivers this task's work instead, for superseded work.",
+            "title": "Successor Task Id"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "iteration_id",
+          "parent_id",
+          "title",
+          "description",
+          "priority",
+          "effort_days",
+          "effort_hours",
+          "status",
+          "start_date",
+          "end_date"
+        ],
+        "title": "AgentPipelineRecoveryTask",
+        "type": "object"
+      },
+      "AgentReworkHandoff": {
+        "description": "Current disposition of work returned by a verifier.",
+        "properties": {
+          "effective_mode": {
+            "enum": [
+              "off",
+              "shadow",
+              "enforced"
+            ],
+            "title": "Effective Mode",
+            "type": "string"
+          },
+          "failed_run_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failed Run Limit"
+          },
+          "owner_actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Actor Id"
+          },
+          "owner_role": {
+            "enum": [
+              "worker",
+              "pm"
+            ],
+            "title": "Owner Role",
+            "type": "string"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "rejected_candidates": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejected Candidates"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "held"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "worker_actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Actor Id"
+          }
+        },
+        "required": [
+          "state",
+          "worker_actor_id",
+          "owner_role",
+          "effective_mode"
+        ],
+        "title": "AgentReworkHandoff",
         "type": "object"
       },
       "AgentTeamActionReceipt": {
@@ -2948,6 +4053,41 @@
         "title": "BindingCleanupPreview",
         "type": "object"
       },
+      "BriefCriterion": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "verification": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "BriefCriterion",
+        "type": "object"
+      },
       "CalendarSelection": {
         "properties": {
           "additional_calendar_ids": {
@@ -3002,6 +4142,119 @@
         ],
         "title": "CostTier",
         "type": "string"
+      },
+      "ExternalLinkResponse": {
+        "description": "Schema for external link responses, including synthetic legacy links.",
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "entity_id": {
+            "title": "Entity Id",
+            "type": "integer"
+          },
+          "entity_type": {
+            "title": "Entity Type",
+            "type": "string"
+          },
+          "external_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Key"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_legacy": {
+            "default": false,
+            "title": "Is Legacy",
+            "type": "boolean"
+          },
+          "metadata_json": {
+            "additionalProperties": true,
+            "title": "Metadata Json",
+            "type": "object"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "entity_type",
+          "entity_id",
+          "provider"
+        ],
+        "title": "ExternalLinkResponse",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -3534,6 +4787,58 @@
         "title": "NetworkAccessPlatformSteps",
         "type": "object"
       },
+      "PrerequisiteAcceptanceFlag": {
+        "description": "A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed.",
+        "properties": {
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The approval the start relied on.",
+            "title": "Approval Id"
+          },
+          "current_approval_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Approval Id"
+          },
+          "reason": {
+            "description": "acceptance_withdrawn: the prerequisite has no current approval any more (rejected, resubmitted, reopened or canceled). acceptance_superseded: a newer approval of another candidate replaced the one this work started on.",
+            "enum": [
+              "acceptance_withdrawn",
+              "acceptance_superseded"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "reason"
+        ],
+        "title": "PrerequisiteAcceptanceFlag",
+        "type": "object"
+      },
       "ProjectAccessNotice": {
         "additionalProperties": false,
         "description": "An agent on a managed workspace whose principal holds no project role.\n\nIts project reads come back empty and project resources answer as not found\nuntil a workspace owner or operator, or the project's manager, gives the\nprincipal a role. The server never grants one by itself.",
@@ -3888,6 +5193,346 @@
           "message"
         ],
         "title": "RefusalNextStep",
+        "type": "object"
+      },
+      "RoutingCheck": {
+        "description": "Routing consistency of one task for one assignee, with a consistent replacement.",
+        "properties": {
+          "applied": {
+            "default": false,
+            "description": "The suggestion was saved with this change.",
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "assignee_catalog_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignee Catalog Keys",
+            "type": "array"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "assignee_profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Profile Id"
+          },
+          "assignee_publishers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignee Publishers",
+            "type": "array"
+          },
+          "conflict_mode": {
+            "default": "refuse",
+            "enum": [
+              "refuse",
+              "warn"
+            ],
+            "title": "Conflict Mode",
+            "type": "string"
+          },
+          "consistent": {
+            "default": true,
+            "title": "Consistent",
+            "type": "boolean"
+          },
+          "different_publisher_required": {
+            "default": false,
+            "title": "Different Publisher Required",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "routing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskRouting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The routing that was checked."
+          },
+          "structured": {
+            "default": false,
+            "description": "The routing is stored as structure in the brief.",
+            "title": "Structured",
+            "type": "boolean"
+          },
+          "suggested_reviewer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutingReviewer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskRouting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A routing consistent with the assignee and policy, when it differs."
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "text_routing": {
+            "default": false,
+            "description": "The brief names routing only in free text; convert it to check it.",
+            "title": "Text Routing",
+            "type": "boolean"
+          }
+        },
+        "title": "RoutingCheck",
+        "type": "object"
+      },
+      "RoutingIssue": {
+        "description": "One inconsistency between a task's routing, its assignee and the project policy.",
+        "properties": {
+          "catalog_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Key"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "first_rung",
+              "escalation",
+              "reviewer",
+              "assignee",
+              "routing"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "publisher_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher Key"
+          },
+          "severity": {
+            "enum": [
+              "conflict",
+              "warning"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "field",
+          "message"
+        ],
+        "title": "RoutingIssue",
+        "type": "object"
+      },
+      "RoutingReviewer": {
+        "additionalProperties": false,
+        "description": "The model that reviews the task's result, and optionally the reviewer profile to dispatch.",
+        "properties": {
+          "catalog_key": {
+            "description": "Key of a model catalog entry.",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Configured Model Alias"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Effort"
+          },
+          "harness": {
+            "default": "",
+            "description": "Where the model runs, for people, such as an agent client name.",
+            "maxLength": 120,
+            "title": "Harness",
+            "type": "string"
+          },
+          "instructions": {
+            "default": "",
+            "description": "What the review checks, for example each criterion against its evidence.",
+            "maxLength": 2000,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reviewer profile passed as reviewer_profile_id at dispatch.",
+            "title": "Profile Id"
+          },
+          "publisher_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Publisher Key"
+          }
+        },
+        "required": [
+          "catalog_key"
+        ],
+        "title": "RoutingReviewer",
+        "type": "object"
+      },
+      "RoutingRung": {
+        "additionalProperties": false,
+        "description": "One model catalog entry that may execute the task.",
+        "properties": {
+          "catalog_key": {
+            "description": "Key of a model catalog entry.",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Configured Model Alias"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Effort"
+          },
+          "harness": {
+            "default": "",
+            "description": "Where the model runs, for people, such as an agent client name.",
+            "maxLength": 120,
+            "title": "Harness",
+            "type": "string"
+          },
+          "publisher_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the server from the catalog entry.",
+            "title": "Publisher Key"
+          }
+        },
+        "required": [
+          "catalog_key"
+        ],
+        "title": "RoutingRung",
         "type": "object"
       },
       "SupplierAccountCreate": {
@@ -6702,6 +8347,1120 @@
         "title": "SupplierWindowUpdate",
         "type": "object"
       },
+      "TaskAgentReadiness": {
+        "description": "Computed advisory readiness for agent execution.",
+        "properties": {
+          "blocker_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/TaskAgentReadinessCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "definition_ready": {
+            "default": false,
+            "title": "Definition Ready",
+            "type": "boolean"
+          },
+          "is_ready": {
+            "default": false,
+            "title": "Is Ready",
+            "type": "boolean"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "enum": [
+                  "planned",
+                  "active",
+                  "in_review",
+                  "waiting_on_merge",
+                  "done",
+                  "postponed",
+                  "canceled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the work is: planned, active, in_review (resolved), waiting_on_merge (accepted, only its delivery merge is missing), done (closed), postponed or canceled. Only planned work is judged on start rules; other stages name themselves and add no start blocker.",
+            "title": "Stage"
+          },
+          "stage_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One sentence naming the stage.",
+            "title": "Stage Reason"
+          },
+          "start_ready": {
+            "default": false,
+            "title": "Start Ready",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "title": "TaskAgentReadiness",
+        "type": "object"
+      },
+      "TaskAgentReadinessCriterion": {
+        "description": "One deterministic criterion used for agent-readiness evaluation.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "passed",
+          "reason"
+        ],
+        "title": "TaskAgentReadinessCriterion",
+        "type": "object"
+      },
+      "TaskAssignee": {
+        "description": "Brief assignee info for task.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "human",
+                  "agent",
+                  "hybrid"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kind of the assignee's profile. Read-only; null when it is not known.",
+            "title": "Kind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TaskAssignee",
+        "type": "object"
+      },
+      "TaskBrief": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/BriefCriterion"
+            },
+            "maxItems": 100,
+            "title": "Acceptance Criteria",
+            "type": "array"
+          },
+          "artifact_expectations": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Artifact Expectations",
+            "type": "string"
+          },
+          "context": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Context",
+            "type": "string"
+          },
+          "exclusions": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Exclusions",
+            "type": "string"
+          },
+          "goal": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Goal",
+            "type": "string"
+          },
+          "owner_approval_gate": {
+            "default": false,
+            "description": "Work that depends on this task starts only after the owner's approval of it is recorded (POST /api/tasks/{task_id}/approvals). A writer that leaves it out keeps it. Like routing, it does not change what is accepted, so it leaves the brief revision and criterion evidence as they are.",
+            "title": "Owner Approval Gate",
+            "type": "boolean"
+          },
+          "routing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskRouting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First rung, escalation and reviewer as catalog entries; the brief text renders a Routing section from it."
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "scope": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Scope",
+            "type": "string"
+          },
+          "verification": {
+            "default": "",
+            "maxLength": 12000,
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "title": "TaskBrief",
+        "type": "object"
+      },
+      "TaskClaimedBy": {
+        "description": "Brief agent info for task claim state.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "display_name"
+        ],
+        "title": "TaskClaimedBy",
+        "type": "object"
+      },
+      "TaskMilestone": {
+        "description": "Brief milestone info for task.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "name",
+          "status"
+        ],
+        "title": "TaskMilestone",
+        "type": "object"
+      },
+      "TaskProject": {
+        "description": "Brief project info for task.",
+        "properties": {
+          "health": {
+            "title": "Health",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "health"
+        ],
+        "title": "TaskProject",
+        "type": "object"
+      },
+      "TaskResponse": {
+        "description": "Schema for task response.",
+        "properties": {
+          "acceptance_unknown": {
+            "default": false,
+            "title": "Acceptance Unknown",
+            "type": "boolean"
+          },
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "accepted_awaiting_merge": {
+            "default": false,
+            "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start when an assigned agent verifier gave the approval; on a person's or operator's approval it starts once the merge is verified. None of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
+            "title": "Accepted Awaiting Merge",
+            "type": "boolean"
+          },
+          "actual_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual End Date"
+          },
+          "actual_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Start Date"
+          },
+          "agent_readiness": {
+            "$ref": "#/components/schemas/TaskAgentReadiness"
+          },
+          "agent_working": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Working"
+          },
+          "artifact_revision": {
+            "default": 0,
+            "title": "Artifact Revision",
+            "type": "integer"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline End Date"
+          },
+          "baseline_provenance": {
+            "default": "legacy_unknown",
+            "title": "Baseline Provenance",
+            "type": "string"
+          },
+          "baseline_revision": {
+            "default": 0,
+            "title": "Baseline Revision",
+            "type": "integer"
+          },
+          "baseline_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Start Date"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brief_migration_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Brief Migration Notes",
+            "type": "array"
+          },
+          "brief_provenance": {
+            "default": "legacy_text",
+            "title": "Brief Provenance",
+            "type": "string"
+          },
+          "brief_revision": {
+            "default": 0,
+            "title": "Brief Revision",
+            "type": "integer"
+          },
+          "canceled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled At"
+          },
+          "canceled_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled Reason"
+          },
+          "children": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TaskResponse"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "claim_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Expires At"
+          },
+          "claimed_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskClaimedBy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_holds": {
+            "description": "Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Delivery Holds",
+            "type": "array"
+          },
+          "dependencies": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Dependencies",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "displayed_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The state to show: the stored status, or canceled / superseded for withdrawn work. Canceled work keeps the status it had when it was canceled; read this instead of status to count or show it.",
+            "title": "Displayed State"
+          },
+          "effective_is_deferred": {
+            "default": false,
+            "title": "Effective Is Deferred",
+            "type": "boolean"
+          },
+          "effective_is_optional": {
+            "default": false,
+            "title": "Effective Is Optional",
+            "type": "boolean"
+          },
+          "effort_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Days"
+          },
+          "effort_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort Hours"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "estimate_provenance": {
+            "default": "unknown",
+            "title": "Estimate Provenance",
+            "type": "string"
+          },
+          "execution_mode": {
+            "default": "scheduled",
+            "title": "Execution Mode",
+            "type": "string"
+          },
+          "external_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Key"
+          },
+          "external_links": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalLinkResponse"
+            },
+            "title": "External Links",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_accepted": {
+            "default": false,
+            "title": "Is Accepted",
+            "type": "boolean"
+          },
+          "is_composite": {
+            "default": false,
+            "title": "Is Composite",
+            "type": "boolean"
+          },
+          "is_deferred": {
+            "default": false,
+            "title": "Is Deferred",
+            "type": "boolean"
+          },
+          "is_delayed": {
+            "default": false,
+            "title": "Is Delayed",
+            "type": "boolean"
+          },
+          "is_implemented": {
+            "default": false,
+            "title": "Is Implemented",
+            "type": "boolean"
+          },
+          "is_iteration_overflow": {
+            "default": false,
+            "title": "Is Iteration Overflow",
+            "type": "boolean"
+          },
+          "is_late_start": {
+            "default": false,
+            "title": "Is Late Start",
+            "type": "boolean"
+          },
+          "is_optional": {
+            "default": false,
+            "title": "Is Optional",
+            "type": "boolean"
+          },
+          "is_outside_constraints": {
+            "default": false,
+            "title": "Is Outside Constraints",
+            "type": "boolean"
+          },
+          "is_overdue": {
+            "default": false,
+            "title": "Is Overdue",
+            "type": "boolean"
+          },
+          "is_project_target_overflow": {
+            "default": false,
+            "title": "Is Project Target Overflow",
+            "type": "boolean"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "iteration_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Revision"
+          },
+          "legacy_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legacy Description"
+          },
+          "max_end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max End Date"
+          },
+          "merge_approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentMergeApprovalReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The approval that waits for this task's delivery merge: returned by an accepting review recorded while the merge is not verified, and on the task detail of Implemented work that has one."
+          },
+          "merge_hold": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval.",
+            "title": "Merge Hold"
+          },
+          "metric_contract_version": {
+            "default": 2,
+            "title": "Metric Contract Version",
+            "type": "integer"
+          },
+          "milestone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskMilestone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "milestone_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone Id"
+          },
+          "min_start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Start Date"
+          },
+          "nominal_day_hours": {
+            "default": 8,
+            "title": "Nominal Day Hours",
+            "type": "number"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssignee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Profile Id"
+          },
+          "ownership_provenance": {
+            "default": "unassigned",
+            "title": "Ownership Provenance",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "prerequisite_acceptance_flags": {
+            "description": "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base.",
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteAcceptanceFlag"
+            },
+            "title": "Prerequisite Acceptance Flags",
+            "type": "array"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskProject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "request_count": {
+            "default": 0,
+            "title": "Request Count",
+            "type": "integer"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "routing_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutingCheck"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee."
+          },
+          "sort_order": {
+            "default": 0,
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "successor_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replacement",
+                  "supersession"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the successor delivers it: a clean replacement or an earlier supersession.",
+            "title": "Successor Kind"
+          },
+          "successor_task_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The task that delivers this task's work instead, for superseded work.",
+            "title": "Successor Task Id"
+          },
+          "tags": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "iteration_id",
+          "parent_id",
+          "title",
+          "description",
+          "priority",
+          "effort_days",
+          "effort_hours",
+          "status",
+          "start_date",
+          "end_date"
+        ],
+        "title": "TaskResponse",
+        "type": "object"
+      },
+      "TaskRouting": {
+        "additionalProperties": false,
+        "description": "First rung, escalation ladder and reviewer of one task.",
+        "properties": {
+          "after_last_rung": {
+            "default": "",
+            "description": "What happens when the ladder is exhausted.",
+            "maxLength": 2000,
+            "title": "After Last Rung",
+            "type": "string"
+          },
+          "escalate_after_failed_runs": {
+            "default": 2,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Escalate After Failed Runs",
+            "type": "integer"
+          },
+          "escalation": {
+            "items": {
+              "$ref": "#/components/schemas/RoutingRung"
+            },
+            "maxItems": 8,
+            "title": "Escalation",
+            "type": "array"
+          },
+          "first_rung": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutingRung"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "default": "",
+            "description": "Further routing rules, rendered after the ladder.",
+            "maxLength": 4000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoutingReviewer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_text": {
+            "description": "Original sentences a conversion replaced with this structure; kept for audit and never rendered.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Source Text",
+            "type": "array"
+          }
+        },
+        "title": "TaskRouting",
+        "type": "object"
+      },
       "TeamCleanupConfirmation": {
         "properties": {
           "revision": {
@@ -8038,6 +10797,491 @@
           }
         },
         "summary": "Create Agent Actor",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/pipeline/page": {
+      "get": {
+        "description": "Return one Pipeline column page with counts for the authorized scope.",
+        "operationId": "get_agent_pipeline_page_api_agent_pipeline_page_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stage",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "needs_definition",
+                    "ready_to_assign",
+                    "assigned_waiting",
+                    "start_ready",
+                    "executing",
+                    "active_outside_run",
+                    "verification_required",
+                    "recovery_required"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "iteration_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Iteration Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "backlog",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Backlog",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 1024,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agent",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 255,
+              "title": "Agent",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "filter_project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filter Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assignee_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": -1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assignee Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "milestone_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Milestone Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "has_dependency",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Has Dependency"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_overdue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Overdue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_iteration_overflow",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Iteration Overflow"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_blocked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Blocked"
+            }
+          },
+          {
+            "in": "query",
+            "name": "agent_ready",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Agent Ready"
+            }
+          },
+          {
+            "in": "query",
+            "name": "needs_attention",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Needs Attention"
+            }
+          },
+          {
+            "in": "query",
+            "name": "planning_issue",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "unassigned",
+                    "missing-effort",
+                    "any",
+                    "unscheduled",
+                    "at-risk",
+                    "agent-definition"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planning Issue"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end_date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label_slugs",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Label Slugs",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "label_group_keys",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Label Group Keys",
+              "type": "array"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPipelinePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Pipeline Page",
         "tags": [
           "Agent"
         ]

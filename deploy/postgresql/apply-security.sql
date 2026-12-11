@@ -26,11 +26,20 @@
   \quit 2
 \endif
 
+BEGIN;
+
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE ALL ON SCHEMA workchord FROM PUBLIC;
 
 SELECT format('ALTER SCHEMA workchord OWNER TO %I', :'owner_role') \gexec
-SELECT format('GRANT %I TO %I', :'owner_role', :'migrator_role') \gexec
+SELECT format('GRANT %I TO %I', :'owner_role', :'migrator_role')
+WHERE NOT EXISTS (
+  SELECT FROM pg_catalog.pg_auth_members
+  WHERE roleid = to_regrole(format('%I', :'owner_role'))
+    AND member = to_regrole(format('%I', :'migrator_role'))
+    AND grantor = to_regrole(format('%I', current_user))
+    AND set_option
+) \gexec
 SELECT format('GRANT USAGE ON SCHEMA workchord TO %I', :'runtime_role') \gexec
 SELECT format('GRANT USAGE ON SCHEMA workchord TO %I', :'readonly_role') \gexec
 SELECT format('GRANT USAGE ON SCHEMA workchord TO %I', :'backup_role') \gexec
@@ -80,7 +89,18 @@ SELECT format(
 
 SELECT format('REVOKE CREATE ON SCHEMA workchord FROM %I', :'runtime_role') \gexec
 SELECT format('REVOKE CREATE ON SCHEMA public FROM %I', :'runtime_role') \gexec
-SELECT format('REVOKE %I FROM %I', :'owner_role', :'runtime_role') \gexec
+SELECT format('REVOKE %I FROM %I', :'owner_role', :'runtime_role')
+FROM pg_catalog.pg_auth_members
+WHERE roleid = to_regrole(format('%I', :'owner_role'))
+  AND member = to_regrole(format('%I', :'runtime_role'))
+  AND grantor = to_regrole(format('%I', current_user)) \gexec
+
+SELECT pg_has_role(:'runtime_role', :'owner_role', 'MEMBER') AS runtime_has_owner_membership \gset
+\if :runtime_has_owner_membership
+DO $$ BEGIN
+  RAISE EXCEPTION 'Runtime role still has a direct or inherited membership in the owner role';
+END $$;
+\endif
 
 SELECT format(
   'ALTER ROLE %I IN DATABASE %I SET timezone TO ''UTC''',
@@ -89,6 +109,7 @@ SELECT format(
   VALUES (:'owner_role'), (:'migrator_role'), (:'runtime_role'),
          (:'readonly_role'), (:'backup_role')
 ) AS roles(role_name) \gexec
+
 SELECT format(
   'ALTER ROLE %I IN DATABASE %I SET search_path TO workchord, pg_catalog',
   role_name, current_database()
@@ -96,3 +117,5 @@ SELECT format(
   VALUES (:'owner_role'), (:'migrator_role'), (:'runtime_role'),
          (:'readonly_role'), (:'backup_role')
 ) AS roles(role_name) \gexec
+
+COMMIT;
