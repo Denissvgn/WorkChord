@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authority import CATALOG_WRITE_SCOPE, Authority
+from app.commands import command_transaction
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
@@ -91,7 +92,8 @@ def _card(key: str = "example-large", **overrides: Any) -> dict[str, Any]:
 
 async def _client(app: FastAPI, db: AsyncSession) -> httpx.AsyncClient:
     async def override_db():
-        yield db
+        async with command_transaction(db):
+            yield db
 
     app.dependency_overrides[get_db] = override_db
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://workchord.test")

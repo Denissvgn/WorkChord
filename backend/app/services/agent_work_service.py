@@ -266,6 +266,7 @@ class AgentWorkService:
         actor: AgentActor,
         *,
         observed_boundaries: dict | None = None,
+        project_id: int | None = None,
     ) -> AgentRoutingRolloutService:
         if self._rollout_service_explicit:
             return self.rollout_service
@@ -274,8 +275,9 @@ class AgentWorkService:
         from app.services.agent_team_setup_service import AgentTeamSetupService
 
         setup = AgentTeamSetupService(self.db)
-        readiness = (await setup.routing_readiness(actor) if observed_boundaries is None
-                     else await setup.routing_readiness(actor, observed_boundaries=observed_boundaries))
+        readiness = await setup.routing_readiness(
+            actor, project_id=project_id, observed_boundaries=observed_boundaries,
+        )
         if (
             readiness.status
             == AgentRoutingTopologyReadinessStatus.UNAVAILABLE
@@ -287,12 +289,12 @@ class AgentWorkService:
         )
         return self.rollout_service
 
-    async def _resolve_rework_mode(self, worker, *, observed_boundaries=None):
+    async def _resolve_rework_mode(self, worker, *, project_id=None, observed_boundaries=None):
         """Evaluate handback policy from the worker's topology for each caller."""
         from app.authority import internal_authority
 
         with internal_authority(self.db):
-            rollout = await self._resolve_rollout(worker, observed_boundaries=observed_boundaries)
+            rollout = await self._resolve_rollout(worker, project_id=project_id, observed_boundaries=observed_boundaries)
         return rollout.status().effective_mode
 
     @staticmethod
@@ -347,7 +349,7 @@ class AgentWorkService:
         """
 
         if verifier_actor_id is None:
-            return self._require_enforced_rollout(await self._resolve_rollout(actor))
+            return self._require_enforced_rollout(await self._resolve_rollout(actor, project_id=project_id))
         from app.services.agent_routing_service import AgentRoutingConflictError
 
         rollout, detail = await self._verification_rollout(actor, verifier_actor_id, project_id)
@@ -385,33 +387,46 @@ class AgentWorkService:
     async def _require_supervised_routing_for_actor(
         self,
         actor: AgentActor,
+        *,
+        project_id: int | None = None,
     ):
         """Require supervised mode using the actor's authoritative topology."""
 
         return self._require_supervised_rollout(
-            await self._resolve_rollout(actor)
+            await self._resolve_rollout(actor, project_id=project_id)
         )
 
     async def _require_team_dispatch_member(
         self,
         principal: AgentActor,
         target_actor_id: int,
+        *,
+        project_id: int | None = None,
     ) -> AgentTeamMembershipBoundary | None:
         from app.services.agent_team_setup_service import AgentTeamSetupService
 
         return await AgentTeamSetupService(self.db).require_dispatch_member(
             principal,
             target_actor_id,
+            project_id=project_id,
         )
 
     async def _team_boundary(
         self,
         principal: AgentActor,
+        *,
+        project_id: int | None = None,
     ) -> AgentTeamMembershipBoundary | None:
         """Return the caller's team boundary without requiring any member to be ready."""
         from app.services.agent_team_setup_service import AgentTeamSetupService
 
-        return await AgentTeamSetupService(self.db).membership_boundary(principal.id)
+        return await AgentTeamSetupService(self.db).membership_boundary(principal.id, project_id=project_id)
+
+    def _pm_decision(self, principal: AgentActor, project_id: int | None) -> dict | None:
+        authority = self.db.info.get("authority")
+        if authority is not None and authority.actor_id == principal.id and authority.pm_ownership is not None and not authority.operator:
+            return authority.pm_ownership.evidence(principal.id, project_id)
+        return None
 
     @staticmethod
     def _require_dispatch_owners(
@@ -443,10 +458,11 @@ class AgentWorkService:
         boundary: AgentTeamMembershipBoundary | None,
         *,
         scope: str = "assignments:write",
+        project_id: int | None = None,
     ) -> None:
         """Advance a locked team queue on behalf of its controller."""
         self._require_dispatch_owners(boundary, [actor.id])
-        if boundary is not None and boundary.primary_actor_id == principal.id:
+        if boundary is not None and boundary.responsible_pm(project_id) == principal.id:
             command = current_command(self.db)
             assert command is not None
             command.dispatch_queue_revisions[(principal.id, actor.id, actor.queue_revision + 1)] = scope
@@ -767,12 +783,12 @@ class AgentWorkService:
                 and lineage.get("supervised_actor_id") == assignment.actor_id)
 
     @classmethod
-    def _shadow_recovery_refusal(cls, principal, boundary, target, task_assignments, reviewer_ids, supervised_reworks):
+    def _shadow_recovery_refusal(cls, principal, boundary, target, task_assignments, reviewer_ids, supervised_reworks, *, project_id):
         """Name the first condition that keeps a shadow recovery from being supervised."""
         # Unlike off, shadow refuses these cases: a shadow supervised recovery can later authenticate strict handback evidence.
-        if boundary is None or boundary.primary_actor_id != principal.id:
+        if boundary is None or boundary.responsible_pm(project_id) != principal.id:
             return {"condition": "primary_pm_required",
-                    "message": "Only the team's primary PM can issue a supervised recovery while routing is in shadow mode"}
+                    "message": "Only the responsible PM can issue a supervised recovery while routing is in shadow mode"}
         routed = sorted(item.id for item in task_assignments
                         if cls._is_model_aware_assignment(item) and not cls._supervised_recovery(item)
                         and item.id not in supervised_reworks)
@@ -1700,6 +1716,7 @@ class AgentWorkService:
         routing_service = AgentRoutingService(self.db)
         await routing_service.lock_selection_inputs(data.task_id)
         task = await self._lock_task(data.task_id)
+        decision = self._pm_decision(principal, task.project_id) if task is not None else None
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -1726,7 +1743,7 @@ class AgentWorkService:
                 principal, verifier_actor_id=data.actor_id if data.purpose == "verification" else None,
                 project_id=task.project_id if task is not None else None)
         else:
-            await self._require_supervised_routing_for_actor(principal)
+            await self._require_supervised_routing_for_actor(principal, project_id=task.project_id if task else None)
 
         if task is None:
             raise NotFoundError("Task not found")
@@ -1744,7 +1761,7 @@ class AgentWorkService:
         target = locked_actors.get(data.actor_id)
         if target is None:
             raise ValueError("Assignment actor must exist and be enabled")
-        boundary = await self._require_team_dispatch_member(principal, target.id)
+        boundary = await self._require_team_dispatch_member(principal, target.id, project_id=task.project_id)
         self._validate_assignment_actor(target, data.purpose)
         await self._validate_assignment_context(
             task,
@@ -1848,6 +1865,7 @@ class AgentWorkService:
         await SupplierLimitService(self.db).require_dispatchable(target)
         assignment = AgentTaskAssignment(
             review_selection=review_selection,
+            pm_authority=decision,
             task_id=task.id,
             actor_id=target.id,
             team_member_id=data.team_member_id or task.assignee_id,
@@ -1877,7 +1895,7 @@ class AgentWorkService:
             reason=data.reason,
         )
         self.db.add(assignment)
-        self._advance_dispatch_queue(principal, target, boundary)
+        self._advance_dispatch_queue(principal, target, boundary, project_id=task.project_id)
         await self.db.flush()
         await self.task_service.record_task_event(
             task.id,
@@ -1982,6 +2000,7 @@ class AgentWorkService:
         task = await self._lock_task(hint[0])
         if task is None:
             raise AgentConflictError("Assigned task is missing")
+        self._pm_decision(principal, task.project_id)
         current_hint = await self._assignment_lock_hint(assignment_id)
         if current_hint is None or current_hint[0] != task.id:
             raise AgentConflictError("Assignment changed while acquiring task ownership")
@@ -2022,7 +2041,7 @@ class AgentWorkService:
                 await self.db.rollback()
                 return response
             raise AgentConflictError("Idempotent assignment receipt is unavailable")
-        rollout_status = (await self._resolve_rollout(principal)).status()
+        rollout_status = (await self._resolve_rollout(principal, project_id=task.project_id)).status()
         if isinstance(data, ModelAwareAgentTaskAssignmentUpdate):
             rollout_status = await self._require_enforced_routing_for_actor(
                 principal,
@@ -2060,12 +2079,13 @@ class AgentWorkService:
         if self._assignment_update_only_removes_or_orders(data, assignment):
             # Cancelling, reordering or deferring takes nothing new to the owner, so the
             # owner only has to belong to the caller's team, even when stale or disabled.
-            boundary = await self._team_boundary(principal)
+            boundary = await self._team_boundary(principal, project_id=task.project_id)
             self._require_dispatch_owners(boundary, [assignment.actor_id])
         else:
             boundary = await self._require_team_dispatch_member(
                 principal,
                 selected_actor.id,
+                project_id=task.project_id,
             )
         if "reviewer_profile_id" in data.model_fields_set:
             await self._validate_assignment_context(
@@ -2200,7 +2220,7 @@ class AgentWorkService:
             raise ValueError("Review evidence is available only for verification.")
         if selected_actor.id != assignment.actor_id:
             assignment.actor_id = selected_actor.id
-            self._advance_dispatch_queue(principal, selected_actor, boundary)
+            self._advance_dispatch_queue(principal, selected_actor, boundary, project_id=task.project_id)
             current_actor = selected_actor
         if data.queue_rank is not None:
             assignment.queue_rank = data.queue_rank
@@ -2221,7 +2241,7 @@ class AgentWorkService:
             assignment.state = data.state
         if "reason" in data.model_fields_set:
             assignment.reason = data.reason
-        self._advance_dispatch_queue(principal, old_actor, boundary)
+        self._advance_dispatch_queue(principal, old_actor, boundary, project_id=task.project_id)
         await self.task_service.record_task_event(
             assignment.task_id,
             "agent.assignment_updated",
@@ -2559,7 +2579,7 @@ class AgentWorkService:
             self._validate_assignment_actor(principal, "verification")
         except ValueError as exc:
             raise AgentConflictError("Review assignment actor is no longer eligible for verification") from exc
-        await self._require_team_dispatch_member(principal, assignment.actor_id)
+        await self._require_team_dispatch_member(principal, assignment.actor_id, project_id=task.project_id)
         rows = list((await self.db.execute(
             select(AgentHarnessSessionRow)
             .where(AgentHarnessSessionRow.assignment_id == assignment.id)
@@ -2749,7 +2769,7 @@ class AgentWorkService:
         actor = (await self._lock_actors((actor.id,))).get(actor.id)
         if actor is None:
             raise AgentPermissionError("Assignment actor is missing")
-        await self._require_team_dispatch_member(actor, actor.id)
+        await self._require_team_dispatch_member(actor, actor.id, project_id=task.project_id)
         task_assignments = await self._lock_task_assignments(task.id)
         assignment = next(
             (item for item in task_assignments if item.id == data.assignment_id),
@@ -2791,9 +2811,8 @@ class AgentWorkService:
         # Refuse early, with the limit and amounts; the run start below checks again and reserves under the account lock.
         await SupplierLimitService(self.db).require_dispatchable(actor)
         if not model_aware_request and assignment.queue_class in {"rework", "recovery"}:
-            mode = (await self._resolve_rework_mode(actor) if assignment.queue_class == "rework"
-                    else (await self._resolve_rollout(actor)).status().effective_mode)
-            rework_read.modes[actor.id] = mode
+            mode = (await self._resolve_rework_mode(actor, project_id=task.project_id) if assignment.queue_class == "rework"
+                    else (await self._resolve_rollout(actor, project_id=task.project_id)).status().effective_mode)
             supervised, rework_evidence = await self._supervised_handoff(task, assignment, actor, mode, rework_read, lock=True)
         if rework_evidence:
             binding = rework_evidence["worker_binding"]
@@ -2807,7 +2826,7 @@ class AgentWorkService:
                 assignment_id=assignment.id,
             )
         if model_aware_request:
-            await self._require_enforced_routing_for_actor(actor)
+            await self._require_enforced_routing_for_actor(actor, project_id=task.project_id)
         if model_aware_request and not model_aware_assignment:
             raise AgentRoutingConflictError(
                 "model_aware_assignment_required",
@@ -2816,7 +2835,7 @@ class AgentWorkService:
             )
         if not model_aware_request and model_aware_assignment and not supervised:
             effective_mode = (
-                await self._resolve_rollout(actor)
+                await self._resolve_rollout(actor, project_id=task.project_id)
             ).status().effective_mode
             raise AgentRoutingConflictError(
                 (
@@ -3591,7 +3610,7 @@ class AgentWorkService:
             or assignment.actor_id != current_hint[1]
         ):
             raise AgentConflictError("Review assignment changed while acquiring row locks")
-        review_boundary = await self._require_team_dispatch_member(actor, assignment.actor_id)
+        review_boundary = await self._require_team_dispatch_member(actor, assignment.actor_id, project_id=task.project_id)
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -3715,7 +3734,7 @@ class AgentWorkService:
             from app.models.task_brief import TaskReviewRecord
             from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
 
-            rework_pm_id = review_boundary.primary_actor_id if review_boundary is not None else assignment.assigned_by_actor_id
+            rework_pm_id = review_boundary.responsible_pm(task.project_id) if review_boundary is not None else assignment.assigned_by_actor_id
             if submission is not None:
                 source = next(item for item in task_assignments if item.id == submitted_run.assignment_id)
                 worker_id = source.actor_id
@@ -3732,7 +3751,7 @@ class AgentWorkService:
                     rework_reasons.append(worker_blocker)
             else:
                 rework_reasons.append("rework_submission_owner_unavailable")
-            mode = await self._resolve_rework_mode(rework_worker or assignment_actor)
+            mode = await self._resolve_rework_mode(rework_worker or assignment_actor, project_id=task.project_id)
             prior_rejections = await self.db.scalar(select(func.count(TaskReviewRecord.id)).where(
                 TaskReviewRecord.task_id == task.id, TaskReviewRecord.verdict == "reject",
             ))
@@ -3853,12 +3872,12 @@ class AgentWorkService:
         )
         if rework is not None:
             assert mode is not None and rework_snapshot is not None
-            read = ReworkReadCache(modes={rework.actor_id: mode})
+            read = ReworkReadCache(modes={(rework.actor_id, task.project_id): mode})
             if strict_review and mode != AgentRoutingRolloutMode.ENFORCED:
                 await self.db.flush()
                 read.assignments[(rework.id, task.version, rework_worker.id)] = await supervised_rework_evidence(
                     self.db, task, rework, rework_worker, rework_snapshot, cache=read,
-                    issuing_verdict=(response.review_assignment, verdict_event.id),
+                    issuing_verdict=(assignment, verdict_event.id),
                 )
             blockers = await self._start_blockers(task, rework, utc_now(), rework_read=read)
             response.rework_handoff = self._rework_disposition(rework.actor_id, rework_pm_id, mode, blockers, budget)
@@ -4440,7 +4459,7 @@ class AgentWorkService:
         mode = read.modes.get(mode_actor_id) if mode_actor_id is not None else None
         if mode is None:
             mode_actor = await self.db.get(AgentActor, mode_actor_id) if mode_actor_id is not None else None
-            mode = (await self._resolve_rework_mode(mode_actor) if mode_actor is not None
+            mode = (await self._resolve_rework_mode(mode_actor, project_id=task.project_id) if mode_actor is not None
                     else self.rollout_service.status().effective_mode)
         return self._rework_disposition(worker_id, pm_id, mode, reasons, verdict.get("rework_budget") or {})
 
@@ -4524,6 +4543,7 @@ class AgentWorkService:
         task = await self._lock_task(task_id)
         if task is None:
             raise NotFoundError("Task not found")
+        decision = self._pm_decision(principal, task.project_id)
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -4571,7 +4591,7 @@ class AgentWorkService:
         target = locked_actors.get(data.actor_id)
         if target is None:
             raise ValueError("Recovery actor must be an enabled worker or PM")
-        boundary = await self._require_team_dispatch_member(principal, target.id)
+        boundary = await self._require_team_dispatch_member(principal, target.id, project_id=task.project_id)
         self._validate_assignment_actor(target, "execution")
 
         task_assignments = await self._lock_task_assignments(task.id)
@@ -4621,7 +4641,7 @@ class AgentWorkService:
         affected_owners = {item.actor_id for item in live_assignments}
         if data.return_for_evidence:
             if (task.status != TaskStatus.RESOLVED.value or live_assignments or stale_runs or task.claimed_by is not None
-                    or boundary is None or boundary.primary_actor_id != principal.id or principal.role != "pm"
+                    or boundary is None or boundary.responsible_pm(task.project_id) != principal.id or principal.role != "pm"
                     or not await different_publisher_required(self.db, task.project_id)):
                 raise AgentConflictError("A same-team PM can return released, resolved strict-project work for evidence.")
             submitted_owners = {item.actor_id for item in task_assignments if item.purpose == "execution" and item.state == "fulfilled"}
@@ -4679,11 +4699,12 @@ class AgentWorkService:
         # Outside enforced mode no command can complete a pending selection, so the
         # recovery is issued as supervised work or refused before anything changes.
         reviewer_ids = {item.reviewer_profile_id for item in task_assignments if item.reviewer_profile_id is not None}
-        routing_mode = (await self._resolve_rollout(target)).status().effective_mode
+        routing_mode = (await self._resolve_rollout(target, project_id=task.project_id)).status().effective_mode
         supervised = routing_mode != AgentRoutingRolloutMode.ENFORCED
         if routing_mode == AgentRoutingRolloutMode.SHADOW:
             refusal = self._shadow_recovery_refusal(principal, boundary, target, task_assignments, reviewer_ids,
-                                                    await self._supervised_rework_ids(task.id, task_assignments))
+                                                    await self._supervised_rework_ids(task.id, task_assignments),
+                                                    project_id=task.project_id)
             if refusal is not None:
                 from app.services.agent_routing_service import AgentRoutingConflictError
 
@@ -4709,7 +4730,7 @@ class AgentWorkService:
             cancelled_assignment_ids.append(assignment.id)
             owner = locked_actors.get(assignment.actor_id)
             if owner is not None:
-                self._advance_dispatch_queue(principal, owner, boundary, scope="recovery:write")
+                self._advance_dispatch_queue(principal, owner, boundary, scope="recovery:write", project_id=task.project_id)
 
         for run in stale_runs:
             await self._end_recovered_run(task, run, now, f"Reconciled by PM recovery: {data.reason}")
@@ -4769,6 +4790,7 @@ class AgentWorkService:
         if supervised:
             recovery_snapshot["supervised_actor_id"] = target.id
         recovery_assignment = AgentTaskAssignment(
+            pm_authority=decision,
             task_id=task.id,
             actor_id=target.id,
             team_member_id=task.assignee_id,
@@ -4785,7 +4807,7 @@ class AgentWorkService:
             reason=data.reason,
         )
         self.db.add(recovery_assignment)
-        self._advance_dispatch_queue(principal, target, boundary, scope="recovery:write")
+        self._advance_dispatch_queue(principal, target, boundary, scope="recovery:write", project_id=task.project_id)
         await self.db.flush()
         response_ids = {
             "task_id": task.id,
@@ -4858,6 +4880,7 @@ class AgentWorkService:
         task = await self._lock_task(task_id)
         if task is None:
             raise NotFoundError("Task not found")
+        self._pm_decision(principal, task.project_id)
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -4930,7 +4953,7 @@ class AgentWorkService:
         )
         if not released_actor_ids:
             raise AgentConflictError("Task has no live execution ownership to release")
-        boundary = await self._team_boundary(principal)
+        boundary = await self._team_boundary(principal, project_id=task.project_id)
         self._require_dispatch_owners(boundary, released_actor_ids)
         now = utc_now()
         accepted = [item for item in live_assignments if item.state == "accepted"]
@@ -4945,7 +4968,7 @@ class AgentWorkService:
             assignment.reason = f"Released by PM recovery: {data.reason}"
             cancelled_assignment_ids.append(assignment.id)
         for owner_id in sorted({item.actor_id for item in live_assignments}):
-            self._advance_dispatch_queue(principal, locked_actors[owner_id], boundary, scope="recovery:write")
+            self._advance_dispatch_queue(principal, locked_actors[owner_id], boundary, scope="recovery:write", project_id=task.project_id)
         for run in running:
             await self._end_recovered_run(task, run, now, f"Released by PM recovery: {data.reason}")
         released_claim_actor_id = task.claimed_by
@@ -5194,7 +5217,10 @@ class AgentWorkService:
         self._require_any_scope(principal, "recovery:write")
         idempotency_key = validate_idempotency_key(idempotency_key, required=True)
         assert idempotency_key is not None
+        self._pm_decision(principal, None)
         actor, tasks = await self._lock_actor_holdings(actor_id)
+        for project_id in {task.project_id for task in tasks.values()}:
+            self._pm_decision(principal, project_id)
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -5627,14 +5653,14 @@ class AgentWorkService:
                 assignment_view.routing_snapshot = {**assignment_view.routing_snapshot, "retained_output_attestation": retained}
         if assignment_actor is None:
             mode = self.rollout_service.status().effective_mode
-        elif assignment.queue_class == "rework" and assignment_actor.id in read.modes:
-            mode = read.modes[assignment_actor.id]
+        elif assignment.queue_class == "rework" and (assignment_actor.id, task.project_id) in read.modes:
+            mode = read.modes[(assignment_actor.id, task.project_id)]
         else:
             if assignment.queue_class == "rework":
-                mode = await self._resolve_rework_mode(assignment_actor, observed_boundaries=read.teams)
-                read.modes[assignment_actor.id] = mode
+                mode = await self._resolve_rework_mode(assignment_actor, project_id=task.project_id, observed_boundaries=read.teams)
+                read.modes[(assignment_actor.id, task.project_id)] = mode
             else:
-                mode = (await self._resolve_rollout(assignment_actor)).status().effective_mode
+                mode = (await self._resolve_rollout(assignment_actor, project_id=task.project_id)).status().effective_mode
         supervised, evidence = await self._supervised_handoff(task, assignment, assignment_actor, mode, read)
         if evidence:
             self._show_rework(assignment_view, assignment.actor_id, evidence)

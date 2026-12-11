@@ -13,7 +13,7 @@ const runtimeRecordNames: Record<AgentRuntime, string> = {
 };
 const roleRecordNames: Record<AgentTeamRole, string> = { pm: 'PM', worker: 'Worker', verifier: 'Reviewer' };
 
-const teamMembers = (manifest: AgentTeamMaster) => [manifest.controller, ...manifest.workers, ...manifest.verifiers];
+export const teamMembers = (manifest: AgentTeamMaster) => [manifest.controller, ...(manifest.additional_pms ?? []), ...manifest.workers, ...manifest.verifiers];
 
 /** A declared member the server reports as not configured: kept in the manifest but never created. */
 const isPending = (key: string, status: AgentTeamStatus) => status.members.some(item => item.actor_key === key && !item.configured);
@@ -24,21 +24,19 @@ const archivedMember = (spec: AgentTeamMemberSpec, status: AgentTeamStatus) => s
 );
 
 /**
- * The manifest allows one PM, so PM is offered only while the team has none. A PM
- * that is declared but never configured (for example one a template declared) is
- * still waiting for its first connection.
+ * The primary seat can be declared before it is configured.
  */
 export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
-    status.members.some(member => member.role === 'pm' && member.configured && !member.directory_archived)
+    status.members.some(member => member.role === 'pm' && member.configured && member.primary_pm !== false && !member.directory_archived)
     || (current?.controller && !isPending(current.controller.actor_key, status) && !archivedMember(current.controller, status)),
 );
 
 /**
- * Who fills the one PM slot of the active topology: the configured PM the team status reports, else the
+ * Who fills the primary seat of the active topology: the configured primary PM the team status reports, else the
  * manifest's controller when it is not a pending declaration. Null when nobody does.
  */
 export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStatus): { displayName: string; actorName: string } | null => {
-    const member = status.members.find(item => item.role === 'pm' && item.configured && !item.directory_archived);
+    const member = status.members.find(item => item.role === 'pm' && item.configured && item.primary_pm !== false && !item.directory_archived);
     if (member) return { displayName: member.display_name, actorName: member.actor_name };
     const controller = current?.controller;
     return controller && !isPending(controller.actor_key, status) && !archivedMember(controller, status)
@@ -200,6 +198,7 @@ export const roleTemplate = (template: AgentTeamMaster | null | undefined, role:
 export function buildConnectedMember(
     points: AgentTeamStartingPoints,
     status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string,
+    additionalPM = false,
 ): {
     team: Pick<AgentTeamMaster, 'topology_key' | 'credential_sink_ref' | 'server_url'>;
     member: AgentTeamMemberSpec;
@@ -207,9 +206,10 @@ export function buildConnectedMember(
 } {
     const { topology_key, server_url, credential_sink_ref } = points.current ?? points.template;
     const source = roleTemplate(points.template, role);
-    if (!source || (role === 'pm' && hasPM(points.current, status))) throw new Error('role_unavailable');
+    const primaryConfigured = hasPM(points.current, status);
+    if (!source || (role === 'pm' && primaryConfigured !== additionalPM)) throw new Error('role_unavailable');
 
-    const pendingPM = role === 'pm' && hasPendingPM(points.current, status) ? points.current?.controller : undefined;
+    const pendingPM = role === 'pm' && !additionalPM && hasPendingPM(points.current, status) ? points.current?.controller : undefined;
     const occupied = new Set([
         ...(points.current ? teamMembers(points.current).map(member => member.actor_key) : []),
         ...status.members.map(member => member.actor_key),
@@ -222,7 +222,7 @@ export function buildConnectedMember(
     }) ?? [] : [];
     const replacingWorker = activeTeam
         && activeTeam.workers.length - archivedWorkers.length < activeTeam.readiness_policy.minimum_execution_workers;
-    const replacement = role === 'pm' && activeTeam ? archivedMember(activeTeam.controller, status)
+    const replacement = role === 'pm' && !additionalPM && activeTeam ? archivedMember(activeTeam.controller, status)
         : replacingWorker ? archivedWorkers[0] : undefined;
 
     let index = 1;

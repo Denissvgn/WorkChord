@@ -89,7 +89,9 @@ LATER_COLUMNS = {
         "directory_archived_revision": None,
         "supplier_account_assignment_source": None,
         "supplier_account_assigned_at": None,
+        "pm_write_generation": None,
     },
+    "agent_task_assignments": {"pm_authority": None},
     "agent_model_bindings": {"archived_at": None},
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]", "archived_at": None},
@@ -148,6 +150,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
             assert after_rows.pop(table) == []
+        for table in ("pm_harness_installations", "pm_harness_sessions", "pm_project_owners"):
+            assert after_rows.pop(table) == []
         for table, columns in LATER_COLUMNS.items():
             for row in after_rows[table]:
                 for column, value in columns.items():
@@ -186,6 +190,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # Later revisions record review provenance and the execution planning window.
         assert runs["columns"].pop("execution_provenance") == {"type": {"family": "json"}, "nullable": True}
         assert after_catalog["agent_task_assignments"]["columns"].pop("review_selection") == {"type": {"family": "json"}, "nullable": True}
+        assert after_catalog["agent_task_assignments"]["columns"].pop("pm_authority") == {"type": {"family": "json"}, "nullable": True}
         bindings = after_catalog["agent_model_bindings"]
         assert bindings["columns"].pop("archived_at")["nullable"] is True
         bindings["checks"].remove("ck_model_binding_archive_disabled")
@@ -310,6 +315,10 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision keeps supplier accounts, their quota windows and the quota ledger,
         # and links each agent actor to the account it draws on.
         actor_catalog = after_catalog["agent_actors"]
+        assert actor_catalog["columns"].pop("pm_write_generation") == {"type": {"family": "integer"}, "nullable": True}
+        assert "credential_hash" in after_catalog.pop("pm_harness_installations")["columns"]
+        assert "expires_at" in after_catalog.pop("pm_harness_sessions")["columns"]
+        assert "revision" in after_catalog.pop("pm_project_owners")["columns"]
         assert actor_catalog["columns"].pop("directory_archived_revision")["nullable"] is True
         assert actor_catalog["columns"].pop("supplier_account_assignment_source")["nullable"] is True
         assert actor_catalog["columns"].pop("supplier_account_assigned_at")["nullable"] is True

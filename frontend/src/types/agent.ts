@@ -920,6 +920,7 @@ export interface AgentTeamConnectRequest {
     topology_key: string;
     expected_topology_revision: number;
     member: AgentTeamMemberSpec;
+    additional_pm?: boolean;
 }
 
 export interface AgentTeamSetupTarget {
@@ -936,12 +937,13 @@ export interface AgentTeamRemovalPreview extends AgentTeamSetupTarget {
 }
 
 export interface AgentTeamMaster {
-    schema_version: 'agent-team-master-v1';
+    schema_version: 'agent-team-master-v1' | 'agent-team-master-v2';
     topology_key: string;
     server_url: string;
     credential_sink_ref: string;
     required_server_features: string[];
     controller: AgentTeamMemberSpec;
+    additional_pms?: AgentTeamMemberSpec[];
     workers: AgentTeamMemberSpec[];
     verifiers: AgentTeamMemberSpec[];
     readiness_policy: {
@@ -1150,6 +1152,52 @@ export interface AgentTeamMemberStatus {
     declared_tool_tags?: Record<string, string[]>;
     unverified_tool_tags?: Record<string, string[]>;
     tool_capability_next_action?: string | null;
+    primary_pm?: boolean;
+    pm_harness_sessions_required?: boolean;
+}
+
+export interface PMHarnessAttach {
+    label: string;
+    kind: string;
+    runtime_ref: string;
+    model_binding_key: string;
+    supplier_account_id: number | null;
+}
+
+export interface PMHarnessStatus {
+    supplier_account_id: number | null;
+    model_binding_keys: string[];
+    legacy_runtime_instance_id: string | null;
+    legacy_acknowledged_at: string | null;
+    generation: number;
+    sessions_required: boolean;
+    active_installation_id: string | null;
+    expires_at: string | null;
+    installations: {
+        id: string;
+        label: string;
+        kind: string;
+        model_binding_key: string;
+        acknowledged_at: string | null;
+        grant_expires_at: string;
+        last_seen_at: string | null;
+        revoked_at: string | null;
+        current: boolean;
+    }[];
+}
+
+export interface PMHarnessHandoff {
+    installation_id: string;
+    handoff_digest: string;
+    credential_ref: string;
+    credential_filename: string;
+    expires_at: string;
+}
+
+export interface PMProjectOwner {
+    project_id: number;
+    actor_key: string | null;
+    revision: number;
 }
 
 export interface AgentTeamSetupStep {

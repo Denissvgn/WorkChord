@@ -193,7 +193,7 @@ async def test_agent_keys_keep_reads_and_lose_availability_management_over_http(
 BARE_LOCAL_ALLOWED = {
     ("app/authority.py", "Authority.is_local_person"): 1,  # the definition
     ("app/authority.py", "Authority.operator"): 1,  # an admin-scoped local agent is an operator
-    ("app/authority.py", "Authority.allows"): 1,  # every project, gated by the agent's scopes
+    ("app/authority.py", "Authority.allows_project_role"): 1,  # every project, gated by the agent's scopes
     ("app/authority.py", "Authority.no_membership"): 1,  # a local agent reads every project, so it needs no role
     ("app/authority.py", "scope_orm_operation"): 2,  # unscoped reads and the bulk-write shortcut
     ("app/authority.py", "_check_bulk_write"): 1,

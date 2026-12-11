@@ -377,8 +377,8 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.2"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.2"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.3"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.3"
     assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.2"
     assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.2"
     assert ("workchord-pm", "1.3.0") in releases
@@ -504,6 +504,8 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-worker", "1.23.2") in releases
     assert ("workchord-reviewer", "1.11.2") in releases
     assert "1.26.2" in catalogs
+    assert ("workchord-pm", "1.24.3") in releases
+    assert "1.26.3" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 

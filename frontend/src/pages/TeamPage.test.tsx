@@ -511,12 +511,10 @@ describe('Team page', () => {
         const second = spec('builder-b');
         const waiting = (key: string) => memberStatus({ actor_key: key, actor_name: `workchord-${key}`, lifecycle_state: 'credential_delivered', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved', runtime_ready: false });
         services.agent.getAgentTeamStatus.mockResolvedValue({ ...teamStatus([waiting('builder-a'), waiting('builder-b')]), can_mutate: true });
-        services.agent.getAgentTeamStartingPoints.mockResolvedValue({
-            current: { schema_version: 'agent-team-master-v1', topology_key: 'team', server_url: 'https://workchord.example', credential_sink_ref: 'private-sink', required_server_features: [],
-                controller: { ...first, role: 'pm', actor_key: 'pm' }, workers: [first, second], verifiers: [],
-                readiness_policy: { minimum_execution_workers: 1, require_independent_verifier_when_assessed: true, maximum_runtime_staleness_seconds: 300 } },
-            template: {},
-        });
+        const manifest = { schema_version: 'agent-team-master-v1', topology_key: 'team', server_url: 'https://workchord.example', credential_sink_ref: 'private-sink', required_server_features: [],
+            controller: { ...first, role: 'pm', actor_key: 'pm' }, workers: [first, second], verifiers: [],
+            readiness_policy: { minimum_execution_workers: 1, require_independent_verifier_when_assessed: true, maximum_runtime_staleness_seconds: 300 } };
+        services.agent.getAgentTeamStartingPoints.mockResolvedValue({ current: manifest, template: manifest });
         services.agent.getModelCatalog.mockResolvedValue([]);
         services.agent.getProfilePresets.mockResolvedValue([]);
         const { user } = renderTeam('/team?tab=connect&actor=builder-b');

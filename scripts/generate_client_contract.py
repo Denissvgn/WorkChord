@@ -67,6 +67,12 @@ ADMIN_PATHS = (
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     "/api/agent/actors",
     "/api/agent/pipeline/page",
+    "/api/agent/actors/{actor_id}/pm-harnesses", "/api/agent/actors/{actor_id}/pm-harnesses/{installation_id}",
+    "/api/agent/me/pm-harnesses", "/api/agent/me/pm-harnesses/{installation_id}/enroll",
+    "/api/agent/me/pm-harnesses/{installation_id}/activate",
+    "/api/agent/team-setup/teams/{topology_key}/project-owners",
+    "/api/agent/team-setup/teams/{topology_key}/project-owners/{project_id}",
+    "/api/agent/team-setup/teams/{topology_key}/primary-pm",
     "/api/team-directory/agents/{actor_id}/deletion", "/api/team-directory/agents/{actor_id}/archive",
     "/api/team-directory/cleanup", "/api/team-directory/model-cleanup", "/api/team-directory/binding-cleanup",
     # Team member profiles: the profile, its merge, skills, availability, absences and capacity.

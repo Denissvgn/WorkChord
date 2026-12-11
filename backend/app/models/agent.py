@@ -86,6 +86,9 @@ class AgentActor(Base):
         UTCDateTime(), default=utc_now, nullable=False
     )
     last_seen_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+    # NULL retains the single-harness credential contract. Activation is irreversible
+    # for the actor, including across key rotation.
+    pm_write_generation: Mapped[int | None]
     # The supplier account whose quota this agent draws on; null keeps the agent day-based.
     supplier_account_id: Mapped[Optional[int]] = mapped_column(
         Integer,
@@ -1042,6 +1045,7 @@ class AgentTaskAssignment(Base):
     )
     routing_snapshot: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
     review_selection: Mapped[Optional[dict]] = mapped_column(JSON(none_as_null=True))
+    pm_authority: Mapped[Optional[dict]] = mapped_column(JSON(none_as_null=True))
     reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime(), default=utc_now, nullable=False, index=True

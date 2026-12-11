@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import mcp_agent_tools
+from app.commands import command_transaction
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
@@ -146,7 +147,7 @@ def test_master_is_canonical_secret_free_and_forward_versioned() -> None:
         AgentTeamMaster.model_validate(secret_reference)
 
     unsupported = deepcopy(payload)
-    unsupported["schema_version"] = "agent-team-master-v2"
+    unsupported["schema_version"] = "agent-team-master-v3"
     with pytest.raises(ValueError, match="Unsupported"):
         parse_agent_team_master(unsupported)
 
@@ -427,7 +428,6 @@ async def test_fresh_apply_replay_onboarding_and_runtime_readiness(
             server_features=handoff.required_server_features,
             supported_assignment_modes=handoff.supported_assignment_modes,
         )
-        from app.commands import command_transaction
         async def onboarding_db():
             async with command_transaction(db_session):
                 yield db_session
@@ -499,7 +499,8 @@ async def test_fresh_apply_replay_onboarding_and_runtime_readiness(
         await service.require_dispatch_member(controller, outsider.id)
 
     async def override_db():
-        yield db_session
+        async with command_transaction(db_session):
+            yield db_session
 
     main_app.dependency_overrides[get_db] = override_db
     client = httpx.AsyncClient(
@@ -1349,7 +1350,6 @@ def added_worker(payload: dict[str, Any], key: str) -> dict[str, Any]:
 async def test_connect_adds_only_the_reviewed_agent_even_with_an_unavailable_saved_pin(
     db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from app.commands import command_transaction
     from app.services.identity_service import initialize_control_plane
 
     await initialize_control_plane(db_session)

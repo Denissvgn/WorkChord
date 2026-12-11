@@ -18,6 +18,7 @@ from app.models.agent import (
     TaskRoutingAssessment,
 )
 from app.models.calendar import Calendar
+from app.models.pm import PMHarnessInstallation, PMHarnessSession, PMProjectOwner
 from app.models.autonomy import (
     AgentAutonomyTopology,
     AgentAutonomyTopologyMember,
@@ -79,6 +80,9 @@ from app.models.identity import Principal, IdentitySubject, WorkspaceMembership,
 from app.models.recovery import ApplicationSnapshot, LegacySnapshotImport, TaskScheduleBaseline, TaskDeletionFence
 
 __all__ = [
+    "PMHarnessInstallation",
+    "PMHarnessSession",
+    "PMProjectOwner",
     "AgentActor",
     "AgentHarnessSession",
     "AgentIdempotencyRecord",

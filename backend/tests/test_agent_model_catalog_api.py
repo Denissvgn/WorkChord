@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import mcp_agent_tools
 from app.agent_contract import MODEL_AWARE_ROUTING_FEATURE
+from app.commands import command_transaction
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
@@ -157,7 +158,8 @@ async def _http_client(
     db: AsyncSession,
 ) -> httpx.AsyncClient:
     async def override_db():
-        yield db
+        async with command_transaction(db):
+            yield db
 
     app.dependency_overrides[get_db] = override_db
     return httpx.AsyncClient(

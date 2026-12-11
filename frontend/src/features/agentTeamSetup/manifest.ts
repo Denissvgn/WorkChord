@@ -24,6 +24,7 @@ const SECRET_VALUE_PATTERNS = [
     /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/,
     /\bbearer\s+[a-z0-9._~+/=-]{12,}/i,
     /\bpmag_[A-Za-z0-9_-]{20,}/,
+    /\bwcpm-[gis]\.[A-Za-z0-9_-]{32,}/,
     /\bAKIA[0-9A-Z]{16}\b/,
     /[a-z][a-z0-9+.-]*:\/\/[^/@\s:]+:[^/@\s]+@/i,
 ];

@@ -26,11 +26,13 @@ import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { MemberConnectionSummary } from './ConnectionState';
+import { PMProjectOwnership } from './PMProjectOwnership';
+import { TeamRecordLink } from './TeamRecordLink';
 import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
-type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan };
+type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean };
 
 const connectionAction = (plan: AgentTeamPlan, candidate: Candidate) => {
     const [action] = plan.actions;
@@ -256,7 +258,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 showIssues([connectIssue('agent_team_topology_revision_conflict')]);
                 return;
             }
-            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model);
+            const additionalPM = role === 'pm' && freshStatus.data.members.some(row => row.primary_pm === true && row.configured && !row.directory_archived);
+            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, additionalPM);
             if (profileId !== undefined) {
                 const latest = await profiles.refetch();
                 const target = latest.data?.find(item => item.id === profileId);
@@ -272,6 +275,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 topology_key: built.team.topology_key,
                 expected_topology_revision: revision,
                 member: built.member,
+                ...(additionalPM ? { additional_pm: true } : {}),
             });
             if (
                 plan.topology_key !== built.team.topology_key || plan.expected_topology_revision !== revision
@@ -280,7 +284,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 showIssues([connectIssue('create_action_unavailable')]);
                 return;
             }
-            setCandidate({ ...built, plan });
+            setCandidate({ ...built, plan, additionalPM });
             setStep(STEP_INDEX.review);
         } catch (error) {
             showIssues(error instanceof Error && error.message === 'role_unavailable'
@@ -302,6 +306,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 topology_key: candidate.team.topology_key,
                 expected_topology_revision: plan.expected_topology_revision,
                 member: candidate.member,
+                ...(candidate.additionalPM ? { additional_pm: true } : {}),
             }, plan, action.action_id, command.current);
             const ownReceipt = receipt.receipts.find(item => item.action_id === action.action_id);
             if (ownReceipt?.status !== 'applied' && ownReceipt?.status !== 'no_change') {
@@ -350,9 +355,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const compatible = scopedProfile?.automation_enabled && scopedProfile.profile_kind !== 'human';
     const available = hasAdminAccess && status.data?.can_mutate && points.data && catalog.data;
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
+    const primary = status.data?.members.find(row => row.primary_pm === true && row.configured && !row.directory_archived);
+    const canChoosePm = pmAvailable || Boolean(primary);
+    const pmLabel = primary ? t('agentTeamSetup.pm.addAnother') : t(`${P}.roles.pm.name`);
     // Names the PM the active topology already has. This step shows only once the team status is read, so the holder is known.
     const pmHolder = available && status.data ? currentPM(points.data.current, status.data) : null;
-    const roles: AgentTeamRole[] = needsFirstPM ? ['pm'] : ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
+    const roles: AgentTeamRole[] = needsFirstPM ? ['pm'] : ['worker', 'verifier', ...(canChoosePm ? ['pm' as const] : [])];
     const rolePackage = points.data && roleTemplate(points.data.template, role)?.skill_package;
     const rolePackageUnavailable = !rolePackage?.version || !rolePackage.sha256;
     const roleAllowed = (value: AgentTeamRole) => {
@@ -460,6 +468,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             </div>}
             {originLine}
             {hasAdminAccess && !advanced && !confirming && teamSummary('connect-team-header')}
+            {available && !advanced && !confirming && !resumed && status.data && <PMProjectOwnership key={status.data.topology_key} status={status.data} />}
             {unlock.panel}
             {!advanced && (!hasAdminAccess ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
                 {loading && <p role="status" className="text-sm">{t(`${P}.loading`)}</p>}
@@ -549,16 +558,23 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         {step === STEP_INDEX.role && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.roleQuestion`)}</legend>
                             {roles.map(value => <label key={value} className="flex cursor-pointer items-start gap-3 py-2">
-                                <input type="radio" aria-label={t(`${P}.roles.${value}.name`)} aria-describedby={`role-description-${value}`} name="agent-role"
+                                <input type="radio" aria-label={value === 'pm' ? pmLabel : t(`${P}.roles.${value}.name`)} aria-describedby={`role-description-${value}`} name="agent-role"
                                     checked={role === value} disabled={busy || !roleAllowed(value)} onChange={() => { setRole(value); reset(); }} className="mt-1" />
                                 <span>
-                                    <strong className="text-sm">{t(`${P}.roles.${value}.name`)}</strong>
-                                    <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{t(`${P}.roles.${value}.description`)}</span>
+                                    <strong className="text-sm">{value === 'pm' ? pmLabel : t(`${P}.roles.${value}.name`)}</strong>
+                                    <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{value === 'pm' && primary
+                                        ? t('agentTeamSetup.pm.addHelp') : t(`${P}.roles.${value}.description`)}</span>
                                 </span>
                             </label>)}
-                            {!pmAvailable && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
+                            {!pmAvailable && !primary && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
                                 {t(`${P}.pmTaken`, { name: actorIdentityLabel({ displayName: pmHolder.displayName, actorName: pmHolder.actorName }) })}
                             </p>}
+                            {status.data?.members.filter(row => row.role === 'pm' && typeof row.primary_pm === 'boolean' && row.actor_id !== null)
+                                .map(row => <p key={row.actor_key} className="text-sm">
+                                    <TeamRecordLink target={{ tab: 'members', actorId: row.actor_id! }}>
+                                        {t('agentTeamSetup.pm.attachTo', { name: actorIdentityLabel({ displayName: row.display_name, actorName: row.actor_name }) })}
+                                    </TeamRecordLink>
+                                </p>)}
                             {needsFirstPM && <p className="text-sm text-content-secondary">{t(`${P}.firstPm`)}</p>}
                             {rolePackageUnavailable && <div role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
                                 <p>{t(`${P}.issues.noRolePackage`, { role: t(`${P}.roles.${role}.name`) })}</p>
@@ -675,7 +691,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         })}
                         <div className="flex gap-3 border-t border-border pt-4">
                             {step > 0 && !locked && <Button variant="secondary" disabled={busy} onClick={() => editStep(step - 1)}>{t(`${P}.back`)}</Button>}
-                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || rolePackageUnavailable || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
+                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || rolePackageUnavailable || (role === 'pm' && !canChoosePm)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
                             {(step === STEP_INDEX.model || (step === STEP_INDEX.review && !candidate)) && (
                                 <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
                             )}

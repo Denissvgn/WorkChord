@@ -105,6 +105,7 @@ _SECRET_VALUES = (
     (re.compile(r"(?i)\b(" + _SECRET_WORD + r")(\"?\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"), r"\1\2" + REDACTED),
     (re.compile(
         r"pmag_[A-Za-z0-9_\-]{8,}"
+        r"|\bwcpm-[gis]\.[A-Za-z0-9_-]{32,}"
         r"|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}"
         r"|sk-[A-Za-z0-9_\-]{16,}|\b[rsp]k_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9]{8,}"
         r"|xox[abprs]-[A-Za-z0-9\-]{8,}"

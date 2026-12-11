@@ -1,7 +1,8 @@
 # Agent team setup
 
-An agent team has a PM (the controller), one or more workers, and optional
-reviewers. Each member runs in its own runtime and has its own key. There are
+An agent team has a primary PM (the controller), one or more workers, and optional
+additional PMs and reviewers. Each member has its own key. A PM can connect
+several harness installations to its identity. There are
 two ways to set one up:
 
 - **Connect an agent** (the default path) adds one member at a time from
@@ -32,7 +33,8 @@ The operator must also have configured the server's credential folder.
 Then answer five questions:
 
 1. **Role.** What the agent will do. **PM** plans the work, assigns it, and keeps
-   the team moving. Connect the PM first when starting a team. **Worker** does
+   the team moving. Connect the primary first when starting a team. Choose
+   **Add another PM** to give a separate PM its own key. **Worker** does
    the tasks assigned to it and reports the evidence. **Reviewer** checks
    finished work against its acceptance criteria. The manifest calls this role
    `verifier`.
@@ -81,6 +83,69 @@ If the connection fails, the page explains why:
 - **The credential folder is not available.** Ask the operator to configure it,
   then review again.
 
+## Connect more than one PM or harness
+
+Use **Team → Connect → Add another PM** for independent project ownership.
+Finish onboarding for that PM. In a managed workspace, give its agent principal
+the project manager role. In **PM project ownership**, select the project and
+its responsible PM. Selecting the primary restores the team's default. The
+primary also handles team-wide work and tasks without a project.
+
+Use **Transfer primary role** to choose another connected PM for team-wide
+work. The previous primary becomes an additional PM. Projects with an
+explicit owner keep that owner. WorkChord retains each assignment's issuing
+PM and gives the current project owner the next decision. In a managed workspace,
+the new primary also needs project manager access to each project it will manage.
+
+Use **Attach a harness to…** when an existing PM will work from another
+installation. Open the PM's **Harnesses** section, enter an installation name
+and choose the harness and model binding. Every installation uses the PM's
+assigned supplier account. Assign that account in **Team → Quotas** before
+reporting usage from a registered harness. Create a separate PM for a harness
+that uses another supplier account.
+
+The enrollment grant is written to the private credential folder and expires
+after 30 minutes. On the harness host, point `WORKCHORD_PM_KEY_FILE` at the
+PM's original key file and `WORKCHORD_CREDENTIAL_DIR` at the private folder
+containing the grant. Run the enrollment command shown in Team from your
+WorkChord checkout. Repeat for the original installation so it can also
+switch to a registered session. Enrollment leaves the existing writer in
+control. Each registration has its own connection file.
+
+### Switch the writing harness
+
+Use the connection file made during enrollment. Read the current
+`generation` and active installation before explicitly taking control.
+For a PM that has never activated a writing session, the generation is zero.
+
+```bash
+.venv/bin/python scripts/api_keys/pm_harness.py status --connection-file "$CONNECTION_FILE"
+.venv/bin/python scripts/api_keys/pm_harness.py activate --connection-file "$CONNECTION_FILE" \
+  --expected-generation "$GENERATION" --session-file "$SESSION_FILE"
+```
+
+In the private runtime shell, export the session key from
+`$SESSION_FILE` and start or reconnect the harness with its usual WorkChord
+configuration. Use `AGENT_API_KEY` for the supplied adapters, the REST
+`X-Agent-API-Key` header, or the MCP bearer credential.
+
+```bash
+set +x
+export AGENT_API_KEY="$(cat "$SESSION_FILE")"
+```
+
+Reload WorkChord's current task, queue and receipt state before sending a
+command. One installation can write per PM. Each activation expires after
+12 hours. The other enrolled installations can read within the PM's grants.
+For an interrupted activation, retry the same command with the same connection
+file. For a changed generation, read status again before taking control.
+
+After the first activation the shared PM key is for enrollment and existing
+permitted reads. Use **Revoke** in the PM's Harnesses section to remove one
+installation. Rotating the PM key invalidates every installation and writing
+session. To recover after a role, binding or supplier account change, issue
+a fresh grant and enroll with the current configuration.
+
 ## Advanced: apply a team manifest
 
 Use the manifest path when you need to see and approve each change before it
@@ -127,6 +192,13 @@ The manifest editor offers two starting points without copying files:
 before any team is applied). Problems are listed with the manifest line they
 refer to, and safe plan actions (no authority change, no confirmation) can be
 applied together; the rationale is always typed by the operator.
+
+The portable manifest uses `agent-team-master-v2` when it has
+`additional_pms`. Give each additional PM a distinct actor key, actor name,
+runtime reference and credential reference. `controller` names the primary
+seat. Project delegation and harness registrations are configured on the
+installation. The PostgreSQL autonomy charter uses its dedicated
+single-controller v1 topology contract.
 
 ### Validate and plan
 

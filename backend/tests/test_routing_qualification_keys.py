@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.commands import command_transaction
 from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
@@ -64,7 +65,8 @@ def _headers(api_key: str, command_key: str | None = None, reason: str = "Operat
 
 async def _client(app: FastAPI, db: AsyncSession) -> httpx.AsyncClient:
     async def override_db():
-        yield db
+        async with command_transaction(db):
+            yield db
 
     app.dependency_overrides[get_db] = override_db
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://workchord.test")

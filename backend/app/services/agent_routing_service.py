@@ -391,6 +391,10 @@ class AgentRoutingService:
         """
 
         dialect = self.db.get_bind().dialect.name
+        task_scope = (await self.db.execute(select(Task.project_id).where(Task.id == task_id))).one_or_none()
+        if task_scope is None:
+            return
+        require_project(self.db, task_scope.project_id, "edit")
         if dialect == "sqlite":
             await self.db.execute(
                 update(Task).where(Task.id == task_id)
@@ -399,10 +403,6 @@ class AgentRoutingService:
             )
             return
         if dialect == "postgresql":
-            task_scope = (await self.db.execute(select(Task.project_id).where(Task.id == task_id))).one_or_none()
-            if task_scope is None:
-                return
-            require_project(self.db, task_scope.project_id, "edit")
             # Work issuance subsequently locks this same planning row through
             # TaskService._lock_task_scope. Acquire it before broad routing
             # table locks so a calendar writer can finish without a lock cycle.
@@ -641,7 +641,7 @@ class AgentRoutingService:
             if replay is not None:
                 await self.db.rollback()
                 return replay
-            await self._require_preview_rollout(actor)
+            await self._require_preview_rollout(actor, project_id=task.project_id)
             if task.version != data.expected_task_version:
                 raise TaskVersionConflictError(
                     data.expected_task_version,
