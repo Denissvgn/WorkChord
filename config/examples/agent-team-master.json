@@ -1,13 +1,13 @@
 {
   "controller": {
     "actor_key": "primary-pm",
-    "actor_name": "workchord-primary-pm",
+    "actor_name": "primary-pm",
     "assignment_modes": [
       "ownership"
     ],
     "credential_ref": "agent-team-secure-sink/primary-pm",
     "default_model_binding_key": "planning-default",
-    "display_name": "Primary Planning Controller",
+    "display_name": "Primary PM",
     "model_binding_keys": [
       "planning-default"
     ],
@@ -39,13 +39,13 @@
   "verifiers": [
     {
       "actor_key": "independent-verifier",
-      "actor_name": "workchord-independent-verifier",
+      "actor_name": "independent-verifier",
       "assignment_modes": [
         "verification"
       ],
       "credential_ref": "agent-team-secure-sink/independent-verifier",
       "default_model_binding_key": "verification-default",
-      "display_name": "Independent Verification Runtime",
+      "display_name": "Independent Reviewer",
       "model_binding_keys": [
         "verification-default"
       ],
@@ -62,20 +62,20 @@
   ],
   "workers": [
     {
-      "actor_key": "backend-worker",
-      "actor_name": "workchord-backend-worker",
+      "actor_key": "worker",
+      "actor_name": "worker",
       "assignment_modes": [
         "execution"
       ],
-      "credential_ref": "agent-team-secure-sink/backend-worker",
+      "credential_ref": "agent-team-secure-sink/worker",
       "default_model_binding_key": "implementation-default",
-      "display_name": "Backend Implementation Runtime",
+      "display_name": "Worker",
       "model_binding_keys": [
         "implementation-default"
       ],
-      "profile_key": "backend-implementation-agent",
+      "profile_key": "general-purpose-worker",
       "role": "worker",
-      "runtime_ref": "runtime://backend-worker",
+      "runtime_ref": "runtime://worker",
       "scope_preset": "worker-v1",
       "skill_package": {
         "name": "workchord-worker",

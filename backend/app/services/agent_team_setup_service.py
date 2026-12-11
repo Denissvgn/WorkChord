@@ -4119,20 +4119,20 @@ class AgentTeamSetupService:
         run previews changes to the team instead of a second, unrelated topology.
         """
         topology, _ = await self._select_status_topology(actor, topology_key)
-        current = None
+        current: AgentTeamMaster | None = None
         archive_cleanup = None
         reserved_actor_keys: list[str] = []
         if topology is not None:
             try:
-                saved = load_stored_agent_team_master(topology.manifest_payload)
-                current = saved.model_dump(mode="json")
-                archive_cleanup = self._archive_cleanup_draft(topology, saved)
-                reserved_actor_keys = sorted(
-                    {record.actor_key for record in topology.members}
-                    - {member.actor_key for member in saved.all_members}
-                )
+                current = load_stored_agent_team_master(topology.manifest_payload)
             except ValueError:
                 pass  # The template and removal are available with an unreadable stored configuration.
+            else:
+                archive_cleanup = self._archive_cleanup_draft(topology, current)
+                reserved_actor_keys = sorted(
+                    {record.actor_key for record in topology.members}
+                    - {member.actor_key for member in current.all_members}
+                )
         latest: dict[str, Any] = {}
         for entry in self._skill_catalog().skills:
             version = tuple(int(part) for part in entry.version.split("."))
@@ -4146,16 +4146,49 @@ class AgentTeamSetupService:
         enabled_model = await self.db.scalar(
             select(AgentModelCatalogEntry.key).where(AgentModelCatalogEntry.enabled.is_(True)).order_by(AgentModelCatalogEntry.key).limit(1))
         sink = self.credential_sink.reference or "agent-team-secure-sink"
-        # Names of disabled actors and previously delivered credentials are retained.
-        # A starter for an empty team gets fresh identities and one-time references.
-        namespace = f"team-{secrets.token_hex(8)}-" if topology is None else ""
-        def member(role: str, key: str, display: str, profile: str, modes: list[str], preset: str, binding: str, skill: str) -> dict[str, Any]:
+        # Fresh references avoid colliding with other teams or removed actors.
+        namespace = f"team-{secrets.token_hex(8)}"
+
+        def member(
+            role: str,
+            key: str,
+            display: str,
+            profile: str,
+            modes: list[str],
+            preset: str,
+            binding: str,
+            skill: str,
+            *,
+            existing: AgentTeamMemberSpec | None,
+        ) -> dict[str, Any]:
             model = enabled_model or binding
-            identity = f"{namespace}{key}"
-            return {"actor_key": key, "actor_name": f"workchord-{identity}", "assignment_modes": modes, "credential_ref": f"{sink}/{identity}",
-                    "default_model_binding_key": model, "display_name": display, "model_binding_keys": [model],
-                    "profile_key": profile, "role": role, "runtime_ref": f"runtime://{identity}", "scope_preset": preset,
-                    "skill_package": package(role, skill)}
+            identity = f"{namespace}-{key}"
+            actor_key = key if topology is None else identity
+            actor_name = identity
+            runtime_ref = f"runtime://{identity}"
+            credential_ref = f"{sink}/{identity}"
+            if existing is not None:
+                # Keep the saved identity so reconciliation updates the member in place.
+                actor_key = existing.actor_key
+                actor_name = existing.actor_name
+                runtime_ref = existing.runtime_ref
+                if existing.credential_ref == sink or existing.credential_ref.startswith(f"{sink}/"):
+                    credential_ref = existing.credential_ref
+            return {
+                "actor_key": actor_key,
+                "actor_name": actor_name,
+                "assignment_modes": modes,
+                "credential_ref": credential_ref,
+                "default_model_binding_key": model,
+                "display_name": display,
+                "model_binding_keys": [model],
+                "profile_key": profile,
+                "role": role,
+                "runtime_ref": runtime_ref,
+                "scope_preset": preset,
+                "skill_package": package(role, skill),
+            }
+
         template = {
             "schema_version": AGENT_TEAM_MASTER_FEATURE,
             "topology_key": topology.topology_key if topology is not None else topology_key or "default-agent-team",
@@ -4164,15 +4197,24 @@ class AgentTeamSetupService:
             "required_server_features": sorted({"actor-roster-v1", AGENT_TEAM_MASTER_FEATURE, MODEL_AWARE_ROUTING_FEATURE}),
             "readiness_policy": {"maximum_runtime_staleness_seconds": 300, "minimum_execution_workers": 1,
                                  "require_independent_verifier_when_assessed": True},
-            "controller": member("pm", "primary-pm", "Primary Planning Controller", "pm-planning-agent", ["ownership"], "pm-v1",
-                                 "planning-default", "workchord-pm"),
-            "workers": [member("worker", "backend-worker", "Backend Implementation Runtime", "backend-implementation-agent",
-                               ["execution"], "worker-v1", "implementation-default", "workchord-worker")],
-            "verifiers": [member("verifier", "independent-verifier", "Independent Verification Runtime", "qa-verification-agent",
-                                 ["verification"], "verifier-v1", "verification-default", "workchord-reviewer")],
+            "controller": member(
+                "pm", "primary-pm", "Primary PM", "pm-planning-agent", ["ownership"], "pm-v1",
+                "planning-default", "workchord-pm", existing=current.controller if current else None,
+            ),
+            "workers": [member(
+                "worker", "worker", "Worker", "general-purpose-worker", ["execution"], "worker-v1",
+                "implementation-default", "workchord-worker", existing=current.workers[0] if current else None,
+            )],
+            "verifiers": [member(
+                "verifier", "independent-verifier", "Independent Reviewer", "qa-verification-agent", ["verification"],
+                "verifier-v1", "verification-default", "workchord-reviewer",
+                existing=current.verifiers[0] if current and current.verifiers else None,
+            )],
         }
         return {
-            "current": current, "template": template, "archive_cleanup": archive_cleanup,
+            "current": current.model_dump(mode="json") if current is not None else None,
+            "template": template,
+            "archive_cleanup": archive_cleanup,
             "reserved_actor_keys": reserved_actor_keys,
         }
 

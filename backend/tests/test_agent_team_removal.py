@@ -116,6 +116,8 @@ async def test_archived_team_members_can_be_removed_or_replaced_without_reviving
     async with factory() as db:
         service = AgentTeamSetupService(db, credential_sink=CapturingCredentialSink())
         points = await service.starting_points(operator(), server_url="https://test", topology_key=team.topology_key)
+        assert points["current"] == team.model_dump(mode="json")
+        assert points["template"]["controller"]["actor_name"] == team.controller.actor_name
         cleanup = points["archive_cleanup"]
         assert cleanup["actor_ids"] == [actor_ids[1]]
         assert cleanup["needs_replacement"] is True
