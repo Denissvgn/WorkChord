@@ -9,7 +9,7 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 import type {
-    AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamPlan, AgentTeamStatus,
+    AgentModelCatalogEntry, AgentTeamApplyResponse, AgentTeamConnectRequest, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamPlan, AgentTeamStatus,
 } from '../../types/agent';
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
@@ -20,6 +20,7 @@ import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/
 vi.mock('../../services/agentService', () => ({ agentService: {
     getAgentTeamStatus: vi.fn(), getAgentTeamSetupTargets: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
+    planAgentTeamConnection: vi.fn(), applyAgentTeamConnection: vi.fn(),
 } }));
 vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn(), bindProfileKey: vi.fn() } }));
 vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess({ hasAdminAccess: true }), useKeylessReader: () => keylessReader({ settings: false }) }));
@@ -64,12 +65,21 @@ const planFor = (manifest: AgentTeamMaster, actorKey = manifest.workers.at(-1)!.
         before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: true,
     }],
 });
+const planForConnection = (request: AgentTeamConnectRequest): AgentTeamPlan => ({
+    ...planFor(current, request.member.actor_key),
+    topology_key: request.topology_key,
+    expected_topology_revision: request.expected_topology_revision,
+});
+const setupConflict = (code: string, detail: Record<string, string> = {}) => new AxiosError('Conflict', '409', undefined, undefined, {
+    status: 409, data: { detail: { code, ...detail } },
+} as never);
 
-async function toReview(modelKey = 'catalog-model', profileId?: number) {
+async function toReview(modelKey = 'catalog-model', profileId?: number, role: 'Worker' | 'Reviewer' = 'Worker') {
     const view = renderWithProviders(<ConnectAgentSteps profileId={profileId} />);
     await screen.findByRole('radio', { name: 'Worker' });
     expect(screen.getByRole('radio', { name: 'Reviewer' })).toBeVisible();
     expect(screen.queryByRole('radio', { name: 'PM' })).not.toBeInTheDocument();
+    if (role === 'Reviewer') await view.user.click(screen.getByRole('radio', { name: role }));
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
     await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -112,7 +122,8 @@ beforeEach(() => {
         schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'a'.repeat(64), normalized_manifest: manifest, blocker_codes: [],
     }));
     service.planAgentTeamMaster.mockImplementation(async manifest => planFor(manifest));
-    service.applyAgentTeamAction.mockResolvedValue({
+    service.planAgentTeamConnection.mockImplementation(async request => planForConnection(request));
+    const receipt: AgentTeamApplyResponse = {
         schema_version: 'agent-team-apply-receipt-v1', apply_id: 'apply', topology_key: 'team', manifest_digest: 'a'.repeat(64), plan_digest: 'b'.repeat(64),
         expected_topology_revision: 7, resulting_topology_revision: 8, status: 'completed', replayed: false,
         receipts: [{
@@ -120,7 +131,9 @@ beforeEach(() => {
             status: 'applied', target_actor_id: 9, before_revision: null, after_revision: 1, blocker_code: null, next_action: null,
         }],
         pending_action_ids: [], blocker_codes: [],
-    });
+    };
+    service.applyAgentTeamAction.mockResolvedValue(receipt);
+    service.applyAgentTeamConnection.mockResolvedValue(receipt);
 });
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -199,7 +212,7 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
         expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
-        expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+        expect(service.applyAgentTeamConnection).not.toHaveBeenCalled();
     });
 
     it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
@@ -599,24 +612,23 @@ describe('Connect agent steps', () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
             memberStatus(archived, { directory_archived: true, enabled: false }),
         ] });
-        service.planAgentTeamMaster.mockImplementationOnce(async (manifest: AgentTeamMaster) => {
-            const plan = planFor(manifest, archived.actor_key);
-            return { ...plan, blocker_codes: ['stable_identity_drift'], actions: [{
+        service.planAgentTeamConnection.mockImplementationOnce(async (request: AgentTeamConnectRequest) => {
+            const plan = planFor(current, request.member.actor_key);
+            return { ...plan, actions: [{
                 ...plan.actions[0], action_id: 'replace-archived', reconciliation_class: 'requires_replacement',
-                operation: 'replace_member', blocker_code: 'stable_identity_drift',
+                operation: 'replace_member', blocker_code: null,
                 preconditions: { directory_archived: true },
                 target_actor_id: 9, requires_explicit_confirmation: true,
             }] };
         });
         const view = await toReview();
         expect(await screen.findByText(/This replaces archived agent existing-worker/)).toBeVisible();
-        const submitted = service.planAgentTeamMaster.mock.calls.at(-1)?.[0] as AgentTeamMaster;
-        expect(submitted.workers).toHaveLength(1);
-        expect(submitted.workers[0]).toMatchObject({ actor_key: archived.actor_key, actor_name: 'workchord-codex-worker-1-9' });
+        const submitted = service.planAgentTeamConnection.mock.calls.at(-1)?.[0] as AgentTeamConnectRequest;
+        expect(submitted.member).toMatchObject({ actor_key: archived.actor_key, actor_name: 'workchord-codex-worker-1-9' });
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
-        expect(service.applyAgentTeamAction).toHaveBeenCalledWith(
-            submitted, expect.anything(), 'replace-archived', true, expect.anything(),
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledWith(
+            submitted, expect.anything(), 'replace-archived', expect.anything(),
         );
     });
 
@@ -724,9 +736,7 @@ describe('Connect agent steps', () => {
     });
 
     it('names AGENT_TEAM_CREDENTIAL_SINK_DIR and links the setup guide when the credential folder is missing', async () => {
-        service.validateAgentTeamMaster.mockImplementation(async manifest => ({
-            schema_version: 'agent-team-validation-v1', valid: false, manifest_digest: 'a'.repeat(64), normalized_manifest: manifest, blocker_codes: ['agent_team_credential_sink_unavailable'],
-        }));
+        service.planAgentTeamConnection.mockRejectedValueOnce(setupConflict('agent_team_credential_sink_unavailable'));
         await toReview();
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('AGENT_TEAM_CREDENTIAL_SINK_DIR');
@@ -736,13 +746,9 @@ describe('Connect agent steps', () => {
     });
 
     it('names the other agent\'s unconfirmed key delivery on Review instead of the credential folder', async () => {
-        service.planAgentTeamMaster.mockImplementation(async manifest => {
-            const plan = planFor(manifest);
-            return {
-                ...plan, blocker_codes: ['credential_delivery_uncertain'],
-                actions: [...plan.actions, { ...plan.actions[0], action_id: 'replace-old', operation: 'replace_member', actor_key: 'existing-worker', blocker_code: 'credential_delivery_uncertain' }],
-            };
-        });
+        service.planAgentTeamConnection.mockRejectedValueOnce(setupConflict('credential_delivery_uncertain', {
+            actor_key: 'existing-worker', actor_name: 'workchord-existing-worker', display_name: 'existing-worker',
+        }));
         await toReview();
         const alert = await screen.findByRole('alert');
         expect(alert).toHaveTextContent('existing-worker');
@@ -810,16 +816,15 @@ describe('Connect agent steps', () => {
         expect(service.getProfilePresets).toHaveBeenCalledTimes(1);
     });
 
-    it('binds a second worker to the exact selected profile in the reviewed manifest', async () => {
+    it('binds a second worker to the exact selected profile in the connection plan', async () => {
         teams.getProfiles.mockResolvedValue([{ id: 42, seed_key: 'backend-engineering', display_name: 'Backend Engineering',
             automation_enabled: true, profile_kind: 'agent', assignment_modes: ['execution'], skills: [], created_at: '', updated_at: '' }]);
         const view = await toReview('catalog-model', 42);
         expect(await screen.findByText('Profile key backend-engineering')).toBeVisible();
-        const manifest = service.validateAgentTeamMaster.mock.calls[0][0];
-        expect(manifest.workers[0]).toEqual(current.workers[0]);
-        expect(manifest.workers[1].profile_key).toBe('backend-engineering');
+        const request = service.planAgentTeamConnection.mock.calls[0][0];
+        expect(request.member.profile_key).toBe('backend-engineering');
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
-        expect(service.planAgentTeamMaster.mock.calls[0][0]).toEqual(manifest);
+        expect(screen.getByRole('button', { name: 'Connect agent' })).toBeEnabled();
     });
 
     it('requires an explicit permanent key before connecting from an existing unkeyed profile', async () => {
@@ -837,26 +842,27 @@ describe('Connect agent steps', () => {
         expect(await screen.findByRole('radio', { name: 'Worker' })).toBeVisible();
     });
 
-    it('connects a Worker on Codex in five steps while preserving every existing member in validate, plan and apply', async () => {
+    it('reviews and applies only the new Codex worker', async () => {
         const view = await connect();
         expect(within(screen.getByRole('list', { name: 'Connection steps' })).getAllByRole('listitem').map(item => item.textContent))
             .toEqual(['1. Role', '2. Runtime', '3. Model', '4. Review', '5. Connect']);
 
-        expect(service.validateAgentTeamMaster).toHaveBeenCalledTimes(1);
-        const sent = service.validateAgentTeamMaster.mock.calls[0][0];
-        expect(sent.controller).toEqual(current.controller);
-        expect(sent.workers).toHaveLength(2);
-        expect(sent.workers[0]).toEqual(current.workers[0]);
-        expect(sent.verifiers).toEqual(current.verifiers);
-        expect({ ...sent, controller: undefined, workers: undefined, verifiers: undefined })
-            .toEqual({ ...current, controller: undefined, workers: undefined, verifiers: undefined });
-        expect(sent.workers[1]).toMatchObject({
-            role: 'worker', actor_key: 'codex-worker-1', default_model_binding_key: 'catalog-model', model_binding_keys: ['catalog-model'],
-            runtime_ref: 'runtime://codex/codex-worker-1', credential_ref: 'private-sink/codex-worker-1', skill_package: { name: 'workchord-worker' },
+        expect(service.validateAgentTeamMaster).not.toHaveBeenCalled();
+        expect(service.planAgentTeamMaster).not.toHaveBeenCalled();
+        expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+        const [sent] = service.planAgentTeamConnection.mock.calls[0];
+        expect(sent).toEqual({
+            topology_key: 'team',
+            expected_topology_revision: 7,
+            member: expect.objectContaining({
+                role: 'worker', actor_key: 'codex-worker-1', default_model_binding_key: 'catalog-model', model_binding_keys: ['catalog-model'],
+                runtime_ref: 'runtime://codex/codex-worker-1', credential_ref: 'private-sink/codex-worker-1',
+                skill_package: current.workers[0].skill_package,
+            }),
         });
-        expect(service.planAgentTeamMaster).toHaveBeenCalledWith(sent, 7);
-        expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(1);
-        expect(service.applyAgentTeamAction).toHaveBeenCalledWith(sent, expect.objectContaining({ expected_topology_revision: 7 }), 'create-new', true, expect.any(Object));
+        expect(service.planAgentTeamConnection).toHaveBeenCalledTimes(1);
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledTimes(1);
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledWith(sent, expect.objectContaining({ expected_topology_revision: 7 }), 'create-new', expect.any(Object));
 
         const added = member('worker', 'codex-worker-1');
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(added, { package_acknowledged: true, acknowledgement_state: 'stale', connection_state: 'observed' })] });
@@ -975,9 +981,7 @@ describe('Connect agent steps', () => {
     });
 
     it('shows a plain validation error beside the model answer and reveals the server code on demand', async () => {
-        service.validateAgentTeamMaster.mockRejectedValue(new AxiosError('Validation failed', '422', undefined, undefined, {
-            status: 422, data: { detail: [{ loc: ['body', 'manifest', 'workers', 1, 'default_model_binding_key'], type: 'model_catalog_entry_missing', msg: 'Internal diagnostic' }] },
-        } as never));
+        service.planAgentTeamConnection.mockRejectedValueOnce(setupConflict('model_catalog_entry_missing', { message: 'Internal diagnostic' }));
         const view = await toReview();
         const alert = await screen.findByRole('alert');
         const stepSection = screen.getByRole('region', { name: '3. Model' });
@@ -988,26 +992,37 @@ describe('Connect agent steps', () => {
         expect(within(alert).getByText('model_catalog_entry_missing')).not.toBeVisible();
         await view.user.click(within(alert).getByText('Server code'));
         expect(within(alert).getByText('model_catalog_entry_missing')).toBeVisible();
-        expect(service.planAgentTeamMaster).not.toHaveBeenCalled();
-        expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+        expect(service.applyAgentTeamConnection).not.toHaveBeenCalled();
     });
 
-    it('shows a server blocker for a role beside the Role answer', async () => {
-        service.validateAgentTeamMaster.mockImplementation(async manifest => ({
-            schema_version: 'agent-team-validation-v1', valid: false, manifest_digest: 'a'.repeat(64), normalized_manifest: manifest, blocker_codes: ['role_package_missing'],
+    it.each([
+        ['role_package_missing', 'needs workchord-reviewer 1.8.0'],
+        ['role_package_checksum_mismatch', 'workchord-reviewer 1.8.0 failed verification for'],
+    ])('shows the affected reviewer and pinned version when review returns %s', async (code, message) => {
+        service.planAgentTeamConnection.mockRejectedValueOnce(setupConflict(code, {
+            actor_key: 'codex-verifier-1',
+            actor_name: 'workchord-codex-verifier-1',
+            display_name: 'Codex Reviewer 1',
+            package_name: 'workchord-reviewer',
+            package_version: '1.8.0',
         }));
-        await toReview();
+        const view = await toReview('catalog-model', undefined, 'Reviewer');
         const stepSection = await screen.findByRole('region', { name: '1. Role' });
-        expect(within(stepSection).getByRole('alert')).toHaveTextContent('This role cannot be set up on this server.');
-        expect(within(stepSection).getByText('role_package_missing')).toBeInTheDocument();
-        expect(within(stepSection).getByRole('radio', { name: 'Worker' })).toBeChecked();
+        const alert = within(stepSection).getByRole('alert');
+        expect(alert).toHaveTextContent(message);
+        expect(alert).toHaveTextContent('Codex Reviewer 1 (workchord-codex-verifier-1)');
+        expect(within(alert).getByText(code)).not.toBeVisible();
+        await view.user.click(within(alert).getByText('Server code'));
+        expect(within(alert).getByText(code)).toBeVisible();
+        expect(within(stepSection).getByRole('radio', { name: 'Reviewer' })).toBeChecked();
+        expect(service.applyAgentTeamConnection).not.toHaveBeenCalled();
     });
 
     it('keeps the server-only agent key out of browser storage, URL, console and page and names its exact sink file', async () => {
         const secret = 'pmag_server_only_credential_never_transmitted';
         const serverSink = new Map<string, string>();
-        const originalApply = service.applyAgentTeamAction.getMockImplementation()!;
-        service.applyAgentTeamAction.mockImplementation(async (...args) => {
+        const originalApply = service.applyAgentTeamConnection.getMockImplementation()!;
+        service.applyAgentTeamConnection.mockImplementation(async (...args) => {
             serverSink.set('private-sink/codex-worker-1', secret);
             return originalApply(...args);
         });
@@ -1026,7 +1041,7 @@ describe('Connect agent steps', () => {
         expect(snippet).toHaveTextContent('https://workchord.example/api/mcp');
         expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
 
-        for (const call of service.applyAgentTeamAction.mock.calls) expect(JSON.stringify(call)).not.toContain(secret);
+        for (const call of service.applyAgentTeamConnection.mock.calls) expect(JSON.stringify(call)).not.toContain(secret);
         expect(JSON.stringify({ ...localStorage })).not.toContain(secret);
         expect(JSON.stringify({ ...sessionStorage })).not.toContain(secret);
         expect(window.location.href).not.toContain(secret);
@@ -1037,20 +1052,20 @@ describe('Connect agent steps', () => {
     });
 
     it('retries an interrupted apply with the same idempotency key and prevents changing the candidate', async () => {
-        service.applyAgentTeamAction.mockRejectedValueOnce(new Error('connection interrupted'));
+        service.applyAgentTeamConnection.mockRejectedValueOnce(new Error('connection interrupted'));
         const view = await toReview();
         await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Retry this same request to get its receipt');
         await view.user.click(screen.getByRole('button', { name: 'Retry connection' }));
         await screen.findByText('Skill package to install');
-        expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(2);
-        expect(service.applyAgentTeamAction.mock.calls[0]).toEqual(service.applyAgentTeamAction.mock.calls[1]);
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledTimes(2);
+        expect(service.applyAgentTeamConnection.mock.calls[0]).toEqual(service.applyAgentTeamConnection.mock.calls[1]);
         expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
     });
 
     it('treats a rejected apply as settled and reviews again with a fresh topology, plan and request', async () => {
-        service.applyAgentTeamAction.mockRejectedValueOnce(new AxiosError('Conflict', '409', undefined, undefined, {
+        service.applyAgentTeamConnection.mockRejectedValueOnce(new AxiosError('Conflict', '409', undefined, undefined, {
             status: 409, data: { detail: { code: 'agent_team_plan_digest_conflict', message: 'Plan digest is stale' } },
         } as never));
         const view = await toConnect();
@@ -1066,41 +1081,43 @@ describe('Connect agent steps', () => {
 
         const reads = service.getAgentTeamStatus.mock.calls.length;
         service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_revision: 8 });
-        service.planAgentTeamMaster.mockImplementation(async manifest => ({ ...planFor(manifest), expected_topology_revision: 8, plan_digest: 'd'.repeat(64) }));
+        service.planAgentTeamConnection.mockImplementation(async request => ({ ...planForConnection(request), plan_digest: 'd'.repeat(64) }));
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
         expect(service.getAgentTeamStatus.mock.calls.length).toBeGreaterThan(reads);
-        expect(service.planAgentTeamMaster).toHaveBeenLastCalledWith(expect.anything(), 8);
+        expect(service.planAgentTeamConnection).toHaveBeenLastCalledWith(expect.objectContaining({ expected_topology_revision: 8 }));
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
         await screen.findByText('Skill package to install');
-        expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(2);
-        const [first, second] = service.applyAgentTeamAction.mock.calls;
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledTimes(2);
+        const [first, second] = service.applyAgentTeamConnection.mock.calls;
         expect(second[1]).toMatchObject({ expected_topology_revision: 8, plan_digest: 'd'.repeat(64) });
-        expect(second[4].idempotencyKey).not.toBe(first[4].idempotencyKey);
+        expect(second[3].idempotencyKey).not.toBe(first[3].idempotencyKey);
     });
 
-    it('reviews a blocked apply again and drops the member the blocked request left declared but unconfigured', async () => {
-        service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('action_blocked'));
+    it('reviews a fresh candidate without reusing an existing unconfigured declaration', async () => {
+        service.applyAgentTeamConnection.mockResolvedValueOnce(blockedReceipt('action_blocked'));
         const view = await toConnect();
         const reviewStep = await screen.findByRole('region', { name: '4. Review' });
         expect(within(reviewStep).getByRole('alert')).toHaveTextContent('The server could not approve this change.');
         expect(within(reviewStep).getByText('action_blocked')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retry connection' })).not.toBeInTheDocument();
 
-        // The server stored the blocked manifest, so the attempted member is now declared but not configured.
-        const attempted = service.validateAgentTeamMaster.mock.calls[0][0].workers[1];
+        // A saved declaration can have the same key even when no actor has been configured.
+        const attempted = service.planAgentTeamConnection.mock.calls[0][0].member;
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...current, workers: [...current.workers, attempted] }, template: current });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(attempted, { configured: false, actor_id: null })] });
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         await screen.findByRole('button', { name: 'Continue to connect' });
-        const resent = service.validateAgentTeamMaster.mock.calls[1][0];
-        expect(resent.workers.map(item => item.actor_key)).toEqual(['existing-worker', 'codex-worker-1']);
-        expect(resent.controller).toEqual(current.controller);
-        expect(resent.verifiers).toEqual(current.verifiers);
+        const request = service.planAgentTeamConnection.mock.calls[1][0];
+        expect(request).toEqual({
+            topology_key: 'team',
+            expected_topology_revision: 7,
+            member: expect.objectContaining({ actor_key: 'codex-worker-2' }),
+        });
     });
 
     it('stops at an unconfirmed key delivery with recovery guidance instead of an endless retry', async () => {
-        service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
+        service.applyAgentTeamConnection.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
         const view = await toConnect();
         const connectStep = await screen.findByRole('region', { name: '5. Connect' });
         const alert = within(connectStep).getByRole('alert');
@@ -1112,7 +1129,7 @@ describe('Connect agent steps', () => {
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: '1. Role' })).toBeDisabled();
-        expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(1);
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledTimes(1);
 
         await view.user.click(within(alert).getByRole('button', { name: 'Open advanced setup' }));
         expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
@@ -1151,8 +1168,8 @@ describe('Connect agent steps', () => {
 
         it('lets a new agent be reviewed beside it and names it in a warning with its recovery', async () => {
             prepare();
-            service.planAgentTeamMaster.mockImplementation(async manifest => ({
-                ...planFor(manifest),
+            service.planAgentTeamConnection.mockImplementation(async request => ({
+                ...planForConnection(request),
                 warnings: [{ code: 'credential_delivery_uncertain', actor_key: blockedSpec.actor_key, actor_name: blockedSpec.actor_name, display_name: blockedSpec.display_name }],
             }));
             const view = await toReview();
@@ -1172,13 +1189,10 @@ describe('Connect agent steps', () => {
 
         it('names it and its recovery, in English and Russian, when the new agent would take over its references', async () => {
             prepare();
-            service.planAgentTeamMaster.mockImplementation(async manifest => {
-                const plan = planFor(manifest);
-                return {
-                    ...plan, blocker_codes: ['credential_delivery_uncertain'],
-                    actions: [{ ...plan.actions[0], reconciliation_class: 'blocked_conflict', operation: 'blocked', blocker_code: 'credential_delivery_uncertain' }],
-                };
-            });
+            service.planAgentTeamConnection.mockRejectedValueOnce(setupConflict('credential_delivery_uncertain', {
+                actor_key: blockedSpec.actor_key, actor_name: blockedSpec.actor_name, display_name: blockedSpec.display_name,
+                package_name: blockedSpec.skill_package.name, package_version: blockedSpec.skill_package.version,
+            }));
             await toReview();
             const alert = within(await screen.findByRole('region', { name: '4. Review' })).getByRole('alert');
             expect(alert).toHaveTextContent(`This change touches ${blockedName}, whose key delivery is unconfirmed`);
@@ -1237,7 +1251,7 @@ describe('Connect agent steps', () => {
         });
 
         it('shows the same cause and recovery as the immediate failure', async () => {
-            service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
+            service.applyAgentTeamConnection.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
             const first = await toConnect();
             const immediate = within(await screen.findByRole('region', { name: '5. Connect' })).getByRole('alert').querySelector('[data-connection-state]');
             expect(immediate).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
@@ -1290,7 +1304,6 @@ describe('Connect agent steps', () => {
         service.getAgentTeamStatus.mockResolvedValue({
             ...status, members: [memberStatus(current.controller, { configured: false, actor_id: null }), configured, memberStatus(current.verifiers[0])],
         });
-        service.planAgentTeamMaster.mockImplementation(async manifest => planFor(manifest, manifest.controller.actor_key));
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('radio', { name: 'PM' }));
         expect(screen.queryByTestId('pm-unavailable')).not.toBeInTheDocument();
@@ -1299,15 +1312,16 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
         await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
-        expect(await screen.findByText('This replaces primary-pm, a PM the team declares but never connected.')).toBeVisible();
-        const sent = service.validateAgentTeamMaster.mock.calls[0][0];
-        expect(sent.controller).toMatchObject({ role: 'pm', actor_key: 'codex-pm-1', skill_package: { name: 'workchord-pm' } });
-        expect(sent.workers).toEqual(current.workers);
-        expect(sent.verifiers).toEqual(current.verifiers);
+        expect(await screen.findByText('This connects primary-pm, the team’s declared PM.')).toBeVisible();
+        const [sent] = service.planAgentTeamConnection.mock.calls[0];
+        expect(sent.member).toMatchObject({
+            role: 'pm', actor_key: current.controller.actor_key, actor_name: current.controller.actor_name,
+            skill_package: { name: 'workchord-pm' },
+        });
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
         await screen.findByText('Skill package to install');
-        expect(service.applyAgentTeamAction).toHaveBeenCalledWith(sent, expect.anything(), 'create-new', true, expect.any(Object));
+        expect(service.applyAgentTeamConnection).toHaveBeenCalledWith(sent, expect.anything(), 'create-new', expect.any(Object));
     });
 
     it('counts a PM as present only when it is configured or not reported as pending', () => {

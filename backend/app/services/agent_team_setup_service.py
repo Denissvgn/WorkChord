@@ -57,6 +57,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamActionStatus,
     AgentTeamApplyRequest,
     AgentTeamApplyResponse,
+    AgentTeamConnectApplyRequest,
+    AgentTeamConnectPlanRequest,
     AgentTeamCurrentMember,
     AgentTeamCurrentSnapshot,
     AgentTeamManifestRequest,
@@ -88,6 +90,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamTopologyMemberRead,
     AgentTeamTopologyResponse,
     AgentTeamValidateResponse,
+    build_agent_team_create_action,
     ensure_agent_team_secret_free,
     load_stored_agent_team_master,
     load_stored_agent_team_member,
@@ -245,6 +248,7 @@ def record_extra_scopes_change(
 
 ACK_WINDOW_SECONDS = 60
 ACK_ATTEMPT_LIMIT = 5
+TEAM_STARTER_FEATURES = ("actor-roster-v1", AGENT_TEAM_MASTER_FEATURE, MODEL_AWARE_ROUTING_FEATURE)
 
 
 class AgentTeamSetupConflictError(AgentConflictError):
@@ -493,6 +497,8 @@ class AgentTeamSetupService:
     async def _compatibility_blockers(
         self,
         manifest: AgentTeamMaster,
+        *,
+        new_member: AgentTeamMemberSpec | None = None,
     ) -> tuple[str, ...]:
         blockers: set[str] = set()
         missing_features = set(manifest.required_server_features).difference(
@@ -505,14 +511,17 @@ class AgentTeamSetupService:
         packages = {
             (entry.name, entry.version): entry for entry in catalog.skills
         }
-        snapshot = await self._current_snapshot(manifest)
-        current_members = {item.actor_key: item for item in snapshot.members}
+        members = (new_member,) if new_member is not None else manifest.all_members
+        current_members = {}
+        if new_member is None:
+            snapshot = await self._current_snapshot(manifest)
+            current_members = {item.actor_key: item for item in snapshot.members}
         profile_keys = {item["key"] for item in ALL_PROFILE_PRESETS}
         existing_profile_rows = (
             await self.db.execute(
                 select(TeamMemberProfile.seed_key).where(
                     TeamMemberProfile.seed_key.in_(
-                        [member.profile_key for member in manifest.all_members]
+                        [member.profile_key for member in members]
                     )
                 )
             )
@@ -522,7 +531,7 @@ class AgentTeamSetupService:
         binding_keys = sorted(
             {
                 key
-                for member in manifest.all_members
+                for member in members
                 for key in member.model_binding_keys
             }
         )
@@ -535,7 +544,7 @@ class AgentTeamSetupService:
         ).scalars()
         model_entries = {entry.key: entry for entry in catalog_rows}
 
-        for member in manifest.all_members:
+        for member in members:
             if member.profile_key not in profile_keys:
                 blockers.add("profile_reference_missing")
             current = current_members.get(member.actor_key)
@@ -572,19 +581,19 @@ class AgentTeamSetupService:
             or self.credential_sink.reference != manifest.credential_sink_ref
         ):
             blockers.add("credential_sink_unavailable")
-        if not all((await self._person_profile_links(manifest)).values()):
+        if not all((await self._person_profile_links(members)).values()):
             blockers.add(AGENT_PROFILE_IS_PERSON)
         return tuple(sorted(blockers))
 
     async def _person_profile_links(
         self,
-        manifest: AgentTeamMaster,
+        members: tuple[AgentTeamMemberSpec, ...],
     ) -> dict[str, bool]:
         """Members whose profile is a person's, by actor key: True when their actor already has that link.
 
         A new link is refused; a link the actor already had is kept and reported as a warning.
         """
-        keys = {member.profile_key for member in manifest.all_members}
+        keys = {member.profile_key for member in members}
         rows = {
             seed_key: (profile_id, kind)
             for seed_key, profile_id, kind in (
@@ -601,7 +610,7 @@ class AgentTeamSetupService:
             item["key"]: item["profile_kind"] for item in ALL_PROFILE_PRESETS
         }
         links: dict[str, bool] = {}
-        for member in manifest.all_members:
+        for member in members:
             profile_id, kind = rows.get(
                 member.profile_key,
                 (None, preset_kinds.get(member.profile_key)),
@@ -964,7 +973,7 @@ class AgentTeamSetupService:
         await self._forget_confirmations_not_held(manifest.topology_key)
         baseline = reconcile_agent_team_master(manifest, snapshot)
         compatibility = set(await self._compatibility_blockers(manifest))
-        person_profile_links = await self._person_profile_links(manifest)
+        person_profile_links = await self._person_profile_links(manifest.all_members)
         desired_by_key = {
             member.actor_key: member for member in manifest.all_members
         }
@@ -1455,6 +1464,240 @@ class AgentTeamSetupService:
             plan_digest=_digest({**core, "last_removal": last_removal} if last_removal is not None else core),
         )
 
+    def _connection_manifest(
+        self,
+        request: AgentTeamConnectPlanRequest,
+        topology: AgentTeamTopology | None,
+        *,
+        server_url: str,
+        replacement: AgentTeamTopologyMember | None,
+    ) -> tuple[AgentTeamMaster, str, AgentTeamMemberSpec | None]:
+        """Save this member without projecting or reordering the other entries."""
+        previous = None
+        member = request.member
+        member_payload = member.model_dump(mode="json")
+        if topology is None:
+            if member.role != "pm":
+                raise AgentTeamSetupConflictError(
+                    "agent_team_initial_controller_required",
+                    "Connect a PM first to create the team",
+                )
+            payload = {
+                "schema_version": AGENT_TEAM_MASTER_FEATURE,
+                "topology_key": request.topology_key,
+                "server_url": server_url,
+                "credential_sink_ref": self.credential_sink.reference or "agent-team-secure-sink",
+                "required_server_features": list(TEAM_STARTER_FEATURES),
+                "controller": member_payload,
+                "workers": [],
+                "verifiers": [],
+            }
+        else:
+            try:
+                saved = load_stored_agent_team_master(topology.manifest_payload)
+                if saved.topology_key != topology.topology_key:
+                    raise ValueError("Stored manifest names a different topology")
+            except ValueError as exc:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_stored_manifest_invalid",
+                    "Stored agent-team manifest is invalid",
+                    topology_key=topology.topology_key,
+                ) from exc
+            payload = json.loads(topology.manifest_payload)
+            if replacement is not None:
+                previous = next((
+                    entry for entry in saved.all_members
+                    if (entry.actor_key, entry.actor_name, entry.role)
+                    == (replacement.actor_key, replacement.actor_name, replacement.role)
+                ), None)
+                if previous is None:
+                    raise AgentTeamSetupConflictError(
+                        "agent_team_action_stale", "The archived agent no longer occupies a saved team slot",
+                    )
+            if member.role == "pm":
+                controller = saved.controller
+                if replacement is None and (
+                    topology.primary_actor_id is not None
+                    or any(record.role == "pm" for record in topology.members)
+                    or (controller.actor_key, controller.actor_name)
+                    != (member.actor_key, member.actor_name)
+                ):
+                    raise AgentTeamSetupConflictError(
+                        "agent_team_connect_pm_exists",
+                        "This team already declares a PM; connect that PM in place",
+                        actor_key=controller.actor_key,
+                    )
+                payload["controller"] = member_payload
+            else:
+                section = "workers" if member.role == "worker" else "verifiers"
+                entries = payload.setdefault(section, [])
+                if previous is None:
+                    entries.append(member_payload)
+                else:
+                    index = next(i for i, entry in enumerate(entries) if entry["actor_key"] == member.actor_key)
+                    entries[index] = member_payload
+        try:
+            encoded = _canonical_json(payload)
+            manifest = load_stored_agent_team_master(encoded)
+        except ValueError as exc:
+            raise AgentTeamSetupConflictError(
+                "agent_team_connect_manifest_conflict",
+                "The proposed member cannot be added to this topology",
+                actor_key=member.actor_key,
+            ) from exc
+        if topology is None:
+            encoded = manifest.canonical_bytes().decode("utf-8")
+        return manifest, encoded, previous
+
+    @staticmethod
+    def _connection_member_details(member: AgentTeamMemberSpec) -> dict[str, str]:
+        return {
+            "actor_key": member.actor_key,
+            "actor_name": member.actor_name,
+            "display_name": member.display_name,
+            "package_name": member.skill_package.name,
+            "package_version": member.skill_package.version,
+        }
+
+    async def _plan_connection(
+        self,
+        request: AgentTeamConnectPlanRequest,
+        topology: AgentTeamTopology | None,
+        *,
+        server_url: str,
+    ) -> tuple[AgentTeamMaster, str, AgentTeamReconciliationPlan]:
+        revision = topology.revision if topology is not None else 0
+        if revision != request.expected_topology_revision:
+            raise AgentTeamSetupConflictError(
+                "agent_team_topology_revision_conflict",
+                "Topology revision changed; review the new agent again",
+                expected_topology_revision=request.expected_topology_revision,
+                current_topology_revision=revision,
+            )
+        member = request.member
+        member_detail = self._connection_member_details(member)
+        records = topology.members if topology is not None else ()
+        replacement = next((record for record in records if record.actor_key == member.actor_key), None)
+        if replacement is not None:
+            if replacement.actor is None or not replacement.actor.directory_archived or replacement.role != member.role:
+                raise AgentTeamSetupConflictError(
+                    "agent_team_action_stale", "The proposed agent identity is already in use", **member_detail,
+                )
+            if (
+                member.actor_name == replacement.actor_name
+                or member.runtime_ref == replacement.runtime_ref
+                or member.credential_ref == replacement.credential_ref
+            ):
+                raise AgentTeamSetupConflictError(
+                    "replacement_requires_new_identity_refs",
+                    "Choose a new actor name, runtime reference, and credential reference for the replacement",
+                    **member_detail,
+                )
+        try:
+            manifest, payload, previous = self._connection_manifest(
+                request, topology, server_url=server_url, replacement=replacement,
+            )
+            blockers = await self._compatibility_blockers(manifest, new_member=member)
+        except AgentTeamSetupConflictError as exc:
+            raise AgentTeamSetupConflictError(
+                exc.code, exc.message, **{**exc.context, **member_detail},
+            ) from exc
+        if blockers:
+            code = next((code for code in blockers if code.startswith("role_package_")), blockers[0])
+            raise AgentTeamSetupConflictError(code, "The new agent cannot be configured", **member_detail)
+
+        if await self._actor_by_name(member.actor_name) is not None:
+            raise AgentTeamSetupConflictError(
+                "agent_team_action_stale", "The proposed agent identity is already in use", **member_detail,
+            )
+        reference_owner = await self.db.scalar(
+            select(AgentTeamTopologyMember).where(
+                or_(
+                    AgentTeamTopologyMember.runtime_ref == member.runtime_ref,
+                    AgentTeamTopologyMember.credential_ref == member.credential_ref,
+                )
+            ).order_by(AgentTeamTopologyMember.id).limit(1)
+        )
+        if reference_owner is not None:
+            if (
+                topology is not None
+                and reference_owner.topology_id == topology.id
+                and reference_owner.credential_delivery_state in {"pending", "uncertain"}
+            ):
+                raise AgentTeamSetupConflictError(
+                    "credential_delivery_uncertain",
+                    "This change touches a member whose key delivery is unconfirmed",
+                    actor_key=reference_owner.actor_key,
+                    actor_name=reference_owner.actor_name,
+                    display_name=(
+                        reference_owner.actor.display_name
+                        if reference_owner.actor is not None else reference_owner.actor_name
+                    ),
+                    package_name=reference_owner.skill_package_name,
+                    package_version=reference_owner.skill_package_version,
+                )
+            code = (
+                "cross_topology_runtime_reference"
+                if reference_owner.runtime_ref == member.runtime_ref
+                else "cross_topology_credential_reference"
+            )
+            raise AgentTeamSetupConflictError(code, "The proposed agent reference is already in use", **member_detail)
+
+        warnings = [
+            AgentTeamPlanWarning(
+                code="credential_delivery_uncertain",
+                actor_key=record.actor_key,
+                actor_name=record.actor_name,
+                display_name=record.actor.display_name if record.actor is not None else record.actor_name,
+            )
+            for record in sorted(records, key=lambda record: record.actor_key)
+            if record.credential_delivery_state in {"pending", "uncertain"}
+            and (record.actor is None or not record.actor.directory_archived)
+        ]
+        action = build_agent_team_create_action(manifest, member)
+        if replacement is not None:
+            assert previous is not None and replacement.actor is not None
+            action = self._action_with(
+                action,
+                action_id=f"requires-replacement-{member.actor_key}",
+                reconciliation_class=AgentTeamReconciliationClass.REQUIRES_REPLACEMENT.value,
+                operation="replace_member",
+                target_actor_id=replacement.actor_id,
+                expected_object_revision=replacement.object_revision,
+                expected_actor_revision=replacement.actor.queue_revision,
+                before=previous.model_dump(mode="json"),
+                preconditions={**action.preconditions, "directory_archived": True},
+                requires_explicit_confirmation=True,
+                authority_change=True,
+            )
+        core = {
+            "schema_version": AGENT_TEAM_PLAN_SCHEMA_VERSION,
+            "topology_key": request.topology_key,
+            "expected_topology_revision": revision,
+            "manifest_digest": manifest.digest(),
+            "actions": [action.model_dump(mode="json")],
+            "warnings": [warning.model_dump(mode="json") for warning in warnings],
+        }
+        plan = AgentTeamReconciliationPlan(
+            **core,
+            plan_digest=_digest({
+                **core,
+                "connect_member": member.actor_key,
+                "topology_id": topology.id if topology is not None else None,
+                "last_removal": await self._latest_removal_event_id(request.topology_key),
+            }),
+        )
+        return manifest, payload, plan
+
+    async def plan_connection(
+        self, actor: AgentActor, request: AgentTeamConnectPlanRequest, *, server_url: str,
+    ) -> AgentTeamReconciliationPlan:
+        self._require_operator(actor)
+        self._require_workspace_operator_role()
+        topology = await self._topology(request.topology_key, load_members=True)
+        _, _, plan = await self._plan_connection(request, topology, server_url=server_url)
+        return plan
+
     async def _latest_removal_event_id(self, topology_key: str) -> int | None:
         return await self.db.scalar(
             select(func.max(TaskEvent.id)).where(
@@ -1497,6 +1740,38 @@ class AgentTeamSetupService:
                 "rationale": command.rationale,
                 "correlation_id": command.correlation_id,
             }
+        )
+
+    def _new_apply_run(
+        self,
+        actor: AgentActor,
+        command: AgentPlanningCommandContext,
+        plan: AgentTeamReconciliationPlan,
+        *,
+        idempotency_key: str,
+        request_digest: str,
+        approved_action_ids: tuple[str, ...],
+        confirmed_action_ids: tuple[str, ...],
+    ) -> AgentTeamApplyRun:
+        return AgentTeamApplyRun(
+            apply_id=secrets.token_hex(16),
+            topology_key=plan.topology_key,
+            principal_key=self._principal_key(actor),
+            principal_actor_id=actor.id if actor.id > 0 else None,
+            idempotency_key=idempotency_key,
+            request_digest=request_digest,
+            manifest_digest=plan.manifest_digest,
+            plan_digest=plan.plan_digest,
+            expected_topology_revision=plan.expected_topology_revision,
+            resulting_topology_revision=plan.expected_topology_revision,
+            approved_action_ids=_canonical_json(list(approved_action_ids)),
+            confirmed_action_ids=_canonical_json(list(confirmed_action_ids)),
+            plan_payload=_canonical_json(plan.model_dump(mode="json")),
+            rationale=command.rationale,
+            correlation_id=command.correlation_id,
+            status="running",
+            blocker_codes="[]",
+            action_receipts=[],
         )
 
     @staticmethod
@@ -3436,20 +3711,133 @@ class AgentTeamSetupService:
         manifest: AgentTeamMaster,
     ) -> None:
         for member in manifest.all_members:
-            record = await self._member_record(topology.id, member.actor_key)
-            if record is None:
-                continue
+            await self._refresh_member_handoff(topology, manifest, member)
+
+    async def _refresh_member_handoff(
+        self,
+        topology: AgentTeamTopology,
+        manifest: AgentTeamMaster,
+        member: AgentTeamMemberSpec,
+    ) -> None:
+        record = await self._member_record(topology.id, member.actor_key)
+        if record is not None:
             handoff = await self._handoff(
-                topology=topology,
-                manifest=manifest,
-                member_record=record,
-                member=member,
+                topology=topology, manifest=manifest, member_record=record, member=member,
             )
-            record.handoff_digest = (
-                _digest(handoff.model_dump(mode="json"))
-                if handoff is not None
-                else None
+            record.handoff_digest = _digest(handoff.model_dump(mode="json")) if handoff is not None else None
+
+    async def _finish_apply_run(
+        self, run: AgentTeamApplyRun, response: AgentTeamApplyResponse, topology: AgentTeamTopology | None,
+    ) -> AgentTeamApplyResponse:
+        run.topology_id = topology.id if topology is not None else None
+        run.resulting_topology_revision = response.resulting_topology_revision
+        run.status = response.status
+        run.blocker_codes = _canonical_json(list(response.blocker_codes))
+        run.response_payload = _canonical_json(response.model_dump(mode="json"))
+        await commit_or_flush(self.db)
+        return response
+
+    @atomic_command
+    async def apply_connection(
+        self,
+        actor: AgentActor,
+        request: AgentTeamConnectApplyRequest,
+        *,
+        command: AgentPlanningCommandContext,
+        server_url: str,
+    ) -> AgentTeamApplyResponse:
+        """Apply the one reviewed connection and preserve the rest of the team."""
+        self._require_operator(actor)
+        self._require_workspace_operator_role()
+        idempotency_key = validate_idempotency_key(command.idempotency_key, required=True)
+        assert idempotency_key is not None
+        request_digest = _digest({
+            "connect": request.model_dump(mode="json"),
+            "rationale": command.rationale,
+            "correlation_id": command.correlation_id,
+        })
+        topology = await self._topology(request.topology_key, for_update=True, load_members=True)
+        principal_key = self._principal_key(actor)
+        existing = await self._find_apply_run(principal_key=principal_key, idempotency_key=idempotency_key)
+        if existing is not None:
+            replay = await self._replay_apply(existing, request_digest=request_digest)
+            if replay is not None:
+                return replay
+            raise AgentTeamSetupConflictError(
+                "agent_team_action_stale", "The earlier connection has no complete receipt; review the team again",
             )
+
+        manifest, payload, plan = await self._plan_connection(request, topology, server_url=server_url)
+        if not secrets.compare_digest(plan.plan_digest, request.plan_digest):
+            raise AgentTeamSetupConflictError(
+                "agent_team_plan_digest_conflict", "The connection plan changed; review the agent again",
+            )
+        action = plan.actions[0]
+        if action.action_id != request.confirmed_action_id:
+            raise AgentTeamSetupConflictError(
+                "agent_team_unknown_action", "Confirm the one reviewed action in this connection plan",
+            )
+        run = self._new_apply_run(
+            actor, command, plan,
+            idempotency_key=idempotency_key,
+            request_digest=request_digest,
+            approved_action_ids=(action.action_id,),
+            confirmed_action_ids=(action.action_id,),
+        )
+        try:
+            async with self.db.begin_nested():
+                self.db.add(run)
+                await self.db.flush()
+        except IntegrityError:
+            # A request to create the very first team has no topology row to lock.
+            concurrent = await self._find_apply_run(principal_key=principal_key, idempotency_key=idempotency_key)
+            if concurrent is not None:
+                replay = await self._replay_apply(concurrent, request_digest=request_digest)
+                if replay is not None:
+                    return replay
+            raise
+
+        try:
+            receipt, mutated, blocked = await self._execute_action(
+                manifest=manifest, action=action, run=run, confirmed_action_ids={action.action_id},
+            )
+        except CredentialDeliveryError as exc:
+            raise AgentTeamSetupConflictError(
+                "credential_sink_unavailable", "The credential sink is unavailable; review the agent again",
+                **self._connection_member_details(request.member),
+            ) from exc
+        except AgentTeamSetupConflictError as exc:
+            details = self._connection_member_details(request.member)
+            raise AgentTeamSetupConflictError(
+                exc.code, exc.message, **{**exc.context, **details},
+            ) from exc
+        except IntegrityError as exc:
+            raise AgentTeamSetupConflictError(
+                "agent_team_action_stale", "The team or agent identity changed; review the agent again",
+                **self._connection_member_details(request.member),
+            ) from exc
+
+        topology = await self._topology(request.topology_key, for_update=True)
+        if mutated and topology is not None:
+            if request.expected_topology_revision > 0:
+                topology.revision += 1
+            topology.manifest_payload = payload
+            topology.manifest_digest = plan.manifest_digest
+            await self._refresh_member_handoff(topology, manifest, request.member)
+        await self._record_action_receipt(run, receipt)
+        response = AgentTeamApplyResponse(
+            apply_id=run.apply_id,
+            topology_key=request.topology_key,
+            manifest_digest=plan.manifest_digest,
+            plan_digest=plan.plan_digest,
+            expected_topology_revision=request.expected_topology_revision,
+            resulting_topology_revision=topology.revision if topology is not None else 0,
+            status="blocked" if blocked else "completed",
+            receipts=(receipt,),
+            pending_action_ids=(),
+            blocker_codes=(receipt.blocker_code,) if receipt.blocker_code else (),
+        )
+        return await self._finish_apply_run(run, response, topology)
 
     async def apply(
         self,
@@ -3541,29 +3929,12 @@ class AgentTeamSetupService:
                         "The controller must be included when creating a topology",
                         actor_key=manifest.controller.actor_key,
                     )
-            run = AgentTeamApplyRun(
-                apply_id=secrets.token_hex(16),
-                topology_key=manifest.topology_key,
-                principal_key=principal_key,
-                principal_actor_id=actor.id if actor.id > 0 else None,
+            run = self._new_apply_run(
+                actor, command, plan,
                 idempotency_key=idempotency_key,
                 request_digest=request_digest,
-                manifest_digest=manifest.digest(),
-                plan_digest=plan.plan_digest,
-                expected_topology_revision=request.expected_topology_revision,
-                resulting_topology_revision=request.expected_topology_revision,
-                approved_action_ids=_canonical_json(
-                    list(request.approved_action_ids)
-                ),
-                confirmed_action_ids=_canonical_json(
-                    list(request.confirmed_action_ids)
-                ),
-                plan_payload=_canonical_json(plan.model_dump(mode="json")),
-                rationale=command.rationale,
-                correlation_id=command.correlation_id,
-                status="running",
-                blocker_codes="[]",
-                action_receipts=[],
+                approved_action_ids=request.approved_action_ids,
+                confirmed_action_ids=request.confirmed_action_ids,
             )
             self.db.add(run)
             try:
@@ -3868,13 +4239,7 @@ class AgentTeamSetupService:
         )
         run = await self.db.get(AgentTeamApplyRun, run.id)
         assert run is not None
-        run.topology_id = topology.id if topology is not None else None
-        run.resulting_topology_revision = resulting_revision
-        run.status = response_status
-        run.blocker_codes = _canonical_json(list(blocker_codes))
-        run.response_payload = _canonical_json(response.model_dump(mode="json"))
-        await commit_or_flush(self.db)
-        return response
+        return await self._finish_apply_run(run, response, topology)
 
     async def _select_status_topology(
         self,
@@ -4194,7 +4559,7 @@ class AgentTeamSetupService:
             "topology_key": topology.topology_key if topology is not None else topology_key or "default-agent-team",
             "server_url": server_url,
             "credential_sink_ref": sink,
-            "required_server_features": sorted({"actor-roster-v1", AGENT_TEAM_MASTER_FEATURE, MODEL_AWARE_ROUTING_FEATURE}),
+            "required_server_features": list(TEAM_STARTER_FEATURES),
             "readiness_policy": {"maximum_runtime_staleness_seconds": 300, "minimum_execution_workers": 1,
                                  "require_independent_verifier_when_assessed": True},
             "controller": member(
@@ -4203,7 +4568,7 @@ class AgentTeamSetupService:
             ),
             "workers": [member(
                 "worker", "worker", "Worker", "general-purpose-worker", ["execution"], "worker-v1",
-                "implementation-default", "workchord-worker", existing=current.workers[0] if current else None,
+                "implementation-default", "workchord-worker", existing=current.workers[0] if current and current.workers else None,
             )],
             "verifiers": [member(
                 "verifier", "independent-verifier", "Independent Reviewer", "qa-verification-agent", ["verification"],

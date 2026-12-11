@@ -140,7 +140,7 @@ const useCheckFeedback = (checking: boolean, checkedAt: number | undefined, fail
  * snippet, the handoff and the shared connection state. Connect and the agent's drawer render this same view.
  */
 export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, reading = false, checkedAt, checkFailed = false, onCheck }: {
-    manifest: AgentTeamMaster;
+    manifest: Pick<AgentTeamMaster, 'server_url' | 'credential_sink_ref'>;
     member: AgentTeamMemberSpec;
     /** The member's entry in the team status; undefined when the status could not be read. */
     memberStatus: AgentTeamMemberStatus | undefined;

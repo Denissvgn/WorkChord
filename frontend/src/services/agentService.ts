@@ -24,6 +24,7 @@ import type {
     AgentRun,
     AgentTaskAssignment,
     AgentTeamApplyResponse,
+    AgentTeamConnectRequest,
     AgentTeamMaster,
     AgentTeamPlan,
     AgentTeamRemovalPreview,
@@ -115,6 +116,25 @@ export const agentService = {
                 approved_action_ids: [actionId],
                 confirmed_action_ids: confirmed ? [actionId] : [],
             },
+            { headers: commandHeaders(metadata) },
+        );
+        return response.data;
+    },
+
+    async planAgentTeamConnection(connection: AgentTeamConnectRequest): Promise<AgentTeamPlan> {
+        const response = await api.post<AgentTeamPlan>('/agent/team-setup/connection/plan', connection);
+        return response.data;
+    },
+
+    async applyAgentTeamConnection(
+        connection: AgentTeamConnectRequest,
+        plan: AgentTeamPlan,
+        actionId: string,
+        metadata: AgentCommandMetadata,
+    ): Promise<AgentTeamApplyResponse> {
+        const response = await api.post<AgentTeamApplyResponse>(
+            '/agent/team-setup/connection/apply',
+            { ...connection, plan_digest: plan.plan_digest, confirmed_action_id: actionId },
             { headers: commandHeaders(metadata) },
         );
         return response.data;

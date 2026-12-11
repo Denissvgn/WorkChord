@@ -1271,6 +1271,75 @@
         "type": "object",
         "x-secret-free": true
       },
+      "AgentTeamConnectApplyRequest": {
+        "additionalProperties": false,
+        "description": "Confirm the one action returned by Connect.",
+        "properties": {
+          "confirmed_action_id": {
+            "maxLength": 128,
+            "pattern": "^[a-z0-9](?:[a-z0-9._:-]{0,126}[a-z0-9])?$",
+            "title": "Confirmed Action Id",
+            "type": "string"
+          },
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "member": {
+            "$ref": "#/components/schemas/AgentTeamMemberSpec"
+          },
+          "plan_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Digest",
+            "type": "string"
+          },
+          "topology_key": {
+            "maxLength": 100,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topology_key",
+          "expected_topology_revision",
+          "member",
+          "plan_digest",
+          "confirmed_action_id"
+        ],
+        "title": "AgentTeamConnectApplyRequest",
+        "type": "object",
+        "x-secret-free": true
+      },
+      "AgentTeamConnectPlanRequest": {
+        "additionalProperties": false,
+        "description": "Review one connection against the saved topology.",
+        "properties": {
+          "expected_topology_revision": {
+            "minimum": 0.0,
+            "title": "Expected Topology Revision",
+            "type": "integer"
+          },
+          "member": {
+            "$ref": "#/components/schemas/AgentTeamMemberSpec"
+          },
+          "topology_key": {
+            "maxLength": 100,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$",
+            "title": "Topology Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topology_key",
+          "expected_topology_revision",
+          "member"
+        ],
+        "title": "AgentTeamConnectPlanRequest",
+        "type": "object",
+        "x-secret-free": true
+      },
       "AgentTeamManifestRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1342,7 +1411,6 @@
               "$ref": "#/components/schemas/AgentTeamMemberSpec"
             },
             "maxItems": 127,
-            "minItems": 1,
             "title": "Workers",
             "type": "array"
           }
@@ -8166,6 +8234,185 @@
           }
         },
         "summary": "Apply Agent Team Reconciliation",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/connection/apply": {
+      "post": {
+        "description": "Apply the one reviewed connection.",
+        "operationId": "apply_agent_team_connection_api_agent_team_setup_connection_apply_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamConnectApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamApplyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Agent Team Connection",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
+    "/api/agent/team-setup/connection/plan": {
+      "post": {
+        "description": "Review the connection of one agent against the saved topology.",
+        "operationId": "plan_agent_team_connection_api_agent_team_setup_connection_plan_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentTeamConnectPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentTeamReconciliationPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Agent Team Connection",
         "tags": [
           "Agent"
         ]

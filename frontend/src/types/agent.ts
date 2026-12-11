@@ -901,6 +901,12 @@ export interface AgentTeamMemberSpec {
     declared_tool_tags?: Record<string, string[]>;
 }
 
+export interface AgentTeamConnectRequest {
+    topology_key: string;
+    expected_topology_revision: number;
+    member: AgentTeamMemberSpec;
+}
+
 export interface AgentTeamSetupTarget {
     topology_key: string;
     topology_revision: number;
