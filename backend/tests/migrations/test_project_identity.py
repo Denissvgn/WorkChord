@@ -85,7 +85,11 @@ def database_rows(engine):
 
 # Columns later revisions add, with the value every retained row receives.
 LATER_COLUMNS = {
-    "agent_actors": {"directory_archived_revision": None},
+    "agent_actors": {
+        "directory_archived_revision": None,
+        "supplier_account_assignment_source": None,
+        "supplier_account_assigned_at": None,
+    },
     "agent_model_bindings": {"archived_at": None},
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]", "archived_at": None},
@@ -307,6 +311,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # and links each agent actor to the account it draws on.
         actor_catalog = after_catalog["agent_actors"]
         assert actor_catalog["columns"].pop("directory_archived_revision")["nullable"] is True
+        assert actor_catalog["columns"].pop("supplier_account_assignment_source")["nullable"] is True
+        assert actor_catalog["columns"].pop("supplier_account_assigned_at")["nullable"] is True
         assert actor_catalog["columns"].pop("supplier_account_id") == {"type": {"family": "integer"}, "nullable": True}
         assert actor_catalog["columns"].pop("supplier_account_opt_out") == {"type": {"family": "boolean"}, "nullable": False}
         assert actor_catalog["columns"].pop("session_limited_until")["nullable"] is True

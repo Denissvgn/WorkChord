@@ -16,6 +16,7 @@ import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import type { SupplierAccountKind } from '../../types/supplierQuota';
 import { QuotaAccountPanel } from './QuotaAccountPanel';
+import { TeamRecordLink } from './TeamRecordLink';
 import { QUOTA_POLL_MS, parseAmount } from './quotaAdminModel';
 
 interface CreateForm {
@@ -92,7 +93,10 @@ export const QuotaAdministration = ({ accountId, actorId }: { accountId?: number
     const visible = all.filter(account => targeted
         ? (accountId === undefined || account.id === accountId) && (actorId === undefined || account.actors.some(actor => actor.id === actorId))
         : showDisabled || account.state === 'active');
-    if (targeted && !visible.length) return <p role="status">{t('teamPage.quotaUnavailable')}</p>;
+    if (targeted && !visible.length) return <div className="space-y-2 text-sm">
+        <p role="status">{t('teamPage.quotaUnavailable')}</p>
+        <TeamRecordLink target={{ tab: 'quotas' }}>{t('quotaAdmin.binding.openQuotas')}</TeamRecordLink>
+    </div>;
     const hiddenCount = all.length - all.filter(account => account.state === 'active').length;
     const set = (patch: Partial<CreateForm>) => setForm(current => ({ ...current, ...patch }));
     const submit = (event: FormEvent) => {
@@ -121,7 +125,7 @@ export const QuotaAdministration = ({ accountId, actorId }: { accountId?: number
                             key={`${account.id}-${actorId ?? 'all'}`}
                             actorId={actorId}
                             account={account}
-                            others={all.filter(other => other.id !== account.id && other.state === 'active')}
+                            accounts={all}
                             canEdit={canEdit}
                             now={accounts.dataUpdatedAt}
                         />

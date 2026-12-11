@@ -41,6 +41,14 @@ export const supplierQuotaService = {
     observe: async (accountId: number, data: SupplierObservationCreate) => (
         await api.post<SupplierAccount>(`${base(accountId)}/observations`, data)
     ).data,
+    linkActor: async (accountId: number, actorId: number, expectedAccountId: number | null, revision: number) => (
+        await api.put<SupplierAccount>(`${base(accountId)}/actors/${actorId}`, {
+            expected_account_id: expectedAccountId, expected_revision: revision,
+        })
+    ).data,
+    unlinkActor: async (accountId: number, actorId: number, revision: number) => (
+        await api.delete<SupplierAccount>(`${base(accountId)}/actors/${actorId}`, { params: { expected_revision: revision } })
+    ).data,
     setAllocation: async (accountId: number, actorId: number, amount: number, expectedRevision?: number, reason?: string) => (
         await api.put<SupplierAccount>(`${base(accountId)}/allocations/${actorId}`, {
             amount, ...(expectedRevision ? { expected_revision: expectedRevision } : {}), ...(reason ? { reason } : {}),

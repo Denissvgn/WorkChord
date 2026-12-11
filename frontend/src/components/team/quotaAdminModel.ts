@@ -1,8 +1,20 @@
+import type { QueryClient } from '@tanstack/react-query';
 import type { QuotaDecimal } from '../../types/quota';
 import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
 
 /** How often the account list is read again while the page is visible. */
 export const QUOTA_POLL_MS = 30_000;
+
+export const supplierAccountLabel = (account: SupplierAccount) => (
+    [`${account.name} (#${account.id})`, account.provider, account.harness].filter(Boolean).join(' · ')
+);
+
+export async function invalidateSupplierAssignments(queryClient: QueryClient) {
+    await Promise.all([
+        ['supplier-accounts'], ['supplier-resolution'], ['supplier-ledger'], ['supplier-capacity'],
+        ['agent-model-catalog'], ['agent-model-bindings'], ['agent-actor-roster'], ['capacity'],
+    ].map(key => queryClient.invalidateQueries({ queryKey: key })));
+}
 
 export const toNumber = (value: QuotaDecimal | null | undefined): number | null => {
     if (value === null || value === undefined || value === '') return null;

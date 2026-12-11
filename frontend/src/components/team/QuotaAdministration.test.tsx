@@ -4,6 +4,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import { adminIdentity, confirmedLocalIdentity, localIdentity, memberIdentity } from '../../test/identityFixtures';
 import { changeAppLanguage } from '../../i18n/i18n';
 import type { SupplierAccount, SupplierCapacityRead } from '../../types/supplierQuota';
+import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { QuotaAdministration } from './QuotaAdministration';
 import { checkAllocations } from './quotaAdminModel';
 
@@ -14,12 +15,16 @@ const service = vi.hoisted(() => ({
     merge: vi.fn(),
     setMonthLimit: vi.fn(),
     observe: vi.fn(),
+    linkActor: vi.fn(),
+    unlinkActor: vi.fn(),
     setAllocation: vi.fn(),
     ledger: vi.fn(),
     capacity: vi.fn(),
     setModelWeight: vi.fn(),
 }));
 vi.mock('../../services/supplierQuotaService', () => ({ supplierQuotaService: service }));
+const roster = vi.hoisted(() => vi.fn());
+vi.mock('../../services/agentService', () => ({ agentService: { getActorRoster: roster } }));
 
 const NOW = '2026-12-06T10:00:00Z';
 
@@ -81,6 +86,7 @@ describe('QuotaAdministration', () => {
     beforeEach(async () => {
         await changeAppLanguage('en');
         Object.values(service).forEach(mock => mock.mockReset());
+        roster.mockReset();
         service.list.mockResolvedValue([subscription(), api()]);
         service.capacity.mockResolvedValue(capacity());
         service.ledger.mockResolvedValue({ items: [], has_more: false, next_before_id: null, limit: 25 });
@@ -135,6 +141,66 @@ describe('QuotaAdministration', () => {
         renderWithProviders(<QuotaAdministration accountId={1} actorId={12} />, { identity: confirmedLocalIdentity() });
         expect(await screen.findByText('No accessible supplier account matches this selection.')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Set share' })).not.toBeInTheDocument();
+    });
+
+    it('links the chosen actor between accounts with the same provider and harness', async () => {
+        const [worker] = subscription().actors;
+        const other = { ...worker, id: 8, name: 'writer-two' };
+        const work = subscription({ name: 'Work', actors: [] });
+        const personal = subscription({ id: 3, name: 'Personal', key: 'personal', actors: [other] });
+        roster.mockResolvedValue([worker, other]);
+        service.list.mockResolvedValue([work, personal]);
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Link agent' }));
+        const dialog = screen.getByRole('dialog');
+        const picker = await within(dialog).findByRole('combobox', { name: 'Agent' });
+        expect(within(picker).getByRole('option', { name: /Worker \(worker\).*Unassigned/ })).toBeVisible();
+        expect(within(picker).getByRole('option', { name: /Worker \(writer-two\).*Personal/ })).toBeVisible();
+        await user.selectOptions(picker, String(other.id));
+        expect(within(dialog).getByText('Move Worker (writer-two) from Personal to Work.')).toBeVisible();
+        const updated = { ...work, actors: [{ ...other, assignment_source: 'admin' as const }] };
+        service.linkActor.mockResolvedValue(updated);
+        service.list.mockResolvedValue([updated, { ...personal, actors: [] }]);
+        await user.click(within(dialog).getByRole('button', { name: 'Move agent' }));
+        expect(service.linkActor).toHaveBeenCalledWith(work.id, other.id, personal.id, work.revision);
+        expect(await within(account).findByText('Assigned by admin')).toBeVisible();
+        expect(within(screen.getByTestId('quota-account-3')).queryByRole('link', { name: /writer-two/ })).not.toBeInTheDocument();
+    });
+
+    it('warns an admin that unlinking an API agent removes its allocation', async () => {
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-2');
+        const actor = within(account).getByRole('link', { name: /Alpha/ }).closest('li')!;
+        await user.click(within(actor).getByRole('button', { name: 'Unlink' }));
+        const dialog = screen.getByRole('dialog');
+        expect(within(dialog).getByText(/removes the agent’s API allocation/)).toBeVisible();
+        service.unlinkActor.mockResolvedValue(api());
+        await user.click(within(dialog).getByRole('button', { name: 'Unlink agent' }));
+        expect(service.unlinkActor).toHaveBeenCalledWith(2, 11, 9);
+    });
+
+    it('saves a Connect assignment by actor ID and retries that save on its own', async () => {
+        const work = subscription({ name: 'Work', actors: [] });
+        const personal = subscription({ id: 3, name: 'Personal', key: 'personal', actors: [] });
+        service.list.mockResolvedValue([work, personal]);
+        service.linkActor.mockRejectedValueOnce(new Error('Unavailable'));
+        const { user } = renderWithProviders(<ConnectSupplierAccount actorId={7} provider="Anthropic" />, { identity: confirmedLocalIdentity() });
+        const picker = await screen.findByRole('combobox', { name: 'Supplier account' });
+        expect(picker).toHaveDisplayValue('Assign later');
+        const save = screen.getByRole('button', { name: 'Assign supplier account' });
+        expect(save).toBeDisabled();
+        await user.selectOptions(picker, String(personal.id));
+        await user.click(save);
+        expect(await screen.findByRole('alert')).toHaveTextContent('The supplier account assignment could not be saved.');
+        expect(service.linkActor).toHaveBeenNthCalledWith(1, personal.id, 7, null, personal.revision);
+        const assigned = { ...personal, actors: [{ ...subscription().actors[0], assignment_source: 'admin' as const }] };
+        service.linkActor.mockResolvedValue(assigned);
+        service.list.mockResolvedValue([work, assigned]);
+        await user.click(save);
+        expect(service.linkActor).toHaveBeenNthCalledWith(2, personal.id, 7, null, personal.revision);
+        expect(await screen.findByRole('link', { name: 'Personal' })).toHaveAttribute('href', '/team?tab=quotas&accountId=3');
+        expect(screen.getByText(/Assigned by admin/)).toBeVisible();
     });
 
     it('lets an admin create an API account', async () => {
@@ -252,6 +318,7 @@ describe('QuotaAdministration', () => {
         expect(screen.getByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'quotas');
         expect(screen.queryByRole('button', { name: 'Add supplier account' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Rename' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Link agent' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Enter an observed quota' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Show ledger' })).not.toBeInTheDocument();
         expect(within(account).queryByLabelText(/^Share of/)).not.toBeInTheDocument();
