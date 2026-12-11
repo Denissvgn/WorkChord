@@ -1,6 +1,6 @@
 # LinkProfileError
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:514`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:557`
 **Kind:** Class
 **Bases:** `Error`
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

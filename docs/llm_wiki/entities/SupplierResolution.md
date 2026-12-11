@@ -1,6 +1,6 @@
 # SupplierResolution
 
-**Location:** `backend/app/schemas/supplier_quota.py:320`
+**Location:** `backend/app/schemas/supplier_quota.py:328`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

@@ -101,4 +101,4 @@ flowchart LR
 | `maintenance` | import | [models_maintenance](../modules/models_maintenance.md) | — |
 | `model_card` | import | [models_model_card](../modules/models_model_card.md) | — |
 
-> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

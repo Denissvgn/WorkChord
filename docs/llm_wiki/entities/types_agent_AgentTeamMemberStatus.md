@@ -1,6 +1,6 @@
 # AgentTeamMemberStatus
 
-**Location:** `frontend/src/types/agent.ts:1074`
+**Location:** `frontend/src/types/agent.ts:1135`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -22,6 +22,7 @@ _Auto-generated from `AgentTeamMemberStatus` in `frontend/src/types/agent.ts`._
 | `configured` | `boolean` | Yes | — | — |
 | `lifecycle_state` | `AgentTeamLifecycle` | Yes | — | — |
 | `enabled` | `boolean` | Yes | — | — |
+| `directory_archived` | `boolean` | No | — | — |
 | `profile_key` | `string` | Yes | — | — |
 | `profile_revision` | `string \| null` | Yes | — | — |
 | `binding_revisions` | `Record<string, number>` | Yes | — | — |
@@ -43,6 +44,8 @@ _Auto-generated from `AgentTeamMemberStatus` in `frontend/src/types/agent.ts`._
 | `declared_tool_tags` | `Record<string, string[]>` | No | — | — |
 | `unverified_tool_tags` | `Record<string, string[]>` | No | — | — |
 | `tool_capability_next_action` | `string \| null` | No | — | — |
+| `primary_pm` | `boolean` | No | — | — |
+| `pm_harness_sessions_required` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -62,10 +65,10 @@ flowchart LR
     n6["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
     n7["frontend/src/components/team/TeamProfileManager.test.tsx"]
     n8["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n9["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["frontend/src/pages/TeamPage.test.tsx"]
+    n9["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -90,7 +93,7 @@ flowchart LR
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
     click n11 "../modules/connectAgent.md"
-    click n12 "../modules/TeamPage.test.md"
+    click n12 "../modules/connectAgent.md"
 ```
 
 ### Summary
@@ -111,7 +114,9 @@ flowchart LR
 | `IdentityChangeRemedy.test` | import | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
+| `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `handoffModels` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `isConnected` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `memberConnection` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

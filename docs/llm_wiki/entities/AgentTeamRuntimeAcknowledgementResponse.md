@@ -1,6 +1,6 @@
 # AgentTeamRuntimeAcknowledgementResponse
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1063`
+**Location:** `backend/app/schemas/agent_team_setup.py:1190`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

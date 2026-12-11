@@ -1,6 +1,6 @@
 # AgentTeamTopologyMember
 
-**Location:** `backend/app/models/agent.py:406`
+**Location:** `backend/app/models/agent.py:442`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -66,16 +66,16 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/cli/demo_workspace.py"]
     n3["backend/app/models/__init__.py"]
-    n4["backend/app/services/agent_dispatchability.py"]
-    n5["backend/app/services/agent_service.py"]
-    n6["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
-    n13["stored_privileged_confirmations (backend/app/services/agent_team_setup_service.py)"]
+    n4["backend/app/services/agent_deletion.py"]
+    n5["backend/app/services/agent_dispatchability.py"]
+    n6["backend/app/services/agent_service.py"]
+    n7["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._archive_removal_acknowledgement (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._connection_manifest (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._disable_member (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -93,9 +93,9 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/demo_workspace.md"
     click n3 "../modules/models___init__.md"
-    click n4 "../modules/agent_dispatchability.md"
-    click n5 "../modules/agent_service.md"
-    click n6 "../modules/agent_team_setup_service.md"
+    click n4 "../modules/agent_deletion.md"
+    click n5 "../modules/agent_dispatchability.md"
+    click n6 "../modules/agent_service.md"
     click n7 "../modules/agent_team_setup_service.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
@@ -123,15 +123,15 @@ flowchart LR
 |---|---|---|---:|
 | `demo_workspace` | import | [demo_workspace](../modules/demo_workspace.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_deletion` | import | [agent_deletion](../modules/agent_deletion.md) | — |
 | `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 | `_member_contract_outdated` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
+| `AgentTeamSetupService._archive_removal_acknowledgement` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._connection_manifest` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._count_ack_attempt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._disable_member` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._member_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._runtime_identity_status` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._set_member_contract` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `stored_privileged_confirmations` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

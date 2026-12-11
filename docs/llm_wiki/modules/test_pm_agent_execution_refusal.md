@@ -37,7 +37,6 @@ flowchart LR
     n7["backend/tests/test_pm_agent_execution_refusal.py"]
     n3 --> n1
     n3 --> n2
-    n3 --> n4
     n4 --> n1
     n4 --> n2
     n4 --> n3

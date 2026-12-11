@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_my_reviews` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 33 more
 
 **Complete modules touched:**
 
@@ -28,6 +28,8 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
@@ -63,20 +65,20 @@ sequenceDiagram
     participant p12 as _authenticate_agent_key
     participant p13 as _require_scope_requirement
     participant p14 as IdentityService.actor_context
-    participant p15 as AgentWorkService._work_item
-    participant p16 as AgentWorkService._paginate_single_collection
-    participant p17 as AgentWorkService._read_actor_queue_revision
-    participant p18 as with_next_step
-    participant p19 as require_scope
-    participant p20 as AgentWorkService._decode_page_cursor
-    participant p21 as AgentService.authenticate
-    participant p22 as require_quota_report_scope
-    participant p23 as AgentWorkService.assignment_response
-    participant p24 as window_authority_matches
-    participant p25 as require_identity_writes
-    participant p26 as process_reactivation_checks
-    participant p27 as AgentWorkService._validate_assignment_actor
-    participant p28 as AgentWorkService._is_model_aware_assignment
+    participant p15 as begin_pm_command
+    participant p16 as AgentWorkService._work_item
+    participant p17 as observe_pm_harness
+    participant p18 as AgentWorkService._paginate_single_collection
+    participant p19 as AgentWorkService._read_actor_queue_revision
+    participant p20 as with_next_step
+    participant p21 as require_scope
+    participant p22 as lock_planning
+    participant p23 as AgentWorkService._decode_page_cursor
+    participant p24 as AgentService.authenticate
+    participant p25 as require_quota_report_scope
+    participant p26 as lock_pm_team
+    participant p27 as AgentWorkService.assignment_response
+    participant p28 as window_authority_matches
     participant p29 as ToolError
     participant p30 as result.model_dump
     p0->>p1: _tool_call
@@ -93,27 +95,27 @@ sequenceDiagram
     p5->>p12: _authenticate_agent_key
     p5->>p13: _require_scope_requirement
     p5->>p14: IdentityService.actor_context
-    p4->>p15: AgentWorkService._work_item
-    p4->>p16: AgentWorkService._paginate_single_collection
-    p4->>p17: AgentWorkService._read_actor_queue_revision
-    p9->>p18: with_next_step
-    p13->>p19: require_scope
-    p16->>p20: AgentWorkService._decode_page_cursor
-    p12->>p21: AgentService.authenticate
-    p13->>p22: require_quota_report_scope
-    p15->>p23: AgentWorkService.assignment_response
-    p15->>p24: window_authority_matches
-    p14->>p25: require_identity_writes
-    p11->>p26: process_reactivation_checks
-    p15->>p27: AgentWorkService._validate_assignment_actor
-    p15->>p28: AgentWorkService._is_model_aware_assignment
+    p5->>p15: begin_pm_command
+    p4->>p16: AgentWorkService._work_item
+    p5->>p17: observe_pm_harness
+    p4->>p18: AgentWorkService._paginate_single_collection
+    p4->>p19: AgentWorkService._read_actor_queue_revision
+    p9->>p20: with_next_step
+    p13->>p21: require_scope
+    p15->>p22: lock_planning
+    p18->>p23: AgentWorkService._decode_page_cursor
+    p12->>p24: AgentService.authenticate
+    p13->>p25: require_quota_report_scope
+    p15->>p26: lock_pm_team
+    p16->>p27: AgentWorkService.assignment_response
+    p16->>p28: window_authority_matches
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: result.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 769 interactions; 739 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 896 interactions; 866 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 192 (191 omitted); unresolved 1 of 353 (352 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 411 (410 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,11 +125,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 231 groups; 223 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 279 groups; 271 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -140,9 +142,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 225; effect analysis evaluated: 169, partial: 7, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 276; effect analysis evaluated: 205, partial: 7, unavailable: 64. Counts include steps omitted from the displayed trace.
 
-Collector observations for 176 source steps with known totals: observed: 1009, emitted: 943, omitted: 66. Unavailable totals are excluded.
+Collector observations for 212 source steps with known totals: observed: 1164, emitted: 1096, omitted: 68. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -217,8 +219,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_my_reviews | _tool_call | 1150 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| agent_get_my_reviews | _tool_call | 1162 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

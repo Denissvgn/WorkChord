@@ -34,11 +34,11 @@ flowchart LR
     n3["_process_import (backend/app/routers/export.py)"]
     n4["backend/app/routers/iterations.py"]
     n5["backend/app/services/accepted_prerequisites.py"]
-    n6["backend/app/services/agent_service.py"]
-    n7["backend/app/services/backlog_snapshot_service.py"]
-    n8["DeliveryDependencyService.add (backend/app/services/delivery_dependency_service.py)"]
-    n9["DeliveryDependencyService.projection (backend/app/services/delivery_dependency_service.py)"]
-    n10["backend/app/services/import_review_service.py"]
+    n6["backend/app/services/backlog_snapshot_service.py"]
+    n7["DeliveryDependencyService.add (backend/app/services/delivery_dependency_service.py)"]
+    n8["DeliveryDependencyService.projection (backend/app/services/delivery_dependency_service.py)"]
+    n9["backend/app/services/import_review_service.py"]
+    n10["backend/app/services/pipeline_read_service.py"]
     n11["backend/app/services/project_service.py"]
     n12["backend/app/services/snapshot_service.py"]
     n13["backend/app/services/task_approval_service.py"]
@@ -61,11 +61,11 @@ flowchart LR
     click n3 "../modules/export.md"
     click n4 "../modules/iterations.md"
     click n5 "../modules/accepted_prerequisites.md"
-    click n6 "../modules/agent_service.md"
-    click n7 "../modules/backlog_snapshot_service.md"
+    click n6 "../modules/backlog_snapshot_service.md"
+    click n7 "../modules/delivery_dependency_service.md"
     click n8 "../modules/delivery_dependency_service.md"
-    click n9 "../modules/delivery_dependency_service.md"
-    click n10 "../modules/import_review_service.md"
+    click n9 "../modules/import_review_service.md"
+    click n10 "../modules/pipeline_read_service.md"
     click n11 "../modules/project_service.md"
     click n12 "../modules/snapshot_service.md"
     click n13 "../modules/task_approval_service.md"
@@ -91,11 +91,11 @@ flowchart LR
 | `_process_import` | call | [export](../modules/export.md) | 1 |
 | `iterations` | import | [iterations](../modules/iterations.md) | — |
 | `accepted_prerequisites` | import | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
-| `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 | `backlog_snapshot_service` | import | [backlog_snapshot_service](../modules/backlog_snapshot_service.md) | — |
 | `DeliveryDependencyService.add` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
 | `DeliveryDependencyService.projection` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
 | `import_review_service` | import | [import_review_service](../modules/import_review_service.md) | — |
+| `pipeline_read_service` | import | [pipeline_read_service](../modules/pipeline_read_service.md) | — |
 | `project_service` | import | [project_service](../modules/project_service.md) | — |
 | `snapshot_service` | import | [snapshot_service](../modules/snapshot_service.md) | — |
 | `task_approval_service` | import | [task_approval_service](../modules/task_approval_service.md) | — |

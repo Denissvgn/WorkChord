@@ -23,6 +23,7 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/Select` | `Select` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./directoryModel` | `actorName` | — | compiler-dependent |
 | `./modelCardsModel` | `CardAgent`, `ModelCardFilters` | Specifier | compiler-dependent |
 | `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -67,16 +68,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 33 | — | The model and agent a person picked in the view. |
+| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 34 | — | The model and agent a person picked in the view. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `ModelCardsView` | <pre><code>&#40;&#123; initialDomain &#61; &#39;&#39;&#44; onChoose &#125;&#58; &#123;&#10;    initialDomain&#63;&#58; string&#59;&#10;    onChoose&#63;&#58; &#40;choice&#58; ModelCardChoice&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Model cards for people choosing a model: filters, a side-by-side comparison and, for each card, the |
+| `ModelCardsView` | <pre><code>&#40;&#123; initialDomain &#61; &#39;&#39;&#44; onChoose&#44; cardKey &#125;&#58; &#123;&#10;    cardKey&#63;&#58; string &#124; null&#59;&#10;    initialDomain&#63;&#58; string&#59;&#10;    onChoose&#63;&#58; &#40;choice&#58; ModelCardChoice&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Model cards for people choosing a model: filters, a side-by-side comparison and, for each card, the |

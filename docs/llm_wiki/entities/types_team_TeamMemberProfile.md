@@ -46,11 +46,11 @@ flowchart LR
     n5["frontend/src/components/team/directoryModel.test.ts"]
     n6["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
     n7["frontend/src/components/team/ProfileMergeDialog.test.tsx"]
-    n8["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n9["frontend/src/components/team/TeamProfileManager.tsx"]
-    n10["frontend/src/pages/PlanPage.test.tsx"]
-    n11["frontend/src/pages/TeamPage.test.tsx"]
-    n12["frontend/src/pages/TeamPage.transport.test.tsx"]
+    n8["ProfileSetupKey (frontend/src/components/team/ProfileSetupKey.tsx)"]
+    n9["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n10["frontend/src/components/team/TeamProfileManager.tsx"]
+    n11["frontend/src/pages/PlanPage.test.tsx"]
+    n12["frontend/src/pages/TeamPage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,11 +71,11 @@ flowchart LR
     click n5 "../modules/directoryModel.test.md"
     click n6 "../modules/directoryModel.md"
     click n7 "../modules/ProfileMergeDialog.test.md"
-    click n8 "../modules/TeamProfileManager.test.md"
-    click n9 "../modules/TeamProfileManager.md"
-    click n10 "../modules/PlanPage.test.md"
-    click n11 "../modules/TeamPage.test.md"
-    click n12 "../modules/TeamPage.transport.test.md"
+    click n8 "../modules/ProfileSetupKey.md"
+    click n9 "../modules/TeamProfileManager.test.md"
+    click n10 "../modules/TeamProfileManager.md"
+    click n11 "../modules/PlanPage.test.md"
+    click n12 "../modules/TeamPage.test.md"
 ```
 
 ### Summary
@@ -95,10 +95,10 @@ flowchart LR
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `ProfileMergeDialog.test` | import | [ProfileMergeDialog.test](../modules/ProfileMergeDialog.test.md) | — |
+| `ProfileSetupKey` | type_reference | [ProfileSetupKey](../modules/ProfileSetupKey.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
 | `PlanPage.test` | import | [PlanPage.test](../modules/PlanPage.test.md) | — |
 | `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |
-| `TeamPage.transport.test` | import | [TeamPage.transport.test](../modules/TeamPage.transport.test.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

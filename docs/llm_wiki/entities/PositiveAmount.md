@@ -1,6 +1,6 @@
 # PositiveAmount
 
-**Location:** `backend/app/schemas/supplier_quota.py:13`
+**Location:** `backend/app/schemas/supplier_quota.py:15`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

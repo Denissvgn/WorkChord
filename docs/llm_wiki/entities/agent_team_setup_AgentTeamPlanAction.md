@@ -1,6 +1,6 @@
 # AgentTeamPlanAction
 
-**Location:** `backend/app/schemas/agent_team_setup.py:610`
+**Location:** `backend/app/schemas/agent_team_setup.py:618`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -22,7 +22,7 @@ One stable, redacted reconciliation decision.
 | `action_id` | `str` | `action_id` | Yes | No | — | max_length=128; pattern=unknown (ACTION_ID_PATTERN) | — | — |
 | `action_digest` | `str` | `action_digest` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 | `reconciliation_class` | `AgentTeamReconciliationClass` | `reconciliation_class` | Yes | No | — | — | — | — |
-| `operation` | `Literal['create_member', 'adopt_member', 'update_member', 'no_change', 'disable_member', 'replace_member', 'blocked', 'unmanaged', 'keep_extra_scopes', 'revoke_extra_scopes']` | `operation` | Yes | No | — | — | — | — |
+| `operation` | `Literal['create_member', 'adopt_member', 'update_member', 'no_change', 'disable_member', 'replace_member', 'blocked', 'unmanaged', 'keep_extra_scopes', 'revoke_extra_scopes', 'update_team_settings']` | `operation` | Yes | No | — | — | — | — |
 | `actor_key` | `str` | `actor_key` | Yes | No | — | pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 | `target_actor_id` | `int \| None` | `target_actor_id` | No | Yes | `None` | ge=1 | — | — |
 | `expected_object_revision` | `int \| None` | `expected_object_revision` | No | Yes | `None` | ge=1 | — | — |
@@ -49,14 +49,15 @@ flowchart LR
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["_build_action (backend/app/schemas/agent_team_setup.py)"]
     n3["AgentTeamPlanAction.validate_redacted_action (backend/app/schemas/agent_team_setup.py)"]
-    n4["AgentTeamSetupService._action_with (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
+    n4["build_agent_team_create_action (backend/app/schemas/agent_team_setup.py)"]
+    n5["AgentTeamSetupService._action_with (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,11 +69,12 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup.md"
     click n3 "../modules/agent_team_setup.md"
-    click n4 "../modules/agent_team_setup_service.md"
+    click n4 "../modules/agent_team_setup.md"
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/agent_team_setup_service.md"
@@ -80,6 +82,7 @@ flowchart LR
     click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
+    click n12 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -101,6 +104,7 @@ flowchart LR
 | `_build_action` | call | [agent_team_setup](../modules/agent_team_setup.md) | 1 |
 | `_build_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamPlanAction.validate_redacted_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
+| `build_agent_team_create_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamSetupService._action_with` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_disable` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -109,3 +113,5 @@ flowchart LR
 | `AgentTeamSetupService._apply_replace_recovery` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

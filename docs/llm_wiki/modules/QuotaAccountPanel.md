@@ -20,6 +20,7 @@ _Auto-generated from `frontend/src/components/team/QuotaAccountPanel.tsx`._
 | `../common/Select` | `Select` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `../ui/Pill` | `Pill` | — | compiler-dependent |
+| `./QuotaAccountAgents` | `QuotaAccountAgents` | — | compiler-dependent |
 | `./QuotaCostLimits` | `QuotaCostLimits` | — | compiler-dependent |
 | `./QuotaLedger` | `QuotaLedger` | — | compiler-dependent |
 | `./QuotaModelWeights` | `QuotaModelWeights` | — | compiler-dependent |
@@ -56,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (14) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -64,16 +65,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Dialog](../entities/QuotaAccountPanel_Dialog.md) | Type alias | 19 | `'rename' \| 'merge' \| 'observe' \| null` | — |
+| [Dialog](../entities/QuotaAccountPanel_Dialog.md) | Type alias | 20 | `'rename' \| 'merge' \| 'observe' \| null` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `QuotaAccountPanel` | <pre><code>&#40;&#123;&#10;    account&#44; others&#44; canEdit&#44; now&#44;&#10;&#125;&#58; &#123;&#10;    account&#58; SupplierAccount&#59;&#10;    &#47;&#42;&#42; The other active accounts&#44; the sources a merge can take agents from&#46; &#42;&#47;&#10;    others&#58; SupplierAccount&#91;&#93;&#59;&#10;    canEdit&#58; boolean&#59;&#10;    now&#58; number&#59;&#10;&#125;&#41;</code></pre> | — | One supplier account: its windows, holds, agents, limits, model weights and ledger, with the admin commands when the person may use them. |
+| `QuotaAccountPanel` | <pre><code>&#40;&#123;&#10;    account&#44; accounts&#44; canEdit&#44; now&#44; actorId&#44;&#10;&#125;&#58; &#123;&#10;    actorId&#63;&#58; number&#59;&#10;    account&#58; SupplierAccount&#59;&#10;    accounts&#58; SupplierAccount&#91;&#93;&#59;&#10;    canEdit&#58; boolean&#59;&#10;    now&#58; number&#59;&#10;&#125;&#41;</code></pre> | — | One supplier account: its windows, holds, agents, limits, model weights and ledger, with the admin commands when the person may use them. |

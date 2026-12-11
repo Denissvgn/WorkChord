@@ -1,6 +1,6 @@
 # TeamMemberProfileMerge
 
-**Location:** `backend/app/schemas/team.py:358`
+**Location:** `backend/app/schemas/team.py:409`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

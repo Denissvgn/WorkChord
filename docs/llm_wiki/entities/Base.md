@@ -141,4 +141,4 @@ flowchart LR
 | `discussion` | import | [models_discussion](../modules/models_discussion.md) | — |
 | `execution_usage` | import | [models_execution_usage](../modules/models_execution_usage.md) | — |
 
-> References: showing 12 of 59 logical references; 47 omitted by the 12-row generated summary limit.
+> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.

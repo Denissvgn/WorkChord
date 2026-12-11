@@ -1,6 +1,6 @@
 # AgentTeamReconciliationClass
 
-**Location:** `frontend/src/types/agent.ts:927`
+**Location:** `frontend/src/types/agent.ts:988`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

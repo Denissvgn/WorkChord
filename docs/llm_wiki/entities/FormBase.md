@@ -1,6 +1,6 @@
 # FormBase
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:116`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:122`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

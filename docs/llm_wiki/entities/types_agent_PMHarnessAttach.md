@@ -1,0 +1,52 @@
+# PMHarnessAttach
+
+**Location:** `frontend/src/types/agent.ts:1171`
+**Kind:** Interface
+**Bases:** —
+**Module:** [types_agent](../modules/types_agent.md)
+
+## Description
+
+_Auto-generated from `PMHarnessAttach` in `frontend/src/types/agent.ts`._
+
+## Attributes
+
+| Name | Type | Required | Default | Description |
+|------|------|----------|---------|-------------|
+| `label` | `string` | Yes | — | — |
+| `kind` | `string` | Yes | — | — |
+| `runtime_ref` | `string` | Yes | — | — |
+| `model_binding_key` | `string` | Yes | — | — |
+| `supplier_account_id` | `number \| null` | Yes | — | — |
+
+## Methods
+
+*No declared methods.*
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["PMHarnessAttach (frontend/src/types/agent.ts)"]
+    n1["frontend/src/components/team/PMHarnessPanel.tsx"]
+    n2["frontend/src/services/agentService.ts"]
+    n1 --> n0
+    n2 --> n0
+    click n0 "../modules/types_agent.md"
+    click n1 "../modules/PMHarnessPanel.md"
+    click n2 "../modules/agentService.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [types_agent](../modules/types_agent.md) | 0 | `kind`, `label`, `model_binding_key`, `runtime_ref`, `supplier_account_id` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `PMHarnessPanel` | import | [PMHarnessPanel](../modules/PMHarnessPanel.md) | — |
+| `agentService` | import | [agentService](../modules/agentService.md) | — |

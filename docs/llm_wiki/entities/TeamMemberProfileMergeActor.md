@@ -1,6 +1,6 @@
 # TeamMemberProfileMergeActor
 
-**Location:** `backend/app/schemas/team.py:310`
+**Location:** `backend/app/schemas/team.py:361`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

@@ -178,15 +178,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| link_profile | require_workspace_admin_authority | 539 | `require_workspace_admin_authority(db.info.get(...))` |
+| link_profile | require_workspace_admin_authority | 547 | `require_workspace_admin_authority(db.info.get(...))` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| link_profile | db.info.get (backend/app/routers/identity.py:link_profile) | 539 | `db.info.get('authority')` |
-| link_profile | require_identity_writes | 540 | `require_identity_writes(data not statically known)` |
+| link_profile | db.info.get (backend/app/routers/identity.py:link_profile) | 547 | `db.info.get('authority')` |
+| link_profile | require_identity_writes | 548 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
@@ -194,14 +194,14 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `link_profile` | 555 |
-| mutation | `db.add` | `link_profile` | 557 |
+| mutation | `db.add` | `link_profile` | 563 |
+| mutation | `db.add` | `link_profile` | 565 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `link_profile` | `db.info.get` | 539 |
+| unresolved_call | `link_profile` | `db.info.get` | 547 |
 | step_limit | `link_profile` | `first 12 steps` | 0 |
 
 ## Behavior

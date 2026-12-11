@@ -49,7 +49,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReviewRefused](../entities/ReviewRefused.md) | 425 | `ValueError` | A review or acceptance refused for one specific cause. |
+| [ReviewRefused](../entities/ReviewRefused.md) | 432 | `ValueError` | A review or acceptance refused for one specific cause. |
 
 ## Functions
 

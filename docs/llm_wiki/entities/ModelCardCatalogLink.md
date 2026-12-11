@@ -34,10 +34,11 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["backend/app/services/agent_model_catalog_service.py"]
     n4["ModelCardService._apply_links (backend/app/services/model_card_service.py)"]
-    n5["backend/app/services/supplier_run_service.py"]
-    n6["backend/tests/test_model_cards.py"]
-    n7["store (backend/tests/test_projectless_agent_writes.py)"]
-    n8["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
+    n5["backend/app/services/model_catalog_cleanup.py"]
+    n6["backend/app/services/supplier_run_service.py"]
+    n7["backend/tests/test_model_cards.py"]
+    n8["store (backend/tests/test_projectless_agent_writes.py)"]
+    n9["test_card_estimates_read_the_linked_model_card_row (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -46,15 +47,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/models_model_card.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/agent_model_catalog_service.md"
     click n4 "../modules/model_card_service.md"
-    click n5 "../modules/supplier_run_service.md"
-    click n6 "../modules/test_model_cards.md"
-    click n7 "../modules/test_projectless_agent_writes.md"
-    click n8 "../modules/test_supplier_run_charges.md"
+    click n5 "../modules/model_catalog_cleanup.md"
+    click n6 "../modules/supplier_run_service.md"
+    click n7 "../modules/test_model_cards.md"
+    click n8 "../modules/test_projectless_agent_writes.md"
+    click n9 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -76,6 +79,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent_model_catalog_service` | import | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `ModelCardService._apply_links` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `model_catalog_cleanup` | import | [model_catalog_cleanup](../modules/model_catalog_cleanup.md) | — |
 | `supplier_run_service` | import | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `test_model_cards` | import | [test_model_cards](../modules/test_model_cards.md) | — |
 | `store` | call | [test_projectless_agent_writes](../modules/test_projectless_agent_writes.md) | 1 |

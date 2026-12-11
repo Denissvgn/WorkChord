@@ -1,6 +1,6 @@
 # CapacityAdjustmentCommand
 
-**Location:** `backend/app/schemas/team.py:520`
+**Location:** `backend/app/schemas/team.py:571`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

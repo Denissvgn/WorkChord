@@ -37,7 +37,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../components/tasks/TaskTextEditorModal` | `TaskTextEditorModal` | — | compiler-dependent |
 | `../components/tasks/TaskViewOptions` | `TaskViewOptions` | — | compiler-dependent |
 | `../components/tasks/taskStateChip` | `TASK_FIELD_PARAM` | — | compiler-dependent |
-| `../components/tasks/usePipeline` | `usePipeline` | — | compiler-dependent |
+| `../components/tasks/usePipelineBoard` | `usePipelineBoard` | — | compiler-dependent |
 | `../components/tasks/useSavedViewManager` | `useSavedViewManager` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `PageToolbar`, `ViewSwitch` | — | compiler-dependent |
 | `../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
@@ -59,7 +59,6 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../i18n/seedDisplay` | `savedViewDisplay` | — | compiler-dependent |
 | `../services/iterationService` | `iterationService` | — | compiler-dependent |
-| `../services/labelService` | `labelService` | — | compiler-dependent |
 | `../services/savedViewService` | `savedViewService` | — | compiler-dependent |
 | `../services/taskService` | `taskService` | — | compiler-dependent |
 | `../types/savedView` | `SavedView` | Declaration | erased |
@@ -101,7 +100,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (52) |
+| Outbound | `frontend` (51) |
 
 ### External packages
 
@@ -109,10 +108,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ViewMode](../entities/ViewMode.md) | Type alias | 102 | `'list' \| 'board' \| 'pipeline'` | — |
+| [ViewMode](../entities/ViewMode.md) | Type alias | 101 | `'list' \| 'board' \| 'pipeline'` | — |

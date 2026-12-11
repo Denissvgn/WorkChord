@@ -19,7 +19,7 @@ Task postponement migrates a populated database unchanged, and never loses postp
 | `app.services.upgrade_service` | `alembic_config` |
 | `datetime` | `date`, `datetime`, `timezone` |
 | `pytest` | `pytest` |
-| `sqlalchemy` | `create_engine`, `event`, `inspect`, `select` |
+| `sqlalchemy` | `MetaData`, `Table`, `create_engine`, `event`, `inspect`, `select` |
 | `sqlalchemy.exc` | `IntegrityError` |
 
 ## Local dependency map

@@ -15,6 +15,7 @@ Outbound webhook target management and delivery service.
 | `app.database_runtime` | `run_database_retry` |
 | `app.maintenance` | `require_background_writes_enabled` |
 | `app.models.outbound_webhook` | `OutboundDeliveryChannel`, `OutboundWebhookDelivery`, `OutboundWebhookDeliveryStatus`, `OutboundWebhookEvent`, `OutboundWebhookTarget` |
+| `app.observability` | `delivery_queue_snapshot` |
 | `app.runtime_telemetry` | `activity`, `metrics` |
 | `app.schemas.outbound_webhook` | `OutboundWebhookDeliveryResponse`, `OutboundWebhookRetryResponse`, `OutboundWebhookTargetCreate`, `OutboundWebhookTargetResponse`, `OutboundWebhookTargetUpdate` |
 | `app.services.discussion_service` | `DiscussionService` |
@@ -33,6 +34,7 @@ Outbound webhook target management and delivery service.
 | `sqlalchemy` | `or_`, `select`, `update` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
+| `time` | `monotonic` |
 | `typing` | `Any`, `Optional`, `Sequence` |
 | `uuid` | `uuid4` |
 
@@ -55,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (18) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -63,21 +65,21 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [OutboundWebhookValidationError](../entities/OutboundWebhookValidationError.md) | 135 | `ValueError` | Raised when outbound webhook input is invalid. |
-| [OutboundWebhookNotFoundError](../entities/OutboundWebhookNotFoundError.md) | 139 | `LookupError` | Raised when an outbound webhook target or delivery cannot be found. |
-| [OutboundDeliveryAttemptError](../entities/OutboundDeliveryAttemptError.md) | 143 | `RuntimeError` | Classify a transport failure as retryable or terminal. |
-| [OutboundWebhookService](../entities/OutboundWebhookService.md) | 151 | — | Manage outbound webhook targets and deliver matching domain events. |
+| [OutboundWebhookValidationError](../entities/OutboundWebhookValidationError.md) | 136 | `ValueError` | Raised when outbound webhook input is invalid. |
+| [OutboundWebhookNotFoundError](../entities/OutboundWebhookNotFoundError.md) | 140 | `LookupError` | Raised when an outbound webhook target or delivery cannot be found. |
+| [OutboundDeliveryAttemptError](../entities/OutboundDeliveryAttemptError.md) | 144 | `RuntimeError` | Classify a transport failure as retryable or terminal. |
+| [OutboundWebhookService](../entities/OutboundWebhookService.md) | 152 | — | Manage outbound webhook targets and deliver matching domain events. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `run_due_outbound_delivery_jobs` | *(async)* `(*, limit: int = 50, worker_id: Optional[str] = None) -> int` | — | Callable one-shot entry point for embedded or external workers. |
+| `run_due_outbound_delivery_jobs` | *(async)* `(*, limit: int = 50, worker_id: Optional[str] = None, report_status: bool = False) -> int` | — | Callable one-shot entry point for embedded or external workers. |
 | `outbound_delivery_worker_loop` | *(async)* `(stop_event: asyncio.Event, *, poll_seconds: float = 1.0, batch_size: int = 50) -> None` | — | Poll durable outbound jobs until application shutdown. |
 | `emit_outbound_webhook_event` | *(async)* `(db: AsyncSession, *, event_type: str, entity_type: str, entity_id: Optional[int], data: dict[str, Any], commit: bool = True) -> None` | — | Persist or stage a domain event without external provider I/O. |

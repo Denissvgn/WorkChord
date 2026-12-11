@@ -12,6 +12,7 @@ The deployment's governed qualification key registry and the keys catalog entrie
 |--------|---------|
 | `__future__` | `annotations` |
 | `alembic` | `command`, `command` |
+| `app.commands` | `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
@@ -54,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (16) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -62,7 +63,7 @@ flowchart LR
 |---|---:|---:|
 | python | 5 | 1 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

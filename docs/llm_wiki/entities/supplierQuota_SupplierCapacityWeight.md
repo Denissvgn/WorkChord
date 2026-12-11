@@ -1,6 +1,6 @@
 # SupplierCapacityWeight
 
-**Location:** `frontend/src/types/supplierQuota.ts:144`
+**Location:** `frontend/src/types/supplierQuota.ts:145`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

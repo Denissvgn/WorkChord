@@ -7,7 +7,7 @@
 **Target:**
 
 ```typescript
-Record<string, unknown> & { skill_package?: { name?: string; version?: string } }
+Record<string, unknown>
 ```
 
 ## Description

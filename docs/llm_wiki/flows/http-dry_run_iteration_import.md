@@ -93,9 +93,9 @@ sequenceDiagram
     p0-->>p30: exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
 ```
 
-> Call sequence diagram shows 30 of 584 interactions; 554 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 585 interactions; 555 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 240 (239 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 241 (240 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 112; effect analysis evaluated: 81, partial: 5, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 423, emitted: 398, omitted: 25. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 427, emitted: 402, omitted: 25. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,11 +200,11 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | dry_run_iteration_import | require_scope | 173 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 146 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
 | dry_run_iteration_import | _handle_agent_error | 175 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance (backend/app/routers/agent…ng.py:_handle_agent_error) | 112 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException (backend/app/routers/agent…ng.py:_handle_agent_error) | 113 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
@@ -219,8 +219,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 147 |
-| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `actor_scopes` | `json.loads` | 146 |
+| external_call | `actor_scopes` | `isinstance` | 149 |
 | external_call | `_handle_agent_error` | `isinstance` | 112 |
 | external_call | `_handle_agent_error` | `HTTPException` | 113 |
 | external_call | `_handle_agent_error` | `isinstance` | 114 |

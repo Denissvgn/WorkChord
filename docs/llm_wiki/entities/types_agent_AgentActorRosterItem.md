@@ -14,6 +14,7 @@ _Auto-generated from `AgentActorRosterItem` in `frontend/src/types/agent.ts`._
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `actor_revision` | `number` | Yes | — | — |
+| `directory_archived` | `boolean` | No | — | — |
 | `profile_revision` | `string \| null` | Yes | — | — |
 | `profile` | `AgentActorRosterProfile \| null` | Yes | — | — |
 | `eligible_model_bindings` | `AgentModelBinding[]` | Yes | — | — |
@@ -79,7 +80,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `eligible_model_bindings`, `profile`, `profile_revision`, `project_access`, `queued_assignments`, `running_runs`, `warnings` |
+| [types_agent](../modules/types_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `directory_archived`, `eligible_model_bindings`, `profile`, `profile_revision`, `project_access`, `queued_assignments`, `running_runs`, `warnings` |
 
 ### Structure
 

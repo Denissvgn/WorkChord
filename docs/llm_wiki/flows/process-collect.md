@@ -149,37 +149,37 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | _parser().parse_args | 622 | `_parser().parse_args(data not statically known)` |
-| main | _parser | 622 | `_parser(data not statically known)` |
-| _parser | argparse.ArgumentParser | 596 | `argparse.ArgumentParser(description='Collect fail-closed PostgreSQL qualification evidence.')` |
-| _parser | parser.add_subparsers | 599 | `parser.add_subparsers(dest='command', required=True)` |
-| _parser | subparsers.add_parser | 601 | `subparsers.add_parser('snapshot')` |
-| _parser | _add_target_arguments | 602 | `_add_target_arguments(snapshot)` |
-| _add_target_arguments | parser.add_argument | 584 | `parser.add_argument('--database-url', required=True)` |
-| _add_target_arguments | parser.add_argument | 585 | `parser.add_argument('--authorize-host', required=True)` |
-| _add_target_arguments | parser.add_argument | 586 | `parser.add_argument('--environment', choices=(...), required=True)` |
-| _add_target_arguments | parser.add_argument | 591 | `parser.add_argument('--production-authorization')` |
-| _add_target_arguments | parser.add_argument | 592 | `parser.add_argument('--change-id')` |
+| main | _parser().parse_args | 630 | `_parser().parse_args(data not statically known)` |
+| main | _parser | 630 | `_parser(data not statically known)` |
+| _parser | argparse.ArgumentParser | 604 | `argparse.ArgumentParser(description='Collect fail-closed PostgreSQL qualification evidence.')` |
+| _parser | parser.add_subparsers | 607 | `parser.add_subparsers(dest='command', required=True)` |
+| _parser | subparsers.add_parser | 609 | `subparsers.add_parser('snapshot')` |
+| _parser | _add_target_arguments | 610 | `_add_target_arguments(snapshot)` |
+| _add_target_arguments | parser.add_argument | 592 | `parser.add_argument('--database-url', required=True)` |
+| _add_target_arguments | parser.add_argument | 593 | `parser.add_argument('--authorize-host', required=True)` |
+| _add_target_arguments | parser.add_argument | 594 | `parser.add_argument('--environment', choices=(...), required=True)` |
+| _add_target_arguments | parser.add_argument | 599 | `parser.add_argument('--production-authorization')` |
+| _add_target_arguments | parser.add_argument | 600 | `parser.add_argument('--change-id')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 626 |
+| output | `print` | `main` | 634 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `_parser().parse_args` | 622 |
-| external_call | `_parser` | `argparse.ArgumentParser` | 596 |
-| unresolved_call | `_parser` | `parser.add_subparsers` | 599 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 601 |
-| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 584 |
-| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 585 |
-| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 586 |
-| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 591 |
+| unresolved_call | `main` | `_parser().parse_args` | 630 |
+| external_call | `_parser` | `argparse.ArgumentParser` | 604 |
+| unresolved_call | `_parser` | `parser.add_subparsers` | 607 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 609 |
 | unresolved_call | `_add_target_arguments` | `parser.add_argument` | 592 |
+| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 593 |
+| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 594 |
+| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 599 |
+| unresolved_call | `_add_target_arguments` | `parser.add_argument` | 600 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

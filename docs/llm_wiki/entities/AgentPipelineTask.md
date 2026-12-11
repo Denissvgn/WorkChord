@@ -1,6 +1,6 @@
 # AgentPipelineTask
 
-**Location:** `frontend/src/types/agent.ts:830`
+**Location:** `frontend/src/types/agent.ts:831`
 **Kind:** Interface
 **Bases:** `Task`
 **Module:** [types_agent](../modules/types_agent.md)
@@ -26,12 +26,9 @@ _Auto-generated from `AgentPipelineTask` in `frontend/src/types/agent.ts`._
 flowchart LR
     n0["AgentPipelineTask (frontend/src/types/agent.ts)"]
     n1["Task (frontend/src/types/task.ts)"]
-    n2["frontend/src/components/tasks/PipelineView.tsx"]
     n0 --> n1
-    n2 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/types_task.md"
-    click n2 "../modules/PipelineView.md"
 ```
 
 ### Summary
@@ -45,9 +42,3 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `Task` | [types_task](../modules/types_task.md) |
-
-### References
-
-| Reference | Kind | Source | Call sites |
-|---|---|---|---:|
-| `PipelineView` | import | [PipelineView](../modules/PipelineView.md) | — |

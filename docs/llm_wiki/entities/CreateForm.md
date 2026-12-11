@@ -1,6 +1,6 @@
 # CreateForm
 
-**Location:** `frontend/src/components/team/QuotaAdministration.tsx:21`
+**Location:** `frontend/src/components/team/QuotaAdministration.tsx:22`
 **Kind:** Interface
 **Bases:** —
 **Module:** [QuotaAdministration](../modules/QuotaAdministration.md)

@@ -11,9 +11,9 @@ Recovery stage task with the outstanding rework hold, when present.
 
 ## Attributes
 
-| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
-|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `rework_handoff` | `AgentReworkHandoff \| None` | `rework_handoff` | No | Yes | `None` | — | — | — |
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `rework_handoff` | `AgentReworkHandoff \| None` | `None` | — |
 
 ## Methods
 
@@ -26,12 +26,12 @@ Recovery stage task with the outstanding rework hold, when present.
 flowchart LR
     n0["AgentPipelineRecoveryTask (backend/app/schemas/agent.py)"]
     n1["TaskResponse (backend/app/schemas/task.py)"]
-    n2["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
+    n2["PipelineReadService._responses (backend/app/services/pipeline_read_service.py)"]
     n0 --> n1
     n2 --> n0
     click n0 "../modules/schemas_agent.md"
     click n1 "../modules/schemas_task.md"
-    click n2 "../modules/agent_service.md"
+    click n2 "../modules/pipeline_read_service.md"
 ```
 
 ### Summary
@@ -50,4 +50,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 2 |
+| `PipelineReadService._responses` | call | [pipeline_read_service](../modules/pipeline_read_service.md) | 1 |

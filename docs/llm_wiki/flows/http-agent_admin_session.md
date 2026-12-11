@@ -176,10 +176,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_admin_session | AuthorityError | 610 | `AuthorityError('agent_scope_required', 'A read-only admin session needs an agent key that holds admin:read.')` |
-| agent_admin_session | IdentityService(…).issue_agent_admin_session | 611 | `IdentityService(db).issue_agent_admin_session(authority, ..., request.headers.get(...))` |
-| agent_admin_session | IdentityService | 611 | `IdentityService(db)` |
-| agent_admin_session | get_client_ip | 612 | `get_client_ip(request)` |
+| agent_admin_session | AuthorityError | 618 | `AuthorityError('agent_scope_required', 'A read-only admin session needs an agent key that holds admin:read.')` |
+| agent_admin_session | IdentityService(…).issue_agent_admin_session | 619 | `IdentityService(db).issue_agent_admin_session(authority, ..., request.headers.get(...))` |
+| agent_admin_session | IdentityService | 619 | `IdentityService(db)` |
+| agent_admin_session | get_client_ip | 620 | `get_client_ip(request)` |
 | get_client_ip | ip_network | 106 | `ip_network(network, strict=False)` |
 | get_client_ip | get_settings | 106 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
@@ -196,7 +196,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `agent_admin_session` | `IdentityService(db).issue_agent_admin_session` | 611 |
+| unresolved_call | `agent_admin_session` | `IdentityService(db).issue_agent_admin_session` | 619 |
 | external_call | `get_client_ip` | `ip_network` | 106 |
 | external_call | `_parse_address` | `ip_address` | 64 |
 | unresolved_call | `_parse_address` | `value.strip` | 64 |

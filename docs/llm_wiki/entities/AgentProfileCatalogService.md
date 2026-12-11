@@ -1,6 +1,6 @@
 # AgentProfileCatalogService
 
-**Location:** `backend/app/services/agent_profile_catalog_service.py:276`
+**Location:** `backend/app/services/agent_profile_catalog_service.py:285`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md)

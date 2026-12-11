@@ -1,6 +1,6 @@
 # ProjectlessWrite
 
-**Location:** `backend/app/authority.py:176`
+**Location:** `backend/app/authority.py:188`
 **Kind:** Class
 **Bases:** —
 **Module:** [app_authority](../modules/app_authority.md)

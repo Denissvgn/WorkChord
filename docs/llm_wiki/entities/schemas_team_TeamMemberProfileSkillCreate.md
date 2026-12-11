@@ -1,6 +1,6 @@
 # TeamMemberProfileSkillCreate
 
-**Location:** `backend/app/schemas/team.py:108`
+**Location:** `backend/app/schemas/team.py:159`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

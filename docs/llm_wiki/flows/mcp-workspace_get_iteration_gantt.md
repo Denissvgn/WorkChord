@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_get_iteration_gantt` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 33 more
 
 **Complete modules touched:**
 
@@ -26,6 +26,8 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [routers_gantt](../modules/routers_gantt.md)
@@ -66,18 +68,18 @@ sequenceDiagram
     participant p14 as _require_scope_requirement
     participant p15 as TeamService.get_by_iteration
     participant p16 as IdentityService.actor_context
-    participant p17 as CalendarService.calculate_working_days
-    participant p18 as AnnualCalendars.for_iteration
-    participant p19 as _task_to_gantt
-    participant p20 as inverted_saved_dependencies
-    participant p21 as annotate
-    participant p22 as with_next_step
-    participant p23 as included_work_ids
-    participant p24 as require_scope
-    participant p25 as AgentService.authenticate
-    participant p26 as require_quota_report_scope
-    participant p27 as TaskService._task_graph_query
-    participant p28 as require_identity_writes
+    participant p17 as begin_pm_command
+    participant p18 as CalendarService.calculate_working_days
+    participant p19 as AnnualCalendars.for_iteration
+    participant p20 as observe_pm_harness
+    participant p21 as _task_to_gantt
+    participant p22 as inverted_saved_dependencies
+    participant p23 as annotate
+    participant p24 as with_next_step
+    participant p25 as included_work_ids
+    participant p26 as require_scope
+    participant p27 as lock_planning
+    participant p28 as AgentService.authenticate
     participant p29 as LookupError
     participant p30 as func
     p0->>p1: _tool_call
@@ -96,25 +98,25 @@ sequenceDiagram
     p4->>p14: _require_scope_requirement
     p7->>p15: TeamService.get_by_iteration
     p4->>p16: IdentityService.actor_context
-    p7->>p17: CalendarService.calculate_working_days
-    p7->>p18: AnnualCalendars.for_iteration
-    p7->>p19: _task_to_gantt
-    p7->>p20: inverted_saved_dependencies
-    p7->>p21: annotate
-    p10->>p22: with_next_step
-    p20->>p23: included_work_ids
-    p14->>p24: require_scope
-    p12->>p25: AgentService.authenticate
-    p14->>p26: require_quota_report_scope
-    p13->>p27: TaskService._task_graph_query
-    p16->>p28: require_identity_writes
+    p4->>p17: begin_pm_command
+    p7->>p18: CalendarService.calculate_working_days
+    p7->>p19: AnnualCalendars.for_iteration
+    p4->>p20: observe_pm_harness
+    p7->>p21: _task_to_gantt
+    p7->>p22: inverted_saved_dependencies
+    p7->>p23: annotate
+    p10->>p24: with_next_step
+    p22->>p25: included_work_ids
+    p14->>p26: require_scope
+    p17->>p27: lock_planning
+    p12->>p28: AgentService.authenticate
     p2-->>p29: LookupError('Iteration not found')
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 661 interactions; 631 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 788 interactions; 758 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 194 (193 omitted); unresolved 1 of 306 (305 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 212 (211 omitted); unresolved 1 of 364 (363 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,11 +126,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 182 groups; 174 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 230 groups; 222 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -141,9 +143,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 162; effect analysis evaluated: 109, partial: 2, unavailable: 51. Counts include steps omitted from the displayed trace.
+Source steps: 213; effect analysis evaluated: 145, partial: 2, unavailable: 66. Counts include steps omitted from the displayed trace.
 
-Collector observations for 111 source steps with known totals: observed: 522, emitted: 504, omitted: 18. Unavailable totals are excluded.
+Collector observations for 147 source steps with known totals: observed: 665, emitted: 647, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -218,8 +220,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_get_iteration_gantt | _tool_call | 2327 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| workspace_get_iteration_gantt | _tool_call | 2339 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -1,6 +1,6 @@
 # TeamMemberDetailResponse
 
-**Location:** `backend/app/schemas/team.py:563`
+**Location:** `backend/app/schemas/team.py:614`
 **Kind:** Pydantic model
 **Bases:** `TeamMemberResponse`
 **Module:** [schemas_team](../modules/schemas_team.md)

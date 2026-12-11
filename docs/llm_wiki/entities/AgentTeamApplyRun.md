@@ -1,6 +1,6 @@
 # AgentTeamApplyRun
 
-**Location:** `backend/app/models/agent.py:640`
+**Location:** `backend/app/models/agent.py:676`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -59,9 +59,8 @@ flowchart LR
     n8["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
     n9["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
     n10["AgentTeamSetupService._find_apply_run (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._record_action_receipt (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._replay_apply (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._finish_apply_run (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._new_apply_run (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,7 +73,6 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
-    n13 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -88,7 +86,6 @@ flowchart LR
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
     click n12 "../modules/agent_team_setup_service.md"
-    click n13 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -116,8 +113,8 @@ flowchart LR
 | `AgentTeamSetupService._ensure_topology_for_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._find_apply_run` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._record_action_receipt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._replay_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService.apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._finish_apply_run` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._new_apply_run` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._new_apply_run` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

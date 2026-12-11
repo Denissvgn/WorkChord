@@ -84,9 +84,9 @@ sequenceDiagram
     p2-->>p27: HTTPException(409, detail=exc.detail(...))
 ```
 
-> Call sequence diagram shows 30 of 147 interactions; 117 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 148 interactions; 118 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 45 (42 omitted); unresolved 1 of 68 (67 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 45 (42 omitted); unresolved 1 of 69 (68 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

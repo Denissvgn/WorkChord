@@ -32,8 +32,8 @@ _Auto-generated from `frontend/src/components/team/AgentModelAdministration.test
 
 | Signal | Values |
 |--------|--------|
-| Constants | `agentAccessMock`, `adminAccessMock`, `agentServiceMock` |
-| Module calls | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe` |
+| Constants | `agentAccessMock`, `adminAccessMock`, `cleanupService`, `agentServiceMock` |
+| Module calls | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `cleanupService = hoisted`, `mock`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 

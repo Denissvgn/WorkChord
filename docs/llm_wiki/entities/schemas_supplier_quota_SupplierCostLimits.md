@@ -1,6 +1,6 @@
 # SupplierCostLimits
 
-**Location:** `backend/app/schemas/supplier_quota.py:244`
+**Location:** `backend/app/schemas/supplier_quota.py:251`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

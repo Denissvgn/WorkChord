@@ -1,6 +1,6 @@
 # MeasuredWindow
 
-**Location:** `backend/app/schemas/supplier_quota.py:23`
+**Location:** `backend/app/schemas/supplier_quota.py:25`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

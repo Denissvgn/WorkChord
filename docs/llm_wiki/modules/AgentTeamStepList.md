@@ -44,7 +44,6 @@ flowchart LR
     n1 --> n4
     n2 --> n0
     n2 --> n1
-    n2 --> n3
     n2 --> n4
     n4 --> n3
     click n0 "../modules/Button.md"

@@ -1,6 +1,6 @@
 # CapacityTransferWithdrawal
 
-**Location:** `backend/app/schemas/team.py:647`
+**Location:** `backend/app/schemas/team.py:698`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

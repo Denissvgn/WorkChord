@@ -61,7 +61,7 @@ sequenceDiagram
     participant p25 as DeliveryDependencyService
     participant p26 as code_digest
     participant p27 as DiscussionService
-    participant p28 as ReactivationService
+    participant p28 as utc_now
     participant p29 as asyncio.run
     participant p30 as build_parser().parse_args
     p0->>p1: _run
@@ -91,14 +91,14 @@ sequenceDiagram
     p5->>p25: DeliveryDependencyService
     p6->>p26: code_digest
     p5->>p27: DiscussionService
-    p8->>p28: ReactivationService
+    p5->>p28: utc_now
     p0-->>p29: asyncio.run(_run(...))
     p0-->>p30: build_parser().parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 237 interactions; 207 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 242 interactions; 212 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 125 (124 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 128 (127 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -110,9 +110,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 14 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 14 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 14 |
-| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | - | external | 3 |
-> Omission summary shows 8 of 55 groups; 47 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 17 |
+| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
+> Omission summary shows 8 of 57 groups; 49 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 59; effect analysis evaluated: 42, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
+Source steps: 61; effect analysis evaluated: 43, partial: 0, unavailable: 18. Counts include steps omitted from the displayed trace.
 
-Collector observations for 42 source steps with known totals: observed: 188, emitted: 188, omitted: 0. Unavailable totals are excluded.
+Collector observations for 43 source steps with known totals: observed: 192, emitted: 192, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

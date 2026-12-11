@@ -27,7 +27,7 @@ sequenceDiagram
     participant p2 as readiness_snapshot
     participant p3 as get_settings
     participant p4 as head_revision
-    participant p5 as _queue_snapshot
+    participant p5 as delivery_queue_snapshot
     participant p6 as maintenance_state
     participant p7 as alembic_config
     participant p8 as maintenance_configuration_fingerprint
@@ -55,7 +55,7 @@ sequenceDiagram
     p1->>p2: readiness_snapshot
     p2->>p3: get_settings
     p2->>p4: head_revision
-    p2->>p5: _queue_snapshot
+    p2->>p5: delivery_queue_snapshot
     p2->>p6: maintenance_state
     p4->>p7: alembic_config
     p6->>p8: maintenance_configuration_fingerprint
@@ -190,7 +190,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| metrics_endpoint | collect_metrics | 338 | `collect_metrics(data not statically known)` |
+| metrics_endpoint | collect_metrics | 351 | `collect_metrics(data not statically known)` |
 | collect_metrics | readiness_snapshot | 399 | `readiness_snapshot(data not statically known)` |
 | readiness_snapshot | get_settings | 252 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |

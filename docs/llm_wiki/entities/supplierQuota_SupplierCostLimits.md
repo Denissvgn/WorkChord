@@ -1,6 +1,6 @@
 # SupplierCostLimits
 
-**Location:** `frontend/src/types/supplierQuota.ts:53`
+**Location:** `frontend/src/types/supplierQuota.ts:54`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

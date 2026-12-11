@@ -1,6 +1,6 @@
 # Case
 
-**Location:** `frontend/src/pages/destinationEmptyStates.test.tsx:169`
+**Location:** `frontend/src/pages/destinationEmptyStates.test.tsx:172`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [destinationEmptyStates.test](../modules/destinationEmptyStates.test.md)

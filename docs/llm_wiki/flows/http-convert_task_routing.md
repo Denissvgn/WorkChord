@@ -2,7 +2,7 @@
 
 **Entry point:** `convert_task_routing` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 17 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 18 more
 
 **Complete modules touched:**
 
@@ -27,6 +27,7 @@
 - [task_routing](../modules/task_routing.md)
 - [task_routing_service](../modules/task_routing_service.md)
 - [task_service](../modules/task_service.md)
+- [time](../modules/time.md)
 
 ## Call sequence
 
@@ -98,9 +99,9 @@ sequenceDiagram
     p1-->>p30: self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion)(task_id)
 ```
 
-> Call sequence diagram shows 30 of 736 interactions; 706 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 743 interactions; 713 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 144 (143 omitted); unresolved 1 of 429 (428 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 145 (144 omitted); unresolved 1 of 433 (432 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -114,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_routing_service.py:convert_text_routing` | 20 | - | unresolved | 10 |
 | `backend/app/services/task_routing_service.py:convert_text_routing` | 20 | [backend/app/services/task_routing_service.py](../modules/task_routing_service.md) | internal | 2 |
 | `backend/app/services/task_routing_service.py:catalog_entries` | 25 | - | external | 3 |
-> Omission summary shows 8 of 147 groups; 139 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 150 groups; 142 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -127,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 164; effect analysis evaluated: 111, partial: 6, unavailable: 47. Counts include steps omitted from the displayed trace.
+Source steps: 166; effect analysis evaluated: 112, partial: 6, unavailable: 48. Counts include steps omitted from the displayed trace.
 
-Collector observations for 117 source steps with known totals: observed: 682, emitted: 669, omitted: 13. Unavailable totals are excluded.
+Collector observations for 118 source steps with known totals: observed: 686, emitted: 673, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

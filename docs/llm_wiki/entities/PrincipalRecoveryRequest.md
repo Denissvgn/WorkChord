@@ -1,6 +1,6 @@
 # PrincipalRecoveryRequest
 
-**Location:** `backend/app/routers/identity.py:688`
+**Location:** `backend/app/routers/identity.py:696`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

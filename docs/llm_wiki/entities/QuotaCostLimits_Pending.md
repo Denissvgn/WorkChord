@@ -7,8 +7,8 @@
 **Target:**
 
 ```typescript
-| { kind: 'total'; amount: number; change: QuotaChange }
-    | { kind: 'allocation'; actorId: number; amount: number; change: QuotaChange }
+| { kind: 'total'; revision: number; amount: number; change: QuotaChange }
+    | { kind: 'allocation'; revision: number; actorId: number; amount: number; change: QuotaChange }
 ```
 
 ## Description

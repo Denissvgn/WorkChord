@@ -1,6 +1,6 @@
 # AgentActor
 
-**Location:** `backend/app/models/agent.py:39`
+**Location:** `backend/app/models/agent.py:41`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -24,11 +24,15 @@ Automated agent identity authorized to operate on tasks.
 | `profile_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('team_member_profiles.id', ondelete='SET NULL'), nullable=True, index=True)` | — |
 | `work_policy` | `Mapped[str]` | `mapped_column(String(40), default='assigned_only', nullable=False)` | — |
 | `max_parallel_work` | `Mapped[int]` | `mapped_column(Integer, default=1, nullable=False)` | — |
+| `directory_archived_revision` | `Mapped[Optional[int]]` | `mapped_column(Integer, nullable=True)` | — |
 | `queue_revision` | `Mapped[int]` | `mapped_column(Integer, default=1, nullable=False)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `last_seen_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
+| `pm_write_generation` | `Mapped[int \| None]` | *required* | — |
 | `supplier_account_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('supplier_accounts.id', ondelete='SET NULL', name='fk_agent_actors_supplier_account_id'), nullable=True, index=True)` | — |
 | `supplier_account_opt_out` | `Mapped[bool]` | `mapped_column(Boolean, server_default=false(), nullable=False)` | — |
+| `supplier_account_assignment_source` | `Mapped[Optional[str]]` | `mapped_column(String(12), nullable=True)` | — |
+| `supplier_account_assigned_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `session_limited_until` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `claimed_tasks` | `Mapped[list['Task']]` | `relationship('Task', back_populates='claimed_agent')` | — |
 | `task_events` | `Mapped[list['TaskEvent']]` | `relationship('TaskEvent', back_populates='actor')` | — |
@@ -42,7 +46,10 @@ Automated agent identity authorized to operate on tasks.
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `directory_archived` | `() -> bool` | `@hybrid_property` | — |
+| `_directory_archived_expression` | `()` | `@directory_archived.inplace.expression`, `@classmethod` | — |
 
 ## Relationships
 
@@ -93,7 +100,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_agent](../modules/models_agent.md) | 0 | `api_key_hash`, `assignments`, `assignments_created`, `claimed_tasks`, `created_at`, `display_name`, `enabled`, `id`, `last_seen_at`, `lifecycle_state`, `max_parallel_work`, `model_bindings` |
+| [models_agent](../modules/models_agent.md) | 2 | `api_key_hash`, `assignments`, `assignments_created`, `claimed_tasks`, `created_at`, `directory_archived_revision`, `display_name`, `enabled`, `id`, `last_seen_at`, `lifecycle_state`, `max_parallel_work` |
 
 ### Structure
 
@@ -118,4 +125,4 @@ flowchart LR
 | `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 657 logical references; 645 omitted by the 12-row generated summary limit.
+> References: showing 12 of 690 logical references; 678 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # TeamMemberProfileSeedKeyBind
 
-**Location:** `backend/app/schemas/team.py:253`
+**Location:** `backend/app/schemas/team.py:304`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

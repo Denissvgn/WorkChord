@@ -1,6 +1,6 @@
 # AgentTeamValidateResponse
 
-**Location:** `backend/app/schemas/agent_team_setup.py:907`
+**Location:** `backend/app/schemas/agent_team_setup.py:945`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

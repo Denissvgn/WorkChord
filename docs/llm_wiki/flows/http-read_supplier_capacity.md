@@ -200,11 +200,11 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | read_supplier_capacity | read_access | 305 | `read_access(getattr(...), worker_ok=True)` |
-| read_access | authority.scopes.intersection | 190 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 193 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 199 | `any(...)` |
-| read_access | authority.allows | 199 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 202 | `AuthorityError(data not statically known)` |
+| read_access | authority.scopes.intersection | 185 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 188 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 194 | `any(...)` |
+| read_access | authority.allows | 194 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 197 | `AuthorityError(data not statically known)` |
 | read_supplier_capacity | getattr | 305 | `getattr(request.state, 'authority', None)` |
 | read_supplier_capacity | SupplierCapacityService.read | 307 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
 | SupplierCapacityService.read | as_utc | 512 | `as_utc(utc_now(...))` |
@@ -223,9 +223,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 190 |
-| external_call | `read_access` | `any` | 199 |
-| unresolved_call | `read_access` | `authority.allows` | 199 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 185 |
+| external_call | `read_access` | `any` | 194 |
+| unresolved_call | `read_access` | `authority.allows` | 194 |
 | external_call | `read_supplier_capacity` | `getattr` | 305 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |

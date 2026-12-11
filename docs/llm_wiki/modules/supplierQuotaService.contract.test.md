@@ -62,4 +62,4 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [Method](../entities/supplierQuotaService.contract.test_Method.md) | Type alias | 10 | `keyof typeof api` | — |
-| [Case](../entities/supplierQuotaService.contract.test_Case.md) | Type alias | 24 | `{ name: string; send: () => Promise<unknown>; method: string; url: string }` | — |
+| [Case](../entities/supplierQuotaService.contract.test_Case.md) | Type alias | 25 | `{ name: string; send: () => Promise<unknown>; method: string; url: string }` | — |

@@ -1,6 +1,6 @@
 # ManifestRuleError
 
-**Location:** `backend/app/schemas/agent_team_setup.py:123`
+**Location:** `backend/app/schemas/agent_team_setup.py:124`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -78,7 +78,7 @@ flowchart LR
 | `_normalize_unique_keys` | call | [agent_team_setup](../modules/agent_team_setup.md) | 1 |
 | `_validate_reference` | call | [agent_team_setup](../modules/agent_team_setup.md) | 3 |
 | `AgentTeamMaster.normalize_required_features` | call | [agent_team_setup](../modules/agent_team_setup.md) | 1 |
-| `AgentTeamMaster.validate_complete_topology` | call | [agent_team_setup](../modules/agent_team_setup.md) | 7 |
+| `AgentTeamMaster.validate_complete_topology` | call | [agent_team_setup](../modules/agent_team_setup.md) | 9 |
 | `AgentTeamMaster.validate_server_url` | call | [agent_team_setup](../modules/agent_team_setup.md) | 1 |
 | `AgentTeamMemberSpec.normalize_declared_tool_tags` | call | [agent_team_setup](../modules/agent_team_setup.md) | 4 |
 | `AgentTeamMemberSpec.normalize_model_binding_keys` | call | [agent_team_setup](../modules/agent_team_setup.md) | 2 |

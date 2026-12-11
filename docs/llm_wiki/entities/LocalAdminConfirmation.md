@@ -1,6 +1,6 @@
 # LocalAdminConfirmation
 
-**Location:** `backend/app/routers/identity.py:296`
+**Location:** `backend/app/routers/identity.py:304`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

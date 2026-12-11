@@ -102,10 +102,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Pending](../entities/QuotaCostLimits_Pending.md) | Type alias | 13 | <pre><code>&#124; &#123; kind&#58; &#39;total&#39;&#59; amount&#58; number&#59; change&#58; QuotaChange &#125;&#10;    &#124; &#123; kind&#58; &#39;allocation&#39;&#59; actorId&#58; number&#59; amount&#58; number&#59; change&#58; QuotaChange &#125;</code></pre> | — |
+| [Pending](../entities/QuotaCostLimits_Pending.md) | Type alias | 13 | <pre><code>&#124; &#123; kind&#58; &#39;total&#39;&#59; revision&#58; number&#59; amount&#58; number&#59; change&#58; QuotaChange &#125;&#10;    &#124; &#123; kind&#58; &#39;allocation&#39;&#59; revision&#58; number&#59; actorId&#58; number&#59; amount&#58; number&#59; change&#58; QuotaChange &#125;</code></pre> | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `QuotaCostLimits` | `({ account, canEdit }: { account: SupplierAccount; canEdit: boolean })` | — | An API account's total cost limit and each agent's share of it. The page refuses shares that sum above the |
+| `QuotaCostLimits` | `({ account, canEdit, actorId }: { actorId?: number; account: SupplierAccount; canEdit: boolean })` | — | An API account's total cost limit and each agent's share of it. The page refuses shares that sum above the |

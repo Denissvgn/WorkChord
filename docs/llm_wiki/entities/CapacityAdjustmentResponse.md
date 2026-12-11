@@ -1,6 +1,6 @@
 # CapacityAdjustmentResponse
 
-**Location:** `backend/app/schemas/team.py:541`
+**Location:** `backend/app/schemas/team.py:592`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

@@ -193,7 +193,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| bootstrap | record_admin_key_use | 324 | `record_admin_key_use(db, request.headers.get(...))` |
+| bootstrap | record_admin_key_use | 332 | `record_admin_key_use(db, request.headers.get(...))` |
 | record_admin_key_use | get_settings | 48 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | record_admin_key_use | admin_key_client_kind | 50 | `admin_key_client_kind(user_agent)` |
@@ -209,8 +209,8 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `bootstrap` | 341 |
-| mutation | `db.add` | `bootstrap` | 343 |
+| mutation | `db.add` | `bootstrap` | 349 |
+| mutation | `db.add` | `bootstrap` | 351 |
 
 ### Static analysis gaps
 

@@ -2,7 +2,7 @@
 
 **Entry point:** `task_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 22 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,8 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -56,17 +58,17 @@ sequenceDiagram
     participant p15 as _authenticate_agent_key
     participant p16 as _require_scope_requirement
     participant p17 as IdentityService.actor_context
-    participant p18 as assignee_models
-    participant p19 as _contributor_publishers
-    participant p20 as _issues
-    participant p21 as suggest_routing
-    participant p22 as with_next_step
-    participant p23 as different_publisher_required
-    participant p24 as require_scope
-    participant p25 as AgentService.authenticate
-    participant p26 as require_quota_report_scope
-    participant p27 as _rung_from
-    participant p28 as require_identity_writes
+    participant p18 as begin_pm_command
+    participant p19 as assignee_models
+    participant p20 as observe_pm_harness
+    participant p21 as _contributor_publishers
+    participant p22 as _issues
+    participant p23 as suggest_routing
+    participant p24 as with_next_step
+    participant p25 as different_publisher_required
+    participant p26 as require_scope
+    participant p27 as lock_planning
+    participant p28 as AgentService.authenticate
     participant p29 as int
     participant p30 as service.task_service.get_by_id
     p0->>p1: _json_resource
@@ -86,24 +88,24 @@ sequenceDiagram
     p6->>p15: _authenticate_agent_key
     p6->>p16: _require_scope_requirement
     p6->>p17: IdentityService.actor_context
-    p9->>p18: assignee_models
-    p9->>p19: _contributor_publishers
-    p9->>p20: _issues
-    p9->>p21: suggest_routing
-    p12->>p22: with_next_step
-    p14->>p23: different_publisher_required
-    p16->>p24: require_scope
-    p15->>p25: AgentService.authenticate
-    p16->>p26: require_quota_report_scope
-    p21->>p27: _rung_from
-    p17->>p28: require_identity_writes
+    p6->>p18: begin_pm_command
+    p9->>p19: assignee_models
+    p6->>p20: observe_pm_harness
+    p9->>p21: _contributor_publishers
+    p9->>p22: _issues
+    p9->>p23: suggest_routing
+    p12->>p24: with_next_step
+    p14->>p25: different_publisher_required
+    p16->>p26: require_scope
+    p18->>p27: lock_planning
+    p15->>p28: AgentService.authenticate
     p0-->>p29: int(task_id)
     p2-->>p30: service.task_service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 420 interactions; 390 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 516 interactions; 486 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 106 (105 omitted); unresolved 1 of 190 (189 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 122 (121 omitted); unresolved 1 of 230 (229 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,11 +115,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 4 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 7 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 7 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 116 groups; 108 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 150 groups; 142 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -130,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 125; effect analysis evaluated: 85, partial: 3, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 165; effect analysis evaluated: 113, partial: 3, unavailable: 49. Counts include steps omitted from the displayed trace.
 
-Collector observations for 88 source steps with known totals: observed: 422, emitted: 402, omitted: 20. Unavailable totals are excluded.
+Collector observations for 116 source steps with known totals: observed: 536, emitted: 516, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,9 +210,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_resource | _json_resource | 3103 | `_json_resource('tasks:read', ...)` |
-| _json_resource | _tool_call | 473 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| task_resource | _json_resource | 3115 | `_json_resource('tasks:read', ...)` |
+| _json_resource | _tool_call | 484 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

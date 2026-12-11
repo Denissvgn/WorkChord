@@ -103,9 +103,9 @@ sequenceDiagram
     p2-->>p30: exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
 ```
 
-> Call sequence diagram shows 30 of 520 interactions; 490 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 538 interactions; 508 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 127 (126 omitted); unresolved 1 of 287 (286 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 129 (128 omitted); unresolved 1 of 298 (297 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -119,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
 | `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
 | `backend/app/services/agent_service.py:actor_scopes` | 17 | - | external | 2 |
-> Omission summary shows 8 of 105 groups; 97 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 108 groups; 100 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -132,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 107; effect analysis evaluated: 79, partial: 3, unavailable: 25. Counts include steps omitted from the displayed trace.
+Source steps: 112; effect analysis evaluated: 83, partial: 3, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 82 source steps with known totals: observed: 457, emitted: 447, omitted: 10. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 474, emitted: 464, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -215,16 +215,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | reconcile_run_provenance | reconcile_execution_request | 160 | `reconcile_execution_request(db, actor, run_id, apply=apply, expected_evidence_digest=expected_evidence_digest, archived_acknowledgement=archived_acknowledgement, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| reconcile_execution_request | require_operator | 462 | `require_operator(db)` |
-| require_operator | require_workspace_admin_authority | 140 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| reconcile_execution_request | require_operator | 478 | `require_operator(db)` |
+| require_operator | require_workspace_admin_authority | 152 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 140 | `db.info.get('authority')` |
-| reconcile_execution_request | acts_as_authenticated_operator | 465 | `acts_as_authenticated_operator(actor, authority)` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 152 | `db.info.get('authority')` |
+| reconcile_execution_request | acts_as_authenticated_operator | 481 | `acts_as_authenticated_operator(actor, authority)` |
 
 ### Boundary effects
 
@@ -234,7 +234,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 140 |
+| unresolved_call | `require_operator` | `db.info.get` | 152 |
 | step_limit | `reconcile_run_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_run_provenance` | `depth limit` | 0 |
 

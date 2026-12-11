@@ -58,7 +58,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AdminReadRedactionMiddleware](../entities/AdminReadRedactionMiddleware.md) | 161 | — | Pass every admin:read response through ``redact_admin_read``. |
+| [AdminReadRedactionMiddleware](../entities/AdminReadRedactionMiddleware.md) | 162 | — | Pass every admin:read response through ``redact_admin_read``. |
 
 ## Functions
 

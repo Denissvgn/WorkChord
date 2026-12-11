@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/services/agentService.contract.test.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `api`, `contract`, `digest`, `manifest`, `plan`, `metadata`, `cases` |
+| Constants | `api`, `contract`, `digest`, `manifest`, `plan`, `connection`, `metadata`, `cases` |
 | Module calls | `api = hoisted`, `mock`, `contract = loadContract`, `beforeEach`, `digest = repeat`, `describe`, `describe` |
 
 ## Local dependency map
@@ -63,4 +63,4 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [Method](../entities/agentService.contract.test_Method.md) | Type alias | 10 | `keyof typeof api` | — |
-| [Case](../entities/agentService.contract.test_Case.md) | Type alias | 55 | `{ name: string; send: () => Promise<unknown>; method: string; url: string }` | — |
+| [Case](../entities/agentService.contract.test_Case.md) | Type alias | 56 | `{ name: string; send: () => Promise<unknown>; method: string; url: string }` | — |

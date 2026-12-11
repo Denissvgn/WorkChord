@@ -12,7 +12,7 @@ OIDC, native bearer, revocation, ownership and real MCP transport contracts.
 |--------|---------|
 | `app` | `mcp_server` |
 | `app.config` | `get_settings` |
-| `app.main` | `app` |
+| `app.main` | `app`, `redact_sign_in_access_log` |
 | `app.models.identity` | `Principal`, `WorkspaceMembership` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.recovery` | `ApplicationSnapshot` |
@@ -30,6 +30,7 @@ OIDC, native bearer, revocation, ownership and real MCP transport contracts.
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `jwt` | `jwt` |
+| `logging` | `logging` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
@@ -68,6 +69,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `test_callback_access_log_omits_state_and_code` | `()` | — | — |
 | `test_oidc_code_flow_rotates_and_revokes_real_sessions` | *(async)* `(managed_store, monkeypatch)` | — | — |
 | `test_shared_iteration_snapshots_cannot_reveal_another_project` | *(async)* `(managed_store)` | — | — |
 | `test_retention_preserves_references_and_revoked_sessions_stay_revoked` | *(async)* `(managed_store)` | — | — |

@@ -1,6 +1,6 @@
 # AgentService
 
-**Location:** `backend/app/services/agent_service.py:240`
+**Location:** `backend/app/services/agent_service.py:239`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_service](../modules/agent_service.md)
@@ -52,7 +52,7 @@ Service for agent authentication, task control, and run tracing.
 | `_loads` | `(value: Optional[str], fallback: Any) -> Any` | — | — |
 | `get_task_timeline` | *(async)* `(task_id: int) -> list[dict[str, Any]]` | — | Return merged task event, status log, run, and run-event timeline items. |
 | `_run_payload` | `(run: AgentRun) -> dict[str, Any]` | — | — |
-| `get_pipeline` | *(async)* `() -> dict[str, list[TaskResponse]]` | — | Fetch and segment all tasks in the agent pipeline columns. |
+| `get_pipeline` | *(async)* `() -> dict[str, list[TaskResponse]]` | — | Return the existing bounded whole-board representation. |
 
 ## Relationships
 
@@ -122,4 +122,4 @@ flowchart LR
 | `get_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_ready_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 79 logical references; 67 omitted by the 12-row generated summary limit.
+> References: showing 12 of 82 logical references; 70 omitted by the 12-row generated summary limit.

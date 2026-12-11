@@ -31,10 +31,13 @@ flowchart LR
     n0["RefusalNextStep (backend/app/schemas/task_domain.py)"]
     n1["BaseModel"]
     n2["backend/app/schemas/project_access.py"]
+    n3["backend/app/schemas/supplier_quota.py"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_task_domain.md"
     click n2 "../modules/schemas_project_access.md"
+    click n3 "../modules/schemas_supplier_quota.md"
 ```
 
 ### Summary
@@ -54,3 +57,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `project_access` | import | [schemas_project_access](../modules/schemas_project_access.md) | — |
+| `supplier_quota` | import | [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | — |

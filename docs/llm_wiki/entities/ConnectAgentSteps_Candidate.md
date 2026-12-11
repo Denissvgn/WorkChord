@@ -1,13 +1,13 @@
 # Candidate
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:30`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:37`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)
 **Target:**
 
 ```typescript
-{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }
+ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean }
 ```
 
 ## Description

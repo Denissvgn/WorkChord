@@ -1,6 +1,6 @@
 # RuntimeActivity
 
-**Location:** `backend/app/runtime_telemetry.py:147`
+**Location:** `backend/app/runtime_telemetry.py:148`
 **Kind:** Class
 **Bases:** —
 **Module:** [runtime_telemetry](../modules/runtime_telemetry.md)

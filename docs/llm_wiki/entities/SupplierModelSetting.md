@@ -42,14 +42,15 @@ flowchart LR
     n0["SupplierModelSetting (backend/app/models/supplier_quota.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["backend/app/services/quota_planning.py"]
-    n4["SupplierCapacityService._apply_weight (backend/app/services/supplier_capacity_service.py)"]
-    n5["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
-    n6["SupplierCapacityService._setting (backend/app/services/supplier_capacity_service.py)"]
-    n7["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
-    n8["SupplierCapacityService.set_model (backend/app/services/supplier_capacity_service.py)"]
-    n9["_agent (backend/tests/test_quota_planning.py)"]
-    n10["_add_models (backend/tests/test_supplier_capacity.py)"]
+    n3["backend/app/services/model_catalog_cleanup.py"]
+    n4["backend/app/services/quota_planning.py"]
+    n5["SupplierCapacityService._apply_weight (backend/app/services/supplier_capacity_service.py)"]
+    n6["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
+    n7["SupplierCapacityService._setting (backend/app/services/supplier_capacity_service.py)"]
+    n8["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
+    n9["SupplierCapacityService.set_model (backend/app/services/supplier_capacity_service.py)"]
+    n10["_agent (backend/tests/test_quota_planning.py)"]
+    n11["_add_models (backend/tests/test_supplier_capacity.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,17 +61,19 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/quota_planning.md"
-    click n4 "../modules/supplier_capacity_service.md"
+    click n3 "../modules/model_catalog_cleanup.md"
+    click n4 "../modules/quota_planning.md"
     click n5 "../modules/supplier_capacity_service.md"
     click n6 "../modules/supplier_capacity_service.md"
     click n7 "../modules/supplier_capacity_service.md"
     click n8 "../modules/supplier_capacity_service.md"
-    click n9 "../modules/test_quota_planning.md"
-    click n10 "../modules/test_supplier_capacity.md"
+    click n9 "../modules/supplier_capacity_service.md"
+    click n10 "../modules/test_quota_planning.md"
+    click n11 "../modules/test_supplier_capacity.md"
 ```
 
 ### Summary
@@ -90,6 +93,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `model_catalog_cleanup` | import | [model_catalog_cleanup](../modules/model_catalog_cleanup.md) | — |
 | `quota_planning` | import | [quota_planning](../modules/quota_planning.md) | — |
 | `SupplierCapacityService._apply_weight` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService._measure` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |

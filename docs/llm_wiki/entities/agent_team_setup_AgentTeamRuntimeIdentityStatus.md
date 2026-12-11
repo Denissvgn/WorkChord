@@ -1,6 +1,6 @@
 # AgentTeamRuntimeIdentityStatus
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1113`
+**Location:** `backend/app/schemas/agent_team_setup.py:1240`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -71,4 +71,4 @@ flowchart LR
 |---|---|---|---:|
 | `AgentTeamSetupService._runtime_identity_status` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._runtime_identity_status` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._status_for_topology` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._status_for_topology` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |

@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacityTable.tsx`._
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `../team/TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenu` | — | compiler-dependent |
 | `./QuotaTargetEditor` | `QuotaTargetEditor` | — | compiler-dependent |
 | `./quotaPlanning` | `currentEffect`, `quotaKey`, `quotaNumber` | — | compiler-dependent |
@@ -43,11 +44,12 @@ flowchart LR
     n3["frontend/src/components/capacity/TeamList.tsx"]
     n4["frontend/src/components/common/Button.tsx"]
     n5["frontend/src/components/feedback/QueryState.tsx"]
-    n6["frontend/src/components/ui/OverflowMenu.tsx"]
-    n7["frontend/src/types/quota.ts"]
-    n8["frontend/src/types/team.ts"]
-    n9["frontend/src/utils/formatDate.ts"]
-    n10["frontend/src/utils/workNumbers.ts"]
+    n6["frontend/src/components/team/TeamRecordLink.tsx"]
+    n7["frontend/src/components/ui/OverflowMenu.tsx"]
+    n8["frontend/src/types/quota.ts"]
+    n9["frontend/src/types/team.ts"]
+    n10["frontend/src/utils/formatDate.ts"]
+    n11["frontend/src/utils/workNumbers.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n4
@@ -57,30 +59,32 @@ flowchart LR
     n0 --> n8
     n0 --> n9
     n0 --> n10
-    n1 --> n7
+    n0 --> n11
+    n1 --> n8
     n2 --> n1
     n2 --> n4
-    n2 --> n7
-    n2 --> n10
+    n2 --> n8
+    n2 --> n11
     n3 --> n0
     n3 --> n4
     n3 --> n5
-    n3 --> n7
     n3 --> n8
-    n3 --> n10
+    n3 --> n9
+    n3 --> n11
     n5 --> n4
-    n6 --> n4
+    n7 --> n4
     click n0 "../modules/CapacityTable.md"
     click n1 "../modules/quotaPlanning.md"
     click n2 "../modules/QuotaTargetEditor.md"
     click n3 "../modules/TeamList.md"
     click n4 "../modules/Button.md"
     click n5 "../modules/QueryState.md"
-    click n6 "../modules/OverflowMenu.md"
-    click n7 "../modules/quota.md"
-    click n8 "../modules/types_team.md"
-    click n9 "../modules/formatDate.md"
-    click n10 "../modules/workNumbers.md"
+    click n6 "../modules/TeamRecordLink.md"
+    click n7 "../modules/OverflowMenu.md"
+    click n8 "../modules/quota.md"
+    click n9 "../modules/types_team.md"
+    click n10 "../modules/formatDate.md"
+    click n11 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
@@ -92,6 +96,7 @@ flowchart LR
 | Outbound | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [QueryState](../modules/QueryState.md) |
+| Outbound | [TeamRecordLink](../modules/TeamRecordLink.md) |
 | Outbound | [OverflowMenu](../modules/OverflowMenu.md) |
 | Outbound | [quota](../modules/quota.md) |
 | Outbound | [types_team](../modules/types_team.md) |

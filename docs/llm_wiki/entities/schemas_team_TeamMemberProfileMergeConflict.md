@@ -1,6 +1,6 @@
 # TeamMemberProfileMergeConflict
 
-**Location:** `backend/app/schemas/team.py:288`
+**Location:** `backend/app/schemas/team.py:339`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

@@ -79,9 +79,9 @@ sequenceDiagram
     p2-->>p24: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 197 interactions; 167 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 198 interactions; 168 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 6 of 72 (66 omitted); unresolved 5 of 88 (83 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 72 (66 omitted); unresolved 5 of 89 (84 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -89,11 +89,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 5 |
 | `backend/app/services/delivery_metrics_service.py:validate_report_scope` | 17 | - | external | 4 |
-| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 16 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
-| `backend/app/utils/time.py:as_utc` | 34 | - | unresolved | 2 |
-| `backend/app/utils/time.py:utc_now` | 37 | - | external | 1 |
+| `backend/app/utils/time.py:as_utc` | 35 | - | unresolved | 2 |
+| `backend/app/utils/time.py:utc_now` | 38 | - | external | 1 |
 | `backend/app/services/delivery_metrics_service.py:DeliveryMetricsService.report` | 16 | - | external | 22 |
 > Omission summary shows 8 of 21 groups; 13 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.

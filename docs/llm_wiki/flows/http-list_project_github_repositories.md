@@ -84,22 +84,22 @@ sequenceDiagram
     p2-->>p30: getattr (backend/app/services/lang…esolve_runtime_ui_language)(settings, 'app_ui_language', None)
 ```
 
-> Call sequence diagram shows 30 of 89 interactions; 59 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 90 interactions; 60 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 19 (16 omitted); unresolved 4 of 22 (18 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 19 (16 omitted); unresolved 4 of 23 (19 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 6 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 6 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 6 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/project_github_repository_service.py:ProjectGitHubRepositoryService.list_for_project` | 2 | - | unresolved | 4 |
 | `backend/app/services/project_github_repository_service.py:ProjectGitHubRepositoryService.list_for_project` | 2 | - | external | 1 |
-| `backend/app/services/language_service.py:normalize_language` | 21 | - | unresolved | 2 |
-| `backend/app/services/language_service.py:normalize_language` | 21 | - | external | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 27 | - | unresolved | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 30 | - | unresolved | 3 |
+| `backend/app/services/language_service.py:normalize_language` | 22 | - | unresolved | 2 |
+| `backend/app/services/language_service.py:normalize_language` | 22 | - | external | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 28 | - | unresolved | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 31 | - | unresolved | 3 |
 > Omission summary shows 8 of 26 groups; 18 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -132,7 +132,7 @@ Collector observations for 26 source steps with known totals: observed: 98, emit
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 
 ```mermaid
@@ -147,7 +147,7 @@ flowchart LR
     s8["8. get_settings"]
     s9["9. Settings"]
     s10["10. AuthorityError"]
-    s11["11. authority.allows"]
+    s11["11. authority.allows_project_role"]
     s12["12. AuthorityError"]
     s1 -->|"ProjectGitHubRepositoryService.list_for_project(project_id)"| s2
     s2 -. "self.db.scalar(...)" .-> s3
@@ -158,7 +158,7 @@ flowchart LR
     s6 -->|"get_settings(data not statically known)"| s8
     s8 -->|"Settings(data not statically known)"| s9
     s6 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s10
-    s6 -. "authority.allows(project_id, action)" .-> s11
+    s6 -. "authority.allows_project_role(project_id, action)" .-> s11
     s6 -->|"AuthorityError(data not statically known)"| s12
     click s1 "../modules/routers_github.md"
     click s2 "../modules/project_github_repository_service.md"
@@ -183,7 +183,7 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 
 ### Call data
@@ -195,12 +195,12 @@ flowchart LR
 | ProjectGitHubRepositoryService.list_for_project | select(…).where (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id).where(...)` |
 | ProjectGitHubRepositoryService.list_for_project | select (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id)` |
 | ProjectGitHubRepositoryService.list_for_project | require_project | 34 | `require_project(self.db, project_id, 'read')` |
-| require_project | db.info.get | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
 
 ### Boundary effects
 
@@ -213,8 +213,8 @@ flowchart LR
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `self.db.scalar` | 32 |
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `select(Project.id).where` | 32 |
 | external_call | `ProjectGitHubRepositoryService.list_for_project` | `select` | 32 |
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
 | step_limit | `list_project_github_repositories` | `first 12 steps` | 0 |
 | truncated_flow | `list_project_github_repositories` | `depth limit` | 0 |
 

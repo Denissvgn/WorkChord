@@ -144,17 +144,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_assignments_page | service.list_assignments_for_people_page | 1005 | `service.list_assignments_for_people_page(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
-| list_agent_assignments_page | service.list_assignments_page | 1009 | `service.list_assignments_page(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
-| list_agent_assignments_page | _handle_agent_error | 1014 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 487 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 489 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 491 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 493 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 493 | `str(exc)` |
-| _handle_agent_error | str | 495 | `str(exc)` |
-| _handle_agent_error | HTTPException | 496 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 497 | `isinstance(exc, AgentRoutingConflictError)` |
+| list_agent_assignments_page | service.list_assignments_for_people_page | 1319 | `service.list_assignments_for_people_page(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
+| list_agent_assignments_page | service.list_assignments_page | 1323 | `service.list_assignments_page(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit, cursor=cursor)` |
+| list_agent_assignments_page | _handle_agent_error | 1328 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 646 | `str(exc)` |
+| _handle_agent_error | str | 648 | `str(exc)` |
+| _handle_agent_error | HTTPException | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 650 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -164,14 +164,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_for_people_page` | 1005 |
-| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_page` | 1009 |
-| external_call | `_handle_agent_error` | `isinstance` | 487 |
-| external_call | `_handle_agent_error` | `isinstance` | 489 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 491 |
-| external_call | `_handle_agent_error` | `getattr` | 493 |
-| external_call | `_handle_agent_error` | `HTTPException` | 496 |
-| external_call | `_handle_agent_error` | `isinstance` | 497 |
+| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_for_people_page` | 1319 |
+| unresolved_call | `list_agent_assignments_page` | `service.list_assignments_page` | 1323 |
+| external_call | `_handle_agent_error` | `isinstance` | 640 |
+| external_call | `_handle_agent_error` | `isinstance` | 642 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
+| external_call | `_handle_agent_error` | `getattr` | 646 |
+| external_call | `_handle_agent_error` | `HTTPException` | 649 |
+| external_call | `_handle_agent_error` | `isinstance` | 650 |
 | step_limit | `list_agent_assignments_page` | `first 12 steps` | 0 |
 
 ## Behavior

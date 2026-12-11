@@ -1,6 +1,6 @@
 # AgentTaskAssignment
 
-**Location:** `backend/app/models/agent.py:935`
+**Location:** `backend/app/models/agent.py:971`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -29,6 +29,7 @@ Durable delegation of task execution or verification to one actor.
 | `model_binding_revision` | `Mapped[Optional[int]]` | `mapped_column(Integer, nullable=True)` | — |
 | `routing_snapshot` | `Mapped[str]` | `mapped_column(Text, default='{}', nullable=False)` | — |
 | `review_selection` | `Mapped[Optional[dict]]` | `mapped_column(JSON(none_as_null=True))` | — |
+| `pm_authority` | `Mapped[Optional[dict]]` | `mapped_column(JSON(none_as_null=True))` | — |
 | `reason` | `Mapped[Optional[str]]` | `mapped_column(Text, nullable=True)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False, index=True)` | — |
 | `updated_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)` | — |
@@ -56,13 +57,13 @@ flowchart LR
     n4["backend/app/models/__init__.py"]
     n5["backend/app/models/task.py"]
     n6["backend/app/models/task_acceptance.py"]
-    n7["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
-    n10["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
-    n11["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
-    n12["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
+    n7["backend/app/services/agent_deletion.py"]
+    n8["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
+    n11["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
+    n12["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
+    n13["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -83,10 +84,10 @@ flowchart LR
     click n4 "../modules/models___init__.md"
     click n5 "../modules/models_task.md"
     click n6 "../modules/task_acceptance.md"
-    click n7 "../modules/agent_model_catalog_service.md"
+    click n7 "../modules/agent_deletion.md"
     click n8 "../modules/agent_model_catalog_service.md"
     click n9 "../modules/agent_model_catalog_service.md"
-    click n10 "../modules/agent_routing_service.md"
+    click n10 "../modules/agent_model_catalog_service.md"
     click n11 "../modules/agent_routing_service.md"
     click n12 "../modules/agent_routing_service.md"
     click n13 "../modules/agent_routing_service.md"
@@ -96,7 +97,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_agent](../modules/models_agent.md) | 0 | `actor`, `actor_id`, `assigned_by_actor`, `assigned_by_actor_id`, `created_at`, `id`, `model_binding`, `model_binding_id`, `model_binding_revision`, `not_before`, `purpose`, `queue_class` |
+| [models_agent](../modules/models_agent.md) | 0 | `actor`, `actor_id`, `assigned_by_actor`, `assigned_by_actor_id`, `created_at`, `id`, `model_binding`, `model_binding_id`, `model_binding_revision`, `not_before`, `pm_authority`, `purpose` |
 
 ### Structure
 
@@ -113,12 +114,12 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
+| `agent_deletion` | import | [agent_deletion](../modules/agent_deletion.md) | — |
 | `AgentModelCatalogService._invalidation_events` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._live_assignments` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._require_reconciliation` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentRoutingService._completed_prior_lineage` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentRoutingService._task_global_blockers` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 160 logical references; 148 omitted by the 12-row generated summary limit.
+> References: showing 12 of 168 logical references; 156 omitted by the 12-row generated summary limit.

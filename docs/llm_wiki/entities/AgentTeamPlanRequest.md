@@ -1,6 +1,6 @@
 # AgentTeamPlanRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:918`
+**Location:** `backend/app/schemas/agent_team_setup.py:956`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -15,6 +15,7 @@ The request to preview a team manifest: the manifest, the topology revision the 
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `manifest` | `AgentTeamMaster` | `manifest` | Yes | No | — | — | — | — |
 | `expected_topology_revision` | `int` | `expected_topology_revision` | Yes | No | — | ge=0 | — | — |
+| `review_team_settings` | `bool` | `review_team_settings` | No | No | `False` | — | — | — |
 | `expected_topology_key` | `str \| None` | `expected_topology_key` | No | Yes | `None` | max_length=100; pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 
 ## Methods
@@ -30,16 +31,16 @@ flowchart LR
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["_seed_team (backend/app/cli/demo_workspace.py)"]
     n3["plan_agent_team_reconciliation (backend/app/routers/agent.py)"]
-    n4["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
+    n4["AgentTeamSetupService._apply (backend/app/services/agent_team_setup_service.py)"]
     n5["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
     n6["test_deployed_catalog_supports_validation_and_bound_planning (backend/tests/test_agent_team_catalog.py)"]
-    n7["_apply_example (backend/tests/test_agent_team_setup.py)"]
-    n8["_apply_plan (backend/tests/test_agent_team_setup.py)"]
-    n9["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
-    n10["test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup (backend/tests/test_agent_team_setup.py)"]
-    n11["test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused (backend/tests/test_agent_team_setup.py)"]
-    n12["test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_remembered_until_revoked (backend/tests/test_agent_team_setup.py)"]
-    n13["test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply (backend/tests/test_agent_team_setup.py)"]
+    n7["setup_request (backend/tests/test_agent_team_removal.py)"]
+    n8["test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor (backend/tests/test_agent_team_removal.py)"]
+    n9["_apply_example (backend/tests/test_agent_team_setup.py)"]
+    n10["_apply_plan (backend/tests/test_agent_team_setup.py)"]
+    n11["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
+    n12["test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup (backend/tests/test_agent_team_setup.py)"]
+    n13["test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused (backend/tests/test_agent_team_setup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,8 +61,8 @@ flowchart LR
     click n4 "../modules/agent_team_setup_service.md"
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/test_agent_team_catalog.md"
-    click n7 "../modules/test_agent_team_setup.md"
-    click n8 "../modules/test_agent_team_setup.md"
+    click n7 "../modules/test_agent_team_removal.md"
+    click n8 "../modules/test_agent_team_removal.md"
     click n9 "../modules/test_agent_team_setup.md"
     click n10 "../modules/test_agent_team_setup.md"
     click n11 "../modules/test_agent_team_setup.md"
@@ -73,7 +74,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `expected_topology_key`, `expected_topology_revision`, `manifest` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `expected_topology_key`, `expected_topology_revision`, `manifest`, `review_team_settings` |
 
 ### Structure
 
@@ -87,15 +88,15 @@ flowchart LR
 |---|---|---|---:|
 | `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `plan_agent_team_reconciliation` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `AgentTeamSetupService.apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService.plan` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `test_deployed_catalog_supports_validation_and_bound_planning` | call | [test_agent_team_catalog](../modules/test_agent_team_catalog.md) | 1 |
+| `setup_request` | call | [test_agent_team_removal](../modules/test_agent_team_removal.md) | 1 |
+| `test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor` | call | [test_agent_team_removal](../modules/test_agent_team_removal.md) | 2 |
 | `_apply_example` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `_apply_plan` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `team_with_unconfirmed_delivery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 3 |
 | `test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_a_confirmed_keep_of_an_unchanged_members_privileged_extras_is_remembered_until_revoked` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
-| `test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.

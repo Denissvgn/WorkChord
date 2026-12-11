@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_create_task_github_link` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 24 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 26 more
 
 **Complete modules touched:**
 
@@ -25,6 +25,8 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
@@ -65,12 +67,12 @@ sequenceDiagram
     participant p20 as _authenticate_agent_key
     participant p21 as _require_scope_requirement
     participant p22 as IdentityService.actor_context
-    participant p23 as with_next_step
-    participant p24 as lock_planning
-    participant p25 as require_scope
-    participant p26 as AgentService.authenticate
-    participant p27 as require_quota_report_scope
-    participant p28 as require_identity_writes
+    participant p23 as begin_pm_command
+    participant p24 as observe_pm_harness
+    participant p25 as with_next_step
+    participant p26 as require_scope
+    participant p27 as lock_planning
+    participant p28 as AgentService.authenticate
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -95,19 +97,19 @@ sequenceDiagram
     p5->>p20: _authenticate_agent_key
     p5->>p21: _require_scope_requirement
     p5->>p22: IdentityService.actor_context
-    p15->>p23: with_next_step
-    p18->>p24: lock_planning
-    p21->>p25: require_scope
-    p20->>p26: AgentService.authenticate
-    p21->>p27: require_quota_report_scope
-    p22->>p28: require_identity_writes
+    p5->>p23: begin_pm_command
+    p5->>p24: observe_pm_harness
+    p15->>p25: with_next_step
+    p21->>p26: require_scope
+    p23->>p27: lock_planning
+    p20->>p28: AgentService.authenticate
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 482 interactions; 452 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 600 interactions; 570 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 122 (121 omitted); unresolved 1 of 202 (201 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 138 (137 omitted); unresolved 1 of 255 (254 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,11 +119,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 166 groups; 158 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 210 groups; 202 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 159; effect analysis evaluated: 102, partial: 4, unavailable: 53. Counts include steps omitted from the displayed trace.
+Source steps: 208; effect analysis evaluated: 137, partial: 4, unavailable: 67. Counts include steps omitted from the displayed trace.
 
-Collector observations for 106 source steps with known totals: observed: 537, emitted: 517, omitted: 20. Unavailable totals are excluded.
+Collector observations for 141 source steps with known totals: observed: 682, emitted: 662, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -211,8 +213,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_create_task_github_link | _tool_call | 2928 | `_tool_call('planning:write', ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| workspace_create_task_github_link | _tool_call | 2940 | `_tool_call('planning:write', ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

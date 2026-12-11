@@ -35,7 +35,7 @@ Each agent run changes its supplier account's quota once: estimates, measurement
 | `pytest` | `pytest` |
 | `sqlalchemy` | `sa`, `create_engine`, `func`, `inspect`, `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_supplier_quota` | `PM`, `_measurement`, `_store` |
+| `tests.test_supplier_quota` | `PM`, `_measurement`, `_store`, `_subscription_account` |
 | `types` | `SimpleNamespace` |
 
 ## Local dependency map
@@ -81,12 +81,14 @@ flowchart LR
 | `_charge` | *(async)* `(factory, run_id)` | — | — |
 | `_report` | `(start, end, report_id = 'attempt-1', **overrides)` | — | — |
 | `_report_usage` | *(async)* `(factory, actor_id, run_id, report)` | — | — |
-| `_api_account` | *(async)* `(factory, actor_ids, *, charge = '10')` | — | — |
+| `_api_account` | *(async)* `(factory, actor_ids, *, charge = '10', name = 'OpenAI team', harness = None)` | — | — |
 | `_month` | *(async)* `(factory, account_id)` | — | — |
 | `test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight_sample` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_an_unmeasured_run_is_flagged_and_keeps_its_estimate_until_the_next_measurement` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_measurement_during_a_run_keeps_the_run_estimated` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_an_api_usage_report_changes_the_quota_exactly_once` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_same_provider_api_accounts_keep_their_run_charges_after_a_move` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_moving_a_subscription_agent_keeps_running_estimates_on_the_original_account` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_unreported_unconvertible_partial_and_simulated_api_runs` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_card_estimates_use_the_single_active_card_and_snapshot_its_prices` | *(async)* `(delivery_store, clock, monkeypatch)` | — | — |
 | `test_card_estimates_read_the_linked_model_card_row` | *(async)* `(delivery_store, clock)` | — | — |

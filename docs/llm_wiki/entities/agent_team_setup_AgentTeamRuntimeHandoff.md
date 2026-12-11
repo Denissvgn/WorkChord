@@ -1,6 +1,6 @@
 # AgentTeamRuntimeHandoff
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1080`
+**Location:** `backend/app/schemas/agent_team_setup.py:1207`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

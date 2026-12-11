@@ -18,7 +18,7 @@ A capacity allocation removal reserves the shared planning input and affected it
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `internal_authority`, `internal_authority`, `require_project`, `AuthorityError`, `internal_authority` |
+| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `require_project`, `AuthorityError`, `internal_authority` |
 | `app.models.capacity` | `PlanningState` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
@@ -39,6 +39,7 @@ A capacity allocation removal reserves the shared planning input and affected it
 | `app.services.task_reactivation_service` | `process_reactivation_checks` |
 | `app.services.task_service` | `TaskService` |
 | `app.utils.not_found` | `NotFoundError` |
+| `app.utils.time` | `utc_now` |
 | `contextlib` | `asynccontextmanager` |
 | `dataclasses` | `dataclass`, `field` |
 | `functools` | `wraps` |
@@ -68,8 +69,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (146) |
-| Outbound | `backend` (21) |
+| Inbound | `backend` (157) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -77,7 +78,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 157 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 169 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

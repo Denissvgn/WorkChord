@@ -1,6 +1,6 @@
 # AgentModelCatalogEntry
 
-**Location:** `backend/app/models/agent.py:149`
+**Location:** `backend/app/models/agent.py:179`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -25,6 +25,7 @@ Secret-free provider-neutral model capability declaration.
 | `cost_tier` | `Mapped[str]` | `mapped_column(String(20), nullable=False)` | — |
 | `local_first` | `Mapped[bool]` | `mapped_column(Boolean, default=False, server_default=false(), nullable=False)` | — |
 | `latency_tier` | `Mapped[str]` | `mapped_column(String(20), nullable=False)` | — |
+| `archived_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `qualification_keys` | `Mapped[list[Any]]` | `mapped_column(JSON, default=list, server_default=text("'[]'"), nullable=False)` | — |
 | `enabled` | `Mapped[bool]` | `mapped_column(Boolean, default=True, nullable=False)` | — |
 | `revision` | `Mapped[int]` | `mapped_column(Integer, default=1, nullable=False)` | — |
@@ -89,7 +90,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_agent](../modules/models_agent.md) | 0 | `bindings`, `configured_model_alias`, `context_tier`, `cost_tier`, `created_at`, `effort`, `enabled`, `id`, `key`, `last_verified_at`, `latency_tier`, `local_first` |
+| [models_agent](../modules/models_agent.md) | 0 | `archived_at`, `bindings`, `configured_model_alias`, `context_tier`, `cost_tier`, `created_at`, `effort`, `enabled`, `id`, `key`, `last_verified_at`, `latency_tier` |
 
 ### Structure
 
@@ -114,4 +115,4 @@ flowchart LR
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 
-> References: showing 12 of 99 logical references; 87 omitted by the 12-row generated summary limit.
+> References: showing 12 of 104 logical references; 92 omitted by the 12-row generated summary limit.

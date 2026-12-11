@@ -1,6 +1,6 @@
 # ConnectActorSelection
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:77`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:94`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)
@@ -29,7 +29,7 @@ Which waiting actor a handoff is open for. A host that keeps it in the address p
 ```mermaid
 flowchart LR
     n0["ConnectActorSelection (frontend/src/components/team/ConnectAgentSteps.tsx)"]
-    n1["ConnectAgentSteps (frontend/src/components/team/ConnectAgentSteps.tsx)"]
+    n1["ConnectAgentStepsProps (frontend/src/components/team/ConnectAgentSteps.tsx)"]
     n1 --> n0
     click n0 "../modules/ConnectAgentSteps.md"
     click n1 "../modules/ConnectAgentSteps.md"
@@ -41,8 +41,8 @@ flowchart LR
 |---|---:|---|
 | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) | 0 | — |
 
-### References
+### Structure
 
-| Reference | Kind | Source | Call sites |
-|---|---|---|---:|
-| `ConnectAgentSteps` | type_reference | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) | — |
+| Kind | Entity | Module |
+|---|---|---|
+| Subclass | `ConnectAgentStepsProps` | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |

@@ -1,6 +1,6 @@
 # Currency
 
-**Location:** `backend/app/schemas/supplier_quota.py:18`
+**Location:** `backend/app/schemas/supplier_quota.py:20`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

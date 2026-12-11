@@ -35,7 +35,7 @@ Exposes sign-in, one-time owner bootstrap, scoped membership administration, exp
 | `app.services.session_service` | `_cookie_options`, `_get_session_by_token`, `get_client_ip`, `get_current_session`, `_get_session_by_token` |
 | `app.utils.time` | `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
-| `fastapi` | `APIRouter`, `Depends`, `Request`, `Response`, `Query` |
+| `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Request`, `Response`, `Query` |
 | `fastapi.responses` | `RedirectResponse` |
 | `pydantic` | `BaseModel`, `ConfigDict`, `Field`, `field_validator` |
 | `secrets` | `secrets` |
@@ -90,9 +90,9 @@ flowchart LR
 | [ProfileLinkRequest](../entities/ProfileLinkRequest.md) | Pydantic model | 147 | `BaseModel` | — |
 | [LocalProfileChoice](../entities/LocalProfileChoice.md) | Pydantic model | 152 | `BaseModel` | — |
 | [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 157 | `BaseModel` | — |
-| [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 296 | `BaseModel` | — |
-| [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 359 | `BaseModel` | — |
-| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 688 | `BaseModel` | — |
+| [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 304 | `BaseModel` | — |
+| [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 367 | `BaseModel` | — |
+| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 696 | `BaseModel` | — |
 
 ## Functions
 

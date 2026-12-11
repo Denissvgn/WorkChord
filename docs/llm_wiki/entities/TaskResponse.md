@@ -179,4 +179,4 @@ flowchart LR
 | `review_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task_command` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # SupplierLedgerPage
 
-**Location:** `frontend/src/types/supplierQuota.ts:137`
+**Location:** `frontend/src/types/supplierQuota.ts:138`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

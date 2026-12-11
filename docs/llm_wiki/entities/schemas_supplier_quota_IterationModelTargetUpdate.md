@@ -1,6 +1,6 @@
 # IterationModelTargetUpdate
 
-**Location:** `backend/app/schemas/supplier_quota.py:576`
+**Location:** `backend/app/schemas/supplier_quota.py:584`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

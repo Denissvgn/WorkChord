@@ -72,9 +72,9 @@ sequenceDiagram
     p2-->>p13: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 63 interactions; 33 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 64 interactions; 34 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 10 of 22 (12 omitted); unresolved 8 of 24 (16 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 22 (12 omitted); unresolved 8 of 25 (17 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -84,7 +84,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 17 | - | unresolved | 1 |
 | `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 17 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/time_entry_service.py:TimeEntryService.check_window` | 23 | - | external | 1 |
-| `backend/app/authority.py:require_project` | 27 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 27 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 27 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 27 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/time_entry_service.py:TimeEntryService.project` | 26 | - | unresolved | 3 |

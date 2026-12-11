@@ -22,7 +22,7 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.config` | `get_settings` |
 | `app.database` | `async_session_maker`, `close_database`, `init_db` |
 | `app.http_authority` | `resolve_http_identity` |
-| `app.maintenance` | `MaintenanceModeError`, `enforce_mcp_access` |
+| `app.maintenance` | `MaintenanceModeError`, `enforce_mcp_access`, `scope_requirement_is_mutating` |
 | `app.models.agent` | `AgentActor` |
 | `app.mutation_versions` | `MissingMutationRevision` |
 | `app.project_access` | `EXPLAINED_STATUSES`, `db_project_access_notice` |
@@ -37,6 +37,8 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.model_card_service` | `CARD_READ_SCOPES`, `ModelCardRefusedError` |
 | `app.services.planning_window_reconciliation` | `reconcile_window` |
+| `app.services.pm_harness_service` | `observe_pm_harness` |
+| `app.services.pm_ownership_service` | `begin_pm_command` |
 | `app.services.retained_planning_output` | `attest_retained_output` |
 | `app.services.review_evidence` | `record_review_evidence` |
 | `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES`, `SupplierQuotaError`, `require_quota_report_scope` |
@@ -83,7 +85,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (48) |
-| Outbound | `backend` (29) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -91,7 +93,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 77 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 79 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -100,8 +102,8 @@ flowchart LR
 | [MCPAuthError](../entities/MCPAuthError.md) | Class | 59 | `PermissionError` | Raised when MCP agent authentication fails. |
 | [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 82 | — | Reject untrusted MCP Host/Origin values before database authentication. |
 | [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 117 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 163 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 245 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 165 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 247 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 

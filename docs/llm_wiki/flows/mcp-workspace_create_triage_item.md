@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_create_triage_item` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 25 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 27 more
 
 **Complete modules touched:**
 
@@ -24,6 +24,8 @@
 - [models_triage](../modules/models_triage.md)
 - [not_found](../modules/not_found.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_triage](../modules/schemas_triage.md)
@@ -67,11 +69,11 @@ sequenceDiagram
     participant p21 as _require_scope_requirement
     participant p22 as normalize_source_link
     participant p23 as IdentityService.actor_context
-    participant p24 as TriageService._record_triage_event
-    participant p25 as emit_outbound_webhook_event
-    participant p26 as with_next_step
-    participant p27 as TriageService._require_project_exists
-    participant p28 as evaluate_source_link
+    participant p24 as begin_pm_command
+    participant p25 as TriageService._record_triage_event
+    participant p26 as emit_outbound_webhook_event
+    participant p27 as observe_pm_harness
+    participant p28 as with_next_step
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -97,18 +99,18 @@ sequenceDiagram
     p5->>p21: _require_scope_requirement
     p10->>p22: normalize_source_link
     p5->>p23: IdentityService.actor_context
-    p10->>p24: TriageService._record_triage_event
-    p10->>p25: emit_outbound_webhook_event
-    p15->>p26: with_next_step
-    p16->>p27: TriageService._require_project_exists
-    p22->>p28: evaluate_source_link
+    p5->>p24: begin_pm_command
+    p10->>p25: TriageService._record_triage_event
+    p10->>p26: emit_outbound_webhook_event
+    p5->>p27: observe_pm_harness
+    p15->>p28: with_next_step
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 544 interactions; 514 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 671 interactions; 641 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 123 (122 omitted); unresolved 1 of 245 (244 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 141 (140 omitted); unresolved 1 of 303 (302 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,11 +120,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 190 groups; 182 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 238 groups; 230 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 177; effect analysis evaluated: 120, partial: 4, unavailable: 53. Counts include steps omitted from the displayed trace.
+Source steps: 228; effect analysis evaluated: 156, partial: 4, unavailable: 68. Counts include steps omitted from the displayed trace.
 
-Collector observations for 124 source steps with known totals: observed: 562, emitted: 542, omitted: 20. Unavailable totals are excluded.
+Collector observations for 160 source steps with known totals: observed: 705, emitted: 685, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -212,8 +214,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_create_triage_item | _tool_call | 2555 | `_tool_call('planning:write', ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| workspace_create_triage_item | _tool_call | 2567 | `_tool_call('planning:write', ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

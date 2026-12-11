@@ -1,6 +1,6 @@
 # CatalogKeys
 
-**Location:** `backend/app/schemas/supplier_quota.py:20`
+**Location:** `backend/app/schemas/supplier_quota.py:22`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

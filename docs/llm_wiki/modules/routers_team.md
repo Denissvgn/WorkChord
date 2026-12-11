@@ -12,13 +12,19 @@ The member deletion endpoint accepts the complete affected iteration revision ma
 
 | Source | Symbols |
 |--------|---------|
+| `app.authority` | `AuthorityError` |
 | `app.database` | `get_db` |
-| `app.http_authority` | `require_workspace_admin` |
+| `app.http_authority` | `require_workspace_admin`, `require_workspace_admin_authority` |
+| `app.routers.agent` | `workspace_admin_actor` |
 | `app.schemas.common` | `MessageResponse` |
-| `app.schemas.team` | `TeamMemberCreate`, `TeamMemberUpdate`, `TeamMemberResponse`, `TeamMemberDetailResponse`, `TeamMemberOptionResponse`, `VacationCreate`, `VacationResponse`, `MemberCapacity`, `MemberWorkload`, `VacationImportRequest`, `VacationImportResponse`, `TeamImportRequest`, `TeamImportResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileResponse`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillResponse`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResponse`, `CapacityAdjustmentResult`, `CapacityTransferCommand`, `CapacityTransferRecord`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `TeamMemberProfileSeedKeyBind`, `TeamMemberProfileMerge`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult` |
+| `app.schemas.team` | `TeamMemberCreate`, `TeamMemberUpdate`, `TeamMemberResponse`, `TeamMemberDetailResponse`, `TeamMemberOptionResponse`, `VacationCreate`, `VacationResponse`, `MemberCapacity`, `MemberWorkload`, `VacationImportRequest`, `VacationImportResponse`, `TeamImportRequest`, `TeamImportResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileResponse`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillResponse`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResponse`, `CapacityAdjustmentResult`, `CapacityTransferCommand`, `CapacityTransferRecord`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `TeamMemberProfileSeedKeyBind`, `TeamMemberProfileMerge`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult`, `AgentDeletionPreview`, `BindingCleanupPreview`, `ModelCleanupPreview`, `TeamCleanupConfirmation`, `TeamCleanupPreview` |
+| `app.services.agent_deletion` | `agent_deletion`, `agent_deletion`, `agent_deletion` |
 | `app.services.capacity_adjustments` | `CapacityAdjustmentService`, `CapacityAdjustmentService`, `CapacityAdjustmentService` |
 | `app.services.capacity_transfers` | `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService`, `CapacityTransferService` |
+| `app.services.model_binding_cleanup` | `binding_cleanup`, `binding_cleanup` |
+| `app.services.model_catalog_cleanup` | `model_cleanup`, `model_cleanup` |
 | `app.services.profile_merge_service` | `ProfileMergeService` |
+| `app.services.team_cleanup` | `observe_team_cleanup`, `apply_team_cleanup` |
 | `app.services.team_service` | `TeamService` |
 | `app.utils.not_found` | `is_plain_lookup_error` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Path`, `Query`, `status` |
@@ -44,7 +50,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (9) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -52,7 +58,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -60,6 +66,16 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `get_team_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> TeamService` | — | Dependency for team service. |
 | `get_team_members` | *(async)* `(iteration_id: int, service: Annotated[TeamService, Depends(get_team_service)])` | `@router.get('/iterations/{iteration_id}/team', response_model=list[TeamMemberDetailResponse])` | Get all team members for an iteration, each with its active dated adjustments. |
+| `cleanup_operator` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | — | — |
+| `preview_team_cleanup` | *(async)* `(operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/team-directory/cleanup', response_model=TeamCleanupPreview)` | — |
+| `clean_team_directory` | *(async)* `(confirmation: TeamCleanupConfirmation, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/team-directory/cleanup', response_model=TeamCleanupPreview)` | — |
+| `preview_agent_deletion` | *(async)* `(actor_id: int, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/team-directory/agents/{actor_id}/deletion', response_model=AgentDeletionPreview)` | — |
+| `delete_disabled_agent` | *(async)* `(actor_id: int, confirmation: TeamCleanupConfirmation, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/team-directory/agents/{actor_id}/deletion', response_model=AgentDeletionPreview)` | — |
+| `archive_disabled_agent` | *(async)* `(actor_id: int, confirmation: TeamCleanupConfirmation, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/team-directory/agents/{actor_id}/archive', response_model=AgentDeletionPreview)` | — |
+| `preview_model_cleanup` | *(async)* `(operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/team-directory/model-cleanup', response_model=ModelCleanupPreview)` | — |
+| `apply_model_cleanup` | *(async)* `(confirmation: TeamCleanupConfirmation, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/team-directory/model-cleanup', response_model=ModelCleanupPreview)` | — |
+| `preview_binding_cleanup` | *(async)* `(operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/team-directory/binding-cleanup', response_model=BindingCleanupPreview)` | — |
+| `apply_binding_cleanup` | *(async)* `(confirmation: TeamCleanupConfirmation, operator: Annotated[object, Depends(cleanup_operator)], db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/team-directory/binding-cleanup', response_model=BindingCleanupPreview)` | — |
 | `get_unique_employees` | *(async)* `(service: Annotated[TeamService, Depends(get_team_service)])` | `@router.get('/employees/unique', response_model=list[dict])` | Get unique employees from all iterations for reuse. |
 | `list_team_member_options` | *(async)* `(service: Annotated[TeamService, Depends(get_team_service)])` | `@router.get('/team-members', response_model=list[TeamMemberOptionResponse])` | List all team members for owner and assignee selectors. |
 | `list_team_member_profiles` | *(async)* `(service: Annotated[TeamService, Depends(get_team_service)])` | `@router.get('/team-member-profiles', response_model=list[TeamMemberProfileResponse])` | List reusable capability profiles. |

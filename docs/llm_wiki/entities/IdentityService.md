@@ -101,4 +101,4 @@ flowchart LR
 | `native_token` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 
-> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.
+> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.

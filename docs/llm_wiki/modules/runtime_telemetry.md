@@ -40,17 +40,17 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (13) |
+| Inbound | `backend` (14) |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [MetricRegistry](../entities/MetricRegistry.md) | 36 | — | Process-local Prometheus-compatible aggregate registry. |
-| [ActivitySnapshot](../entities/ActivitySnapshot.md) | 137 | — | — |
-| [RuntimeActivity](../entities/RuntimeActivity.md) | 147 | — | Track drain-relevant process activity without database-backed flags. |
+| [MetricRegistry](../entities/MetricRegistry.md) | 37 | — | Process-local Prometheus-compatible aggregate registry. |
+| [ActivitySnapshot](../entities/ActivitySnapshot.md) | 138 | — | — |
+| [RuntimeActivity](../entities/RuntimeActivity.md) | 148 | — | Track drain-relevant process activity without database-backed flags. |
 
 ## Functions
 

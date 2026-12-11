@@ -9,19 +9,21 @@ Disabling an actor, or disabling it again, while it holds live assignments, runn
 runs or claims is refused with that work listed, unless ``drain_held_work`` drains it
 in the same transaction. A disabled actor can no longer authenticate, so even a live
 lease is released. ``drain_held_work`` also drains an actor that is already disabled.
+``preserve_other_work`` keeps other actors' live task versions valid during a drain.
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `not_found.NotFoundError`
-2. `profile_merge_service.refuse_merged_profile`
-3. `agent_service.refuse_person_profile_link`
-4. `agent_service.refuse_pm_work_execute`
-5. `agent_service.actor_scopes`
+1. `commands.PlanningConflict`
+2. `not_found.NotFoundError`
+3. `profile_merge_service.refuse_merged_profile`
+4. `agent_service.refuse_person_profile_link`
+5. `agent_service.refuse_pm_work_execute`
 6. `agent_service.actor_scopes`
-7. `admin_read.record_admin_read_grant`
-8. `agent_service.actor_scopes`
-9. `commands.commit_or_flush`
+7. `agent_service.actor_scopes`
+8. `admin_read.record_admin_read_grant`
+9. `agent_service.actor_scopes`
+10. `commands.commit_or_flush`
 
 ## Touches
 

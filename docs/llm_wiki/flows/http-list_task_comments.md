@@ -75,9 +75,9 @@ sequenceDiagram
     p2-->>p13: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 70 interactions; 40 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 71 interactions; 41 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 10 of 21 (11 omitted); unresolved 8 of 33 (25 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 10 of 21 (11 omitted); unresolved 8 of 34 (26 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -86,10 +86,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 2 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | - | unresolved | 9 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 34 | - | unresolved | 1 |
+| `backend/app/authority.py:internal_authority` | 35 | - | unresolved | 1 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 17 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
 > Omission summary shows 8 of 12 groups; 4 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.

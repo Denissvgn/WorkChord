@@ -1,6 +1,6 @@
 # AgentTeamCurrentMember
 
-**Location:** `backend/app/schemas/agent_team_setup.py:586`
+**Location:** `backend/app/schemas/agent_team_setup.py:593`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -19,6 +19,7 @@ Redacted authoritative member projection used by reconciliation.
 | `topology_key` | `str \| None` | `topology_key` | No | Yes | `None` | pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 | `object_revision` | `int` | `object_revision` | Yes | No | — | ge=1 | — | — |
 | `lifecycle_state` | `AgentTeamMemberLifecycle` | `lifecycle_state` | Yes | No | — | — | — | — |
+| `declared` | `bool` | `declared` | No | No | `True` | — | — | — |
 | `desired_spec` | `AgentTeamMemberSpec` | `desired_spec` | Yes | No | — | — | — | — |
 
 ## Methods
@@ -50,7 +51,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `actor_id`, `actor_key`, `actor_name`, `desired_spec`, `lifecycle_state`, `object_revision`, `topology_key` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `actor_id`, `actor_key`, `actor_name`, `declared`, `desired_spec`, `lifecycle_state`, `object_revision`, `topology_key` |
 
 ### Structure
 

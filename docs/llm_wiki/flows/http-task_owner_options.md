@@ -70,17 +70,17 @@ sequenceDiagram
     p0-->>p26: len(rows)
 ```
 
-> Call sequence diagram shows 30 of 34 interactions; 4 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 35 interactions; 5 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 18 of 21 (3 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 18 of 22 (4 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 2 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 2 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 26 | - | unresolved | 1 |
+| `backend/app/authority.py:internal_authority` | 27 | - | unresolved | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -106,12 +106,12 @@ Collector observations for 4 source steps with known totals: observed: 13, emitt
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `TeamMemberProfile.display_name.label` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `db.info.get (backend/app/routers/task_…main.py:task_owner_options)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -121,23 +121,23 @@ flowchart LR
     s4["4. get_settings"]
     s5["5. Settings"]
     s6["6. AuthorityError"]
-    s7["7. authority.allows"]
+    s7["7. authority.allows_project_role"]
     s8["8. AuthorityError"]
-    s9["9. select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)"]
-    s10["10. select"]
-    s11["11. TeamMemberProfile.display_name.label"]
-    s12["12. db.info.get (backend/app/routers/task_…main.py:task_owner_options)"]
+    s9["9. authority.pm_ownership.require"]
+    s10["10. select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)"]
+    s11["11. select"]
+    s12["12. TeamMemberProfile.display_name.label"]
     s1 -->|"require_project(db, project_id)"| s2
     s2 -. "db.info.get (backend/app/authority.py:require_project)('authority')" .-> s3
     s2 -->|"get_settings(data not statically known)"| s4
     s4 -->|"Settings(data not statically known)"| s5
     s2 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s6
-    s2 -. "authority.allows(project_id, action)" .-> s7
+    s2 -. "authority.allows_project_role(project_id, action)" .-> s7
     s2 -->|"AuthorityError(data not statically known)"| s8
-    s1 -. "select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)(..., ...)" .-> s9
-    s1 -. "select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))" .-> s10
-    s1 -. "TeamMemberProfile.display_name.label('name')" .-> s11
-    s1 -. "db.info.get (backend/app/routers/task_…main.py:task_owner_options)('authority')" .-> s12
+    s2 -. "authority.pm_ownership.require(authority.actor_id, project_id)" .-> s9
+    s1 -. "select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)(..., ...)" .-> s10
+    s1 -. "select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))" .-> s11
+    s1 -. "TeamMemberProfile.display_name.label('name')" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/app_authority.md"
     click s4 "../modules/config.md"
@@ -156,28 +156,28 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
+| `authority.pm_ownership.require` | - | - | - | - |
 | `select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1)` | - | - | - | - |
 | `select` | - | - | - | - |
 | `TeamMemberProfile.display_name.label` | - | - | - | - |
-| `db.info.get (backend/app/routers/task_…main.py:task_owner_options)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | task_owner_options | require_project | 199 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 | task_owner_options | select(…).where (backend/app/routers/task_…n.py:task_owner_options, 1) | 200 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where(..., ...)` |
 | task_owner_options | select | 200 | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label(...))` |
 | task_owner_options | TeamMemberProfile.display_name.label | 200 | `TeamMemberProfile.display_name.label('name')` |
-| task_owner_options | db.info.get (backend/app/routers/task_…main.py:task_owner_options) | 201 | `db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -187,12 +187,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
 | unresolved_call | `task_owner_options` | `select(TeamMemberProfile.id, TeamMemberProfile.display_name.label('name')).where` | 200 |
 | external_call | `task_owner_options` | `select` | 200 |
 | unresolved_call | `task_owner_options` | `TeamMemberProfile.display_name.label` | 200 |
-| unresolved_call | `task_owner_options` | `db.info.get` | 201 |
 | step_limit | `task_owner_options` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -184,7 +184,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_team_member_profile_merge | ProfileMergeService.preview | 146 | `ProfileMergeService(db).preview(profile_id, source_profile_id)` |
+| preview_team_member_profile_merge | ProfileMergeService.preview | 248 | `ProfileMergeService(db).preview(profile_id, source_profile_id)` |
 | ProfileMergeService.preview | ProfileMergeService._require_operator | 142 | `self._require_operator(write=False)` |
 | ProfileMergeService._require_operator | self.db.info.get | 117 | `self.db.info.get('authority')` |
 | ProfileMergeService._require_operator | AuthorityError | 121 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |

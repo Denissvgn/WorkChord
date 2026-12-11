@@ -45,13 +45,13 @@ sequenceDiagram
     participant p20 as db.info.get (backend/app/authority.py:require_project)
     participant p21 as db.rollback
     participant p22 as db.info.get (backend/app/routers/llm.py:_record_authoring_call)
-    participant p23 as authority.allows
+    participant p23 as authority.allows_project_role
     participant p24 as db.add (backend/app/routers/llm.py:_record_authoring_call)
-    participant p25 as db.commit
-    participant p26 as db.info.get (backend/app/services/iden…ice.py:acting_principal_id)
-    participant p27 as getattr
-    participant p28 as select(…).where
-    participant p29 as select
+    participant p25 as authority.pm_ownership.require
+    participant p26 as db.commit
+    participant p27 as db.info.get (backend/app/services/iden…ice.py:acting_principal_id)
+    participant p28 as getattr
+    participant p29 as select(…).where
     p0->>p1: require_project
     p0->>p2: _record_authoring_call
     p0->>p3: SchedulerService
@@ -75,31 +75,31 @@ sequenceDiagram
     p1-->>p20: db.info.get (backend/app/authority.py:require_project)('authority')
     p2-->>p21: db.rollback
     p2-->>p22: db.info.get (backend/app/routers/llm.py:_record_authoring_call)('authority')
-    p1-->>p23: authority.allows(project_id, action)
+    p1-->>p23: authority.allows_project_role(project_id, action)
     p2-->>p24: db.add (backend/app/routers/llm.py:_record_authoring_call)(CommandAudit(...))
-    p2-->>p25: db.commit
-    p6-->>p26: db.info.get (backend/app/services/iden…ice.py:acting_principal_id)('authority')
-    p6-->>p27: getattr(authority, 'principal_id', None)
-    p6-->>p28: select(…).where(..., ...)
-    p6-->>p29: select(IdentitySubject.principal_id)
+    p1-->>p25: authority.pm_ownership.require(authority.actor_id, project_id)
+    p2-->>p26: db.commit
+    p6-->>p27: db.info.get (backend/app/services/iden…ice.py:acting_principal_id)('authority')
+    p6-->>p28: getattr(authority, 'principal_id', None)
+    p6-->>p29: select(…).where(..., ...)
 ```
 
-> Call sequence diagram shows 30 of 47 interactions; 17 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 48 interactions; 18 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 6 (2 omitted); unresolved 11 of 21 (10 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 6 (3 omitted); unresolved 12 of 22 (10 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_project` | 4 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/identity_service.py:local_work_profile` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 22 | - | unresolved | 1 |
-| `backend/app/services/identity_service.py:local_work_profile` | 21 | - | unresolved | 1 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 18 | - | external | 2 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 18 | - | unresolved | 8 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 18 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/identity_service.py:require_identity_writes` | 31 | [backend/app/config.py](../modules/config.md) | internal | 2 |
+| `backend/app/services/identity_service.py:local_work_profile` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 23 | - | unresolved | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 22 | - | unresolved | 1 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 19 | - | external | 3 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 19 | - | unresolved | 8 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/services/identity_service.py:require_identity_writes` | 32 | [backend/app/config.py](../modules/config.md) | internal | 2 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -127,10 +127,10 @@ Collector observations for 12 source steps with known totals: observed: 49, emit
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SchedulerService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `scheduler_service.schedule_iteration` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -142,10 +142,10 @@ flowchart LR
     s6["6. get_settings"]
     s7["7. Settings"]
     s8["8. AuthorityError"]
-    s9["9. authority.allows"]
+    s9["9. authority.allows_project_role"]
     s10["10. AuthorityError"]
-    s11["11. SchedulerService"]
-    s12["12. scheduler_service.schedule_iteration"]
+    s11["11. authority.pm_ownership.require"]
+    s12["12. SchedulerService"]
     s1 -. "db.get (backend/app/routers/llm.py:explain_schedule)(Iteration, iteration_id)" .-> s2
     s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s3
     s1 -->|"require_project(db, project_id, 'edit')"| s4
@@ -153,17 +153,17 @@ flowchart LR
     s4 -->|"get_settings(data not statically known)"| s6
     s6 -->|"Settings(data not statically known)"| s7
     s4 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s8
-    s4 -. "authority.allows(project_id, action)" .-> s9
+    s4 -. "authority.allows_project_role(project_id, action)" .-> s9
     s4 -->|"AuthorityError(data not statically known)"| s10
-    s1 -->|"SchedulerService(db)"| s11
-    s1 -. "scheduler_service.schedule_iteration(iteration_id, commit=False)" .-> s12
+    s4 -. "authority.pm_ownership.require(authority.actor_id, project_id)" .-> s11
+    s1 -->|"SchedulerService(db)"| s12
     click s1 "../modules/routers_llm.md"
     click s4 "../modules/app_authority.md"
     click s6 "../modules/config.md"
     click s7 "../modules/config.md"
     click s8 "../modules/app_authority.md"
     click s10 "../modules/app_authority.md"
-    click s11 "../modules/scheduler_service.md"
+    click s12 "../modules/scheduler_service.md"
 ```
 
 ### Step data
@@ -178,10 +178,10 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
+| `authority.pm_ownership.require` | - | - | - | - |
 | `SchedulerService` | - | - | - | - |
-| `scheduler_service.schedule_iteration` | - | - | - | - |
 
 ### Call data
 
@@ -190,14 +190,14 @@ flowchart LR
 | explain_schedule | db.get (backend/app/routers/llm.py:explain_schedule) | 301 | `db.get(Iteration, iteration_id)` |
 | explain_schedule | HTTPException | 303 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | explain_schedule | require_project | 308 | `require_project(db, project_id, 'edit')` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 | explain_schedule | SchedulerService | 312 | `SchedulerService(db)` |
-| explain_schedule | scheduler_service.schedule_iteration | 313 | `scheduler_service.schedule_iteration(iteration_id, commit=False)` |
 
 ### Boundary effects
 
@@ -209,9 +209,9 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `explain_schedule` | `db.get` | 301 |
 | external_call | `explain_schedule` | `HTTPException` | 303 |
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
-| unresolved_call | `explain_schedule` | `scheduler_service.schedule_iteration` | 313 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
 | step_limit | `explain_schedule` | `first 12 steps` | 0 |
 
 ## Behavior

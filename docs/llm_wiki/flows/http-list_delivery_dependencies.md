@@ -97,9 +97,9 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/deli…endencyService.projection)(...)
 ```
 
-> Call sequence diagram shows 30 of 360 interactions; 330 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 361 interactions; 331 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 193 (192 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +109,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | unresolved | 23 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | - | external | 6 |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 23 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 16 | [backend/app/models/delivery_dependency.py](../modules/models_delivery_dependency.md) | internal | 1 |

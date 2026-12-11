@@ -31,15 +31,19 @@ flowchart LR
     n2["frontend/src/components/common/UnsavedLeaveGuard.tsx"]
     n3["frontend/src/components/settings/SettingsUnsavedBar.tsx"]
     n4["frontend/src/components/settings/WorkCalendarSettings.tsx"]
+    n5["frontend/src/components/team/AgentManifestWorkflow.tsx"]
     n2 --> n0
     n2 --> n1
     n3 --> n2
     n4 --> n2
+    n5 --> n1
+    n5 --> n2
     click n0 "../modules/ConfirmDialog.md"
     click n1 "../modules/leaveGuardBypass.md"
     click n2 "../modules/UnsavedLeaveGuard.md"
     click n3 "../modules/SettingsUnsavedBar.md"
     click n4 "../modules/WorkCalendarSettings.md"
+    click n5 "../modules/AgentManifestWorkflow.md"
 ```
 
 ### Internal neighbors
@@ -48,6 +52,7 @@ flowchart LR
 |---|---|
 | Inbound | [SettingsUnsavedBar](../modules/SettingsUnsavedBar.md) |
 | Inbound | [WorkCalendarSettings](../modules/WorkCalendarSettings.md) |
+| Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Outbound | [ConfirmDialog](../modules/ConfirmDialog.md) |
 | Outbound | [leaveGuardBypass](../modules/leaveGuardBypass.md) |
 

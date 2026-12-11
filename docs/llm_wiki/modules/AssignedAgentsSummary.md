@@ -14,6 +14,7 @@ Read-only list of the agents assigned to a task, read with the person's own acce
 | `../../types/agent` | `AgentAssignmentReadItem` | Declaration | erased |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../team/TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -36,28 +37,31 @@ flowchart LR
     n1["frontend/src/components/agent/AssignedAgentsSummary.tsx"]
     n2["frontend/src/components/agent/TaskRoutingPanel.tsx"]
     n3["frontend/src/components/feedback/QueryState.tsx"]
-    n4["frontend/src/services/agentService.ts"]
-    n5["frontend/src/types/agent.ts"]
-    n6["frontend/src/utils/protectedQueries.ts"]
+    n4["frontend/src/components/team/TeamRecordLink.tsx"]
+    n5["frontend/src/services/agentService.ts"]
+    n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/utils/protectedQueries.ts"]
     n0 --> n1
-    n0 --> n5
+    n0 --> n6
     n1 --> n3
     n1 --> n4
     n1 --> n5
     n1 --> n6
+    n1 --> n7
     n2 --> n1
     n2 --> n3
-    n2 --> n4
     n2 --> n5
     n2 --> n6
-    n4 --> n5
+    n2 --> n7
+    n5 --> n6
     click n0 "../modules/AssignedAgentsSummary.test.md"
     click n1 "../modules/AssignedAgentsSummary.md"
     click n2 "../modules/TaskRoutingPanel.md"
     click n3 "../modules/QueryState.md"
-    click n4 "../modules/agentService.md"
-    click n5 "../modules/types_agent.md"
-    click n6 "../modules/protectedQueries.md"
+    click n4 "../modules/TeamRecordLink.md"
+    click n5 "../modules/agentService.md"
+    click n6 "../modules/types_agent.md"
+    click n7 "../modules/protectedQueries.md"
 ```
 
 ### Internal neighbors
@@ -67,6 +71,7 @@ flowchart LR
 | Inbound | [AssignedAgentsSummary.test](../modules/AssignedAgentsSummary.test.md) |
 | Inbound | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) |
 | Outbound | [QueryState](../modules/QueryState.md) |
+| Outbound | [TeamRecordLink](../modules/TeamRecordLink.md) |
 | Outbound | [agentService](../modules/agentService.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [protectedQueries](../modules/protectedQueries.md) |

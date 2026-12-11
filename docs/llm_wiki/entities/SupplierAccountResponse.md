@@ -1,6 +1,6 @@
 # SupplierAccountResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:195`
+**Location:** `backend/app/schemas/supplier_quota.py:202`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

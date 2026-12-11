@@ -1,6 +1,6 @@
 # AgentTeamSetupConflictError
 
-**Location:** `backend/app/services/agent_team_setup_service.py:242`
+**Location:** `backend/app/services/agent_team_setup_service.py:265`
 **Kind:** Class
 **Bases:** `AgentConflictError`
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -31,14 +31,14 @@ flowchart LR
     n3["backend/app/routers/agent.py"]
     n4["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
     n5["AgentTeamSetupService._acknowledge_runtime_locked (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._apply (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._connection_manifest (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -86,15 +86,15 @@ flowchart LR
 |---|---|---|---:|
 | `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
-| `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `AgentTeamSetupService._acknowledge_runtime_locked` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 11 |
+| `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
+| `AgentTeamSetupService._acknowledge_runtime_locked` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 12 |
+| `AgentTeamSetupService._apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 4 |
 | `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 5 |
-| `AgentTeamSetupService._apply_disable` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 3 |
-| `AgentTeamSetupService._apply_identity_replacement` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 4 |
+| `AgentTeamSetupService._apply_disable` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
+| `AgentTeamSetupService._apply_identity_replacement` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 5 |
 | `AgentTeamSetupService._apply_replace_recovery` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._catalog_entries` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._connection_manifest` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 6 |
 | `AgentTeamSetupService._count_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `AgentTeamSetupService._current_snapshot` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `AgentTeamSetupService._ensure_topology_for_apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 
-> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

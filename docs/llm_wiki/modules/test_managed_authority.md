@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (57) |
+| Inbound | `backend` (62) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 2 |
 
-> All 73 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 78 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -82,6 +82,7 @@ flowchart LR
 | `test_managed_mode_rejects_missing_forged_and_conflicting_identity` | *(async)* `(managed_store)` | — | — |
 | `test_admin_call_before_the_identity_repair_names_the_repairs_only_step` | *(async)* `(managed_store)` | — | — |
 | `test_project_reads_hide_unrelated_ids_counts_and_people` | *(async)* `(managed_store)` | — | — |
+| `test_pipeline_pages_and_counts_follow_project_access` | *(async)* `(managed_store)` | — | — |
 | `test_cookie_mutations_require_request_integrity` | *(async)* `(managed_store)` | — | — |
 | `test_execution_actor_cannot_accept_via_ordinary_status_route` | *(async)* `(managed_store)` | — | — |
 | `test_viewer_cannot_reorder_via_bulk_sql` | *(async)* `(managed_store)` | — | — |

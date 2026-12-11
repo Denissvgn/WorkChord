@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_iteration_plan_readiness` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 38 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), and 40 more
 
 **Complete modules touched:**
 
@@ -32,6 +32,8 @@
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
 - [plan_checkpoints](../modules/plan_checkpoints.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
 - [quota_planning](../modules/quota_planning.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
@@ -71,19 +73,19 @@ sequenceDiagram
     participant p13 as _authenticate_agent_key
     participant p14 as _require_scope_requirement
     participant p15 as IdentityService.actor_context
-    participant p16 as TeamService.get_by_iteration
-    participant p17 as TeamService.calculate_capacity
-    participant p18 as CapacityService.schedule_issues
-    participant p19 as inverted_saved_dependencies
-    participant p20 as agent_definition_gaps
-    participant p21 as IterationService._undispatchable_agent_rows
-    participant p22 as plan_checkpoints
-    participant p23 as IterationService.closure_status
-    participant p24 as with_next_step
-    participant p25 as TeamService.get_by_id
-    participant p26 as require_scope
-    participant p27 as AgentService.authenticate
-    participant p28 as require_quota_report_scope
+    participant p16 as begin_pm_command
+    participant p17 as observe_pm_harness
+    participant p18 as TeamService.get_by_iteration
+    participant p19 as TeamService.calculate_capacity
+    participant p20 as CapacityService.schedule_issues
+    participant p21 as inverted_saved_dependencies
+    participant p22 as agent_definition_gaps
+    participant p23 as IterationService._undispatchable_agent_rows
+    participant p24 as plan_checkpoints
+    participant p25 as IterationService.closure_status
+    participant p26 as with_next_step
+    participant p27 as TeamService.get_by_id
+    participant p28 as require_scope
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -101,26 +103,26 @@ sequenceDiagram
     p5->>p13: _authenticate_agent_key
     p5->>p14: _require_scope_requirement
     p5->>p15: IdentityService.actor_context
-    p4->>p16: TeamService.get_by_iteration
-    p4->>p17: TeamService.calculate_capacity
-    p4->>p18: CapacityService.schedule_issues
-    p4->>p19: inverted_saved_dependencies
-    p4->>p20: agent_definition_gaps
-    p4->>p21: IterationService._undispatchable_agent_rows
-    p4->>p22: plan_checkpoints
-    p4->>p23: IterationService.closure_status
-    p9->>p24: with_next_step
-    p17->>p25: TeamService.get_by_id
-    p14->>p26: require_scope
-    p13->>p27: AgentService.authenticate
-    p14->>p28: require_quota_report_scope
+    p5->>p16: begin_pm_command
+    p5->>p17: observe_pm_harness
+    p4->>p18: TeamService.get_by_iteration
+    p4->>p19: TeamService.calculate_capacity
+    p4->>p20: CapacityService.schedule_issues
+    p4->>p21: inverted_saved_dependencies
+    p4->>p22: agent_definition_gaps
+    p4->>p23: IterationService._undispatchable_agent_rows
+    p4->>p24: plan_checkpoints
+    p4->>p25: IterationService.closure_status
+    p9->>p26: with_next_step
+    p19->>p27: TeamService.get_by_id
+    p14->>p28: require_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 1328 interactions; 1298 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1455 interactions; 1425 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 407 (406 omitted); unresolved 1 of 603 (602 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 425 (424 omitted); unresolved 1 of 661 (660 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -130,11 +132,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 307 groups; 299 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 356 groups; 348 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -147,9 +149,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 319; effect analysis evaluated: 243, partial: 7, unavailable: 69. Counts include steps omitted from the displayed trace.
+Source steps: 370; effect analysis evaluated: 279, partial: 7, unavailable: 84. Counts include steps omitted from the displayed trace.
 
-Collector observations for 250 source steps with known totals: observed: 1281, emitted: 1236, omitted: 45. Unavailable totals are excluded.
+Collector observations for 286 source steps with known totals: observed: 1424, emitted: 1379, omitted: 45. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -224,8 +226,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_iteration_plan_readiness | _tool_call | 2311 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| agent_get_iteration_plan_readiness | _tool_call | 2323 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

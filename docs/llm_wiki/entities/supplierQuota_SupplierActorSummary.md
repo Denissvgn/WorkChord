@@ -18,6 +18,7 @@ _Auto-generated from `SupplierActorSummary` in `frontend/src/types/supplierQuota
 | `display_name` | `string` | Yes | — | — |
 | `enabled` | `boolean` | Yes | — | — |
 | `session_limited_until` | `string \| null` | No | — | — |
+| `assignment_source` | `'admin' \| 'automatic' \| 'unknown'` | No | — | — |
 
 ## Methods
 
@@ -26,10 +27,23 @@ _Auto-generated from `SupplierActorSummary` in `frontend/src/types/supplierQuota
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["SupplierActorSummary (frontend/src/types/supplierQuota.ts)"]
+    n1["frontend/src/components/team/QuotaAccountAgents.tsx"]
+    n1 --> n0
+    click n0 "../modules/supplierQuota.md"
+    click n1 "../modules/QuotaAccountAgents.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplierQuota](../modules/supplierQuota.md) | 0 | `display_name`, `enabled`, `id`, `name`, `session_limited_until` |
+| [supplierQuota](../modules/supplierQuota.md) | 0 | `assignment_source`, `display_name`, `enabled`, `id`, `name`, `session_limited_until` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `QuotaAccountAgents` | import | [QuotaAccountAgents](../modules/QuotaAccountAgents.md) | — |

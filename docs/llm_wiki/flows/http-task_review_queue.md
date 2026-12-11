@@ -85,22 +85,22 @@ sequenceDiagram
     p0-->>p26: query.where (backend/app/routers/task_…main.py:task_review_queue)(Task.project_id.in_(...))
 ```
 
-> Call sequence diagram shows 30 of 150 interactions; 120 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 151 interactions; 121 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 43 (42 omitted); unresolved 10 of 71 (61 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 43 (42 omitted); unresolved 10 of 72 (62 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 9 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 9 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 9 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/routers/task_domain.py:task_review_queue` | 1 | - | unresolved | 3 |
-| `backend/app/services/task_review_projection.py:acting_reviewer_contributed` | 24 | - | unresolved | 1 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 26 | - | unresolved | 10 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 26 | - | external | 4 |
-| `backend/app/services/identity_service.py:local_work_profile` | 29 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
+| `backend/app/services/task_review_projection.py:acting_reviewer_contributed` | 25 | - | unresolved | 1 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | unresolved | 10 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | external | 4 |
+| `backend/app/services/identity_service.py:local_work_profile` | 30 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 31 | - | unresolved | 1 |
 > Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -195,8 +195,8 @@ flowchart LR
 | task_review_queue | Task.is_summary.is_ | 227 | `Task.is_summary.is_(False)` |
 | task_review_queue | HTTPException | 229 | `HTTPException(422, detail='Select backlog or an iteration, not both')` |
 | task_review_queue | require_project | 232 | `require_project(db, project_id)` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
 ### Boundary effects
@@ -213,7 +213,7 @@ flowchart LR
 | unresolved_call | `task_review_queue` | `Task.canceled_at.is_` | 227 |
 | unresolved_call | `task_review_queue` | `Task.is_summary.is_` | 227 |
 | external_call | `task_review_queue` | `HTTPException` | 229 |
-| unresolved_call | `require_project` | `db.info.get` | 124 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
 | step_limit | `task_review_queue` | `first 12 steps` | 0 |
 
 ## Behavior

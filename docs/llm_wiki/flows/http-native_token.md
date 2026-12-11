@@ -186,13 +186,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| native_token | is_agent_admin_session | 581 | `is_agent_admin_session(authority)` |
-| native_token | AuthorityError | 582 | `AuthorityError('session_renewal_unavailable', 'An agent admin session is never renewed. Ask for a new one.', 401)` |
-| native_token | AuthorityError | 584 | `AuthorityError(data not statically known)` |
-| native_token | request.headers.get (backend/app/routers/identity.py:native_token) | 586 | `request.headers.get('Authorization')` |
-| native_token | internal_authority | 588 | `internal_authority(db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| native_token | _get_session_by_token | 589 | `_get_session_by_token(db, ...)` |
+| native_token | is_agent_admin_session | 589 | `is_agent_admin_session(authority)` |
+| native_token | AuthorityError | 590 | `AuthorityError('session_renewal_unavailable', 'An agent admin session is never renewed. Ask for a new one.', 401)` |
+| native_token | AuthorityError | 592 | `AuthorityError(data not statically known)` |
+| native_token | request.headers.get (backend/app/routers/identity.py:native_token) | 594 | `request.headers.get('Authorization')` |
+| native_token | internal_authority | 596 | `internal_authority(db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| native_token | _get_session_by_token | 597 | `_get_session_by_token(db, ...)` |
 | _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 143 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
 | _get_session_by_token | db.execute | 145 | `db.execute(...)` |
 | _get_session_by_token | select(…).where | 146 | `select(UserSession).where(...)` |
@@ -206,8 +206,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `native_token` | `request.headers.get` | 586 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `native_token` | `request.headers.get` | 594 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 143 |
 | unresolved_call | `_get_session_by_token` | `db.execute` | 145 |
 | unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 146 |

@@ -15,13 +15,16 @@ The Team tabs share the current URL: Members opens the people and agent director
 | `../components/planning/PlanReturnBar` | `PlanReturnBar` | — | compiler-dependent |
 | `../components/team/AgentModelAdministration` | `ModelHeaderActions` | Specifier | compiler-dependent |
 | `../components/team/AgentModelAdministration` | `AgentModelAdministration` | — | compiler-dependent |
-| `../components/team/ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
+| `../components/team/AgentTeams` | `AgentTeams` | — | compiler-dependent |
 | `../components/team/ModelCardsView` | `ModelCardsView` | — | compiler-dependent |
 | `../components/team/QuotaAdministration` | `QuotaAdministration` | — | compiler-dependent |
+| `../components/team/TeamConnect` | `ConnectTeamLocation` | Specifier | compiler-dependent |
+| `../components/team/TeamConnect` | `TeamConnect` | — | compiler-dependent |
 | `../components/team/TeamDirectory` | `DrawerTarget` | Specifier | compiler-dependent |
 | `../components/team/TeamDirectory` | `TeamDirectory` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout` | — | compiler-dependent |
 | `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
+| `../navigation/teamRecords` | `recordId`, `teamCollection`, `taskReturnHref` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `Plus` | — | compiler-dependent |
 | `react` | `useRef`, `useState` | — | compiler-dependent |
@@ -56,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (10) |
+| Outbound | `frontend` (12) |
 
 ### External packages
 
@@ -64,10 +67,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TeamTab](../entities/TeamTab.md) | Type alias | 18 | `(typeof TEAM_TABS)[number]` | — |
+| [TeamTab](../entities/TeamTab.md) | Type alias | 20 | `(typeof TEAM_TABS)[number]` | — |

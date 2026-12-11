@@ -14,19 +14,20 @@ Contract and service coverage for portable agent-team setup.
 | `app` | `mcp_agent_tools` |
 | `app.authority` | `internal_authority`, `internal_authority` |
 | `app.commands` | `command_transaction` |
-| `app.config` | `get_settings` |
+| `app.config` | `get_settings`, `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun`, `TaskEvent`, `TaskEvent`, `AgentTeamTopologyMember`, `AgentTeamTopologyMember`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun`, `TaskEvent`, `TaskEvent`, `AgentTeamTopologyMember`, `AgentTeamTopologyMember`, `TaskEvent` |
 | `app.models.identity` | `Principal`, `Principal`, `WorkspaceMembership`, `CommandAudit`, `CommandAudit` |
 | `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
+| `app.routers.agent` | `get_agent_team_setup_service` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
-| `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS` |
+| `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamConnectApplyRequest`, `AgentTeamConnectPlanRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRename`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS` |
 | `app.services.agent_routing_policy` | `evaluate_model_envelope` |
 | `app.services.agent_service` | `AgentService`, `hash_api_key`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `_digest` |
-| `app.services.identity_service` | `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane` |
+| `app.services.identity_service` | `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `deepcopy` |
 | `httpx` | `httpx` |
@@ -58,8 +59,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (11) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -67,14 +68,14 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 74 | — | — |
-| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 95 | `CapturingCredentialSink` | — |
+| [CapturingCredentialSink](../entities/CapturingCredentialSink.md) | 81 | — | — |
+| [FailingOnceCredentialSink](../entities/FailingOnceCredentialSink.md) | 102 | `CapturingCredentialSink` | — |
 
 ## Functions
 
@@ -92,13 +93,13 @@ flowchart LR
 | `test_mcp_registers_secret_free_setup_status_read_only` | *(async)* `() -> None` | `@pytest.mark.asyncio` | — |
 | `test_topologies_share_catalog_and_profile_references_not_identities` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_revision_bound_acknowledgement_with_database_scenarios` | *(async)* `(delivery_store, onboarding_access_mode)` | — | — |
-| `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
-| `_named_team` | *(async)* `(db_session: AsyncSession, key: str)` | — | Apply the example as a team whose topology is not named like the template. |
+| `test_starting_points_offer_a_neutral_catalog_filled_template` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases` | — |
+| `_named_team` | *(async)* `(db_session: AsyncSession, key: str, *, payload: dict[str, Any] \| None = None)` | — | Apply the example as a team whose topology is not named like the template. |
 | `_assert_dry_run_changed_nothing` | *(async)* `(db_session: AsyncSession, topology, runs: int) -> None` | — | — |
 | `test_plan_for_the_configured_team_key_uses_its_current_revision` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_plan_for_another_topology_key_is_an_identity_mismatch_not_a_stale_revision` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_plan_after_a_real_revision_change_is_a_revision_conflict` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
-| `test_template_on_a_configured_team_names_that_team` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
+| `test_template_on_a_configured_team_preserves_its_member_identities` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases` | — |
 | `_apply_example` | *(async)* `(db_session: AsyncSession, payload: dict[str, Any], key: str)` | — | — |
 | `test_declared_tool_tags_are_optional_validated_and_digest_neutral` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_declared_tool_tags_stay_unverified_until_the_binding_carries_them` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
@@ -107,6 +108,11 @@ flowchart LR
 | `team_with_unconfirmed_delivery` | *(async)* `(db_session: AsyncSession) -> tuple[AgentTeamSetupService, FailingOnceCredentialSink, int, str]` | — | Apply the example team with one member's key delivery left uncertain. |
 | `payload_members` | `(payload: dict[str, Any]) -> list[dict[str, Any]]` | — | — |
 | `added_worker` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
+| `test_connect_adds_only_the_reviewed_agent_even_with_an_unavailable_saved_pin` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_connect_bootstraps_one_pm_and_then_adds_a_worker` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member` | *(async)* `(db_session)` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_team_settings_are_independently_reviewed_and_applied` | *(async)* `(db_session)` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_connect_refuses_stored_payload_for_a_different_team` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_unrelated_unconfirmed_delivery_warns_without_blocking` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_plan_without_warnings_keeps_its_digest_without_the_warnings_key` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_plan_changing_unconfirmed_member_stays_blocked` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |

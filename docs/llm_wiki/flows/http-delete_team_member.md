@@ -73,9 +73,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_team_member | service.delete | 316 | `service.delete(member_id, unused_only=unused_only)` |
-| delete_team_member | HTTPException | 318 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| delete_team_member | MessageResponse | 322 | `MessageResponse(message=..., success=True)` |
+| delete_team_member | service.delete | 418 | `service.delete(member_id, unused_only=unused_only)` |
+| delete_team_member | HTTPException | 420 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| delete_team_member | MessageResponse | 424 | `MessageResponse(message=..., success=True)` |
 
 ### Boundary effects
 
@@ -85,8 +85,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_team_member` | `service.delete` | 316 |
-| external_call | `delete_team_member` | `HTTPException` | 318 |
+| unresolved_call | `delete_team_member` | `service.delete` | 418 |
+| external_call | `delete_team_member` | `HTTPException` | 420 |
 
 ## Behavior
 

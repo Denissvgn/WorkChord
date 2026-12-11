@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_principals | require_workspace_admin_authority | 421 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| list_principals | require_workspace_admin_authority | 429 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| list_principals | db.info.get | 421 | `db.info.get('authority')` |
-| list_principals | (…).all | 422 | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all(data not statically known)` |
-| list_principals | db.execute | 422 | `db.execute(...)` |
-| list_principals | select(…).outerjoin(…).order_by(…).limit | 423 | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit)` |
+| list_principals | db.info.get | 429 | `db.info.get('authority')` |
+| list_principals | (…).all | 430 | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all(data not statically known)` |
+| list_principals | db.execute | 430 | `db.execute(...)` |
+| list_principals | select(…).outerjoin(…).order_by(…).limit | 431 | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit)` |
 
 ### Boundary effects
 
@@ -151,10 +151,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_principals` | `db.info.get` | 421 |
-| unresolved_call | `list_principals` | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all` | 422 |
-| unresolved_call | `list_principals` | `db.execute` | 422 |
-| unresolved_call | `list_principals` | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit` | 423 |
+| unresolved_call | `list_principals` | `db.info.get` | 429 |
+| unresolved_call | `list_principals` | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all` | 430 |
+| unresolved_call | `list_principals` | `db.execute` | 430 |
+| unresolved_call | `list_principals` | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit` | 431 |
 | step_limit | `list_principals` | `first 12 steps` | 0 |
 
 ## Behavior

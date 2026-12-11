@@ -86,9 +86,9 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/task…askReplacementService.get)(...)
 ```
 
-> Call sequence diagram shows 30 of 150 interactions; 120 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 151 interactions; 121 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 43 (42 omitted); unresolved 1 of 55 (54 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 43 (42 omitted); unresolved 1 of 56 (55 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -98,10 +98,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 9 |
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 16 | - | unresolved | 1 |
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 16 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/task_replacement_service.py:replaced_by` | 29 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
+| `backend/app/services/task_replacement_service.py:replaced_by` | 30 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 31 | - | unresolved | 1 |
 > Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

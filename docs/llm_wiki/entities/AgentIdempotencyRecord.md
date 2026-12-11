@@ -1,6 +1,6 @@
 # AgentIdempotencyRecord
 
-**Location:** `backend/app/models/agent.py:1095`
+**Location:** `backend/app/models/agent.py:1132`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)

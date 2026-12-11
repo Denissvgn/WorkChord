@@ -1,6 +1,6 @@
 # SupplierActorSummary
 
-**Location:** `backend/app/schemas/supplier_quota.py:187`
+**Location:** `backend/app/schemas/supplier_quota.py:193`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -18,6 +18,7 @@ _Auto-generated from `SupplierActorSummary` in `backend/app/schemas/supplier_quo
 | `display_name` | `str` | `display_name` | Yes | No | — | — | — | — |
 | `enabled` | `bool` | `enabled` | Yes | No | — | — | — | — |
 | `session_limited_until` | `Optional[datetime]` | `session_limited_until` | Yes | Yes | — | — | — | — |
+| `assignment_source` | `Literal['admin', 'automatic', 'unknown']` | `assignment_source` | No | No | `'unknown'` | — | — | — |
 
 ## Methods
 
@@ -38,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `display_name`, `enabled`, `id`, `name`, `session_limited_until` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `assignment_source`, `display_name`, `enabled`, `id`, `name`, `session_limited_until` |
 
 ### Structure
 

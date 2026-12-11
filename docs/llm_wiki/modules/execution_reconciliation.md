@@ -24,7 +24,7 @@ An operator can preview which historical run facts are supported by contemporane
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
 | `app.services.agent_routing_policy` | `ROUTING_DECISION_AUTHORITY` |
 | `app.services.agent_service` | `acts_as_authenticated_operator`, `actor_has_scope` |
-| `app.services.agent_team_setup_service` | `_digest` |
+| `app.services.agent_team_setup_service` | `TEAM_ACK_ARCHIVED_EVENT`, `_digest` |
 | `app.services.review_provenance` | `recover_terminal_observation` |
 | `app.sql_semantics` | `json_text_field` |
 | `app.utils.time` | `as_utc` |
@@ -51,7 +51,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
+| Inbound | `backend` (7) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -60,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

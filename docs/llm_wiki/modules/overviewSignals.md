@@ -35,23 +35,74 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend"]
-    n1["frontend/src/features/overview/overviewSignals.ts"]
-    n0 --> n1
-    n1 --> n0
-    click n1 "../modules/overviewSignals.md"
+    n0["frontend/src/components/tasks/TaskFiltersBar.tsx"]
+    n1["frontend/src/features/overview/overviewSignals.test.ts"]
+    n2["frontend/src/features/overview/overviewSignals.ts"]
+    n3["frontend/src/features/savedViews/taskViewParams.ts"]
+    n4["frontend/src/features/scope/workScope.ts"]
+    n5["frontend/src/pages/OverviewPage.tsx"]
+    n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/types/iteration.ts"]
+    n8["frontend/src/types/task.ts"]
+    n9["frontend/src/utils/taskFilterDefaults.ts"]
+    n10["frontend/src/utils/taskState.ts"]
+    n11["frontend/src/utils/visibleWork.ts"]
+    n0 --> n9
+    n1 --> n2
+    n1 --> n3
+    n1 --> n7
+    n1 --> n8
+    n2 --> n0
+    n2 --> n3
+    n2 --> n4
+    n2 --> n6
+    n2 --> n7
+    n2 --> n8
+    n2 --> n9
+    n2 --> n10
+    n2 --> n11
+    n3 --> n0
+    n3 --> n9
+    n5 --> n2
+    n5 --> n4
+    n5 --> n7
+    n5 --> n8
+    n5 --> n10
+    n6 --> n8
+    n7 --> n8
+    n9 --> n0
+    n10 --> n8
+    n11 --> n0
+    n11 --> n8
+    click n0 "../modules/TaskFiltersBar.md"
+    click n1 "../modules/overviewSignals.test.md"
+    click n2 "../modules/overviewSignals.md"
+    click n3 "../modules/taskViewParams.md"
+    click n4 "../modules/workScope.md"
+    click n5 "../modules/OverviewPage.md"
+    click n6 "../modules/types_agent.md"
+    click n7 "../modules/types_iteration.md"
+    click n8 "../modules/types_task.md"
+    click n9 "../modules/taskFilterDefaults.md"
+    click n10 "../modules/taskState.md"
+    click n11 "../modules/visibleWork.md"
 ```
-
-> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
-| Outbound | `frontend` (9) |
-
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+| Inbound | [overviewSignals.test](../modules/overviewSignals.test.md) |
+| Inbound | [OverviewPage](../modules/OverviewPage.md) |
+| Outbound | [TaskFiltersBar](../modules/TaskFiltersBar.md) |
+| Outbound | [taskViewParams](../modules/taskViewParams.md) |
+| Outbound | [workScope](../modules/workScope.md) |
+| Outbound | [types_agent](../modules/types_agent.md) |
+| Outbound | [types_iteration](../modules/types_iteration.md) |
+| Outbound | [types_task](../modules/types_task.md) |
+| Outbound | [taskFilterDefaults](../modules/taskFilterDefaults.md) |
+| Outbound | [taskState](../modules/taskState.md) |
+| Outbound | [visibleWork](../modules/visibleWork.md) |
 
 ## Classes
 

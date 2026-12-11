@@ -199,7 +199,7 @@ flowchart LR
 | acting_principal_id | getattr | 80 | `getattr(authority, 'principal_id', None)` |
 | acting_principal_id | local_work_profile | 83 | `local_work_profile(db, authority.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 160 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 172 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -219,7 +219,7 @@ flowchart LR
 | unresolved_call | `_record_authoring_call` | `db.info.get` | 56 |
 | unresolved_call | `acting_principal_id` | `db.info.get` | 78 |
 | external_call | `acting_principal_id` | `getattr` | 80 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | step_limit | `formalize_task_draft` | `first 12 steps` | 0 |
 
 ## Behavior

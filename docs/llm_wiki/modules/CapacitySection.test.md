@@ -26,7 +26,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.test.tsx`
 | Signal | Values |
 |--------|--------|
 | Constants | `capacityApi` |
-| Module calls | `mock`, `mock`, `mock`, `it`, `capacityApi = hoisted`, `mock`, `mock`, `mock`, `it`, `it`, `it` |
+| Module calls | `mock`, `mock`, `mock`, `it`, `capacityApi = hoisted`, `mock`, `mock`, `mock`, `mock`, `it`, `it`, `it` |
 
 ## Local dependency map
 

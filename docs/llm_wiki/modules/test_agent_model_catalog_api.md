@@ -13,6 +13,7 @@ Focused Wave 2 model administration and actor-roster qualification.
 | `__future__` | `annotations` |
 | `app` | `mcp_agent_tools` |
 | `app.agent_contract` | `MODEL_AWARE_ROUTING_FEATURE`, `agent_contract_features` |
+| `app.commands` | `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
@@ -59,8 +60,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (1) |
-| Outbound | `backend` (20) |
+| Inbound | `backend` (2) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -68,7 +69,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

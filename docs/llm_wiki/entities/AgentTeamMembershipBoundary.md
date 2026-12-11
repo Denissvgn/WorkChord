@@ -1,6 +1,6 @@
 # AgentTeamMembershipBoundary
 
-**Location:** `backend/app/services/agent_team_setup_service.py:283`
+**Location:** `backend/app/services/agent_team_setup_service.py:306`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -26,10 +26,14 @@ Current topology/revision and active member set for exact-actor routing.
 | `topology_runtime_ready` | `bool` | `False` | — |
 | `topology_blocker_codes` | `tuple[str, ...]` | `()` | — |
 | `owner_actor_ids` | `frozenset[int]` | `frozenset()` | — |
+| `project_ownership` | `'PMOwnership \| None'` | `None` | — |
+| `required_ready_actor_ids` | `frozenset[int] \| None` | `None` | — |
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `responsible_pm` | `(project_id: int \| None) -> int \| None` | — | — |
 
 ## Relationships
 
@@ -65,7 +69,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 0 | `maximum_runtime_staleness_seconds`, `member_actor_ids`, `non_ready_actors`, `owner_actor_ids`, `primary_actor_id`, `runtime_ready_actor_ids`, `topology_blocker_codes`, `topology_id`, `topology_key`, `topology_revision`, `topology_runtime_ready` |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 | `maximum_runtime_staleness_seconds`, `member_actor_ids`, `non_ready_actors`, `owner_actor_ids`, `primary_actor_id`, `project_ownership`, `required_ready_actor_ids`, `runtime_ready_actor_ids`, `topology_blocker_codes`, `topology_id`, `topology_key`, `topology_revision` |
 
 ### References
 

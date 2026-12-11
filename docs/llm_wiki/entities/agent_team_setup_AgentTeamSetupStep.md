@@ -1,6 +1,6 @@
 # AgentTeamSetupStep
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1208`
+**Location:** `backend/app/schemas/agent_team_setup.py:1338`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)

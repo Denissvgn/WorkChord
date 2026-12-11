@@ -46,6 +46,7 @@ sequenceDiagram
     p1-->>p9: commands.add_parser('plan')
     p1-->>p12: plan.add_argument('manifest', type=Path)
     p1-->>p12: plan.add_argument('--expected-revision', type=int, required=True)
+    p1-->>p12: plan.add_argument('--review-team-settings', action='store_true', help='Include separately approved changes to team settings.')
     p1-->>p13: plan.set_defaults(handler=run_plan)
     p1-->>p9: commands.add_parser('apply')
     p1-->>p14: apply.add_argument('manifest', type=Path)
@@ -56,17 +57,17 @@ sequenceDiagram
     p1-->>p15: secrets.token_hex(12)
     p1-->>p14: apply.add_argument('--rationale', default='Apply approved agent-team reconciliation actions')
     p1-->>p14: apply.add_argument('--correlation-id', default=...)
-    p1-->>p15: secrets.token_hex(8)
 ```
 
-> Call sequence diagram shows 30 of 38 interactions; 8 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 39 interactions; 9 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 21 of 29 (8 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 8 (1 omitted); unresolved 22 of 30 (8 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `scripts/api_keys/setup_agent_team.py:parse_args` | 2 | - | external | 1 |
 | `scripts/api_keys/setup_agent_team.py:parse_args` | 2 | - | unresolved | 8 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -162,38 +163,38 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 264 | `parse_args(data not statically known)` |
-| parse_args | argparse.ArgumentParser | 200 | `argparse.ArgumentParser(description='Operate the digest-bound agent-team setup API without handling runtime credentials.')` |
-| parse_args | parser.add_argument | 206 | `parser.add_argument('--base-url', default=os.getenv(...))` |
-| parse_args | os.getenv | 208 | `os.getenv('WORKCHORD_BASE_URL', 'http://localhost:8001')` |
-| parse_args | parser.add_argument | 210 | `parser.add_argument('--api-prefix', default=os.getenv(...))` |
-| parse_args | os.getenv | 212 | `os.getenv('WORKCHORD_API_PREFIX', '/api')` |
-| parse_args | parser.add_argument | 214 | `parser.add_argument('--admin-key', default=os.getenv(...), help='Defaults to WORKCHORD_ADMIN_API_KEY and is never printed.')` |
-| parse_args | os.getenv | 216 | `os.getenv('WORKCHORD_ADMIN_API_KEY', '')` |
-| parse_args | parser.add_argument | 219 | `parser.add_argument('--timeout', type=float, default=15.0)` |
-| parse_args | parser.add_subparsers | 220 | `parser.add_subparsers(dest='command', required=True)` |
-| parse_args | commands.add_parser | 222 | `commands.add_parser('validate')` |
+| main | parse_args | 270 | `parse_args(data not statically known)` |
+| parse_args | argparse.ArgumentParser | 205 | `argparse.ArgumentParser(description='Operate the digest-bound agent-team setup API without handling runtime credentials.')` |
+| parse_args | parser.add_argument | 211 | `parser.add_argument('--base-url', default=os.getenv(...))` |
+| parse_args | os.getenv | 213 | `os.getenv('WORKCHORD_BASE_URL', 'http://localhost:8001')` |
+| parse_args | parser.add_argument | 215 | `parser.add_argument('--api-prefix', default=os.getenv(...))` |
+| parse_args | os.getenv | 217 | `os.getenv('WORKCHORD_API_PREFIX', '/api')` |
+| parse_args | parser.add_argument | 219 | `parser.add_argument('--admin-key', default=os.getenv(...), help='Defaults to WORKCHORD_ADMIN_API_KEY and is never printed.')` |
+| parse_args | os.getenv | 221 | `os.getenv('WORKCHORD_ADMIN_API_KEY', '')` |
+| parse_args | parser.add_argument | 224 | `parser.add_argument('--timeout', type=float, default=15.0)` |
+| parse_args | parser.add_subparsers | 225 | `parser.add_subparsers(dest='command', required=True)` |
+| parse_args | commands.add_parser | 227 | `commands.add_parser('validate')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `sys.stdout.write` | `main` | 267 |
-| environment_read | `os.getenv` | `parse_args` | 208 |
-| environment_read | `os.getenv` | `parse_args` | 212 |
-| environment_read | `os.getenv` | `parse_args` | 216 |
+| output | `sys.stdout.write` | `main` | 273 |
+| environment_read | `os.getenv` | `parse_args` | 213 |
+| environment_read | `os.getenv` | `parse_args` | 217 |
+| environment_read | `os.getenv` | `parse_args` | 221 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `parse_args` | `argparse.ArgumentParser` | 200 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 206 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 210 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 214 |
+| external_call | `parse_args` | `argparse.ArgumentParser` | 205 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 211 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 215 |
 | unresolved_call | `parse_args` | `parser.add_argument` | 219 |
-| unresolved_call | `parse_args` | `parser.add_subparsers` | 220 |
-| unresolved_call | `parse_args` | `commands.add_parser` | 222 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 224 |
+| unresolved_call | `parse_args` | `parser.add_subparsers` | 225 |
+| unresolved_call | `parse_args` | `commands.add_parser` | 227 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

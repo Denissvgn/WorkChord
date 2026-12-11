@@ -43,12 +43,12 @@ _Auto-generated from `TaskFilters` in `frontend/src/components/tasks/TaskFilters
 flowchart LR
     n0["TaskFilters (frontend/src/components/tasks/TaskFiltersBar.tsx)"]
     n1["frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx"]
-    n2["PipelineView (frontend/src/components/tasks/PipelineView.tsx)"]
-    n3["frontend/src/components/tasks/StoppedWork.test.tsx"]
-    n4["frontend/src/components/tasks/TaskFiltersBar.test.tsx"]
-    n5["TaskFiltersBar (frontend/src/components/tasks/TaskFiltersBar.tsx)"]
-    n6["frontend/src/components/tasks/TaskList.test.tsx"]
-    n7["frontend/src/components/tasks/TaskList.tsx"]
+    n2["frontend/src/components/tasks/StoppedWork.test.tsx"]
+    n3["frontend/src/components/tasks/TaskFiltersBar.test.tsx"]
+    n4["TaskFiltersBar (frontend/src/components/tasks/TaskFiltersBar.tsx)"]
+    n5["frontend/src/components/tasks/TaskList.test.tsx"]
+    n6["frontend/src/components/tasks/TaskList.tsx"]
+    n7["usePipelineBoard (frontend/src/components/tasks/usePipelineBoard.ts)"]
     n8["frontend/src/components/tasks/useSavedViewManager.tsx"]
     n9["overviewListFilters (frontend/src/features/overview/overviewSignals.ts)"]
     n10["activeFilterCount (frontend/src/features/savedViews/taskViewParams.ts)"]
@@ -68,12 +68,12 @@ flowchart LR
     n12 --> n0
     click n0 "../modules/TaskFiltersBar.md"
     click n1 "../modules/KanbanBoard.md"
-    click n2 "../modules/PipelineView.md"
-    click n3 "../modules/StoppedWork.test.md"
-    click n4 "../modules/TaskFiltersBar.test.md"
-    click n5 "../modules/TaskFiltersBar.md"
-    click n6 "../modules/TaskList.test.md"
-    click n7 "../modules/TaskList.md"
+    click n2 "../modules/StoppedWork.test.md"
+    click n3 "../modules/TaskFiltersBar.test.md"
+    click n4 "../modules/TaskFiltersBar.md"
+    click n5 "../modules/TaskList.test.md"
+    click n6 "../modules/TaskList.md"
+    click n7 "../modules/usePipelineBoard.md"
     click n8 "../modules/useSavedViewManager.md"
     click n9 "../modules/overviewSignals.md"
     click n10 "../modules/taskViewParams.md"
@@ -92,12 +92,12 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `KanbanBoard` | import | [KanbanBoard](../modules/KanbanBoard.md) | — |
-| `PipelineView` | type_reference | [PipelineView](../modules/PipelineView.md) | — |
 | `StoppedWork.test` | import | [StoppedWork.test](../modules/StoppedWork.test.md) | — |
 | `TaskFiltersBar.test` | import | [TaskFiltersBar.test](../modules/TaskFiltersBar.test.md) | — |
 | `TaskFiltersBar` | type_reference | [TaskFiltersBar](../modules/TaskFiltersBar.md) | — |
 | `TaskList.test` | import | [TaskList.test](../modules/TaskList.test.md) | — |
 | `TaskList` | import | [TaskList](../modules/TaskList.md) | — |
+| `usePipelineBoard` | type_reference | [usePipelineBoard](../modules/usePipelineBoard.md) | — |
 | `useSavedViewManager` | import | [useSavedViewManager](../modules/useSavedViewManager.md) | — |
 | `overviewListFilters` | type_reference | [overviewSignals](../modules/overviewSignals.md) | — |
 | `activeFilterCount` | type_reference | [taskViewParams](../modules/taskViewParams.md) | — |

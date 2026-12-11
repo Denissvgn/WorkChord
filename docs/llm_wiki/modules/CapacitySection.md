@@ -19,8 +19,8 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
-| `../team/ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
 | `../team/ImportTeamModal` | `ImportTeamModal` | — | compiler-dependent |
+| `../team/TeamConnect` | `TeamConnect` | — | compiler-dependent |
 | `../team/VacationCsvImport` | `VacationCsvImport` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenu` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |

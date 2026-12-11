@@ -11,6 +11,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/agentTeamSetup/teamQueries` | `useTeamTargets`, `teamLabel` | — | compiler-dependent |
 | `../../features/agentTeamSetup/useWaitingAgents` | `useWaitingAgents` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
@@ -20,8 +21,10 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedPlanningInput` | Specifier | compiler-dependent |
 | `../../services/planningInputService` | `planningInputService` | — | compiler-dependent |
+| `../../services/supplierQuotaService` | `supplierQuotaService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/agent` | `AgentActorRosterItem`, `AgentTeamMemberSpec` | Declaration | erased |
+| `../../types/supplierQuota` | `SupplierAccount` | Declaration | erased |
 | `../../types/team` | `TeamMemberAssignmentMode`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileUpdate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
@@ -39,11 +42,14 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./IdentityChangeRemedy` | `IdentityChangeRemedy` | — | compiler-dependent |
+| `./PMHarnessPanel` | `PMHarnessPanel` | — | compiler-dependent |
 | `./ProfileMergeDialog` | `ProfileMergeDialog` | — | compiler-dependent |
+| `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
 | `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `connectionLabelKey`, `modelName`, `profileBeneath`, `rosterActorLabel`, `rowProfileName`, `statusKnown` | — | compiler-dependent |
+| `./quotaAdminModel` | `formatQuotaAmount`, `toNumber` | — | compiler-dependent |
 | `./roleAssignmentModes` | `ASSIGNMENT_MODES_FOR_ROLE` | — | compiler-dependent |
-| `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
+| `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
 | `react` | `useCallback`, `useEffect`, `useRef`, `useState` | — | compiler-dependent |
@@ -77,7 +83,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (30) |
+| Outbound | `frontend` (36) |
 
 ### External packages
 
@@ -85,20 +91,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 514 | `Error` | — |
-| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 519 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
-| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 100 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 116 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 521 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 112 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 113 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
-| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 325 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 557 | `Error` | — |
+| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 562 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
+| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 106 | — | — |
+| [FormBase](../entities/FormBase.md) | Interface | 122 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 564 | — | — |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 118 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 119 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 368 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
 
 ## Functions
 

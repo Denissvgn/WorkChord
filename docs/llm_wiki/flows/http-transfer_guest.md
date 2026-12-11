@@ -100,11 +100,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| transfer_guest | IdentityService(…).transfer_guest | 566 | `IdentityService(db).transfer_guest(..., ..., operator_reason=data.reason, guest_id=data.guest_session_id)` |
-| transfer_guest | IdentityService | 566 | `IdentityService(db)` |
-| transfer_guest | request.cookies.get | 566 | `request.cookies.get('workchord_guest_transfer')` |
-| transfer_guest | response.delete_cookie | 568 | `response.delete_cookie('workchord_guest_transfer', path=...)` |
-| transfer_guest | _cookie_options | 568 | `_cookie_options(data not statically known)` |
+| transfer_guest | IdentityService(…).transfer_guest | 574 | `IdentityService(db).transfer_guest(..., ..., operator_reason=data.reason, guest_id=data.guest_session_id)` |
+| transfer_guest | IdentityService | 574 | `IdentityService(db)` |
+| transfer_guest | request.cookies.get | 574 | `request.cookies.get('workchord_guest_transfer')` |
+| transfer_guest | response.delete_cookie | 576 | `response.delete_cookie('workchord_guest_transfer', path=...)` |
+| transfer_guest | _cookie_options | 576 | `_cookie_options(data not statically known)` |
 | _cookie_options | get_settings | 51 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 
@@ -116,9 +116,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `transfer_guest` | `IdentityService(db).transfer_guest` | 566 |
-| unresolved_call | `transfer_guest` | `request.cookies.get` | 566 |
-| unresolved_call | `transfer_guest` | `response.delete_cookie` | 568 |
+| unresolved_call | `transfer_guest` | `IdentityService(db).transfer_guest` | 574 |
+| unresolved_call | `transfer_guest` | `request.cookies.get` | 574 |
+| unresolved_call | `transfer_guest` | `response.delete_cookie` | 576 |
 
 ## Behavior
 

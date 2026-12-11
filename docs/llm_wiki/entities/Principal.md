@@ -39,10 +39,10 @@ flowchart LR
     n7["backend/app/routers/agent.py"]
     n8["recover_principal (backend/app/routers/identity.py)"]
     n9["backend/app/routers/task_domain.py"]
-    n10["AgentService.create_actor (backend/app/services/agent_service.py)"]
-    n11["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n12["backend/app/services/agent_work_service.py"]
-    n13["backend/app/services/delivery_dependency_service.py"]
+    n10["backend/app/services/agent_deletion.py"]
+    n11["AgentService.create_actor (backend/app/services/agent_service.py)"]
+    n12["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n13["backend/app/services/agent_work_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,10 +66,10 @@ flowchart LR
     click n7 "../modules/routers_agent.md"
     click n8 "../modules/routers_identity.md"
     click n9 "../modules/routers_task_domain.md"
-    click n10 "../modules/agent_service.md"
-    click n11 "../modules/agent_team_setup_service.md"
-    click n12 "../modules/agent_work_service.md"
-    click n13 "../modules/delivery_dependency_service.md"
+    click n10 "../modules/agent_deletion.md"
+    click n11 "../modules/agent_service.md"
+    click n12 "../modules/agent_team_setup_service.md"
+    click n13 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -96,9 +96,9 @@ flowchart LR
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `recover_principal` | type_reference | [routers_identity](../modules/routers_identity.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `agent_deletion` | import | [agent_deletion](../modules/agent_deletion.md) | — |
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
-| `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 
-> References: showing 12 of 119 logical references; 107 omitted by the 12-row generated summary limit.
+> References: showing 12 of 122 logical references; 110 omitted by the 12-row generated summary limit.

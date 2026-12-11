@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_work_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 30 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 32 more
 
 **Complete modules touched:**
 
@@ -27,6 +27,8 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
@@ -71,11 +73,11 @@ sequenceDiagram
     participant p21 as AgentWorkService._decode_page_cursor
     participant p22 as _require_scope_requirement
     participant p23 as IdentityService.actor_context
-    participant p24 as AgentWorkService._is_model_aware_assignment
-    participant p25 as AgentWorkService._verification_rollout
-    participant p26 as window_authority_matches
-    participant p27 as AgentWorkService._started_blockers
-    participant p28 as AgentWorkService._start_blockers
+    participant p24 as begin_pm_command
+    participant p25 as AgentWorkService._is_model_aware_assignment
+    participant p26 as observe_pm_harness
+    participant p27 as AgentWorkService._verification_rollout
+    participant p28 as window_authority_matches
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as decision.model_dump
     p0->>p1: _json_resource
@@ -101,18 +103,18 @@ sequenceDiagram
     p12->>p21: AgentWorkService._decode_page_cursor
     p7->>p22: _require_scope_requirement
     p7->>p23: IdentityService.actor_context
-    p11->>p24: AgentWorkService._is_model_aware_assignment
-    p11->>p25: AgentWorkService._verification_rollout
-    p10->>p26: window_authority_matches
-    p11->>p27: AgentWorkService._started_blockers
-    p11->>p28: AgentWorkService._start_blockers
+    p7->>p24: begin_pm_command
+    p11->>p25: AgentWorkService._is_model_aware_assignment
+    p7->>p26: observe_pm_harness
+    p11->>p27: AgentWorkService._verification_rollout
+    p10->>p28: window_authority_matches
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p2-->>p30: decision.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 773 interactions; 743 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 869 interactions; 839 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 202 (201 omitted); unresolved 1 of 330 (329 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 218 (217 omitted); unresolved 1 of 370 (369 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,11 +124,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 4 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 7 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 7 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 210 groups; 202 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 244 groups; 236 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +141,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 242; effect analysis evaluated: 179, partial: 9, unavailable: 54. Counts include steps omitted from the displayed trace.
+Source steps: 282; effect analysis evaluated: 207, partial: 9, unavailable: 66. Counts include steps omitted from the displayed trace.
 
-Collector observations for 188 source steps with known totals: observed: 1123, emitted: 1051, omitted: 72. Unavailable totals are excluded.
+Collector observations for 216 source steps with known totals: observed: 1249, emitted: 1175, omitted: 74. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -217,9 +219,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_work_resource | _json_resource | 3190 | `_json_resource((...), ...)` |
-| _json_resource | _tool_call | 473 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| agent_work_resource | _json_resource | 3202 | `_json_resource((...), ...)` |
+| _json_resource | _tool_call | 484 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -1,6 +1,6 @@
 # TeamMemberUpdate
 
-**Location:** `backend/app/schemas/team.py:97`
+**Location:** `backend/app/schemas/team.py:148`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

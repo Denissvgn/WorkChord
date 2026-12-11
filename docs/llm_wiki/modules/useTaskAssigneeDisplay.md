@@ -94,4 +94,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `useTaskAssigneeDisplay` | `(task: Task \| GanttTask, iterationId: number \| null)` | — | — |
+| `useTaskAssigneeDisplay` | `(task: Task \| GanttTask, iterationId: number \| null, followDispatch = false)` | — | — |

@@ -1,6 +1,6 @@
 # AgentTeamMaster
 
-**Location:** `backend/app/schemas/agent_team_setup.py:385`
+**Location:** `backend/app/schemas/agent_team_setup.py:386`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -22,13 +22,14 @@ Canonical portable desired-state document for one agent team.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `schema_version` | `Literal['agent-team-master-v1']` | `schema_version` | No | No | `AGENT_TEAM_MASTER_SCHEMA_VERSION` | — | — | — |
+| `schema_version` | `Literal['agent-team-master-v1', 'agent-team-master-v2']` | `schema_version` | No | No | `AGENT_TEAM_MASTER_SCHEMA_VERSION` | — | — | — |
 | `topology_key` | `str` | `topology_key` | Yes | No | — | max_length=100; pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 | `server_url` | `str` | `server_url` | Yes | No | — | max_length=2000; min_length=1 | — | — |
 | `credential_sink_ref` | `str` | `credential_sink_ref` | Yes | No | — | max_length=1024; min_length=1 | — | — |
 | `required_server_features` | `tuple[str, ...]` | `required_server_features` | Yes | No | — | max_length=64; min_length=1 | — | — |
 | `controller` | `AgentTeamMemberSpec` | `controller` | Yes | No | — | — | — | — |
-| `workers` | `tuple[AgentTeamMemberSpec, ...]` | `workers` | Yes | No | — | min_length=1; max_length=unknown (MAX_AGENT_TEAM_MEMBERS - 1) | — | — |
+| `additional_pms` | `tuple[AgentTeamMemberSpec, ...]` | `additional_pms` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS - 1) | — | — |
+| `workers` | `tuple[AgentTeamMemberSpec, ...]` | `workers` | Yes | No | — | max_length=unknown (MAX_AGENT_TEAM_MEMBERS - 1) | — | — |
 | `verifiers` | `tuple[AgentTeamMemberSpec, ...]` | `verifiers` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS - 2) | — | — |
 | `readiness_policy` | `AgentTeamReadinessPolicy` | `readiness_policy` | No | No | factory: `AgentTeamReadinessPolicy` | — | — | — |
 
@@ -54,15 +55,15 @@ flowchart LR
     n2["_manifest (backend/app/cli/demo_workspace.py)"]
     n3["_build_action (backend/app/schemas/agent_team_setup.py)"]
     n4["AgentTeamMaster.validate_complete_topology (backend/app/schemas/agent_team_setup.py)"]
-    n5["load_stored_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n6["parse_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n7["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n8["AgentTeamSetupService._compatibility_blockers (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
+    n5["build_agent_team_create_action (backend/app/schemas/agent_team_setup.py)"]
+    n6["load_stored_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n7["parse_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n8["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n9["AgentTeamSetupService._archive_cleanup_draft (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._compatibility_blockers (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._connection_manifest (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._current_snapshot (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -84,7 +85,7 @@ flowchart LR
     click n5 "../modules/agent_team_setup.md"
     click n6 "../modules/agent_team_setup.md"
     click n7 "../modules/agent_team_setup.md"
-    click n8 "../modules/agent_team_setup_service.md"
+    click n8 "../modules/agent_team_setup.md"
     click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
@@ -96,7 +97,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 7 | `controller`, `credential_sink_ref`, `readiness_policy`, `required_server_features`, `schema_version`, `server_url`, `topology_key`, `verifiers`, `workers` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 7 | `additional_pms`, `controller`, `credential_sink_ref`, `readiness_policy`, `required_server_features`, `schema_version`, `server_url`, `topology_key`, `verifiers`, `workers` |
 
 ### Structure
 
@@ -111,14 +112,14 @@ flowchart LR
 | `_manifest` | type_reference | [demo_workspace](../modules/demo_workspace.md) | — |
 | `_build_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamMaster.validate_complete_topology` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
+| `build_agent_team_create_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `load_stored_agent_team_master` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `parse_agent_team_master` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `reconcile_agent_team_master` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
+| `AgentTeamSetupService._archive_cleanup_draft` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._compatibility_blockers` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._connection_manifest` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._current_snapshot` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._ensure_topology_for_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

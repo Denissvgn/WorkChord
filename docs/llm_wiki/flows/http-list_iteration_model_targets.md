@@ -95,9 +95,9 @@ sequenceDiagram
     p6-->>p30: (…).all (backend/app/services/quot…delTargetService._listing)
 ```
 
-> Call sequence diagram shows 30 of 362 interactions; 332 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 153 (152 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 154 (153 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -106,11 +106,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 4 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 4 | - | external | 3 |
 | `backend/app/services/quota_planning.py:IterationModelTargetService._iteration` | 3 | - | external | 1 |
-| `backend/app/authority.py:require_project` | 15 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 15 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 17 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/services/quota_planning.py:IterationModelTargetService._plan` | 23 | - | external | 1 |
-| `backend/app/services/team_service.py:TeamService.get_by_iteration` | 25 | - | unresolved | 9 |
+| `backend/app/services/quota_planning.py:IterationModelTargetService._plan` | 24 | - | external | 1 |
+| `backend/app/services/team_service.py:TeamService.get_by_iteration` | 26 | - | unresolved | 9 |
 > Omission summary shows 8 of 78 groups; 70 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

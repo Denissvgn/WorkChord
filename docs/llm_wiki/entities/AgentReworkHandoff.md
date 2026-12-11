@@ -35,12 +35,15 @@ flowchart LR
     n1["BaseModel"]
     n2["AgentWorkService._rework_disposition (backend/app/services/agent_work_service.py)"]
     n3["AgentWorkService.recovery_signal (backend/app/services/agent_work_service.py)"]
+    n4["backend/app/services/pipeline_read_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/agent_work_service.md"
     click n3 "../modules/agent_work_service.md"
+    click n4 "../modules/pipeline_read_service.md"
 ```
 
 ### Summary
@@ -61,3 +64,4 @@ flowchart LR
 |---|---|---|---:|
 | `AgentWorkService._rework_disposition` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.recovery_signal` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `pipeline_read_service` | import | [pipeline_read_service](../modules/pipeline_read_service.md) | — |

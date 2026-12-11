@@ -63,22 +63,22 @@ sequenceDiagram
     p2-->>p13: HTTPException(404, detail='Task not found or inaccessible')
 ```
 
-> Call sequence diagram shows 30 of 56 interactions; 26 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 57 interactions; 27 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 17 (4 omitted); unresolved 5 of 26 (21 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 13 of 17 (4 omitted); unresolved 5 of 27 (22 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/task_postponement_service.py:open_postponement` | 29 | - | unresolved | 4 |
-| `backend/app/services/task_postponement_service.py:open_postponement` | 29 | - | external | 1 |
-| `backend/app/services/task_postponement_service.py:latest_postponement` | 28 | - | unresolved | 6 |
-| `backend/app/services/task_postponement_service.py:latest_postponement` | 28 | - | external | 1 |
-| `backend/app/services/task_postponement_service.py:TaskPostponementService.projection` | 43 | - | unresolved | 3 |
-| `backend/app/services/task_postponement_service.py:postponement_record` | 47 | - | unresolved | 6 |
+| `backend/app/services/task_postponement_service.py:open_postponement` | 30 | - | unresolved | 4 |
+| `backend/app/services/task_postponement_service.py:open_postponement` | 30 | - | external | 1 |
+| `backend/app/services/task_postponement_service.py:latest_postponement` | 29 | - | unresolved | 6 |
+| `backend/app/services/task_postponement_service.py:latest_postponement` | 29 | - | external | 1 |
+| `backend/app/services/task_postponement_service.py:TaskPostponementService.projection` | 44 | - | unresolved | 3 |
+| `backend/app/services/task_postponement_service.py:postponement_record` | 48 | - | unresolved | 6 |
 > Omission summary shows 8 of 9 groups; 1 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

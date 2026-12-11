@@ -47,10 +47,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Member](../entities/Member.md) | Type alias | 4 | `Record<string, unknown> & { skill_package?: { name?: string; version?: string } }` | — |
+| [Member](../entities/Member.md) | Type alias | 4 | `Record<string, unknown>` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `AgentTeamManifestPreview` | `({ text }: { text: string })` | — | What the JSON describes, read beside it: the controller, workers and verifiers, and what each is missing. |
+| `AgentTeamManifestPreview` | `({ text, teamKey }: { text: string; teamKey?: string })` | — | — |

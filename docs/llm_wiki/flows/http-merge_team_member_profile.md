@@ -145,14 +145,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| merge_team_member_profile | ProfileMergeService(…).merge | 165 | `ProfileMergeService(db).merge(profile_id, data)` |
-| merge_team_member_profile | ProfileMergeService | 165 | `ProfileMergeService(db)` |
-| merge_team_member_profile | is_plain_lookup_error | 167 | `is_plain_lookup_error(error)` |
+| merge_team_member_profile | ProfileMergeService(…).merge | 267 | `ProfileMergeService(db).merge(profile_id, data)` |
+| merge_team_member_profile | ProfileMergeService | 267 | `ProfileMergeService(db)` |
+| merge_team_member_profile | is_plain_lookup_error | 269 | `is_plain_lookup_error(error)` |
 | is_plain_lookup_error | isinstance | 22 | `isinstance(exc, LookupError)` |
 | is_plain_lookup_error | isinstance | 22 | `isinstance(exc, NotFoundError)` |
-| merge_team_member_profile | HTTPException | 169 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
-| merge_team_member_profile | str | 169 | `str(error)` |
-| merge_team_member_profile | TeamService.get_profile | 170 | `TeamService(db).get_profile(result[...])` |
+| merge_team_member_profile | HTTPException | 271 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))` |
+| merge_team_member_profile | str | 271 | `str(error)` |
+| merge_team_member_profile | TeamService.get_profile | 272 | `TeamService(db).get_profile(result[...])` |
 | TeamService.get_profile | TeamService._get_profile_by_id | 208 | `self._get_profile_by_id(profile_id)` |
 | TeamService._get_profile_by_id | self.db.execute | 97 | `self.db.execute(...)` |
 | TeamService._get_profile_by_id | select(…).options(…).where | 98 | `select(TeamMemberProfile).options(self._profile_options()).where(...)` |
@@ -165,9 +165,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `merge_team_member_profile` | `ProfileMergeService(db).merge` | 165 |
+| unresolved_call | `merge_team_member_profile` | `ProfileMergeService(db).merge` | 267 |
 | external_call | `is_plain_lookup_error` | `isinstance` | 22 |
-| external_call | `merge_team_member_profile` | `HTTPException` | 169 |
+| external_call | `merge_team_member_profile` | `HTTPException` | 271 |
 | unresolved_call | `TeamService._get_profile_by_id` | `self.db.execute` | 97 |
 | unresolved_call | `TeamService._get_profile_by_id` | `select(TeamMemberProfile).options(self._profile_options()).where` | 98 |
 | step_limit | `merge_team_member_profile` | `first 12 steps` | 0 |

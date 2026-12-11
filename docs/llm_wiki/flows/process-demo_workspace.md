@@ -2,10 +2,11 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [demo_workspace](../modules/demo_workspace.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), and 31 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 36 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -15,9 +16,11 @@
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [demo_mode](../modules/demo_mode.md)
 - [demo_workspace](../modules/demo_workspace.md)
+- [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
@@ -34,10 +37,12 @@
 - [models_task](../modules/models_task.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [models_triage](../modules/models_triage.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_merge_approval](../modules/task_merge_approval.md)
+- [task_reactivation_service](../modules/task_reactivation_service.md)
 - [team_member](../modules/team_member.md)
 - [time](../modules/time.md)
 
@@ -103,7 +108,7 @@ sequenceDiagram
     participant p25 as require_identity_writes
     participant p26 as AgentTeamSetupService._select_status_topology
     participant p27 as AgentTeamSetupService._require_operator
-    participant p28 as current_submission
+    participant p28 as command_transaction
     participant p29 as SystemExit
     participant p30 as parser.add_argument
     p0->>p1: _main
@@ -133,14 +138,14 @@ sequenceDiagram
     p12->>p25: require_identity_writes
     p13->>p26: AgentTeamSetupService._select_status_topology
     p15->>p27: AgentTeamSetupService._require_operator
-    p22->>p28: current_submission
+    p16->>p28: command_transaction
     p0-->>p29: SystemExit(asyncio.run(...))
     p1-->>p30: parser.add_argument('command', choices=[...])
 ```
 
-> Call sequence diagram shows 30 of 1080 interactions; 1050 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1114 interactions; 1084 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 252 (251 omitted); unresolved 1 of 454 (453 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 253 (252 omitted); unresolved 1 of 483 (482 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -154,7 +159,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 2 |
-> Omission summary shows 8 of 223 groups; 215 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 214 groups; 206 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -167,9 +172,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 375; effect analysis evaluated: 221, partial: 22, unavailable: 132. Counts include steps omitted from the displayed trace.
+Source steps: 379; effect analysis evaluated: 230, partial: 17, unavailable: 132. Counts include steps omitted from the displayed trace.
 
-Collector observations for 243 source steps with known totals: observed: 1558, emitted: 1348, omitted: 210. Unavailable totals are excluded.
+Collector observations for 247 source steps with known totals: observed: 1526, emitted: 1380, omitted: 146. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -28,7 +28,7 @@ Model capacity: weights learned from recorded usage, person overrides, and avail
 | `pytest` | `pytest` |
 | `sqlalchemy` | `sa`, `create_engine`, `event`, `inspect`, `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_supplier_quota` | `CATALOG_KEY`, `OPERATOR`, `PM`, `_client`, `_store`, `operator_key` |
+| `tests.test_supplier_quota` | `CATALOG_KEY`, `OPERATOR`, `PM`, `_client`, `_store`, `_subscription_account`, `operator_key` |
 | `tests.test_supplier_run_charges` | `NOW`, `_api_account`, `_charge`, `_end`, `_grant`, `_measure`, `_report`, `_report_usage`, `_start`, `_weekly`, `clock` |
 
 ## Local dependency map

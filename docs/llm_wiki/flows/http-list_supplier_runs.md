@@ -196,32 +196,32 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_runs | SupplierRunService.list_runs | 270 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
-| SupplierRunService.list_runs | AuthorityError | 652 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
-| SupplierRunService.list_runs | internal_authority | 654 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| SupplierRunService.list_runs | self.quota._account | 655 | `self.quota._account(account_id)` |
-| SupplierRunService.list_runs | SupplierRunService.sweep | 656 | `self.sweep(account_id)` |
-| SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 631 | `self.db.flush(data not statically known)` |
-| SupplierRunService.sweep | internal_authority | 632 | `internal_authority(self.db)` |
-| SupplierRunService.sweep | lock_supplier_account | 633 | `lock_supplier_account(self.db, account_id)` |
-| lock_supplier_account | db.flush | 149 | `db.flush(data not statically known)` |
-| lock_supplier_account | db.scalar | 151 | `db.scalar(...)` |
+| SupplierRunService.list_runs | AuthorityError | 662 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
+| SupplierRunService.list_runs | internal_authority | 664 | `internal_authority(self.db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| SupplierRunService.list_runs | self.quota._account | 665 | `self.quota._account(account_id)` |
+| SupplierRunService.list_runs | SupplierRunService.sweep | 666 | `self.sweep(account_id)` |
+| SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 641 | `self.db.flush(data not statically known)` |
+| SupplierRunService.sweep | internal_authority | 642 | `internal_authority(self.db)` |
+| SupplierRunService.sweep | lock_supplier_account | 643 | `lock_supplier_account(self.db, account_id)` |
+| lock_supplier_account | db.flush | 144 | `db.flush(data not statically known)` |
+| lock_supplier_account | db.scalar | 146 | `db.scalar(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `items.append` | `SupplierRunService.list_runs` | 683 |
+| mutation | `items.append` | `SupplierRunService.list_runs` | 693 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
-| unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 655 |
-| unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 631 |
-| unresolved_call | `lock_supplier_account` | `db.flush` | 149 |
-| unresolved_call | `lock_supplier_account` | `db.scalar` | 151 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 665 |
+| unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 641 |
+| unresolved_call | `lock_supplier_account` | `db.flush` | 144 |
+| unresolved_call | `lock_supplier_account` | `db.scalar` | 146 |
 | step_limit | `list_supplier_runs` | `first 12 steps` | 0 |
 | truncated_flow | `list_supplier_runs` | `depth limit` | 0 |
 

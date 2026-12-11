@@ -12,6 +12,7 @@ Calibration contracts: submitted, approved and read under deployment-operator au
 |--------|---------|
 | `__future__` | `annotations` |
 | `alembic` | `command` |
+| `app.commands` | `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.main` | `app` |
@@ -55,7 +56,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -63,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

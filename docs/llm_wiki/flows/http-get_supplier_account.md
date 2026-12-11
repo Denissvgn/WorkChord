@@ -194,28 +194,28 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_supplier_account | SupplierQuotaService.get_account | 129 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
-| SupplierQuotaService.get_account | internal_authority | 436 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 437 | `self.account_view(..., access=access)` |
-| SupplierQuotaService.account_view | as_utc | 356 | `as_utc(...)` |
+| SupplierQuotaService.get_account | internal_authority | 432 | `internal_authority(self.db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 433 | `self.account_view(..., access=access)` |
+| SupplierQuotaService.account_view | as_utc | 351 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| SupplierQuotaService.account_view | utc_now | 356 | `utc_now(data not statically known)` |
+| SupplierQuotaService.account_view | utc_now | 351 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| SupplierQuotaService.account_view | SupplierQuotaService._windows | 362 | `self._windows(account.id)` |
-| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 257 | `list(...)` |
+| SupplierQuotaService.account_view | SupplierQuotaService._windows | 357 | `self._windows(account.id)` |
+| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 252 | `list(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 364 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 359 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | external_call | `utc_now` | `datetime.now` | 13 |

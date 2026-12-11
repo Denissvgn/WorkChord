@@ -1,6 +1,6 @@
 # SupplierWeightSampleResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:339`
+**Location:** `backend/app/schemas/supplier_quota.py:347`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
