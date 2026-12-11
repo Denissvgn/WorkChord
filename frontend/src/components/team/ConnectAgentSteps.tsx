@@ -8,7 +8,7 @@ import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
-    recoveryMembers, replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
+    hasPendingPM, recoveryMembers, roleTemplate, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -31,13 +31,15 @@ import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TI
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan };
 
-const connectionAction = (plan: AgentTeamPlan, candidate: Candidate) => plan.actions.find(action => (
-    action.actor_key === candidate.member.actor_key && (candidate.replacement
-        ? action.operation === 'replace_member' && action.target_actor_id === candidate.replacement.actor_id
-            && action.preconditions.directory_archived === true
-            && (action.blocker_code === null || action.blocker_code === 'stable_identity_drift')
-        : action.operation === 'create_member')
-));
+const connectionAction = (plan: AgentTeamPlan, candidate: Candidate) => {
+    const [action] = plan.actions;
+    if (plan.actions.length !== 1 || action?.actor_key !== candidate.member.actor_key || action.blocker_code) return undefined;
+    if (candidate.replacement) {
+        return action.operation === 'replace_member' && action.target_actor_id === candidate.replacement.actor_id
+            && action.preconditions.directory_archived === true ? action : undefined;
+    }
+    return action.operation === 'create_member' ? action : undefined;
+};
 const emptyModel: AgentModelCatalogCreate = {
     key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, effort: 'unknown', context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
 };
@@ -57,11 +59,6 @@ const modelErrorKind = (error: unknown): ModelErrorKind => {
     return 'unavailable';
 };
 
-/**
- * Connects one agent by five answers. The manifest is the current topology plus
- * the new member; the server validates, plans and applies it, and writes the new
- * member's key only to its credential folder. No key reaches this page.
- */
 /** The server's own reason for a failed read: its message and code, when it sent them. */
 const serverReason = (error: unknown): { message: string | null; code: string | null } => {
     const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
@@ -76,6 +73,11 @@ const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 const DELIVERY_UNCONFIRMED: MemberConnection = { state: 'delivery_unconfirmed', action: 'advanced', resumable: false, identity: null };
 /** A plan warning about another member's unconfirmed key delivery, with or without the validation prefix. */
 const DELIVERY_WARNING_CODE = /^(?:agent_team_)?credential_delivery_uncertain$/;
+const PACKAGE_ISSUES = new Map([
+    ['role_package_missing', 'packageMissing'],
+    ['role_package_checksum_mismatch', 'packageChecksum'],
+    ['agent_team_skill_catalog_unavailable', 'packageCatalog'],
+]);
 
 /** Where Connect was opened from, shown apart from the team it would change. */
 export type ConnectOrigin = { project?: string | null; iteration?: string | null };
@@ -95,7 +97,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const [recoverKey, setRecoverKey] = useState<string | null>(null);
     const openAdvancedFor = (actorKey: string | null) => { setRecoverKey(actorKey); setAdvanced(true); };
     const [step, setStep] = useState(0);
-    const [role, setRole] = useState<AgentTeamRole>('worker');
+    const [selectedRole, setRole] = useState<AgentTeamRole>('worker');
     const [runtime, setRuntime] = useState<AgentRuntime>('codex');
     const [model, setModel] = useState('');
     // A choice made for another runtime is not carried over silently: it waits here until the operator keeps it on purpose.
@@ -112,7 +114,6 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     // The server created the member but could not confirm the key delivery; only an explicit replacement recovers it.
     const [deliveryBlocked, setDeliveryBlocked] = useState(false);
     const command = useRef<ReturnType<typeof createAgentCommandMetadata> | null>(null);
-    const previousAttempt = useRef<string | undefined>(undefined);
     const [adding, setAdding] = useState(false);
     const [draft, setDraft] = useState<AgentModelCatalogCreate>(emptyModel);
     const [modelError, setModelError] = useState<ModelErrorKind | null>(null);
@@ -150,6 +151,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     // feedback-policy: query loading,error,retry,empty - the member name remains available if preset names cannot be read.
     const presets = useQuery({ queryKey: ['agent-profile-presets'], queryFn: () => agentService.getProfilePresets(),
         enabled: hasAdminAccess && status.data?.can_mutate === true, retry: false });
+
+    const needsFirstPM = status.data?.topology_key === null;
+    const role = needsFirstPM ? 'pm' : selectedRole;
 
     useEffect(() => {
         if (previousStep.current !== step) heading.current?.focus();
@@ -224,7 +228,15 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         if (Array.isArray(detail)) {
             return detail.map(item => connectIssue(String(item?.type ?? 'invalid_answer'), Array.isArray(item?.loc) ? item.loc.join('.') : ''));
         }
-        if (typeof detail?.code === 'string') return [connectIssue(detail.code)];
+        if (typeof detail?.code === 'string') {
+            const issue = connectIssue(detail.code);
+            const memberKey = typeof detail.actor_key === 'string' ? detail.actor_key : undefined;
+            const actorName = typeof detail.actor_name === 'string' ? detail.actor_name : memberKey;
+            const displayName = typeof detail.display_name === 'string' ? detail.display_name : actorName;
+            const skillPackage = typeof detail.package_name === 'string' && typeof detail.package_version === 'string'
+                ? { name: detail.package_name, version: detail.package_version } : undefined;
+            return [{ ...issue, member: displayName && actorIdentityLabel({ displayName, actorName }), memberKey, skillPackage }];
+        }
         return [{ step: STEP_INDEX.review, reason: axios.isAxiosError(error) ? 'other' : 'unavailable', code: 'request_failed' }];
     };
     const review = async () => {
@@ -236,11 +248,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             if (!freshStatus.data || freshStatus.error || !freshPoints.data || freshPoints.error || !freshStatus.data.can_mutate) {
                 setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); return;
             }
-            if (freshPoints.data.current && freshPoints.data.current.topology_key !== freshStatus.data.topology_key) {
+            const { topology_key, topology_revision } = freshStatus.data;
+            if ((freshPoints.data.current?.topology_key ?? null) !== topology_key) {
                 showIssues([connectIssue('agent_team_topology_revision_conflict')]);
                 return;
             }
-            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, previousAttempt.current);
+            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model);
             if (profileId !== undefined) {
                 const latest = await profiles.refetch();
                 const target = latest.data?.find(item => item.id === profileId);
@@ -251,36 +264,17 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 }
                 built.member.profile_key = target.seed_key;
             }
-            const validation = await agentService.validateAgentTeamMaster(built.manifest);
-            if (!validation.valid || validation.blocker_codes.length) {
-                showIssues((validation.blocker_codes.length ? validation.blocker_codes : ['validation_failed']).map(code => connectIssue(code)));
-                return;
-            }
-            const plan = await agentService.planAgentTeamMaster(built.manifest, freshStatus.data.topology_revision ?? 0);
-            const action = connectionAction(plan, built);
-            // The plan's codes include the new member's own, so each code is shown once.
-            const codes = new Set([...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)]);
-            if (action?.operation === 'replace_member' && !plan.actions.some(item => item !== action && item.blocker_code === 'stable_identity_drift')) {
-                codes.delete('stable_identity_drift');
-            }
-            const blockers = [...codes];
-            if (blockers.length || !action) {
-                // A blocked plan names the member whose key delivery is unconfirmed when one of its actions carries that code.
-                // When only the new member's action carries it (it would reuse that member's references), the team's single
-                // member awaiting recovery is the one meant.
-                const awaiting = recoveryMembers(freshPoints.data.current, freshStatus.data);
-                const blockedMember = (code: string) => {
-                    const key = plan.actions.find(item => item.blocker_code === code && item.actor_key !== built.member.actor_key)?.actor_key;
-                    const declared = [built.manifest.controller, ...built.manifest.workers, ...built.manifest.verifiers].find(item => item.actor_key === key);
-                    if (declared) return declared;
-                    return awaiting.length === 1 ? awaiting[0].member : undefined;
-                };
-                showIssues((blockers.length ? blockers : ['create_action_unavailable']).map(code => {
-                    const issue = connectIssue(code);
-                    if (issue.reason !== 'otherDeliveryUnconfirmed') return issue;
-                    const blocked = blockedMember(code);
-                    return { ...issue, member: blocked ? actorLabel(blocked) : undefined, memberKey: blocked?.actor_key };
-                }));
+            const revision = topology_revision ?? 0;
+            const plan = await agentService.planAgentTeamConnection({
+                topology_key: built.team.topology_key,
+                expected_topology_revision: revision,
+                member: built.member,
+            });
+            if (
+                plan.topology_key !== built.team.topology_key || plan.expected_topology_revision !== revision
+                || !connectionAction(plan, built) || plan.blocker_codes.length
+            ) {
+                showIssues([connectIssue('create_action_unavailable')]);
                 return;
             }
             setCandidate({ ...built, plan });
@@ -296,25 +290,36 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         const action = connectionAction(plan, candidate);
         if (!action) return;
         inFlight.current = true; setBusy(true); setIssues([]);
-        previousAttempt.current = candidate.member.actor_key;
         // One idempotency key per candidate, so a retry recovers the first receipt instead of creating a second agent.
         command.current ??= createAgentCommandMetadata(`Connect ${candidate.member.display_name} with model ${candidate.member.default_model_binding_key}.`);
         // A settled refusal: the server keeps and replays it for this idempotency key, so the change is reviewed again.
         const reviewAgain = (next: ConnectIssue[]) => { setCandidate(null); command.current = null; setUncertain(false); showIssues(next); };
         try {
-            const receipt = await agentService.applyAgentTeamAction(candidate.manifest, plan, action.action_id, true, command.current);
+            const receipt = await agentService.applyAgentTeamConnection({
+                topology_key: candidate.team.topology_key,
+                expected_topology_revision: plan.expected_topology_revision,
+                member: candidate.member,
+            }, plan, action.action_id, command.current);
             const ownReceipt = receipt.receipts.find(item => item.action_id === action.action_id);
             if (ownReceipt?.status !== 'applied' && ownReceipt?.status !== 'no_change') {
                 const code = ownReceipt?.blocker_code ?? receipt.blocker_codes[0] ?? 'apply_incomplete';
+                const issue = {
+                    ...connectIssue(code),
+                    member: actorLabel(candidate.member),
+                    memberKey: candidate.member.actor_key,
+                    skillPackage: candidate.member.skill_package,
+                };
                 if (code === 'credential_delivery_uncertain') {
                     setUncertain(false); setDeliveryBlocked(true);
-                    setIssues([{ step: STEP_INDEX.connect, reason: 'deliveryUncertain', code }]);
+                    setIssues([{ ...issue, step: STEP_INDEX.connect, reason: 'deliveryUncertain' }]);
                     // The member now exists disabled; reading the status again shows it the same way in Members and on return.
                     void status.refetch();
-                } else reviewAgain([connectIssue(code)]);
+                    void points.refetch();
+                } else reviewAgain([issue]);
                 return;
             }
-            setUncertain(false); setApplied(true); select(candidate.member.actor_key); await status.refetch();
+            setUncertain(false); setApplied(true); select(candidate.member.actor_key);
+            await Promise.all([status.refetch(), points.refetch()]);
         } catch (error) {
             if (!applyOutcomeUnknown(error)) { reviewAgain(requestIssues(error)); return; }
             setUncertain(true);
@@ -343,11 +348,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
     // Names the PM the active topology already has. This step shows only once the team status is read, so the holder is known.
     const pmHolder = available && status.data ? currentPM(points.data.current, status.data) : null;
-    const roles: AgentTeamRole[] = ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
+    const roles: AgentTeamRole[] = needsFirstPM ? ['pm'] : ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
+    const rolePackage = points.data && roleTemplate(points.data.template, role)?.skill_package;
+    const rolePackageUnavailable = !rolePackage?.version || !rolePackage.sha256;
     const roleAllowed = (value: AgentTeamRole) => {
         if (!scopedProfile || !points.data) return true;
-        const template = points.data.template;
-        const member = value === 'pm' ? template.controller : value === 'worker' ? template.workers[0] : template.verifiers[0];
+        const member = roleTemplate(points.data.template, value);
         return member?.assignment_modes.every(mode => scopedProfile.assignment_modes.some(allowed => allowed === mode)) ?? false;
     };
     const locked = applied || uncertain || deliveryBlocked;
@@ -366,7 +372,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         if (!points.data?.current || inFlight.current) return false;
         if (status.data?.members.some(item => item.actor_key === member.actor_key && item.directory_archived)) return false;
         reset(); setApplied(true); setStep(STEP_INDEX.connect); setGone(false);
-        setCandidate({ manifest: points.data.current, member });
+        setCandidate({ team: points.data.current, member });
         return true;
     };
     const resume = (member: AgentTeamMemberSpec) => { if (openHandoff(member)) select(member.actor_key); };
@@ -549,6 +555,11 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             {!pmAvailable && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
                                 {t(`${P}.pmTaken`, { name: actorIdentityLabel({ displayName: pmHolder.displayName, actorName: pmHolder.actorName }) })}
                             </p>}
+                            {needsFirstPM && <p className="text-sm text-content-secondary">{t(`${P}.firstPm`)}</p>}
+                            {rolePackageUnavailable && <div role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
+                                <p>{t(`${P}.issues.noRolePackage`, { role: t(`${P}.roles.${role}.name`) })}</p>
+                                <Button variant="secondary" disabled={points.isFetching} onClick={() => void points.refetch()}>{t(`${P}.retryPackages`)}</Button>
+                            </div>}
                         </fieldset>}
                         {step === STEP_INDEX.runtime && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.runtimeQuestion`)}</legend>
@@ -595,7 +606,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <dt className="text-content-secondary">{t(`${P}.reviewList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
                             </div>)}</dl>
                             {!points.data.current && <p className="text-sm text-content-secondary">{t(`${P}.templateNote`)}</p>}
-                            {role === 'pm' && replacesPendingPM(points.data.current, status.data!) && (
+                            {role === 'pm' && hasPendingPM(points.data.current, status.data!) && (
                                 <p className="text-sm text-content-secondary">{t(`${P}.pendingPmNote`, { name: points.data.current!.controller.display_name })}</p>
                             )}
                             {candidate.replacement && (
@@ -609,7 +620,6 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                     <Button variant="secondary" onClick={() => openAdvancedFor(warning.actor_key)}>{t(`${P}.recoverMember`, { name })}</Button>
                                 </div>;
                             })}
-                            <p className="text-sm text-content-secondary">{t(`${P}.preserved`)}</p>
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
                             {resumed ? <dl className="divide-y divide-border text-sm" aria-label={t(`${P}.resumeActor`)}>{([
@@ -625,33 +635,40 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 {teamSummary('connect-team-confirm')}
                                 <p className="text-sm">{t(`${P}.connectIntro`, { name: actorLabel(candidate.member) })}</p>
                             </> : <>
-                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
+                                <ConnectionSteps manifest={candidate.team} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
                                     checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                                     onCheck={() => void status.refetch()} />
                             </>}
                         </>}
-                        {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
-                            {issue.reason === 'deliveryUncertain'
-                                ? <MemberConnectionSummary connection={DELIVERY_UNCONFIRMED} />
-                                : issue.reason === 'otherDeliveryUnconfirmed'
-                                    ? <p>{issue.member ? t(`${P}.issues.otherDeliveryNamed`, { name: issue.member }) : t(`${P}.issues.otherDelivery`)}</p>
-                                    : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
-                            <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
-                            {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
-                            {issue.reason === 'otherDeliveryUnconfirmed' && <>
-                                <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>
-                                <Button variant="secondary" onClick={() => openAdvancedFor(issue.member ? issue.memberKey ?? null : null)}>
-                                    {issue.member ? t(`${P}.recoverMember`, { name: issue.member }) : t(`${P}.openAdvanced`)}
-                                </Button>
-                            </>}
-                            {issue.reason === 'deliveryUncertain' && (
-                                <Button variant="secondary" onClick={() => openAdvancedFor(null)}>{t(`${P}.openAdvanced`)}</Button>
-                            )}
-                        </div>)}
+                        {stepIssues.map(issue => {
+                            const packageIssue = issue.skillPackage && issue.member ? PACKAGE_ISSUES.get(issue.code) : undefined;
+                            const packageDetails = { member: issue.member, packageName: issue.skillPackage?.name, version: issue.skillPackage?.version };
+                            return <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground [overflow-wrap:anywhere]">
+                                {packageIssue
+                                    ? <p>{t(`${P}.issues.${packageIssue}`, packageDetails)}</p>
+                                    : issue.reason === 'deliveryUncertain'
+                                        ? <MemberConnectionSummary connection={DELIVERY_UNCONFIRMED} />
+                                        : issue.reason === 'otherDeliveryUnconfirmed'
+                                            ? <p>{issue.member ? t(`${P}.issues.otherDeliveryNamed`, { name: issue.member }) : t(`${P}.issues.otherDelivery`)}</p>
+                                            : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
+                                {!packageIssue && issue.skillPackage && issue.member && <p>{t(`${P}.issues.memberPackage`, packageDetails)}</p>}
+                                <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
+                                {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
+                                {issue.reason === 'otherDeliveryUnconfirmed' && <>
+                                    <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>
+                                    <Button variant="secondary" onClick={() => openAdvancedFor(issue.memberKey ?? null)}>
+                                        {issue.member ? t(`${P}.recoverMember`, { name: issue.member }) : t(`${P}.openAdvanced`)}
+                                    </Button>
+                                </>}
+                                {issue.reason === 'deliveryUncertain' && (
+                                    <Button variant="secondary" onClick={() => openAdvancedFor(candidate?.member.actor_key ?? null)}>{t(`${P}.openAdvanced`)}</Button>
+                                )}
+                            </div>;
+                        })}
                         <div className="flex gap-3 border-t border-border pt-4">
                             {step > 0 && !locked && <Button variant="secondary" disabled={busy} onClick={() => editStep(step - 1)}>{t(`${P}.back`)}</Button>}
-                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
+                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || rolePackageUnavailable || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
                             {(step === STEP_INDEX.model || (step === STEP_INDEX.review && !candidate)) && (
                                 <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
                             )}

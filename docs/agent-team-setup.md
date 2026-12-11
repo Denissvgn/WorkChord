@@ -32,17 +32,22 @@ The operator must also have configured the server's credential folder.
 Then answer five questions:
 
 1. **Role.** What the agent will do. **PM** plans the work, assigns it, and keeps
-   the team moving. A team has one PM. **Worker** does the tasks assigned to it
-   and reports the evidence. **Reviewer** checks finished work against its
-   acceptance criteria. The manifest calls this role `verifier`.
+   the team moving. Connect the PM first when starting a team. **Worker** does
+   the tasks assigned to it and reports the evidence. **Reviewer** checks
+   finished work against its acceptance criteria. The manifest calls this role
+   `verifier`.
 2. **Runtime.** Where the agent runs: **Pi with a local model**, or **Other**.
 3. **Model.** An enabled catalog entry. A catalog entry describes a model; it
    does not install it. If no entry is enabled, add one in the Models tab first.
    For Pi, choose the entry that matches the local model configured in Pi.
 4. **Review.** Choose **Review change**. The server validates and plans the
-   change. Connecting applies only the new member. Existing members stay unchanged.
-5. **Connect.** Choose **Connect agent**. The server creates the member and
-   writes its key to the credential folder. This page never receives the key.
+   new connection using the saved team revision. When the team needs a
+   replacement for an archived member, review names the slot being replaced.
+   If a role package blocks setup, the wizard shows the affected agent and
+   the exact package version.
+5. **Connect.** Choose **Connect agent**. The server applies the one reviewed
+   connection, preserves the other team members, and writes the new key to
+   the credential folder. This page never receives the key.
 
 After the connection is created, the page shows the credential folder reference,
 the skill package to install, and a configuration snippet for the runtime:

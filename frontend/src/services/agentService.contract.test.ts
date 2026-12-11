@@ -50,6 +50,7 @@ const manifest = {
 } as unknown as AgentTeamMaster;
 
 const plan = { expected_topology_revision: 3, plan_digest: digest } as unknown as AgentTeamPlan;
+const connection = { topology_key: manifest.topology_key, expected_topology_revision: 3, member: manifest.workers[0] };
 const metadata: AgentCommandMetadata = { idempotencyKey: 'team-apply-1', rationale: 'Apply the reviewed team plan.', correlationId: 'corr-1' };
 
 type Case = { name: string; send: () => Promise<unknown>; method: string; url: string };
@@ -62,6 +63,12 @@ const cases: Case[] = [
     { name: 'validates a manifest', send: () => agentService.validateAgentTeamMaster(manifest), method: 'post', url: '/agent/team-setup/validate' },
     { name: 'plans without a topology key', send: () => agentService.planAgentTeamMaster(manifest, 0), method: 'post', url: '/agent/team-setup/plan' },
     { name: 'plans for a named topology', send: () => agentService.planAgentTeamMaster(manifest, 3, 'delivery-team'), method: 'post', url: '/agent/team-setup/plan' },
+    { name: 'reviews a new connection', send: () => agentService.planAgentTeamConnection(connection), method: 'post', url: '/agent/team-setup/connection/plan' },
+    {
+        name: 'applies a confirmed connection',
+        send: () => agentService.applyAgentTeamConnection(connection, plan, 'create-actor:builder', metadata),
+        method: 'post', url: '/agent/team-setup/connection/apply',
+    },
     { name: 'applies one confirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', true, metadata), method: 'post', url: '/agent/team-setup/apply' },
     { name: 'applies one unconfirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', false, metadata), method: 'post', url: '/agent/team-setup/apply' },
     {

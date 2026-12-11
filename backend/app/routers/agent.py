@@ -89,6 +89,8 @@ from app.schemas.agent_team_setup import (
     STABLE_KEY_PATTERN,
     AgentTeamApplyRequest,
     AgentTeamApplyResponse,
+    AgentTeamConnectApplyRequest,
+    AgentTeamConnectPlanRequest,
     AgentTeamManifestRequest,
     AgentTeamPlanRequest,
     AgentTeamReconciliationPlan,
@@ -710,6 +712,54 @@ async def apply_agent_team_reconciliation(
             correlation_id=correlation_id,
         )
         result = await service.apply(actor, data, command=command)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    return result
+
+
+@router.post(
+    "/agent/team-setup/connection/plan",
+    response_model=AgentTeamReconciliationPlan,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def plan_agent_team_connection(
+    request: Request,
+    data: AgentTeamConnectPlanRequest,
+    actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Review the connection of one agent against the saved topology."""
+    try:
+        return await service.plan_connection(actor, data, server_url=external_server_url(request))
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/team-setup/connection/apply",
+    response_model=AgentTeamApplyResponse,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def apply_agent_team_connection(
+    request: Request,
+    response: Response,
+    data: AgentTeamConnectApplyRequest,
+    actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Apply the one reviewed connection."""
+    try:
+        command = AgentPlanningCommandContext(
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        result = await service.apply_connection(actor, data, command=command, server_url=external_server_url(request))
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
     response.headers["Cache-Control"] = "no-store"
