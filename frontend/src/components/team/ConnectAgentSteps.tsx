@@ -24,6 +24,7 @@ import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { SharedUnlockContext } from '../settings/sharedUnlock';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
+import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { MemberConnectionSummary } from './ConnectionState';
 import { PMProjectOwnership } from './PMProjectOwnership';
 import { TeamRecordLink } from './TeamRecordLink';
@@ -112,6 +113,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const [busy, setBusy] = useState(false);
     const inFlight = useRef(false);
     const [applied, setApplied] = useState(false);
+    const [appliedActorId, setAppliedActorId] = useState<number | null>(null);
     const [uncertain, setUncertain] = useState(false);
     // The server created the member but could not confirm the key delivery; only an explicit replacement recovers it.
     const [deliveryBlocked, setDeliveryBlocked] = useState(false);
@@ -205,6 +207,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         candidate && member.actor_key === candidate.member.actor_key
         && (!candidate.replacement || member.actor_name === candidate.member.actor_name)
     ));
+    const connectedActorId = memberStatus?.directory_archived ? null : appliedActorId ?? memberStatus?.actor_id;
     const changeRuntime = (next: AgentRuntime) => {
         const from = custom && keptFrom ? keptFrom : runtime;
         if (model && from === next) { setCustom(false); setKeptFrom(null); }
@@ -223,7 +226,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const compatibility = (entry: { local_first: boolean; provider: string }) => runtime === 'pi'
         ? t(`${P}.${entry.local_first ? 'compatLocal' : 'compatHostedForPi'}`, { provider: entry.provider })
         : t(`${P}.compatUnrecorded`, { runtime: runtimeName(runtime) });
-    const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
+    const reset = () => { setCandidate(null); setAppliedActorId(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
         const detail = axios.isAxiosError(error) ? error.response?.data?.detail : null;
@@ -323,6 +326,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 } else reviewAgain([issue]);
                 return;
             }
+            setAppliedActorId(ownReceipt.target_actor_id);
             setUncertain(false); setApplied(true); select(candidate.member.actor_key);
             await Promise.all([status.refetch(), points.refetch()]);
         } catch (error) {
@@ -655,6 +659,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
                                     checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                                     onCheck={() => void status.refetch()} />
+                                {connectedActorId && !memberEntry(candidate.member)?.local_first && (
+                                    <ConnectSupplierAccount key={connectedActorId} actorId={connectedActorId} provider={memberEntry(candidate.member)?.provider} />
+                                )}
                             </>}
                         </>}
                         {stepIssues.map(issue => {

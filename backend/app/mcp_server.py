@@ -557,7 +557,8 @@ def create_mcp_server() -> FastMCP:
     @mcp.tool(annotations=WRITE_TOOL)
     async def agent_report_supplier_quota(payload: dict[str, Any]) -> dict[str, Any]:
         """Report what the harness usage display shows: weekly windows (key, used_percent, resets_at),
-        observed_at, optional harness, and session_limited_until when a 5-hour session limit stopped you."""
+        observed_at, optional harness, and session_limited_until when a 5-hour session limit stopped you.
+        For supplier_account_not_set, ask a workspace operator to assign the account in Team → Quotas."""
         return await _tool_call(
             QUOTA_REPORT_SCOPES,
             lambda db, actor: mcp_agent_tools.report_supplier_quota(db, actor, payload),

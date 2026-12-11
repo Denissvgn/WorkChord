@@ -40,7 +40,7 @@ from app.services.supplier_run_service import SupplierRunService, card_estimate,
 from app.services.upgrade_service import alembic_config
 from app.utils.time import as_utc
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_supplier_quota import PM, _measurement, _store
+from tests.test_supplier_quota import PM, _measurement, _store, _subscription_account
 
 NOW = datetime.fromisoformat("2026-12-07T09:00:00+00:00")
 SCOPES = '["runs:write","tasks:read","tasks:write"]'
@@ -125,10 +125,10 @@ async def _report_usage(factory, actor_id, run_id, report):
         return await ExecutionUsageService(db).write(actor, run_id, report)
 
 
-async def _api_account(factory, actor_ids, *, charge="10"):
+async def _api_account(factory, actor_ids, *, charge="10", name="OpenAI team", harness=None):
     async with factory() as db:
         created = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
-            name="OpenAI team", provider="openai", kind="api", currency="USD", month_limit=Decimal("500"),
+            name=name, provider="openai", harness=harness, kind="api", currency="USD", month_limit=Decimal("500"),
             default_run_charge=Decimal(charge)))
     for actor_id in actor_ids:
         async with factory() as db:
@@ -155,6 +155,8 @@ async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight
     worker = scenario.actors[0]
     base = clock.now()
     resets = base + timedelta(days=3)
+    clock.set(base - timedelta(minutes=1))
+    account_id = await _subscription_account(factory, [worker])
 
     async def measure(used, observed):
         async with factory() as db:
@@ -162,7 +164,8 @@ async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight
             return await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(
                 **_measurement(used, observed=observed, resets=resets)))
 
-    account_id = (await measure("40", base - timedelta(minutes=1)))["account"]["id"]
+    await measure("40", base - timedelta(minutes=1))
+    clock(minutes=1)
 
     # Starting a run counts the account's default estimate (2%) on the weekly window.
     async with factory() as db:
@@ -214,7 +217,8 @@ async def test_an_unmeasured_run_is_flagged_and_keeps_its_estimate_until_the_nex
     await _store(factory, scenario)
     await _grant(factory, scenario)
     worker = scenario.actors[0]
-    account_id = (await _measure(factory, worker, "10", NOW))["account"]["id"]
+    account_id = await _subscription_account(factory, scenario.actors)
+    await _measure(factory, worker, "10", NOW)
     run_id = await _start(factory, worker, scenario.tasks["planned"], NOW + timedelta(minutes=1))
     await _end(factory, run_id, NOW + timedelta(hours=1))
     clock(hours=1, minutes=29)
@@ -252,9 +256,12 @@ async def test_a_measurement_during_a_run_keeps_the_run_estimated(delivery_store
     await _store(factory, scenario)
     await _grant(factory, scenario)
     worker = scenario.actors[0]
-    # The run starts before the agent's first measurement creates its account.
+    # The assigned agent can start a run before its account has a measurement.
+    clock.set(NOW - timedelta(minutes=2))
+    account_id = await _subscription_account(factory, scenario.actors)
     run_id = await _start(factory, worker, scenario.tasks["planned"], NOW - timedelta(minutes=2))
-    account_id = (await _measure(factory, worker, "30", NOW))["account"]["id"]
+    clock(minutes=2)
+    await _measure(factory, worker, "30", NOW)
     charge = await _charge(factory, run_id)
     assert charge is not None and charge.measured_before_entry_id is not None and charge.estimate_open
     state = await _weekly(factory, account_id)
@@ -322,6 +329,64 @@ async def test_an_api_usage_report_changes_the_quota_exactly_once(delivery_store
     assert all(entry.run_id == run_id for entry in usage)
     assert (await _month(factory, account_id)).used == Decimal("45.500000")
     assert (await _charge(factory, run_id)).last_sequence == 2
+
+
+async def test_same_provider_api_accounts_keep_their_run_charges_after_a_move(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    first, second = scenario.actors
+    # An unassigned run has no supplier reservation.
+    unassigned_start = NOW - timedelta(minutes=10)
+    unassigned_run = await _start(factory, first, scenario.tasks["parent"], unassigned_start)
+    await _end(factory, unassigned_run, NOW)
+
+    work = await _api_account(factory, [first], name="Work", harness="codex")
+    personal = await _api_account(factory, [second], name="Personal", harness="codex")
+    work_run = await _start(factory, first, scenario.tasks["planned"], NOW)
+    personal_run = await _start(factory, second, scenario.tasks["active"], NOW)
+    clock(minutes=5)
+    async with factory() as db:
+        await SupplierQuotaService(db).link_actor(personal, first, SupplierActorLink(expected_account_id=work))
+
+    end = clock(minutes=5)
+    for actor, run, amount in ((first, work_run, "8.20"), (second, personal_run, "3.10")):
+        await _end(factory, run, end)
+        report = _report(NOW, end, reported_cost=Decimal(amount), currency="USD")
+        await _report_usage(factory, actor, run, report)
+    await _report_usage(factory, first, unassigned_run, _report(
+        unassigned_start, NOW, reported_cost=Decimal("19"), currency="USD",
+    ))
+
+    assert (await _month(factory, work)).used == Decimal("8.20")
+    assert (await _month(factory, personal)).used == Decimal("3.10")
+    assert (await _charge(factory, work_run)).account_id == work
+    assert (await _charge(factory, personal_run)).account_id == personal
+    assert await _charge(factory, unassigned_run) is None
+
+
+async def test_moving_a_subscription_agent_keeps_running_estimates_on_the_original_account(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    first, second = scenario.actors
+    work = await _subscription_account(factory, [first], name="Work")
+    personal = await _subscription_account(factory, [second], name="Personal")
+    await _measure(factory, first, "20", NOW)
+    await _measure(factory, second, "73", NOW)
+    run_id = await _start(factory, first, scenario.tasks["planned"], NOW)
+    moved_at = clock(minutes=5)
+    async with factory() as db:
+        await SupplierQuotaService(db).link_actor(personal, first, SupplierActorLink(expected_account_id=work))
+    await _measure(factory, first, "75", moved_at)
+    work_state = await _weekly(factory, work)
+    personal_state = await _weekly(factory, personal)
+    assert (work_state["used"], work_state["estimated"]) == (20, 2)
+    assert (personal_state["used"], personal_state["estimated"]) == (75, 0)
+    async with factory() as db:
+        charge_accounts = (await db.scalars(select(SupplierRunCharge.account_id).where(
+            SupplierRunCharge.run_id == run_id))).all()
+    assert charge_accounts == [work]
 
 
 async def test_unreported_unconvertible_partial_and_simulated_api_runs(delivery_store, clock):
@@ -593,7 +658,8 @@ async def test_parallel_subscription_runs_and_measurements_count_each_run_once(d
     await _store(factory, scenario)
     await _grant(factory, scenario)
     first, second = scenario.actors
-    account_id = (await _measure(factory, first, "20", NOW))["account"]["id"]
+    account_id = await _subscription_account(factory, scenario.actors)
+    await _measure(factory, first, "20", NOW)
     await _measure(factory, second, "20", NOW)
     run_ids = await asyncio.gather(_start(factory, first, scenario.tasks["planned"], NOW),
                                    _start(factory, second, scenario.tasks["active"], NOW))
@@ -648,7 +714,8 @@ async def test_a_reset_with_an_open_estimate_keeps_the_ledger_equal_to_used_plus
     await _store(factory, scenario)
     await _grant(factory, scenario)
     worker = scenario.actors[0]
-    account_id = (await _measure(factory, worker, "40", NOW))["account"]["id"]
+    account_id = await _subscription_account(factory, [worker])
+    await _measure(factory, worker, "40", NOW)
     await _start(factory, worker, scenario.tasks["planned"], NOW + timedelta(minutes=1))
 
     async def ledger_total():
@@ -677,7 +744,8 @@ async def test_a_measurement_and_a_usage_report_from_the_same_agent_at_once(deli
     await _store(factory, scenario)
     await _grant(factory, scenario)
     worker = scenario.actors[0]
-    account_id = (await _measure(factory, worker, "10", NOW))["account"]["id"]
+    account_id = await _subscription_account(factory, [worker])
+    await _measure(factory, worker, "10", NOW)
     run_ids = []
     for key in ("planned", "active", "resolved", "parent"):
         run_id = await _start(factory, worker, scenario.tasks[key], NOW)

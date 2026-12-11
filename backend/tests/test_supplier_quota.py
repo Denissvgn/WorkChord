@@ -107,6 +107,15 @@ def _worker(scenario, index=0):
     return {"X-Agent-API-Key": scenario.actor_keys[index]}
 
 
+async def _subscription_account(factory, actor_ids, *, name="Claude subscription"):
+    async with factory() as db:
+        account = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+            name=name, provider="anthropic", harness="claude-code", kind="subscription"))
+        for actor_id in actor_ids:
+            await SupplierQuotaService(db).link_actor(account["id"], actor_id, SupplierActorLink())
+    return account["id"]
+
+
 async def test_a_tasks_read_worker_is_refused_the_usage_report_over_rest_with_the_next_step(delivery_store, clock,
                                                                                             operator_key):
     factory, scenario, _ = delivery_store
@@ -134,21 +143,29 @@ async def _ledger(factory, account_id):
 
 
 @pytest.mark.parametrize("auth_mode", ["trusted_local", "managed"])
-async def test_agent_measurement_creates_links_and_sets_the_weekly_window(delivery_store, clock, operator_key,
-                                                                          auth_mode, monkeypatch):
+async def test_agent_measurement_sets_the_weekly_window_on_the_assigned_account(
+        delivery_store, clock, operator_key, auth_mode, monkeypatch):
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", auth_mode)
     get_settings.cache_clear()
     factory, scenario, _ = delivery_store
     operator_id, pm_id, entry_id, _ = await _store(factory, scenario)
     async with _client() as client:
+        created = await client.post("/api/supplier-accounts", headers=OPERATOR, json={
+            "name": "Claude subscription", "provider": "anthropic", "harness": "claude-code", "kind": "subscription",
+        })
+        assert created.status_code == 201, created.text
+        account_id = created.json()["id"]
+        for actor_id in scenario.actors:
+            linked = await client.put(f"/api/supplier-accounts/{account_id}/actors/{actor_id}", headers=OPERATOR)
+            assert linked.status_code == 200, linked.text
         first = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario),
                                   json=_measurement("40", session_limited_until=(NOW + timedelta(hours=2)).isoformat()))
         assert first.status_code == 200, first.text
         body = first.json()
-        assert body["quota_recorded"] is True and body["account_created"] is True
+        assert body["quota_recorded"] is True and body["account_created"] is False
         account = body["account"]
-        assert account["key"] == "anthropic-claude-code-subscription"
-        assert (account["kind"], account["quota_unit"], account["created_by"]) == ("subscription", "percent", "auto")
+        assert account["id"] == account_id and account["key"].startswith("anthropic-claude-code-subscription-")
+        assert (account["kind"], account["quota_unit"], account["created_by"]) == ("subscription", "percent", "person")
         weekly = account["windows"][0]
         assert weekly["key"] == "weekly" and Decimal(weekly["limit"]) == 100
         state = weekly["state"]
@@ -157,14 +174,14 @@ async def test_agent_measurement_creates_links_and_sets_the_weekly_window(delive
         assert datetime.fromisoformat(state["resets_at"]) == RESETS
         assert body["session_limited_until"] is not None
         assert account["actors"][0]["id"] == scenario.actors[0]
-        account_id = account["id"]
+        assert account["actors"][0]["assignment_source"] == "admin"
 
         # Resending the same measurement changes nothing.
         again = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario),
                                   json=_measurement("40", session_limited_until=(NOW + timedelta(hours=2)).isoformat()))
         assert again.status_code == 200 and again.json()["account_created"] is False
         entries = await _ledger(factory, account_id)
-        assert [entry.kind for entry in entries] == ["configuration", "configuration", "configuration", "observation"]
+        assert [entry.kind for entry in entries] == ["configuration"] * 4 + ["observation"]
         assert all(entry.principal_id is not None for entry in entries)
 
         # A later measurement sets the state and books the drift; it clears the session limit.
@@ -185,7 +202,7 @@ async def test_agent_measurement_creates_links_and_sets_the_weekly_window(delive
         ]
         assert entries[-1].details["superseded"] is True
 
-        # The second actor joins the same account on its first measurement.
+        # Appropriately assigned agents share the account's window.
         second = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario, 1),
                                    json=_measurement("47", observed=NOW + timedelta(hours=3, minutes=1)))
         assert second.json()["account"]["id"] == account_id and second.json()["account_created"] is False
@@ -194,7 +211,7 @@ async def test_agent_measurement_creates_links_and_sets_the_weekly_window(delive
         assert (await client.get("/api/supplier-accounts", headers=_worker(scenario))).status_code == 403
         listed = await client.get("/api/supplier-accounts", headers=PM)
         assert listed.status_code == 200, listed.text
-        assert [row["key"] for row in listed.json()] == ["anthropic-claude-code-subscription"]
+        assert [row["id"] for row in listed.json()] == [account_id]
         assert len(listed.json()[0]["actors"]) == 2
         pm_ledger = (await client.get(f"/api/supplier-accounts/{account_id}/ledger?limit=2", headers=PM)).json()
         assert pm_ledger["has_more"] is True and len(pm_ledger["items"]) == 2
@@ -213,6 +230,84 @@ async def test_agent_measurement_creates_links_and_sets_the_weekly_window(delive
         assert (local["status"], local["reason"]) == ("none", "local_model")
 
 
+async def test_same_provider_and_harness_accounts_keep_separate_usage(delivery_store, clock, operator_key):
+    factory, scenario, _ = delivery_store
+    _, unassigned_actor_id, catalog_id, _ = await _store(factory, scenario)
+    work_actor, personal_actor = scenario.actors
+    # This agent uses the very same catalog model and harness, but has no assignment.
+    async with factory() as db:
+        actor = await db.get(AgentActor, unassigned_actor_id)
+        actor.scopes = '["planning:write", "planning:read"]'
+        db.add(AgentModelBinding(actor_id=actor.id, model_catalog_id=catalog_id, is_default=True))
+        await db.commit()
+
+    async with _client() as client:
+        accounts_url = "/api/supplier-accounts"
+        report_url = "/api/agent/supplier-quota/measurements"
+        account_fields = {"provider": "anthropic", "harness": "claude-code", "kind": "subscription"}
+        work = await client.post(accounts_url, headers=OPERATOR, json={**account_fields, "name": "Work"})
+        assert work.status_code == 201, work.text
+        work = work.json()
+        work_url = f"{accounts_url}/{work['id']}"
+
+        # Even a single matching account must be chosen by an admin.
+        skipped = await client.post(report_url, headers=PM, json=_measurement("90"))
+        assert skipped.status_code == 200, skipped.text
+        assert (skipped.json()["reason"], skipped.json()["account"]) == ("supplier_account_not_set", None)
+        assert skipped.json()["next_step"]["kind"] == "assign_supplier_account"
+        assert skipped.json()["quota_recorded"] is False
+        assert [entry.details["action"] for entry in await _ledger(factory, work["id"])] == ["created", "window_created"]
+
+        personal = await client.post(accounts_url, headers=OPERATOR, json={**account_fields, "name": "Personal"})
+        assert personal.status_code == 201, personal.text
+        personal = personal.json()
+        assert personal["id"] != work["id"] and personal["key"] != work["key"]
+        duplicate = await client.post(accounts_url, headers=OPERATOR, json={
+            **account_fields, "name": "Duplicate", "key": work["key"],
+        })
+        assert duplicate.status_code == 409 and duplicate.json()["detail"]["code"] == "supplier_account_key_taken"
+        personal_url = f"{accounts_url}/{personal['id']}"
+
+        async def link(url, actor_id, expected_account_id, headers=OPERATOR):
+            return await client.put(f"{url}/actors/{actor_id}", headers=headers,
+                                    json={"expected_account_id": expected_account_id})
+
+        assert (await link(work_url, work_actor, None, _worker(scenario))).status_code == 403
+        assert (await link(work_url, work_actor, None)).status_code == 200
+        assert (await link(personal_url, personal_actor, None)).status_code == 200
+        assert (await client.post(report_url, headers=_worker(scenario),
+                                  json={**_measurement("99"), "account_id": personal["id"]})).status_code == 422
+        for index, (account_id, used) in enumerate(((work["id"], "17"), (personal["id"], "73"))):
+            report = await client.post(report_url, headers=_worker(scenario, index), json=_measurement(used))
+            assert report.status_code == 200, report.text
+            assert report.json()["quota_recorded"] is True and report.json()["account"]["id"] == account_id
+        assert (await client.post(report_url, headers=PM, json=_measurement("99"))).json()["quota_recorded"] is False
+
+        for url, actor_id, used in ((work_url, work_actor, 17), (personal_url, personal_actor, 73)):
+            view = (await client.get(url, headers=OPERATOR)).json()
+            assert Decimal(view["windows"][0]["state"]["used"]) == used
+            assert [(actor["id"], actor["assignment_source"]) for actor in view["actors"]] == [(actor_id, "admin")]
+            entries = await _ledger(factory, view["id"])
+            assert [(entry.actor_id, entry.used_after) for entry in entries if entry.kind == "observation"] == [
+                (actor_id, used)]
+
+        moved_at = clock(hours=1)
+        stale = await link(personal_url, work_actor, None)
+        assert stale.status_code == 409 and stale.json()["detail"]["code"] == "supplier_actor_changed"
+        assert (await link(personal_url, work_actor, work["id"])).status_code == 200
+        delayed = await client.post(report_url, headers=_worker(scenario),
+                                    json=_measurement("98", observed=moved_at - timedelta(seconds=1)))
+        assert delayed.status_code == 200
+        assert delayed.json()["reason"] == "supplier_measurement_before_assignment"
+        assert delayed.json()["quota_recorded"] is False
+        fresh = await client.post(report_url, headers=_worker(scenario), json=_measurement("80", observed=moved_at))
+        assert fresh.json()["quota_recorded"] is True
+        assert Decimal(fresh.json()["account"]["windows"][0]["state"]["used"]) == 80
+        assert Decimal((await client.get(work_url, headers=OPERATOR)).json()["windows"][0]["state"]["used"]) == 17
+        assert [(entry.actor_id, entry.used_after) for entry in await _ledger(factory, personal["id"])
+                if entry.kind == "observation"] == [(personal_actor, 73), (work_actor, 80)]
+
+
 async def test_admin_creates_an_api_account_sets_limits_and_enters_observations(delivery_store, clock, operator_key):
     factory, scenario, _ = delivery_store
     operator_id, *_ = await _store(factory, scenario)
@@ -223,7 +318,8 @@ async def test_admin_creates_an_api_account_sets_limits_and_enters_observations(
         created = await client.post("/api/supplier-accounts", headers=OPERATOR, json=body)
         assert created.status_code == 201, created.text
         account = created.json()
-        assert (account["key"], account["quota_unit"], account["revision"]) == ("openai-api", "cost", 1)
+        assert account["key"].startswith("openai-api-")
+        assert (account["quota_unit"], account["revision"]) == ("cost", 1)
         month = account["windows"][0]
         assert month["key"] == "month" and Decimal(month["limit"]) == 500
         assert month["state"]["source"] == "person" and month["state"]["stale"] is True
@@ -273,11 +369,11 @@ async def test_admin_creates_an_api_account_sets_limits_and_enters_observations(
 async def test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it(delivery_store, clock):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
+    account_id = await _subscription_account(factory, scenario.actors[:1])
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[0])
-        measured = await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(
+        await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(
             **_measurement("70")))
-    account_id = measured["account"]["id"]
     clock(days=4)  # past Thursday 18:00
     async with factory() as db:
         view = await SupplierQuotaService(db).get_account(account_id)
@@ -312,6 +408,7 @@ async def test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it(
 async def test_concurrent_updates_never_lose_a_change(delivery_store, clock):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
+    account_id = await _subscription_account(factory, scenario.actors)
 
     async def measure(index, used):
         async with factory() as db:
@@ -319,11 +416,10 @@ async def test_concurrent_updates_never_lose_a_change(delivery_store, clock):
             return await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(
                 **_measurement(used)))
 
-    # Two agents of one supplier measure at once: one account is created and both are linked to it.
+    # Two agents assigned to one account measure it at once.
     first, second = await asyncio.gather(measure(0, "20"), measure(1, "20"))
-    assert first["account"]["id"] == second["account"]["id"]
-    assert sorted([first["account_created"], second["account_created"]]) == [False, True]
-    account_id = first["account"]["id"]
+    assert first["account"]["id"] == second["account"]["id"] == account_id
+    assert first["quota_recorded"] and second["quota_recorded"]
 
     async def correct(amount):
         async with factory() as db:
@@ -343,17 +439,18 @@ async def test_concurrent_updates_never_lose_a_change(delivery_store, clock):
         linked = (await db.scalars(select(AgentActor.supplier_account_id).where(
             AgentActor.id.in_(scenario.actors)))).all()
         assert set(linked) == {account_id}
-        # Created at 1, the second link and each of the four corrections advanced it once.
-        assert account.revision == 6
+        # Two links, two measurements and four corrections after creation.
+        assert account.revision == 9
 
 
 async def test_unlink_merge_and_ambiguous_resolution(delivery_store, clock, operator_key):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
+    account_id = await _subscription_account(factory, scenario.actors[:1])
     async with _client() as client:
         measured = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario),
                                      json=_measurement("10"))
-        account_id = measured.json()["account"]["id"]
+        assert measured.json()["account"]["id"] == account_id
         other = await client.post("/api/supplier-accounts", headers=OPERATOR, json={
             "key": "anthropic-claude-code-second", "name": "Second seat", "provider": "anthropic",
             "harness": "claude-code", "kind": "subscription"})
@@ -383,6 +480,33 @@ async def test_unlink_merge_and_ambiguous_resolution(delivery_store, clock, oper
                                      headers=PM)).json()
         assert (resolved["status"], resolved["reason"]) == ("none", "supplier_account_unlinked")
         assert resolved["session_limited_until"] is not None
+
+
+async def test_an_admin_confirms_an_automatic_assignment_in_place(delivery_store, clock, operator_key):
+    factory, scenario, _ = delivery_store
+    principal_id, *_ = await _store(factory, scenario)
+    actor_id = scenario.actors[0]
+    account_id = await _subscription_account(factory, [actor_id])
+    async with factory() as db:
+        actor = await db.get(AgentActor, actor_id)
+        actor.supplier_account_assignment_source = "automatic"
+        actor.supplier_account_assigned_at = None
+        await db.commit()
+        await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement("31")))
+    before = [entry.id for entry in await _ledger(factory, account_id)]
+    async with _client() as client:
+        response = await client.put(f"/api/supplier-accounts/{account_id}/actors/{actor_id}",
+                                    headers=OPERATOR, json={"expected_account_id": account_id})
+        assert response.status_code == 200, response.text
+        account = response.json()
+        assert account["actors"][0]["assignment_source"] == "admin"
+        assert Decimal(account["windows"][0]["state"]["used"]) == 31
+    after = await _ledger(factory, account_id)
+    assert [entry.id for entry in after[:-1]] == before
+    assert after[-1].principal_id == principal_id
+    assert after[-1].details == {
+        "action": "actor_link_confirmed", "actor_id": actor_id, "previous_assignment_source": "automatic",
+    }
 
 
 async def test_measurement_validation_and_refusals(delivery_store, clock):
@@ -417,6 +541,7 @@ async def test_measurement_validation_and_refusals(delivery_store, clock):
         assert await db.scalar(select(func.count()).select_from(SupplierAccount)) == 0
 
     # Ledger entries are append-only.
+    await _subscription_account(factory, scenario.actors[1:])
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[1])
         await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement("9")))
@@ -494,6 +619,66 @@ def test_supplier_account_migration_applies_and_downgrades(dialect, request, tmp
         engine.dispose()
 
 
+@pytest.mark.parametrize("dialect", [
+    pytest.param("sqlite", marks=pytest.mark.sqlite),
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
+])
+def test_assignment_migration_recovers_current_link_origin(dialect, request, tmp_path, configure_database):
+    revision = "20261211_0065"
+    previous_revision = "20261210_0064"
+    if dialect == "postgresql":
+        url = request.getfixturevalue("postgres_database").url
+        configure_database(url)
+    else:
+        path = tmp_path / "workchord_test_supplier_assignment.db"
+        configure_database(f"sqlite+aiosqlite:///{path}")
+        url = f"sqlite:///{path}"
+    engine = create_engine(url)
+    try:
+        with engine.connect() as db:
+            config = alembic_config(connection=db)
+            command.upgrade(config, previous_revision)
+            actors = sa.Table("agent_actors", sa.MetaData(), autoload_with=db)
+            accounts = SupplierAccount.__table__
+            for account_id in (1, 2):
+                db.execute(accounts.insert().values(id=account_id, key=f"subscription-{account_id}",
+                    name=f"Claude {account_id}", provider="anthropic", harness="claude-code",
+                    kind="subscription", quota_unit="percent", created_by="auto"))
+            for actor_id in range(1, 5):
+                db.execute(actors.insert().values(
+                    id=actor_id, name=f"worker-{actor_id}", display_name=f"Worker {actor_id}",
+                    role="worker", api_key_hash=str(actor_id) * 64, scopes="[]", enabled=True,
+                    lifecycle_state="active", work_policy="assigned_only", max_parallel_work=1,
+                    queue_revision=1, created_at=NOW, supplier_account_id=2 if actor_id == 3 else 1))
+            ledger = SupplierQuotaLedgerEntry.__table__
+            events = (
+                (1, 1, {"action": "actor_linked", "automatic": True}),
+                (1, 2, {"action": "actor_linked", "automatic": True}),
+                (1, 2, {"action": "actor_linked"}),
+                (1, 3, {"action": "actor_linked", "automatic": True}),
+                (2, None, {"action": "merged_from", "actor_ids": [3]}),
+            )
+            for index, (account_id, actor_id, details) in enumerate(events):
+                db.execute(ledger.insert().values(account_id=account_id, actor_id=actor_id, kind="configuration",
+                                                  amount=Decimal("0"), source_ref=f"account-assignment:{index}",
+                                                  details=details))
+            db.commit()
+
+            command.upgrade(config, revision)
+            updated = AgentActor.__table__.c
+            assert db.execute(select(updated.id, updated.supplier_account_id, updated.supplier_account_assignment_source,
+                                     updated.supplier_account_assigned_at).order_by(updated.id)).all() == [
+                (1, 1, "automatic", None), (2, 1, "admin", None), (3, 2, "admin", None), (4, 1, None, None),
+            ]
+            assert db.scalar(select(func.count()).select_from(ledger)) == 5
+            db.rollback()
+            command.downgrade(config, previous_revision)
+            assert db.execute(select(actors.c.supplier_account_id).order_by(actors.c.id)).scalars().all() == [1, 1, 2, 1]
+            assert db.scalar(select(func.count()).select_from(ledger)) == 5
+    finally:
+        engine.dispose()
+
+
 async def test_planning_readers_see_percentages_only(delivery_store, clock):
     from app.authority import Authority, AuthorityError
     from app.services.supplier_quota_service import read_access
@@ -534,10 +719,10 @@ async def test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_loc
 
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
+    account_id = await _subscription_account(factory, scenario.actors)
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[0])
-        account_id = (await SupplierQuotaService(db).record_measurement(
-            actor, SupplierQuotaMeasurement(**_measurement("10"))))["account"]["id"]
+        await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement("10")))
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[1])
         await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement("10")))
@@ -574,6 +759,7 @@ async def test_window_keys_and_session_limits_are_bounded(delivery_store, clock)
 
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
+    account_id = await _subscription_account(factory, scenario.actors[:1])
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[0])
         with pytest.raises(SupplierQuotaError) as refused:
@@ -582,9 +768,8 @@ async def test_window_keys_and_session_limits_are_bounded(delivery_store, clock)
         assert refused.value.code == "supplier_session_limit_invalid"
     async with factory() as db:
         actor = await db.get(AgentActor, scenario.actors[0])
-        result = await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement(
+        await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement(
             "1", session_limited_until=(NOW + timedelta(days=7)).isoformat())))
-        account_id = result["account"]["id"]
     async with factory() as db:
         for index in range(9):
             await SupplierQuotaService(db).update_window(account_id, f"weekly-{index}", SupplierWindowUpdate())

@@ -11,7 +11,7 @@ import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
-import { TeamRecordLink } from './TeamRecordLink';
+import { QuotaAccountAgents } from './QuotaAccountAgents';
 import { QuotaCostLimits } from './QuotaCostLimits';
 import { QuotaLedger } from './QuotaLedger';
 import { QuotaModelWeights } from './QuotaModelWeights';
@@ -71,18 +71,18 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
 
 /** One supplier account: its windows, holds, agents, limits, model weights and ledger, with the admin commands when the person may use them. */
 export const QuotaAccountPanel = ({
-    account, others, canEdit, now, actorId,
+    account, accounts, canEdit, now, actorId,
 }: {
     actorId?: number;
     account: SupplierAccount;
-    /** The other active accounts, the sources a merge can take agents from. */
-    others: SupplierAccount[];
+    accounts: SupplierAccount[];
     canEdit: boolean;
     now: number;
 }) => {
     const { t, i18n } = useTranslation();
     const toast = useToast();
     const queryClient = useQueryClient();
+    const others = accounts.filter(other => other.id !== account.id && other.state === 'active');
     const [dialog, setDialog] = useState<Dialog>(null);
     const [name, setName] = useState(account.name);
     const [source, setSource] = useState('');
@@ -128,7 +128,6 @@ export const QuotaAccountPanel = ({
     };
     const limited = account.actors.filter(actor => sessionLimited(actor.session_limited_until, now));
     const observationUnit = account.quota_unit === 'cost' ? (account.currency ?? '') : '%';
-    const flagged = Object.entries(account.flagged_runs ?? {}).filter(([, count]) => count > 0);
     const busy = rename.isPending || merge.isPending || observe.isPending;
 
     return (
@@ -171,23 +170,7 @@ export const QuotaAccountPanel = ({
                 )}
             </section>
 
-            <section aria-label={t('quotaAdmin.agents.title')} className="space-y-1">
-                <h4 className="text-sm font-semibold text-content-primary">{t('quotaAdmin.agents.title')}</h4>
-                {account.actors.length === 0 ? <p className="text-sm text-content-secondary">{t('quotaAdmin.agents.none')}</p> : (
-                    <ul className="space-y-1 text-sm">
-                        {account.actors.map(actor => (
-                            <li key={actor.id} className="flex flex-wrap items-center gap-x-2">
-                                <TeamRecordLink target={{ tab: 'members', actorId: actor.id }}>{actor.display_name || actor.name}</TeamRecordLink>
-                                {!actor.enabled && <Pill tone="gray">{t('quotaAdmin.account.disabled')}</Pill>}
-                                {sessionLimited(actor.session_limited_until, now) && (
-                                    <Pill tone="yellow">{t('quotaAdmin.agents.sessionLimitedUntil', { at: formatDateTime(actor.session_limited_until, i18n.language) })}</Pill>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                {flagged.length > 0 && <p className="text-sm text-content-secondary">{flagged.map(([flag, count]) => t('quotaAdmin.agents.flagged', { count, flag: t(`quotaAdmin.flag.${flag}`, { defaultValue: flag }) })).join(' · ')}</p>}
-            </section>
+            <QuotaAccountAgents account={account} accounts={accounts} canEdit={canEdit} now={now} />
 
             {account.kind === 'api' && <QuotaCostLimits actorId={actorId} account={account} canEdit={canEdit} />}
             <QuotaModelWeights account={account} canEdit={canEdit} />

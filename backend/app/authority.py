@@ -433,7 +433,8 @@ def _check_bulk_write(state, authority):
                 action = "execute"
     ownership = authority.pm_ownership
     project_delegated = ownership is not None and (ownership.by_project or ownership.primary_actor_id != authority.actor_id)
-    if not authority.operator and (not authority.local or project_delegated) and table is not None:
+    workspace_is_local = authority.local
+    if not authority.operator and (not workspace_is_local or project_delegated) and table is not None:
         from app.database import Base
         if name == "projects":
             project_column, source = table.c.id, table
@@ -459,7 +460,7 @@ def _check_bulk_write(state, authority):
         else:
             if ownership is not None:
                 ownership.require(authority.actor_id, None)
-            if authority.local:
+            if workspace_is_local:
                 return
             raise AuthorityError("unscoped_write_denied", "This write requires explicit owner or operator authority.")
         projects = state.session.connection().execute(select(project_column).select_from(source).where(*state.statement._where_criteria).distinct()).scalars().all()

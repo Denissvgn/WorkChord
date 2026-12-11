@@ -26,6 +26,7 @@ from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
     _client,
     _measurement,
     _store,
+    _subscription_account,
     _worker,
     clock,
     operator_key,
@@ -127,11 +128,17 @@ async def test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_
     worker_key = scenario.actor_keys[0]
     session_end = (NOW + timedelta(hours=2)).isoformat()
     async with _client() as client:
+        unassigned = await call("agent_report_supplier_quota", worker_key, payload=_measurement("90"))
+        assert unassigned["quota_recorded"] is False
+        assert unassigned["reason"] == "supplier_account_not_set"
+        assert unassigned["next_step"]["kind"] == "assign_supplier_account"
+        assigned = await _subscription_account(factory, [scenario.actors[0]])
         reported = await call("agent_report_supplier_quota", worker_key,
                               payload=_measurement("40", session_limited_until=session_end))
-        assert reported["quota_recorded"] is True and reported["account_created"] is True
+        assert reported["quota_recorded"] is True and reported["account_created"] is False
         assert reported["session_limited_until"] is not None
         account = reported["account"]
+        assert account["id"] == assigned
         assert account["windows"][0]["state"]["used"] in {"40", "40.0", "40.000000"} or float(
             account["windows"][0]["state"]["used"]) == 40
 
@@ -192,6 +199,7 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
             scopes=json.dumps(ROLE_SCOPE_PRESETS[ROLE_SCOPE_PRESET_BY_ROLE["pm"]])))
         db.add(AgentModelBinding(actor_id=pm_id, model_catalog_id=entry_id, is_default=True))
         await db.commit()
+    await _subscription_account(factory, [*scenario.actors, pm_id])
     for key in (worker_key, verifier_key, PM_KEY):
         reported = await call("agent_report_supplier_quota", key, payload=_measurement("12"))
         assert reported["quota_recorded"] is True, key
@@ -213,6 +221,7 @@ async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mu
 async def test_rest_and_mcp_make_the_same_usage_report_decision(mcp_store, clock, operator_key, scopes):
     factory, scenario, _ = mcp_store
     await _store(factory, scenario)
+    await _subscription_account(factory, [scenario.actors[0]])
     key = scenario.actor_keys[0]
     async with factory() as db:
         await db.execute(update(AgentActor).where(AgentActor.id == scenario.actors[0]).values(scopes=json.dumps(list(scopes))))

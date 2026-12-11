@@ -13,7 +13,6 @@ closes the old one.
 
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Optional
@@ -93,10 +92,6 @@ def require_quota_report_scope(actor: AgentActor) -> None:
     """Refuse an agent that holds none of QUOTA_REPORT_SCOPES, with the same code over REST and MCP."""
     if not any(actor_has_scope(actor, scope) for scope in QUOTA_REPORT_SCOPES):
         raise quota_report_scope_refusal()
-
-
-def _slug(value: str) -> str:
-    return re.sub(r"[^a-z0-9._-]+", "-", value.strip().lower()).strip("-") or "unknown"
 
 
 def _amount(value: Decimal) -> Decimal:
@@ -387,7 +382,8 @@ class SupplierQuotaService:
             "created_at": account.created_at, "updated_at": account.updated_at, "amounts_visible": amounts,
             "windows": windows,
             "actors": [{"id": actor.id, "name": actor.name, "display_name": actor.display_name,
-                        "enabled": actor.enabled, "session_limited_until": self.session_limit(actor, now)}
+                        "enabled": actor.enabled, "session_limited_until": self.session_limit(actor, now),
+                        "assignment_source": actor.supplier_account_assignment_source or "unknown"}
                        for actor in actors],
         }
         return await self._worker_view(account, view, viewer, now) if worker else view
@@ -503,8 +499,8 @@ class SupplierQuotaService:
                 "catalog_key": entry.key, "account_id": None, "account_key": None, "candidates": candidates}
 
     # ------------------------------------------------------------------ agent measurement
-    async def _origin(self, actor: AgentActor, harness: Optional[str]) -> tuple[Optional[str], Optional[str], Optional[str]]:
-        """(provider, harness, reason): where an automatically created account comes from."""
+    async def _unassigned_measurement_reason(self, actor: AgentActor, harness: Optional[str]) -> str:
+        """Explain why an unassigned agent cannot update a quota window."""
         with internal_authority(self.db):
             binding = await self.db.scalar(
                 select(AgentModelBinding).where(AgentModelBinding.actor_id == actor.id, AgentModelBinding.enabled.is_(True))
@@ -515,40 +511,16 @@ class SupplierQuotaService:
                     select(AgentRun.harness_kind).where(AgentRun.actor_id == actor.id, AgentRun.harness_kind.is_not(None))
                     .order_by(AgentRun.id.desc()).limit(1))
         if entry is None:
-            return None, harness, "supplier_provider_unknown"
+            return "supplier_provider_unknown"
         if entry.local_first:
-            return None, harness, "local_model"
+            return "local_model"
         if harness is None:
-            return _slug(entry.provider), None, "supplier_harness_unknown"
-        return _slug(entry.provider), harness, None
-
-    async def _auto_account(self, actor: AgentActor, provider: str, harness: str) -> tuple[SupplierAccount, bool]:
-        key = f"{provider}-{harness}-subscription"[:120]
-        account = await self.db.scalar(select(SupplierAccount).where(SupplierAccount.key == key))
-        created = False
-        if account is None:
-            try:
-                async with self.db.begin_nested():
-                    account = SupplierAccount(key=key, name=f"{provider} {harness} subscription", provider=provider,
-                                              harness=harness, kind="subscription", quota_unit="percent",
-                                              created_by="auto", revision=1)
-                    self.db.add(account)
-                    await self.db.flush()
-                created = True
-                self._touched.add(account.id)  # A new account starts at revision 1.
-            except IntegrityError:
-                account = await self.db.scalar(select(SupplierAccount).where(SupplierAccount.key == key))
-                if account is None:
-                    raise
-        if account.kind != "subscription":
-            raise SupplierQuotaError("supplier_account_key_conflict",
-                                     f"Account {key} is not a subscription; an admin must link this agent.",
-                                     account_key=key)
-        return account, created
+            return "supplier_harness_unknown"
+        return "supplier_account_not_set"
 
     @atomic_command
     async def record_measurement(self, actor: AgentActor, data: SupplierQuotaMeasurement) -> dict[str, Any]:
-        """Record what the agent's harness shows; create and link its subscription account on first use."""
+        """Record what the authenticated agent's harness shows against its saved account."""
         require_quota_report_scope(actor)
         now = utc_now()
         observed_at = as_utc(data.observed_at)
@@ -569,66 +541,52 @@ class SupplierQuotaService:
         if locked is None:
             raise LookupError("Agent actor not found")
         actor = locked
-        account: Optional[SupplierAccount] = None
-        created, reason = False, None
+        account = None
+        reason = None
         if actor.supplier_account_opt_out:
             reason = "supplier_account_unlinked"
-        elif actor.supplier_account_id is not None:
-            account = await self._account(actor.supplier_account_id)
-        elif actor.pm_write_generation is not None:
-            if data.windows:
-                raise SupplierQuotaError(
-                    "supplier_account_not_set", "Assign this PM a supplier account in Team → Quotas before reporting usage.", 409,
-                )
-            reason = "supplier_account_not_set"
-        else:
-            provider, harness, reason = await self._origin(actor, data.harness)
+        elif actor.supplier_account_id is None:
+            reason = await self._unassigned_measurement_reason(actor, data.harness)
             if reason in {"supplier_provider_unknown", "supplier_harness_unknown"} and data.windows:
                 message = ("Bind a catalog model to the agent first." if reason == "supplier_provider_unknown"
                            else "Report the harness that measured the quota.")
                 raise SupplierQuotaError(reason, message, 422)
-            if reason is None:
-                account, created = await self._auto_account(actor, provider, harness)
-                account = await lock_supplier_account(self.db, account.id)
-                await self._set_actor(actor.id, supplier_account_id=account.id)
-                if created:
-                    self._entry(account, "configuration", actor_id=actor.id, details={
-                        "action": "created_automatically", "key": account.key, "provider": provider, "harness": harness})
-                self._entry(account, "configuration", actor_id=actor.id,
-                            details={"action": "actor_linked", "actor_id": actor.id, "automatic": True})
-        recorded = False
-        if account is not None and reason is None:
+        else:
             # Decide under the account lock: a concurrent unlink, merge or disable either
             # finished before this point (and is seen here) or waits for this measurement.
-            account = await lock_supplier_account(self.db, account.id)
-            with internal_authority(self.db):
-                current = await self.db.get(AgentActor, actor.id, populate_existing=True)
-            if current.supplier_account_opt_out or current.supplier_account_id is None:
+            account = await lock_supplier_account(self.db, actor.supplier_account_id)
+            actor = await self._actor(actor.id, fresh=True)
+            if actor.supplier_account_opt_out or actor.supplier_account_id is None:
                 reason = "supplier_account_unlinked"
-            elif current.supplier_account_id != account.id:
+                account = None
+            elif actor.supplier_account_id != account.id:
                 reason = "supplier_account_changed"
+                account = None
+            elif actor.supplier_account_assigned_at is not None and observed_at < actor.supplier_account_assigned_at:
+                reason = "supplier_measurement_before_assignment"
             elif account.state != "active":
                 reason = "supplier_account_disabled"
             elif account.kind != "subscription":
                 reason = "supplier_account_not_measured"
-            elif data.windows:
-                weekly = None
-                for measured in data.windows:
-                    applied = await self._apply_measured_window(account, measured, observed_at, actor.id)
-                    if measured.key == SUBSCRIPTION_WINDOW:
-                        weekly = applied
-                recorded = True
-                from app.services.supplier_run_service import SupplierRunService
-                await SupplierRunService(self.db, self).after_measurement(account, actor.id, observed_at, weekly)
-        await self._set_actor(actor.id, session_limited_until=data.session_limited_until)
-        await self.db.flush()
+        recorded = False
+        if account is not None and reason is None and data.windows:
+            weekly = None
+            for measured in data.windows:
+                applied = await self._apply_measured_window(account, measured, observed_at, actor.id)
+                if measured.key == SUBSCRIPTION_WINDOW:
+                    weekly = applied
+            from app.services.supplier_run_service import SupplierRunService
+            await SupplierRunService(self.db, self).after_measurement(account, actor.id, observed_at, weekly)
+            recorded = True
+        if reason not in {"supplier_account_changed", "supplier_measurement_before_assignment"}:
+            await self._set_actor(actor.id, session_limited_until=data.session_limited_until)
         view = None
         if account is not None:
             with internal_authority(self.db):
                 pm = any(actor_has_scope(actor, scope) for scope in ("planning:read", "team:read", "admin"))
                 view = await self.account_view(account, access=AGENT if pm else WORKER, viewer=actor)
-        return {"actor_id": actor.id, "quota_recorded": recorded, "reason": reason, "account_created": created,
-                "account": view, "session_limited_until": self.session_limit(actor)}
+        return {"actor_id": actor.id, "quota_recorded": recorded, "reason": reason, "next_step": next_step_for(reason),
+                "account_created": False, "account": view, "session_limited_until": self.session_limit(actor)}
 
     async def _apply_measured_window(self, account: SupplierAccount, measured, observed_at: datetime,
                                      actor_id: int) -> Optional[SupplierQuotaLedgerEntry]:
@@ -722,7 +680,11 @@ class SupplierQuotaService:
             # The month limit of an API account is the cost total a person sets.
             require_person_admin(self._authority)
         provider = data.provider
-        key = data.key or (f"{provider}-{data.harness}-subscription" if data.kind == "subscription" else f"{provider}-api")
+        key = data.key
+        if key is None:
+            prefix = f"{provider}-{data.harness}-subscription" if data.kind == "subscription" else f"{provider}-api"
+            suffix = uuid4().hex
+            key = f"{prefix[:120 - len(suffix) - 1]}-{suffix}"
         await self._key_free(key)
         account = SupplierAccount(
             key=key, name=data.name, provider=provider, harness=data.harness, kind=data.kind,
@@ -931,23 +893,35 @@ class SupplierQuotaService:
         account = locked[account_id]
         self._check_revision(account, data.expected_revision)
         actor = await self._actor(actor_id, fresh=True)
-        if actor.supplier_account_id != previous:
+        if (actor.supplier_account_id != previous
+                or "expected_account_id" in data.model_fields_set and data.expected_account_id != previous):
             raise SupplierQuotaError("supplier_actor_changed", "The actor's account changed. Try again.")
+        if account.state != "active":
+            raise SupplierQuotaError("supplier_account_disabled", "Choose an active supplier account.")
         if previous != account.id or actor.supplier_account_opt_out:
             if previous is not None and previous != account.id:
                 other = locked[previous]
                 self._entry(other, "configuration", actor_id=actor.id, reason=data.reason,
                             details={"action": "actor_unlinked", "actor_id": actor.id, "moved_to_account_id": account.id})
                 await self._drop_allocations(other, [actor.id], data.reason, "actor_moved")
-            await self._set_actor(actor.id, supplier_account_id=account.id, supplier_account_opt_out=False)
+            await self._set_actor(actor.id, supplier_account_id=account.id, supplier_account_opt_out=False,
+                                  supplier_account_assignment_source="admin", supplier_account_assigned_at=utc_now(),
+                                  session_limited_until=None)
             self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                         details={"action": "actor_linked", "actor_id": actor.id, "previous_account_id": previous})
+        elif actor.supplier_account_assignment_source != "admin":
+            previous_source = actor.supplier_account_assignment_source or "unknown"
+            await self._set_actor(actor.id, supplier_account_assignment_source="admin")
+            self._entry(account, "configuration", actor_id=actor.id, reason=data.reason, details={
+                "action": "actor_link_confirmed", "actor_id": actor.id,
+                "previous_assignment_source": previous_source,
+            })
         await self.db.flush()
         return await self.account_view(account)
 
     @atomic_command
     async def unlink_actor(self, account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]:
-        """Unlink the actor and keep it day-based: its later measurements never link it again."""
+        """Record that this agent was deliberately unlinked."""
         require_admin(self._authority)
         await lock_actors(self.db, [actor_id])
         account = await lock_supplier_account(self.db, account_id)
@@ -955,7 +929,9 @@ class SupplierQuotaService:
         actor = await self._actor(actor_id)
         if actor.supplier_account_id != account.id:
             raise SupplierQuotaError("supplier_actor_not_linked", "The actor is not linked to this account.", 404)
-        await self._set_actor(actor.id, supplier_account_id=None, supplier_account_opt_out=True)
+        await self._set_actor(actor.id, supplier_account_id=None, supplier_account_opt_out=True,
+                              supplier_account_assignment_source=None, supplier_account_assigned_at=None,
+                              session_limited_until=None)
         self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                     details={"action": "actor_unlinked", "actor_id": actor.id})
         await self._drop_allocations(account, [actor.id], data.reason, "actor_unlinked")
@@ -981,6 +957,8 @@ class SupplierQuotaService:
         locked = {first: await lock_supplier_account(self.db, first), second: await lock_supplier_account(self.db, second)}
         account, source = locked[account_id], locked[data.source_account_id]
         self._check_revision(account, data.expected_revision)
+        if account.state != "active":
+            raise SupplierQuotaError("supplier_account_disabled", "Choose an active supplier account.")
         if (account.kind, account.quota_unit, account.currency) != (source.kind, source.quota_unit, source.currency):
             raise SupplierQuotaError("supplier_merge_incompatible",
                                      "Only accounts of the same kind, unit and currency merge.", 422)
@@ -989,8 +967,11 @@ class SupplierQuotaService:
                 AgentActor.supplier_account_id == source.id).order_by(AgentActor.id))).all())
         if set(moved) - actors_locked:
             raise SupplierQuotaError("supplier_actor_changed", "An actor joined the source account. Try again.")
+        assigned_at = utc_now()
         for actor_id in moved:
-            await self._set_actor(actor_id, supplier_account_id=account.id)
+            await self._set_actor(actor_id, supplier_account_id=account.id, supplier_account_opt_out=False,
+                                  supplier_account_assignment_source="admin", supplier_account_assigned_at=assigned_at,
+                                  session_limited_until=None)
         source.state = "disabled"
         self._entry(source, "configuration", reason=data.reason, details={
             "action": "merged_into", "account_id": account.id, "actor_ids": moved})

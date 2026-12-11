@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal, Optional
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.task_domain import RefusalNextStep
+
 # Amounts keep six decimal places and at most 15 significant digits (exact on every database).
 Amount = Annotated[Decimal, Field(ge=0, max_digits=15, decimal_places=6, allow_inf_nan=False)]
 SignedAmount = Annotated[Decimal, Field(max_digits=15, decimal_places=6, allow_inf_nan=False)]
@@ -148,6 +150,10 @@ class SupplierCorrectionCreate(BaseModel):
 class SupplierActorLink(BaseModel):
     model_config = ConfigDict(extra="forbid")
     expected_revision: Optional[int] = Field(default=None, ge=1)
+    expected_account_id: Optional[int] = Field(
+        default=None, gt=0,
+        description="Require the actor's current account to match. An explicit null requires an unassigned actor.",
+    )
     reason: Optional[Reason] = None
 
 
@@ -190,6 +196,7 @@ class SupplierActorSummary(BaseModel):
     display_name: str
     enabled: bool
     session_limited_until: Optional[datetime]
+    assignment_source: Literal["admin", "automatic", "unknown"] = "unknown"
 
 
 class SupplierAccountResponse(BaseModel):
@@ -310,8 +317,9 @@ class SupplierLedgerPage(BaseModel):
 class SupplierMeasurementResponse(BaseModel):
     actor_id: int
     quota_recorded: bool
-    # Why the windows were not recorded: supplier_account_unlinked, supplier_account_disabled or local_model.
     reason: Optional[str]
+    next_step: Optional[RefusalNextStep] = None
+    # Kept for older clients. A report never creates an account.
     account_created: bool
     account: Optional[SupplierAccountResponse]
     session_limited_until: Optional[datetime]

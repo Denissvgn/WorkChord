@@ -96,11 +96,14 @@ class AgentActor(Base):
         nullable=True,
         index=True,
     )
-    # Set when an admin unlinks the agent: its measurements then never link it to an account again.
+    # Distinguishes an intentional unlink from an agent awaiting assignment.
     # Server default only, so inserts written for earlier schema revisions stay valid.
     supplier_account_opt_out: Mapped[bool] = mapped_column(
         Boolean, server_default=false(), nullable=False
     )
+    supplier_account_assignment_source: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)
+    # Observations from before an assignment must stay out of the new account.
+    supplier_account_assigned_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     # Informational: the harness reported a session limit until this time. Nothing schedules from it.
     session_limited_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 

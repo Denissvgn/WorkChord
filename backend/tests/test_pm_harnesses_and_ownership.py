@@ -146,7 +146,13 @@ async def test_shared_pm_harness_fences_takeover_and_replays_original_receipt(
             "observed_at": now.isoformat(), "harness": "codex",
             "windows": [{"key": "weekly", "used_percent": "20", "resets_at": (now + timedelta(days=3)).isoformat()}],
         })
-        assert quota.status_code == 409 and quota.json()["detail"]["code"] == "supplier_account_not_set", quota.text
+        assert quota.status_code == 200, quota.text
+        measurement = quota.json()
+        assert measurement["reason"] == "supplier_account_not_set"
+        assert measurement["next_step"]["kind"] == "assign_supplier_account"
+        assert not measurement["quota_recorded"]
+        assert not measurement["account_created"]
+        assert measurement["account"] is None
 
         payload = assignment(team, base)
         async with assignment_api(transport, db_session_factory, monkeypatch) as send:

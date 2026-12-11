@@ -41,8 +41,26 @@ list prices can price them: `input_tokens` (uncached input), `output_tokens`,
 
 ## Supplier quota
 
-When the reporting agent is linked to an API supplier account, each accepted
-report changes that account's month window once, in the same transaction.
+A workspace admin registers supplier accounts under **Team → Quotas** and
+assigns an account when connecting the agent or through **Link agent** on the
+account. Give each subscription login or API billing account a recognizable
+name, even when they use the same provider and harness. Several agents can draw
+on the same account. Each agent can have one current assignment. Review older
+automatic assignments in Quotas by confirming the account the agent uses or
+moving it to the correct one. If the supplier login changes in the harness,
+update the assignment in WorkChord.
+
+`POST /api/agent/supplier-quota/measurements` and MCP
+`agent_report_supplier_quota` attribute a measurement using the saved
+assignment of the authenticated WorkChord agent. An eligible unassigned agent
+gets `supplier_account_not_set` and an instruction to ask a workspace operator
+to assign an account. Take a new reading after assignment. A reading whose
+`observed_at` predates the assignment gets
+`supplier_measurement_before_assignment`.
+
+Each accepted usage report for an API run updates the month window of the
+account that reserved the run. Moving an agent changes which account covers
+new runs. Earlier charges and their corrections stay on the original account.
 The report is converted to the account's currency in this order: the reported
 cost in that currency (exact); the canonical token quantities times the list
 prices of the single active model card linked to the run's catalog model (an

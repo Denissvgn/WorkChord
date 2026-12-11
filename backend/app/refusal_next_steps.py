@@ -74,6 +74,9 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "assign_supplier_account", AUTHORITY_OPERATOR,
         "Choose the supplier account the agent uses in Team → Quotas.",
         {"rest": "PUT /api/supplier-accounts/{account_id}/actors/{actor_id}"}),
+    "supplier_measurement_before_assignment": _step(
+        "take_supplier_measurement", AUTHORITY_ANY,
+        "Take a fresh quota measurement using the agent's assigned supplier account."),
     # A stored brief that no longer validates reads as no brief, so the task is not offered to agents.
     "brief_unreadable": _step(
         "rewrite_brief", AUTHORITY_ANY,

@@ -56,7 +56,7 @@ from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_maintenance_window import _begin_work
 from tests.test_maintenance_window import _store as _work_store
 from tests.test_schedule_follows_actual_dates import NOW, _begin_next, _client, _seed, _submit
-from tests.test_supplier_quota import NOW as WEEK_NOW, RESETS, _measurement
+from tests.test_supplier_quota import NOW as WEEK_NOW, RESETS, _measurement, _subscription_account
 from tests.test_supplier_quota import _store as _quota_store
 
 OPERATOR_KEY = "maintenance-window-operator-fixture"
@@ -408,6 +408,7 @@ async def test_a_used_up_weekly_window_holds_dispatch_until_its_measured_reset(d
     worker, other = scenario.actors
     observed = WEEK_NOW
     clock.set(observed)
+    account_id = await _subscription_account(factory, scenario.actors)
 
     async def measure(actor_id, used, at, windows=None):
         body = _measurement(used, observed=at)
@@ -421,8 +422,7 @@ async def test_a_used_up_weekly_window_holds_dispatch_until_its_measured_reset(d
         async with factory() as db:
             return await SupplierLimitService(db).refusal_for(await db.get(AgentActor, actor_id))
 
-    measured = await measure(worker, 60, observed)
-    account_id = measured["account"]["id"]
+    await measure(worker, 60, observed)
     await measure(other, 60, observed)
     assert await refusal(worker) is None
     # A sub-limit for another model, used up, holds nobody bound to this model.

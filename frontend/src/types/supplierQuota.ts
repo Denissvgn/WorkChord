@@ -34,6 +34,7 @@ export interface SupplierActorSummary {
     display_name: string;
     enabled: boolean;
     session_limited_until?: string | null;
+    assignment_source?: 'admin' | 'automatic' | 'unknown';
 }
 
 export interface SupplierAllocation {

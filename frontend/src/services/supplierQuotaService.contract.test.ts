@@ -50,6 +50,13 @@ const supplierCases: Record<keyof typeof supplierQuotaService, Case[]> = {
         { name: 'records an observation', send: () => supplierQuotaService.observe(4, { window_key: 'week', used: 42 }), method: 'post', url: '/supplier-accounts/4/observations' },
         { name: 'records a remaining amount with a reason', send: () => supplierQuotaService.observe(4, { window_key: 'month', remaining: 10, reason: 'Read the dashboard' }), method: 'post', url: '/supplier-accounts/4/observations' },
     ],
+    linkActor: [
+        { name: 'links an unassigned agent', send: () => supplierQuotaService.linkActor(4, 9, null, 2), method: 'put', url: '/supplier-accounts/4/actors/9' },
+        { name: 'moves an agent from a known account', send: () => supplierQuotaService.linkActor(4, 9, 3, 2), method: 'put', url: '/supplier-accounts/4/actors/9' },
+    ],
+    unlinkActor: [
+        { name: 'unlinks an agent at the account revision', send: () => supplierQuotaService.unlinkActor(4, 9, 2), method: 'delete', url: '/supplier-accounts/4/actors/9' },
+    ],
     setAllocation: [
         { name: 'sets a first allocation without a revision', send: () => supplierQuotaService.setAllocation(4, 9, 25), method: 'put', url: '/supplier-accounts/4/allocations/9' },
         { name: 'changes an allocation at a revision', send: () => supplierQuotaService.setAllocation(4, 9, 25, 2, 'Rebalanced'), method: 'put', url: '/supplier-accounts/4/allocations/9' },

@@ -87,6 +87,8 @@ def database_rows(engine):
 LATER_COLUMNS = {
     "agent_actors": {
         "directory_archived_revision": None,
+        "supplier_account_assignment_source": None,
+        "supplier_account_assigned_at": None,
         "pm_write_generation": None,
     },
     "agent_task_assignments": {"pm_authority": None},
@@ -318,6 +320,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert "expires_at" in after_catalog.pop("pm_harness_sessions")["columns"]
         assert "revision" in after_catalog.pop("pm_project_owners")["columns"]
         assert actor_catalog["columns"].pop("directory_archived_revision")["nullable"] is True
+        assert actor_catalog["columns"].pop("supplier_account_assignment_source")["nullable"] is True
+        assert actor_catalog["columns"].pop("supplier_account_assigned_at")["nullable"] is True
         assert actor_catalog["columns"].pop("supplier_account_id") == {"type": {"family": "integer"}, "nullable": True}
         assert actor_catalog["columns"].pop("supplier_account_opt_out") == {"type": {"family": "boolean"}, "nullable": False}
         assert actor_catalog["columns"].pop("session_limited_until")["nullable"] is True
