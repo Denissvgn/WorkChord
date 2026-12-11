@@ -59,7 +59,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (115) |
+| Inbound | `backend` (116) |
 | Inbound | `scripts` (4) |
 | Outbound | `backend` (54) |
 
@@ -69,12 +69,13 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 173 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 174 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `redact_sign_in_access_log` | `(record: logging.LogRecord) -> bool` | — | — |
 | `lifespan` | *(async)* `(app: FastAPI)` | `@asynccontextmanager` | Application lifespan handler. |
 | `planning_input_unavailable_handler` | *(async)* `(request: Request, exc: PlanningInputUnavailable)` | `@app.exception_handler(PlanningInputUnavailable)` | — |
 | `planning_conflict` | *(async)* `(request: Request, exc: PlanningConflict)` | `@app.exception_handler(PlanningConflict)` | — |

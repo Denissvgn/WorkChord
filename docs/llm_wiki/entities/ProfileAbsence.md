@@ -38,6 +38,7 @@ flowchart LR
     n5["backend/app/services/team_service.py"]
     n6["test_routing_preserves_single_year_ratios_and_uses_each_annual_nominal (backend/tests/test_annual_calendar_coverage.py)"]
     n7["backend/tests/test_profile_capacity.py"]
+    n8["test_retained_absence_rolls_back_agent_disablement (backend/tests/test_team_directory_cleanup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -45,6 +46,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/models_capacity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -53,6 +55,7 @@ flowchart LR
     click n5 "../modules/team_service.md"
     click n6 "../modules/test_annual_calendar_coverage.md"
     click n7 "../modules/test_profile_capacity.md"
+    click n8 "../modules/test_team_directory_cleanup.md"
 ```
 
 ### Summary
@@ -77,3 +80,4 @@ flowchart LR
 | `team_service` | import | [team_service](../modules/team_service.md) | — |
 | `test_routing_preserves_single_year_ratios_and_uses_each_annual_nominal` | call | [test_annual_calendar_coverage](../modules/test_annual_calendar_coverage.md) | 1 |
 | `test_profile_capacity` | import | [test_profile_capacity](../modules/test_profile_capacity.md) | — |
+| `test_retained_absence_rolls_back_agent_disablement` | call | [test_team_directory_cleanup](../modules/test_team_directory_cleanup.md) | 1 |

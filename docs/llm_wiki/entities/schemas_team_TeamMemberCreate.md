@@ -1,6 +1,6 @@
 # TeamMemberCreate
 
-**Location:** `backend/app/schemas/team.py:86`
+**Location:** `backend/app/schemas/team.py:137`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)

@@ -88,9 +88,9 @@ sequenceDiagram
     p1-->>p30: TaskReplacementResponse.model_validate(…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 133 interactions; 103 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 134 interactions; 104 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 50 (49 omitted); unresolved 1 of 44 (43 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 50 (49 omitted); unresolved 1 of 45 (44 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -99,11 +99,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:actor_scopes` | 5 | - | external | 2 |
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 9 | - | unresolved | 2 |
 | `backend/app/services/task_replacement_service.py:TaskReplacementService.get` | 9 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 14 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 14 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 14 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/task_replacement_service.py:replaced_by` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 23 | - | unresolved | 1 |
-| `backend/app/services/task_replacement_service.py:replaced_by` | 22 | - | unresolved | 2 |
+| `backend/app/services/task_replacement_service.py:replaced_by` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 24 | - | unresolved | 1 |
+| `backend/app/services/task_replacement_service.py:replaced_by` | 23 | - | unresolved | 2 |
 > Omission summary shows 8 of 35 groups; 27 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -197,11 +197,11 @@ flowchart LR
 |---|---|---:|---|
 | get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 434 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1280 | `require_scope(actor, 'planning:read')` |
-| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 147 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 146 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1281 | `TaskReplacementService(db).get(task_id)` |
 | TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
 | TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |
@@ -215,8 +215,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 147 |
-| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `actor_scopes` | `json.loads` | 146 |
+| external_call | `actor_scopes` | `isinstance` | 149 |
 | unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 240 |
 | unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 240 |
 | external_call | `TaskReplacementService.get` | `select` | 240 |

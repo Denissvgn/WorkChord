@@ -96,9 +96,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 388 interactions; 358 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 389 interactions; 359 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 188 (187 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,10 +108,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 17 | - | unresolved | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 17 | - | external | 2 |
-| `backend/app/authority.py:require_project` | 22 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 22 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
-| `backend/app/services/task_review_projection.py:has_current_acceptance` | 29 | - | external | 2 |
+| `backend/app/services/task_review_projection.py:has_current_acceptance` | 30 | - | external | 2 |
 > Omission summary shows 8 of 112 groups; 104 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

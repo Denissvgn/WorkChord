@@ -192,14 +192,14 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_accounts | SupplierQuotaService.list_accounts | 98 | `SupplierQuotaService(db).list_accounts(access=_access(...))` |
-| SupplierQuotaService.list_accounts | internal_authority | 431 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 432 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |
-| SupplierQuotaService.list_accounts | self.db.scalars (backend/app/services/supp…uotaService.list_accounts) | 432 | `self.db.scalars(...)` |
-| SupplierQuotaService.list_accounts | select(…).order_by | 432 | `select(SupplierAccount).order_by(SupplierAccount.key)` |
-| SupplierQuotaService.list_accounts | select (backend/app/services/supp…uotaService.list_accounts) | 432 | `select(SupplierAccount)` |
-| SupplierQuotaService.list_accounts | SupplierQuotaService.account_view | 433 | `self.account_view(account, access=access)` |
-| SupplierQuotaService.account_view | as_utc | 356 | `as_utc(...)` |
+| SupplierQuotaService.list_accounts | internal_authority | 427 | `internal_authority(self.db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| SupplierQuotaService.list_accounts | (…).all (backend/app/services/supp…uotaService.list_accounts) | 428 | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all(data not statically known)` |
+| SupplierQuotaService.list_accounts | self.db.scalars (backend/app/services/supp…uotaService.list_accounts) | 428 | `self.db.scalars(...)` |
+| SupplierQuotaService.list_accounts | select(…).order_by | 428 | `select(SupplierAccount).order_by(SupplierAccount.key)` |
+| SupplierQuotaService.list_accounts | select (backend/app/services/supp…uotaService.list_accounts) | 428 | `select(SupplierAccount)` |
+| SupplierQuotaService.list_accounts | SupplierQuotaService.account_view | 429 | `self.account_view(account, access=access)` |
+| SupplierQuotaService.account_view | as_utc | 351 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
@@ -207,17 +207,17 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 364 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 359 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all` | 432 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `self.db.scalars` | 432 |
-| unresolved_call | `SupplierQuotaService.list_accounts` | `select(SupplierAccount).order_by` | 432 |
-| external_call | `SupplierQuotaService.list_accounts` | `select` | 432 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all` | 428 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `self.db.scalars` | 428 |
+| unresolved_call | `SupplierQuotaService.list_accounts` | `select(SupplierAccount).order_by` | 428 |
+| external_call | `SupplierQuotaService.list_accounts` | `select` | 428 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `list_supplier_accounts` | `first 12 steps` | 0 |

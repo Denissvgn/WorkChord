@@ -63,7 +63,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.agent_team_setup_service` | `AgentTeamMembershipBoundary`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupService`, `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `AgentTeamSetupService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService`, `DeliveryDependencyService`, `DeliveryDependencyService`, `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold`, `merge_hold`, `require_merged_delivery` |
-| `app.services.execution_planning_window` | `LIVE_ASSIGNMENT_STATES`, `LIVE_RUN_STATE`, `assignment_matches`, `require_window_authority`, `window_authority_matches` |
+| `app.services.execution_planning_window` | `LIVE_ASSIGNMENT_STATES`, `LIVE_RUN_STATE`, `assignment_matches`, `current_window`, `require_window_authority`, `task_context`, `window_authority_matches` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.maintenance_window_service` | `require_start_admission` |
@@ -113,7 +113,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (45) |
+| Inbound | `backend` (47) |
 | Outbound | `backend` (52) |
 
 ### External packages
@@ -122,14 +122,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 92 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 95 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 187 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 247 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 190 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 250 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

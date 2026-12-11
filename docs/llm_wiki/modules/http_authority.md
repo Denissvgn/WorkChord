@@ -18,6 +18,7 @@ The restricted onboarding acknowledgement has a dedicated token-only boundary. I
 |--------|---------|
 | `app.admin_read` | `ADMIN_READ_SCOPE`, `admin_read_route`, `record_admin_read` |
 | `app.authority` | `AGENT_TASK_READ_SCOPES`, `AGENT_TASK_WRITE_SCOPES`, `Authority`, `AuthorityError`, `internal_authority`, `require_project` |
+| `app.commands` | `current_command` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
 | `app.models.agent` | `AgentActor` |
@@ -29,6 +30,8 @@ The restricted onboarding acknowledgement has a dedicated token-only boundary. I
 | `app.services.admin_key_usage` | `record_admin_key_use` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.identity_service` | `IdentityService`, `safe_return_path`, `digest` |
+| `app.services.pm_harness_service` | `is_pm_harness_credential`, `observe_pm_harness` |
+| `app.services.pm_ownership_service` | `begin_pm_command` |
 | `app.services.session_service` | `_get_session_by_token` |
 | `app.settings_read` | `READABLE_SETTINGS_PATHS`, `settings_reader` |
 | `app.utils.command_reason` | `MalformedCommandReason`, `decode_command_reason` |
@@ -60,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (15) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (19) |
 
 ### External packages
 
@@ -68,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

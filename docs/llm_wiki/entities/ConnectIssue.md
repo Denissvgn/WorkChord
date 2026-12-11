@@ -1,6 +1,6 @@
 # ConnectIssue
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:377`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:396`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
@@ -18,6 +18,7 @@
 | `code` | `string` | Yes | — | — |
 | `member` | `string` | No | — | — |
 | `memberKey` | `string` | No | — | — |
+| `skillPackage` | `Pick<AgentTeamSkillPackage, 'name' \| 'version'>` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `member`, `memberKey`, `reason`, `step` |
+| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `member`, `memberKey`, `reason`, `skillPackage`, `step` |
 
 ### References
 

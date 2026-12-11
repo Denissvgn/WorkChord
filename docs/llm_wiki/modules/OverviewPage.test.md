@@ -18,7 +18,8 @@ _Auto-generated from `frontend/src/pages/OverviewPage.test.tsx`._
 | `../test/identityFixtures` | `memberIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../types/agent` | `AgentPipeline` | Declaration | erased |
+| `../types/agent` | `AgentPipeline`, `AgentPipelinePage` | Specifier | compiler-dependent |
+| `../types/agent` | `PIPELINE_COLUMNS` | — | compiler-dependent |
 | `../types/iteration` | `Iteration`, `PlanCheckpoint` | Declaration | erased |
 | `../types/task` | `Task`, `TaskReference` | Declaration | erased |
 | `./OverviewPage` | `OverviewPage` | — | compiler-dependent |

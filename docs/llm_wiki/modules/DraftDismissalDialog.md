@@ -15,6 +15,7 @@ The leave guard for an unsaved draft: it asks to discard or keep editing when a 
 | `./useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `react` | `useContext`, `useEffect`, `useRef` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
+| `react-router-dom` | `BlockerFunction` | Specifier | compiler-dependent |
 | `react-router-dom` | `UNSAFE_DataRouterContext`, `useBlocker` | — | compiler-dependent |
 
 ## Module Signals
@@ -36,8 +37,9 @@ flowchart LR
     n5["frontend/src/components/tasks/TimeEntriesPanel.tsx"]
     n6["frontend/src/components/tasks/useDraftDismissal.ts"]
     n7["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n8["frontend/src/components/team/TeamProfileManager.tsx"]
-    n9["frontend/src/features/firstRun/sampleProject.test.tsx"]
+    n8["frontend/src/components/team/TeamConnect.tsx"]
+    n9["frontend/src/components/team/TeamProfileManager.tsx"]
+    n10["frontend/src/features/firstRun/sampleProject.test.tsx"]
     n2 --> n0
     n2 --> n1
     n2 --> n6
@@ -53,6 +55,8 @@ flowchart LR
     n8 --> n6
     n9 --> n2
     n9 --> n6
+    n10 --> n2
+    n10 --> n6
     click n0 "../modules/ConfirmDialog.md"
     click n1 "../modules/leaveGuardBypass.md"
     click n2 "../modules/DraftDismissalDialog.md"
@@ -61,8 +65,9 @@ flowchart LR
     click n5 "../modules/TimeEntriesPanel.md"
     click n6 "../modules/useDraftDismissal.md"
     click n7 "../modules/AgentModelAdministration.md"
-    click n8 "../modules/TeamProfileManager.md"
-    click n9 "../modules/sampleProject.test.md"
+    click n8 "../modules/TeamConnect.md"
+    click n9 "../modules/TeamProfileManager.md"
+    click n10 "../modules/sampleProject.test.md"
 ```
 
 ### Internal neighbors
@@ -73,6 +78,7 @@ flowchart LR
 | Inbound | [TaskEditorDrawer](../modules/TaskEditorDrawer.md) |
 | Inbound | [TimeEntriesPanel](../modules/TimeEntriesPanel.md) |
 | Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
+| Inbound | [TeamConnect](../modules/TeamConnect.md) |
 | Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Inbound | [sampleProject.test](../modules/sampleProject.test.md) |
 | Outbound | [ConfirmDialog](../modules/ConfirmDialog.md) |
@@ -95,4 +101,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `DraftDismissalDialog` | `({ guard, title }: { guard: DraftGuard; title?: string })` | — | `title` names the subject when the draft is not a task. |
+| `DraftDismissalDialog` | <pre><code>&#40;&#123; guard&#44; title&#44; description&#44; shouldBlock &#125;&#58; &#123;&#10;    guard&#58; DraftGuard&#59; title&#63;&#58; string&#59; description&#63;&#58; string&#59; shouldBlock&#63;&#58; BlockerFunction&#59;&#10;&#125;&#41;</code></pre> | — | `title` names the subject when the draft is not a task. |

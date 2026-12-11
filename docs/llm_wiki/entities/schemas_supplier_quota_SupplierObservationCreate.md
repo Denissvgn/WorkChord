@@ -1,6 +1,6 @@
 # SupplierObservationCreate
 
-**Location:** `backend/app/schemas/supplier_quota.py:115`
+**Location:** `backend/app/schemas/supplier_quota.py:117`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

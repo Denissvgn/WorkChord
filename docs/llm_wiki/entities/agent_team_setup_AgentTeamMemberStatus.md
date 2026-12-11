@@ -1,6 +1,6 @@
 # AgentTeamMemberStatus
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1164`
+**Location:** `backend/app/schemas/agent_team_setup.py:1291`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -22,6 +22,7 @@ Separates desired/configured identity, package acknowledgement, current or stale
 | `configured` | `bool` | `configured` | Yes | No | — | — | — | — |
 | `lifecycle_state` | `AgentTeamMemberLifecycle` | `lifecycle_state` | Yes | No | — | — | — | — |
 | `enabled` | `bool` | `enabled` | Yes | No | — | — | — | — |
+| `directory_archived` | `bool` | `directory_archived` | No | No | `False` | — | — | — |
 | `profile_key` | `str` | `profile_key` | Yes | No | — | pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 | `profile_revision` | `str \| None` | `profile_revision` | No | Yes | `None` | — | — | — |
 | `binding_revisions` | `dict[str, int]` | `binding_revisions` | No | No | factory: `dict` | — | — | — |
@@ -43,6 +44,8 @@ Separates desired/configured identity, package acknowledgement, current or stale
 | `declared_tool_tags` | `dict[str, tuple[str, ...]]` | `declared_tool_tags` | No | No | factory: `dict` | — | — | — |
 | `unverified_tool_tags` | `dict[str, tuple[str, ...]]` | `unverified_tool_tags` | No | No | factory: `dict` | — | — | — |
 | `tool_capability_next_action` | `str \| None` | `tool_capability_next_action` | No | Yes | `None` | max_length=500 | — | — |
+| `primary_pm` | `bool \| None` | `primary_pm` | No | Yes | `None` | — | — | — |
+| `pm_harness_sessions_required` | `bool` | `pm_harness_sessions_required` | No | No | `False` | — | — | — |
 
 ## Methods
 

@@ -18,7 +18,7 @@ Supplier accounts: agent measurements, admin commands, lazy window resets, resol
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierQuotaMeasurement`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierWindowUpdate` |
-| `app.services` | `supplier_quota_service`, `admin_elevation`, `admin_elevation` |
+| `app.services` | `supplier_quota_service`, `supplier_run_service`, `admin_elevation`, `admin_elevation` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.supplier_quota_service` | `SupplierQuotaError`, `SupplierQuotaService`, `month_bounds`, `read_access` |
 | `app.services.upgrade_service` | `alembic_config` |
@@ -53,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (4) |
-| Outbound | `backend` (14) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -61,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -73,16 +73,20 @@ flowchart LR
 | `_store` | *(async)* `(factory, scenario)` | — | An operator identity, a PM reader, and both scenario actors bound to one Claude catalog model. |
 | `_measurement` | `(used, *, observed = NOW, resets = RESETS, **extra)` | — | — |
 | `_worker` | `(scenario, index = 0)` | — | — |
+| `_subscription_account` | *(async)* `(factory, actor_ids, *, name = 'Claude subscription')` | — | — |
 | `test_a_tasks_read_worker_is_refused_the_usage_report_over_rest_with_the_next_step` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `_ledger` | *(async)* `(factory, account_id)` | — | — |
-| `test_agent_measurement_creates_links_and_sets_the_weekly_window` | *(async)* `(delivery_store, clock, operator_key, auth_mode, monkeypatch)` | `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed'])` | — |
+| `test_agent_measurement_sets_the_weekly_window_on_the_assigned_account` | *(async)* `(delivery_store, clock, operator_key, auth_mode, monkeypatch)` | `@pytest.mark.parametrize('auth_mode', ['trusted_local', 'managed'])` | — |
+| `test_same_provider_and_harness_accounts_keep_separate_usage` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `test_admin_creates_an_api_account_sets_limits_and_enters_observations` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_concurrent_updates_never_lose_a_change` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_unlink_merge_and_ambiguous_resolution` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
+| `test_an_admin_confirms_an_automatic_assignment_in_place` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `test_measurement_validation_and_refusals` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_month_bounds_follow_the_billing_day` | `()` | — | — |
 | `test_supplier_account_migration_applies_and_downgrades` | `(dialect, request, tmp_path, configure_database)` | `@pytest.mark.parametrize('dialect', [pytest.param('sqlite', marks=pytest.mark.sqlite), pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.integration, pytest.mark.allow_network])])` | — |
+| `test_assignment_migration_recovers_current_link_origin` | `(dialect, request, tmp_path, configure_database)` | `@pytest.mark.parametrize('dialect', [pytest.param('sqlite', marks=pytest.mark.sqlite), pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.allow_network])])` | — |
 | `test_planning_readers_see_percentages_only` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_window_keys_and_session_limits_are_bounded` | *(async)* `(delivery_store, clock)` | — | — |

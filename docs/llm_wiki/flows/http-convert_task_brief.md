@@ -2,7 +2,7 @@
 
 **Entry point:** `convert_task_brief` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 17 more
 
 **Complete modules touched:**
 
@@ -26,6 +26,7 @@
 - [task_routing](../modules/task_routing.md)
 - [task_routing_service](../modules/task_routing_service.md)
 - [task_service](../modules/task_service.md)
+- [time](../modules/time.md)
 
 ## Call sequence
 
@@ -97,9 +98,9 @@ sequenceDiagram
     p1-->>p30: self.tasks.get_by_id (backend/app/services/task…skBriefService.conversion)(task_id)
 ```
 
-> Call sequence diagram shows 30 of 612 interactions; 582 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 619 interactions; 589 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 122 (121 omitted); unresolved 1 of 353 (352 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 123 (122 omitted); unresolved 1 of 357 (356 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_brief_service.py:import_legacy_brief` | 20 | - | external | 10 |
 | `backend/app/services/task_brief_service.py:import_legacy_brief` | 20 | - | unresolved | 23 |
 | `backend/app/commands.py:command_transaction` | 54 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
-> Omission summary shows 8 of 123 groups; 115 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 126 groups; 118 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 138; effect analysis evaluated: 93, partial: 4, unavailable: 41. Counts include steps omitted from the displayed trace.
+Source steps: 140; effect analysis evaluated: 94, partial: 4, unavailable: 42. Counts include steps omitted from the displayed trace.
 
-Collector observations for 97 source steps with known totals: observed: 559, emitted: 549, omitted: 10. Unavailable totals are excluded.
+Collector observations for 98 source steps with known totals: observed: 563, emitted: 553, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

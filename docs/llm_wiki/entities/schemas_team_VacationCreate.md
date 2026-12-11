@@ -1,6 +1,6 @@
 # VacationCreate
 
-**Location:** `backend/app/schemas/team.py:29`
+**Location:** `backend/app/schemas/team.py:80`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
@@ -17,10 +17,10 @@ Schema for creating a vacation.
 
 ## Attributes
 
-| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
-|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `start_date` | `date` | `start_date` | Yes | No | — | — | — | — |
-| `end_date` | `date` | `end_date` | Yes | No | — | — | — | — |
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `start_date` | `date` | *required* | — |
+| `end_date` | `date` | *required* | — |
 
 ## Methods
 

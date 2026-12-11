@@ -50,8 +50,8 @@ flowchart LR
     n10["backend/app/services/dependency_order.py"]
     n11["GitHubStatusAutomationService.apply_rules (backend/app/services/github_status_automation_service.py)"]
     n12["backend/app/services/iteration_service.py"]
-    n13["backend/app/services/project_service.py"]
-    n14["backend/app/services/scheduler_service.py"]
+    n13["backend/app/services/pipeline_read_service.py"]
+    n14["backend/app/services/project_service.py"]
     n0 --> n1
     n0 --> n2
     n3 --> n0
@@ -77,8 +77,8 @@ flowchart LR
     click n10 "../modules/dependency_order.md"
     click n11 "../modules/github_status_automation_service.md"
     click n12 "../modules/iteration_service.md"
-    click n13 "../modules/project_service.md"
-    click n14 "../modules/scheduler_service.md"
+    click n13 "../modules/pipeline_read_service.md"
+    click n14 "../modules/project_service.md"
 ```
 
 ### Summary
@@ -108,7 +108,7 @@ flowchart LR
 | `dependency_order` | import | [dependency_order](../modules/dependency_order.md) | — |
 | `GitHubStatusAutomationService.apply_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `iteration_service` | import | [iteration_service](../modules/iteration_service.md) | — |
+| `pipeline_read_service` | import | [pipeline_read_service](../modules/pipeline_read_service.md) | — |
 | `project_service` | import | [project_service](../modules/project_service.md) | — |
-| `scheduler_service` | import | [scheduler_service](../modules/scheduler_service.md) | — |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

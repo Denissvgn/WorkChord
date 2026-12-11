@@ -1,6 +1,6 @@
 # AgentTeamManifestRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:903`
+**Location:** `backend/app/schemas/agent_team_setup.py:919`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -32,7 +32,7 @@ flowchart LR
     n5["test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply (backend/tests/test_agent_team_setup.py)"]
     n6["test_an_existing_link_to_a_persons_profile_is_kept_and_named_in_a_plan_warning (backend/tests/test_agent_team_setup.py)"]
     n7["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n8["test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest (backend/tests/test_agent_team_setup.py)"]
+    n8["test_starting_points_offer_a_neutral_catalog_filled_template (backend/tests/test_agent_team_setup.py)"]
     n9["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
     n10["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
     n11["test_setup_scenario_11_compatibility_preflight_is_non_mutating (backend/tests/test_agent_team_setup_qualification.py)"]
@@ -86,7 +86,7 @@ flowchart LR
 | `test_a_member_on_a_persons_profile_is_refused_by_validation_plan_and_apply` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_an_existing_link_to_a_persons_profile_is_kept_and_named_in_a_plan_warning` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_starting_points_offer_a_neutral_catalog_filled_template` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_package_pin_blocker_is_scoped_to_its_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_setup_scenario_11_compatibility_preflight_is_non_mutating` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |

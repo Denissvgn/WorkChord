@@ -1,6 +1,6 @@
 # SecretMaterialError
 
-**Location:** `backend/app/autonomy/canonical.py:102`
+**Location:** `backend/app/autonomy/canonical.py:103`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [autonomy_canonical](../modules/autonomy_canonical.md)

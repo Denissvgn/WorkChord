@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_classify_triage_item` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 26 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 28 more
 
 **Complete modules touched:**
 
@@ -25,6 +25,8 @@
 - [models_triage](../modules/models_triage.md)
 - [not_found](../modules/not_found.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_triage](../modules/schemas_triage.md)
@@ -66,13 +68,13 @@ sequenceDiagram
     participant p19 as _require_scope_requirement
     participant p20 as LLMService.from_runtime
     participant p21 as IdentityService.actor_context
-    participant p22 as TriageService._normalize_classification_draft
-    participant p23 as emit_outbound_webhook_event
-    participant p24 as with_next_step
-    participant p25 as TriageService.get_duplicate_suggestions
-    participant p26 as RuntimeSettingsService.get_llm_settings
-    participant p27 as TriageService._valid_slug
-    participant p28 as OutboundWebhookService.safe_emit_event
+    participant p22 as begin_pm_command
+    participant p23 as TriageService._normalize_classification_draft
+    participant p24 as observe_pm_harness
+    participant p25 as emit_outbound_webhook_event
+    participant p26 as with_next_step
+    participant p27 as TriageService.get_duplicate_suggestions
+    participant p28 as RuntimeSettingsService.get_llm_settings
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -96,20 +98,20 @@ sequenceDiagram
     p5->>p19: _require_scope_requirement
     p8->>p20: LLMService.from_runtime
     p5->>p21: IdentityService.actor_context
-    p8->>p22: TriageService._normalize_classification_draft
-    p8->>p23: emit_outbound_webhook_event
-    p14->>p24: with_next_step
-    p18->>p25: TriageService.get_duplicate_suggestions
-    p20->>p26: RuntimeSettingsService.get_llm_settings
-    p22->>p27: TriageService._valid_slug
-    p23->>p28: OutboundWebhookService.safe_emit_event
+    p5->>p22: begin_pm_command
+    p8->>p23: TriageService._normalize_classification_draft
+    p5->>p24: observe_pm_harness
+    p8->>p25: emit_outbound_webhook_event
+    p14->>p26: with_next_step
+    p18->>p27: TriageService.get_duplicate_suggestions
+    p20->>p28: RuntimeSettingsService.get_llm_settings
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 573 interactions; 543 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 700 interactions; 670 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 148 (147 omitted); unresolved 1 of 235 (234 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 166 (165 omitted); unresolved 1 of 293 (292 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -119,11 +121,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 183 groups; 175 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 231 groups; 223 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 191; effect analysis evaluated: 137, partial: 5, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 242; effect analysis evaluated: 173, partial: 5, unavailable: 64. Counts include steps omitted from the displayed trace.
 
-Collector observations for 142 source steps with known totals: observed: 689, emitted: 667, omitted: 22. Unavailable totals are excluded.
+Collector observations for 178 source steps with known totals: observed: 832, emitted: 810, omitted: 22. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -213,8 +215,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_classify_triage_item | _tool_call | 2575 | `_tool_call('planning:write', ...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| workspace_classify_triage_item | _tool_call | 2587 | `_tool_call('planning:write', ...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

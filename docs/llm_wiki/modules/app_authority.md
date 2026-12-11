@@ -30,6 +30,7 @@ A validated controller command grants one queue-revision update for a named acto
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.refusal_next_steps` | `with_next_step` |
+| `app.services.pm_ownership_service` | `PMOwnership` |
 | `collections.abc` | `Callable` |
 | `contextlib` | `contextmanager` |
 | `dataclasses` | `dataclass`, `field` |
@@ -38,7 +39,7 @@ A validated controller command grants one queue-revision update for a named acto
 | `sqlalchemy` | `and_`, `event`, `false`, `func`, `inspect`, `or_`, `select`, `true` |
 | `sqlalchemy.orm` | `Session`, `with_loader_criteria` |
 | `sqlalchemy.sql.elements` | `TextClause` |
-| `typing` | `Any` |
+| `typing` | `TYPE_CHECKING`, `Any` |
 | `uuid` | `uuid4` |
 
 ## Local dependency map
@@ -61,9 +62,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (160) |
+| Inbound | `backend` (166) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (8) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
@@ -71,15 +72,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 168 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 174 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AuthorityError](../entities/AuthorityError.md) | 24 | `RuntimeError` | — |
-| [Authority](../entities/Authority.md) | 37 | — | — |
-| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 176 | — | Which agent, short of an operator, may write a table that belongs to no project. |
+| [AuthorityError](../entities/AuthorityError.md) | 27 | `RuntimeError` | — |
+| [Authority](../entities/Authority.md) | 40 | — | — |
+| [ProjectlessWrite](../entities/ProjectlessWrite.md) | 188 | — | Which agent, short of an operator, may write a table that belongs to no project. |
 
 ## Functions
 
@@ -96,4 +97,5 @@ flowchart LR
 | `_check_bulk_write` | `(state, authority)` | — | — |
 | `_object_project` | `(session, obj)` | — | — |
 | `authorize_domain_writes` | `(session, _flush_context, _instances)` | `@event.listens_for(Session, 'before_flush')` | — |
+| `forget_audited_objects` | `(session, transaction)` | `@event.listens_for(Session, 'after_transaction_end')` | — |
 | `append_command_audit` | `(session, _flush_context)` | `@event.listens_for(Session, 'after_flush_postexec')` | — |

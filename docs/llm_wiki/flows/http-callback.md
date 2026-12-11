@@ -19,23 +19,23 @@ sequenceDiagram
     participant p5 as Settings
     participant p6 as _parse_address
     participant p7 as _note_untrusted_proxy
-    participant p8 as RedirectResponse
+    participant p8 as HTTPException
     participant p9 as IdentityService(…).finish_login
     participant p10 as request.cookies.get
     participant p11 as request.headers.get (backend/app/routers/identity.py:callback)
-    participant p12 as response.set_cookie
-    participant p13 as response.delete_cookie
-    participant p14 as ip_network
-    participant p15 as trusted
-    participant p16 as request.headers.get(…).strip
-    participant p17 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p18 as request.headers.getlist
-    participant p19 as header.split
-    participant p20 as str
-    participant p21 as reversed
-    participant p22 as ip_address
-    participant p23 as _untrusted_proxy_seen.is_set
-    participant p24 as value.strip
+    participant p12 as RedirectResponse
+    participant p13 as response.set_cookie
+    participant p14 as response.delete_cookie
+    participant p15 as ip_network
+    participant p16 as trusted
+    participant p17 as request.headers.get(…).strip
+    participant p18 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p19 as request.headers.getlist
+    participant p20 as header.split
+    participant p21 as str
+    participant p22 as reversed
+    participant p23 as ip_address
+    participant p24 as _untrusted_proxy_seen.is_set
     p0->>p1: get_settings
     p0->>p2: get_client_ip
     p0->>p3: _cookie_options
@@ -43,44 +43,45 @@ sequenceDiagram
     p1->>p5: Settings
     p2->>p6: _parse_address
     p2->>p7: _note_untrusted_proxy
-    p0-->>p8: RedirectResponse(target, status_code=303, headers={...})
+    p0-->>p8: HTTPException(status_code=303, headers={...})
     p0-->>p9: IdentityService(…).finish_login(…)
     p0-->>p10: request.cookies.get('workchord_login')
     p0-->>p11: request.headers.get (backend/app/routers/identity.py:callback)('User-Agent')
     p0-->>p10: request.cookies.get(settings.session_cookie_name)
-    p0-->>p12: response.set_cookie(value=raw, **=options)
-    p0-->>p13: response.delete_cookie('workchord_login', path=options[...], secure=options[...], httponly=True, samesite='lax')
-    p2-->>p14: ip_network(network, strict=False)
-    p2-->>p15: trusted(peer)
-    p2-->>p16: request.headers.get(…).strip
-    p2-->>p17: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For', '')
-    p2-->>p18: request.headers.getlist('X-Forwarded-For')
-    p2-->>p19: header.split(',')
-    p2-->>p17: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
-    p2-->>p20: str(real_ip)
-    p2-->>p21: reversed(entries)
-    p2-->>p15: trusted(address)
-    p2-->>p20: str(address)
-    p2-->>p20: str(address)
-    p6-->>p22: ip_address(value.strip(...))
-    p7-->>p23: _untrusted_proxy_seen.is_set
-    p6-->>p24: value.strip
-    p7-->>p23: _untrusted_proxy_seen.is_set
+    p0-->>p11: request.headers.get (backend/app/routers/identity.py:callback)('Accept', '')
+    p0-->>p12: RedirectResponse(target, status_code=303, headers={...})
+    p0-->>p13: response.set_cookie(value=raw, **=options)
+    p0-->>p14: response.delete_cookie('workchord_login', path=options[...], secure=options[...], httponly=True, samesite='lax')
+    p2-->>p15: ip_network(network, strict=False)
+    p2-->>p16: trusted(peer)
+    p2-->>p17: request.headers.get(…).strip
+    p2-->>p18: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For', '')
+    p2-->>p19: request.headers.getlist('X-Forwarded-For')
+    p2-->>p20: header.split(',')
+    p2-->>p18: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP', '')
+    p2-->>p21: str(real_ip)
+    p2-->>p22: reversed(entries)
+    p2-->>p16: trusted(address)
+    p2-->>p21: str(address)
+    p2-->>p21: str(address)
+    p6-->>p23: ip_address(value.strip(...))
+    p7-->>p24: _untrusted_proxy_seen.is_set
 ```
 
-> Call sequence diagram shows 30 of 37 interactions; 7 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 39 interactions; 9 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 8 (1 omitted); unresolved 16 of 18 (2 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 9 (1 omitted); unresolved 15 of 19 (4 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/session_service.py:get_client_ip` | 7 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/services/session_service.py:_parse_address` | 10 | - | unresolved | 1 |
 | `backend/app/services/session_service.py:_parse_address` | 10 | - | external | 1 |
-| `backend/app/services/session_service.py:_note_untrusted_proxy` | 17 | - | unresolved | 2 |
+| `backend/app/services/session_service.py:_note_untrusted_proxy` | 17 | - | unresolved | 3 |
 | `backend/app/services/session_service.py:get_client_ip` | 7 | [backend/app/services/session_service.py](../modules/session_service.md) | internal | 2 |
-| `backend/app/services/session_service.py:_cookie_options` | 35 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/services/session_service.py:_cookie_options` | 37 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -93,14 +94,14 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 12; effect analysis evaluated: 10, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 35, emitted: 35, omitted: 0. Unavailable totals are excluded.
+Collector observations for 10 source steps with known totals: observed: 36, emitted: 36, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `callback` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `callback` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IdentityService(…).finish_login` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -151,7 +152,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `callback` | `request: Request`, `db: Database`, `code: str`, `state: str` | - | `options[...]` | `response` |
+| `callback` | `request: Request`, `db: Database`, `code: str`, `state: str` | `AuthorityError` | `options[...]` | `response` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `IdentityService(…).finish_login` | - | - | - | - |
@@ -170,10 +171,10 @@ flowchart LR
 |---|---|---:|---|
 | callback | get_settings | 253 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| callback | IdentityService(…).finish_login | 254 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
-| callback | IdentityService | 254 | `IdentityService(db)` |
-| callback | request.cookies.get | 254 | `request.cookies.get('workchord_login')` |
-| callback | get_client_ip | 255 | `get_client_ip(request)` |
+| callback | IdentityService(…).finish_login | 255 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
+| callback | IdentityService | 255 | `IdentityService(db)` |
+| callback | request.cookies.get | 255 | `request.cookies.get('workchord_login')` |
+| callback | get_client_ip | 256 | `get_client_ip(request)` |
 | get_client_ip | ip_network | 106 | `ip_network(network, strict=False)` |
 | get_client_ip | get_settings | 106 | `get_settings(data not statically known)` |
 | get_client_ip | _parse_address | 111 | `_parse_address(direct_ip)` |
@@ -188,8 +189,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `callback` | `IdentityService(db).finish_login` | 254 |
-| unresolved_call | `callback` | `request.cookies.get` | 254 |
+| unresolved_call | `callback` | `IdentityService(db).finish_login` | 255 |
+| unresolved_call | `callback` | `request.cookies.get` | 255 |
 | external_call | `get_client_ip` | `ip_network` | 106 |
 | external_call | `_parse_address` | `ip_address` | 64 |
 | unresolved_call | `_parse_address` | `value.strip` | 64 |

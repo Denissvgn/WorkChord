@@ -1,6 +1,6 @@
 # MemberConnection
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:98`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:102`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

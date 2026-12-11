@@ -43,8 +43,9 @@ flowchart LR
     n6["LabelService.list_groups (backend/app/services/label_service.py)"]
     n7["LabelService.seed_default_labels (backend/app/services/label_service.py)"]
     n8["LabelService.update_group (backend/app/services/label_service.py)"]
-    n9["backend/app/services/triage_service.py"]
-    n10["_seed_labels (backend/tests/test_triage_required_fields.py)"]
+    n9["backend/app/services/pipeline_read_service.py"]
+    n10["backend/app/services/triage_service.py"]
+    n11["_seed_labels (backend/tests/test_triage_required_fields.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -55,6 +56,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_label.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -64,8 +66,9 @@ flowchart LR
     click n6 "../modules/label_service.md"
     click n7 "../modules/label_service.md"
     click n8 "../modules/label_service.md"
-    click n9 "../modules/triage_service.md"
-    click n10 "../modules/test_triage_required_fields.md"
+    click n9 "../modules/pipeline_read_service.md"
+    click n10 "../modules/triage_service.md"
+    click n11 "../modules/test_triage_required_fields.md"
 ```
 
 ### Summary
@@ -93,5 +96,6 @@ flowchart LR
 | `LabelService.seed_default_labels` | call | [label_service](../modules/label_service.md) | 1 |
 | `LabelService.seed_default_labels` | type_reference | [label_service](../modules/label_service.md) | — |
 | `LabelService.update_group` | type_reference | [label_service](../modules/label_service.md) | — |
+| `pipeline_read_service` | import | [pipeline_read_service](../modules/pipeline_read_service.md) | — |
 | `triage_service` | import | [triage_service](../modules/triage_service.md) | — |
 | `_seed_labels` | call | [test_triage_required_fields](../modules/test_triage_required_fields.md) | 1 |

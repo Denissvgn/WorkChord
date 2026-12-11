@@ -189,11 +189,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| elevate | db.info.get (backend/app/routers/identity.py:elevate) | 275 | `db.info.get('authority')` |
-| elevate | get_settings | 276 | `get_settings(data not statically known)` |
+| elevate | db.info.get (backend/app/routers/identity.py:elevate) | 283 | `db.info.get('authority')` |
+| elevate | get_settings | 284 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| elevate | AuthorityError | 278 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
-| elevate | _get_session_by_token | 280 | `_get_session_by_token(db, request.cookies.get(...))` |
+| elevate | AuthorityError | 286 | `AuthorityError('local_admin_code_required', 'Confirm admin access with a code from the local admin code command on the server.', 409)` |
+| elevate | _get_session_by_token | 288 | `_get_session_by_token(db, request.cookies.get(...))` |
 | _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 143 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
 | _get_session_by_token | db.execute | 145 | `db.execute(...)` |
 | _get_session_by_token | select(…).where | 146 | `select(UserSession).where(...)` |
@@ -209,7 +209,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `elevate` | `db.info.get` | 275 |
+| unresolved_call | `elevate` | `db.info.get` | 283 |
 | unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 143 |
 | unresolved_call | `_get_session_by_token` | `db.execute` | 145 |
 | unresolved_call | `_get_session_by_token` | `select(UserSession).where` | 146 |

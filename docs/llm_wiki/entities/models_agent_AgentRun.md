@@ -1,6 +1,6 @@
 # AgentRun
 
-**Location:** `backend/app/models/agent.py:1171`
+**Location:** `backend/app/models/agent.py:1208`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -61,15 +61,15 @@ flowchart LR
     n2["_seed_delivery (backend/app/cli/demo_workspace.py)"]
     n3["backend/app/models/__init__.py"]
     n4["backend/app/models/task.py"]
-    n5["backend/app/services/agent_model_catalog_service.py"]
-    n6["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
-    n7["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
-    n8["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
-    n9["AgentRunReadService.list (backend/app/services/agent_run_read_service.py)"]
-    n10["AgentService._run_event_matches (backend/app/services/agent_service.py)"]
-    n11["AgentService._run_payload (backend/app/services/agent_service.py)"]
-    n12["AgentService._validate_run_fence (backend/app/services/agent_service.py)"]
-    n13["AgentService.append_run_event (backend/app/services/agent_service.py)"]
+    n5["backend/app/services/agent_deletion.py"]
+    n6["backend/app/services/agent_model_catalog_service.py"]
+    n7["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
+    n8["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
+    n9["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
+    n10["AgentRunReadService.list (backend/app/services/agent_run_read_service.py)"]
+    n11["AgentService._run_event_matches (backend/app/services/agent_service.py)"]
+    n12["AgentService._run_payload (backend/app/services/agent_service.py)"]
+    n13["AgentService._validate_run_fence (backend/app/services/agent_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -88,12 +88,12 @@ flowchart LR
     click n2 "../modules/demo_workspace.md"
     click n3 "../modules/models___init__.md"
     click n4 "../modules/models_task.md"
-    click n5 "../modules/agent_model_catalog_service.md"
-    click n6 "../modules/agent_routing_service.md"
+    click n5 "../modules/agent_deletion.md"
+    click n6 "../modules/agent_model_catalog_service.md"
     click n7 "../modules/agent_routing_service.md"
     click n8 "../modules/agent_routing_service.md"
-    click n9 "../modules/agent_run_read_service.md"
-    click n10 "../modules/agent_service.md"
+    click n9 "../modules/agent_routing_service.md"
+    click n10 "../modules/agent_run_read_service.md"
     click n11 "../modules/agent_service.md"
     click n12 "../modules/agent_service.md"
     click n13 "../modules/agent_service.md"
@@ -118,6 +118,7 @@ flowchart LR
 | `_seed_delivery` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
+| `agent_deletion` | import | [agent_deletion](../modules/agent_deletion.md) | — |
 | `agent_model_catalog_service` | import | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
@@ -126,6 +127,5 @@ flowchart LR
 | `AgentService._run_event_matches` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._run_payload` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._validate_run_fence` | type_reference | [agent_service](../modules/agent_service.md) | — |
-| `AgentService.append_run_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 132 logical references; 120 omitted by the 12-row generated summary limit.
+> References: showing 12 of 142 logical references; 130 omitted by the 12-row generated summary limit.

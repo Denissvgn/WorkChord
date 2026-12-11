@@ -35,6 +35,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.manual_provenance_service` | `recorded_provenances`, `submitted_candidate`, `remedy`, `remedy` |
+| `app.services.pm_ownership_service` | `assignment_pm_at_issue` |
 | `app.services.retained_planning_output` | `retained_attestations` |
 | `app.services.review_evidence` | `resolve` |
 | `app.services.task_replacement_service` | `attributed`, `replacing`, `carried_contributors`, `attributed` |
@@ -71,7 +72,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (24) |
-| Outbound | `backend` (24) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -79,14 +80,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [ReworkReadCache](../entities/ReworkReadCache.md) | 64 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 706 | — | — |
+| [ReviewHistory](../entities/ReviewHistory.md) | 721 | — | — |
 
 ## Functions
 
@@ -99,7 +100,7 @@ flowchart LR
 | `_rework_verdict` | *(async)* `(db, task, assignment, sources, lineage)` | — | Find the unique immutable verifier receipt that issued this exact queued assignment. |
 | `_rejected_execution` | *(async)* `(db, task, worker, sources, candidate)` | — | Cross-bind the selected candidate to its original worker's normal submit receipt. |
 | `_supervised_recovery_origin` | *(async)* `(db, source, submit_receipt_id, manager_id, reviewer_profile_id)` | — | Authenticate the already selected PM recovery that produced the rejected submission. |
-| `_lock_handback_team` | *(async)* `(db, worker_id, actor_ids)` | — | Fence the roster and its contributing members until an exact begin commits. |
+| `_lock_handback_team` | *(async)* `(db, worker_id, actor_ids, issuing_pm_ids)` | — | Fence the roster and its contributing members until an exact begin commits. |
 | `supervised_rework_evidence` | *(async)* `(db, task, assignment, worker, lineage, *, lock = False, cache = None, issuing_verdict = None)` | — | Identify a strict supervised handback to the original actor, including previously issued rows. |
 | `different_publisher_required` | *(async)* `(db, project_id, *, lock = False)` | — | — |
 | `historical_profile` | `(assignment)` | — | Only an exact server-owned selection can supply a legacy assignment's profile. |

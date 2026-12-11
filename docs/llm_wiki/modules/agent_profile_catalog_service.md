@@ -85,4 +85,4 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentProfileCatalogService](../entities/AgentProfileCatalogService.md) | 276 | — | Expose and apply stable capability/profile presets without granting permissions. |
+| [AgentProfileCatalogService](../entities/AgentProfileCatalogService.md) | 285 | — | Expose and apply stable capability/profile presets without granting permissions. |

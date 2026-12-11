@@ -1,0 +1,57 @@
+# AgentTeamRemovalConfirmation
+
+**Location:** `backend/app/schemas/agent_team_setup.py:1047`
+**Kind:** Class
+**Bases:** `AgentTeamSetupModel`
+**Module:** [agent_team_setup](../modules/agent_team_setup.md)
+
+## Description
+
+_Auto-generated from `AgentTeamRemovalConfirmation` in `backend/app/schemas/agent_team_setup.py`._
+
+## Attributes
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `revision` | `str` | *required* | — |
+
+## Methods
+
+*No declared methods.*
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["AgentTeamRemovalConfirmation (backend/app/schemas/agent_team_setup.py)"]
+    n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
+    n2["remove_agent_team (backend/app/routers/agent.py)"]
+    n3["remove_waiting_agent (backend/app/routers/agent.py)"]
+    n0 --> n1
+    n2 --> n0
+    n3 --> n0
+    click n0 "../modules/agent_team_setup.md"
+    click n1 "../modules/agent_team_setup.md"
+    click n2 "../modules/routers_agent.md"
+    click n3 "../modules/routers_agent.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `revision` |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Base | `AgentTeamSetupModel` | [agent_team_setup](../modules/agent_team_setup.md) |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `remove_agent_team` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `remove_waiting_agent` | type_reference | [routers_agent](../modules/routers_agent.md) | — |

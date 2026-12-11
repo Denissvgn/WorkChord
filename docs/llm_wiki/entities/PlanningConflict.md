@@ -42,12 +42,12 @@ flowchart LR
     n14["planning_conflict (backend/app/main.py)"]
     n15["backend/app/mcp_server.py"]
     n16["TaskUpdate.refuse_scheduler_dates (backend/app/schemas/task.py)"]
-    n17["backend/app/services/agent_planning_service.py"]
-    n18["refuse_person_profile_link (backend/app/services/agent_service.py)"]
-    n19["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
-    n20["backend/app/services/agent_work_service.py"]
-    n21["is_unused_allocation (backend/app/services/allocation_removal.py)"]
-    n22["reserve_iteration_annuals (backend/app/services/calendar_rules.py)"]
+    n17["_owned_rows (backend/app/services/agent_deletion.py)"]
+    n18["agent_deletion (backend/app/services/agent_deletion.py)"]
+    n19["backend/app/services/agent_planning_service.py"]
+    n20["refuse_person_profile_link (backend/app/services/agent_service.py)"]
+    n21["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
+    n22["AgentWorkService.update_actor (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -86,12 +86,12 @@ flowchart LR
     click n14 "../modules/app_main.md"
     click n15 "../modules/mcp_server.md"
     click n16 "../modules/schemas_task.md"
-    click n17 "../modules/agent_planning_service.md"
-    click n18 "../modules/agent_service.md"
-    click n19 "../modules/agent_service.md"
-    click n20 "../modules/agent_work_service.md"
-    click n21 "../modules/allocation_removal.md"
-    click n22 "../modules/calendar_rules.md"
+    click n17 "../modules/agent_deletion.md"
+    click n18 "../modules/agent_deletion.md"
+    click n19 "../modules/agent_planning_service.md"
+    click n20 "../modules/agent_service.md"
+    click n21 "../modules/agent_service.md"
+    click n22 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -125,11 +125,11 @@ flowchart LR
 | `planning_conflict` | type_reference | [app_main](../modules/app_main.md) | — |
 | `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `TaskUpdate.refuse_scheduler_dates` | call | [schemas_task](../modules/schemas_task.md) | 1 |
+| `_owned_rows` | call | [agent_deletion](../modules/agent_deletion.md) | 1 |
+| `agent_deletion` | call | [agent_deletion](../modules/agent_deletion.md) | 1 |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `refuse_person_profile_link` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `refuse_pm_work_execute` | call | [agent_service](../modules/agent_service.md) | 1 |
-| `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
-| `is_unused_allocation` | call | [allocation_removal](../modules/allocation_removal.md) | 1 |
-| `reserve_iteration_annuals` | call | [calendar_rules](../modules/calendar_rules.md) | 2 |
+| `AgentWorkService.update_actor` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 120 logical references; 108 omitted by the 12-row generated summary limit.
+> References: showing 12 of 125 logical references; 113 omitted by the 12-row generated summary limit.

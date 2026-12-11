@@ -32,6 +32,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.native_connection` | `NativeConnection` |
 | `app.models.outbound_webhook` | `OutboundDeliveryChannel`, `OutboundWebhookDelivery`, `OutboundWebhookDeliveryStatus`, `OutboundWebhookEvent`, `OutboundWebhookTarget` |
 | `app.models.plan_share` | `PlanShare` |
+| `app.models.pm` | `PMHarnessInstallation`, `PMHarnessSession`, `PMProjectOwner` |
 | `app.models.project` | `Initiative`, `Project`, `ProjectHealth`, `ProjectMilestone`, `ProjectMilestoneStatus`, `ProjectStatus`, `ProjectUpdateEntry` |
 | `app.models.recovery` | `ApplicationSnapshot`, `LegacySnapshotImport`, `TaskScheduleBaseline`, `TaskDeletionFence` |
 | `app.models.release` | `Release`, `ReleaseDeployment`, `ReleaseHistoryEntry`, `ReleaseStatus`, `release_tasks` |
@@ -74,6 +75,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (42) |
+| Outbound | `backend` (43) |
 
-> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 52 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

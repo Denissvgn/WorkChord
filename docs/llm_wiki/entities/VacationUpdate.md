@@ -1,6 +1,6 @@
 # VacationUpdate
 
-**Location:** `backend/app/schemas/team.py:42`
+**Location:** `backend/app/schemas/team.py:93`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
@@ -17,10 +17,10 @@ Schema for partially updating a vacation period.
 
 ## Attributes
 
-| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
-|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `start_date` | `Optional[date]` | `start_date` | No | Yes | `None` | — | — | — |
-| `end_date` | `Optional[date]` | `end_date` | No | Yes | `None` | — | — | — |
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `start_date` | `Optional[date]` | `None` | — |
+| `end_date` | `Optional[date]` | `None` | — |
 
 ## Methods
 

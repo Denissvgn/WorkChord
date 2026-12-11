@@ -33,7 +33,7 @@ sequenceDiagram
     p2->>p5: is_plain_lookup_error
     p4->>p6: Settings
     p2-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p0-->>p8: service.starting_points(actor, server_url=external_server_url(...))
+    p0-->>p8: service.starting_points(actor, server_url=external_server_url(...), topology_key=topology_key)
     p1-->>p9: str(…).rstrip('/')
     p2-->>p7: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupPermissionError)
     p1-->>p10: str (backend/app/utils/public_…gin.py:external_server_url)(request.base_url)
@@ -83,7 +83,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 7; effect analysis evaluated: 5, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 33, emitted: 26, omitted: 7. Unavailable totals are excluded.
+Collector observations for 6 source steps with known totals: observed: 34, emitted: 27, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -91,7 +91,7 @@ Collector observations for 6 source steps with known totals: observed: 33, emitt
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `get_agent_team_starting_points` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `get_agent_team_starting_points` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `service.starting_points` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `external_server_url` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `configured_public_origin` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
@@ -118,7 +118,7 @@ flowchart LR
     s10["10. str (backend/app/utils/public_…gin.py:external_server_url)"]
     s11["11. _handle_agent_error"]
     s12["12. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
-    s1 -. "service.starting_points(actor, server_url=external_server_url(...))" .-> s2
+    s1 -. "service.starting_points(actor, server_url=external_server_url(...), topology_key=topology_key)" .-> s2
     s1 -->|"external_server_url(request)"| s3
     s3 -->|"configured_public_origin(data not statically known)"| s4
     s4 -. "(…).strip(data not statically known)" .-> s5
@@ -141,7 +141,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `get_agent_team_starting_points` | `request: Request`, `response: Response`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)]` | - | `response.headers[...]` | `result` |
+| `get_agent_team_starting_points` | `request: Request`, `response: Response`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)]`, `topology_key: Annotated[str \| None, Query(pattern=STABLE_KEY_PATTERN)]` | - | `response.headers[...]` | `result` |
 | `service.starting_points` | - | - | - | - |
 | `external_server_url` | `request: Request` | - | - | `...` |
 | `configured_public_origin` | - | - | - | `None`, `None`, `None`, `...` |
@@ -158,8 +158,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_team_starting_points | service.starting_points | 725 | `service.starting_points(actor, server_url=external_server_url(...))` |
-| get_agent_team_starting_points | external_server_url | 725 | `external_server_url(request)` |
+| get_agent_team_starting_points | service.starting_points | 927 | `service.starting_points(actor, server_url=external_server_url(...), topology_key=topology_key)` |
+| get_agent_team_starting_points | external_server_url | 927 | `external_server_url(request)` |
 | external_server_url | configured_public_origin | 35 | `configured_public_origin(data not statically known)` |
 | configured_public_origin | (…).strip | 13 | `(get_settings().public_base_url or '').strip(data not statically known)` |
 | configured_public_origin | get_settings | 13 | `get_settings(data not statically known)` |
@@ -167,8 +167,8 @@ flowchart LR
 | configured_public_origin | urlsplit | 17 | `urlsplit(raw)` |
 | external_server_url | str(…).rstrip | 35 | `str(request.base_url).rstrip('/')` |
 | external_server_url | str (backend/app/utils/public_…gin.py:external_server_url) | 35 | `str(request.base_url)` |
-| get_agent_team_starting_points | _handle_agent_error | 727 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 487 | `isinstance(exc, AgentPermissionError)` |
+| get_agent_team_starting_points | _handle_agent_error | 929 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -178,11 +178,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 725 |
+| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 927 |
 | unresolved_call | `configured_public_origin` | `(get_settings().public_base_url or '').strip` | 13 |
 | external_call | `configured_public_origin` | `urlsplit` | 17 |
 | unresolved_call | `external_server_url` | `str(request.base_url).rstrip` | 35 |
-| external_call | `_handle_agent_error` | `isinstance` | 487 |
+| external_call | `_handle_agent_error` | `isinstance` | 640 |
 | step_limit | `get_agent_team_starting_points` | `first 12 steps` | 0 |
 
 ## Behavior

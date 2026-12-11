@@ -1,6 +1,6 @@
 # AgentActorRosterItem
 
-**Location:** `backend/app/schemas/agent.py:956`
+**Location:** `backend/app/schemas/agent.py:1011`
 **Kind:** Pydantic model
 **Bases:** `AgentActorResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -14,6 +14,7 @@ Secret-free actor dispatch roster item.
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `actor_revision` | `int` | `actor_revision` | No | No | `1` | — | — | — |
+| `directory_archived` | `bool` | `directory_archived` | No | No | `False` | — | — | — |
 | `profile_revision` | `Optional[str]` | `profile_revision` | No | Yes | `None` | — | — | — |
 | `profile` | `Optional[AgentActorRosterProfile]` | `profile` | No | Yes | `None` | — | — | — |
 | `eligible_model_bindings` | `list[AgentModelBindingResponse]` | `eligible_model_bindings` | No | No | factory: `list` | — | — | — |
@@ -52,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_agent](../modules/schemas_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `eligible_model_bindings`, `profile`, `profile_revision`, `project_access`, `queued_assignments`, `roster_scope`, `running_runs`, `topology_key`, `topology_revision`, `warnings` |
+| [schemas_agent](../modules/schemas_agent.md) | 0 | `accepted_assignments`, `actor_revision`, `directory_archived`, `eligible_model_bindings`, `profile`, `profile_revision`, `project_access`, `queued_assignments`, `roster_scope`, `running_runs`, `topology_key`, `topology_revision` |
 
 ### Structure
 

@@ -166,7 +166,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1307 | `MaintenanceWindowService(db).current_for_actor(actor)` |
+| get_my_maintenance_window | MaintenanceWindowService.current_for_actor | 1621 | `MaintenanceWindowService(db).current_for_actor(actor)` |
 | MaintenanceWindowService.current_for_actor | open_window | 409 | `open_window(self.db)` |
 | open_window | select(…).where (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow).where(...)` |
 | open_window | select (backend/app/services/main…dow_service.py:open_window) | 55 | `select(MaintenanceWindow)` |

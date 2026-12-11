@@ -26,6 +26,8 @@ Agent connection cells show the shared state from the team status where it cover
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../ui` | `PillTone` | Declaration | erased |
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
+| `./AgentDeletionDialog` | `AgentDeletionDialog` | — | compiler-dependent |
+| `./TeamCleanupDialog` | `TeamCleanupDialog` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryConnection`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
 | `./directoryModel` | `actorShortLabel`, `buildDirectory`, `connectionKey`, `connectionLabelKey`, `heldRoles`, `indexTeamStatus`, `modelKey`, `modelName`, `profileBeneath`, `rosterActorLabel`, `sameForAllActors` | — | compiler-dependent |
@@ -63,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -71,13 +73,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 58 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
+| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 60 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
 
 ## Functions
 

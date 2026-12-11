@@ -38,7 +38,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (21) |
+| Inbound | `backend` (22) |
 
 ### External packages
 
@@ -46,14 +46,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [StrictContractModel](../entities/StrictContractModel.md) | 22 | `BaseModel` | Base class shared by immutable, extra-forbidden contracts. |
-| [SecretMaterialError](../entities/SecretMaterialError.md) | 102 | `ValueError` | Raised when a portable/evidence contract contains credential material. |
+| [SecretMaterialError](../entities/SecretMaterialError.md) | 103 | `ValueError` | Raised when a portable/evidence contract contains credential material. |
 
 ## Functions
 

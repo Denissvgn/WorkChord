@@ -1,6 +1,6 @@
 # Authority
 
-**Location:** `backend/app/authority.py:37`
+**Location:** `backend/app/authority.py:40`
 **Kind:** Class
 **Bases:** —
 **Module:** [app_authority](../modules/app_authority.md)
@@ -37,6 +37,7 @@ Managed authority combines a durable principal, workspace/project roles, and act
 | `local_admin` | `bool` | `False` | — |
 | `local_integrity` | `tuple[str, str \| None] \| None` | `None` | — |
 | `admin_read` | `bool` | `False` | — |
+| `pm_ownership` | `'PMOwnership \| None'` | `None` | — |
 
 ## Methods
 
@@ -46,6 +47,7 @@ Managed authority combines a durable principal, workspace/project roles, and act
 | `no_membership` | `()` | `@property` | An agent on a managed workspace whose principal holds no project role. |
 | `operator` | `()` | `@property` | — |
 | `allows` | `(project_id, action = 'read')` | — | — |
+| `allows_project_role` | `(project_id, action)` | — | — |
 
 ## Relationships
 
@@ -90,7 +92,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [app_authority](../modules/app_authority.md) | 4 | `actor_id`, `actor_role`, `admin_read`, `correlation_id`, `elevated_until`, `kind`, `local`, `local_admin`, `local_admin_confirmed`, `local_integrity`, `principal_id`, `profile_id` |
+| [app_authority](../modules/app_authority.md) | 5 | `actor_id`, `actor_role`, `admin_read`, `correlation_id`, `elevated_until`, `kind`, `local`, `local_admin`, `local_admin_confirmed`, `local_integrity`, `pm_ownership`, `principal_id` |
 
 ### References
 
@@ -109,4 +111,4 @@ flowchart LR
 | `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
 | `as_authority` | type_reference | [support_authority](../modules/support_authority.md) | — |
 
-> References: showing 12 of 131 logical references; 119 omitted by the 12-row generated summary limit.
+> References: showing 12 of 132 logical references; 120 omitted by the 12-row generated summary limit.

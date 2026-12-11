@@ -30,7 +30,7 @@ _Auto-generated from `SupplierRunService` in `backend/app/services/supplier_run_
 | `_book` | *(async)* `(account: SupplierAccount, charge: SupplierRunCharge, *, target: Decimal, kind: str, source_ref: str, at: datetime, basis: Optional[str], estimate: bool, flag: str, state_name: str, snapshot: Optional[dict] = None, details: Optional[dict] = None) -> None` | — | Book ``target`` as the run's total: one ledger entry of the difference to what was booked before. |
 | `convert` | *(async)* `(account: SupplierAccount, report, catalog_entry_id: Optional[int], started_on: Optional[date] = None) -> Conversion` | — | Reported cost in the account currency, then the linked card's list prices, then the report's pricing basis. |
 | `_bounded` | `(conversion: Conversion) -> Conversion` | `@staticmethod` | — |
-| `_actor_account` | *(async)* `(actor_id: int) -> Optional[int]` | — | — |
+| `_account_at_run_start` | `(actor: Optional[AgentActor], run: AgentRun) -> Optional[int]` | `@staticmethod` | — |
 | `on_run_started` | *(async)* `(run: AgentRun) -> None` | — | Start the run's charge: its estimate (subscription) or reservation (API) counts from now. |
 | `on_usage_report` | *(async)* `(run: AgentRun, row, report) -> None` | — | Book an accepted usage report of an API run once; a later revision books only the difference. |
 | `_after_change` | *(async)* `(account: SupplierAccount, now: datetime) -> None` | — | — |

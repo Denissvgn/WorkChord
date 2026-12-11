@@ -35,8 +35,9 @@ sequenceDiagram
     participant p21 as db.info.get
     participant p22 as get_settings
     participant p23 as AuthorityError
-    participant p24 as authority.allows
-    participant p25 as Settings
+    participant p24 as authority.allows_project_role
+    participant p25 as authority.pm_ownership.require
+    participant p26 as Settings
     p0->>p1: brief_history_page
     p1-->>p2: db.get(Task, task_id)
     p1-->>p3: HTTPException(404, detail='Task not found or inaccessible')
@@ -63,14 +64,15 @@ sequenceDiagram
     p4-->>p21: db.info.get('authority')
     p4->>p22: get_settings
     p4->>p23: AuthorityError
-    p4-->>p24: authority.allows(project_id, action)
+    p4-->>p24: authority.allows_project_role(project_id, action)
     p4->>p23: AuthorityError
-    p22->>p25: Settings
+    p4-->>p25: authority.pm_ownership.require(authority.actor_id, project_id)
+    p22->>p26: Settings
 ```
 
-> Call sequence diagram shows 29 of 29 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 30 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 15 of 15 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 16 of 16 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -99,9 +101,9 @@ Collector observations for 4 source steps with known totals: observed: 20, emitt
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `list` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -114,9 +116,9 @@ flowchart LR
     s7["7. get_settings"]
     s8["8. Settings"]
     s9["9. AuthorityError"]
-    s10["10. authority.allows"]
+    s10["10. authority.allows_project_role"]
     s11["11. AuthorityError"]
-    s12["12. list"]
+    s12["12. authority.pm_ownership.require"]
     s1 -->|"brief_history_page(db, task_id, TaskProgressRecord, after_id, limit)"| s2
     s2 -. "db.get(Task, task_id)" .-> s3
     s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s4
@@ -125,9 +127,9 @@ flowchart LR
     s5 -->|"get_settings(data not statically known)"| s7
     s7 -->|"Settings(data not statically known)"| s8
     s5 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s9
-    s5 -. "authority.allows(project_id, action)" .-> s10
+    s5 -. "authority.allows_project_role(project_id, action)" .-> s10
     s5 -->|"AuthorityError(data not statically known)"| s11
-    s2 -. "list(...)" .-> s12
+    s5 -. "authority.pm_ownership.require(authority.actor_id, project_id)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/routers_task_domain.md"
     click s5 "../modules/app_authority.md"
@@ -150,9 +152,9 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `list` | - | - | - | - |
+| `authority.pm_ownership.require` | - | - | - | - |
 
 ### Call data
 
@@ -162,13 +164,13 @@ flowchart LR
 | brief_history_page | db.get | 372 | `db.get(Task, task_id)` |
 | brief_history_page | HTTPException | 374 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | brief_history_page | require_project | 375 | `require_project(db, task.project_id)` |
-| require_project | db.info.get | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
-| brief_history_page | list | 376 | `list(...)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 
 ### Boundary effects
 
@@ -180,8 +182,9 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `brief_history_page` | `db.get` | 372 |
 | external_call | `brief_history_page` | `HTTPException` | 374 |
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
 | step_limit | `task_progress_history` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -25,8 +25,9 @@ sequenceDiagram
     participant p11 as get_settings
     participant p12 as db.info.get
     participant p13 as AuthorityError
-    participant p14 as authority.allows
-    participant p15 as Settings
+    participant p14 as authority.allows_project_role
+    participant p15 as authority.pm_ownership.require
+    participant p16 as Settings
     p0->>p1: BacklogSnapshotService.list
     p0->>p2: BacklogSnapshotService
     p1->>p3: require_project
@@ -41,14 +42,15 @@ sequenceDiagram
     p3-->>p12: db.info.get('authority')
     p3->>p11: get_settings
     p3->>p13: AuthorityError
-    p3-->>p14: authority.allows(project_id, action)
+    p3-->>p14: authority.allows_project_role(project_id, action)
     p3->>p13: AuthorityError
-    p11->>p15: Settings
+    p3-->>p15: authority.pm_ownership.require(authority.actor_id, project_id)
+    p11->>p16: Settings
 ```
 
-> Call sequence diagram shows 17 of 17 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 9 of 9 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -75,11 +77,11 @@ Collector observations for 5 source steps with known totals: observed: 12, emitt
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `(…).all` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `self.db.scalars` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).where(…).order_by(…).limit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -90,22 +92,22 @@ flowchart LR
     s5["5. get_settings"]
     s6["6. Settings"]
     s7["7. AuthorityError"]
-    s8["8. authority.allows"]
+    s8["8. authority.allows_project_role"]
     s9["9. AuthorityError"]
-    s10["10. (…).all"]
-    s11["11. self.db.scalars"]
-    s12["12. select(…).where(…).order_by(…).limit"]
+    s10["10. authority.pm_ownership.require"]
+    s11["11. (…).all"]
+    s12["12. self.db.scalars"]
     s1 -->|"BacklogSnapshotService.list(project_id)"| s2
     s2 -->|"require_project(self.db, project_id)"| s3
     s3 -. "db.info.get('authority')" .-> s4
     s3 -->|"get_settings(data not statically known)"| s5
     s5 -->|"Settings(data not statically known)"| s6
     s3 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s7
-    s3 -. "authority.allows(project_id, action)" .-> s8
+    s3 -. "authority.allows_project_role(project_id, action)" .-> s8
     s3 -->|"AuthorityError(data not statically known)"| s9
-    s2 -. "(…).all(data not statically known)" .-> s10
-    s2 -. "self.db.scalars(...)" .-> s11
-    s2 -. "select(…).where(…).order_by(…).limit(...)" .-> s12
+    s3 -. "authority.pm_ownership.require(authority.actor_id, project_id)" .-> s10
+    s2 -. "(…).all(data not statically known)" .-> s11
+    s2 -. "self.db.scalars(...)" .-> s12
     click s1 "../modules/routers_task_domain.md"
     click s2 "../modules/backlog_snapshot_service.md"
     click s3 "../modules/app_authority.md"
@@ -126,11 +128,11 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
+| `authority.pm_ownership.require` | - | - | - | - |
 | `(…).all` | - | - | - | - |
 | `self.db.scalars` | - | - | - | - |
-| `select(…).where(…).order_by(…).limit` | - | - | - | - |
 
 ### Call data
 
@@ -138,15 +140,15 @@ flowchart LR
 |---|---|---:|---|
 | backlog_snapshots | BacklogSnapshotService.list | 404 | `BacklogSnapshotService(db).list(project_id)` |
 | BacklogSnapshotService.list | require_project | 55 | `require_project(self.db, project_id)` |
-| require_project | db.info.get | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 | BacklogSnapshotService.list | (…).all | 56 | `(await self.db.scalars(select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(get_settings().snapshot_retention_count))).all(data not statically known)` |
 | BacklogSnapshotService.list | self.db.scalars | 56 | `self.db.scalars(...)` |
-| BacklogSnapshotService.list | select(…).where(…).order_by(…).limit | 56 | `select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(...)` |
 
 ### Boundary effects
 
@@ -156,11 +158,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
 | unresolved_call | `BacklogSnapshotService.list` | `(await self.db.scalars(select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit(get_settings().snapshot_retention_count))).all` | 56 |
 | unresolved_call | `BacklogSnapshotService.list` | `self.db.scalars` | 56 |
-| unresolved_call | `BacklogSnapshotService.list` | `select(ApplicationSnapshot).where(ApplicationSnapshot.project_id == project_id).order_by(ApplicationSnapshot.id.desc()).limit` | 56 |
 | step_limit | `backlog_snapshots` | `first 12 steps` | 0 |
 
 ## Behavior

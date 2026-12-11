@@ -29,7 +29,7 @@ sequenceDiagram
     participant p3 as _readiness_detail_authorized
     participant p4 as untrusted_proxy_warnings
     participant p5 as head_revision
-    participant p6 as _queue_snapshot
+    participant p6 as delivery_queue_snapshot
     participant p7 as maintenance_state
     participant p8 as alembic_config
     participant p9 as maintenance_configuration_fingerprint
@@ -59,7 +59,7 @@ sequenceDiagram
     p0->>p3: _readiness_detail_authorized
     p0->>p4: untrusted_proxy_warnings
     p1->>p5: head_revision
-    p1->>p6: _queue_snapshot
+    p1->>p6: delivery_queue_snapshot
     p1->>p7: maintenance_state
     p5->>p8: alembic_config
     p7->>p9: maintenance_configuration_fingerprint
@@ -192,7 +192,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| readiness_check | readiness_snapshot | 308 | `readiness_snapshot(data not statically known)` |
+| readiness_check | readiness_snapshot | 321 | `readiness_snapshot(data not statically known)` |
 | readiness_snapshot | get_settings | 252 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | readiness_snapshot | head_revision | 253 | `head_revision(data not statically known)` |

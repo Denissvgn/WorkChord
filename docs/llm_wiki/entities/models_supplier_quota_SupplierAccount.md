@@ -113,4 +113,4 @@ flowchart LR
 | `SupplierCapacityService.refresh_weight` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService.samples` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 
-> References: showing 12 of 72 logical references; 60 omitted by the 12-row generated summary limit.
+> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.

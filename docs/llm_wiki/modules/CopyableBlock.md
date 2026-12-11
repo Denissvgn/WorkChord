@@ -31,15 +31,19 @@ flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/components/team/ConnectionSteps.tsx"]
     n2["frontend/src/components/team/CopyableBlock.tsx"]
-    n3["frontend/src/utils/copyText.ts"]
+    n3["frontend/src/components/team/PMHarnessPanel.tsx"]
+    n4["frontend/src/utils/copyText.ts"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
-    n2 --> n3
+    n2 --> n4
+    n3 --> n0
+    n3 --> n2
     click n0 "../modules/Button.md"
     click n1 "../modules/ConnectionSteps.md"
     click n2 "../modules/CopyableBlock.md"
-    click n3 "../modules/copyText.md"
+    click n3 "../modules/PMHarnessPanel.md"
+    click n4 "../modules/copyText.md"
 ```
 
 ### Internal neighbors
@@ -47,6 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [ConnectionSteps](../modules/ConnectionSteps.md) |
+| Inbound | [PMHarnessPanel](../modules/PMHarnessPanel.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [copyText](../modules/copyText.md) |
 

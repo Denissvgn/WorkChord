@@ -1,6 +1,6 @@
 # SupplierQuotaMeasurement
 
-**Location:** `backend/app/schemas/supplier_quota.py:33`
+**Location:** `backend/app/schemas/supplier_quota.py:35`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -49,9 +49,10 @@ flowchart LR
     n5["backend/tests/test_supplier_cost_limits.py"]
     n6["test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock (backend/tests/test_supplier_quota.py)"]
     n7["test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it (backend/tests/test_supplier_quota.py)"]
-    n8["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
-    n9["test_window_keys_and_session_limits_are_bounded (backend/tests/test_supplier_quota.py)"]
-    n10["_measure (backend/tests/test_supplier_run_charges.py)"]
+    n8["test_an_admin_confirms_an_automatic_assignment_in_place (backend/tests/test_supplier_quota.py)"]
+    n9["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
+    n10["test_window_keys_and_session_limits_are_bounded (backend/tests/test_supplier_quota.py)"]
+    n11["_measure (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,6 +63,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/supplier_accounts.md"
@@ -71,7 +73,8 @@ flowchart LR
     click n7 "../modules/test_supplier_quota.md"
     click n8 "../modules/test_supplier_quota.md"
     click n9 "../modules/test_supplier_quota.md"
-    click n10 "../modules/test_supplier_run_charges.md"
+    click n10 "../modules/test_supplier_quota.md"
+    click n11 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -96,6 +99,7 @@ flowchart LR
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |
 | `test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 2 |
 | `test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 2 |
+| `test_an_admin_confirms_an_automatic_assignment_in_place` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `test_measurement_validation_and_refusals` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 5 |
 | `test_window_keys_and_session_limits_are_bounded` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 3 |
 | `_measure` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

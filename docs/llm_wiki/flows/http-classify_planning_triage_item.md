@@ -201,16 +201,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | classify_planning_triage_item | require_scope | 765 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 216 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 147 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 217 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 146 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
 | classify_planning_triage_item | classify_triage_item | 766 | `mcp_agent_tools.classify_triage_item(db, actor, triage_item_id, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | classify_triage_item | _triage_command_context | 3018 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 236 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 226 | `ValueError('Idempotency-Key is required')` |
-| validate_idempotency_key | value.strip | 230 | `value.strip(data not statically known)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 225 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | value.strip | 229 | `value.strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -220,10 +220,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 147 |
-| external_call | `actor_scopes` | `isinstance` | 150 |
-| external_call | `validate_idempotency_key` | `ValueError` | 226 |
-| unresolved_call | `validate_idempotency_key` | `value.strip` | 230 |
+| external_call | `actor_scopes` | `json.loads` | 146 |
+| external_call | `actor_scopes` | `isinstance` | 149 |
+| external_call | `validate_idempotency_key` | `ValueError` | 225 |
+| unresolved_call | `validate_idempotency_key` | `value.strip` | 229 |
 | step_limit | `classify_planning_triage_item` | `first 12 steps` | 0 |
 | truncated_flow | `classify_planning_triage_item` | `depth limit` | 0 |
 

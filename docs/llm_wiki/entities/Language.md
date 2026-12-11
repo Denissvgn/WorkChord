@@ -1,6 +1,6 @@
 # Language
 
-**Location:** `frontend/src/pages/destinationEmptyStates.test.tsx:250`
+**Location:** `frontend/src/pages/destinationEmptyStates.test.tsx:253`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [destinationEmptyStates.test](../modules/destinationEmptyStates.test.md)

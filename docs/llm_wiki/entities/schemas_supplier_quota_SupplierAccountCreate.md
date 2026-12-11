@@ -1,6 +1,6 @@
 # SupplierAccountCreate
 
-**Location:** `backend/app/schemas/supplier_quota.py:51`
+**Location:** `backend/app/schemas/supplier_quota.py:53`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -58,9 +58,10 @@ flowchart LR
     n5["_api_account (backend/tests/test_supplier_cost_limits.py)"]
     n6["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
     n7["_linked_api_account (backend/tests/test_supplier_quota.py)"]
-    n8["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
-    n9["test_planning_readers_see_percentages_only (backend/tests/test_supplier_quota.py)"]
-    n10["_api_account (backend/tests/test_supplier_run_charges.py)"]
+    n8["_subscription_account (backend/tests/test_supplier_quota.py)"]
+    n9["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
+    n10["test_planning_readers_see_percentages_only (backend/tests/test_supplier_quota.py)"]
+    n11["_api_account (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -71,6 +72,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
     click n3 "../modules/supplier_quota_service.md"
@@ -80,7 +82,8 @@ flowchart LR
     click n7 "../modules/test_supplier_quota.md"
     click n8 "../modules/test_supplier_quota.md"
     click n9 "../modules/test_supplier_quota.md"
-    click n10 "../modules/test_supplier_run_charges.md"
+    click n10 "../modules/test_supplier_quota.md"
+    click n11 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -105,6 +108,7 @@ flowchart LR
 | `_api_account` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
 | `test_an_agent_leaving_an_account_gives_its_allocation_back` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
 | `_linked_api_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
+| `_subscription_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `test_measurement_validation_and_refusals` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `test_planning_readers_see_percentages_only` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `_api_account` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

@@ -6826,3 +6826,29 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Infrastructure moved: 0
 - Infrastructure removed: 0
 - Unsupported infrastructure YAML: 10
+
+## 2026-12-11
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.3.0`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:b293cc229bc9645fca47cbe67dcde88f63691fa09ecef07eab34d83cfc83a822`
+- Pages created: 176
+- Pages updated: 954
+- Pages metadata-only: 17
+- Pages skipped (unchanged): 4019
+- Pages deprecated: 3
+- Semantic fields preserved: 311
+- Moved entities: none
+- Flow pages initialized: 29 (http=27, process=2)
+- Workflow pages created: 26
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 5
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 10
+- Generated surface pages retired: 3

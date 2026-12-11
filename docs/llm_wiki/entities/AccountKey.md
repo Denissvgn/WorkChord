@@ -1,6 +1,6 @@
 # AccountKey
 
-**Location:** `backend/app/schemas/supplier_quota.py:14`
+**Location:** `backend/app/schemas/supplier_quota.py:16`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

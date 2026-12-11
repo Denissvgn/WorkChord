@@ -147,17 +147,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_team_reconciliation | AgentPlanningCommandContext | 703 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| apply_agent_team_reconciliation | service.apply | 708 | `service.apply(actor, data, command=command)` |
-| apply_agent_team_reconciliation | _handle_agent_error | 710 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 487 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 489 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 491 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 493 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 493 | `str(exc)` |
-| _handle_agent_error | str | 495 | `str(exc)` |
-| _handle_agent_error | HTTPException | 496 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 497 | `isinstance(exc, AgentRoutingConflictError)` |
+| apply_agent_team_reconciliation | AgentPlanningCommandContext | 856 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| apply_agent_team_reconciliation | service.apply | 861 | `service.apply(actor, data, command=command)` |
+| apply_agent_team_reconciliation | _handle_agent_error | 863 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 646 | `str(exc)` |
+| _handle_agent_error | str | 648 | `str(exc)` |
+| _handle_agent_error | HTTPException | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 650 | `isinstance(exc, AgentRoutingConflictError)` |
 
 ### Boundary effects
 
@@ -167,13 +167,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 708 |
-| external_call | `_handle_agent_error` | `isinstance` | 487 |
-| external_call | `_handle_agent_error` | `isinstance` | 489 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 491 |
-| external_call | `_handle_agent_error` | `getattr` | 493 |
-| external_call | `_handle_agent_error` | `HTTPException` | 496 |
-| external_call | `_handle_agent_error` | `isinstance` | 497 |
+| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 861 |
+| external_call | `_handle_agent_error` | `isinstance` | 640 |
+| external_call | `_handle_agent_error` | `isinstance` | 642 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
+| external_call | `_handle_agent_error` | `getattr` | 646 |
+| external_call | `_handle_agent_error` | `HTTPException` | 649 |
+| external_call | `_handle_agent_error` | `isinstance` | 650 |
 | step_limit | `apply_agent_team_reconciliation` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -9,10 +9,11 @@
 1. `commands.lock_planning`
 2. `app_authority.require_project`
 3. `app_authority.require_project`
-4. `commands.lock_backlog_project`
-5. `app_authority.AuthorityError`
-6. `backlog_snapshot_service.BacklogSnapshotService`
-7. `commands.lock_iterations`
+4. `app_authority.require_project`
+5. `commands.lock_backlog_project`
+6. `app_authority.AuthorityError`
+7. `backlog_snapshot_service.BacklogSnapshotService`
+8. `commands.lock_iterations`
 
 ## Touches
 

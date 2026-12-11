@@ -1,6 +1,6 @@
 # TeamMemberProfileMergeRow
 
-**Location:** `backend/app/schemas/team.py:299`
+**Location:** `backend/app/schemas/team.py:350`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

@@ -1,6 +1,6 @@
 # AgentTeamSetupModel
 
-**Location:** `backend/app/schemas/agent_team_setup.py:199`
+**Location:** `backend/app/schemas/agent_team_setup.py:200`
 **Kind:** Class
 **Bases:** `StrictContractModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -38,15 +38,15 @@ flowchart LR
     n2["AgentTeamActionReceipt (backend/app/schemas/agent_team_setup.py)"]
     n3["AgentTeamApplyRequest (backend/app/schemas/agent_team_setup.py)"]
     n4["AgentTeamApplyResponse (backend/app/schemas/agent_team_setup.py)"]
-    n5["AgentTeamCurrentMember (backend/app/schemas/agent_team_setup.py)"]
-    n6["AgentTeamCurrentSnapshot (backend/app/schemas/agent_team_setup.py)"]
-    n7["AgentTeamDispatchAvailability (backend/app/schemas/agent_team_setup.py)"]
-    n8["AgentTeamManifestRequest (backend/app/schemas/agent_team_setup.py)"]
-    n9["AgentTeamMaster (backend/app/schemas/agent_team_setup.py)"]
-    n10["AgentTeamMemberSpec (backend/app/schemas/agent_team_setup.py)"]
-    n11["AgentTeamMemberStatus (backend/app/schemas/agent_team_setup.py)"]
-    n12["AgentTeamPlanAction (backend/app/schemas/agent_team_setup.py)"]
-    n13["AgentTeamPlanRequest (backend/app/schemas/agent_team_setup.py)"]
+    n5["AgentTeamArchiveCleanup (backend/app/schemas/agent_team_setup.py)"]
+    n6["AgentTeamConnectPlanRequest (backend/app/schemas/agent_team_setup.py)"]
+    n7["AgentTeamCurrentMember (backend/app/schemas/agent_team_setup.py)"]
+    n8["AgentTeamCurrentSnapshot (backend/app/schemas/agent_team_setup.py)"]
+    n9["AgentTeamDirectoryMember (backend/app/schemas/agent_team_setup.py)"]
+    n10["AgentTeamDispatchAvailability (backend/app/schemas/agent_team_setup.py)"]
+    n11["AgentTeamManifestRequest (backend/app/schemas/agent_team_setup.py)"]
+    n12["AgentTeamMaster (backend/app/schemas/agent_team_setup.py)"]
+    n13["AgentTeamMemberSpec (backend/app/schemas/agent_team_setup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -90,12 +90,12 @@ flowchart LR
 | Subclass | `AgentTeamActionReceipt` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamApplyRequest` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamApplyResponse` | [agent_team_setup](../modules/agent_team_setup.md) |
+| Subclass | `AgentTeamArchiveCleanup` | [agent_team_setup](../modules/agent_team_setup.md) |
+| Subclass | `AgentTeamConnectPlanRequest` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamCurrentMember` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamCurrentSnapshot` | [agent_team_setup](../modules/agent_team_setup.md) |
+| Subclass | `AgentTeamDirectoryMember` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamDispatchAvailability` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamManifestRequest` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamMaster` | [agent_team_setup](../modules/agent_team_setup.md) |
 | Subclass | `AgentTeamMemberSpec` | [agent_team_setup](../modules/agent_team_setup.md) |
-| Subclass | `AgentTeamMemberStatus` | [agent_team_setup](../modules/agent_team_setup.md) |
-| Subclass | `AgentTeamPlanAction` | [agent_team_setup](../modules/agent_team_setup.md) |
-| Subclass | `AgentTeamPlanRequest` | [agent_team_setup](../modules/agent_team_setup.md) |

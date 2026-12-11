@@ -13,6 +13,7 @@ A revision conflict exposes the current revision; taking the latest keeps the dr
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
@@ -39,6 +40,8 @@ A revision conflict exposes the current revision; taking the latest keeps the dr
 | `./AuditedChangeDialog` | `AuditedChangeDialog` | — | compiler-dependent |
 | `./ModelBindings` | `ModelBindings` | — | compiler-dependent |
 | `./ModelCatalog` | `ModelCatalog` | — | compiler-dependent |
+| `./ModelCleanupDialog` | `ModelCleanupDialog` | — | compiler-dependent |
+| `./ModelQuotaLinks` | `ModelQuotaLinks` | — | compiler-dependent |
 | `./auditedChange` | `AuditedChange`, `AuditedOperation` | Specifier | compiler-dependent |
 | `./auditedChange` | `catalogLiveAssignments` | — | compiler-dependent |
 | `./directoryModel` | `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `catalogModelName`, `reasoningTierLabel`, `rosterActorLabel` | — | compiler-dependent |
@@ -76,7 +79,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (29) |
+| Outbound | `frontend` (32) |
 
 ### External packages
 
@@ -84,20 +87,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 51 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 74 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 91 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 101 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 168 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 54 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 77 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 94 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 104 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 171 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `AgentModelAdministration` | <pre><code>&#40;&#123; onHeaderActionsChange &#125;&#58; &#123;&#10;    onHeaderActionsChange&#63;&#58; &#40;actions&#58; ModelHeaderActions &#124; null&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | — |
+| `AgentModelAdministration` | <pre><code>&#40;&#123; onHeaderActionsChange&#44; bindingId&#44; catalogKey &#125;&#58; &#123;&#10;    bindingId&#63;&#58; number&#59;&#10;    catalogKey&#63;&#58; string &#124; null&#59;&#10;    onHeaderActionsChange&#63;&#58; &#40;actions&#58; ModelHeaderActions &#124; null&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | — |

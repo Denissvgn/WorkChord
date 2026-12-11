@@ -186,7 +186,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1322 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
+| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1636 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
 | MaintenanceWindowService.acknowledge | MaintenanceWindowService._window | 432 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

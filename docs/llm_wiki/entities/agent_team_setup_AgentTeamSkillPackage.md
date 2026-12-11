@@ -1,6 +1,6 @@
 # AgentTeamSkillPackage
 
-**Location:** `backend/app/schemas/agent_team_setup.py:212`
+**Location:** `backend/app/schemas/agent_team_setup.py:213`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -28,12 +28,15 @@ Exact immutable role-package identity expected by one runtime.
 flowchart LR
     n0["AgentTeamSkillPackage (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
-    n2["backend/app/services/agent_team_setup_service.py"]
+    n2["AgentTeamRolePackage (backend/app/schemas/agent_team_setup.py)"]
+    n3["backend/app/services/agent_team_setup_service.py"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
-    click n2 "../modules/agent_team_setup_service.md"
+    click n2 "../modules/agent_team_setup.md"
+    click n3 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -47,6 +50,7 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `AgentTeamSetupModel` | [agent_team_setup](../modules/agent_team_setup.md) |
+| Subclass | `AgentTeamRolePackage` | [agent_team_setup](../modules/agent_team_setup.md) |
 
 ### References
 

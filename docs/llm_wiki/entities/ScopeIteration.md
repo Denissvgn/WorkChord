@@ -30,7 +30,7 @@ flowchart LR
     n0["ScopeIteration (frontend/src/features/scope/workScope.ts)"]
     n1["frontend/src/components/layout/CommandMenu.tsx"]
     n2["frontend/src/components/layout/ScopeBar.tsx"]
-    n3["PipelineView (frontend/src/components/tasks/PipelineView.tsx)"]
+    n3["usePipelineBoard (frontend/src/components/tasks/usePipelineBoard.ts)"]
     n4["iterationsInView (frontend/src/features/overview/overviewSignals.ts)"]
     n5["pipelineTasksInScope (frontend/src/features/overview/overviewSignals.ts)"]
     n6["frontend/src/features/scope/scopeStore.ts"]
@@ -53,7 +53,7 @@ flowchart LR
     click n0 "../modules/workScope.md"
     click n1 "../modules/CommandMenu.md"
     click n2 "../modules/ScopeBar.md"
-    click n3 "../modules/PipelineView.md"
+    click n3 "../modules/usePipelineBoard.md"
     click n4 "../modules/overviewSignals.md"
     click n5 "../modules/overviewSignals.md"
     click n6 "../modules/scopeStore.md"
@@ -76,7 +76,7 @@ flowchart LR
 |---|---|---|---:|
 | `CommandMenu` | import | [CommandMenu](../modules/CommandMenu.md) | — |
 | `ScopeBar` | import | [ScopeBar](../modules/ScopeBar.md) | — |
-| `PipelineView` | type_reference | [PipelineView](../modules/PipelineView.md) | — |
+| `usePipelineBoard` | type_reference | [usePipelineBoard](../modules/usePipelineBoard.md) | — |
 | `iterationsInView` | type_reference | [overviewSignals](../modules/overviewSignals.md) | — |
 | `pipelineTasksInScope` | type_reference | [overviewSignals](../modules/overviewSignals.md) | — |
 | `scopeStore` | import | [scopeStore](../modules/scopeStore.md) | — |

@@ -1,6 +1,6 @@
 # SupplierObservationCreate
 
-**Location:** `frontend/src/types/supplierQuota.ts:116`
+**Location:** `frontend/src/types/supplierQuota.ts:117`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)

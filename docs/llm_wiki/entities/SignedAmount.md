@@ -1,6 +1,6 @@
 # SignedAmount
 
-**Location:** `backend/app/schemas/supplier_quota.py:11`
+**Location:** `backend/app/schemas/supplier_quota.py:13`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

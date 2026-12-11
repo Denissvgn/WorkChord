@@ -1,6 +1,6 @@
 # StatusTone
 
-**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:115`
+**Location:** `frontend/src/components/team/AgentManifestWorkflow.tsx:120`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md)

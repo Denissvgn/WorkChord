@@ -94,9 +94,9 @@ sequenceDiagram
     p0-->>p30: scheduler_service.schedule_iteration(iteration_id, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 383 interactions; 353 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 388 interactions; 358 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 204 (203 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 207 (206 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,9 +108,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 14 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 13 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
-| `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 14 |
+| `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 92 groups; 84 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 94 groups; 86 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 88; effect analysis evaluated: 59, partial: 0, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 90; effect analysis evaluated: 60, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 59 source steps with known totals: observed: 290, emitted: 290, omitted: 0. Unavailable totals are excluded.
+Collector observations for 60 source steps with known totals: observed: 294, emitted: 294, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

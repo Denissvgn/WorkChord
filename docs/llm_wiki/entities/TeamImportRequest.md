@@ -1,6 +1,6 @@
 # TeamImportRequest
 
-**Location:** `backend/app/schemas/team.py:477`
+**Location:** `backend/app/schemas/team.py:528`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
@@ -11,9 +11,9 @@ Request for importing team members from text.
 
 ## Attributes
 
-| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
-|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `text` | `str` | `text` | Yes | No | — | — | — | — |
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `text` | `str` | *required* | — |
 
 ## Methods
 

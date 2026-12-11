@@ -101,9 +101,9 @@ sequenceDiagram
     p1-->>p30: self.db.info.get (backend/app/services/task….record_closed_acceptance)('authority')
 ```
 
-> Call sequence diagram shows 30 of 387 interactions; 357 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 388 interactions; 358 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 114 (113 omitted); unresolved 1 of 157 (156 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 114 (113 omitted); unresolved 1 of 158 (157 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

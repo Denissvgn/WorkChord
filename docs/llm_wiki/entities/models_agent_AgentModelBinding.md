@@ -1,6 +1,6 @@
 # AgentModelBinding
 
-**Location:** `backend/app/models/agent.py:238`
+**Location:** `backend/app/models/agent.py:270`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -13,6 +13,7 @@ Versioned runtime capability binding owned by one exact actor.
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
+| `archived_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `id` | `Mapped[int]` | `mapped_column(Integer, primary_key=True, autoincrement=True)` | — |
 | `actor_id` | `Mapped[int]` | `mapped_column(Integer, ForeignKey('agent_actors.id', ondelete='CASCADE'), nullable=False)` | — |
 | `model_catalog_id` | `Mapped[int]` | `mapped_column(Integer, ForeignKey('agent_model_catalog_entries.id', ondelete='RESTRICT'), nullable=False)` | — |
@@ -43,17 +44,17 @@ flowchart LR
     n0["AgentModelBinding (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["backend/app/services/agent_dispatchability.py"]
-    n4["AgentModelCatalogService._binding (backend/app/services/agent_model_catalog_service.py)"]
-    n5["AgentModelCatalogService._catalog_bindings (backend/app/services/agent_model_catalog_service.py)"]
-    n6["AgentModelCatalogService._locked_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n7["AgentModelCatalogService._with_binding_capacity (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n10["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n11["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n12["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
-    n13["AgentModelCatalogService.update_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n3["backend/app/services/agent_deletion.py"]
+    n4["backend/app/services/agent_dispatchability.py"]
+    n5["AgentModelCatalogService._binding (backend/app/services/agent_model_catalog_service.py)"]
+    n6["AgentModelCatalogService._catalog_bindings (backend/app/services/agent_model_catalog_service.py)"]
+    n7["AgentModelCatalogService._locked_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n8["AgentModelCatalogService._with_binding_capacity (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n11["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n12["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n13["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -70,8 +71,8 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_dispatchability.md"
-    click n4 "../modules/agent_model_catalog_service.md"
+    click n3 "../modules/agent_deletion.md"
+    click n4 "../modules/agent_dispatchability.md"
     click n5 "../modules/agent_model_catalog_service.md"
     click n6 "../modules/agent_model_catalog_service.md"
     click n7 "../modules/agent_model_catalog_service.md"
@@ -87,7 +88,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_agent](../modules/models_agent.md) | 2 | `actor`, `actor_id`, `assignments`, `created_at`, `data_policy_tags`, `enabled`, `id`, `is_default`, `model_catalog`, `model_catalog_id`, `revision`, `runs` |
+| [models_agent](../modules/models_agent.md) | 2 | `actor`, `actor_id`, `archived_at`, `assignments`, `created_at`, `data_policy_tags`, `enabled`, `id`, `is_default`, `model_catalog`, `model_catalog_id`, `revision` |
 
 ### Structure
 
@@ -100,6 +101,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_deletion` | import | [agent_deletion](../modules/agent_deletion.md) | — |
 | `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentModelCatalogService._binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._catalog_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
@@ -110,6 +112,5 @@ flowchart LR
 | `AgentModelCatalogService.disable_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.get_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.list_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
-| `AgentModelCatalogService.update_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 
-> References: showing 12 of 72 logical references; 60 omitted by the 12-row generated summary limit.
+> References: showing 12 of 81 logical references; 69 omitted by the 12-row generated summary limit.

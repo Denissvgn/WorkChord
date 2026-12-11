@@ -31,7 +31,7 @@ Service for team member operations.
 | `_refuse_person_kind_with_linked_agent` | *(async)* `(profile_id: int) -> None` | — | Refuse making a profile a person's while an agent actor, enabled or not, is linked to it. |
 | `update_profile` | *(async)* `(profile_id: int, data: TeamMemberProfileUpdate, *, commit: bool = True) -> TeamMemberProfile \| None` | `@schedule_input_command('profile')` | Update profile metadata, optionally deferring the commit. |
 | `bind_profile_seed_key` | *(async)* `(profile_id: int, data: TeamMemberProfileSeedKeyBind, *, commit: bool = True) -> TeamMemberProfile \| None` | `@atomic_command` | Bind a seed key once to an existing unkeyed profile, in place. |
-| `delete_profile` | *(async)* `(profile_id: int) -> bool` | `@schedule_input_command('profile')` | Delete a reusable profile and detach linked team members. |
+| `delete_profile` | *(async)* `(profile_id: int, *, expected_revisions: dict[int, int] \| None = None) -> bool` | `@schedule_input_command('profile')` | Delete a reusable profile and detach linked team members. |
 | `add_profile_skill` | *(async)* `(profile_id: int, data: TeamMemberProfileSkillCreate) -> TeamMemberProfileSkill \| None` | `@schedule_input_command('profile')` | Add a skill or weakness to a profile. |
 | `update_profile_skill` | *(async)* `(profile_id: int, skill_id: int, data: TeamMemberProfileSkillUpdate) -> TeamMemberProfileSkill \| None` | `@schedule_input_command('profile')` | Update a profile skill or weakness. |
 | `delete_profile_skill` | *(async)* `(profile_id: int, skill_id: int) -> bool` | `@schedule_input_command('profile')` | Delete one profile skill or weakness. |
@@ -120,4 +120,4 @@ flowchart LR
 | `add_vacation` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `bind_team_member_profile_seed_key` | type_reference | [routers_team](../modules/routers_team.md) | — |
 
-> References: showing 12 of 83 logical references; 71 omitted by the 12-row generated summary limit.
+> References: showing 12 of 85 logical references; 73 omitted by the 12-row generated summary limit.

@@ -62,5 +62,5 @@ flowchart LR
 | `_admin_read_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_agent_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_authenticate_agent_key` | call | [mcp_server](../modules/mcp_server.md) | 3 |
-| `MCPAgentKeyMiddleware.__call__` | call | [mcp_server](../modules/mcp_server.md) | 2 |
+| `MCPAgentKeyMiddleware.__call__` | call | [mcp_server](../modules/mcp_server.md) | 3 |
 | `test_a_refusal_unrelated_to_reading_keeps_its_envelope` | call | [test_agent_project_access_notice](../modules/test_agent_project_access_notice.md) | 1 |

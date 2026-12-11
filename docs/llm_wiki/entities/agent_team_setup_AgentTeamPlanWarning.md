@@ -1,6 +1,6 @@
 # AgentTeamPlanWarning
 
-**Location:** `backend/app/schemas/agent_team_setup.py:649`
+**Location:** `backend/app/schemas/agent_team_setup.py:658`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -38,14 +38,17 @@ flowchart LR
     n0["AgentTeamPlanWarning (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
-    n3["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
+    n3["AgentTeamSetupService._plan_connection (backend/app/services/agent_team_setup_service.py)"]
+    n4["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup_service.md"
     click n3 "../modules/agent_team_setup_service.md"
+    click n4 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -66,4 +69,5 @@ flowchart LR
 |---|---|---|---:|
 | `AgentTeamSetupService._extra_scope_plan_items` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._plan_connection` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService.plan` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |

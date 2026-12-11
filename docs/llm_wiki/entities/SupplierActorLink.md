@@ -1,6 +1,6 @@
 # SupplierActorLink
 
-**Location:** `backend/app/schemas/supplier_quota.py:148`
+**Location:** `backend/app/schemas/supplier_quota.py:150`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -20,6 +20,7 @@ _Auto-generated from `SupplierActorLink` in `backend/app/schemas/supplier_quota.
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `expected_revision` | `Optional[int]` | `expected_revision` | No | Yes | `None` | ge=1 | — | — |
+| `expected_account_id` | `Optional[int]` | `expected_account_id` | No | Yes | `None` | gt=0 | — | Require the actor's current account to match. An explicit null requires an unassigned actor. |
 | `reason` | `Optional[Reason]` | `reason` | No | Yes | `None` | — | — | — |
 
 ## Methods
@@ -40,7 +41,10 @@ flowchart LR
     n6["_api_account (backend/tests/test_supplier_cost_limits.py)"]
     n7["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
     n8["_linked_api_account (backend/tests/test_supplier_quota.py)"]
-    n9["_api_account (backend/tests/test_supplier_run_charges.py)"]
+    n9["_subscription_account (backend/tests/test_supplier_quota.py)"]
+    n10["_api_account (backend/tests/test_supplier_run_charges.py)"]
+    n11["test_moving_a_subscription_agent_keeps_running_estimates_on_the_original_account (backend/tests/test_supplier_run_charges.py)"]
+    n12["test_same_provider_api_accounts_keep_their_run_charges_after_a_move (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -50,6 +54,9 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
     click n3 "../modules/supplier_accounts.md"
@@ -58,14 +65,17 @@ flowchart LR
     click n6 "../modules/test_supplier_cost_limits.md"
     click n7 "../modules/test_supplier_cost_limits.md"
     click n8 "../modules/test_supplier_quota.md"
-    click n9 "../modules/test_supplier_run_charges.md"
+    click n9 "../modules/test_supplier_quota.md"
+    click n10 "../modules/test_supplier_run_charges.md"
+    click n11 "../modules/test_supplier_run_charges.md"
+    click n12 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `expected_revision`, `reason` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `expected_account_id`, `expected_revision`, `reason` |
 
 ### Structure
 
@@ -85,4 +95,7 @@ flowchart LR
 | `_api_account` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
 | `test_an_agent_leaving_an_account_gives_its_allocation_back` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 2 |
 | `_linked_api_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
+| `_subscription_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `_api_account` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
+| `test_moving_a_subscription_agent_keeps_running_estimates_on_the_original_account` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |
+| `test_same_provider_api_accounts_keep_their_run_charges_after_a_move` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

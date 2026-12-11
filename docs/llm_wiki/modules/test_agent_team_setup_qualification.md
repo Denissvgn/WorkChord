@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (27) |
+| Inbound | `backend` (28) |
 | Outbound | `backend` (18) |
 
 ### External packages
@@ -71,13 +71,13 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 45 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReadyTopology](../entities/ReadyTopology.md) | 334 | — | — |
+| [ReadyTopology](../entities/ReadyTopology.md) | 341 | — | — |
 
 ## Functions
 

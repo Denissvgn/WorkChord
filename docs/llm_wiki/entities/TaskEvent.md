@@ -1,6 +1,6 @@
 # TaskEvent
 
-**Location:** `backend/app/models/agent.py:1125`
+**Location:** `backend/app/models/agent.py:1162`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -43,11 +43,11 @@ flowchart LR
     n4["backend/app/models/task.py"]
     n5["backend/app/models/task_acceptance.py"]
     n6["backend/app/services/accepted_prerequisites.py"]
-    n7["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService._mutation_audit_event (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentService._task_event_from_idempotency (backend/app/services/agent_service.py)"]
-    n10["AgentService._task_event_matches (backend/app/services/agent_service.py)"]
-    n11["AgentService.append_task_event (backend/app/services/agent_service.py)"]
+    n7["agent_deletion (backend/app/services/agent_deletion.py)"]
+    n8["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService._mutation_audit_event (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentService._task_event_from_idempotency (backend/app/services/agent_service.py)"]
+    n11["AgentService._task_event_matches (backend/app/services/agent_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,9 +66,9 @@ flowchart LR
     click n4 "../modules/models_task.md"
     click n5 "../modules/task_acceptance.md"
     click n6 "../modules/accepted_prerequisites.md"
-    click n7 "../modules/agent_model_catalog_service.md"
+    click n7 "../modules/agent_deletion.md"
     click n8 "../modules/agent_model_catalog_service.md"
-    click n9 "../modules/agent_service.md"
+    click n9 "../modules/agent_model_catalog_service.md"
     click n10 "../modules/agent_service.md"
     click n11 "../modules/agent_service.md"
 ```
@@ -94,12 +94,12 @@ flowchart LR
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `accepted_prerequisites` | import | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
+| `agent_deletion` | call | [agent_deletion](../modules/agent_deletion.md) | 2 |
 | `AgentModelCatalogService._invalidation_events` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `AgentModelCatalogService._invalidation_events` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._mutation_audit_event` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `AgentModelCatalogService._mutation_audit_event` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentService._task_event_from_idempotency` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService._task_event_matches` | type_reference | [agent_service](../modules/agent_service.md) | — |
-| `AgentService.append_task_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 100 logical references; 88 omitted by the 12-row generated summary limit.
+> References: showing 12 of 107 logical references; 95 omitted by the 12-row generated summary limit.

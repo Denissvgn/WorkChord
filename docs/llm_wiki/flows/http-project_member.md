@@ -164,32 +164,32 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| project_member | authority.allows | 512 | `authority.allows(project_id, 'manage')` |
-| project_member | AuthorityError | 513 | `AuthorityError(data not statically known)` |
-| project_member | require_identity_writes | 514 | `require_identity_writes(data not statically known)` |
+| project_member | authority.allows | 520 | `authority.allows(project_id, 'manage')` |
+| project_member | AuthorityError | 521 | `AuthorityError(data not statically known)` |
+| project_member | require_identity_writes | 522 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| project_member | AuthorityError | 516 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
-| project_member | internal_authority | 518 | `internal_authority(db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| project_member | db.get | 519 | `db.get(Principal, principal_id)` |
+| project_member | AuthorityError | 524 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
+| project_member | internal_authority | 526 | `internal_authority(db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
+| project_member | db.get | 527 | `db.get(Principal, principal_id)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `project_member` | 530 |
-| mutation | `db.add` | `project_member` | 531 |
+| mutation | `db.add` | `project_member` | 538 |
+| mutation | `db.add` | `project_member` | 539 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `project_member` | `authority.allows` | 512 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
-| unresolved_call | `project_member` | `db.get` | 519 |
+| unresolved_call | `project_member` | `authority.allows` | 520 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
+| unresolved_call | `project_member` | `db.get` | 527 |
 | step_limit | `project_member` | `first 12 steps` | 0 |
 
 ## Behavior

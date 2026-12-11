@@ -2,7 +2,7 @@
 
 **Entry point:** `me` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 17 more
+**Modules touched:** [admin_elevation](../modules/admin_elevation.md), [admin_key_usage](../modules/admin_key_usage.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), and 18 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,7 @@
 - [identity_service](../modules/identity_service.md)
 - [language_service](../modules/language_service.md)
 - [models_identity](../modules/models_identity.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [routers_identity](../modules/routers_identity.md)
 - [security](../modules/security.md)
@@ -61,9 +62,9 @@ sequenceDiagram
     participant p23 as decode_command_reason
     participant p24 as RuntimeSettingsService.resolve
     participant p25 as next_step_for
-    participant p26 as _printable
-    participant p27 as require_identity_writes
-    participant p28 as admin_key_use_due
+    participant p26 as authenticate_pm_harness
+    participant p27 as _printable
+    participant p28 as require_identity_writes
     participant p29 as bool
     participant p30 as db.get (backend/app/routers/identity.py:me)
     p0->>p1: resolve_http_identity
@@ -91,16 +92,16 @@ sequenceDiagram
     p1->>p23: decode_command_reason
     p11->>p24: RuntimeSettingsService.resolve
     p10->>p25: next_step_for
-    p23->>p26: _printable
-    p15->>p27: require_identity_writes
-    p17->>p28: admin_key_use_due
+    p14->>p26: authenticate_pm_harness
+    p23->>p27: _printable
+    p15->>p28: require_identity_writes
     p0-->>p29: bool(...)
     p0-->>p30: db.get (backend/app/routers/identity.py:me)(UserSession, authority.session_id)
 ```
 
-> Call sequence diagram shows 30 of 289 interactions; 259 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 324 interactions; 294 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 52 (51 omitted); unresolved 1 of 102 (101 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 121 (120 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,12 +110,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/config.py:get_settings` | 3 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/services/identity_service.py](../modules/identity_service.md) | internal | 3 |
-| `backend/app/http_authority.py:resolve_http_identity` | 2 | - | unresolved | 30 |
-| `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/authority.py](../modules/app_authority.md) | internal | 19 |
-| `backend/app/authority.py:internal_authority` | 9 | - | unresolved | 1 |
-| `backend/app/services/agent_service.py:AgentService.authenticate` | 11 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
-| `backend/app/services/agent_service.py:hash_api_key` | 12 | - | unresolved | 2 |
-> Omission summary shows 8 of 111 groups; 103 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/http_authority.py:resolve_http_identity` | 2 | - | unresolved | 32 |
+| `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/services/pm_harness_service.py](../modules/pm_harness_service.md) | internal | 1 |
+| `backend/app/services/pm_harness_service.py:is_pm_harness_credential` | 11 | - | unresolved | 1 |
+| `backend/app/http_authority.py:resolve_http_identity` | 2 | [backend/app/security.py](../modules/security.md) | internal | 2 |
+| `backend/app/security.py:same_secret` | 13 | - | external | 1 |
+> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -127,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 136; effect analysis evaluated: 84, partial: 2, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 148; effect analysis evaluated: 94, partial: 2, unavailable: 52. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 344, emitted: 339, omitted: 5. Unavailable totals are excluded.
+Collector observations for 96 source steps with known totals: observed: 385, emitted: 380, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -138,17 +139,17 @@ Collector observations for 86 source steps with known totals: observed: 344, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `me` | `available` | `partial` | `available` | `23` | `19` | `4` |
-| `resolve_http_identity` | `available` | `partial` | `available` | `18` | `17` | `1` |
+| `resolve_http_identity` | `available` | `partial` | `available` | `19` | `18` | `1` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `internal_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AgentService.authenticate` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
-| `hash_api_key` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `authorization.partition` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `scheme.lower` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `is_pm_harness_credential` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `value.startswith` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -160,10 +161,10 @@ flowchart LR
     s6["6. request.headers.get (backend/app/http_authority.py:resolve_http_identity)"]
     s7["7. request.headers.get (backend/app/http_authority.py:resolve_http_identity)"]
     s8["8. request.headers.get (backend/app/http_authority.py:resolve_http_identity)"]
-    s9["9. internal_authority"]
-    s10["10. db.info.get"]
-    s11["11. AgentService.authenticate"]
-    s12["12. hash_api_key"]
+    s9["9. authorization.partition"]
+    s10["10. scheme.lower"]
+    s11["11. is_pm_harness_credential"]
+    s12["12. value.startswith"]
     s1 -->|"resolve_http_identity(request, db)"| s2
     s2 -->|"get_settings(data not statically known)"| s3
     s3 -->|"Settings(data not statically known)"| s4
@@ -171,10 +172,10 @@ flowchart LR
     s2 -. "request.headers.get (backend/app/http_authority.py:resolve_http_identity)('X-Agent-API-Key')" .-> s6
     s2 -. "request.headers.get (backend/app/http_authority.py:resolve_http_identity)('X-Admin-API-Key')" .-> s7
     s2 -. "request.headers.get (backend/app/http_authority.py:resolve_http_identity)('Authorization')" .-> s8
-    s2 -->|"internal_authority(db)"| s9
-    s9 -. "db.info.get('authority_internal', False)" .-> s10
-    s2 -->|"AgentService.authenticate(agent_key, touch=False)"| s11
-    s11 -->|"hash_api_key(api_key)"| s12
+    s2 -. "authorization.partition(' ')" .-> s9
+    s2 -. "scheme.lower(data not statically known)" .-> s10
+    s2 -->|"is_pm_harness_credential(bearer)"| s11
+    s11 -. "value.startswith((...))" .-> s12
     b0["mutation result.update"]
     s1 -. "mutation result.update" .-> b0
     b1["mutation contexts.append"]
@@ -196,9 +197,7 @@ flowchart LR
     click s3 "../modules/config.md"
     click s4 "../modules/config.md"
     click s5 "../modules/identity_service.md"
-    click s9 "../modules/app_authority.md"
-    click s11 "../modules/agent_service.md"
-    click s12 "../modules/agent_service.md"
+    click s11 "../modules/pm_harness_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -215,55 +214,57 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `me` | `request: Request`, `response: Response`, `db: Database` | `AuthorityError`, `SERVER_FEATURES`, `UserSession`, `Principal`, `UserSession`, `NO_PROJECT_MEMBERSHIP` | `response.headers[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]`, `result[...]` | `result` |
-| `resolve_http_identity` | `request`, `db` | `WorkspaceAuthorityState`, `Principal`, `WorkspaceAuthorityState`, `Principal`, `Principal`, `MalformedCommandReason` | - | `authority` |
+| `resolve_http_identity` | `request`, `db` | `WorkspaceAuthorityState`, `Principal`, `WorkspaceAuthorityState`, `Principal`, `Principal`, `MalformedCommandReason` | `db.info[...]` | `authority` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `IdentityService` | - | - | - | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |
 | `request.headers.get (backend/app/http_authority.py:resolve_http_identity)` | - | - | - | - |
-| `internal_authority` | `db` | - | `db.info[...]`, `db.info[...]` | - |
-| `db.info.get` | - | - | - | - |
-| `AgentService.authenticate` | `api_key: str`, `touch: bool` | `AgentActor`, `AgentActor`, `self.db` | `actor.last_seen_at` | `actor` |
-| `hash_api_key` | `api_key: str` | - | - | `...` |
+| `authorization.partition` | - | - | - | - |
+| `scheme.lower` | - | - | - | - |
+| `is_pm_harness_credential` | `value: str` | `INSTALLATION_PREFIX`, `SESSION_PREFIX` | - | `value.startswith(...)` |
+| `value.startswith` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | me | resolve_http_identity | 169 | `resolve_http_identity(request, db)` |
-| resolve_http_identity | get_settings | 295 | `get_settings(data not statically known)` |
+| resolve_http_identity | get_settings | 308 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| resolve_http_identity | IdentityService | 297 | `IdentityService(db)` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 298 | `request.headers.get('X-Agent-API-Key')` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 299 | `request.headers.get('X-Admin-API-Key')` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 300 | `request.headers.get('Authorization')` |
-| resolve_http_identity | internal_authority | 301 | `internal_authority(db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
-| resolve_http_identity | AgentService.authenticate | 304 | `AgentService(db).authenticate(agent_key, touch=False)` |
-| AgentService.authenticate | hash_api_key | 249 | `hash_api_key(api_key)` |
+| resolve_http_identity | IdentityService | 310 | `IdentityService(db)` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 311 | `request.headers.get('X-Agent-API-Key')` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 312 | `request.headers.get('X-Admin-API-Key')` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 313 | `request.headers.get('Authorization')` |
+| resolve_http_identity | authorization.partition | 316 | `authorization.partition(' ')` |
+| resolve_http_identity | scheme.lower | 317 | `scheme.lower(data not statically known)` |
+| resolve_http_identity | is_pm_harness_credential | 317 | `is_pm_harness_credential(bearer)` |
+| is_pm_harness_credential | value.startswith | 37 | `value.startswith((...))` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | mutation | `result.update` | `me` | 202 |
-| mutation | `contexts.append` | `resolve_http_identity` | 315 |
-| mutation | `contexts.append` | `resolve_http_identity` | 317 |
-| mutation | `contexts.append` | `resolve_http_identity` | 329 |
-| mutation | `tokens.append` | `resolve_http_identity` | 341 |
-| mutation | `tokens.append` | `resolve_http_identity` | 350 |
-| mutation | `contexts.append` | `resolve_http_identity` | 360 |
-| mutation | `contexts.append` | `resolve_http_identity` | 365 |
+| mutation | `contexts.append` | `resolve_http_identity` | 335 |
+| mutation | `contexts.append` | `resolve_http_identity` | 337 |
+| mutation | `contexts.append` | `resolve_http_identity` | 350 |
+| mutation | `tokens.append` | `resolve_http_identity` | 362 |
+| mutation | `tokens.append` | `resolve_http_identity` | 371 |
+| mutation | `contexts.append` | `resolve_http_identity` | 381 |
+| mutation | `contexts.append` | `resolve_http_identity` | 386 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 298 |
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 299 |
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 300 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 311 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 312 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 313 |
+| unresolved_call | `resolve_http_identity` | `authorization.partition` | 316 |
+| unresolved_call | `resolve_http_identity` | `scheme.lower` | 317 |
+| unresolved_call | `is_pm_harness_credential` | `value.startswith` | 37 |
 | step_limit | `me` | `first 12 steps` | 0 |
 | truncated_flow | `me` | `depth limit` | 0 |
 

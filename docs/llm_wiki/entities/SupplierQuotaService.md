@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:217`
+**Location:** `backend/app/services/supplier_quota_service.py:212`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -39,9 +39,8 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 | `get_account` | *(async)* `(account_id: int, *, access: str = FULL) -> dict[str, Any]` | — | — |
 | `ledger` | *(async)* `(account_id: int, *, access: str = FULL, before_id: Optional[int] = None, limit: int = 50) -> dict[str, Any]` | — | — |
 | `resolve` | *(async)* `(*, actor_id: Optional[int] = None, catalog_key: Optional[str] = None) -> dict[str, Any]` | — | Which single account an actor or a catalog model draws on, or why there is none. |
-| `_origin` | *(async)* `(actor: AgentActor, harness: Optional[str]) -> tuple[Optional[str], Optional[str], Optional[str]]` | — | (provider, harness, reason): where an automatically created account comes from. |
-| `_auto_account` | *(async)* `(actor: AgentActor, provider: str, harness: str) -> tuple[SupplierAccount, bool]` | — | — |
-| `record_measurement` | *(async)* `(actor: AgentActor, data: SupplierQuotaMeasurement) -> dict[str, Any]` | `@atomic_command` | Record what the agent's harness shows; create and link its subscription account on first use. |
+| `_unassigned_measurement_reason` | *(async)* `(actor: AgentActor, harness: Optional[str]) -> str` | — | Explain why an unassigned agent cannot update a quota window. |
+| `record_measurement` | *(async)* `(actor: AgentActor, data: SupplierQuotaMeasurement) -> dict[str, Any]` | `@atomic_command` | Record what the authenticated agent's harness shows against its saved account. |
 | `_apply_measured_window` | *(async)* `(account: SupplierAccount, measured, observed_at: datetime, actor_id: int) -> Optional[SupplierQuotaLedgerEntry]` | — | Set the window from the measurement; return its observation entry when it set the state. |
 | `_check_revision` | `(account: SupplierAccount, expected: Optional[int]) -> None` | — | — |
 | `_key_free` | *(async)* `(key: str, account_id: Optional[int] = None) -> None` | — | — |
@@ -53,7 +52,7 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 | `record_correction` | *(async)* `(account_id: int, data: SupplierCorrectionCreate) -> dict[str, Any]` | `@atomic_command` | — |
 | `_actor` | *(async)* `(actor_id: int, *, fresh: bool = False) -> AgentActor` | — | — |
 | `link_actor` | *(async)* `(account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]` | `@atomic_command` | — |
-| `unlink_actor` | *(async)* `(account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]` | `@atomic_command` | Unlink the actor and keep it day-based: its later measurements never link it again. |
+| `unlink_actor` | *(async)* `(account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]` | `@atomic_command` | Record that this agent was deliberately unlinked. |
 | `_drop_allocations` | *(async)* `(account: SupplierAccount, actor_ids, reason: Optional[str], cause: str) -> None` | — | An agent leaving an account gives its cost allocation back to the account's total. |
 | `merge_accounts` | *(async)* `(account_id: int, data: SupplierAccountMerge) -> dict[str, Any]` | `@atomic_command` | Move every actor of the source account to this one and disable the source. |
 
@@ -106,7 +105,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_quota_service](../modules/supplier_quota_service.md) | 39 | — |
+| [supplier_quota_service](../modules/supplier_quota_service.md) | 38 | — |
 
 ### References
 
@@ -125,4 +124,4 @@ flowchart LR
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `resolve_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

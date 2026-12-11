@@ -147,17 +147,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| revoke_owned_session | require_identity_writes | 651 | `require_identity_writes(data not statically known)` |
+| revoke_owned_session | require_identity_writes | 659 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| revoke_owned_session | _local_observers | 655 | `_local_observers(authority)` |
-| _local_observers | get_settings | 630 | `get_settings(data not statically known)` |
-| revoke_owned_session | UserSession.principal_id.is_ | 656 | `UserSession.principal_id.is_(None)` |
-| revoke_owned_session | AuthorityError | 658 | `AuthorityError('session_not_found', 'Session not found.', 404)` |
-| revoke_owned_session | internal_authority | 659 | `internal_authority(db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| revoke_owned_session | _local_observers | 663 | `_local_observers(authority)` |
+| _local_observers | get_settings | 638 | `get_settings(data not statically known)` |
+| revoke_owned_session | UserSession.principal_id.is_ | 664 | `UserSession.principal_id.is_(None)` |
+| revoke_owned_session | AuthorityError | 666 | `AuthorityError('session_not_found', 'Session not found.', 404)` |
+| revoke_owned_session | internal_authority | 667 | `internal_authority(db)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -167,8 +167,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `revoke_owned_session` | `UserSession.principal_id.is_` | 656 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `revoke_owned_session` | `UserSession.principal_id.is_` | 664 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | step_limit | `revoke_owned_session` | `first 12 steps` | 0 |
 
 ## Behavior

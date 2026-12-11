@@ -2,7 +2,7 @@
 
 **Entry point:** `get_agent_capabilities` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 10 more
+**Modules touched:** [agent_contract](../modules/agent_contract.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 13 more
 
 **Complete modules touched:**
 
@@ -14,9 +14,12 @@
 - [app_authority](../modules/app_authority.md)
 - [app_project_access](../modules/app_project_access.md)
 - [config](../modules/config.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [schemas_pm](../modules/schemas_pm.md)
 - [services_network_access](../modules/services_network_access.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [time](../modules/time.md)
@@ -49,14 +52,14 @@ sequenceDiagram
     participant p18 as AgentRoutingTopologyReadiness.unavailable
     participant p19 as AgentRoutingTopologyReadiness.ready
     participant p20 as AgentRoutingTopologyReadiness.not_ready
-    participant p21 as AgentTeamSetupService._status_for_topology
-    participant p22 as _iso_or_none
-    participant p23 as _member_contract_outdated
-    participant p24 as AgentTeamSetupService._handoff
-    participant p25 as preset_scopes_missing
-    participant p26 as unconfirmed_privileged_scopes
-    participant p27 as stored_privileged_confirmations
-    participant p28 as AgentTeamSetupService._runtime_identity_status
+    participant p21 as project_ownership
+    participant p22 as AgentTeamSetupService._status_for_topology
+    participant p23 as _iso_or_none
+    participant p24 as _member_contract_outdated
+    participant p25 as AgentTeamSetupService._handoff
+    participant p26 as preset_scopes_missing
+    participant p27 as unconfirmed_privileged_scopes
+    participant p28 as stored_privileged_confirmations
     participant p29 as getattr
     participant p30 as (…).status
     p0->>p1: AgentRoutingRolloutService.status
@@ -79,35 +82,35 @@ sequenceDiagram
     p12->>p18: AgentRoutingTopologyReadiness.unavailable
     p16->>p19: AgentRoutingTopologyReadiness.ready
     p16->>p20: AgentRoutingTopologyReadiness.not_ready
-    p14->>p21: AgentTeamSetupService._status_for_topology
-    p14->>p22: _iso_or_none
-    p21->>p23: _member_contract_outdated
-    p21->>p24: AgentTeamSetupService._handoff
-    p21->>p25: preset_scopes_missing
-    p21->>p26: unconfirmed_privileged_scopes
-    p21->>p27: stored_privileged_confirmations
-    p21->>p28: AgentTeamSetupService._runtime_identity_status
+    p14->>p21: project_ownership
+    p14->>p22: AgentTeamSetupService._status_for_topology
+    p14->>p23: _iso_or_none
+    p22->>p24: _member_contract_outdated
+    p22->>p25: AgentTeamSetupService._handoff
+    p22->>p26: preset_scopes_missing
+    p22->>p27: unconfirmed_privileged_scopes
+    p22->>p28: stored_privileged_confirmations
     p0-->>p29: getattr(service, 'db', None)
     p0-->>p30: (…).status
 ```
 
-> Call sequence diagram shows 30 of 283 interactions; 253 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 317 interactions; 287 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 111 (110 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 123 (122 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/agent_routing_rollout.py:AgentRoutingRolloutService.status` | 2 | [backend/app/services/agent_routing_rollout.py](../modules/agent_routing_rollout.md) | internal | 4 |
-| `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService.membership_boundary` | 10 | - | unresolved | 4 |
-| `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService.membership_boundary` | 10 | - | external | 9 |
+| `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService.membership_boundary` | 10 | - | unresolved | 6 |
+| `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService.membership_boundary` | 10 | - | external | 10 |
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService.membership_boundary` | 10 | [backend/app/services/agent_team_setup_service.py](../modules/agent_team_setup_service.md) | internal | 3 |
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._topology` | 16 | - | unresolved | 16 |
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._topology` | 16 | - | external | 5 |
-| `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._status_for_topology` | 38 | [backend/app/schemas/agent_team_setup.py](../modules/agent_team_setup.md) | internal | 12 |
-| `backend/app/schemas/agent_team_setup.py:load_stored_agent_team_master` | 39 | - | unresolved | 1 |
-> Omission summary shows 8 of 64 groups; 56 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/pm_ownership_service.py:project_ownership` | 38 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 39 | - | unresolved | 1 |
+> Omission summary shows 8 of 75 groups; 67 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -120,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 95; effect analysis evaluated: 66, partial: 1, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 108; effect analysis evaluated: 75, partial: 1, unavailable: 32. Counts include steps omitted from the displayed trace.
 
-Collector observations for 67 source steps with known totals: observed: 307, emitted: 293, omitted: 14. Unavailable totals are excluded.
+Collector observations for 76 source steps with known totals: observed: 353, emitted: 338, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -137,9 +140,9 @@ Collector observations for 67 source steps with known totals: observed: 307, emi
 | `AgentRoutingRolloutStatus` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AgentRoutingRolloutStatus` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AgentRoutingRolloutService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `AgentTeamSetupService.routing_readiness` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `AgentTeamSetupService.routing_readiness` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `AgentTeamSetupService.readiness_gate` | `available` | `evaluated` | `available` | `15` | `15` | `0` |
-| `AgentTeamSetupService.membership_boundary` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `AgentTeamSetupService.membership_boundary` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `self.db.execute (backend/app/services/agen…rvice.membership_boundary)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).join(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
@@ -164,8 +167,8 @@ flowchart LR
     s2 -->|"AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=configured, feature_advertised=True, blocker_codes=(...), topology_readiness=readiness)"| s6
     s1 -->|"AgentRoutingRolloutService(data not statically known)"| s7
     s1 -->|"AgentTeamSetupService.routing_readiness(actor)"| s8
-    s8 -->|"AgentTeamSetupService.readiness_gate(actor, observed_boundaries=observed_boundaries)"| s9
-    s9 -->|"AgentTeamSetupService.membership_boundary(principal.id)"| s10
+    s8 -->|"AgentTeamSetupService.readiness_gate(actor, project_id=project_id, observed_boundaries=observed_boundaries)"| s9
+    s9 -->|"AgentTeamSetupService.membership_boundary(principal.id, project_id=project_id)"| s10
     s10 -. "self.db.execute (backend/app/services/agen…rvice.membership_boundary)(...)" .-> s11
     s10 -. "select(…).join(…).where(..., ...)" .-> s12
     b0["mutation features.extend"]
@@ -198,9 +201,9 @@ flowchart LR
 | `AgentRoutingRolloutStatus` | - | - | - | - |
 | `AgentRoutingRolloutStatus` | - | - | - | - |
 | `AgentRoutingRolloutService` | - | - | - | - |
-| `AgentTeamSetupService.routing_readiness` | `actor: AgentActor`, `observed_boundaries: dict[int, AgentTeamMembershipBoundary \| None] \| None` | - | - | `readiness` |
+| `AgentTeamSetupService.routing_readiness` | `actor: AgentActor`, `project_id: int \| None`, `observed_boundaries: dict[int, AgentTeamMembershipBoundary \| None] \| None` | - | - | `readiness` |
 | `AgentTeamSetupService.readiness_gate` | `principal: AgentActor`, `verifier_actor_id: int \| None`, `project_id: int \| None`, `action: str`, `observed_boundaries: dict[int, AgentTeamMembershipBoundary \| None] \| None` | `CALLER_PRESENCE_BLOCKERS`, `AgentTeamMemberLifecycle` | `observed_boundaries[...]` | `(...)`, `(...)`, `(...)`, `(...)`, `(...)`, `(...)`, `(...)` |
-| `AgentTeamSetupService.membership_boundary` | `actor_id: int` | `AgentTeamTopologyMember`, `AgentTeamTopology` | - | `None`, `None`, `AgentTeamMembershipBoundary(...)` |
+| `AgentTeamSetupService.membership_boundary` | `actor_id: int`, `project_id: int \| None` | `AgentTeamTopologyMember`, `AgentTeamTopology`, `self.db` | - | `None`, `None`, `AgentTeamMembershipBoundary(...)` |
 | `self.db.execute (backend/app/services/agen…rvice.membership_boundary)` | - | - | - | - |
 | `select(…).join(…).where` | - | - | - | - |
 
@@ -208,31 +211,31 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_capabilities | AgentRoutingRolloutService.status | 577 | `AgentRoutingRolloutService().status(data not statically known)` |
+| get_agent_capabilities | AgentRoutingRolloutService.status | 730 | `AgentRoutingRolloutService().status(data not statically known)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutMode | 253 | `AgentRoutingRolloutMode(self.settings.model_aware_routing_mode)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 258 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 266 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 273 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=configured, feature_advertised=True, blocker_codes=(...), topology_readiness=readiness)` |
-| get_agent_capabilities | AgentRoutingRolloutService | 577 | `AgentRoutingRolloutService(data not statically known)` |
-| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 579 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
-| AgentTeamSetupService.routing_readiness | AgentTeamSetupService.readiness_gate | 5296 | `self.readiness_gate(actor, observed_boundaries=observed_boundaries)` |
-| AgentTeamSetupService.readiness_gate | AgentTeamSetupService.membership_boundary | 5236 | `self.membership_boundary(principal.id)` |
-| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 5102 | `self.db.execute(...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 5103 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
+| get_agent_capabilities | AgentRoutingRolloutService | 730 | `AgentRoutingRolloutService(data not statically known)` |
+| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 732 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
+| AgentTeamSetupService.routing_readiness | AgentTeamSetupService.readiness_gate | 6353 | `self.readiness_gate(actor, project_id=project_id, observed_boundaries=observed_boundaries)` |
+| AgentTeamSetupService.readiness_gate | AgentTeamSetupService.membership_boundary | 6292 | `self.membership_boundary(principal.id, project_id=project_id)` |
+| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 6146 | `self.db.execute(...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 6147 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `features.extend` | `get_agent_capabilities` | 595 |
-| mutation | `features.append` | `get_agent_capabilities` | 612 |
+| mutation | `features.extend` | `get_agent_capabilities` | 748 |
+| mutation | `features.append` | `get_agent_capabilities` | 765 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 5102 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 5103 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 6146 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 6147 |
 | step_limit | `get_agent_capabilities` | `first 12 steps` | 0 |
 | truncated_flow | `get_agent_capabilities` | `depth limit` | 0 |
 

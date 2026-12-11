@@ -45,10 +45,10 @@ sequenceDiagram
     participant p22 as context.update
     participant p23 as db.info.get (backend/app/routers/llm.py:_record_authoring_call)
     participant p24 as db.get (backend/app/routers/llm.py:_task_ai_context_pack)
-    participant p25 as authority.allows
+    participant p25 as authority.allows_project_role
     participant p26 as db.add (backend/app/routers/llm.py:_record_authoring_call)
-    participant p27 as db.execute
-    participant p28 as select(…).where (backend/app/routers/llm.py:_task_ai_context_pack)
+    participant p27 as authority.pm_ownership.require
+    participant p28 as db.execute
     p0->>p1: require_project
     p0->>p2: _record_authoring_call
     p0->>p3: _task_ai_context_pack
@@ -73,30 +73,30 @@ sequenceDiagram
     p3-->>p22: context.update({...})
     p2-->>p23: db.info.get (backend/app/routers/llm.py:_record_authoring_call)('authority')
     p3-->>p24: db.get (backend/app/routers/llm.py:_task_ai_context_pack)(Project, project_id)
-    p1-->>p25: authority.allows(project_id, action)
+    p1-->>p25: authority.allows_project_role(project_id, action)
     p3-->>p24: db.get (backend/app/routers/llm.py:_task_ai_context_pack)(ProjectMilestone, milestone_id)
     p3-->>p24: db.get (backend/app/routers/llm.py:_task_ai_context_pack)(WorkTemplate, data.template_id)
     p2-->>p26: db.add (backend/app/routers/llm.py:_record_authoring_call)(CommandAudit(...))
-    p3-->>p27: db.execute(...)
-    p3-->>p28: select(…).where (backend/app/routers/llm.py:_task_ai_context_pack)(Task.id.in_(...))
+    p1-->>p27: authority.pm_ownership.require(authority.actor_id, project_id)
+    p3-->>p28: db.execute(...)
 ```
 
-> Call sequence diagram shows 30 of 56 interactions; 26 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 57 interactions; 27 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 6 (5 omitted); unresolved 15 of 31 (16 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 6 (5 omitted); unresolved 15 of 32 (17 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/authority.py:require_project` | 5 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/routers/llm.py:_task_ai_context_pack` | 12 | - | external | 1 |
-| `backend/app/routers/llm.py:_task_ai_context_pack` | 12 | - | unresolved | 3 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | unresolved | 10 |
-| `backend/app/services/identity_service.py:acting_principal_id` | 27 | - | external | 4 |
-| `backend/app/services/identity_service.py:local_work_profile` | 30 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 31 | - | unresolved | 1 |
-| `backend/app/services/identity_service.py:local_work_profile` | 30 | - | unresolved | 1 |
+| `backend/app/routers/llm.py:_task_ai_context_pack` | 13 | - | unresolved | 4 |
+| `backend/app/routers/llm.py:_task_ai_context_pack` | 13 | - | external | 1 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 28 | - | unresolved | 10 |
+| `backend/app/services/identity_service.py:acting_principal_id` | 28 | - | external | 4 |
+| `backend/app/services/identity_service.py:local_work_profile` | 31 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 32 | - | unresolved | 1 |
+| `backend/app/services/identity_service.py:local_work_profile` | 31 | - | unresolved | 1 |
 > Omission summary shows 8 of 11 groups; 3 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -126,9 +126,9 @@ Collector observations for 13 source steps with known totals: observed: 58, emit
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `authority.allows_project_role` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `_task_ai_context_pack` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
+| `authority.pm_ownership.require` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -141,9 +141,9 @@ flowchart LR
     s7["7. get_settings"]
     s8["8. Settings"]
     s9["9. AuthorityError"]
-    s10["10. authority.allows"]
+    s10["10. authority.allows_project_role"]
     s11["11. AuthorityError"]
-    s12["12. _task_ai_context_pack"]
+    s12["12. authority.pm_ownership.require"]
     s1 -. "data.title.strip(data not statically known)" .-> s2
     s1 -. "(…).strip(…)" .-> s3
     s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title or description is required')" .-> s4
@@ -152,20 +152,15 @@ flowchart LR
     s5 -->|"get_settings(data not statically known)"| s7
     s7 -->|"Settings(data not statically known)"| s8
     s5 -->|"AuthorityError('authentication_required', 'Sign in to continue.', 401)"| s9
-    s5 -. "authority.allows(project_id, action)" .-> s10
+    s5 -. "authority.allows_project_role(project_id, action)" .-> s10
     s5 -->|"AuthorityError(data not statically known)"| s11
-    s1 -->|"_task_ai_context_pack(db, data)"| s12
-    b0["mutation context.update"]
-    s12 -. "mutation context.update" .-> b0
+    s5 -. "authority.pm_ownership.require(authority.actor_id, project_id)" .-> s12
     click s1 "../modules/routers_llm.md"
     click s5 "../modules/app_authority.md"
     click s7 "../modules/config.md"
     click s8 "../modules/config.md"
     click s9 "../modules/app_authority.md"
     click s11 "../modules/app_authority.md"
-    click s12 "../modules/routers_llm.md"
-    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
-    class b0 boundary
 ```
 
 ### Step data
@@ -181,9 +176,9 @@ flowchart LR
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `authority.allows` | - | - | - | - |
+| `authority.allows_project_role` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
-| `_task_ai_context_pack` | `db: AsyncSession`, `data: TaskAISuggestRequest`, `task: Task \| None` | `Project`, `ProjectMilestone`, `WorkTemplate` | `context[...]`, `context[...]`, `context[...]`, `context[...]` | `context` |
+| `authority.pm_ownership.require` | - | - | - | - |
 
 ### Call data
 
@@ -193,19 +188,17 @@ flowchart LR
 | suggest_task_draft | (…).strip | 209 | `data.title.strip(data not statically known)` |
 | suggest_task_draft | HTTPException | 210 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Task title or description is required')` |
 | suggest_task_draft | require_project | 215 | `require_project(db, data.project_id, 'edit')` |
-| require_project | db.info.get (backend/app/authority.py:require_project) | 124 | `db.info.get('authority')` |
-| require_project | get_settings | 126 | `get_settings(data not statically known)` |
+| require_project | db.info.get (backend/app/authority.py:require_project) | 134 | `db.info.get('authority')` |
+| require_project | get_settings | 136 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 128 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 129 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 130 | `AuthorityError(data not statically known)` |
-| suggest_task_draft | _task_ai_context_pack | 216 | `_task_ai_context_pack(db, data)` |
+| require_project | AuthorityError | 138 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows_project_role | 139 | `authority.allows_project_role(project_id, action)` |
+| require_project | AuthorityError | 140 | `AuthorityError(data not statically known)` |
+| require_project | authority.pm_ownership.require | 142 | `authority.pm_ownership.require(authority.actor_id, project_id)` |
 
 ### Boundary effects
 
-| Kind | Target | Step | Line |
-|---|---|---|---:|
-| mutation | `context.update` | `_task_ai_context_pack` | 94 |
+*No boundary-effect observations were captured in this static trace.*
 
 ### Static analysis gaps
 
@@ -214,8 +207,9 @@ flowchart LR
 | unresolved_call | `suggest_task_draft` | `data.title.strip` | 209 |
 | unresolved_call | `suggest_task_draft` | `(data.description or '').strip` | 209 |
 | external_call | `suggest_task_draft` | `HTTPException` | 210 |
-| unresolved_call | `require_project` | `db.info.get` | 124 |
-| unresolved_call | `require_project` | `authority.allows` | 129 |
+| unresolved_call | `require_project` | `db.info.get` | 134 |
+| unresolved_call | `require_project` | `authority.allows_project_role` | 139 |
+| unresolved_call | `require_project` | `authority.pm_ownership.require` | 142 |
 | step_limit | `suggest_task_draft` | `first 12 steps` | 0 |
 
 ## Behavior

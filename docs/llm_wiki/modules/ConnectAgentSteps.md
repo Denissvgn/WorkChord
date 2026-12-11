@@ -13,12 +13,14 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue`, `MemberConnection` | Specifier | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `hasPendingPM`, `newAgentIdentityNamespace`, `recoveryMembers`, `roleTemplate`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
+| `../../features/agentTeamSetup/teamQueries` | `TEAM_TARGETS_KEY`, `teamStartingPointsKey`, `teamStatusKey` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/agent` | `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole`, `ModelEffort` | Declaration | erased |
+| `../../types/agent` | `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole`, `ModelEffort` | Declaration | erased |
+| `../../utils/apiError` | `normalizeApiError` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../../utils/modelRouting` | `createAgentCommandMetadata` | — | compiler-dependent |
 | `../admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
@@ -30,10 +32,15 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | `../settings/sharedUnlock` | `SharedUnlockContext` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
+| `./AgentWaitingRemovalDialog` | `AgentWaitingRemovalDialog` | — | compiler-dependent |
+| `./ConnectSupplierAccount` | `ConnectSupplierAccount` | — | compiler-dependent |
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
+| `./PMProjectOwnership` | `PMProjectOwnership` | — | compiler-dependent |
+| `./ProfileSetupKey` | `ProfileSetupKey` | — | compiler-dependent |
+| `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./directoryModel` | `actorIdentityLabel`, `catalogModelName`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `reasoningTierLabel` | — | compiler-dependent |
-| `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
+| `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `axios` | `axios` | — | compiler-dependent |
 | `react` | `useEffect`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -43,7 +50,8 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | Signal | Values |
 |--------|--------|
 | Exports | `ConnectActorSelection`, `ConnectAgentSteps`, `ConnectOrigin` |
-| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED`, `DELIVERY_WARNING_CODE` |
+| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED`, `DELIVERY_WARNING_CODE`, `PACKAGE_ISSUES` |
+| Module calls | `PACKAGE_ISSUES = Map` |
 
 ## Local dependency map
 
@@ -65,8 +73,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
-| Outbound | `frontend` (20) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (27) |
 
 ### External packages
 
@@ -74,19 +82,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 30 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 39 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 71 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 77 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 96 | `ConnectActorSelection` | — |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 37 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 56 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 88 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 94 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `ConnectAgentSteps` | `({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection)` | — | — |
+| `ConnectAgentSteps` | <pre><code>&#40;&#123;&#10;    showTitle &#61; true&#44; origin&#44; selectedActor&#44; onSelectActor&#44; profileId&#44; topologyKey&#44; teamName&#44; newTeamName&#44;&#10;    onCreated&#44; onDraftChange&#44; onTeamRemoved&#44;&#10;&#125;&#58; ConnectAgentStepsProps&#41;</code></pre> | — | — |

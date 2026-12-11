@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:247`
+**Location:** `backend/app/services/agent_work_service.py:250`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -18,19 +18,20 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession, *, rollout_service: AgentRoutingRolloutService \| None = None)` | — | — |
-| `_resolve_rollout` | *(async)* `(actor: AgentActor, *, observed_boundaries: dict \| None = None) -> AgentRoutingRolloutService` | — | — |
-| `_resolve_rework_mode` | *(async)* `(worker, *, observed_boundaries = None)` | — | Evaluate handback policy from the worker's topology for each caller. |
+| `_resolve_rollout` | *(async)* `(actor: AgentActor, *, observed_boundaries: dict \| None = None, project_id: int \| None = None) -> AgentRoutingRolloutService` | — | — |
+| `_resolve_rework_mode` | *(async)* `(worker, *, project_id = None, observed_boundaries = None)` | — | Evaluate handback policy from the worker's topology for each caller. |
 | `_require_enforced_rollout` | `(rollout_service: AgentRoutingRolloutService)` | `@staticmethod` | Require effective enforcement and return its bounded status. |
 | `_require_enforced_routing` | `()` | — | Preserve the explicit/static rollout guard for compatibility. |
 | `_verification_rollout` | *(async)* `(actor: AgentActor, verifier_actor_id: int, project_id: int \| None) -> tuple[AgentRoutingRolloutService, dict]` | — | Rollout for verification work, judged by the verifier's presence (not cached) with refusal detail. |
 | `_require_enforced_routing_for_actor` | *(async)* `(actor: AgentActor, *, verifier_actor_id: int \| None = None, project_id: int \| None = None)` | — | Require enforcement using the actor's authoritative topology. |
 | `_require_supervised_rollout` | `(rollout_service: AgentRoutingRolloutService)` | `@staticmethod` | Permit legacy/supervised dispatch only while enforcement is inactive. |
 | `_require_supervised_routing` | `()` | — | Preserve the explicit/static rollout guard for compatibility. |
-| `_require_supervised_routing_for_actor` | *(async)* `(actor: AgentActor)` | — | Require supervised mode using the actor's authoritative topology. |
-| `_require_team_dispatch_member` | *(async)* `(principal: AgentActor, target_actor_id: int) -> AgentTeamMembershipBoundary \| None` | — | — |
-| `_team_boundary` | *(async)* `(principal: AgentActor) -> AgentTeamMembershipBoundary \| None` | — | Return the caller's team boundary without requiring any member to be ready. |
+| `_require_supervised_routing_for_actor` | *(async)* `(actor: AgentActor, *, project_id: int \| None = None)` | — | Require supervised mode using the actor's authoritative topology. |
+| `_require_team_dispatch_member` | *(async)* `(principal: AgentActor, target_actor_id: int, *, project_id: int \| None = None) -> AgentTeamMembershipBoundary \| None` | — | — |
+| `_team_boundary` | *(async)* `(principal: AgentActor, *, project_id: int \| None = None) -> AgentTeamMembershipBoundary \| None` | — | Return the caller's team boundary without requiring any member to be ready. |
+| `_pm_decision` | `(principal: AgentActor, project_id: int \| None) -> dict \| None` | — | — |
 | `_require_dispatch_owners` | `(boundary: AgentTeamMembershipBoundary \| None, actor_ids: Iterable[int]) -> None` | `@staticmethod` | Require every work owner to belong to the caller's team, ready or not. |
-| `_advance_dispatch_queue` | `(principal: AgentActor, actor: AgentActor, boundary: AgentTeamMembershipBoundary \| None, *, scope: str = 'assignments:write') -> None` | — | Advance a locked team queue on behalf of its controller. |
+| `_advance_dispatch_queue` | `(principal: AgentActor, actor: AgentActor, boundary: AgentTeamMembershipBoundary \| None, *, scope: str = 'assignments:write', project_id: int \| None = None) -> None` | — | Advance a locked team queue on behalf of its controller. |
 | `_audited_command_request` | `(data: Any, *, idempotency_key: str, rationale: str, correlation_id: str, exclude_unset: bool = False) -> tuple[AgentPlanningCommandContext, dict[str, Any]]` | `@staticmethod` | Validate PM audit metadata and bind it into the exact request hash. |
 | `_require_any_scope` | `(actor: AgentActor, *scopes: str) -> None` | `@staticmethod` | — |
 | `actor_response` | `(actor: AgentActor) -> AgentActorResponse` | `@staticmethod` | — |
@@ -43,7 +44,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_supervised_recovery` | `(assignment: AgentTaskAssignment) -> bool` | `@classmethod` | — |
 | `_supervised_rework_ids` | *(async)* `(task_id, task_assignments) -> set[int]` | — | Find server-issued legacy handbacks and runs with strict handback provenance. |
 | `_legacy_rework_issued` | `(assignment)` | `@classmethod` | — |
-| `_shadow_recovery_refusal` | `(principal, boundary, target, task_assignments, reviewer_ids, supervised_reworks)` | `@classmethod` | Name the first condition that keeps a shadow recovery from being supervised. |
+| `_shadow_recovery_refusal` | `(principal, boundary, target, task_assignments, reviewer_ids, supervised_reworks, *, project_id)` | `@classmethod` | Name the first condition that keeps a shadow recovery from being supervised. |
 | `_show_rework` | `(assignment_view, actor_id, evidence)` | `@staticmethod` | Project the effective handback without rewriting the issued assignment. |
 | `_execution_assignment_view` | `(assignment, run, **binding_options)` | `@classmethod` | — |
 | `_supervised_handoff` | *(async)* `(task, assignment, worker, mode, cache, *, lock = False)` | — | Decide whether pending lineage may begin as supervised legacy work. |
@@ -52,7 +53,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_routing_lineage_snapshot` | `(*, task: Task, source_assignments: Iterable[AgentTaskAssignment], transition: str, provisional_actor_id: int, reason: str, evidence: Any = None) -> dict[str, Any]` | `@classmethod` | Build bounded pending-selection evidence without copying opaque payloads. |
 | `run_response` | `(run: AgentRun, harness_sessions: list[tuple[str, str]] \| None = None) -> AgentRunResponse` | `@staticmethod` | A run; ``harness_sessions`` are its declared sessions, when the caller read them. |
 | `_profile_roster_response` | `(profile: TeamMemberProfile) -> AgentActorRosterProfile` | `@staticmethod` | — |
-| `list_actor_roster` | *(async)* `(actor: AgentActor, *, include_disabled: bool = False) -> list[AgentActorRosterItem]` | — | Return bounded exact-actor/profile/binding evidence without key material. |
+| `list_actor_roster` | *(async)* `(actor: AgentActor, *, include_disabled: bool = False, directory_only: bool = False) -> list[AgentActorRosterItem]` | — | Return bounded exact-actor/profile/binding evidence without key material. |
 | `_assignment_count` | *(async)* `(actor_id: int, state: str) -> int` | — | — |
 | `_assignment_lock_hint` | *(async)* `(assignment_id: int) -> Optional[tuple[int, int]]` | — | Read immutable lock-routing keys before taking canonical row locks. |
 | `_lock_task` | *(async)* `(task_id: int) -> Optional[Task]` | — | Lock a task first and then load its complete response relationships. |
@@ -103,17 +104,17 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_held_task_ids` | *(async)* `(actor_id: int) -> set[int]` | — | Tasks on which an actor holds a live assignment, a running run or a claim. |
 | `held_work` | *(async)* `(actor_id: int) -> dict[str, list[int]]` | — | List the live assignments, running runs and claims an actor still holds. |
 | `_lock_actor_holdings` | *(async)* `(actor_id: int) -> tuple[AgentActor, dict[int, Task]]` | — | Lock every task an actor holds work on, then the actor, in the canonical order. |
-| `_release_actor_holdings` | *(async)* `(principal: AgentActor, actor: AgentActor, tasks: dict[int, Task], boundary: AgentTeamMembershipBoundary \| None, *, reason: str, release_healthy: bool) -> AgentActorDrainResponse` | — | Cancel an actor's live assignments, end its runs and clear its claims on locked tasks. |
+| `_release_actor_holdings` | *(async)* `(principal: AgentActor, actor: AgentActor, tasks: dict[int, Task], boundary: AgentTeamMembershipBoundary \| None, *, reason: str, release_healthy: bool, preserve_other_work: bool = False) -> AgentActorDrainResponse` | — | Cancel an actor's live assignments, end its runs and clear its claims on locked tasks. |
 | `_record_drain` | *(async)* `(principal: AgentActor, result: AgentActorDrainResponse, *, reason: str, rationale: str \| None, correlation_id: str \| None, idempotency_key: str \| None, disabled: bool) -> None` | — | Record one audit event for the whole drain. |
 | `drain_actor` | *(async)* `(principal: AgentActor, actor_id: int, data: AgentActorDrain, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentActorDrainResponse` | `@atomic_command` | Take every queued assignment, stale run and stale claim away from one team actor. |
-| `update_actor` | *(async)* `(principal: AgentActor, actor_id: int, data: AgentActorUpdate, *, drain_held_work: bool = False, reason: str = 'The actor was disabled') -> AgentActorResponse` | `@atomic_command` | Apply an administrative actor update in one transaction, never leaving a disabled actor holding work. |
+| `update_actor` | *(async)* `(principal: AgentActor, actor_id: int, data: AgentActorUpdate, *, drain_held_work: bool = False, preserve_other_work: bool = False, reason: str = 'The actor was disabled', expected_queue_revision: int \| None = None) -> AgentActorResponse` | `@atomic_command` | Apply an administrative actor update in one transaction, never leaving a disabled actor holding work. |
 | `create_project_update` | *(async)* `(actor: AgentActor, project_id: int, data: AgentProjectUpdateCreate, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentProjectUpdateResponse` | `@atomic_command` | Append one evidence-backed project update with agent attribution. |
 | `report_discovery` | *(async)* `(actor: AgentActor, data: AgentDiscoveryTriageCreate, *, idempotency_key: str) -> AgentDiscoveryTriageResponse` | `@atomic_command` | Create one claim-bound discovery Triage item without expanding scope. |
 | `_definition_blockers` | `(task: Task) -> list[str]` | — | — |
 | `_working_today` | *(async)* `(task: Task, now: datetime) -> date` | — | Today in the task's project time zone, as the schedule counts days. |
 | `_follow_actual_dates` | *(async)* `(task: Task, *, started: bool) -> None` | — | Recalculate planned work around a task that just started or was submitted. |
 | `_started_blockers` | *(async)* `(task: Task, assignment: AgentTaskAssignment) -> list[str]` | — | Blockers that remain for an accepted assignment whose run already began. |
-| `_start_blockers` | *(async)* `(task: Task, assignment: Optional[AgentTaskAssignment], now: datetime, *, assignment_view: AgentTaskAssignmentResponse \| None = None, rework_read: ReworkReadCache \| None = None) -> list[str]` | — | — |
+| `_start_blockers` | *(async)* `(task: Task, assignment: Optional[AgentTaskAssignment], now: datetime, *, assignment_view: AgentTaskAssignmentResponse \| None = None, rework_read: ReworkReadCache \| None = None, effective_deferred: bool \| None = None) -> list[str]` | — | — |
 | `_work_item` | *(async)* `(assignment: AgentTaskAssignment, position: int, now: datetime, *, running: Optional[Iterable[AgentRun]] = None, rework_read: ReworkReadCache \| None = None) -> AgentWorkItem` | — | — |
 | `_current_recovery_codes` | *(async)* `(actor: AgentActor, accepted: list[AgentTaskAssignment], running: list[AgentRun], now: datetime) -> list[str]` | — | — |
 | `_validate_fence` | `(task: Task, actor: AgentActor, claim_id: str, claim_generation: int) -> None` | `@staticmethod` | — |
@@ -187,7 +188,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 120 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 121 | — |
 
 ### References
 
@@ -206,4 +207,4 @@ flowchart LR
 | `get_my_reviews` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 104 logical references; 92 omitted by the 12-row generated summary limit.
+> References: showing 12 of 110 logical references; 98 omitted by the 12-row generated summary limit.

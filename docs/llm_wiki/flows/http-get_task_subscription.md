@@ -73,20 +73,20 @@ sequenceDiagram
     p5-->>p20: select(…).where(...)
 ```
 
-> Call sequence diagram shows 30 of 46 interactions; 16 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 47 interactions; 17 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 14 (3 omitted); unresolved 8 of 17 (9 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 14 (3 omitted); unresolved 8 of 18 (10 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 20 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 26 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 26 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 26 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 20 | - | unresolved | 6 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 20 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 37 | - | unresolved | 1 |
+| `backend/app/authority.py:internal_authority` | 38 | - | unresolved | 1 |
 | `backend/app/services/discussion_service.py:DiscussionService.task` | 20 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

@@ -40,7 +40,7 @@ Supplier limits: API cost totals and per-agent allocations, reservations at run 
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_maintenance_window` | `_begin_work`, `_store` |
 | `tests.test_schedule_follows_actual_dates` | `NOW`, `_begin_next`, `_client`, `_seed`, `_submit` |
-| `tests.test_supplier_quota` | `NOW`, `RESETS`, `_measurement`, `_store` |
+| `tests.test_supplier_quota` | `NOW`, `RESETS`, `_measurement`, `_subscription_account`, `_store` |
 
 ## Local dependency map
 

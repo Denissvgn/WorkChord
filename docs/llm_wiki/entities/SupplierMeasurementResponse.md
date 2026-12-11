@@ -1,6 +1,6 @@
 # SupplierMeasurementResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:310`
+**Location:** `backend/app/schemas/supplier_quota.py:317`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -16,6 +16,7 @@ _Auto-generated from `SupplierMeasurementResponse` in `backend/app/schemas/suppl
 | `actor_id` | `int` | `actor_id` | Yes | No | — | — | — | — |
 | `quota_recorded` | `bool` | `quota_recorded` | Yes | No | — | — | — | — |
 | `reason` | `Optional[str]` | `reason` | Yes | Yes | — | — | — | — |
+| `next_step` | `Optional[RefusalNextStep]` | `next_step` | No | Yes | `None` | — | — | — |
 | `account_created` | `bool` | `account_created` | Yes | No | — | — | — | — |
 | `account` | `Optional[SupplierAccountResponse]` | `account` | Yes | Yes | — | — | — | — |
 | `session_limited_until` | `Optional[datetime]` | `session_limited_until` | Yes | Yes | — | — | — | — |
@@ -45,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account`, `account_created`, `actor_id`, `quota_recorded`, `reason`, `session_limited_until` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account`, `account_created`, `actor_id`, `next_step`, `quota_recorded`, `reason`, `session_limited_until` |
 
 ### Structure
 

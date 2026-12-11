@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_member_capacity | service.calculate_capacity | 425 | `service.calculate_capacity(member_id)` |
-| get_member_capacity | HTTPException | 427 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_member_capacity | service.calculate_capacity | 527 | `service.calculate_capacity(member_id)` |
+| get_member_capacity | HTTPException | 529 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_member_capacity` | `service.calculate_capacity` | 425 |
-| external_call | `get_member_capacity` | `HTTPException` | 427 |
+| unresolved_call | `get_member_capacity` | `service.calculate_capacity` | 527 |
+| external_call | `get_member_capacity` | `HTTPException` | 529 |
 
 ## Behavior
 

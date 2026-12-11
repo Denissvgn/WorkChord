@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_reconcile_run_provenance` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), and 18 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,8 @@
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [not_found](../modules/not_found.md)
+- [pm_harness_service](../modules/pm_harness_service.md)
+- [pm_ownership_service](../modules/pm_ownership_service.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -46,23 +48,23 @@ sequenceDiagram
     participant p9 as _authenticate_agent_key
     participant p10 as _require_scope_requirement
     participant p11 as IdentityService.actor_context
-    participant p12 as with_next_step
-    participant p13 as require_scope
-    participant p14 as AgentService.authenticate
-    participant p15 as require_quota_report_scope
-    participant p16 as require_identity_writes
-    participant p17 as process_reactivation_checks
-    participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as check_pending_prerequisites
-    participant p20 as DiscussionService.enqueue
-    participant p21 as actor_has_scope
-    participant p22 as quota_report_scope_refusal
-    participant p23 as ReactivationService.evaluate_waiting
-    participant p24 as _refuse_open_prerequisites
-    participant p25 as AgentService._runtime_instance_refused
-    participant p26 as commit_or_flush
-    participant p27 as DeliveryDependencyService.validate_cycles
-    participant p28 as DiscussionService.recipient_authorized
+    participant p12 as begin_pm_command
+    participant p13 as observe_pm_harness
+    participant p14 as with_next_step
+    participant p15 as require_scope
+    participant p16 as lock_planning
+    participant p17 as AgentService.authenticate
+    participant p18 as require_quota_report_scope
+    participant p19 as lock_pm_team
+    participant p20 as require_identity_writes
+    participant p21 as process_reactivation_checks
+    participant p22 as DeliveryDependencyService.reconcile
+    participant p23 as check_pending_prerequisites
+    participant p24 as DiscussionService.enqueue
+    participant p25 as PMHarnessService.require_writer
+    participant p26 as project_ownership
+    participant p27 as actor_has_scope
+    participant p28 as authenticate_pm_harness
     participant p29 as ToolError
     participant p30 as reconcile_execution_request
     p0->>p1: _tool_call
@@ -76,30 +78,30 @@ sequenceDiagram
     p3->>p9: _authenticate_agent_key
     p3->>p10: _require_scope_requirement
     p3->>p11: IdentityService.actor_context
-    p7->>p12: with_next_step
-    p10->>p13: require_scope
-    p9->>p14: AgentService.authenticate
-    p10->>p15: require_quota_report_scope
-    p11->>p16: require_identity_writes
-    p8->>p17: process_reactivation_checks
-    p8->>p18: DeliveryDependencyService.reconcile
-    p8->>p19: check_pending_prerequisites
-    p8->>p20: DiscussionService.enqueue
-    p13->>p21: actor_has_scope
-    p15->>p22: quota_report_scope_refusal
-    p17->>p23: ReactivationService.evaluate_waiting
-    p19->>p24: _refuse_open_prerequisites
-    p14->>p25: AgentService._runtime_instance_refused
-    p14->>p26: commit_or_flush
-    p18->>p27: DeliveryDependencyService.validate_cycles
-    p20->>p28: DiscussionService.recipient_authorized
+    p3->>p12: begin_pm_command
+    p3->>p13: observe_pm_harness
+    p7->>p14: with_next_step
+    p10->>p15: require_scope
+    p12->>p16: lock_planning
+    p9->>p17: AgentService.authenticate
+    p10->>p18: require_quota_report_scope
+    p12->>p19: lock_pm_team
+    p11->>p20: require_identity_writes
+    p8->>p21: process_reactivation_checks
+    p8->>p22: DeliveryDependencyService.reconcile
+    p8->>p23: check_pending_prerequisites
+    p8->>p24: DiscussionService.enqueue
+    p12->>p25: PMHarnessService.require_writer
+    p12->>p26: project_ownership
+    p15->>p27: actor_has_scope
+    p17->>p28: authenticate_pm_harness
     p1-->>p29: ToolError(_structured_tool_error(...))
     p0-->>p30: reconcile_execution_request(…)
 ```
 
-> Call sequence diagram shows 30 of 327 interactions; 297 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 454 interactions; 424 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 145 (144 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 203 (202 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,11 +111,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 4 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 101 groups; 93 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 151 groups; 143 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 97; effect analysis evaluated: 67, partial: 2, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 148; effect analysis evaluated: 103, partial: 2, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 69 source steps with known totals: observed: 311, emitted: 293, omitted: 18. Unavailable totals are excluded.
+Collector observations for 105 source steps with known totals: observed: 454, emitted: 436, omitted: 18. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,8 +205,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_reconcile_run_provenance | _tool_call | 787 | `_tool_call('admin:write', ..., preview=...)` |
-| _tool_call | enforce_mcp_access | 440 | `enforce_mcp_access(required_scope)` |
+| agent_reconcile_run_provenance | _tool_call | 799 | `_tool_call('admin:write', ..., preview=...)` |
+| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

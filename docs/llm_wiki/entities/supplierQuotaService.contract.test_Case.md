@@ -1,6 +1,6 @@
 # Case
 
-**Location:** `frontend/src/services/supplierQuotaService.contract.test.ts:24`
+**Location:** `frontend/src/services/supplierQuotaService.contract.test.ts:25`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [supplierQuotaService.contract.test](../modules/supplierQuotaService.contract.test.md)

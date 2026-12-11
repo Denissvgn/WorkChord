@@ -51,8 +51,8 @@ flowchart LR
     n8["preview_prerequisite_policy (backend/app/routers/iterations.py)"]
     n9["batch_update_tasks (backend/app/routers/tasks.py)"]
     n10["backend/app/services/agent_planning_service.py"]
-    n11["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
-    n12["AgentWorkService._start_blockers (backend/app/services/agent_work_service.py)"]
+    n11["AgentWorkService._start_blockers (backend/app/services/agent_work_service.py)"]
+    n12["AgentWorkService._work_item (backend/app/services/agent_work_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -76,7 +76,7 @@ flowchart LR
     click n8 "../modules/iterations.md"
     click n9 "../modules/tasks.md"
     click n10 "../modules/agent_planning_service.md"
-    click n11 "../modules/agent_service.md"
+    click n11 "../modules/agent_work_service.md"
     click n12 "../modules/agent_work_service.md"
 ```
 
@@ -100,7 +100,7 @@ flowchart LR
 | `preview_prerequisite_policy` | call | [iterations](../modules/iterations.md) | 1 |
 | `batch_update_tasks` | call | [tasks](../modules/tasks.md) | 1 |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
-| `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService._start_blockers` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService._work_item` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
 > References: showing 12 of 66 logical references; 54 omitted by the 12-row generated summary limit.

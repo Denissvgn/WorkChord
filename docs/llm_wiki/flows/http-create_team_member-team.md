@@ -67,10 +67,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_team_member | service.create | 262 | `service.create(iteration_id, data)` |
-| create_team_member | HTTPException | 264 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_team_member | str | 266 | `str(e)` |
-| create_team_member | service.get_by_id | 268 | `service.get_by_id(member.id)` |
+| create_team_member | service.create | 364 | `service.create(iteration_id, data)` |
+| create_team_member | HTTPException | 366 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_team_member | str | 368 | `str(e)` |
+| create_team_member | service.get_by_id | 370 | `service.get_by_id(member.id)` |
 
 ### Boundary effects
 
@@ -80,9 +80,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_team_member` | `service.create` | 262 |
-| external_call | `create_team_member` | `HTTPException` | 264 |
-| unresolved_call | `create_team_member` | `service.get_by_id` | 268 |
+| unresolved_call | `create_team_member` | `service.create` | 364 |
+| external_call | `create_team_member` | `HTTPException` | 366 |
+| unresolved_call | `create_team_member` | `service.get_by_id` | 370 |
 
 ## Behavior
 

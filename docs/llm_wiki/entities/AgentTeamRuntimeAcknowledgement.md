@@ -1,6 +1,6 @@
 # AgentTeamRuntimeAcknowledgement
 
-**Location:** `backend/app/schemas/agent_team_setup.py:999`
+**Location:** `backend/app/schemas/agent_team_setup.py:1126`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -54,11 +54,11 @@ flowchart LR
     n5["AgentTeamSetupService._acknowledge_runtime_locked (backend/app/services/agent_team_setup_service.py)"]
     n6["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
     n7["backend/app/services/execution_reconciliation.py"]
-    n8["acknowledge_over_http (backend/tests/test_agent_team_runtime_identity.py)"]
-    n9["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
-    n10["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
-    n11["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n12["acknowledge_member (backend/tests/test_agent_team_setup_qualification.py)"]
+    n8["test_removal_of_invalid_team_releases_its_work_and_allows_replacement (backend/tests/test_agent_team_removal.py)"]
+    n9["acknowledge_over_http (backend/tests/test_agent_team_runtime_identity.py)"]
+    n10["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
+    n11["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
+    n12["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,11 +79,11 @@ flowchart LR
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/execution_reconciliation.md"
-    click n8 "../modules/test_agent_team_runtime_identity.md"
+    click n8 "../modules/test_agent_team_removal.md"
     click n9 "../modules/test_agent_team_runtime_identity.md"
     click n10 "../modules/test_agent_team_runtime_identity.md"
-    click n11 "../modules/test_agent_team_setup.md"
-    click n12 "../modules/test_agent_team_setup_qualification.md"
+    click n11 "../modules/test_agent_team_runtime_identity.md"
+    click n12 "../modules/test_agent_team_setup.md"
 ```
 
 ### Summary
@@ -108,11 +108,11 @@ flowchart LR
 | `AgentTeamSetupService._acknowledge_runtime_locked` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.acknowledge_runtime` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `execution_reconciliation` | import | [execution_reconciliation](../modules/execution_reconciliation.md) | — |
+| `test_removal_of_invalid_team_releases_its_work_and_allows_replacement` | call | [test_agent_team_removal](../modules/test_agent_team_removal.md) | 1 |
 | `acknowledge_over_http` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `acknowledgement_for` | call | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | 1 |
 | `acknowledgement_for` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
-| `acknowledge_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

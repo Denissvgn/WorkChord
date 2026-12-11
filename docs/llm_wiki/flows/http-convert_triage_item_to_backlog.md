@@ -96,9 +96,9 @@ sequenceDiagram
     p0-->>p30: service.convert_to_task(triage_item_id, data)
 ```
 
-> Call sequence diagram shows 30 of 436 interactions; 406 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 441 interactions; 411 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 214 (213 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 217 (216 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,11 +108,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 3 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 3 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 2 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 2 | - | unresolved | 14 |
+| `backend/app/commands.py:command_transaction` | 2 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | external | 3 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 12 | - | unresolved | 3 |
-> Omission summary shows 8 of 111 groups; 103 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 113 groups; 105 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 119; effect analysis evaluated: 77, partial: 0, unavailable: 42. Counts include steps omitted from the displayed trace.
+Source steps: 121; effect analysis evaluated: 78, partial: 0, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 77 source steps with known totals: observed: 318, emitted: 318, omitted: 0. Unavailable totals are excluded.
+Collector observations for 78 source steps with known totals: observed: 322, emitted: 322, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -135,7 +135,7 @@ Collector observations for 77 source steps with known totals: observed: 318, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `convert_triage_item_to_backlog` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `command_transaction` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
+| `command_transaction` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
 | `current_command` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `getattr (backend/app/commands.py:current_command)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance (backend/app/commands.py:current_command)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -181,9 +181,13 @@ flowchart LR
     b3["mutation db.info.pop"]
     s2 -. "mutation db.info.pop" .-> b3
     b4["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b4
+    s2 -. "mutation db.info.pop" .-> b4
     b5["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b5
+    s2 -. "mutation db.info.pop" .-> b5
+    b6["mutation db.info.pop"]
+    s12 -. "mutation db.info.pop" .-> b6
+    b7["mutation db.info.pop"]
+    s12 -. "mutation db.info.pop" .-> b7
     click s1 "../modules/routers_triage.md"
     click s2 "../modules/commands.md"
     click s3 "../modules/commands.md"
@@ -196,6 +200,8 @@ flowchart LR
     class b3 boundary
     class b4 boundary
     class b5 boundary
+    class b6 boundary
+    class b7 boundary
 ```
 
 ### Step data
@@ -236,9 +242,11 @@ flowchart LR
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | mutation | `db.info.pop` | `command_transaction` | 145 |
-| mutation | `db.info.pop` | `command_transaction` | 158 |
-| mutation | `db.info.pop` | `command_transaction` | 159 |
-| mutation | `db.info.pop` | `command_transaction` | 161 |
+| mutation | `db.info.pop` | `command_transaction` | 164 |
+| mutation | `db.info.pop` | `command_transaction` | 165 |
+| mutation | `db.info.pop` | `command_transaction` | 166 |
+| mutation | `db.info.pop` | `command_transaction` | 167 |
+| mutation | `db.info.pop` | `command_transaction` | 169 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 

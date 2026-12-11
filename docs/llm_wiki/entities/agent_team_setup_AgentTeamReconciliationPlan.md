@@ -1,6 +1,6 @@
 # AgentTeamReconciliationPlan
 
-**Location:** `backend/app/schemas/agent_team_setup.py:667`
+**Location:** `backend/app/schemas/agent_team_setup.py:676`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -43,21 +43,33 @@ Digest-bound dry-run output applied only by exact action ID.
 flowchart LR
     n0["AgentTeamReconciliationPlan (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
-    n2["plan_agent_team_reconciliation (backend/app/routers/agent.py)"]
-    n3["AgentTeamReconciliationPlan.validate_plan_size (backend/app/schemas/agent_team_setup.py)"]
-    n4["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
-    n5["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
+    n2["plan_agent_team_connection (backend/app/routers/agent.py)"]
+    n3["plan_agent_team_reconciliation (backend/app/routers/agent.py)"]
+    n4["AgentTeamReconciliationPlan.validate_plan_size (backend/app/schemas/agent_team_setup.py)"]
+    n5["reconcile_agent_team_master (backend/app/schemas/agent_team_setup.py)"]
+    n6["AgentTeamSetupService._new_apply_run (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._plan_connection (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService.plan (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService.plan_connection (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
+    n7 --> n0
+    n8 --> n0
+    n9 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/routers_agent.md"
-    click n3 "../modules/agent_team_setup.md"
+    click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_team_setup.md"
-    click n5 "../modules/agent_team_setup_service.md"
+    click n5 "../modules/agent_team_setup.md"
+    click n6 "../modules/agent_team_setup_service.md"
+    click n7 "../modules/agent_team_setup_service.md"
+    click n8 "../modules/agent_team_setup_service.md"
+    click n9 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -76,9 +88,14 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `plan_agent_team_connection` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `plan_agent_team_reconciliation` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentTeamReconciliationPlan.validate_plan_size` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `reconcile_agent_team_master` | call | [agent_team_setup](../modules/agent_team_setup.md) | 1 |
 | `reconcile_agent_team_master` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
+| `AgentTeamSetupService._new_apply_run` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService._plan_connection` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._plan_connection` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.plan` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService.plan` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
+| `AgentTeamSetupService.plan_connection` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |

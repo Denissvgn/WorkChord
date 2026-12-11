@@ -27,7 +27,7 @@ MCP tools for supplier quota, model capacity and model cards: same content and a
 | `sqlalchemy` | `select`, `update` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_supplier_cost_limits` | `_allocate`, `_api_account` |
-| `tests.test_supplier_quota` | `CATALOG_KEY`, `NOW`, `OPERATOR`, `PM`, `PM_KEY`, `_client`, `_measurement`, `_store`, `_worker`, `clock`, `operator_key` |
+| `tests.test_supplier_quota` | `CATALOG_KEY`, `NOW`, `OPERATOR`, `PM`, `PM_KEY`, `_client`, `_measurement`, `_store`, `_subscription_account`, `_worker`, `clock`, `operator_key` |
 
 ## Local dependency map
 

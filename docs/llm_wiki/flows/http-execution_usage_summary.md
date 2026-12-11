@@ -85,9 +85,9 @@ sequenceDiagram
     p2-->>p27: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 312 interactions; 282 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 313 interactions; 283 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 119 (116 omitted); unresolved 2 of 139 (137 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 119 (116 omitted); unresolved 2 of 140 (138 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -96,11 +96,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 8 |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 1 |
 | `backend/app/services/delivery_metrics_service.py:validate_report_scope` | 18 | - | external | 4 |
-| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/execution_usage_service.py:ExecutionUsageService.summary` | 16 | - | unresolved | 46 |
 | `backend/app/services/execution_usage_service.py:ExecutionUsageService.summary` | 16 | - | external | 41 |
-| `backend/app/utils/time.py:utc_now` | 34 | - | external | 1 |
+| `backend/app/utils/time.py:utc_now` | 35 | - | external | 1 |
 > Omission summary shows 8 of 32 groups; 24 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

@@ -1,6 +1,6 @@
 # ModelCardChoice
 
-**Location:** `frontend/src/components/team/ModelCardsView.tsx:33`
+**Location:** `frontend/src/components/team/ModelCardsView.tsx:34`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ModelCardsView](../modules/ModelCardsView.md)

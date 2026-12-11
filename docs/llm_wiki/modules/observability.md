@@ -43,12 +43,13 @@ flowchart LR
     n5["backend/app/models/outbound_webhook.py"]
     n6["backend/app/observability.py"]
     n7["backend/app/runtime_telemetry.py"]
-    n8["backend/app/services/upgrade_service.py"]
-    n9["backend/app/utils/time.py"]
-    n10["backend/tests/database/test_observability.py"]
+    n8["backend/app/services/outbound_webhook_service.py"]
+    n9["backend/app/services/upgrade_service.py"]
+    n10["backend/app/utils/time.py"]
+    n11["backend/tests/database/test_observability.py"]
     n1 --> n0
     n1 --> n6
-    n1 --> n8
+    n1 --> n9
     n2 --> n7
     n3 --> n0
     n3 --> n1
@@ -59,21 +60,28 @@ flowchart LR
     n4 --> n0
     n4 --> n7
     n5 --> n1
-    n5 --> n9
+    n5 --> n10
     n6 --> n0
     n6 --> n1
     n6 --> n2
     n6 --> n4
     n6 --> n5
     n6 --> n7
-    n6 --> n8
     n6 --> n9
-    n8 --> n0
+    n6 --> n10
     n8 --> n1
+    n8 --> n2
     n8 --> n4
-    n10 --> n0
-    n10 --> n6
-    n10 --> n7
+    n8 --> n5
+    n8 --> n6
+    n8 --> n7
+    n8 --> n10
+    n9 --> n0
+    n9 --> n1
+    n9 --> n4
+    n11 --> n0
+    n11 --> n6
+    n11 --> n7
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/database_runtime.md"
@@ -82,9 +90,10 @@ flowchart LR
     click n5 "../modules/models_outbound_webhook.md"
     click n6 "../modules/observability.md"
     click n7 "../modules/runtime_telemetry.md"
-    click n8 "../modules/upgrade_service.md"
-    click n9 "../modules/time.md"
-    click n10 "../modules/test_observability.md"
+    click n8 "../modules/outbound_webhook_service.md"
+    click n9 "../modules/upgrade_service.md"
+    click n10 "../modules/time.md"
+    click n11 "../modules/test_observability.md"
 ```
 
 ### Internal neighbors
@@ -93,6 +102,7 @@ flowchart LR
 |---|---|
 | Inbound | [app_database](../modules/app_database.md) |
 | Inbound | [app_main](../modules/app_main.md) |
+| Inbound | [outbound_webhook_service](../modules/outbound_webhook_service.md) |
 | Inbound | [test_observability](../modules/test_observability.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [app_database](../modules/app_database.md) |
@@ -116,7 +126,7 @@ flowchart LR
 | `_query_operation` | `(statement: str) -> str` | — | — |
 | `install_database_instrumentation` | `(async_engine: AsyncEngine) -> None` | — | Attach one credential/parameter-free instrumentation set to an engine. |
 | `_resident_set_size_bytes` | `() -> int \| None` | — | Read current Linux RSS without introducing a monitoring dependency. |
-| `_queue_snapshot` | *(async)* `(db: AsyncSession) -> dict[str, Any]` | — | — |
+| `delivery_queue_snapshot` | *(async)* `(db: AsyncSession) -> dict[str, Any]` | — | — |
 | `_postgresql_snapshot` | *(async)* `(db: AsyncSession) -> dict[str, Any]` | — | — |
 | `readiness_snapshot` | *(async)* `() -> tuple[bool, dict[str, Any]]` | — | Check connectivity, a short query, schema head, and drain evidence. |
 | `collect_metrics` | *(async)* `() -> None` | — | Refresh database/queue gauges for a scrape without failing the scrape. |

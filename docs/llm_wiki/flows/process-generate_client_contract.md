@@ -131,37 +131,37 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 140 | `argparse.ArgumentParser(description=__doc__)` |
-| main | parser.add_argument | 141 | `parser.add_argument('--contract', choices=sorted(...), default='client')` |
-| main | sorted (scripts/generate_client_contract.py:main) | 141 | `sorted(CONTRACTS)` |
-| main | parser.add_argument | 142 | `parser.add_argument('--output', type=Path)` |
-| main | parser.add_argument | 143 | `parser.add_argument('--check', action='store_true')` |
-| main | parser.parse_args | 144 | `parser.parse_args(data not statically known)` |
-| main | serialized_contract | 146 | `serialized_contract(args.contract)` |
-| serialized_contract | json.dumps | 136 | `json.dumps(build_contract(...), ensure_ascii=False, indent=2, sort_keys=True)` |
-| serialized_contract | build_contract | 136 | `build_contract(name)` |
-| build_contract | app.openapi | 99 | `app.openapi(data not statically known)` |
-| build_contract | set | 100 | `set(route_paths)` |
+| main | argparse.ArgumentParser | 154 | `argparse.ArgumentParser(description=__doc__)` |
+| main | parser.add_argument | 155 | `parser.add_argument('--contract', choices=sorted(...), default='client')` |
+| main | sorted (scripts/generate_client_contract.py:main) | 155 | `sorted(CONTRACTS)` |
+| main | parser.add_argument | 156 | `parser.add_argument('--output', type=Path)` |
+| main | parser.add_argument | 157 | `parser.add_argument('--check', action='store_true')` |
+| main | parser.parse_args | 158 | `parser.parse_args(data not statically known)` |
+| main | serialized_contract | 160 | `serialized_contract(args.contract)` |
+| serialized_contract | json.dumps | 150 | `json.dumps(build_contract(...), ensure_ascii=False, indent=2, sort_keys=True)` |
+| serialized_contract | build_contract | 150 | `build_contract(name)` |
+| build_contract | app.openapi | 113 | `app.openapi(data not statically known)` |
+| build_contract | set | 114 | `set(route_paths)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| filesystem_read | `output.read_text` | `main` | 148 |
-| filesystem_write | `output.write_text` | `main` | 153 |
+| filesystem_read | `output.read_text` | `main` | 162 |
+| filesystem_write | `output.write_text` | `main` | 167 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 140 |
-| unresolved_call | `main` | `parser.add_argument` | 141 |
-| external_call | `main` | `sorted` | 141 |
-| unresolved_call | `main` | `parser.add_argument` | 142 |
-| unresolved_call | `main` | `parser.add_argument` | 143 |
-| unresolved_call | `main` | `parser.parse_args` | 144 |
-| external_call | `serialized_contract` | `json.dumps` | 136 |
-| unresolved_call | `build_contract` | `app.openapi` | 99 |
+| external_call | `main` | `argparse.ArgumentParser` | 154 |
+| unresolved_call | `main` | `parser.add_argument` | 155 |
+| external_call | `main` | `sorted` | 155 |
+| unresolved_call | `main` | `parser.add_argument` | 156 |
+| unresolved_call | `main` | `parser.add_argument` | 157 |
+| unresolved_call | `main` | `parser.parse_args` | 158 |
+| external_call | `serialized_contract` | `json.dumps` | 150 |
+| unresolved_call | `build_contract` | `app.openapi` | 113 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

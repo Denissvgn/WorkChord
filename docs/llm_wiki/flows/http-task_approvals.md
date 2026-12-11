@@ -64,22 +64,22 @@ sequenceDiagram
     p4-->>p20: db.info.get (backend/app/authority.py:require_project)('authority')
 ```
 
-> Call sequence diagram shows 30 of 71 interactions; 41 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 72 interactions; 42 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 12 of 23 (11 omitted); unresolved 6 of 34 (28 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 23 (11 omitted); unresolved 6 of 35 (29 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 1 |
+| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
 | `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/services/task_approval_service.py:approval_gate` | 28 | - | external | 3 |
-| `backend/app/services/task_approval_service.py:approval_gate` | 28 | - | unresolved | 1 |
-| `backend/app/services/task_approval_service.py:approvals_for` | 33 | - | unresolved | 6 |
-| `backend/app/services/task_approval_service.py:approvals_for` | 33 | - | external | 1 |
-| `backend/app/authority.py:internal_authority` | 43 | - | unresolved | 1 |
-| `backend/app/services/task_approval_service.py:unmet_approval_gates` | 42 | - | unresolved | 19 |
+| `backend/app/services/task_approval_service.py:approval_gate` | 29 | - | external | 3 |
+| `backend/app/services/task_approval_service.py:approval_gate` | 29 | - | unresolved | 1 |
+| `backend/app/services/task_approval_service.py:approvals_for` | 34 | - | unresolved | 6 |
+| `backend/app/services/task_approval_service.py:approvals_for` | 34 | - | external | 1 |
+| `backend/app/authority.py:internal_authority` | 44 | - | unresolved | 1 |
+| `backend/app/services/task_approval_service.py:unmet_approval_gates` | 43 | - | unresolved | 19 |
 > Omission summary shows 8 of 10 groups; 2 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

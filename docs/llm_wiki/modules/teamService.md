@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/services/teamService.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `teamService` |
+| Exports | `AgentDeletionPreview`, `BindingCleanupPreview`, `ModelCleanupPreview`, `TeamCleanupPreview`, `teamService` |
 | Constants | `teamService` |
 
 ## Local dependency map
@@ -42,7 +42,16 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (36) |
+| Inbound | `frontend` (41) |
 | Outbound | `frontend` (3) |
 
-> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Kind | Line | Bases / Target | Description |
+|-------|------|------|----------------|-------------|
+| [ModelCleanupPreview](../entities/teamService_ModelCleanupPreview.md) | Interface | 22 | — | — |
+| [BindingCleanupPreview](../entities/teamService_BindingCleanupPreview.md) | Interface | 31 | — | — |
+| [AgentDeletionPreview](../entities/teamService_AgentDeletionPreview.md) | Interface | 39 | — | — |
+| [TeamCleanupPreview](../entities/teamService_TeamCleanupPreview.md) | Interface | 53 | — | — |

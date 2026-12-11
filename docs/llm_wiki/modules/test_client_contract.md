@@ -89,7 +89,7 @@ flowchart LR
 | `test_client_contract_is_current_and_deterministic` | `()` | — | — |
 | `test_admin_contract_is_current_and_deterministic` | `()` | — | — |
 | `test_admin_contract_carries_supplier_routes_without_growing_the_client_contract` | `()` | — | — |
-| `test_admin_contract_declares_team_setup_command_headers_and_body` | `(path, body)` | `@pytest.mark.parametrize('path,body', [('/api/agent/team-setup/apply', 'AgentTeamApplyRequest'), ('/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change', 'AgentTeamRuntimeIdentityChangeAcknowledgement')])` | — |
+| `test_admin_contract_declares_team_setup_command_headers_and_body` | `(path, body)` | `@pytest.mark.parametrize('path,body', [('/api/agent/team-setup/apply', 'AgentTeamApplyRequest'), ('/api/agent/team-setup/connection/apply', 'AgentTeamConnectApplyRequest'), ('/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change', 'AgentTeamRuntimeIdentityChangeAcknowledgement')])` | — |
 | `test_missing_admin_route_fails_contract_export` | `(monkeypatch, path)` | `@pytest.mark.parametrize('path', sorted(ADMIN_ROUTES))` | — |
 | `test_paged_readers_export_cursor_and_response_contracts` | `(path, schema_name, cursor_field)` | `@pytest.mark.parametrize('path,schema_name,cursor_field', PAGED_ROUTES)` | — |
 | `test_missing_paged_reader_fails_contract_export` | `(monkeypatch, path, schema_name, cursor_field)` | `@pytest.mark.parametrize('path,schema_name,cursor_field', PAGED_ROUTES)` | — |

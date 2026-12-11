@@ -1,6 +1,6 @@
 # SupplierAccountMerge
 
-**Location:** `backend/app/schemas/supplier_quota.py:154`
+**Location:** `backend/app/schemas/supplier_quota.py:160`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

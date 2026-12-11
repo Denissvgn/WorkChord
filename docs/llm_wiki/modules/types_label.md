@@ -19,21 +19,69 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend"]
-    n1["frontend/src/types/label.ts"]
-    n0 --> n1
-    click n1 "../modules/types_label.md"
+    n0["frontend/src/components/labels/LabelSelector.tsx"]
+    n1["frontend/src/components/settings/TemplateLabelSettings.test.tsx"]
+    n2["frontend/src/components/settings/TemplateLabelSettings.tsx"]
+    n3["frontend/src/components/tasks/TaskList.tsx"]
+    n4["frontend/src/i18n/seedDisplay.test.ts"]
+    n5["frontend/src/i18n/seedDisplay.ts"]
+    n6["frontend/src/pages/SettingsPage.labels.test.tsx"]
+    n7["frontend/src/pages/SettingsPage.readOnlyPanels.test.tsx"]
+    n8["frontend/src/services/labelService.ts"]
+    n9["frontend/src/types/label.ts"]
+    n10["frontend/src/utils/taskFilters.ts"]
+    n11["frontend/src/utils/visibleWork.ts"]
+    n0 --> n5
+    n0 --> n8
+    n0 --> n9
+    n1 --> n2
+    n1 --> n9
+    n2 --> n0
+    n2 --> n5
+    n2 --> n8
+    n2 --> n9
+    n3 --> n8
+    n3 --> n9
+    n3 --> n10
+    n3 --> n11
+    n4 --> n5
+    n4 --> n9
+    n5 --> n9
+    n6 --> n9
+    n7 --> n9
+    n8 --> n9
+    n10 --> n9
+    n11 --> n9
+    n11 --> n10
+    click n0 "../modules/LabelSelector.md"
+    click n1 "../modules/TemplateLabelSettings.test.md"
+    click n2 "../modules/TemplateLabelSettings.md"
+    click n3 "../modules/TaskList.md"
+    click n4 "../modules/seedDisplay.test.md"
+    click n5 "../modules/seedDisplay.md"
+    click n6 "../modules/SettingsPage.labels.test.md"
+    click n7 "../modules/SettingsPage.readOnlyPanels.test.md"
+    click n8 "../modules/labelService.md"
+    click n9 "../modules/types_label.md"
+    click n10 "../modules/taskFilters.md"
+    click n11 "../modules/visibleWork.md"
 ```
-
-> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (12) |
-
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+| Inbound | [LabelSelector](../modules/LabelSelector.md) |
+| Inbound | [TemplateLabelSettings.test](../modules/TemplateLabelSettings.test.md) |
+| Inbound | [TemplateLabelSettings](../modules/TemplateLabelSettings.md) |
+| Inbound | [TaskList](../modules/TaskList.md) |
+| Inbound | [seedDisplay.test](../modules/seedDisplay.test.md) |
+| Inbound | [seedDisplay](../modules/seedDisplay.md) |
+| Inbound | [SettingsPage.labels.test](../modules/SettingsPage.labels.test.md) |
+| Inbound | [SettingsPage.readOnlyPanels.test](../modules/SettingsPage.readOnlyPanels.test.md) |
+| Inbound | [labelService](../modules/labelService.md) |
+| Inbound | [taskFilters](../modules/taskFilters.md) |
+| Inbound | [visibleWork](../modules/visibleWork.md) |
 
 ## Classes
 

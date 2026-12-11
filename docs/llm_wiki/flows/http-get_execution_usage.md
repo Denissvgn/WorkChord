@@ -81,9 +81,9 @@ sequenceDiagram
     p2-->>p22: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 86 interactions; 56 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 87 interactions; 57 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 38 (30 omitted); unresolved 2 of 23 (21 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 38 (30 omitted); unresolved 2 of 24 (22 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -185,13 +185,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 1970 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| get_execution_usage | ExecutionUsageService.latest | 2299 | `ExecutionUsageService(db).latest(actor, run_id)` |
 | ExecutionUsageService.latest | ExecutionUsageService._run | 97 | `self._run(actor, run_id)` |
 | ExecutionUsageService._run | any | 66 | `any(...)` |
 | ExecutionUsageService._run | actor_has_scope | 66 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 155 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 147 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 150 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 146 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | ExecutionUsageService._run | AgentPermissionError | 67 | `AgentPermissionError('The actor cannot access execution usage')` |
 | ExecutionUsageService._run | select(…).where (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun).where(...)` |
 | ExecutionUsageService._run | select (backend/app/services/exec…ExecutionUsageService._run) | 68 | `select(AgentRun)` |
@@ -206,8 +206,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `ExecutionUsageService._run` | `any` | 66 |
-| external_call | `actor_scopes` | `json.loads` | 147 |
-| external_call | `actor_scopes` | `isinstance` | 150 |
+| external_call | `actor_scopes` | `json.loads` | 146 |
+| external_call | `actor_scopes` | `isinstance` | 149 |
 | unresolved_call | `ExecutionUsageService._run` | `select(AgentRun).where` | 68 |
 | external_call | `ExecutionUsageService._run` | `select` | 68 |
 | unresolved_call | `ExecutionUsageService._run` | `statement.with_for_update` | 70 |

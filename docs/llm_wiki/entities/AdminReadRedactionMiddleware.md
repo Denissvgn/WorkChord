@@ -1,6 +1,6 @@
 # AdminReadRedactionMiddleware
 
-**Location:** `backend/app/admin_read.py:161`
+**Location:** `backend/app/admin_read.py:162`
 **Kind:** Class
 **Bases:** —
 **Module:** [admin_read](../modules/admin_read.md)

@@ -1,6 +1,6 @@
 # IntendedModel
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:328`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:347`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

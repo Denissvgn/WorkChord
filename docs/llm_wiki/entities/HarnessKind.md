@@ -1,6 +1,6 @@
 # HarnessKind
 
-**Location:** `backend/app/schemas/supplier_quota.py:17`
+**Location:** `backend/app/schemas/supplier_quota.py:19`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

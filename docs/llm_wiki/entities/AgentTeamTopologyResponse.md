@@ -1,6 +1,6 @@
 # AgentTeamTopologyResponse
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1338`
+**Location:** `backend/app/schemas/agent_team_setup.py:1469`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -20,6 +20,7 @@ The team as a reader sees it: members, roles, model bindings and runtime referen
 | `topology_state` | `Literal['absent', 'configured', 'onboarding', 'runtime_ready', 'blocked', 'disabled']` | `topology_state` | Yes | No | — | — | — | — |
 | `runtime_ready` | `bool` | `runtime_ready` | Yes | No | — | — | — | — |
 | `availability` | `Literal['availability_unknown']` | `availability` | No | No | `'availability_unknown'` | — | — | — |
+| `pm_project_owners` | `tuple[PMProjectOwnerRead, ...]` | `pm_project_owners` | No | No | `()` | — | — | — |
 | `members` | `tuple[AgentTeamTopologyMemberRead, ...]` | `members` | No | No | `()` | max_length=unknown (MAX_AGENT_TEAM_MEMBERS) | — | — |
 
 ## Methods
@@ -48,7 +49,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `availability`, `manifest_digest`, `members`, `runtime_ready`, `schema_version`, `topology_key`, `topology_revision`, `topology_state` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `availability`, `manifest_digest`, `members`, `pm_project_owners`, `runtime_ready`, `schema_version`, `topology_key`, `topology_revision`, `topology_state` |
 
 ### Structure
 

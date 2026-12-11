@@ -25,6 +25,7 @@ _Auto-generated from `frontend/src/components/team/QuotaAdministration.tsx`._
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
 | `./QuotaAccountPanel` | `QuotaAccountPanel` | — | compiler-dependent |
+| `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./quotaAdminModel` | `QUOTA_POLL_MS`, `parseAmount` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `FormEvent` | Specifier | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -67,16 +68,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CreateForm](../entities/CreateForm.md) | Interface | 21 | — | — |
+| [CreateForm](../entities/CreateForm.md) | Interface | 22 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `QuotaAdministration` | `()` | — | The Quotas section of Team: every supplier account with what is left of each window and how old that |
+| `QuotaAdministration` | `({ accountId, actorId }: { accountId?: number; actorId?: number })` | — | The Quotas section of Team: every supplier account with what is left of each window and how old that |

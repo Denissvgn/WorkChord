@@ -1,6 +1,6 @@
 # AgentTeamMemberSpec
 
-**Location:** `backend/app/schemas/agent_team_setup.py:220`
+**Location:** `backend/app/schemas/agent_team_setup.py:221`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -63,15 +63,15 @@ flowchart LR
     n2["_member_projection (backend/app/schemas/agent_team_setup.py)"]
     n3["AgentTeamMaster.all_members (backend/app/schemas/agent_team_setup.py)"]
     n4["AgentTeamMemberSpec.validate_role_compatibility (backend/app/schemas/agent_team_setup.py)"]
-    n5["load_stored_agent_team_member (backend/app/schemas/agent_team_setup.py)"]
-    n6["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._actual_member_drift (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
-    n13["AgentTeamSetupService._extra_scope_plan_items (backend/app/services/agent_team_setup_service.py)"]
+    n5["build_agent_team_create_action (backend/app/schemas/agent_team_setup.py)"]
+    n6["load_stored_agent_team_member (backend/app/schemas/agent_team_setup.py)"]
+    n7["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._actual_member_drift (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._apply_extra_scopes (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n13["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -91,7 +91,7 @@ flowchart LR
     click n3 "../modules/agent_team_setup.md"
     click n4 "../modules/agent_team_setup.md"
     click n5 "../modules/agent_team_setup.md"
-    click n6 "../modules/agent_team_setup_service.md"
+    click n6 "../modules/agent_team_setup.md"
     click n7 "../modules/agent_team_setup_service.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
@@ -120,6 +120,7 @@ flowchart LR
 | `_member_projection` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamMaster.all_members` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamMemberSpec.validate_role_compatibility` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
+| `build_agent_team_create_action` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `load_stored_agent_team_member` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `_member_contract_outdated` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._actual_member_drift` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -128,6 +129,5 @@ flowchart LR
 | `AgentTeamSetupService._apply_identity_replacement` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_replace_recovery` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._catalog_entries` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._extra_scope_plan_items` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

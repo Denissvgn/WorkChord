@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| add_vacation | service.add_vacation | 478 | `service.add_vacation(member_id, data)` |
-| add_vacation | HTTPException | 480 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| add_vacation | service.add_vacation | 580 | `service.add_vacation(member_id, data)` |
+| add_vacation | HTTPException | 582 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `add_vacation` | `service.add_vacation` | 478 |
-| external_call | `add_vacation` | `HTTPException` | 480 |
+| unresolved_call | `add_vacation` | `service.add_vacation` | 580 |
+| external_call | `add_vacation` | `HTTPException` | 582 |
 
 ## Behavior
 

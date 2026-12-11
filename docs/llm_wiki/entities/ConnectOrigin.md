@@ -1,6 +1,6 @@
 # ConnectOrigin
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:71`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:88`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)
@@ -28,10 +28,10 @@ Where Connect was opened from, shown apart from the team it would change.
 ```mermaid
 flowchart LR
     n0["ConnectOrigin (frontend/src/components/team/ConnectAgentSteps.tsx)"]
-    n1["ConnectAgentSteps (frontend/src/components/team/ConnectAgentSteps.tsx)"]
+    n1["TeamConnect (frontend/src/components/team/TeamConnect.tsx)"]
     n1 --> n0
     click n0 "../modules/ConnectAgentSteps.md"
-    click n1 "../modules/ConnectAgentSteps.md"
+    click n1 "../modules/TeamConnect.md"
 ```
 
 ### Summary
@@ -44,4 +44,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `ConnectAgentSteps` | type_reference | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) | — |
+| `TeamConnect` | type_reference | [TeamConnect](../modules/TeamConnect.md) | — |

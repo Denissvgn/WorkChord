@@ -1,6 +1,6 @@
 # ActivitySnapshot
 
-**Location:** `backend/app/runtime_telemetry.py:137`
+**Location:** `backend/app/runtime_telemetry.py:138`
 **Kind:** Class
 **Bases:** —
 **Module:** [runtime_telemetry](../modules/runtime_telemetry.md)

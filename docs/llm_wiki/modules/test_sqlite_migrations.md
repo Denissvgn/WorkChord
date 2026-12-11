@@ -66,6 +66,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `sqlite_url` | `(path: Path) -> str` | — | — |
 | `test_single_head_invariant` | `() -> None` | — | — |
+| `test_team_name_upgrade_preserves_the_topology_revision` | `(tmp_path, configure_database)` | `@pytest.mark.sqlite` | — |
 | `test_review_revision_upgrade_preserves_history_and_fences_downgrade` | `(tmp_path, configure_database)` | `@pytest.mark.sqlite` | — |
 | `test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in` | `(tmp_path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_schema_only_bootstrap_is_current_and_data_empty` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |

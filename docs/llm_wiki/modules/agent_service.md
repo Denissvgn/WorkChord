@@ -13,44 +13,39 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | Source | Symbols |
 |--------|---------|
 | `app.admin_read` | `record_admin_read_grant` |
-| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `AuthorityError`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
-| `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.identity` | `Principal` |
-| `app.models.iteration` | `Iteration` |
 | `app.models.label` | `Label`, `LabelGroup` |
-| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `Task`, `TaskDependency`, `TaskDependency` |
+| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
-| `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentPipelineRecoveryTask`, `AgentHarnessSession`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentRunHarnessSessionResponse`, `MAX_RUN_HARNESS_SESSIONS`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
+| `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentHarnessSession`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentRunHarnessSessionResponse`, `MAX_RUN_HARNESS_SESSIONS`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
 | `app.schemas.task` | `TaskCreate`, `TaskUpdate`, `TaskResponse` |
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
 | `app.services.agent_routing_policy` | `EXECUTION_REFUSED_ROLE`, `EXECUTION_SCOPE` |
 | `app.services.agent_run_read_service` | `run_harness_sessions` |
-| `app.services.agent_work_service` | `AgentWorkService` |
-| `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
-| `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.maintenance_window_service` | `require_start_admission`, `require_start_admission` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
+| `app.services.pipeline_read_service` | `PipelineReadService` |
+| `app.services.pm_harness_service` | `authenticate_pm_harness`, `is_pm_harness_credential` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
-| `app.services.review_provenance` | `ReworkReadCache` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
-| `app.services.work_metrics` | `effectively_deferred_ids`, `effective_work_flags` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
 | `secrets` | `secrets` |
-| `sqlalchemy` | `select`, `text`, `update`, `and_`, `select` |
+| `sqlalchemy` | `select`, `text`, `update` |
 | `sqlalchemy.exc` | `IntegrityError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
-| `sqlalchemy.orm` | `selectinload`, `selectinload` |
+| `sqlalchemy.orm` | `selectinload` |
 | `typing` | `Any`, `Optional`, `Sequence` |
 
 ## Local dependency map
@@ -71,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (100) |
-| Outbound | `backend` (31) |
+| Inbound | `backend` (104) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -80,15 +75,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 129 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 128 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 80 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 88 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 240 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 79 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 87 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 239 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 

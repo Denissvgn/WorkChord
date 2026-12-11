@@ -1,6 +1,6 @@
 # AgentTeamActionReceipt
 
-**Location:** `backend/app/models/agent.py:736`
+**Location:** `backend/app/models/agent.py:772`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -44,15 +44,18 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["AgentTeamSetupService._receipt_from_record (backend/app/services/agent_team_setup_service.py)"]
     n4["AgentTeamSetupService._record_action_receipt (backend/app/services/agent_team_setup_service.py)"]
+    n5["backend/tests/test_agent_team_removal.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/agent_team_setup_service.md"
     click n4 "../modules/agent_team_setup_service.md"
+    click n5 "../modules/test_agent_team_removal.md"
 ```
 
 ### Summary
@@ -74,3 +77,4 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `AgentTeamSetupService._receipt_from_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._record_action_receipt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `test_agent_team_removal` | import | [test_agent_team_removal](../modules/test_agent_team_removal.md) | — |

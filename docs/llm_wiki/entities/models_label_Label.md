@@ -101,4 +101,4 @@ flowchart LR
 | `LabelService.seed_default_labels` | type_reference | [label_service](../modules/label_service.md) | — |
 | `LabelService.update_group` | type_reference | [label_service](../modules/label_service.md) | — |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # AgentTeamRuntimeIdentityChangeReceipt
 
-**Location:** `frontend/src/types/agent.ts:1063`
+**Location:** `frontend/src/types/agent.ts:1124`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

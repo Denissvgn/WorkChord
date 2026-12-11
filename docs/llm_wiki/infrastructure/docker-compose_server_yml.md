@@ -78,8 +78,9 @@
 ### openbao
 
 - **Image:** `openbao/openbao:2.6.1@sha256:5b2486ab0fb90bbc788cc345b0a08616dfb375873ee8be5df3a2fd4d378a67e0`
-- **Environment:** `{'BAO_ADDR': 'http://127.0.0.1:8200', 'BAO_DEV_LISTEN_ADDRESS': '0.0.0.0:8200', 'BAO_DEV_ROOT_TOKEN_ID': '${OPENBAO_DEV_ROOT_TOKEN:?Set OPENBAO_DEV_ROOT_TOKEN}'}`
-- **Command:** `['server', '-dev']`
+- **Volumes:** `./deploy/autonomy/openbao-server.sh:/opt/workchord/openbao-server.sh:ro`, `./deploy/autonomy/openbao-redact.awk:/opt/workchord/openbao-redact.awk:ro`
+- **Environment:** `{'BAO_ADDR': 'http://127.0.0.1:8200', 'BAO_API_ADDR': 'http://openbao:8200', 'BAO_DEV_LISTEN_ADDRESS': '0.0.0.0:8200', 'BAO_DEV_ROOT_TOKEN_ID': '${OPENBAO_DEV_ROOT_TOKEN:?Set OPENBAO_DEV_ROOT_TOKEN}'}`
+- **Command:** `['server', '-dev', '-dev-no-store-token']`
 
 ### openbao-bootstrap
 

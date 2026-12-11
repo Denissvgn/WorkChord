@@ -154,7 +154,7 @@ flowchart LR
 | choose_local_profile | AuthorityError | 227 | `AuthorityError('local_profile_unavailable', 'Signed-in accounts are linked to a work profile by an operator.', 409)` |
 | choose_local_profile | local_work_profile | 228 | `local_work_profile(db, data.profile_id)` |
 | local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get | 160 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
 | local_work_profile | db.get | 64 | `db.get(TeamMemberProfile, profile_id)` |
 | choose_local_profile | AuthorityError | 230 | `AuthorityError('profile_not_found', 'Choose an existing person profile.', 404)` |
 | choose_local_profile | refuse_merged_profile | 231 | `refuse_merged_profile(profile)` |
@@ -169,7 +169,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | unresolved_call | `local_work_profile` | `db.get` | 64 |
 | step_limit | `choose_local_profile` | `first 12 steps` | 0 |
 

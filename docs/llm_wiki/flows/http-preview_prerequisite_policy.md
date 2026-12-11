@@ -97,9 +97,9 @@ sequenceDiagram
     p0-->>p30: (…).all (backend/app/routers/itera…eview_prerequisite_policy)
 ```
 
-> Call sequence diagram shows 30 of 367 interactions; 337 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 368 interactions; 338 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,12 +107,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 2 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 2 | - | external | 3 |
-| `backend/app/authority.py:require_project` | 13 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 13 | - | unresolved | 3 |
 | `backend/app/config.py:get_settings` | 15 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 13 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 30 | - | unresolved | 24 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 31 | - | unresolved | 24 |
 > Omission summary shows 8 of 84 groups; 76 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

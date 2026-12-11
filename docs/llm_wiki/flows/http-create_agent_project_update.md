@@ -143,17 +143,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_project_update | service.create_project_update | 1575 | `service.create_project_update(actor, project_id, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| create_agent_project_update | _handle_agent_error | 1584 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 487 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 489 | `isinstance(exc, AgentTeamSetupPermissionError)` |
-| _handle_agent_error | exc.detail | 491 | `exc.detail(data not statically known)` |
-| _handle_agent_error | getattr | 493 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 493 | `str(exc)` |
-| _handle_agent_error | str | 495 | `str(exc)` |
-| _handle_agent_error | HTTPException | 496 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 497 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 498 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| create_agent_project_update | service.create_project_update | 1889 | `service.create_project_update(actor, project_id, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| create_agent_project_update | _handle_agent_error | 1898 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 640 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 642 | `isinstance(exc, AgentTeamSetupPermissionError)` |
+| _handle_agent_error | exc.detail | 644 | `exc.detail(data not statically known)` |
+| _handle_agent_error | getattr | 646 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 646 | `str(exc)` |
+| _handle_agent_error | str | 648 | `str(exc)` |
+| _handle_agent_error | HTTPException | 649 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 650 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 651 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -163,14 +163,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_agent_project_update` | `service.create_project_update` | 1575 |
-| external_call | `_handle_agent_error` | `isinstance` | 487 |
-| external_call | `_handle_agent_error` | `isinstance` | 489 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 491 |
-| external_call | `_handle_agent_error` | `getattr` | 493 |
-| external_call | `_handle_agent_error` | `HTTPException` | 496 |
-| external_call | `_handle_agent_error` | `isinstance` | 497 |
-| external_call | `_handle_agent_error` | `HTTPException` | 498 |
+| unresolved_call | `create_agent_project_update` | `service.create_project_update` | 1889 |
+| external_call | `_handle_agent_error` | `isinstance` | 640 |
+| external_call | `_handle_agent_error` | `isinstance` | 642 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 644 |
+| external_call | `_handle_agent_error` | `getattr` | 646 |
+| external_call | `_handle_agent_error` | `HTTPException` | 649 |
+| external_call | `_handle_agent_error` | `isinstance` | 650 |
+| external_call | `_handle_agent_error` | `HTTPException` | 651 |
 | step_limit | `create_agent_project_update` | `first 12 steps` | 0 |
 
 ## Behavior

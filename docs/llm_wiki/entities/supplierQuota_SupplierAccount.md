@@ -1,6 +1,6 @@
 # SupplierAccount
 
-**Location:** `frontend/src/types/supplierQuota.ts:80`
+**Location:** `frontend/src/types/supplierQuota.ts:81`
 **Kind:** Interface
 **Bases:** —
 **Module:** [supplierQuota](../modules/supplierQuota.md)
@@ -46,13 +46,17 @@ _Auto-generated from `SupplierAccount` in `frontend/src/types/supplierQuota.ts`.
 ```mermaid
 flowchart LR
     n0["SupplierAccount (frontend/src/types/supplierQuota.ts)"]
-    n1["QuotaAccountPanel (frontend/src/components/team/QuotaAccountPanel.tsx)"]
-    n2["frontend/src/components/team/QuotaAdministration.test.tsx"]
-    n3["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
-    n4["QuotaCostLimits (frontend/src/components/team/QuotaCostLimits.tsx)"]
-    n5["QuotaLedger (frontend/src/components/team/QuotaLedger.tsx)"]
-    n6["QuotaModelWeights (frontend/src/components/team/QuotaModelWeights.tsx)"]
-    n7["frontend/src/services/supplierQuotaService.ts"]
+    n1["frontend/src/components/team/ConnectSupplierAccount.tsx"]
+    n2["QuotaAccountAgents (frontend/src/components/team/QuotaAccountAgents.tsx)"]
+    n3["QuotaAccountPanel (frontend/src/components/team/QuotaAccountPanel.tsx)"]
+    n4["frontend/src/components/team/QuotaAdministration.test.tsx"]
+    n5["monthWindow (frontend/src/components/team/quotaAdminModel.ts)"]
+    n6["supplierAccountLabel (frontend/src/components/team/quotaAdminModel.ts)"]
+    n7["QuotaCostLimits (frontend/src/components/team/QuotaCostLimits.tsx)"]
+    n8["QuotaLedger (frontend/src/components/team/QuotaLedger.tsx)"]
+    n9["QuotaModelWeights (frontend/src/components/team/QuotaModelWeights.tsx)"]
+    n10["frontend/src/components/team/TeamProfileManager.tsx"]
+    n11["frontend/src/services/supplierQuotaService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -60,14 +64,22 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
+    n9 --> n0
+    n10 --> n0
+    n11 --> n0
     click n0 "../modules/supplierQuota.md"
-    click n1 "../modules/QuotaAccountPanel.md"
-    click n2 "../modules/QuotaAdministration.test.md"
-    click n3 "../modules/quotaAdminModel.md"
-    click n4 "../modules/QuotaCostLimits.md"
-    click n5 "../modules/QuotaLedger.md"
-    click n6 "../modules/QuotaModelWeights.md"
-    click n7 "../modules/supplierQuotaService.md"
+    click n1 "../modules/ConnectSupplierAccount.md"
+    click n2 "../modules/QuotaAccountAgents.md"
+    click n3 "../modules/QuotaAccountPanel.md"
+    click n4 "../modules/QuotaAdministration.test.md"
+    click n5 "../modules/quotaAdminModel.md"
+    click n6 "../modules/quotaAdminModel.md"
+    click n7 "../modules/QuotaCostLimits.md"
+    click n8 "../modules/QuotaLedger.md"
+    click n9 "../modules/QuotaModelWeights.md"
+    click n10 "../modules/TeamProfileManager.md"
+    click n11 "../modules/supplierQuotaService.md"
 ```
 
 ### Summary
@@ -80,10 +92,14 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `ConnectSupplierAccount` | import | [ConnectSupplierAccount](../modules/ConnectSupplierAccount.md) | — |
+| `QuotaAccountAgents` | type_reference | [QuotaAccountAgents](../modules/QuotaAccountAgents.md) | — |
 | `QuotaAccountPanel` | type_reference | [QuotaAccountPanel](../modules/QuotaAccountPanel.md) | — |
 | `QuotaAdministration.test` | import | [QuotaAdministration.test](../modules/QuotaAdministration.test.md) | — |
 | `monthWindow` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
+| `supplierAccountLabel` | type_reference | [quotaAdminModel](../modules/quotaAdminModel.md) | — |
 | `QuotaCostLimits` | type_reference | [QuotaCostLimits](../modules/QuotaCostLimits.md) | — |
 | `QuotaLedger` | type_reference | [QuotaLedger](../modules/QuotaLedger.md) | — |
 | `QuotaModelWeights` | type_reference | [QuotaModelWeights](../modules/QuotaModelWeights.md) | — |
+| `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
 | `supplierQuotaService` | import | [supplierQuotaService](../modules/supplierQuotaService.md) | — |

@@ -193,15 +193,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| confirm_local_admin (backend/app/routers/identity.py) | db.info.get (backend/app/routers/identity.py:confirm_local_admin) | 312 | `db.info.get('authority')` |
-| confirm_local_admin (backend/app/routers/identity.py) | get_settings | 313 | `get_settings(data not statically known)` |
+| confirm_local_admin (backend/app/routers/identity.py) | db.info.get (backend/app/routers/identity.py:confirm_local_admin) | 320 | `db.info.get('authority')` |
+| confirm_local_admin (backend/app/routers/identity.py) | get_settings | 321 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| confirm_local_admin (backend/app/routers/identity.py) | AuthorityError | 315 | `AuthorityError('local_admin_unavailable', 'Only a trusted-local browser confirms admin access with a local code.', 409)` |
-| confirm_local_admin (backend/app/routers/identity.py) | require_identity_writes | 316 | `require_identity_writes(data not statically known)` |
+| confirm_local_admin (backend/app/routers/identity.py) | AuthorityError | 323 | `AuthorityError('local_admin_unavailable', 'Only a trusted-local browser confirms admin access with a local code.', 409)` |
+| confirm_local_admin (backend/app/routers/identity.py) | require_identity_writes | 324 | `require_identity_writes(data not statically known)` |
 | require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
 | require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
 | require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| confirm_local_admin (backend/app/routers/identity.py) | confirm_local_admin (backend/app/services/admin_elevation.py) | 317 | `admin_elevation.confirm_local_admin(db, session, data.code, correlation_id=authority.correlation_id)` |
+| confirm_local_admin (backend/app/routers/identity.py) | confirm_local_admin (backend/app/services/admin_elevation.py) | 325 | `admin_elevation.confirm_local_admin(db, session, data.code, correlation_id=authority.correlation_id)` |
 | confirm_local_admin (backend/app/services/admin_elevation.py) | refuse_if_local_codes_rate_limited | 195 | `refuse_if_local_codes_rate_limited(db, session_id=session.id, correlation_id=correlation_id)` |
 | refuse_if_local_codes_rate_limited | _local_workspace | 139 | `_local_workspace(data not statically known)` |
 
@@ -213,7 +213,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `confirm_local_admin` | `db.info.get` | 312 |
+| unresolved_call | `confirm_local_admin` | `db.info.get` | 320 |
 | step_limit | `confirm_local_admin` | `first 12 steps` | 0 |
 
 ## Behavior

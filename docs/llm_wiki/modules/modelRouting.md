@@ -30,33 +30,38 @@ flowchart LR
     n0["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n1["frontend/src/components/agent/TaskRoutingPanel.tsx"]
     n2["frontend/src/components/settings/QualificationKeysPanel.tsx"]
-    n3["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n4["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n5["frontend/src/types/agent.ts"]
-    n6["frontend/src/utils/modelRouting.test.ts"]
-    n7["frontend/src/utils/modelRouting.ts"]
-    n0 --> n5
-    n0 --> n7
+    n3["frontend/src/components/team/AgentManifestWorkflow.tsx"]
+    n4["frontend/src/components/team/AgentModelAdministration.tsx"]
+    n5["frontend/src/components/team/ConnectAgentSteps.tsx"]
+    n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/utils/modelRouting.test.ts"]
+    n8["frontend/src/utils/modelRouting.ts"]
+    n0 --> n6
+    n0 --> n8
     n1 --> n0
-    n1 --> n5
-    n1 --> n7
-    n2 --> n5
-    n2 --> n7
-    n3 --> n5
-    n3 --> n7
-    n4 --> n5
-    n4 --> n7
-    n6 --> n5
-    n6 --> n7
-    n7 --> n5
+    n1 --> n6
+    n1 --> n8
+    n2 --> n6
+    n2 --> n8
+    n3 --> n6
+    n3 --> n8
+    n4 --> n6
+    n4 --> n8
+    n5 --> n3
+    n5 --> n6
+    n5 --> n8
+    n7 --> n6
+    n7 --> n8
+    n8 --> n6
     click n0 "../modules/RoutingCandidateComparison.md"
     click n1 "../modules/TaskRoutingPanel.md"
     click n2 "../modules/QualificationKeysPanel.md"
-    click n3 "../modules/AgentModelAdministration.md"
-    click n4 "../modules/ConnectAgentSteps.md"
-    click n5 "../modules/types_agent.md"
-    click n6 "../modules/modelRouting.test.md"
-    click n7 "../modules/modelRouting.md"
+    click n3 "../modules/AgentManifestWorkflow.md"
+    click n4 "../modules/AgentModelAdministration.md"
+    click n5 "../modules/ConnectAgentSteps.md"
+    click n6 "../modules/types_agent.md"
+    click n7 "../modules/modelRouting.test.md"
+    click n8 "../modules/modelRouting.md"
 ```
 
 ### Internal neighbors
@@ -66,6 +71,7 @@ flowchart LR
 | Inbound | [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) |
 | Inbound | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) |
 | Inbound | [QualificationKeysPanel](../modules/QualificationKeysPanel.md) |
+| Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
 | Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
 | Inbound | [modelRouting.test](../modules/modelRouting.test.md) |

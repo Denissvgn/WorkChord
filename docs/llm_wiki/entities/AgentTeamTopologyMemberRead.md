@@ -1,6 +1,6 @@
 # AgentTeamTopologyMemberRead
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1317`
+**Location:** `backend/app/schemas/agent_team_setup.py:1447`
 **Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
@@ -28,6 +28,7 @@ of this read.
 | `model_binding_keys` | `tuple[str, ...]` | `model_binding_keys` | No | No | `()` | max_length=16 | — | — |
 | `default_model_binding_key` | `str \| None` | `default_model_binding_key` | No | Yes | `None` | — | — | — |
 | `runtime_ref` | `str` | `runtime_ref` | Yes | No | — | max_length=1024; min_length=1 | — | — |
+| `primary_pm` | `bool \| None` | `primary_pm` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -52,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `actor_id`, `actor_key`, `actor_name`, `default_model_binding_key`, `desired`, `display_name`, `lifecycle_state`, `model_binding_keys`, `profile_key`, `role`, `runtime_ready`, `runtime_ref` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `actor_id`, `actor_key`, `actor_name`, `default_model_binding_key`, `desired`, `display_name`, `lifecycle_state`, `model_binding_keys`, `primary_pm`, `profile_key`, `role`, `runtime_ready` |
 
 ### Structure
 

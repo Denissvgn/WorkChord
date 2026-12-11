@@ -1,6 +1,6 @@
 # Dialog
 
-**Location:** `frontend/src/components/team/QuotaAccountPanel.tsx:19`
+**Location:** `frontend/src/components/team/QuotaAccountPanel.tsx:20`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [QuotaAccountPanel](../modules/QuotaAccountPanel.md)

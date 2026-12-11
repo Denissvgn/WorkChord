@@ -47,7 +47,7 @@ Owned emulator controllers drain before resource cleanup. Device-scoped reverse 
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [NoRedirect](../entities/NoRedirect.md) | 69 | `HTTPRedirectHandler` | — |
+| [NoRedirect](../entities/android_qualification_NoRedirect.md) | 69 | `HTTPRedirectHandler` | — |
 | [Qualification](../entities/Qualification.md) | 130 | — | — |
 
 ## Functions

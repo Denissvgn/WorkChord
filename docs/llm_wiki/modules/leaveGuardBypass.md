@@ -20,14 +20,18 @@ flowchart LR
     n0["frontend/src/components/common/leaveGuardBypass.ts"]
     n1["frontend/src/components/common/UnsavedLeaveGuard.tsx"]
     n2["frontend/src/components/tasks/DraftDismissalDialog.tsx"]
-    n3["frontend/src/features/firstRun/SampleProjectAction.tsx"]
+    n3["frontend/src/components/team/AgentManifestWorkflow.tsx"]
+    n4["frontend/src/features/firstRun/SampleProjectAction.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n3 --> n1
+    n4 --> n0
     click n0 "../modules/leaveGuardBypass.md"
     click n1 "../modules/UnsavedLeaveGuard.md"
     click n2 "../modules/DraftDismissalDialog.md"
-    click n3 "../modules/SampleProjectAction.md"
+    click n3 "../modules/AgentManifestWorkflow.md"
+    click n4 "../modules/SampleProjectAction.md"
 ```
 
 ### Internal neighbors
@@ -36,6 +40,7 @@ flowchart LR
 |---|---|
 | Inbound | [UnsavedLeaveGuard](../modules/UnsavedLeaveGuard.md) |
 | Inbound | [DraftDismissalDialog](../modules/DraftDismissalDialog.md) |
+| Inbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Inbound | [SampleProjectAction](../modules/SampleProjectAction.md) |
 
 ## Functions

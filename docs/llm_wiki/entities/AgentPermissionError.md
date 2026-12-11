@@ -1,6 +1,6 @@
 # AgentPermissionError
 
-**Location:** `backend/app/services/agent_service.py:88`
+**Location:** `backend/app/services/agent_service.py:87`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [agent_service](../modules/agent_service.md)

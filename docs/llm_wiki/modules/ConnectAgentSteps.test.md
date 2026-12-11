@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../../types/agent` | `AgentModelCatalogEntry`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlan`, `AgentTeamStatus` | Declaration | erased |
+| `../../types/agent` | `AgentModelCatalogEntry`, `AgentTeamApplyResponse`, `AgentTeamConnectRequest`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlan`, `AgentTeamStatus` | Declaration | erased |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |

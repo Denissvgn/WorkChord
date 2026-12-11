@@ -72,16 +72,16 @@ sequenceDiagram
     p4-->>p20: self.db.info.get('authority')
 ```
 
-> Call sequence diagram shows 30 of 42 interactions; 12 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 43 interactions; 13 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 12 of 15 (3 omitted); unresolved 9 of 13 (4 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 15 (3 omitted); unresolved 9 of 14 (5 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 19 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 31 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 31 | - | unresolved | 3 |
 | `backend/app/authority.py:require_project` | 31 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 31 | [backend/app/authority.py](../modules/app_authority.md) | internal | 2 |
 | `backend/app/services/time_entry_service.py:TimeEntryService.project` | 30 | - | unresolved | 2 |

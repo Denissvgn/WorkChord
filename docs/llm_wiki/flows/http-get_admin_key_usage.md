@@ -143,17 +143,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_admin_key_usage | require_workspace_admin_authority | 414 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| get_admin_key_usage | require_workspace_admin_authority | 422 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
 | require_workspace_admin_authority | is_workspace_admin | 125 | `is_workspace_admin(authority, write=write)` |
 | require_workspace_admin_authority | local_integrity_refusal | 129 | `local_integrity_refusal(authority)` |
-| local_integrity_refusal | request_integrity_refusal | 281 | `request_integrity_refusal(reason, origin, own_origin=True)` |
-| request_integrity_refusal | AuthorityError | 268 | `AuthorityError('request_integrity_required', ..., extra={...})` |
-| request_integrity_refusal | AuthorityError | 273 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
+| local_integrity_refusal | request_integrity_refusal | 294 | `request_integrity_refusal(reason, origin, own_origin=True)` |
+| request_integrity_refusal | AuthorityError | 281 | `AuthorityError('request_integrity_required', ..., extra={...})` |
+| request_integrity_refusal | AuthorityError | 286 | `AuthorityError('request_integrity_required', "This change did not carry your session's request token. Reload your session before submitting it.", extra={...})` |
 | require_workspace_admin_authority | AuthorityError | 130 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| get_admin_key_usage | db.info.get (backend/app/routers/identity.py:get_admin_key_usage) | 414 | `db.info.get('authority')` |
-| get_admin_key_usage | admin_key_usage | 416 | `admin_key_usage(db)` |
+| get_admin_key_usage | db.info.get (backend/app/routers/identity.py:get_admin_key_usage) | 422 | `db.info.get('authority')` |
+| get_admin_key_usage | admin_key_usage | 424 | `admin_key_usage(db)` |
 | admin_key_usage | internal_authority | 61 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 160 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 172 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -163,8 +163,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_admin_key_usage` | `db.info.get` | 414 |
-| unresolved_call | `internal_authority` | `db.info.get` | 160 |
+| unresolved_call | `get_admin_key_usage` | `db.info.get` | 422 |
+| unresolved_call | `internal_authority` | `db.info.get` | 172 |
 | step_limit | `get_admin_key_usage` | `first 12 steps` | 0 |
 
 ## Behavior

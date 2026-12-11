@@ -34,7 +34,6 @@ closes the old one.
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `UTC`, `datetime`, `timedelta` |
 | `decimal` | `Decimal` |
-| `re` | `re` |
 | `sqlalchemy` | `func`, `select`, `update` |
 | `sqlalchemy.exc` | `IntegrityError` |
 | `typing` | `Any`, `Optional` |
@@ -73,8 +72,8 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 71 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 217 | — | — |
+| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 70 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 212 | — | — |
 
 ## Functions
 
@@ -82,7 +81,6 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `quota_report_scope_refusal` | `() -> SupplierQuotaError` | — | The refusal of an agent that holds none of QUOTA_REPORT_SCOPES, the same over REST and MCP. |
 | `require_quota_report_scope` | `(actor: AgentActor) -> None` | — | Refuse an agent that holds none of QUOTA_REPORT_SCOPES, with the same code over REST and MCP. |
-| `_slug` | `(value: str) -> str` | — | — |
 | `_amount` | `(value: Decimal) -> Decimal` | — | — |
 | `_json` | `(value: Any) -> Any` | — | — |
 | `_add_months` | `(value: datetime, months: int) -> datetime` | — | — |
