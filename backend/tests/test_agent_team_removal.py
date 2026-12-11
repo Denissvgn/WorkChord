@@ -23,6 +23,8 @@ from app.models.team_member import TeamMemberProfile
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import (
     AgentTeamApplyRequest,
+    AgentTeamConnectApplyRequest,
+    AgentTeamConnectPlanRequest,
     AgentTeamMaster,
     AgentTeamPlanRequest,
     AgentTeamRuntimeAcknowledgement,
@@ -62,8 +64,9 @@ async def template(service, key):
     return AgentTeamMaster.model_validate(points["template"])
 
 
+@pytest.mark.parametrize("scoped", [False, True], ids=["manifest", "connect"])
 async def test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor(
-    managed_store, deployed_agent_skill_release,
+    managed_store, deployed_agent_skill_release, scoped,
 ):
     factory, scenario, _, _ = managed_store
     async with factory() as db:
@@ -145,14 +148,40 @@ async def test_archived_team_members_can_be_removed_or_replaced_without_reviving
         })
         replacement_draft = draft.model_copy(update={"workers": (worker,)})
         revision = result.resulting_topology_revision
-        plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=replacement_draft, expected_topology_revision=revision))
+        if scoped:
+            connection = AgentTeamConnectPlanRequest(
+                topology_key=team.topology_key, expected_topology_revision=revision, member=worker,
+            )
+            plan = await service.plan_connection(operator(), connection, server_url="https://test")
+            assert len(plan.actions) == 1
+        else:
+            plan = await service.plan(operator(), AgentTeamPlanRequest(
+                manifest=replacement_draft, expected_topology_revision=revision,
+            ))
         replacement = next(action for action in plan.actions if action.target_actor_id == actor_ids[0])
         assert replacement.operation == "replace_member"
         assert replacement.preconditions["directory_archived"] is True
-        result = await apply(service, AgentTeamApplyRequest(
-            manifest=replacement_draft, expected_topology_revision=revision, plan_digest=plan.plan_digest,
-            approved_action_ids=(replacement.action_id,), confirmed_action_ids=(replacement.action_id,),
-        ), "replace-archived-worker")
+        if scoped:
+            result = await service.apply_connection(
+                operator(),
+                AgentTeamConnectApplyRequest(
+                    **connection.model_dump(), plan_digest=plan.plan_digest,
+                    confirmed_action_id=replacement.action_id,
+                ),
+                command=AgentPlanningCommandContext(
+                    idempotency_key="replace-archived-worker", rationale="Connect a replacement worker",
+                    correlation_id="replace-archived-worker",
+                ),
+                server_url="https://test",
+            )
+            assert len(result.receipts) == 1
+            points = await service.starting_points(operator(), server_url="https://test", topology_key=team.topology_key)
+            assert points["current"] == replacement_draft.model_dump(mode="json")
+        else:
+            result = await apply(service, AgentTeamApplyRequest(
+                manifest=replacement_draft, expected_topology_revision=revision, plan_digest=plan.plan_digest,
+                approved_action_ids=(replacement.action_id,), confirmed_action_ids=(replacement.action_id,),
+            ), "replace-archived-worker")
         assert result.status == "completed"
         after = await service.status(operator(), topology_key=team.topology_key)
         new_worker = next(member for member in after.members if member.role == "worker")

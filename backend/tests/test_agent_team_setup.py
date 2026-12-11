@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import mcp_agent_tools
+from app.config import get_settings
 from app.database import get_db
 from app.main import app as main_app
 from app.mcp_server import mcp
@@ -21,12 +22,16 @@ from app.models.agent import (
     AgentActor,
     AgentModelCatalogEntry,
     AgentModelBinding,
+    AgentTeamTopology,
     AgentTeamTopologyMember,
 )
+from app.routers.agent import get_agent_team_setup_service
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import (
     MAX_AGENT_TEAM_MANIFEST_BYTES,
     AgentTeamApplyRequest,
+    AgentTeamConnectApplyRequest,
+    AgentTeamConnectPlanRequest,
     AgentTeamCurrentMember,
     AgentTeamCurrentSnapshot,
     AgentTeamManifestRequest,
@@ -147,8 +152,7 @@ def test_master_is_canonical_secret_free_and_forward_versioned() -> None:
 
     no_workers = deepcopy(payload)
     no_workers["workers"] = []
-    with pytest.raises(ValidationError):
-        AgentTeamMaster.model_validate(no_workers)
+    assert AgentTeamMaster.model_validate(no_workers).readiness_policy.minimum_execution_workers == 1
 
 
 @pytest.mark.contract
@@ -1338,6 +1342,178 @@ def added_worker(payload: dict[str, Any], key: str) -> dict[str, Any]:
     )
     payload["workers"].append(worker)
     return worker
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_connect_adds_only_the_reviewed_agent_even_with_an_unavailable_saved_pin(
+    db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.commands import command_transaction
+    from app.services.identity_service import initialize_control_plane
+
+    await initialize_control_plane(db_session)
+    service, sink, revision, uncertain_key = await team_with_unconfirmed_delivery(db_session)
+    topology = (await db_session.execute(select(AgentTeamTopology))).scalar_one()
+    saved = json.loads(topology.manifest_payload)
+    unavailable = added_worker(saved, "unconfigured-worker")
+    unavailable["skill_package"]["version"] = "9.9.9"
+    topology.manifest_payload = json.dumps(saved)
+    topology.manifest_digest = AgentTeamMaster.model_validate(saved).digest()
+    await db_session.commit()
+    members = select(AgentTeamTopologyMember.__table__).order_by(AgentTeamTopologyMember.id)
+    before = (await db_session.execute(members)).mappings().all()
+    actor_ids = [row["actor_id"] for row in before]
+    actors = select(AgentActor.__table__).where(AgentActor.id.in_(actor_ids)).order_by(AgentActor.id)
+    bindings = select(AgentModelBinding.__table__).where(AgentModelBinding.actor_id.in_(actor_ids)).order_by(AgentModelBinding.id)
+    actors_before = (await db_session.execute(actors)).mappings().all()
+    bindings_before = (await db_session.execute(bindings)).mappings().all()
+    delivered = sink.keys.copy()
+
+    reviewer = deepcopy(saved["verifiers"][0])
+    reviewer.update(
+        actor_key="codex-verifier-1",
+        actor_name="workchord-codex-verifier-1",
+        display_name="Codex Reviewer 1",
+        runtime_ref="runtime://codex/codex-verifier-1",
+        credential_ref=f"{sink.reference}/codex-verifier-1",
+    )
+    request = {
+        "topology_key": topology.topology_key,
+        "expected_topology_revision": revision,
+        "member": reviewer,
+    }
+
+    async def request_db():
+        async with command_transaction(db_session):
+            yield db_session
+
+    monkeypatch.setitem(main_app.dependency_overrides, get_db, request_db)
+    monkeypatch.setitem(main_app.dependency_overrides, get_agent_team_setup_service, lambda: service)
+    admin_key = "isolated-connect-test-key"
+    monkeypatch.setattr(get_settings(), "workchord_admin_api_key", admin_key)
+    headers = {
+        "Idempotency-Key": "connect-one-reviewer",
+        "X-Agent-Rationale": "Connect the reviewed Codex reviewer",
+        "X-Correlation-ID": "connect-one-reviewer",
+    }
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=main_app), base_url="https://test", headers={"X-Admin-API-Key": admin_key},
+    ) as client:
+        missing_pin = {**reviewer["skill_package"], "version": "9.9.10"}
+        invalid = {**request, "member": {**reviewer, "skill_package": missing_pin}}
+        refused = await client.post("/api/agent/team-setup/connection/plan", json=invalid)
+        assert refused.status_code == 409, refused.text
+        detail = refused.json()["detail"]
+        assert detail["code"] == "role_package_missing"
+        assert detail["actor_key"] == reviewer["actor_key"]
+        assert detail["actor_name"] == reviewer["actor_name"]
+        assert detail["display_name"] == reviewer["display_name"]
+        assert detail["package_name"] == missing_pin["name"]
+        assert detail["package_version"] == "9.9.10"
+
+        reviewed = await client.post("/api/agent/team-setup/connection/plan", json=request)
+        assert reviewed.status_code == 200, reviewed.text
+        plan = reviewed.json()
+        assert plan["blocker_codes"] == []
+        assert [warning["actor_key"] for warning in plan["warnings"]] == [uncertain_key]
+        action, = plan["actions"]
+        assert (action["operation"], action["actor_key"]) == ("create_member", reviewer["actor_key"])
+        assert sink.keys == delivered
+        assert (await db_session.execute(members)).mappings().all() == before
+
+        apply = {**request, "plan_digest": plan["plan_digest"], "confirmed_action_id": action["action_id"]}
+        wrong_action = {**apply, "confirmed_action_id": "create:someone-else"}
+        rejected = await client.post("/api/agent/team-setup/connection/apply", json=wrong_action, headers=headers)
+        assert rejected.status_code == 409, rejected.text
+        assert rejected.json()["detail"]["code"] == "agent_team_unknown_action"
+        applied = await client.post("/api/agent/team-setup/connection/apply", json=apply, headers=headers)
+        assert applied.status_code == 200, applied.text
+        receipt = applied.json()
+        assert receipt["status"] == "completed" and receipt["resulting_topology_revision"] == revision + 1
+        assert receipt["pending_action_ids"] == []
+        assert [item["actor_key"] for item in receipt["receipts"]] == [reviewer["actor_key"]]
+
+        replay = await client.post("/api/agent/team-setup/connection/apply", json=apply, headers=headers)
+        assert replay.status_code == 200 and replay.json() == {**receipt, "replayed": True}
+        stale = await client.post("/api/agent/team-setup/connection/plan", json=request)
+        assert stale.status_code == 409 and stale.json()["detail"]["code"] == "agent_team_topology_revision_conflict"
+
+    await db_session.refresh(topology)
+    expected_reviewer = AgentTeamConnectPlanRequest.model_validate(request).member.model_dump(mode="json")
+    assert json.loads(topology.manifest_payload) == {**saved, "verifiers": [*saved["verifiers"], expected_reviewer]}
+    rows = (await db_session.execute(members)).mappings().all()
+    assert [row for row in rows if row["actor_key"] != reviewer["actor_key"]] == before
+    assert (await db_session.execute(actors)).mappings().all() == actors_before
+    assert (await db_session.execute(bindings)).mappings().all() == bindings_before
+    assert set(sink.keys) == {*delivered, reviewer["actor_key"]}
+    assert all(sink.keys[key] == value for key, value in delivered.items())
+    assert "pmag_" not in applied.text
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_connect_bootstraps_one_pm_and_then_adds_a_worker(db_session: AsyncSession) -> None:
+    master = AgentTeamMaster.model_validate(example_payload())
+    await _catalog_for(db_session, master)
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink)
+    admin = operator()
+
+    async def connect(member, revision):
+        request = AgentTeamConnectPlanRequest(
+            topology_key=master.topology_key, expected_topology_revision=revision, member=member,
+        )
+        plan = await service.plan_connection(admin, request, server_url=master.server_url)
+        action, = plan.actions
+        return await service.apply_connection(
+            admin,
+            AgentTeamConnectApplyRequest(
+                **request.model_dump(), plan_digest=plan.plan_digest, confirmed_action_id=action.action_id,
+            ),
+            command=AgentPlanningCommandContext(
+                idempotency_key=f"connect-{member.actor_key}",
+                rationale="Connect one agent to the team",
+                correlation_id=f"connect-{member.actor_key}",
+            ),
+            server_url=master.server_url,
+        )
+
+    with pytest.raises(AgentTeamSetupConflictError) as refusal:
+        await connect(master.workers[0], 0)
+    assert refusal.value.code == "agent_team_initial_controller_required"
+
+    bootstrap = await connect(master.controller, 0)
+    assert bootstrap.status == "completed" and bootstrap.resulting_topology_revision == 1
+    status = await service.status(admin, topology_key=master.topology_key)
+    assert [member.actor_key for member in status.members] == [master.controller.actor_key]
+    assert not status.runtime_ready
+    points = await service.starting_points(admin, server_url=master.server_url, topology_key=master.topology_key)
+    assert points["current"]["workers"] == points["current"]["verifiers"] == []
+    assert points["template"]["workers"]
+    assert set(sink.keys) == {master.controller.actor_key}
+
+    worker = await connect(master.workers[0], 1)
+    assert worker.status == "completed" and worker.resulting_topology_revision == 2
+    points = await service.starting_points(admin, server_url=master.server_url, topology_key=master.topology_key)
+    assert points["current"]["controller"] == master.controller.model_dump(mode="json")
+    assert points["current"]["workers"] == [master.workers[0].model_dump(mode="json")]
+    assert not points["current"]["verifiers"]
+
+
+@pytest.mark.asyncio
+async def test_connect_refuses_stored_payload_for_a_different_team(db_session: AsyncSession) -> None:
+    manifest, service, admin, topology, runs = await _named_team(db_session, "connect-wrong-stored-team")
+    topology.manifest_payload = json.dumps({**manifest.model_dump(mode="json"), "topology_key": "wrong-team"})
+    await db_session.commit()
+    worker = added_worker(manifest.model_dump(mode="json"), "extra-worker")
+    request = AgentTeamConnectPlanRequest(
+        topology_key=manifest.topology_key, expected_topology_revision=topology.revision, member=worker,
+    )
+    with pytest.raises(AgentTeamSetupConflictError) as refusal:
+        await service.plan_connection(admin, request, server_url=manifest.server_url)
+    assert refusal.value.code == "agent_team_stored_manifest_invalid"
+    await _assert_dry_run_changed_nothing(db_session, topology, runs)
 
 
 @both_databases

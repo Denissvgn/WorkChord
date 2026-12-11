@@ -53,6 +53,8 @@ ADMIN_ROUTES = {
     "/api/agent/team-setup/validate": {"post"},
     "/api/agent/team-setup/plan": {"post"},
     "/api/agent/team-setup/apply": {"post"},
+    "/api/agent/team-setup/connection/plan": {"post"},
+    "/api/agent/team-setup/connection/apply": {"post"},
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change": {"post"},
     "/api/team-member-profiles": {"get", "post"},
     "/api/team-member-profiles/{profile_id}": {"get", "put", "delete"},
@@ -92,6 +94,7 @@ def test_admin_contract_carries_supplier_routes_without_growing_the_client_contr
 
 @pytest.mark.parametrize("path,body", [
     ("/api/agent/team-setup/apply", "AgentTeamApplyRequest"),
+    ("/api/agent/team-setup/connection/apply", "AgentTeamConnectApplyRequest"),
     ("/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
      "AgentTeamRuntimeIdentityChangeAcknowledgement"),
 ])

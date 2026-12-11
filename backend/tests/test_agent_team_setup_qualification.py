@@ -640,10 +640,10 @@ async def test_setup_scenarios_05_07_08_drift_readiness_and_redaction(
     ]
     with pytest.raises(ValidationError, match="actor_name"):
         AgentTeamMaster.model_validate(duplicate)
-    no_workers = topology_payload(two_workers=False)
-    no_workers["workers"] = []
-    with pytest.raises(ValidationError):
-        AgentTeamMaster.model_validate(no_workers)
+    too_few_workers = topology_payload(two_workers=False)
+    too_few_workers["readiness_policy"]["minimum_execution_workers"] = 2
+    with pytest.raises(ValidationError, match="minimum_execution_workers"):
+        AgentTeamMaster.model_validate(too_few_workers)
 
     no_verifier = topology_manifest(
         two_workers=False,

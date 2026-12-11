@@ -396,10 +396,7 @@ class AgentTeamMaster(AgentTeamSetupModel):
         max_length=64,
     )
     controller: AgentTeamMemberSpec
-    workers: tuple[AgentTeamMemberSpec, ...] = Field(
-        min_length=1,
-        max_length=MAX_AGENT_TEAM_MEMBERS - 1,
-    )
+    workers: tuple[AgentTeamMemberSpec, ...] = Field(max_length=MAX_AGENT_TEAM_MEMBERS - 1)
     verifiers: tuple[AgentTeamMemberSpec, ...] = Field(
         default=(),
         max_length=MAX_AGENT_TEAM_MEMBERS - 2,
@@ -476,7 +473,9 @@ class AgentTeamMaster(AgentTeamSetupModel):
                     f"Agent-team {attribute} values must be unique",
                     field=attribute,
                 )
-        if self.readiness_policy.minimum_execution_workers > len(self.workers):
+        # A team can be configured one agent at a time. Readiness still
+        # requires the configured worker minimum.
+        if self.readiness_policy.minimum_execution_workers > max(1, len(self.workers)):
             raise ManifestRuleError(
                 "workers_below_minimum",
                 "minimum_execution_workers exceeds declared worker membership",
@@ -749,6 +748,23 @@ def _build_action(
     )
 
 
+def build_agent_team_create_action(
+    desired: AgentTeamMaster,
+    member: AgentTeamMemberSpec,
+) -> AgentTeamPlanAction:
+    return _build_action(
+        desired=desired,
+        actor_key=member.actor_key,
+        classification=AgentTeamReconciliationClass.CREATE,
+        operation="create_member",
+        target_actor_id=None,
+        expected_object_revision=None,
+        expected_actor_revision=None,
+        before=None,
+        after=_member_projection(member),
+    )
+
+
 def reconcile_agent_team_master(
     desired: AgentTeamMaster,
     current: AgentTeamCurrentSnapshot,
@@ -763,23 +779,11 @@ def reconcile_agent_team_master(
 
     for member in sorted(desired.all_members, key=lambda item: item.actor_key):
         existing = by_key.get(member.actor_key)
-        before = _member_projection(existing.desired_spec) if existing else None
-        after = _member_projection(member)
         if existing is None:
-            actions.append(
-                _build_action(
-                    desired=desired,
-                    actor_key=member.actor_key,
-                    classification=AgentTeamReconciliationClass.CREATE,
-                    operation="create_member",
-                    target_actor_id=None,
-                    expected_object_revision=None,
-                    expected_actor_revision=None,
-                    before=None,
-                    after=after,
-                )
-            )
+            actions.append(build_agent_team_create_action(desired, member))
             continue
+        before = _member_projection(existing.desired_spec)
+        after = _member_projection(member)
         if existing.topology_key not in (None, desired.topology_key):
             actions.append(
                 _build_action(
@@ -926,6 +930,21 @@ class AgentTeamPlanRequest(AgentTeamSetupModel):
         pattern=STABLE_KEY_PATTERN,
         max_length=100,
     )
+
+
+class AgentTeamConnectPlanRequest(AgentTeamSetupModel):
+    """Review one connection against the saved topology."""
+
+    topology_key: str = Field(pattern=STABLE_KEY_PATTERN, max_length=100)
+    expected_topology_revision: int = Field(ge=0)
+    member: AgentTeamMemberSpec
+
+
+class AgentTeamConnectApplyRequest(AgentTeamConnectPlanRequest):
+    """Confirm the one action returned by Connect."""
+
+    plan_digest: str = Field(pattern=SHA256_PATTERN)
+    confirmed_action_id: str = Field(pattern=ACTION_ID_PATTERN, max_length=128)
 
 
 class AgentTeamSetupTarget(AgentTeamSetupModel):

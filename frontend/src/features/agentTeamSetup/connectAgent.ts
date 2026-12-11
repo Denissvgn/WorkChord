@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStartingPoints, AgentTeamStatus } from '../../types/agent';
+import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamSkillPackage, AgentTeamStartingPoints, AgentTeamStatus } from '../../types/agent';
 import { assertAgentTeamMasterSecretFree } from './manifest';
 
 export const AGENT_RUNTIMES = ['claude-code', 'codex', 'antigravity', 'pi', 'other'] as const;
@@ -26,7 +26,7 @@ const archivedMember = (spec: AgentTeamMemberSpec, status: AgentTeamStatus) => s
 /**
  * The manifest allows one PM, so PM is offered only while the team has none. A PM
  * that is declared but never configured (for example one a template declared) is
- * not a PM yet; connecting a PM replaces it.
+ * still waiting for its first connection.
  */
 export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
     status.members.some(member => member.role === 'pm' && member.configured && !member.directory_archived)
@@ -45,8 +45,8 @@ export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStat
         ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
 };
 
-/** True when connecting a PM replaces a declared PM that was never configured. */
-export const replacesPendingPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
+/** True when Connect will configure the saved PM for the first time. */
+export const hasPendingPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
     current?.controller && isPending(current.controller.actor_key, status),
 );
 
@@ -192,65 +192,52 @@ export const recoveryMembers = (current: AgentTeamMaster | null, status: AgentTe
     });
 };
 
-/**
- * Builds the manifest the server would hold after adding one member: the current
- * topology unchanged plus the new member. A team without a topology starts from the
- * server template, whose members of the chosen role the new member replaces.
- *
- * `previousAttempt` is the member an earlier, unsuccessful connect sent. The server
- * keeps the manifest of a blocked apply, so that member can be declared but never
- * configured; it is dropped here instead of being left beside the new one.
- */
+export const roleTemplate = (template: AgentTeamMaster | null | undefined, role: AgentTeamRole) => (
+    role === 'pm' ? template?.controller : role === 'worker' ? template?.workers?.[0] : template?.verifiers?.[0]
+);
+
+/** Build the one candidate from the server's role defaults and the chosen answers. */
 export function buildConnectedMember(
     points: AgentTeamStartingPoints,
-    status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string, previousAttempt?: string,
-): { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; replacement?: AgentTeamMemberStatus } {
-    const manifest = structuredClone(points.current ?? points.template);
-    const source = role === 'pm' ? points.template.controller
-        : role === 'worker' ? points.template.workers[0] : points.template.verifiers[0];
+    status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string,
+): {
+    team: Pick<AgentTeamMaster, 'topology_key' | 'credential_sink_ref' | 'server_url'>;
+    member: AgentTeamMemberSpec;
+    replacement?: AgentTeamMemberStatus;
+} {
+    const { topology_key, server_url, credential_sink_ref } = points.current ?? points.template;
+    const source = roleTemplate(points.template, role);
     if (!source || (role === 'pm' && hasPM(points.current, status))) throw new Error('role_unavailable');
-    if (!points.current) {
-        if (role === 'worker') manifest.workers = [];
-        if (role === 'verifier') manifest.verifiers = [];
-    }
-    const dropped = previousAttempt && isPending(previousAttempt, status) ? previousAttempt : null;
-    if (dropped) {
-        manifest.workers = manifest.workers.filter(item => item.actor_key !== dropped);
-        manifest.verifiers = manifest.verifiers.filter(item => item.actor_key !== dropped);
-    }
+
+    const pendingPM = role === 'pm' && hasPendingPM(points.current, status) ? points.current?.controller : undefined;
     const occupied = new Set([
-        ...teamMembers(manifest).map(member => member.actor_key),
+        ...(points.current ? teamMembers(points.current).map(member => member.actor_key) : []),
         ...status.members.map(member => member.actor_key),
         ...(points.reserved_actor_keys ?? []),
     ]);
-    if (dropped && !teamMembers(manifest).some(item => item.actor_key === dropped)) occupied.delete(dropped);
-    const archivedWorkers = points.current?.workers.flatMap(worker => {
+    const activeTeam = points.current;
+    const archivedWorkers = role === 'worker' ? activeTeam?.workers.flatMap(worker => {
         const archived = archivedMember(worker, status);
         return archived ? [archived] : [];
-    }) ?? [];
-    const replacingWorker = points.current
-        && points.current.workers.length - archivedWorkers.length < points.current.readiness_policy.minimum_execution_workers;
-    const replacement = role === 'pm' && points.current ? archivedMember(points.current.controller, status)
-        : role === 'worker' && replacingWorker ? archivedWorkers[0] : undefined;
+    }) ?? [] : [];
+    const replacingWorker = activeTeam
+        && activeTeam.workers.length - archivedWorkers.length < activeTeam.readiness_policy.minimum_execution_workers;
+    const replacement = role === 'pm' && activeTeam ? archivedMember(activeTeam.controller, status)
+        : replacingWorker ? archivedWorkers[0] : undefined;
+
     let index = 1;
     while (occupied.has(`${runtime}-${role}-${index}`)) index += 1;
     const key = `${runtime}-${role}-${index}`;
-    const identity = replacement ? `${key}-${replacement.actor_id}` : key;
+    const actorKey = replacement?.actor_key ?? pendingPM?.actor_key ?? key;
+    const identity = replacement ? `${key}-${replacement.actor_id}` : actorKey;
     const member: AgentTeamMemberSpec = {
-        ...structuredClone(source), role, actor_key: replacement?.actor_key ?? key, actor_name: `workchord-${identity}`,
-        display_name: `${runtimeRecordNames[runtime]} ${roleRecordNames[role]} ${index}`,
-        runtime_ref: `runtime://${runtime}/${identity}`, credential_ref: `${manifest.credential_sink_ref}/${identity}`,
+        ...structuredClone(source), role, actor_key: actorKey, actor_name: pendingPM?.actor_name ?? `workchord-${identity}`,
+        display_name: pendingPM?.display_name ?? `${runtimeRecordNames[runtime]} ${roleRecordNames[role]} ${index}`,
+        runtime_ref: `runtime://${runtime}/${identity}`, credential_ref: pendingPM?.credential_ref ?? `${credential_sink_ref}/${identity}`,
         model_binding_keys: [model], default_model_binding_key: model,
     };
-    if (role === 'pm') manifest.controller = member;
-    else if (role === 'worker') {
-        manifest.workers = replacement
-            ? manifest.workers.map(worker => worker.actor_key === member.actor_key ? member : worker)
-            : [...manifest.workers, member];
-    }
-    else manifest.verifiers.push(member);
-    assertAgentTeamMasterSecretFree(manifest);
-    return { manifest, member, replacement };
+    assertAgentTeamMasterSecretFree(member);
+    return { team: { topology_key, server_url, credential_sink_ref }, member, replacement };
 }
 
 /**
@@ -398,7 +385,14 @@ export const STEP_INDEX = { role: 0, runtime: 1, model: 2, review: 3, connect: 4
 type ConnectIssueReason = 'role' | 'runtime' | 'model' | 'sink' | 'teamChanged' | 'unavailable' | 'other'
     | 'applyUnconfirmed' | 'deliveryUncertain' | 'otherDeliveryUnconfirmed';
 /** `member` names the agent a plan blocker is about, when the plan identifies one. */
-export interface ConnectIssue { step: number; reason: ConnectIssueReason; code: string; member?: string; memberKey?: string }
+export interface ConnectIssue {
+    step: number;
+    reason: ConnectIssueReason;
+    code: string;
+    member?: string;
+    memberKey?: string;
+    skillPackage?: Pick<AgentTeamSkillPackage, 'name' | 'version'>;
+}
 
 /** The server's codes for an unavailable or mismatched credential folder, with or without the validation prefix. */
 const CREDENTIAL_FOLDER_CODE = /^(?:agent_team_)?credential_sink_(?:unavailable|reference_mismatch)$/;
@@ -410,7 +404,10 @@ export function connectIssue(code: string, path = ''): ConnectIssue {
     const safeCode = /^[a-zA-Z0-9_.-]{1,100}$/.test(code) ? code : 'request_failed';
     if (CREDENTIAL_FOLDER_CODE.test(code)) return { step: STEP_INDEX.review, reason: 'sink', code: safeCode };
     if (DELIVERY_UNCONFIRMED_CODE.test(code)) return { step: STEP_INDEX.review, reason: 'otherDeliveryUnconfirmed', code: safeCode };
-    if (/revision|stale_plan|digest|conflict/.test(target)) return { step: STEP_INDEX.review, reason: 'teamChanged', code: safeCode };
+    if (/^agent_team_(initial_controller_required|connect_pm_exists|skill_catalog_unavailable)$/.test(code)) {
+        return { step: STEP_INDEX.role, reason: 'role', code: safeCode };
+    }
+    if (/revision|stale_plan|action_stale|digest|conflict/.test(target)) return { step: STEP_INDEX.review, reason: 'teamChanged', code: safeCode };
     if (/model|binding/.test(target)) return { step: STEP_INDEX.model, reason: 'model', code: safeCode };
     if (/runtime/.test(target)) return { step: STEP_INDEX.runtime, reason: 'runtime', code: safeCode };
     if (/role|profile|scope|package|assignment_mode/.test(target)) return { step: STEP_INDEX.role, reason: 'role', code: safeCode };
