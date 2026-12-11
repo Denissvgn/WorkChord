@@ -1,14 +1,15 @@
 """The agent pipeline row cap counts only the tasks the pipeline can show."""
 
+from urllib.parse import urlencode
+
 import pytest
 
+from app.models.agent import AgentActor
 from app.models.task import Task
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
-from app.schemas.agent import AgentPipelinePageQuery
-from app.services.agent_service import AgentService
-from app.services.pipeline_read_service import InvalidPipelineCursor, PipelineReadService
-from app.services.task_service import TaskService
+from app.services.agent_service import AgentService, hash_api_key
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
+from tests.test_team_pm_recovery import recovery_api
 
 
 def pipeline_ids(pipeline):
@@ -56,28 +57,45 @@ async def test_more_shown_tasks_than_the_cap_still_refuses(delivery_store):
             await AgentService(db).get_pipeline()
 
 
-async def test_pipeline_pages_are_complete_and_scope_bound_above_legacy_cap(delivery_store):
+async def test_pipeline_pages_are_complete_and_scope_bound_above_legacy_cap(delivery_store, monkeypatch):
     factory, scenario, _ = delivery_store
+    pm_key = "pipeline-paging-pm"
     async with factory() as db:
         template = await db.get(Task, scenario.tasks["parent"])
-        visible = await add_tasks(db, template, 501, priority=2, tags='["pipeline-example"]')
+        db.add(AgentActor(name="pipeline-pm", display_name="Pipeline PM", role="pm",
+                          api_key_hash=hash_api_key(pm_key), scopes='["planning:read"]', enabled=True))
+        visible = await add_tasks(db, template, MAX_BOUNDED_LIST_ITEMS + 1, priority=2, tags='["pipeline-example"]')
         [hidden] = await add_tasks(db, template, 1, priority=1, is_deferred=True, tags='["pipeline-example"]')
         ids = [task.id for task in visible]
         hidden_id = hidden.id
+        query = {"stage": "needs_definition", "limit": 100, "project_id": template.project_id,
+                 "label_slugs": ["pipeline-example"]}
         await db.commit()
-    async with factory() as db:
-        reader = PipelineReadService(db, TaskService(db))
-        query = AgentPipelinePageQuery(stage="needs_definition", limit=100, label_slugs=["pipeline-example"])
-        page = await reader.page(query)
-        assert page.counts["needs_definition"] == 501
-        assert page.next_cursor is not None
-        with pytest.raises(InvalidPipelineCursor):
-            await reader.page(query.model_copy(update={"cursor": page.next_cursor, "search": "different query"}))
-        seen = [item.id for item in page.items]
-        while page.next_cursor is not None:
-            page = await reader.page(query.model_copy(update={"cursor": page.next_cursor}))
-            seen.extend(item.id for item in page.items)
+
+    tool, path = "agent_get_pipeline_page", "/api/agent/pipeline/page"
+    async with recovery_api("rest", factory, monkeypatch) as rest:
+        rest_page = await rest(tool, f"{path}?{urlencode(query, doseq=True)}", pm_key)
+
+    async with recovery_api("mcp", factory, monkeypatch) as mcp:
+        await mcp(tool, path, scenario.actor_keys[0], error="agent_permission_denied", tool_args={"query": query})
+        page = await mcp(tool, path, pm_key, tool_args={"query": query})
+        assert page == rest_page
+        assert page["counts"]["needs_definition"] == len(ids)
+        assert len(page["items"]) == 100
+        assert page["next_cursor"] is not None
+
+        different_scope = {**query, "cursor": page["next_cursor"], "search": "different query"}
+        await mcp(tool, path, pm_key, error="Invalid Pipeline cursor", tool_args={"query": different_scope})
+        await mcp(tool, path, pm_key, error="less than or equal to 100", tool_args={"query": {**query, "limit": 101}})
+
+        seen = [item["id"] for item in page["items"]]
+        for offset in range(100, len(ids), 100):
+            page = await mcp(tool, path, pm_key, tool_args={"query": {**query, "cursor": page["next_cursor"]}})
+            assert [item["id"] for item in page["items"]] == ids[offset:offset + 100]
+            seen.extend(item["id"] for item in page["items"])
+        assert page["next_cursor"] is None
         assert seen == ids
         assert hidden_id not in seen
-        search = await reader.page(query.model_copy(update={"search": "Task 500"}))
-        assert [item.id for item in search.items] == ids[-1:]
+
+        search = await mcp(tool, path, pm_key, tool_args={"query": {**query, "search": f"Task {len(ids) - 1}"}})
+        assert [item["id"] for item in search["items"]] == ids[-1:]

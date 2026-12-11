@@ -23,6 +23,11 @@ compatibility period. Upgrade the server and every agent runtime together:
 4. Expect a worker's claim-fenced `agent.blocker` task event to mark the task
    Blocked. Only the PM or a person removes the block.
 
+For current Pipeline reads, use `GET /api/agent/pipeline/page` or the
+`agent_get_pipeline_page` MCP tool. Read stage totals from `counts` and follow
+`next_cursor` with the same stage and filters to read all tasks in a stage.
+See the [PM Pipeline guide](../agent-skills/workchord-pm/references/api-and-mcp.md#read-the-pipeline).
+
 ## Provision and connect
 
 1. Follow [agent-team setup](agent-team-setup.md) to create the exact actors,

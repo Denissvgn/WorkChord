@@ -64,7 +64,6 @@ import {
     parseOverviewCountList,
     pickAttention,
     pipelineStageHref,
-    pipelineTasksInScope,
     selectWorkNow,
     taskListHref,
     type AttentionCandidate,
@@ -160,6 +159,10 @@ const OverviewPage = () => {
     );
     /** The project links carry: one project, or All projects. */
     const linkProject: ScopeProject | undefined = isAllProjects ? 'all' : project;
+    /** The scopes the pipeline counts cover: each iteration in view, or the backlog. */
+    const pipelineScopes: { iteration: Iteration | null; value: ScopeIteration }[] = isBacklog
+        ? [{ iteration: null, value: 'backlog' }]
+        : viewIterations.map(item => ({ iteration: item, value: item.id }));
 
     // feedback-policy: query loading,error,retry,empty - each section shows loading, retry and empty states.
     const taskQueries = useQueries({
@@ -184,7 +187,7 @@ const OverviewPage = () => {
             staleTime: 60000,
         })),
     });
-    const pipelineQuery = usePipeline(true);
+    const pipelineQuery = usePipeline(linkProject, scopeIteration, pipelineScopes.map(scope => scope.value));
     // feedback-policy: query loading,error,retry,empty - New task waits until the projects are known; a task needs a project.
     const projectsQuery = useQuery({ queryKey: ['projects'], queryFn: () => projectService.getAll(), staleTime: 60000 });
 
@@ -207,11 +210,6 @@ const OverviewPage = () => {
         project: isAllProjects ? 'all' : (item.project_id ?? 'all') as ScopeProject,
         iteration: item.id,
     });
-    /** The scopes the pipeline counts cover: each iteration in view, or the backlog. */
-    const pipelineScopes: { iteration: Iteration | null; value: ScopeIteration }[] = isBacklog
-        ? [{ iteration: null, value: 'backlog' }]
-        : viewIterations.map(item => ({ iteration: item, value: item.id }));
-
     // A task count opens a Tasks list when one list holds exactly that count: a single
     // iteration's filtered list. Otherwise Overview shows the list itself.
     const singleIteration = !isBacklog && viewIterations.length === 1 ? viewIterations[0] : null;
@@ -230,8 +228,9 @@ const OverviewPage = () => {
     const stageIteration = typeof scopeIteration === 'number'
         ? iterations.find(item => item.id === scopeIteration) ?? null
         : null;
+    const stageCounts = pipelineQuery.usableData?.find(page => page.iteration === scopeIteration)?.counts;
     const stageCount = (stage: PipelineStage) => ({
-        value: pipelineTasksInScope(pipelineQuery.pipeline[stage] ?? [], linkProject, scopeIteration).length,
+        value: stageCounts?.[stage] ?? 0,
         to: scopeLink(pipelineStageHref(stage)),
     });
 
@@ -248,9 +247,10 @@ const OverviewPage = () => {
         }
         if (hasResult(pipelineState)) {
             for (const scope of pipelineScopes) {
+                const counts = pipelineQuery.usableData?.find(page => page.iteration === scope.value)?.counts;
                 candidates.push({
                     kind: 'reviews',
-                    count: pipelineTasksInScope(pipelineQuery.pipeline.verification_required, linkProject, scope.value).length,
+                    count: counts?.verification_required ?? 0,
                     iteration: scope.iteration,
                 });
             }

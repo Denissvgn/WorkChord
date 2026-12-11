@@ -1,27 +1,35 @@
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { agentService } from '../../services/agentService';
-import type { AgentPipeline } from '../../types/agent';
+import type { ScopeIteration, ScopeProject } from '../../features/scope/workScope';
 import { useAdminAccess, useKeylessReader } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { getApiErrorStatus } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { isGraphLimitError } from '../../utils/graphLimitError';
 
-const EMPTY_PIPELINE: AgentPipeline = {
-    needs_definition: [], ready_to_assign: [], assigned_waiting: [], start_ready: [],
-    executing: [], active_outside_run: [], verification_required: [], recovery_required: [],
-};
-
-export function usePipeline(enabled: boolean) {
+export function usePipeline(
+    project: ScopeProject | undefined,
+    iteration: ScopeIteration | undefined,
+    reviewIterations: ScopeIteration[],
+) {
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
     const reader = useKeylessReader();
     const canRead = hasAdminAccess || hasAgentKey || reader.workViews;
-    // feedback-policy: query loading,error,retry,empty - PipelineView owns the states.
+    const scopes = [...new Set([iteration, ...reviewIterations])];
+    // feedback-policy: query loading,error,retry,empty - Overview owns the counts, error and empty states.
     const query = useQuery({
-        queryKey: ['agent-pipeline'], queryFn: agentService.getPipeline,
-        enabled: enabled && canRead,
+        queryKey: ['agent-pipeline', 'counts', project, scopes],
+        queryFn: ({ signal }) => Promise.all(scopes.map(async scope => {
+            const { counts } = await agentService.getPipelinePage({
+                project_id: typeof project === 'number' ? project : undefined,
+                iteration_id: typeof scope === 'number' ? scope : undefined,
+                backlog: scope === 'backlog' || undefined,
+                limit: 1,
+            }, signal);
+            return { iteration: scope, counts };
+        })),
+        enabled: canRead,
         retry: (count, error) => !isGraphLimitError(error) && protectedQueryRetry(count, error),
         refetchInterval: ({ state }) => !isGraphLimitError(state.error) ? 5000 : false,
         refetchOnWindowFocus: ({ state }) => !isGraphLimitError(state.error),
@@ -29,9 +37,5 @@ export function usePipeline(enabled: boolean) {
     });
     const status = getApiErrorStatus(query.error);
     const usableData = !canRead || (query.isError && (status === 401 || status === 403)) ? undefined : query.data;
-    const pipeline = usableData ?? EMPTY_PIPELINE;
-    const agents = useMemo(() => [...new Set(Object.values(pipeline).flat().flatMap(task => [
-        task.claimed_by?.display_name, task.assignee?.name,
-    ]).filter((name): name is string => Boolean(name)))].sort(), [pipeline]);
-    return { ...query, pipeline, usableData, canRead, agents };
+    return { ...query, usableData, canRead };
 }

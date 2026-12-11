@@ -272,7 +272,7 @@ async def test_model_aware_package_contract_matches_live_rest_and_mcp() -> None:
     operations = [
         operation
         for operation in build_agent_skills.ASSIGNED_WORK_V1_CONTRACT["operations"]
-        if operation["id"] == "actor-roster"
+        if operation["id"] in {"actor-roster", "pipeline"}
         or operation.get("required_feature") == MODEL_AWARE_ROUTING_FEATURE
     ]
 
@@ -377,10 +377,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.3"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.3"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.2"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.2"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.4"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.4"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.3"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.3"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -506,6 +506,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert "1.26.2" in catalogs
     assert ("workchord-pm", "1.24.3") in releases
     assert "1.26.3" in catalogs
+    assert ("workchord-pm", "1.24.4") in releases
+    assert ("workchord-worker", "1.23.3") in releases
+    assert ("workchord-reviewer", "1.11.3") in releases
+    assert "1.26.4" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 
@@ -598,6 +602,7 @@ ROLE_GUIDES = sorted(SKILLS_ROOT.glob("*/**/*.md"))
 # Refusal codes, contract fields and reason codes that read like tool names but are not tools.
 NOT_TOOL_NAMES = {
     "agent_definition_blockers", "agent_definition_incomplete", "agent_protocol_required", "agent_readiness",
+    "agent_ready",
     "agent_resource_not_found", "agent_team_ack_runtime_instance_mismatch",
     "agent_team_ack_runtime_instance_missing", "agent_team_actor_outside_topology", "agent_working_no_capacity",
     "agent_cost_allocation_missing", "agent_cost_allocation_reached", "agent_rows_not_dispatchable",

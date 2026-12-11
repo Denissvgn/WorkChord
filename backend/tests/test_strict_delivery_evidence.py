@@ -332,17 +332,13 @@ async def test_begin_rechecks_two_prerequisites_after_readiness(delivery_store, 
         expected = "prerequisite_acceptance_required"
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             plan = await client.get(f"/api/tasks/{ids['dependent']}/delivery-dependencies")
-            pipeline_response = await client.get("/api/agent/pipeline")
+            pipeline_response = await client.get("/api/agent/pipeline/page", params={"stage": "assigned_waiting"})
             assert plan.status_code == pipeline_response.status_code == 200
             plan_hold = next(item for item in plan.json() if item.get("target_id") == ids["first"])
             assert (plan_hold["reason"], plan_hold["hold"]["next_owner"]) == (expected, "pm")
-            assert expected in pipeline_response.text and '"next_owner":"pm"' in pipeline_response.text
-        async with factory() as db:
-            from app.services.agent_service import AgentService
-            pipeline = await AgentService(db).get_pipeline()
-            shown = [task for tasks in pipeline.values() for task in tasks if task.id == ids["dependent"]]
-            assert len(shown) == 1
-            assert shown[0].delivery_holds[0]["reason"] == expected
+            [shown] = [item for item in pipeline_response.json()["items"] if item["id"] == ids["dependent"]]
+            pipeline_hold = shown["delivery_holds"][0]
+            assert (pipeline_hold["reason"], pipeline_hold["hold"]["next_owner"]) == (expected, "pm")
         blocked = await call("agent_get_my_work", "/api/agent/me/work", scenario.actor_keys[0])
         item = next(item for item in blocked["blocked_assigned"] if item["task"]["id"] == ids["dependent"])
         assert item["task"]["delivery_holds"][0]["reason"] == expected

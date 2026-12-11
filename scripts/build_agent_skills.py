@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.3"
+CATALOG_VERSION = "1.26.4"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -903,9 +903,18 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             "pipeline",
             "PM",
             "GET",
-            "/api/agent/pipeline",
-            "agent_get_pipeline",
-            "Inspect definition through verification and recovery.",
+            "/api/agent/pipeline/page",
+            "agent_get_pipeline_page",
+            "Read one stage page and counts for all stages in the same scope.",
+            query_optional=(
+                "stage", "limit", "cursor", "project_id", "iteration_id", "backlog",
+                "search", "agent", "filter_project_id", "assignee_id", "milestone_id",
+                "priority", "status", "has_dependency", "is_overdue", "is_iteration_overflow",
+                "is_blocked", "agent_ready", "needs_attention", "planning_issue",
+                "start_date_from", "start_date_to", "end_date_from", "end_date_to",
+                "label_slugs", "label_group_keys",
+            ),
+            tool_optional=("query",),
         ),
         _assigned_work_operation(
             "plan-readiness",
@@ -951,7 +960,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.3",
+        "version": "1.24.4",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -992,7 +1001,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.2",
+        "version": "1.23.3",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1020,7 +1029,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.2",
+        "version": "1.11.3",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,

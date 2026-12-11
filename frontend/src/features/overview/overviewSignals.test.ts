@@ -10,7 +10,6 @@ import {
     overviewCountListHref,
     parseOverviewCountList,
     pickAttention,
-    pipelineTasksInScope,
     selectWorkNow,
     taskListHref,
 } from './overviewSignals';
@@ -122,13 +121,6 @@ describe('Overview signals', () => {
         expect(calendarDaysLeft(item, '2026-12-01')).toBe(0);
         expect(calendarDaysLeft({ ...item, working_days: 2 } as Iteration, '2026-11-01')).toBe(9);
         expect(calendarDaysLeft({ ...item, end_date: '2026-11-10T00:00:00Z' }, '2026-11-01')).toBe(9);
-    });
-
-    it('keeps pipeline tasks of the scope by the pipeline view rule', () => {
-        const tasks = [task(1, { project_id: 1, iteration_id: 12 }), task(2, { project_id: 2, iteration_id: 21 }), task(3, { project_id: 1, iteration_id: null })];
-        expect(pipelineTasksInScope(tasks, 1, 12).map(item => item.id)).toEqual([1]);
-        expect(pipelineTasksInScope(tasks, 'all', 21).map(item => item.id)).toEqual([2]);
-        expect(pipelineTasksInScope(tasks, 1, 'backlog').map(item => item.id)).toEqual([3]);
     });
 });
 

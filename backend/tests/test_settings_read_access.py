@@ -37,7 +37,7 @@ async def test_settings_are_readable_without_the_key_and_sensitive_values_are_wi
         assert "private" not in str(targets) and "signing-secret" not in str(targets)
         assert (await reader.get("/api/outbound-webhooks/deliveries")).status_code == 200
         assert (await reader.get("/api/github/status-automation-rules")).status_code == 200
-        assert (await reader.get("/api/agent/pipeline")).status_code == 200
+        assert (await reader.get("/api/agent/pipeline/page")).status_code == 200
         assert (await reader.post("/api/scheduling-rules/reset")).status_code == 403
         assert (await reader.delete(f"/api/outbound-webhooks/targets/{targets[0]['id']}")).status_code == 403
 
