@@ -4492,6 +4492,19 @@
       "SupplierActorLink": {
         "additionalProperties": false,
         "properties": {
+          "expected_account_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Require the actor's current account to match. An explicit null requires an unassigned actor.",
+            "title": "Expected Account Id"
+          },
           "expected_revision": {
             "anyOf": [
               {
@@ -4523,6 +4536,16 @@
       },
       "SupplierActorSummary": {
         "properties": {
+          "assignment_source": {
+            "default": "unknown",
+            "enum": [
+              "admin",
+              "automatic",
+              "unknown"
+            ],
+            "title": "Assignment Source",
+            "type": "string"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -5776,6 +5799,16 @@
           "actor_id": {
             "title": "Actor Id",
             "type": "integer"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefusalNextStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "quota_recorded": {
             "title": "Quota Recorded",
@@ -8045,7 +8078,7 @@
     },
     "/api/agent/supplier-quota/measurements": {
       "post": {
-        "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe first measurement of an agent without an account creates its\nsubscription account (``<provider>-<harness>-subscription``) and links it.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",
+        "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe saved assignment of the authenticated agent selects the account.\nAn unassigned agent gets a reason and guidance without changing any account.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",
         "operationId": "record_supplier_quota_measurement_api_agent_supplier_quota_measurements_post",
         "parameters": [
           {
@@ -9309,7 +9342,7 @@
     },
     "/api/supplier-accounts/{account_id}/actors/{actor_id}": {
       "delete": {
-        "description": "Unlink an agent and keep it day-based; its later measurements do not link it again.",
+        "description": "Unlink an agent and return it to day-based planning.",
         "operationId": "unlink_supplier_actor_api_supplier_accounts__account_id__actors__actor_id__delete",
         "parameters": [
           {

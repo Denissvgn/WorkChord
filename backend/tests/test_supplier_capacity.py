@@ -26,7 +26,7 @@ from app.services.supplier_capacity_service import SupplierCapacityService, medi
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService
 from app.services.upgrade_service import alembic_config
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_supplier_quota import CATALOG_KEY, OPERATOR, PM, _client, _store, operator_key  # noqa: F401
+from tests.test_supplier_quota import CATALOG_KEY, OPERATOR, PM, _client, _store, _subscription_account, operator_key  # noqa: F401
 from tests.test_supplier_run_charges import (
     NOW,
     _api_account,
@@ -90,11 +90,11 @@ async def test_subscription_weight_is_learned_and_capacity_follows_the_worked_ex
     worker = scenario.actors[0]
     task = scenario.tasks["planned"]
     await _effort(factory, task, None)
+    account_id = await _subscription_account(factory, [worker])
 
     # Samples 2.0 and 1.8 %/h: two samples, the model is still learning.
     await _measured_run(factory, clock, worker, task, NOW, 3, "30", "36")
     await _measured_run(factory, clock, worker, task, NOW + 3 * H, 2, "36", "39.6")
-    account_id = (await _read(factory))["models"][0]["account_id"]
     learning = (await _read(factory, catalog_key=CATALOG_KEY))["models"][0]
     assert (learning["status"], learning["reason"], learning["available_hours"]) == ("learning", "weight_learning", None)
     assert learning["weight"]["sample_count"] == 2 and learning["weight"]["suggested_weight_per_hour"] is None
@@ -158,8 +158,8 @@ async def test_a_person_weight_wins_until_cleared(delivery_store, clock):
     worker = scenario.actors[0]
     task = scenario.tasks["planned"]
     await _effort(factory, task, None)
+    account_id = await _subscription_account(factory, [worker])
     await _measured_run(factory, clock, worker, task, NOW, 3, "30", "36")
-    account_id = (await _read(factory))["models"][0]["account_id"]
 
     entered = await _set(factory, account_id, person_weight=Decimal("4"), reason="Calibrated by hand")
     assert (entered["status"], entered["weight"]["weight_per_hour"], entered["weight"]["source"]) == (

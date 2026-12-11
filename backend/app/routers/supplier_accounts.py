@@ -81,8 +81,8 @@ async def record_supplier_quota_measurement(
 ):
     """Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.
 
-    The first measurement of an agent without an account creates its
-    subscription account (``<provider>-<harness>-subscription``) and links it.
+    The saved assignment of the authenticated agent selects the account.
+    An unassigned agent gets a reason and guidance without changing any account.
     A session limit is informational only and is cleared by the next
     measurement that does not report one.
     """
@@ -183,7 +183,7 @@ async def link_supplier_actor(account_id: int, actor_id: int, db: Database, data
                dependencies=[Admin])
 async def unlink_supplier_actor(account_id: int, actor_id: int, db: Database,
                                 expected_revision: Optional[int] = Query(default=None, ge=1)):
-    """Unlink an agent and keep it day-based; its later measurements do not link it again."""
+    """Unlink an agent and return it to day-based planning."""
     try:
         return await SupplierQuotaService(db).unlink_actor(account_id, actor_id,
                                                            SupplierActorLink(expected_revision=expected_revision))

@@ -373,9 +373,13 @@ class SupplierRunService:
         return conversion
 
     # ------------------------------------------------------------------ hooks
-    async def _actor_account(self, actor_id: int) -> Optional[int]:
-        actor = await self.db.get(AgentActor, actor_id)
-        return actor.supplier_account_id if actor is not None else None
+    @staticmethod
+    def _account_at_run_start(actor: Optional[AgentActor], run: AgentRun) -> Optional[int]:
+        if actor is None or (
+            actor.supplier_account_assigned_at is not None and as_utc(run.started_at) < actor.supplier_account_assigned_at
+        ):
+            return None
+        return actor.supplier_account_id
 
     async def on_run_started(self, run: AgentRun) -> None:
         """Start the run's charge: its estimate (subscription) or reservation (API) counts from now.
@@ -390,10 +394,11 @@ class SupplierRunService:
         await self.db.flush()
         # The actor before the account, as usage reports and measurements take them.
         actor = (await lock_actors(self.db, [run.actor_id])).get(run.actor_id)
-        if actor is None or actor.supplier_account_id is None:
+        account_id = self._account_at_run_start(actor, run)
+        if account_id is None:
             return
         with internal_authority(self.db):
-            account = await lock_supplier_account(self.db, actor.supplier_account_id)
+            account = await lock_supplier_account(self.db, account_id)
             if account.state != "active":
                 return
             now = utc_now()
@@ -424,7 +429,8 @@ class SupplierRunService:
             account_id = await self.db.scalar(select(SupplierRunCharge.account_id).where(
                 SupplierRunCharge.run_identity == identity).order_by(SupplierRunCharge.id).limit(1))
             if account_id is None:
-                account_id = await self._actor_account(run.actor_id)
+                actor = await self.db.get(AgentActor, run.actor_id)
+                account_id = self._account_at_run_start(actor, run)
             if account_id is None:
                 return
             account = await lock_supplier_account(self.db, account_id)
@@ -508,11 +514,15 @@ class SupplierRunService:
         now = utc_now()
         with internal_authority(self.db):
             if agent:
-                # A run that started before its agent's account existed is charged from its first measurement.
+                actor = await self.db.get(AgentActor, actor_id)
+                # Recover estimates only for runs that belong to this assignment and have no charge.
                 running = (await self.db.scalars(select(AgentRun).where(
-                    AgentRun.actor_id == actor_id, AgentRun.status == "running"))).all()
+                    AgentRun.actor_id == actor_id, AgentRun.status == "running",
+                    ~select(SupplierRunCharge.id).where(SupplierRunCharge.run_id == AgentRun.id).exists(),
+                ))).all()
                 for run in running:
-                    await self._ensure_charge(account, run)
+                    if self._account_at_run_start(actor, run) == account.id:
+                        await self._ensure_charge(account, run)
             if account.kind == "subscription" and (entry is not None or not agent):
                 await self._replace_estimates(account, observed_at, entry if agent else None)
             await self.refresh_estimates(account, at=now, cause=f"measurement:{actor_id}:{observed_at.isoformat()}",
