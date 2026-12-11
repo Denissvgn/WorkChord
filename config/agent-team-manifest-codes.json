@@ -7,6 +7,7 @@
     "actor_role_mismatch",
     "actor_scope_mismatch",
     "agent_profile_is_person",
+    "agent_team_actor_archived",
     "binding_or_package_drift",
     "caller_not_bound_to_topology",
     "credential_delivery_uncertain",

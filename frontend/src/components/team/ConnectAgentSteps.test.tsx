@@ -575,6 +575,51 @@ describe('Connect agent steps', () => {
         });
     });
 
+    it('leaves archived members out of the waiting count and drops a saved link to their handoff', async () => {
+        const archived = member('worker', 'archived-worker');
+        const waiting = current.workers[0];
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...current, workers: [archived, waiting] }, template: current,
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
+            memberStatus(archived, { directory_archived: true, enabled: false }),
+            memberStatus(waiting, { enabled: false, lifecycle_state: 'onboarding' }),
+        ] });
+        const onSelect = vi.fn();
+        renderWithProviders(<ConnectAgentSteps selectedActor={archived.actor_key} onSelectActor={onSelect} />);
+        expect(await screen.findByRole('button', { name: 'Existing agents waiting: resume one (1)' })).toBeVisible();
+        expect(screen.getByRole('button', { name: /^Resume existing-worker/ })).toBeVisible();
+        expect(screen.queryByRole('button', { name: /^Resume archived-worker/ })).not.toBeInTheDocument();
+        expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+        expect(onSelect).toHaveBeenCalledWith(null, { replace: true });
+    });
+
+    it('offers replacement of the archived worker that occupies a required slot', async () => {
+        const archived = current.workers[0];
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
+            memberStatus(archived, { directory_archived: true, enabled: false }),
+        ] });
+        service.planAgentTeamMaster.mockImplementationOnce(async (manifest: AgentTeamMaster) => {
+            const plan = planFor(manifest, archived.actor_key);
+            return { ...plan, blocker_codes: ['stable_identity_drift'], actions: [{
+                ...plan.actions[0], action_id: 'replace-archived', reconciliation_class: 'requires_replacement',
+                operation: 'replace_member', blocker_code: 'stable_identity_drift',
+                preconditions: { directory_archived: true },
+                target_actor_id: 9, requires_explicit_confirmation: true,
+            }] };
+        });
+        const view = await toReview();
+        expect(await screen.findByText(/This replaces archived agent existing-worker/)).toBeVisible();
+        const submitted = service.planAgentTeamMaster.mock.calls.at(-1)?.[0] as AgentTeamMaster;
+        expect(submitted.workers).toHaveLength(1);
+        expect(submitted.workers[0]).toMatchObject({ actor_key: archived.actor_key, actor_name: 'workchord-codex-worker-1-9' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
+        expect(service.applyAgentTeamAction).toHaveBeenCalledWith(
+            submitted, expect.anything(), 'replace-archived', true, expect.anything(),
+        );
+    });
+
     it('keeps a unique-name resume choice short of repeating the display name', async () => {
         const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });

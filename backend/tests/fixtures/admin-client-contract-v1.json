@@ -53,6 +53,579 @@
         "title": "AbsenceUpdate",
         "type": "object"
       },
+      "AgentActorCreate": {
+        "additionalProperties": false,
+        "description": "Request for creating an agent actor.",
+        "properties": {
+          "display_name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "max_parallel_work": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Parallel Work",
+            "type": "integer"
+          },
+          "model_binding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentActorModelBindingCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "role": {
+            "default": "worker",
+            "enum": [
+              "pm",
+              "worker",
+              "verifier"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 21,
+            "title": "Scopes",
+            "type": "array"
+          },
+          "work_policy": {
+            "const": "assigned_only",
+            "default": "assigned_only",
+            "title": "Work Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "display_name"
+        ],
+        "title": "AgentActorCreate",
+        "type": "object"
+      },
+      "AgentActorCreatedResponse": {
+        "description": "Agent actor creation response including the one-time API key.",
+        "properties": {
+          "api_key": {
+            "title": "Api Key",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "lifecycle_state": {
+            "default": "active",
+            "enum": [
+              "active",
+              "onboarding",
+              "disabled"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "max_parallel_work": {
+            "default": 1,
+            "title": "Max Parallel Work",
+            "type": "integer"
+          },
+          "model_binding_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Binding Id"
+          },
+          "model_binding_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Binding Revision"
+          },
+          "model_catalog_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Catalog Key"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "queue_revision": {
+            "default": 1,
+            "title": "Queue Revision",
+            "type": "integer"
+          },
+          "role": {
+            "default": "worker",
+            "title": "Role",
+            "type": "string"
+          },
+          "scopes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "work_policy": {
+            "default": "assigned_only",
+            "title": "Work Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "display_name",
+          "enabled",
+          "created_at",
+          "api_key"
+        ],
+        "title": "AgentActorCreatedResponse",
+        "type": "object"
+      },
+      "AgentActorModelBindingCreate": {
+        "additionalProperties": false,
+        "description": "Secret-free model binding optionally created with a new actor.",
+        "properties": {
+          "data_policy_tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Data Policy Tags",
+            "type": "array"
+          },
+          "is_default": {
+            "default": true,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "model_catalog_key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Model Catalog Key",
+            "type": "string"
+          },
+          "tool_tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Tool Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model_catalog_key"
+        ],
+        "title": "AgentActorModelBindingCreate",
+        "type": "object"
+      },
+      "AgentActorRosterItem": {
+        "description": "Secret-free actor dispatch roster item.",
+        "properties": {
+          "accepted_assignments": {
+            "default": 0,
+            "title": "Accepted Assignments",
+            "type": "integer"
+          },
+          "actor_revision": {
+            "default": 1,
+            "title": "Actor Revision",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "directory_archived": {
+            "default": false,
+            "title": "Directory Archived",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "eligible_model_bindings": {
+            "items": {
+              "$ref": "#/components/schemas/AgentModelBindingResponse"
+            },
+            "title": "Eligible Model Bindings",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "lifecycle_state": {
+            "default": "active",
+            "enum": [
+              "active",
+              "onboarding",
+              "disabled"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "max_parallel_work": {
+            "default": 1,
+            "title": "Max Parallel Work",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentActorRosterProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "profile_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Revision"
+          },
+          "project_access": {
+            "default": true,
+            "title": "Project Access",
+            "type": "boolean"
+          },
+          "queue_revision": {
+            "default": 1,
+            "title": "Queue Revision",
+            "type": "integer"
+          },
+          "queued_assignments": {
+            "default": 0,
+            "title": "Queued Assignments",
+            "type": "integer"
+          },
+          "role": {
+            "default": "worker",
+            "title": "Role",
+            "type": "string"
+          },
+          "roster_scope": {
+            "default": "workspace",
+            "enum": [
+              "team",
+              "workspace"
+            ],
+            "title": "Roster Scope",
+            "type": "string"
+          },
+          "running_runs": {
+            "default": 0,
+            "title": "Running Runs",
+            "type": "integer"
+          },
+          "scopes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "topology_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Key"
+          },
+          "topology_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topology Revision"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/AgentActorWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "work_policy": {
+            "default": "assigned_only",
+            "title": "Work Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "display_name",
+          "enabled",
+          "created_at"
+        ],
+        "title": "AgentActorRosterItem",
+        "type": "object"
+      },
+      "AgentActorRosterProfile": {
+        "description": "Secret-free profile projection used for exact-actor routing.",
+        "properties": {
+          "assignment_modes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assignment Modes",
+            "type": "array"
+          },
+          "automation_enabled": {
+            "title": "Automation Enabled",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "profile_kind": {
+            "title": "Profile Kind",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/AgentActorRosterProfileSkill"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "display_name",
+          "automation_enabled",
+          "profile_kind",
+          "updated_at"
+        ],
+        "title": "AgentActorRosterProfile",
+        "type": "object"
+      },
+      "AgentActorRosterProfileSkill": {
+        "description": "Bounded capability evidence attached to one roster profile.",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "interest": {
+            "title": "Interest",
+            "type": "integer"
+          },
+          "is_weakness": {
+            "title": "Is Weakness",
+            "type": "boolean"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "skill_key": {
+            "title": "Skill Key",
+            "type": "string"
+          },
+          "skill_name": {
+            "title": "Skill Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "skill_key",
+          "skill_name",
+          "level",
+          "interest",
+          "is_weakness",
+          "updated_at"
+        ],
+        "title": "AgentActorRosterProfileSkill",
+        "type": "object"
+      },
+      "AgentActorWarning": {
+        "description": "A condition of the actor that is kept as it is and reported, such as a link to a person's profile.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "AgentActorWarning",
+        "type": "object"
+      },
       "AgentDeletionPreview": {
         "properties": {
           "action": {
@@ -135,6 +708,316 @@
           "blockers"
         ],
         "title": "AgentDeletionPreview",
+        "type": "object"
+      },
+      "AgentModelBindingResponse": {
+        "additionalProperties": false,
+        "description": "Persisted binding projection.",
+        "properties": {
+          "actor_id": {
+            "minimum": 1.0,
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierCapacity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_policy_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Policy Tags",
+            "type": "array"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "historical_assignment_count": {
+            "default": 0,
+            "title": "Historical Assignment Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_default": {
+            "default": false,
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "live_assignment_count": {
+            "default": 0,
+            "title": "Live Assignment Count",
+            "type": "integer"
+          },
+          "model_catalog": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentModelCatalogResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_catalog_id": {
+            "minimum": 1.0,
+            "title": "Model Catalog Id",
+            "type": "integer"
+          },
+          "model_catalog_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Catalog Key"
+          },
+          "revision": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "run_reference_count": {
+            "default": 0,
+            "title": "Run Reference Count",
+            "type": "integer"
+          },
+          "selectable": {
+            "default": false,
+            "title": "Selectable",
+            "type": "boolean"
+          },
+          "tool_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tool Tags",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_id",
+          "model_catalog_id",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AgentModelBindingResponse",
+        "type": "object"
+      },
+      "AgentModelCardReference": {
+        "additionalProperties": false,
+        "description": "A model card that describes a catalog entry, as named from the catalog read.",
+        "properties": {
+          "key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "provider",
+          "state",
+          "revision"
+        ],
+        "title": "AgentModelCardReference",
+        "type": "object"
+      },
+      "AgentModelCatalogResponse": {
+        "additionalProperties": false,
+        "description": "Persisted catalog projection.",
+        "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierCapacity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "configured_model_alias": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Configured Model Alias",
+            "type": "string"
+          },
+          "context_tier": {
+            "$ref": "#/components/schemas/ContextTier"
+          },
+          "cost_tier": {
+            "$ref": "#/components/schemas/CostTier"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "effort": {
+            "$ref": "#/components/schemas/ModelEffort",
+            "default": "unknown",
+            "description": "Reasoning-effort setting this entry runs at; unknown when not recorded."
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Key",
+            "type": "string"
+          },
+          "last_verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Verified At"
+          },
+          "latency_tier": {
+            "$ref": "#/components/schemas/LatencyTier"
+          },
+          "local_first": {
+            "default": false,
+            "description": "Prefer this free or local model over a hosted one of equal adequacy; never overrides a gate.",
+            "title": "Local First",
+            "type": "boolean"
+          },
+          "modality_tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modality Tags",
+            "type": "array"
+          },
+          "model_cards": {
+            "description": "Model cards linked to this entry by catalog key; filled on catalog reads.",
+            "items": {
+              "$ref": "#/components/schemas/AgentModelCardReference"
+            },
+            "title": "Model Cards",
+            "type": "array"
+          },
+          "provider": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Provider",
+            "type": "string"
+          },
+          "publisher_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Operator-verified canonical model publisher, independent of serving provider.",
+            "title": "Publisher Key"
+          },
+          "qualification_keys": {
+            "description": "Built-in or declared qualification keys this entry holds at its effort setting.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Qualification Keys",
+            "type": "array"
+          },
+          "reasoning_tier": {
+            "$ref": "#/components/schemas/ReasoningTier"
+          },
+          "revision": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "provider",
+          "configured_model_alias",
+          "reasoning_tier",
+          "context_tier",
+          "cost_tier",
+          "latency_tier",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AgentModelCatalogResponse",
         "type": "object"
       },
       "AgentTeamActionReceipt": {
@@ -715,6 +1598,11 @@
           },
           "desired": {
             "title": "Desired",
+            "type": "boolean"
+          },
+          "directory_archived": {
+            "default": false,
+            "title": "Directory Archived",
             "type": "boolean"
           },
           "display_name": {
@@ -2027,6 +2915,26 @@
         "title": "CalendarSelection",
         "type": "object"
       },
+      "ContextTier": {
+        "description": "Closed context-capacity tiers ordered by increasing capacity.",
+        "enum": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "title": "ContextTier",
+        "type": "string"
+      },
+      "CostTier": {
+        "description": "Closed relative cost tiers; exact prices are deliberately excluded.",
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "CostTier",
+        "type": "string"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2201,6 +3109,16 @@
         "title": "IterationModelTargetUpdate",
         "type": "object"
       },
+      "LatencyTier": {
+        "description": "Closed relative latency tiers.",
+        "enum": [
+          "fast",
+          "balanced",
+          "slow"
+        ],
+        "title": "LatencyTier",
+        "type": "string"
+      },
       "MeasuredWindow": {
         "additionalProperties": false,
         "description": "One weekly window as the harness shows it: percent used and when it resets.",
@@ -2341,6 +3259,19 @@
         ],
         "title": "ModelCleanupPreview",
         "type": "object"
+      },
+      "ModelEffort": {
+        "description": "Reasoning-effort setting a catalog entry runs at.\n\n``unknown`` is the explicit value for an entry whose setting is not\nrecorded; it is not ordered and can never satisfy a stated requirement.",
+        "enum": [
+          "unknown",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "title": "ModelEffort",
+        "type": "string"
       },
       "NetworkAccess": {
         "additionalProperties": false,
@@ -2833,6 +3764,16 @@
         ],
         "title": "QuotaUtilization",
         "type": "object"
+      },
+      "ReasoningTier": {
+        "description": "Closed provider-neutral reasoning capability tiers.",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "ReasoningTier",
+        "type": "integer"
       },
       "RefusalNextStep": {
         "description": "What a person or agent may do about a refusal, from the shared refusal catalogue.",
@@ -6870,6 +7811,170 @@
   "contract": "admin",
   "openapi": "3.1.0",
   "paths": {
+    "/api/agent/actors": {
+      "get": {
+        "description": "Return the secret-free actor roster for scoped PM planning.",
+        "operationId": "list_agent_actors_api_agent_actors_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_disabled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Disabled",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "directory_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Directory Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentActorRosterItem"
+                  },
+                  "title": "Response List Agent Actors Api Agent Actors Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Agent Actors",
+        "tags": [
+          "Agent"
+        ]
+      },
+      "post": {
+        "description": "Create an agent actor. Requires admin scope.",
+        "operationId": "create_agent_actor_api_agent_actors_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentActorCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentActorCreatedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Agent Actor",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
     "/api/agent/supplier-quota/measurements": {
       "post": {
         "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe first measurement of an agent without an account creates its\nsubscription account (``<provider>-<harness>-subscription``) and links it.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",

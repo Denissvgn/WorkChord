@@ -1345,6 +1345,47 @@ describe('AgentManifestWorkflow guided start', () => {
     const planFor = (topologyKey: string, revision: number) => ({ schema_version: 'agent-team-reconciliation-plan-v1', topology_key: topologyKey,
         expected_topology_revision: revision, manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [], actions: [] });
 
+    it('reviews and removes only the selected team’s archived entries in one request', async () => {
+        const retired = runtimeMemberFixture('retired-verifier', 22);
+        const removedEarlier = runtimeMemberFixture('old-worker', 31);
+        const current = { ...template, topology_key: 'delivery-team', verifiers: [{ actor_key: retired.actor_key }] };
+        const draft = { ...current, verifiers: [] };
+        agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget, { topology_key: 'other-team', topology_revision: 6 }]);
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({
+            current, template,
+            archive_cleanup: { topology_revision: 4, actor_ids: [retired.actor_id], manifest: draft, needs_replacement: false },
+        });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({
+            ...statusFixture, can_mutate: true, members: [{ ...retired, directory_archived: true }, removedEarlier],
+        });
+        const disable = (m: typeof retired) => ({
+            ...planWith([['remove-' + m.actor_key, 'disable_member', m.actor_key]]).actions[0],
+            reconciliation_class: 'propose_disable', target_actor_id: m.actor_id,
+            preconditions: { directory_archived: m.actor_id === retired.actor_id },
+            requires_explicit_confirmation: true, authority_change: true,
+        });
+        const action = disable(retired);
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            ...planFor('delivery-team', 4), actions: [action, disable(removedEarlier)],
+        });
+        agentServiceMock.applyAgentTeamActions.mockResolvedValue({
+            status: 'completed', resulting_topology_revision: 5, receipts: [],
+        });
+        const { user } = renderWithProviders(<AgentManifestWorkflow />);
+        await user.click(await screen.findByRole('button', { name: 'Review removal of archived agents' }));
+        const apply = await screen.findByRole('button', { name: 'Remove reviewed archived agents' });
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledWith(draft, 4, 'delivery-team');
+        expect(screen.queryByRole('heading', { name: /old-worker/ })).not.toBeInTheDocument();
+        await user.type(screen.getByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') }), 'Remove retired team members');
+        expect(apply).toBeDisabled();
+        await user.click(screen.getByRole('checkbox', { name: /retired-verifier/ }));
+        await user.click(apply);
+        await waitFor(() => expect(agentServiceMock.applyAgentTeamActions).toHaveBeenCalledWith(
+            draft, expect.objectContaining({ topology_key: 'delivery-team' }), [action.action_id],
+            expect.objectContaining({ rationale: 'Remove retired team members' }), [action.action_id],
+        ));
+    });
+
     it('explains a template for another topology and adapts it to the configured team', async () => {
         const user = userEvent.setup();
         agentServiceMock.getAgentTeamSetupTargets.mockResolvedValue([savedTarget]);

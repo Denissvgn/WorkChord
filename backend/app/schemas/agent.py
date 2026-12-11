@@ -957,6 +957,7 @@ class AgentActorRosterItem(AgentActorResponse):
     """Secret-free actor dispatch roster item."""
 
     actor_revision: int = 1
+    directory_archived: bool = False
     profile_revision: Optional[str] = None
     profile: Optional[AgentActorRosterProfile] = None
     # Selectable bindings of an enabled actor or of one waiting to be connected

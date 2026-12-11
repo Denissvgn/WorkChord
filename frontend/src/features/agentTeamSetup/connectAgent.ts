@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus } from '../../types/agent';
+import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStartingPoints, AgentTeamStatus } from '../../types/agent';
 import { assertAgentTeamMasterSecretFree } from './manifest';
 
 export const AGENT_RUNTIMES = ['claude-code', 'codex', 'antigravity', 'pi', 'other'] as const;
@@ -18,14 +18,19 @@ const teamMembers = (manifest: AgentTeamMaster) => [manifest.controller, ...mani
 /** A declared member the server reports as not configured: kept in the manifest but never created. */
 const isPending = (key: string, status: AgentTeamStatus) => status.members.some(item => item.actor_key === key && !item.configured);
 
+const archivedMember = (spec: AgentTeamMemberSpec, status: AgentTeamStatus) => status.members.find(
+    member => member.actor_key === spec.actor_key && member.actor_name === spec.actor_name
+        && member.actor_id !== null && member.directory_archived,
+);
+
 /**
  * The manifest allows one PM, so PM is offered only while the team has none. A PM
  * that is declared but never configured (for example one a template declared) is
  * not a PM yet; connecting a PM replaces it.
  */
 export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
-    status.members.some(member => member.role === 'pm' && member.configured)
-    || (current?.controller && !isPending(current.controller.actor_key, status)),
+    status.members.some(member => member.role === 'pm' && member.configured && !member.directory_archived)
+    || (current?.controller && !isPending(current.controller.actor_key, status) && !archivedMember(current.controller, status)),
 );
 
 /**
@@ -33,10 +38,11 @@ export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) 
  * manifest's controller when it is not a pending declaration. Null when nobody does.
  */
 export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStatus): { displayName: string; actorName: string } | null => {
-    const member = status.members.find(item => item.role === 'pm' && item.configured);
+    const member = status.members.find(item => item.role === 'pm' && item.configured && !item.directory_archived);
     if (member) return { displayName: member.display_name, actorName: member.actor_name };
     const controller = current?.controller;
-    return controller && !isPending(controller.actor_key, status) ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
+    return controller && !isPending(controller.actor_key, status) && !archivedMember(controller, status)
+        ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
 };
 
 /** True when connecting a PM replaces a declared PM that was never configured. */
@@ -122,6 +128,7 @@ const identityCondition = (memberStatus: AgentTeamMemberStatus): RuntimeIdentity
 
 const connectionState = (memberStatus: AgentTeamMemberStatus | undefined): MemberConnectionState => {
     if (!memberStatus) return 'unknown';
+    if (memberStatus.directory_archived) return 'disabled';
     if (!memberStatus.configured) return 'not_configured';
     // The persisted delivery outcome comes first: it is why the server disabled the member, and only recovery clears it.
     if (memberStatus.credential_delivery_state === 'uncertain' || memberStatus.credential_delivery_state === 'pending') return 'delivery_unconfirmed';
@@ -195,9 +202,9 @@ export const recoveryMembers = (current: AgentTeamMaster | null, status: AgentTe
  * configured; it is dropped here instead of being left beside the new one.
  */
 export function buildConnectedMember(
-    points: { current: AgentTeamMaster | null; template: AgentTeamMaster },
+    points: AgentTeamStartingPoints,
     status: AgentTeamStatus, role: AgentTeamRole, runtime: AgentRuntime, model: string, previousAttempt?: string,
-): { manifest: AgentTeamMaster; member: AgentTeamMemberSpec } {
+): { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; replacement?: AgentTeamMemberStatus } {
     const manifest = structuredClone(points.current ?? points.template);
     const source = role === 'pm' ? points.template.controller
         : role === 'worker' ? points.template.workers[0] : points.template.verifiers[0];
@@ -211,22 +218,39 @@ export function buildConnectedMember(
         manifest.workers = manifest.workers.filter(item => item.actor_key !== dropped);
         manifest.verifiers = manifest.verifiers.filter(item => item.actor_key !== dropped);
     }
-    const occupied = new Set([...teamMembers(manifest).map(member => member.actor_key), ...status.members.map(member => member.actor_key)]);
+    const occupied = new Set([
+        ...teamMembers(manifest).map(member => member.actor_key),
+        ...status.members.map(member => member.actor_key),
+        ...(points.reserved_actor_keys ?? []),
+    ]);
     if (dropped && !teamMembers(manifest).some(item => item.actor_key === dropped)) occupied.delete(dropped);
+    const archivedWorkers = points.current?.workers.flatMap(worker => {
+        const archived = archivedMember(worker, status);
+        return archived ? [archived] : [];
+    }) ?? [];
+    const replacingWorker = points.current
+        && points.current.workers.length - archivedWorkers.length < points.current.readiness_policy.minimum_execution_workers;
+    const replacement = role === 'pm' && points.current ? archivedMember(points.current.controller, status)
+        : role === 'worker' && replacingWorker ? archivedWorkers[0] : undefined;
     let index = 1;
     while (occupied.has(`${runtime}-${role}-${index}`)) index += 1;
     const key = `${runtime}-${role}-${index}`;
+    const identity = replacement ? `${key}-${replacement.actor_id}` : key;
     const member: AgentTeamMemberSpec = {
-        ...structuredClone(source), role, actor_key: key, actor_name: `workchord-${key}`,
+        ...structuredClone(source), role, actor_key: replacement?.actor_key ?? key, actor_name: `workchord-${identity}`,
         display_name: `${runtimeRecordNames[runtime]} ${roleRecordNames[role]} ${index}`,
-        runtime_ref: `runtime://${runtime}/${key}`, credential_ref: `${manifest.credential_sink_ref}/${key}`,
+        runtime_ref: `runtime://${runtime}/${identity}`, credential_ref: `${manifest.credential_sink_ref}/${identity}`,
         model_binding_keys: [model], default_model_binding_key: model,
     };
     if (role === 'pm') manifest.controller = member;
-    else if (role === 'worker') manifest.workers.push(member);
+    else if (role === 'worker') {
+        manifest.workers = replacement
+            ? manifest.workers.map(worker => worker.actor_key === member.actor_key ? member : worker)
+            : [...manifest.workers, member];
+    }
     else manifest.verifiers.push(member);
     assertAgentTeamMasterSecretFree(manifest);
-    return { manifest, member };
+    return { manifest, member, replacement };
 }
 
 /**

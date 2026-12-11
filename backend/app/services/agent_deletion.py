@@ -73,7 +73,7 @@ async def _protection(db, actor, principal_ids):
         select(Task.id).where(Task.claimed_by == actor.id).exists(),
     ))):
         return "work"
-    if actor.directory_archived_revision == actor.queue_revision:
+    if actor.directory_archived:
         return "archived"
     return None
 

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
 import { ProfileSetupKey } from './ProfileSetupKey';
 import { teamService } from '../../services/teamService';
-import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
+import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
     recoveryMembers, replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
@@ -29,7 +29,15 @@ import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
-type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
+type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan };
+
+const connectionAction = (plan: AgentTeamPlan, candidate: Candidate) => plan.actions.find(action => (
+    action.actor_key === candidate.member.actor_key && (candidate.replacement
+        ? action.operation === 'replace_member' && action.target_actor_id === candidate.replacement.actor_id
+            && action.preconditions.directory_archived === true
+            && (action.blocker_code === null || action.blocker_code === 'stable_identity_drift')
+        : action.operation === 'create_member')
+));
 const emptyModel: AgentModelCatalogCreate = {
     key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, effort: 'unknown', context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
 };
@@ -179,7 +187,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         displayName: member.display_name, actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
     });
     /** The exact actor, apart from the reusable profile it was or will be created from: the actor's own name and stable name. */
-    const actorLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({ displayName: member.display_name, actorName: member.actor_name });
+    const actorLabel = (member: Pick<AgentTeamMemberSpec, 'display_name' | 'actor_name'>) => actorIdentityLabel({ displayName: member.display_name, actorName: member.actor_name });
     /** The reusable profile's display name and its key, which several actors may share. */
     const profileDetails = (member: AgentTeamMemberSpec) => <>
         <span className="block">{announcedName(member)}</span>
@@ -187,7 +195,10 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         <span className="block text-xs font-normal text-content-secondary">{t(`${P}.profileShared`)}</span>
     </>;
     // A failed status read leaves the member's state Unknown instead of showing the last one read.
-    const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
+    const memberStatus = status.isError ? undefined : status.data?.members.find(member => (
+        candidate && member.actor_key === candidate.member.actor_key
+        && (!candidate.replacement || member.actor_name === candidate.member.actor_name)
+    ));
     const changeRuntime = (next: AgentRuntime) => {
         const from = custom && keptFrom ? keptFrom : runtime;
         if (model && from === next) { setCustom(false); setKeptFrom(null); }
@@ -225,6 +236,10 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             if (!freshStatus.data || freshStatus.error || !freshPoints.data || freshPoints.error || !freshStatus.data.can_mutate) {
                 setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); return;
             }
+            if (freshPoints.data.current && freshPoints.data.current.topology_key !== freshStatus.data.topology_key) {
+                showIssues([connectIssue('agent_team_topology_revision_conflict')]);
+                return;
+            }
             const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, previousAttempt.current);
             if (profileId !== undefined) {
                 const latest = await profiles.refetch();
@@ -242,9 +257,13 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 return;
             }
             const plan = await agentService.planAgentTeamMaster(built.manifest, freshStatus.data.topology_revision ?? 0);
-            const action = plan.actions.find(item => item.actor_key === built.member.actor_key && item.operation === 'create_member');
+            const action = connectionAction(plan, built);
             // The plan's codes include the new member's own, so each code is shown once.
-            const blockers = [...new Set([...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)])];
+            const codes = new Set([...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)]);
+            if (action?.operation === 'replace_member' && !plan.actions.some(item => item !== action && item.blocker_code === 'stable_identity_drift')) {
+                codes.delete('stable_identity_drift');
+            }
+            const blockers = [...codes];
             if (blockers.length || !action) {
                 // A blocked plan names the member whose key delivery is unconfirmed when one of its actions carries that code.
                 // When only the new member's action carries it (it would reuse that member's references), the team's single
@@ -274,7 +293,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const apply = async () => {
         const plan = candidate?.plan;
         if (!candidate || !plan || inFlight.current) return;
-        const action = plan.actions.find(item => item.actor_key === candidate.member.actor_key && item.operation === 'create_member');
+        const action = connectionAction(plan, candidate);
         if (!action) return;
         inFlight.current = true; setBusy(true); setIssues([]);
         previousAttempt.current = candidate.member.actor_key;
@@ -337,6 +356,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const inProfile = ({ member }: { member: AgentTeamMemberSpec }) => profileId === undefined
         || Boolean(scopedProfile?.seed_key && member.profile_key === scopedProfile.seed_key);
     const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data).filter(inProfile) : [];
+    const pendingChoice = waiting.find(item => item.member.actor_key === pendingResume?.actor_key)?.member;
     const listOpen = resumeOpen ?? waiting.length <= 3;
     const recovery = points.data && status.data && !status.isError ? recoveryMembers(points.data.current, status.data).filter(inProfile) : [];
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
@@ -344,6 +364,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
     const openHandoff = (member: AgentTeamMemberSpec) => {
         if (!points.data?.current || inFlight.current) return false;
+        if (status.data?.members.some(item => item.actor_key === member.actor_key && item.directory_archived)) return false;
         reset(); setApplied(true); setStep(STEP_INDEX.connect); setGone(false);
         setCandidate({ manifest: points.data.current, member });
         return true;
@@ -353,7 +374,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const draftStarted = !candidate && (step > STEP_INDEX.role || model !== '' || role !== 'worker' || runtime !== 'codex');
     const chooseWaiting = (member: AgentTeamMemberSpec) => { if (draftStarted) setPendingResume(member); else resume(member); };
     const discardDraftAndResume = () => {
-        const member = pendingResume; setPendingResume(null);
+        const member = pendingChoice; setPendingResume(null);
         if (!member) return;
         if (openHandoff(member)) { setRole('worker'); setRuntime('codex'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null); select(member.actor_key); }
     };
@@ -377,20 +398,21 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const returnToWaiting = () => { const from = candidate?.member.actor_key ?? null; closeHandoff(from); select(null); };
     // Reload, Back and Forward change the address: the same actor opens again while it still waits, otherwise nothing of another actor opens.
     const ready = Boolean(available && !advanced && (profileId === undefined || profiles.isSuccess));
+    const archivedHandoff = applied && memberStatus?.directory_archived === true;
     useEffect(() => {
-        if (!ready || handledKey.current === selectedKey) return;
+        if (!ready || (handledKey.current === selectedKey && !archivedHandoff)) return;
         const previous = handledKey.current;
         handledKey.current = selectedKey;
         if (!selectedKey) { if (applied) closeHandoff(previous); return; }
-        if (candidate?.member.actor_key === selectedKey && applied) return;
+        if (candidate?.member.actor_key === selectedKey && applied && !archivedHandoff) return;
         const match = waiting.find(item => item.member.actor_key === selectedKey);
         if (match && openHandoff(match.member)) return;
         if (applied) closeHandoff(previous);
         // An actor that needs recovery has no handoff to resume: the address is cleared and focus goes to its recovery entry.
         if (recovery.some(item => item.member.actor_key === selectedKey)) { returnedFrom.current = selectedKey; select(null, true); return; }
         setGone(true); select(null, true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the selection and to the data becoming readable only
-    }, [ready, selectedKey]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- also clears an open connection when its actor is archived
+    }, [ready, selectedKey, archivedHandoff]);
     // Focus follows the return: the choice of the actor just left, else the list's own heading.
     useEffect(() => {
         if (returnedFrom.current === null || candidate) return;
@@ -406,7 +428,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         <p className="font-medium wrap-break-word">{status.data.topology_key
             ? t(`${P}.teamSummary.topology`, { key: status.data.topology_key, revision: status.data.topology_revision ?? '—' })
             : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
-        {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.length })}</p>}
+        {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.filter(member => !member.directory_archived).length })}</p>}
     </section> : null;
     const originLine = hasAdminAccess && !advanced && (origin?.project || origin?.iteration)
         ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
@@ -460,9 +482,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {waiting.length > 0 && !candidate && <section id="connect-resume-section" aria-labelledby="connect-resume-title" hidden={!listOpen} className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 ref={waitingHeading} tabIndex={-1} id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        {pendingResume && <div ref={draftPrompt} tabIndex={-1} role="group" aria-labelledby="connect-draft-title" className="space-y-2 rounded-md border border-border p-3 text-sm">
+                        {pendingChoice && <div ref={draftPrompt} tabIndex={-1} role="group" aria-labelledby="connect-draft-title" className="space-y-2 rounded-md border border-border p-3 text-sm">
                             <p id="connect-draft-title" className="font-medium">{t(`${P}.draftTitle`)}</p>
-                            <p className="text-content-secondary">{t(`${P}.draftBody`, { name: memberLabel(pendingResume) })}</p>
+                            <p className="text-content-secondary">{t(`${P}.draftBody`, { name: memberLabel(pendingChoice) })}</p>
                             <div className="flex flex-wrap gap-3">
                                 <Button variant="secondary" onClick={keepDraft}>{t(`${P}.draftKeep`)}</Button>
                                 <Button variant="secondary" onClick={discardDraftAndResume}>{t(`${P}.draftDiscard`)}</Button>
@@ -575,6 +597,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             {!points.data.current && <p className="text-sm text-content-secondary">{t(`${P}.templateNote`)}</p>}
                             {role === 'pm' && replacesPendingPM(points.data.current, status.data!) && (
                                 <p className="text-sm text-content-secondary">{t(`${P}.pendingPmNote`, { name: points.data.current!.controller.display_name })}</p>
+                            )}
+                            {candidate.replacement && (
+                                <p className="text-sm text-content-secondary">{t(`${P}.archivedReplacement`, { name: actorLabel(candidate.replacement) })}</p>
                             )}
                             {/* Members the plan leaves as they are although their key delivery is unconfirmed: connecting proceeds, and each is named with its recovery. */}
                             {(candidate.plan?.warnings ?? []).filter(warning => DELIVERY_WARNING_CODE.test(warning.code)).map(warning => {

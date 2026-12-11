@@ -2863,6 +2863,7 @@ export const russianResources = {
                 createBinding: 'Создать привязку модели',
                 actor: 'Агент',
                 selectActor: 'Выберите агента…',
+                noBindingActors: 'Нет доступных агентов',
                 catalogEntry: 'Запись каталога',
                 selectCatalogEntry: 'Выберите включённую запись…',
                 defaultBinding: 'Привязка агента по умолчанию',

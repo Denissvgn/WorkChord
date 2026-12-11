@@ -1103,11 +1103,7 @@ class AgentWorkService:
             .limit(MAX_BOUNDED_LIST_ITEMS + 1)
         )
         if directory_only:
-            query = query.where(or_(
-                AgentActor.directory_archived_revision.is_distinct_from(AgentActor.queue_revision),
-                AgentActor.enabled.is_(True), AgentActor.profile_id.is_not(None),
-                AgentActor.lifecycle_state != "disabled",
-            ))
+            query = query.where(~AgentActor.directory_archived)
         if not include_disabled:
             query = query.where(
                 AgentActor.enabled.is_(True),
@@ -1203,6 +1199,7 @@ class AgentWorkService:
                 AgentActorRosterItem(
                     **self.actor_response(item).model_dump(),
                     actor_revision=item.queue_revision,
+                    directory_archived=item.directory_archived,
                     profile_revision=profile.revision if profile else None,
                     profile=profile,
                     eligible_model_bindings=eligible_bindings,
