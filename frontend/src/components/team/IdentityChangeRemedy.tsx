@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { teamStatusKey, useTeamTargets } from '../../features/agentTeamSetup/teamQueries';
 import { agentService } from '../../services/agentService';
 import { stepUpRequestFrom } from '../../services/stepUp';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -21,12 +22,14 @@ const commandId = (prefix: string): string => (
 export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
+    const targets = useTeamTargets(hasAdminAccess);
+    const topologyKey = targets.data?.find(team => team.members?.some(member => member.actor_id === actorId))?.topology_key;
     // feedback-policy: query loading,error,retry,empty - nothing is shown until the status is read; the drawer states the connection.
     // The same read as the directory and Connect.
     const status = useQuery({
-        queryKey: ['agent-team-setup', 'current'],
-        queryFn: () => agentService.getAgentTeamStatus(),
-        enabled: hasAdminAccess,
+        queryKey: teamStatusKey(topologyKey),
+        queryFn: () => topologyKey ? agentService.getAgentTeamStatus(topologyKey) : agentService.getAgentTeamStatus(),
+        enabled: hasAdminAccess && !targets.isPending,
         retry: false,
     });
     const queryClient = useQueryClient();

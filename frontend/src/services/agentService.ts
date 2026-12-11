@@ -35,6 +35,7 @@ import type {
     AgentTeamRemovalPreview,
     AgentTeamSetupTarget,
     AgentTeamStartingPoints,
+    AgentTeamWaitingRemovalPreview,
     AgentTeamStatus,
     AgentTeamValidation,
     ModelAwareAgentTaskAssignmentCreate,
@@ -93,6 +94,7 @@ export const agentService = {
         // The configured team the dry run is meant for; a draft naming another
         // topology is then refused as an identity mismatch, not a stale revision.
         expectedTopologyKey?: string | null,
+        reviewTeamSettings = false,
     ): Promise<AgentTeamPlan> {
         const response = await api.post<AgentTeamPlan>(
             '/agent/team-setup/plan',
@@ -100,6 +102,7 @@ export const agentService = {
                 manifest,
                 expected_topology_revision: expectedTopologyRevision,
                 ...(expectedTopologyKey ? { expected_topology_key: expectedTopologyKey } : {}),
+                ...(reviewTeamSettings ? { review_team_settings: true } : {}),
             },
         );
         return response.data;
@@ -111,6 +114,7 @@ export const agentService = {
         actionId: string,
         confirmed: boolean,
         metadata: AgentCommandMetadata,
+        reviewTeamSettings = false,
     ): Promise<AgentTeamApplyResponse> {
         const response = await api.post<AgentTeamApplyResponse>(
             '/agent/team-setup/apply',
@@ -120,6 +124,7 @@ export const agentService = {
                 plan_digest: plan.plan_digest,
                 approved_action_ids: [actionId],
                 confirmed_action_ids: confirmed ? [actionId] : [],
+                ...(reviewTeamSettings ? { review_team_settings: true } : {}),
             },
             { headers: commandHeaders(metadata) },
         );
@@ -152,6 +157,7 @@ export const agentService = {
         actionIds: string[],
         metadata: AgentCommandMetadata,
         confirmedActionIds: string[] = [],
+        reviewTeamSettings = false,
     ): Promise<AgentTeamApplyResponse> {
         const response = await api.post<AgentTeamApplyResponse>(
             '/agent/team-setup/apply',
@@ -161,6 +167,7 @@ export const agentService = {
                 plan_digest: plan.plan_digest,
                 approved_action_ids: actionIds,
                 confirmed_action_ids: confirmedActionIds,
+                ...(reviewTeamSettings ? { review_team_settings: true } : {}),
             },
             { headers: commandHeaders(metadata) },
         );
@@ -199,6 +206,25 @@ export const agentService = {
         return response.data;
     },
 
+    async renameAgentTeam(topologyKey: string, name: string, revision: number): Promise<AgentTeamSetupTarget> {
+        return (await api.put<AgentTeamSetupTarget>(`/agent/team-setup/teams/${encodeURIComponent(topologyKey)}/name`, {
+            display_name: name, expected_name_revision: revision,
+        })).data;
+    },
+
+    async previewWaitingAgentRemoval(topologyKey: string, actorKey: string): Promise<AgentTeamWaitingRemovalPreview> {
+        return (await api.get<AgentTeamWaitingRemovalPreview>(
+            `/agent/team-setup/teams/${encodeURIComponent(topologyKey)}/waiting/${encodeURIComponent(actorKey)}/removal`,
+            keyGatedRead,
+        )).data;
+    },
+
+    async removeWaitingAgent(topologyKey: string, actorKey: string, revision: string): Promise<void> {
+        await api.post(
+            `/agent/team-setup/teams/${encodeURIComponent(topologyKey)}/waiting/${encodeURIComponent(actorKey)}/removal`,
+            { revision },
+        );
+    },
     async getPMHarnesses(actorId: number): Promise<PMHarnessStatus> {
         return (await api.get<PMHarnessStatus>(`/agent/actors/${actorId}/pm-harnesses`, keyGatedRead)).data;
     },

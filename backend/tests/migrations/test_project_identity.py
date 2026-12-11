@@ -268,6 +268,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column)["nullable"] is True
         # A later revision remembers the privileged extra scopes an operator confirmed keeping.
         assert members.pop("confirmed_privileged_scopes") == {"type": {"family": "text"}, "nullable": False}
+        teams = after_catalog["agent_team_topologies"]["columns"]
+        assert teams.pop("display_name") == {"type": {"family": "text"}, "nullable": True}
+        assert teams.pop("name_revision") == {"type": {"family": "integer"}, "nullable": False}
         iterations = after_catalog["iterations"]["columns"]
         assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
         assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}

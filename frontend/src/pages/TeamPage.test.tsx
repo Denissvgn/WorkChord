@@ -14,7 +14,9 @@ import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
 const services = vi.hoisted(() => ({
     team: { previewCleanup: vi.fn(), cleanDirectory: vi.fn(), getProfiles: vi.fn(), previewAgentDeletion: vi.fn() },
-    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn() },
+    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getAgentTeamSetupTargets: vi.fn(),
+        getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn(),
+        previewWaitingAgentRemoval: vi.fn(), removeWaitingAgent: vi.fn(), renameAgentTeam: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
@@ -91,6 +93,7 @@ describe('Team page', () => {
         services.team.getProfiles.mockResolvedValue(PEOPLE);
         services.agent.getActorRoster.mockResolvedValue([actor({}), actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, last_seen_at: null, eligible_model_bindings: [] })]);
         services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 409, data: { detail: 'No topology' } } });
+        services.agent.getAgentTeamSetupTargets.mockResolvedValue([]);
         services.planning.readInitial.mockImplementation(async (_kind: string, id: number) => ({
             resource_id: id, resource: PEOPLE.find(item => item.id === id), expected_revisions: { 1: 1 }, complete: true,
         }));
@@ -466,7 +469,7 @@ describe('Team page', () => {
     it('opens the agent connection steps from the header and the model catalog from its tab', async () => {
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Ada Lovelace' });
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Members', 'Models', 'Model cards', 'Quotas', 'Connect']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Members', 'Agent teams', 'Models', 'Model cards', 'Quotas', 'Connect']);
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
 
         await user.click(screen.getByRole('button', { name: 'Connect an agent' }));
@@ -500,6 +503,56 @@ describe('Team page', () => {
         expect(await screen.findByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
     });
 
+    it('chooses a team before showing waiting agents and removes the agent from that team only', async () => {
+        grantTestAdmin();
+        const worker = {
+            actor_key: 'shared-worker', actor_name: 'service-worker', display_name: 'Service worker', role: 'worker',
+            scope_preset: 'worker-v1', profile_key: 'worker-profile', skill_package: { name: 'workchord-worker', version: '1.8.0', sha256: 'a'.repeat(64) },
+            assignment_modes: ['execution'], model_binding_keys: ['sonnet'], default_model_binding_key: 'sonnet',
+            runtime_ref: 'runtime://codex/service-worker', credential_ref: 'private-sink/service-worker',
+        };
+        let removed = false;
+        const directory = [
+            { topology_key: 'delivery', topology_revision: 7, display_name: 'Delivery', members: [{ actor_id: 9, actor_key: worker.actor_key }] },
+            { topology_key: 'service', topology_revision: 7, display_name: 'Service Desk', members: [{ actor_id: 10, actor_key: worker.actor_key }] },
+        ];
+        services.agent.getAgentTeamSetupTargets.mockResolvedValue(directory);
+        services.agent.getAgentTeamStatus.mockImplementation(async (key: string) => ({
+            ...teamStatus(removed && key === 'service' ? [] : [memberStatus({
+                actor_id: key === 'service' ? 10 : 9, actor_key: worker.actor_key, actor_name: worker.actor_name,
+                lifecycle_state: 'credential_delivered', acknowledgement_state: 'missing', package_acknowledged: false,
+                connection_state: 'unobserved', runtime_ready: false,
+            })]), topology_key: key, can_mutate: true,
+        }));
+        services.agent.getAgentTeamStartingPoints.mockImplementation(async (key: string) => {
+            const manifest = { topology_key: key, server_url: 'https://workchord.example', credential_sink_ref: 'private-sink',
+                schema_version: 'agent-team-master-v1', controller: { ...worker, role: 'pm', actor_key: 'pm' },
+                workers: removed && key === 'service' ? [] : [worker], verifiers: [] };
+            return { current: manifest, template: manifest, topology_revision: 7 };
+        });
+        services.agent.getModelCatalog.mockResolvedValue([]);
+        services.agent.getProfilePresets.mockResolvedValue([]);
+        services.agent.previewWaitingAgentRemoval.mockResolvedValue({
+            revision: 'reviewed', blocker: null, agent: { actor_id: 10, actor_name: worker.actor_name, display_name: worker.display_name },
+        });
+        services.agent.removeWaitingAgent.mockImplementation(async () => { removed = true; });
+        const { user } = renderTeam('/team?tab=connect');
+        const picker = await screen.findByRole('combobox', { name: 'Team' });
+        expect(picker).toHaveValue('');
+        expect(services.agent.getAgentTeamStatus).not.toHaveBeenCalled();
+        await user.selectOptions(picker, 'service');
+        await user.click(await screen.findByRole('button', { name: /Remove Service worker.*from team/ }));
+        const dialog = await screen.findByRole('dialog', { name: 'Remove Service worker from Service Desk?' });
+        const confirm = within(dialog).getByRole('button', { name: 'Remove from team' });
+        await waitFor(() => expect(confirm).toBeEnabled());
+        await user.click(confirm);
+        await waitFor(() => expect(services.agent.removeWaitingAgent).toHaveBeenCalledWith('service', worker.actor_key, 'reviewed'));
+        await waitFor(() => expect(screen.queryByRole('button', { name: /Resume Service worker/ })).not.toBeInTheDocument());
+        await user.selectOptions(picker, 'delivery');
+        expect(await screen.findByRole('button', { name: /Resume Service worker/ })).toBeVisible();
+        expect(services.agent.getAgentTeamStartingPoints).toHaveBeenCalledWith('delivery');
+    });
+
     it('keeps the waiting actor in the address, restores it on reload and drops it when the tab changes', async () => {
         grantTestAdmin();
         const spec = (key: string) => ({
@@ -511,6 +564,7 @@ describe('Team page', () => {
         const second = spec('builder-b');
         const waiting = (key: string) => memberStatus({ actor_key: key, actor_name: `workchord-${key}`, lifecycle_state: 'credential_delivered', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved', runtime_ready: false });
         services.agent.getAgentTeamStatus.mockResolvedValue({ ...teamStatus([waiting('builder-a'), waiting('builder-b')]), can_mutate: true });
+        services.agent.getAgentTeamSetupTargets.mockResolvedValue([{ topology_key: 'team', topology_revision: 7, display_name: 'Delivery' }]);
         const manifest = { schema_version: 'agent-team-master-v1', topology_key: 'team', server_url: 'https://workchord.example', credential_sink_ref: 'private-sink', required_server_features: [],
             controller: { ...first, role: 'pm', actor_key: 'pm' }, workers: [first, second], verifiers: [],
             readiness_policy: { minimum_execution_workers: 1, require_independent_verifier_when_assessed: true, maximum_runtime_staleness_seconds: 300 } };

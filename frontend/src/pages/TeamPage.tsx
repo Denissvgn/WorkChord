@@ -12,10 +12,11 @@ import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
 import { TeamDirectory, type DrawerTarget } from '../components/team/TeamDirectory';
 import { ModelCardsView } from '../components/team/ModelCardsView';
-import { ConnectAgentSteps } from '../components/team/ConnectAgentSteps';
+import { TeamConnect, type ConnectTeamLocation } from '../components/team/TeamConnect';
+import { AgentTeams } from '../components/team/AgentTeams';
 import { QuotaAdministration } from '../components/team/QuotaAdministration';
 
-const TEAM_TABS = ['members', 'models', 'cards', 'quotas', 'connect'] as const;
+const TEAM_TABS = ['members', 'teams', 'models', 'cards', 'quotas', 'connect'] as const;
 type TeamTab = (typeof TEAM_TABS)[number];
 
 const parseTab = (value: string | null): TeamTab => (
@@ -50,10 +51,17 @@ const TeamPage = () => {
 
     const tabParams = (tab: TeamTab) => teamCollection(searchParams, tab);
     // Selecting or leaving a handoff is a navigation step, so Back and Forward move between the list and each actor's handoff.
-    const selectActor = (actorKey: string | null, options?: { replace?: boolean }) => {
+    const navigateConnect = ({ actorKey, teamKey, creating }: ConnectTeamLocation, options?: { replace?: boolean }) => {
         const next = new URLSearchParams(searchParams);
         if (actorKey) next.set('actor', actorKey);
         else next.delete('actor');
+        if (teamKey) next.set('team', teamKey);
+        else next.delete('team');
+        if (creating) {
+            next.set('createTeam', '1');
+            next.delete('profileId');
+        }
+        else next.delete('createTeam');
         setSearchParams(next, { replace: options?.replace });
     };
     const openTab = (tab: TeamTab) => setSearchParams(tabParams(tab));
@@ -110,7 +118,7 @@ const TeamPage = () => {
                             activeTab === tab ? 'border-action text-action' : 'border-transparent text-content-secondary hover:bg-surface-muted',
                         )}
                     >
-                        {t(`teamPage.tabs.${tab}`)}
+                        {t(tab === 'teams' ? 'agentTeamSetup.teamManagement.tab' : `teamPage.tabs.${tab}`)}
                     </Link>
                 ))}
             </div>
@@ -131,8 +139,14 @@ const TeamPage = () => {
                     </section>
                 )}
                 {activeTab === 'quotas' && <QuotaAdministration accountId={recordId(searchParams, 'accountId')} actorId={actorId} />}
+                {activeTab === 'teams' && <AgentTeams teamKey={searchParams.get('team') ?? undefined} onTeamRemoved={() => {
+                    const next = tabParams('teams');
+                    next.delete('team');
+                    setSearchParams(next, { replace: true });
+                }} />}
                 {activeTab === 'connect' && (
-                    <ConnectAgentSteps key={profileId} profileId={profileId} selectedActor={searchParams.get('actor')} onSelectActor={selectActor} />
+                    <TeamConnect key={profileId} profileId={profileId} onNavigate={navigateConnect}
+                        location={{ teamKey: searchParams.get('team'), actorKey: searchParams.get('actor'), creating: searchParams.has('createTeam') }} />
                 )}
             </div>
         </PageLayout>

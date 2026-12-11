@@ -28,6 +28,9 @@ const capacityApi = vi.hoisted(() => ({
     readInitial: vi.fn(),
 }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: capacityApi.getByIteration, create: capacityApi.create } }));
+vi.mock('../../services/agentService', () => ({ agentService: {
+    getAgentTeamSetupTargets: async () => [{ topology_key: 'delivery', topology_revision: 1 }],
+} }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: { readInitial: capacityApi.readInitial } }));
 vi.mock('../team/ConnectAgentSteps', () => ({ ConnectAgentSteps: ({ showTitle, origin }: { showTitle?: boolean; origin?: { project?: string | null; iteration?: string | null } }) => <p>Five questions to connect an agent{showTitle === false ? ' (no own title)' : ''}{origin ? ` from ${origin.project} / ${origin.iteration}` : ''}</p> }));
 
@@ -54,7 +57,7 @@ it('adds the chosen profile with Add me and connects an agent without leaving Pl
     // Plan links to a full page only for Tasks and Gantt: the agent is connected in a drawer over Plan.
     await view.user.click(screen.getByRole('button', { name: i18n.t('teamPage.connectAgent') }));
     const drawer = await screen.findByRole('dialog', { name: i18n.t('teamPage.connectAgent') });
-    expect(drawer).toHaveTextContent('Five questions to connect an agent (no own title) from Interface review / Sprint 4');
+    await waitFor(() => expect(drawer).toHaveTextContent('Five questions to connect an agent (no own title) from Interface review / Sprint 4'));
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 

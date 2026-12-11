@@ -147,11 +147,13 @@ STEP_UP_ROUTES = (
     ("PUT", "/outbound-webhooks/targets/{target_id}"),
     ("POST", "/agent/team-setup/apply"),
     ("POST", "/agent/team-setup/connection/apply"),
+    ("PUT", "/agent/team-setup/teams/{topology_key}/name"),
     ("POST", "/agent/actors/{actor_id}/pm-harnesses"),
     ("DELETE", "/agent/actors/{actor_id}/pm-harnesses/{installation_id}"),
     ("PUT", "/agent/team-setup/teams/{topology_key}/project-owners/{project_id}"),
     ("PUT", "/agent/team-setup/teams/{topology_key}/primary-pm"),
     ("POST", "/agent/team-setup/teams/{topology_key}/removal"),
+    ("POST", "/agent/team-setup/teams/{topology_key}/waiting/{actor_key}/removal"),
     ("POST", "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change"),
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),
@@ -479,10 +481,13 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     harness_exchange = request.method == "POST" and relative.startswith("/agent/me/pm-harnesses/") and (
         relative.endswith("/enroll") or relative.endswith("/activate")
     )
+    onboarding = (request.method, relative) == ("POST", "/agent/team-setup/onboarding/acknowledge")
+    # Team setup routes authorize their own operator and onboarding operations.
+    team_setup = relative.startswith("/agent/team-setup/")
     if (authority.actor_role == "pm" and not authority.read_only and request.method not in {"GET", "HEAD"}
-            and not harness_exchange and (mode is None or mode.mode == "apply")):
+            and not (harness_exchange or team_setup) and (mode is None or mode.mode == "apply")):
         authority = await begin_pm_command(db, authority, db.info.get("agent_request_key"))
-    if not harness_exchange:
+    if not (harness_exchange or onboarding):
         await observe_pm_harness(db)
     request.state.authority = authority
     db.info["authority"] = authority

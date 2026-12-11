@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
@@ -8,9 +8,10 @@ import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
-    hasPendingPM, recoveryMembers, roleTemplate, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
+    hasPendingPM, newAgentIdentityNamespace, recoveryMembers, roleTemplate, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
+import { TEAM_TARGETS_KEY, teamStartingPointsKey, teamStatusKey } from '../../features/agentTeamSetup/teamQueries';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { normalizeApiError } from '../../utils/apiError';
@@ -23,6 +24,7 @@ import { AdminUnlockButton } from '../admin/AdminUnlockButton';
 import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { SharedUnlockContext } from '../settings/sharedUnlock';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
+import { AgentWaitingRemovalDialog } from './AgentWaitingRemovalDialog';
 import { ConnectionSteps } from './ConnectionSteps';
 import { ConnectSupplierAccount } from './ConnectSupplierAccount';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -91,9 +93,25 @@ export type ConnectOrigin = { project?: string | null; iteration?: string | null
  */
 export type ConnectActorSelection = { selectedActor?: string | null; onSelectActor?: (actorKey: string | null, options?: { replace?: boolean }) => void };
 
-export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor, profileId }: { profileId?: number; showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
+interface ConnectAgentStepsProps extends ConnectActorSelection {
+    profileId?: number;
+    showTitle?: boolean;
+    origin?: ConnectOrigin;
+    topologyKey?: string;
+    teamName?: string;
+    newTeamName?: string;
+    onCreated?: (actorKey: string, actorId: number | null, revision: number) => void;
+    onDraftChange?: (dirty: boolean, pending: boolean) => void;
+    onTeamRemoved?: () => void;
+}
+
+export const ConnectAgentSteps = ({
+    showTitle = true, origin, selectedActor, onSelectActor, profileId, topologyKey, teamName, newTeamName,
+    onCreated, onDraftChange, onTeamRemoved,
+}: ConnectAgentStepsProps) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
+    const queryClient = useQueryClient();
     const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
     const [advanced, setAdvanced] = useState(false);
     // The member whose key delivery Advanced setup recovers; empty opens Advanced as it is.
@@ -137,13 +155,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const [resumeOpen, setResumeOpen] = useState<boolean | null>(null);
     // An actor chosen from the list while a draft exists; the draft is replaced only after the operator confirms.
     const [pendingResume, setPendingResume] = useState<AgentTeamMemberSpec | null>(null);
+    const [removing, setRemoving] = useState<AgentTeamMemberSpec | null>(null);
     const previousStep = useRef(step);
 
     // feedback-policy: query loading,error,retry,empty - access prompt and loading/retry states precede the steps.
-    const status = useQuery({ queryKey: ['agent-team-setup', 'current'], queryFn: () => agentService.getAgentTeamStatus(),
+    const status = useQuery({ queryKey: teamStatusKey(topologyKey), queryFn: () => topologyKey ? agentService.getAgentTeamStatus(topologyKey) : agentService.getAgentTeamStatus(),
         enabled: hasAdminAccess, retry: false, refetchInterval: applied ? 3000 : false });
     // feedback-policy: query loading,error,retry,empty - a server template covers an empty topology.
-    const points = useQuery({ queryKey: ['agent-team-setup', 'starting-points'], queryFn: () => agentService.getAgentTeamStartingPoints(),
+    const points = useQuery({ queryKey: teamStartingPointsKey(topologyKey), queryFn: () => topologyKey ? agentService.getAgentTeamStartingPoints(topologyKey) : agentService.getAgentTeamStartingPoints(),
         enabled: hasAdminAccess && status.data?.can_mutate === true, retry: false });
     // feedback-policy: query loading,error,retry,empty - the model step offers an empty state and Add a model entry.
     const catalog = useQuery({ queryKey: ['agent-model-catalog', false], queryFn: () => agentService.getModelCatalog(),
@@ -254,12 +273,15 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 setIssues([{ step: STEP_INDEX.review, reason: 'unavailable', code: 'team_unavailable' }]); setStep(STEP_INDEX.review); return;
             }
             const { topology_key, topology_revision } = freshStatus.data;
-            if ((freshPoints.data.current?.topology_key ?? null) !== topology_key) {
+            if ((freshPoints.data.current?.topology_key ?? null) !== topology_key
+                || (topologyKey && (topology_key ?? freshPoints.data.template.topology_key) !== topologyKey)
+                || (topologyKey && !topology_key && !newTeamName)) {
                 showIssues([connectIssue('agent_team_topology_revision_conflict')]);
                 return;
             }
             const additionalPM = role === 'pm' && freshStatus.data.members.some(row => row.primary_pm === true && row.configured && !row.directory_archived);
-            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, additionalPM);
+            const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, additionalPM,
+                topologyKey ? newAgentIdentityNamespace() : undefined);
             if (profileId !== undefined) {
                 const latest = await profiles.refetch();
                 const target = latest.data?.find(item => item.id === profileId);
@@ -276,6 +298,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 expected_topology_revision: revision,
                 member: built.member,
                 ...(additionalPM ? { additional_pm: true } : {}),
+                ...(newTeamName ? { team_display_name: newTeamName } : {}),
             });
             if (
                 plan.topology_key !== built.team.topology_key || plan.expected_topology_revision !== revision
@@ -307,6 +330,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 expected_topology_revision: plan.expected_topology_revision,
                 member: candidate.member,
                 ...(candidate.additionalPM ? { additional_pm: true } : {}),
+                ...(newTeamName ? { team_display_name: newTeamName } : {}),
             }, plan, action.action_id, command.current);
             const ownReceipt = receipt.receipts.find(item => item.action_id === action.action_id);
             if (ownReceipt?.status !== 'applied' && ownReceipt?.status !== 'no_change') {
@@ -323,11 +347,20 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     // The member now exists disabled; reading the status again shows it the same way in Members and on return.
                     void status.refetch();
                     void points.refetch();
+                    if (newTeamName && receipt.resulting_topology_revision > 0) {
+                        onCreated?.(candidate.member.actor_key, ownReceipt?.target_actor_id ?? null, receipt.resulting_topology_revision);
+                    }
                 } else reviewAgain([issue]);
                 return;
             }
             setAppliedActorId(ownReceipt.target_actor_id);
-            setUncertain(false); setApplied(true); select(candidate.member.actor_key);
+            setUncertain(false); setApplied(true);
+            if (newTeamName && onCreated) {
+                handledKey.current = candidate.member.actor_key;
+                setLocalActor(candidate.member.actor_key);
+                onCreated(candidate.member.actor_key, ownReceipt.target_actor_id, receipt.resulting_topology_revision);
+            } else select(candidate.member.actor_key);
+            if (topologyKey) void queryClient.invalidateQueries({ queryKey: TEAM_TARGETS_KEY });
             await Promise.all([status.refetch(), points.refetch()]);
         } catch (error) {
             if (!applyOutcomeUnknown(error)) { reviewAgain(requestIssues(error)); return; }
@@ -353,7 +386,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const invalidTeam = normalizeApiError(status.error, '').code === 'agent_team_stored_manifest_invalid';
     const scopedProfile = profileId === undefined ? undefined : profiles.data?.find(item => item.id === profileId);
     const compatible = scopedProfile?.automation_enabled && scopedProfile.profile_kind !== 'human';
-    const available = hasAdminAccess && status.data?.can_mutate && points.data && catalog.data;
+    const targetMissing = Boolean(topologyKey && !newTeamName && status.isSuccess && status.data.topology_key !== topologyKey);
+    const available = hasAdminAccess && !targetMissing && status.data?.can_mutate && points.data && catalog.data;
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
     const primary = status.data?.members.find(row => row.primary_pm === true && row.configured && !row.directory_archived);
     const canChoosePm = pmAvailable || Boolean(primary);
@@ -390,6 +424,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const resume = (member: AgentTeamMemberSpec) => { if (openHandoff(member)) select(member.actor_key); };
     // Answers given so far; choosing a waiting actor would replace them, so it asks first.
     const draftStarted = !candidate && (step > STEP_INDEX.role || model !== '' || role !== 'worker' || runtime !== 'codex');
+    useEffect(() => {
+        if (!advanced) onDraftChange?.(!applied && !deliveryBlocked && (draftStarted || Boolean(candidate)), busy);
+    }, [onDraftChange, advanced, applied, deliveryBlocked, draftStarted, candidate, busy]);
     const chooseWaiting = (member: AgentTeamMemberSpec) => { if (draftStarted) setPendingResume(member); else resume(member); };
     const discardDraftAndResume = () => {
         const member = pendingChoice; setPendingResume(null);
@@ -443,9 +480,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const rosterScope = status.data?.roster_scope ?? 'workspace';
     const teamSummary = (id: string) => status.data ? <section aria-labelledby={id} className="max-w-3xl space-y-1 rounded-md border border-border p-3 text-sm">
         <h3 id={id} className="font-semibold">{t(`${P}.teamSummary.title`)}</h3>
-        <p className="font-medium wrap-break-word">{status.data.topology_key
+        <p className="font-medium wrap-break-word">{teamName ?? (status.data.topology_key
             ? t(`${P}.teamSummary.topology`, { key: status.data.topology_key, revision: status.data.topology_revision ?? '—' })
-            : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
+            : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`))}</p>
         {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.filter(member => !member.directory_archived).length })}</p>}
     </section> : null;
     const originLine = hasAdminAccess && !advanced && (origin?.project || origin?.iteration)
@@ -473,6 +510,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             {!advanced && (!hasAdminAccess ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
                 {loading && <p role="status" className="text-sm">{t(`${P}.loading`)}</p>}
                 {invalidTeam && <p role="alert" className="text-sm text-feedback-danger-foreground">{t('agentTeamSetup.brokenConfig')}</p>}
+                {targetMissing && <p role="alert" className="text-sm">{t('agentTeamSetup.teamManagement.missingTeam')}</p>}
                 {failed && !invalidTeam && <div role="alert" className="space-y-2 text-sm">
                     <p>{t(`${P}.loadFailed`)}</p>
                     {loadReasons.map(reason => <p key={reason.code ?? reason.message}>
@@ -511,9 +549,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         </div>}
                         <ul id="connect-resume-list" className="max-h-64 space-y-3 overflow-y-auto p-1" data-testid="connect-resume-list">
                             {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
-                                <Button variant="secondary" disabled={busy} className="resume-choice"
-                                    ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
-                                    onClick={() => chooseWaiting(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                <div className="flex flex-wrap gap-2">
+                                    <Button variant="secondary" disabled={busy} className="resume-choice"
+                                        ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
+                                        onClick={() => chooseWaiting(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                    {topologyKey && <Button variant="ghost" disabled={busy}
+                                        aria-label={t('agentTeamSetup.teamManagement.removeNamed', { name: memberLabel(member) })}
+                                        onClick={() => setRemoving(member)}>{t('agentTeamSetup.teamManagement.removeAgent')}</Button>}
+                                </div>
                                 <p className="text-xs text-content-secondary">{t(`${P}.profileName`, { name: announcedName(member) })}</p>
                                 <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
                                     {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
@@ -535,6 +578,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <Button variant="secondary" disabled={busy} onClick={() => openAdvancedFor(member.actor_key)}>
                                     {t(`${P}.recoverMember`, { name: actorLabel(member) })}
                                 </Button>
+                                {topologyKey && <Button variant="ghost" disabled={busy}
+                                    aria-label={t('agentTeamSetup.teamManagement.removeNamed', { name: memberLabel(member) })}
+                                    onClick={() => setRemoving(member)}>{t('agentTeamSetup.teamManagement.removeAgent')}</Button>}
                             </li>)}
                         </ul>
                         <Button variant="secondary" disabled={busy} onClick={() => openAdvancedFor(null)}>{t(`${P}.openAdvanced`)}</Button>
@@ -698,6 +744,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             {step === STEP_INDEX.connect && applied && candidate && (
                                 <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11" onClick={returnToWaiting}>{t(`${P}.returnToWaiting`)}</Button>
                             )}
+                            {step === STEP_INDEX.connect && candidate && topologyKey
+                                && (deliveryBlocked || (applied && memberConnection(memberStatus).resumable)) && (
+                                <Button variant="ghost" disabled={busy} onClick={() => setRemoving(candidate.member)}>
+                                    {t('agentTeamSetup.teamManagement.removeAgent')}
+                                </Button>
+                            )}
                             {step === STEP_INDEX.review && candidate && <Button onClick={() => setStep(STEP_INDEX.connect)}>{t(`${P}.toConnect`)}</Button>}
                             {step === STEP_INDEX.connect && !applied && !deliveryBlocked && (
                                 <Button disabled={busy || !candidate} onClick={() => void apply()}>
@@ -713,10 +765,23 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 {advanced && <div className="mt-5">
                     <AgentManifestWorkflow key={recoverKey ?? 'advanced'} embedded
                         recoverMember={recoverKey ?? undefined}
-                        recoverTeamKey={recoverKey ? status.data?.topology_key ?? undefined : undefined}
+                        recoverTeamKey={topologyKey ?? (recoverKey ? status.data?.topology_key ?? undefined : undefined)}
+                        scoped={Boolean(topologyKey)}
+                        onTeamRemoved={onTeamRemoved}
+                        onDraftChange={onDraftChange}
                     />
                 </div>}
             </details>
+            {removing && topologyKey && <AgentWaitingRemovalDialog
+                teamKey={topologyKey} teamName={teamName ?? topologyKey} actor={removing}
+                onClose={() => setRemoving(null)}
+                onRemoved={() => {
+                    if (candidate?.member.actor_key === removing.actor_key) returnToWaiting();
+                    else { returnedFrom.current = removing.actor_key; setResumeOpen(true); }
+                    setRemoving(null);
+                }}
+                onTeamRemoved={onTeamRemoved}
+            />}
         </div>
         <SlideOverDrawer open={adding} title={t(`${P}.addModel`)} onClose={() => { if (!busy) setAdding(false); }} closeDisabled={busy}
             footer={<Button disabled={busy || !draft.key || !draft.provider || !draft.configured_model_alias} onClick={() => void addModel()}>

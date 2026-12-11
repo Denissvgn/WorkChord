@@ -117,6 +117,8 @@ def run_validate(args: argparse.Namespace) -> dict[str, Any]:
 def run_plan(args: argparse.Namespace) -> dict[str, Any]:
     payload = common_payload(args)
     payload["expected_topology_revision"] = args.expected_revision
+    if args.review_team_settings:
+        payload["review_team_settings"] = True
     return call_api(
         url=endpoint(args.base_url, args.api_prefix, "plan"),
         admin_key=args.admin_key,
@@ -156,6 +158,9 @@ def run_apply(args: argparse.Namespace) -> dict[str, Any]:
             "confirmed_action_ids": list(confirmed),
         }
     )
+    if any(isinstance(action, dict) and action.get("operation") == "update_team_settings"
+           for action in plan.get("actions", [])):
+        payload["review_team_settings"] = True
     return call_api(
         url=endpoint(args.base_url, args.api_prefix, "apply"),
         admin_key=args.admin_key,
@@ -226,6 +231,7 @@ def parse_args() -> argparse.Namespace:
     plan = commands.add_parser("plan")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--expected-revision", type=int, required=True)
+    plan.add_argument("--review-team-settings", action="store_true", help="Include separately approved changes to team settings.")
     plan.set_defaults(handler=run_plan)
 
     apply = commands.add_parser("apply")

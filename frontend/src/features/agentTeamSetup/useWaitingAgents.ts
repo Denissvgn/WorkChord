@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { agentService } from '../../services/agentService';
 import { waitingMembers } from './connectAgent';
+import { teamStartingPointsKey, teamStatusKey } from './teamQueries';
 
 /** A read refused for its credential (401 or 403), which reading again will not change. */
 export const refusedRead = (error: unknown) => {
@@ -12,12 +13,12 @@ export const refusedRead = (error: unknown) => {
  * The team status and topology the Connect steps read, under the same query keys, so a drawer and the
  * Connect page share one set of reads. Nothing is read without the admin key.
  */
-export const useWaitingAgents = (enabled: boolean, { refetchInterval }: { refetchInterval?: number } = {}) => {
+export const useWaitingAgents = (enabled: boolean, { refetchInterval, topologyKey }: { refetchInterval?: number; topologyKey?: string } = {}) => {
     // feedback-policy: query loading,error,retry,empty - the drawer renders no steps until the status is read; Members falls back to last contact.
     const status = useQuery({
-        queryKey: ['agent-team-setup', 'current'],
+        queryKey: teamStatusKey(topologyKey),
         // A rejected admin key leaves Members on last contact and the drawer without steps; it does not end the session.
-        queryFn: () => agentService.getAgentTeamStatus(),
+        queryFn: () => topologyKey ? agentService.getAgentTeamStatus(topologyKey) : agentService.getAgentTeamStatus(),
         enabled,
         retry: false,
         // A second observer that mounts on a failed read does not start another one: a read under way would put a
@@ -30,8 +31,8 @@ export const useWaitingAgents = (enabled: boolean, { refetchInterval }: { refetc
     });
     // feedback-policy: query loading,error,retry,empty - the topology is read only when the team can be changed, as in Connect.
     const points = useQuery({
-        queryKey: ['agent-team-setup', 'starting-points'],
-        queryFn: () => agentService.getAgentTeamStartingPoints(),
+        queryKey: teamStartingPointsKey(topologyKey),
+        queryFn: () => topologyKey ? agentService.getAgentTeamStartingPoints(topologyKey) : agentService.getAgentTeamStartingPoints(),
         enabled: enabled && status.data?.can_mutate === true,
         retry: false,
     });

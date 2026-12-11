@@ -64,6 +64,8 @@ ADMIN_PATHS = (
     "/api/agent/team-setup/plan", "/api/agent/team-setup/apply",
     "/api/agent/team-setup/connection/plan", "/api/agent/team-setup/connection/apply",
     "/api/agent/team-setup/teams", "/api/agent/team-setup/teams/{topology_key}/removal",
+    "/api/agent/team-setup/teams/{topology_key}/name",
+    "/api/agent/team-setup/teams/{topology_key}/waiting/{actor_key}/removal",
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     "/api/agent/actors",
     "/api/agent/pipeline/page",

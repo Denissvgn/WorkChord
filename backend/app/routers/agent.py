@@ -101,6 +101,11 @@ from app.schemas.agent_routing import (
     AgentRoutingPreviewResponse,
 )
 from app.schemas.agent_team_setup import (
+    AgentTeamDirectoryEntry,
+    AgentTeamDirectoryTeam,
+    AgentTeamRename,
+    AgentTeamStartingPoints,
+    AgentTeamWaitingRemovalPreview,
     STABLE_KEY_PATTERN,
     AgentTeamApplyRequest,
     AgentTeamApplyResponse,
@@ -823,7 +828,7 @@ async def plan_agent_team_reconciliation(
         AgentTeamSetupService, Depends(get_agent_team_setup_service)
     ],
 ):
-    """Return the stable, digest-bound action set for one desired master."""
+    """Build the secret-free reconciliation plan."""
     try:
         return await service.plan(actor, data)
     except Exception as exc:
@@ -909,7 +914,7 @@ async def apply_agent_team_connection(
     return result
 
 
-@router.get("/agent/team-setup/starting-points")
+@router.get("/agent/team-setup/starting-points", response_model=AgentTeamStartingPoints)
 async def get_agent_team_starting_points(
     request: Request,
     response: Response,
@@ -935,7 +940,7 @@ async def require_team_removal_operator(
     return await workspace_admin_actor(db, authority)
 
 
-@router.get("/agent/team-setup/teams", response_model=list[AgentTeamSetupTarget])
+@router.get("/agent/team-setup/teams", response_model=list[AgentTeamDirectoryTeam])
 async def list_agent_team_setup_targets(
     response: Response,
     operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
@@ -944,6 +949,24 @@ async def list_agent_team_setup_targets(
     """Find saved teams even when readiness cannot be read."""
     response.headers["Cache-Control"] = "private, no-store"
     return await service.list_setup_targets()
+
+
+@router.put(
+    "/agent/team-setup/teams/{topology_key}/name",
+    response_model=AgentTeamDirectoryEntry,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def rename_agent_team(
+    topology_key: str,
+    data: AgentTeamRename,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Change a team's display name."""
+    try:
+        return await service.rename_team(operator, topology_key, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
 
 
 @router.get("/agent/team-setup/teams/{topology_key}/removal", response_model=AgentTeamRemovalPreview)
@@ -959,6 +982,44 @@ async def preview_agent_team_removal(
         return await service.preview_removal(topology_key)
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.get(
+    "/agent/team-setup/teams/{topology_key}/waiting/{actor_key}/removal",
+    response_model=AgentTeamWaitingRemovalPreview,
+)
+async def preview_waiting_agent_removal(
+    topology_key: str,
+    actor_key: str,
+    response: Response,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Review retirement of one waiting member of the selected team."""
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return await service.preview_waiting_removal(topology_key, actor_key)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/team-setup/teams/{topology_key}/waiting/{actor_key}/removal",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_agent_scopes("admin", on_refusal=_refuse_structured))],
+)
+async def remove_waiting_agent(
+    topology_key: str,
+    actor_key: str,
+    data: AgentTeamRemovalConfirmation,
+    operator: Annotated[AgentActor, Depends(require_team_removal_operator)],
+    service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)],
+):
+    """Retire the reviewed member while preserving its historical actor record."""
+    try:
+        await service.remove_waiting_member(operator, topology_key, actor_key, data.revision)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 

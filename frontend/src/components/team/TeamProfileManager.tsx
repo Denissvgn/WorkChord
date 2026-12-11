@@ -38,6 +38,7 @@ import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { UNKNOWN_STATUS, actorIdentityLabel, actorName, connectionLabelKey, modelName, profileBeneath, rosterActorLabel, rowProfileName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
+import { useTeamTargets, teamLabel } from '../../features/agentTeamSetup/teamQueries';
 import { ConnectionSteps } from './ConnectionSteps';
 import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -139,7 +140,6 @@ const useInvalidateTeam = () => {
 const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<typeof useDraftDismissal>['request'] }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
-    const { status, manifest } = useWaitingAgents(hasAdminAccess);
     // Actor details (last seen, eligible models) come from the same roster read, so they are shown only when its status is known.
     const readable = statusKnown(row.status) && row.actors.length > 0;
     // feedback-policy: query loading,error,empty - the quota link also opens the owning view to retry a restricted or failed read.
@@ -167,24 +167,29 @@ const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<ty
             {row.rosterState === 'unavailable' && <AdminLockedSurface surface="memberConnection" headingLevel={4} compact returnFocusTo="team-drawer-agent" />}
             {hasAdminAccess && row.profile?.automation_enabled && row.kind !== 'person' &&
                 <TeamRecordLink guard={guard} target={{ tab: 'connect', profileId: row.profile.id }}>{t('teamPage.connectAnother')}</TeamRecordLink>}
-            <WaitingConnection row={row} />
-            {hasAdminAccess && manifest && !status.isError && row.actors.flatMap(entry => {
-                const member = status.data?.members.find(item => item.actor_id === entry.actor.id && typeof item.primary_pm === 'boolean');
-                return member ? [<PMHarnessPanel key={entry.actor.id} actorId={entry.actor.id}
-                    actorName={rosterActorLabel(entry.actor, key => t(key))} server={manifest.server_url} accountName={quotaFor(entry.actor.id)?.name} />] : [];
-            })}
+            {hasAdminAccess && <MemberTeamConnections row={row} accountName={id => quotaFor(id)?.name} />}
         </section>
     );
 };
+
+function MemberTeamConnections({ row, accountName }: { row: DirectoryRow; accountName: (id: number) => string | undefined }) {
+    const targets = useTeamTargets(true);
+    const teams = targets.data?.filter(team => team.members?.some(member => row.actors.some(entry => entry.actor.id === member.actor_id))) ?? [];
+    if (!teams.length) return <WaitingConnection row={row} accountName={accountName} />;
+    return teams.map(team => <WaitingConnection key={team.topology_key} row={row} accountName={accountName}
+        topologyKey={team.topology_key} name={teamLabel(team, targets.data ?? [])} />);
+}
 
 /**
  * The connection steps of an agent that still waits for its runtime's acknowledgement. They come from the
  * team status, not from the Connect page, so they stay reachable after Connect was left.
  */
-const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
+const WaitingConnection = ({ row, topologyKey, name, accountName }: {
+    row: DirectoryRow; topologyKey?: string; name?: string; accountName: (id: number) => string | undefined;
+}) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
-    const { status, manifest, waiting } = useWaitingAgents(hasAdminAccess);
+    const { status, manifest, waiting } = useWaitingAgents(hasAdminAccess, { topologyKey });
     // The actor the operator chose, or whose check was asked for, stays shown by its id: a status refresh never moves the
     // open steps to a sibling, and a check that finds it connected takes it out of the waiting list without closing them.
     const [chosen, setChosen] = useState<{ actorId: number; member: AgentTeamMemberSpec } | null>(null);
@@ -197,16 +202,16 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     const open = kept
         ? { actorId: kept.actorId, member: choices.find(choice => choice.entry.actor.id === kept.actorId)?.member ?? kept.member }
         : choices.length === 1 ? { actorId: choices[0].entry.actor.id, member: choices[0].member } : null;
-    if (!manifest || (choices.length === 0 && !kept)) return null;
+    if (!manifest) return null;
     const openEntry = open ? row.actors.find(actor => actor.actor.id === open.actorId) : undefined;
     // An open actor that is no longer waiting (its check found it connected) stays in the selector beside the actors that still wait.
     const options = open && openEntry && !choices.some(choice => choice.entry.actor.id === open.actorId)
         ? [...choices, { entry: openEntry, member: open.member }].sort((a, b) => row.actors.indexOf(a.entry) - row.actors.indexOf(b.entry)) : choices;
     const memberStatus = open && !status.isError ? status.data?.members.find(item => item.actor_id === open.actorId) : undefined;
     const label = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
-    return (
-        <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
-            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">
+    return <>
+        {(choices.length > 0 || kept) && <section aria-label={name ?? t('agentTeamSetup.connect.resumeHeadingPage')} className="space-y-3 border-t border-border pt-4">
+            <h3 className="text-sm font-semibold text-content-primary">
                 {open
                     ? t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: openEntry?.actor.display_name || open.member.display_name, actorName: open.member.actor_name }) })
                     : t('agentTeamSetup.connect.resumeHeadingPage')}
@@ -226,13 +231,21 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
             {options.length > 1 && !open && <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.drawerChooseHint')}</p>}
             {open && (
                 <div key={open.actorId} className="space-y-3">
+                    {topologyKey && <TeamRecordLink target={{ tab: 'connect', team: topologyKey, actor: open.member.actor_key }}>
+                        {t('teamPage.connectAgent')}
+                    </TeamRecordLink>}
                     <ConnectionSteps manifest={manifest} member={open.member} memberStatus={memberStatus}
                         checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                         onCheck={() => { setChosen({ actorId: open.actorId, member: open.member }); void status.refetch(); }} />
                 </div>
             )}
-        </section>
-    );
+        </section>}
+        {!status.isError && row.actors.flatMap(entry => {
+            const member = status.data?.members.find(item => item.actor_id === entry.actor.id && typeof item.primary_pm === 'boolean');
+            return member ? [<PMHarnessPanel key={entry.actor.id} actorId={entry.actor.id}
+                actorName={label(entry.actor)} server={manifest.server_url} accountName={accountName(entry.actor.id)} />] : [];
+        })}
+    </>;
 };
 
 /**

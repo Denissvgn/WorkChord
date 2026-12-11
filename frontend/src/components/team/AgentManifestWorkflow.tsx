@@ -44,8 +44,13 @@ import { normalizeApiError } from '../../utils/apiError';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { RuntimeIdentity } from './RuntimeIdentity';
 import { AgentTeamRemovalDialog } from './AgentTeamRemovalDialog';
+import { TeamManifestForm } from './TeamManifestForm';
+import { PMProjectOwnership } from './PMProjectOwnership';
+import { TEAM_TARGETS_KEY as TARGETS_KEY, teamLabel, teamStartingPointsKey as startingPointsKey } from '../../features/agentTeamSetup/teamQueries';
 import { Button } from '../../components/common/Button';
 import { Select } from '../../components/common/Select';
+import { UnsavedLeaveGuard } from '../common/UnsavedLeaveGuard';
+import { navigateWithoutLeaveGuards } from '../common/leaveGuardBypass';
 import { QueryErrorState, QueryLoadingState } from '../../components/feedback/QueryState';
 const errorMessage = (error: unknown): string => {
     if (axios.isAxiosError(error)) {
@@ -138,6 +143,7 @@ const runtimeTone: Record<RuntimeReadinessState, StatusTone> = {
 };
 
 const AGENT_TEAM_OPERATION_KEYS: Record<string, string> = {
+    update_team_settings: 'agentTeamSetup.teamManagement.changeSettings',
     create_member: 'agentTeamSetup.operations.createMember',
     adopt_member: 'agentTeamSetup.operations.adoptMember',
     update_member: 'agentTeamSetup.operations.updateMember',
@@ -217,14 +223,41 @@ const AGENT_TEAM_ACTION_STATUS_TONES: Record<
     blocked: 'blocked',
 };
 
-const TARGETS_KEY = ['agent-team-setup', 'setup-targets'] as const;
-const startingPointsKey = (teamKey?: string) => ['agent-team-setup', 'starting-points', teamKey] as const;
 const manifestText = (manifest: AgentTeamMaster) => `${JSON.stringify(manifest, null, 2)}\n`;
+
+function TeamPlanDiff({ before, after }: Pick<AgentTeamPlanAction, 'before' | 'after'>) {
+    const { t } = useTranslation();
+    const flatten = (fields: typeof before): Record<string, unknown> => {
+        const { readiness_policy, ...values } = fields ?? {};
+        return { ...values, ...(readiness_policy && typeof readiness_policy === 'object' && !Array.isArray(readiness_policy) ? readiness_policy : {}) };
+    };
+    const current = flatten(before);
+    const proposed = flatten(after);
+    const changed = [...new Set([...Object.keys(current), ...Object.keys(proposed)])]
+        .filter(key => JSON.stringify(current[key]) !== JSON.stringify(proposed[key]));
+    const display = (value: unknown) => {
+        if (value === undefined || value === null) return t('agentTeamSetup.teamManagement.unset');
+        if (Array.isArray(value)) return value.join(', ');
+        return typeof value === 'object' ? JSON.stringify(value) : String(value);
+    };
+    if (!changed.length) return null;
+    return <dl className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
+        {changed.map(key => <div key={key} className="grid gap-1 md:grid-cols-3">
+            <dt className="font-medium wrap-break-word">{t(`agentTeamSetup.teamManagement.fields.${key}`, { defaultValue: key })}</dt>
+            <dd className="wrap-break-word"><span className="text-content-secondary">{t('agentTeamSetup.teamManagement.before')} </span>{display(current[key])}</dd>
+            <dd className="wrap-break-word"><span className="text-content-secondary">{t('agentTeamSetup.teamManagement.after')} </span>{display(proposed[key])}</dd>
+        </div>)}
+    </dl>;
+}
 
 interface WorkflowProps {
     embedded?: boolean;
     recoverMember?: string;
     recoverTeamKey?: string;
+    scoped?: boolean;
+    structured?: boolean;
+    onTeamRemoved?: () => void;
+    onDraftChange?: (dirty: boolean, pending: boolean) => void;
 }
 
 const AgentManifestWorkflow = ({ embedded = false, ...props }: WorkflowProps) => {
@@ -265,10 +298,14 @@ const AgentManifestWorkflow = ({ embedded = false, ...props }: WorkflowProps) =>
     );
 };
 
-const TeamSelection = ({ targets, recoverMember, recoverTeamKey }: {
+const TeamSelection = ({ targets, recoverMember, recoverTeamKey, scoped = false, structured = false, onTeamRemoved, onDraftChange }: {
     targets: AgentTeamSetupTarget[];
     recoverMember?: string;
     recoverTeamKey?: string;
+    scoped?: boolean;
+    structured?: boolean;
+    onTeamRemoved?: () => void;
+    onDraftChange?: (dirty: boolean, pending: boolean) => void;
 }) => {
     const { t } = useTranslation();
     const toast = useToast();
@@ -287,6 +324,7 @@ const TeamSelection = ({ targets, recoverMember, recoverTeamKey }: {
         queryClient.removeQueries({ queryKey: startingPointsKey(key), exact: true });
         setSelection({ key, revision: 0, generation: selection.generation + 1 });
         toast.success(t('agentTeamSetup.removal.done', { team: key }));
+        if (onTeamRemoved) navigateWithoutLeaveGuards(onTeamRemoved);
         // The roster and any work views can now show the disabled actors and released work.
         void queryClient.invalidateQueries({
             predicate: ({ queryKey }) => queryKey[0] !== 'agent-team-setup' || queryKey[1] !== 'removal',
@@ -301,7 +339,10 @@ const TeamSelection = ({ targets, recoverMember, recoverTeamKey }: {
         selectedRevision={selection.revision}
         focusOnMount={selection.generation > 0}
         recoverMember={selection.generation === 0 ? recoverMember : undefined}
-        onSelect={select}
+        onSelect={scoped ? undefined : select}
+        scoped={scoped}
+        structured={structured}
+        onDraftChange={onDraftChange}
         onRemoved={removed}
         onApplied={result => {
             if (result.resulting_topology_revision > 0) setSelection({
@@ -320,6 +361,7 @@ const TeamSelection = ({ targets, recoverMember, recoverTeamKey }: {
  */
 const AgentManifestEditor = ({
     canMutate, targets, teamKey, selectedRevision, focusOnMount, recoverMember, onSelect, onApplied, onRemoved,
+    scoped = false, structured = false, onDraftChange,
 }: {
     canMutate: boolean;
     targets: AgentTeamSetupTarget[];
@@ -330,6 +372,9 @@ const AgentManifestEditor = ({
     onSelect?: (key: string) => void;
     onApplied?: (result: AgentTeamApplyResponse) => void;
     onRemoved?: (key: string) => void;
+    scoped?: boolean;
+    structured?: boolean;
+    onDraftChange?: (dirty: boolean, pending: boolean) => void;
 }) => {
     const { i18n, t } = useTranslation();
     const codeText = useManifestCodeText();
@@ -344,6 +389,8 @@ const AgentManifestEditor = ({
     const pendingStatusRecoveryFocus = useRef<HTMLElement | null>(null);
     const commandInFlight = useRef(false);
     const [draft, setEditor] = useState<string | null>(null);
+    const draftRevision = useRef<number | null>(null);
+    const [comparison, setComparison] = useState<{ manifest: AgentTeamMaster; revision: number } | null>(null);
     const [editorOpen, setEditorOpen] = useState(false);
     const [showRemoval, setShowRemoval] = useState(false);
     const [importing, setImporting] = useState(false);
@@ -442,11 +489,17 @@ const AgentManifestEditor = ({
                 }
                 return { validation, plan };
             }
-            const fresh = await agentService.getAgentTeamSetupTargets();
-            const target = fresh.find(team => team.topology_key === teamKey);
-            // A draft bound to a saved team cannot silently become a create when that team disappears.
-            const revision = selectedRevision ? target?.topology_revision ?? selectedRevision : 0;
-            const plan = await agentService.planAgentTeamMaster(manifest, revision, teamKey ?? null);
+            let plan: AgentTeamPlan;
+            if (scoped) {
+                const revision = draftRevision.current ?? startingPoints.data?.topology_revision ?? selectedRevision;
+                plan = await agentService.planAgentTeamMaster(manifest, revision, teamKey ?? null, true);
+            } else {
+                const fresh = await agentService.getAgentTeamSetupTargets();
+                const target = fresh.find(team => team.topology_key === teamKey);
+                // A draft bound to a saved team cannot silently become a create when that team disappears.
+                const revision = selectedRevision ? target?.topology_revision ?? selectedRevision : 0;
+                plan = await agentService.planAgentTeamMaster(manifest, revision, teamKey ?? null);
+            }
             return { validation, plan };
         },
         onSuccess: ({ validation, plan }, variables) => {
@@ -473,7 +526,7 @@ const AgentManifestEditor = ({
             setPlanConflict(conflict);
             const issues = axios.isAxiosError(error) ? fieldIssues(variables.editor, error.response?.data?.detail, t) : [];
             setEditorIssues(issues);
-            if (issues.length) setEditorOpen(true);
+            if (issues.length && !structured) setEditorOpen(true);
             setLocalError(conflict || issues.length ? null : errorMessage(error));
         },
         onSettled: () => {
@@ -500,6 +553,10 @@ const AgentManifestEditor = ({
             const attempt = JSON.stringify([currentPlan.plan_digest, actionIds, confirmedIds, rationale]);
             const metadata = applyAttempts.current.get(attempt) ?? createAgentCommandMetadata(rationale);
             applyAttempts.current.set(attempt, metadata);
+            const reviewTeamSettings = scoped && archiveCleanupIds === null;
+            if (reviewTeamSettings) return group
+                ? agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata, confirmedIds, true)
+                : agentService.applyAgentTeamAction(manifest, currentPlan, actionIds[0], confirmedIds.length > 0, metadata, true);
             if (!group) return agentService.applyAgentTeamAction(manifest, currentPlan, actionIds[0], confirmedIds.length > 0, metadata);
             return confirmedIds.length
                 ? agentService.applyAgentTeamActions(manifest, currentPlan, actionIds, metadata, confirmedIds)
@@ -513,6 +570,10 @@ const AgentManifestEditor = ({
             setValidation(null);
             setLocalError(null);
             onApplied?.(result);
+            if (scoped) {
+                draftRevision.current = result.status === 'completed' ? null : result.resulting_topology_revision;
+                if (result.status === 'completed') setEditor(null);
+            }
             settleWorkflowFocus(variables.focusToken);
             await queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] });
         },
@@ -546,6 +607,8 @@ const AgentManifestEditor = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps -- starts once per recovery, when the setup can be changed
     }, [canMutate, recoverMember, teamKey]);
     const busy = planMutation.isPending || applyMutation.isPending || importing;
+    const dirty = draft !== null && (!saved || draft !== manifestText(saved));
+    useEffect(() => { onDraftChange?.(dirty, busy); }, [onDraftChange, dirty, busy]);
     const statusFailure = normalizeApiError(readiness.error, '');
     const broken = configured && (
         statusFailure.code === 'agent_team_stored_manifest_invalid'
@@ -615,6 +678,9 @@ const AgentManifestEditor = ({
         toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous) });
     };
     const resetDraft = (text: string | null) => {
+        if (text === null) draftRevision.current = null;
+        else if (draft === null || draftRevision.current === null) draftRevision.current = startingPoints.data?.topology_revision ?? selectedRevision;
+        setComparison(null);
         setEditor(text);
         setValidation(null);
         setPlan(null);
@@ -739,7 +805,11 @@ const AgentManifestEditor = ({
         : undefined;
     const safeActions = !initialController || ordinaryActions.includes(initialController) ? ordinaryActions : [];
     const cleanupActions = archiveCleanupIds === null ? [] : planActions.filter(actionCanApply);
-    const groupedActions = archiveCleanupIds === null ? safeActions : cleanupActions;
+    const selectedActions = scoped && !initialController ? [
+        ...safeActions,
+        ...planActions.filter(action => actionCanApply(action) && confirmations[action.action_id] && !safeActions.includes(action)),
+    ] : safeActions;
+    const groupedActions = archiveCleanupIds === null ? selectedActions : cleanupActions;
     const groupNeedsConfirmation = groupedActions.some(action => action.requires_explicit_confirmation && !confirmations[action.action_id]);
     const actionableActions = planActions.filter(action => action.operation !== 'no_change');
     const unchangedActions = planActions.filter(action => action.operation === 'no_change');
@@ -791,7 +861,7 @@ const AgentManifestEditor = ({
                 ? action.after.display_name
                 : action.actor_key,
         };
-        const individualApply = actionCanApply(action) && !ordinaryActions.includes(action)
+        const individualApply = actionCanApply(action) && (scoped || !ordinaryActions.includes(action))
             && (!initialController || action === initialController);
         const applying = applyMutation.isPending
             && !applyMutation.variables?.group
@@ -800,7 +870,9 @@ const AgentManifestEditor = ({
             <section key={action.action_id} className="agent-team-plan-action" aria-labelledby={headingId}>
                 <div className="between agent-team-plan-action-layout">
                     <div className="min-w-0">
-                        <h4 id={headingId} className="agent-team-plan-action-title wrap-anywhere">{t('agentTeamSetup.actionHeadingFor', labels)}</h4>
+                        <h4 id={headingId} className="agent-team-plan-action-title wrap-anywhere">
+                            {action.operation === 'update_team_settings' ? labels.action : t('agentTeamSetup.actionHeadingFor', labels)}
+                        </h4>
                         <div className="row wrap">
                             <span className="pill agent-team-technical-pill">{t(AGENT_TEAM_RECONCILIATION_KEYS[action.reconciliation_class])}</span>
                             {action.authority_change && <span className="pill warn">{t('agentTeamSetup.authorityChange')}</span>}
@@ -838,11 +910,12 @@ const AgentManifestEditor = ({
                         </div>
                     )}
                 </div>
+                {scoped && (action.before || action.after) && <TeamPlanDiff before={action.before} after={action.after} />}
             </section>
         );
     };
 
-    const canChooseTeam = targets.length > 1 || (targets.length > 0 && !configured);
+    const canChooseTeam = Boolean(onSelect) && (targets.length > 1 || (targets.length > 0 && !configured));
     const showStartActions = !editor && !saved;
     const template = startingPoints.data?.template;
     const importButton = (label: string) => (
@@ -853,6 +926,10 @@ const AgentManifestEditor = ({
 
     return (
         <div className="space-y-4">
+            {structured && <UnsavedLeaveGuard when={dirty || busy} blockSearchChanges
+                title={t('agentTeamSetup.teamManagement.discardSettingsTitle')}
+                description={t('agentTeamSetup.teamManagement.discardSettingsBody')}
+                leaveLabel={t('taskEditor.discard')} stayLabel={t('taskEditor.keepEditing')} closeLabel={t('actions.close')} />}
             <section
                 ref={workflowRegionRef}
                 className="wc-master-focus-region space-y-4"
@@ -868,7 +945,7 @@ const AgentManifestEditor = ({
                                         <Select label={t('agentTeamSetup.savedTeam')} disabled={busy || showRemoval} value={teamKey} onChange={event => onSelect?.(event.target.value)}>
                                             {!configured && <option value={teamKey}>{teamKey}</option>}
                                             {targets.map(team => (
-                                                <option key={team.topology_key} value={team.topology_key}>{team.topology_key}</option>
+                                                <option key={team.topology_key} value={team.topology_key}>{teamLabel(team, targets)}</option>
                                             ))}
                                         </Select>
                                     </div>
@@ -944,9 +1021,19 @@ const AgentManifestEditor = ({
                                 </div>
                             </>
                         )}
-                        {editor.trim() && <AgentTeamManifestPreview text={editor} teamKey={teamKey} />}
+                        {structured && editor.trim() && (
+                            <TeamManifestForm text={editor} template={template} rolePackages={startingPoints.data?.role_packages}
+                                status={readiness.status ?? undefined} busy={busy}
+                                onChange={manifest => resetDraft(manifestText(manifest))} issues={editorIssues} />
+                        )}
+                        {structured && readiness.status?.topology_key === teamKey && readiness.status?.can_mutate && (
+                            <PMProjectOwnership status={readiness.status} />
+                        )}
+                        {!structured && editor.trim() && <AgentTeamManifestPreview text={editor} teamKey={teamKey} />}
                         <details open={editorOpen} onToggle={event => setEditorOpen(event.currentTarget.open)}>
-                            <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium max-sm:min-h-11">{t('agentTeamSetup.editJson')}</summary>
+                            <summary className="cursor-pointer rounded-sm py-2 text-sm font-medium max-sm:min-h-11">
+                                {t(structured ? 'agentTeamSetup.teamManagement.advanced' : 'agentTeamSetup.editJson')}
+                            </summary>
                             <div className="mt-3 space-y-3">
                                 {!showStartActions && <div className="flex flex-wrap gap-2">
                                     {importButton(t('agentTeamSetup.import'))}
@@ -1070,12 +1157,28 @@ const AgentManifestEditor = ({
                                                 current: activePlanConflict.current ?? '—',
                                             })}
                                         </p>
+                                        {scoped && comparison && <details open className="space-y-2">
+                                            <summary>{t('agentTeamSetup.teamManagement.compareSaved')}</summary>
+                                            <TeamManifestForm text={manifestText(comparison.manifest)} template={template} busy onChange={() => {}} issues={[]} />
+                                            <Button variant="secondary" onClick={event => {
+                                                draftRevision.current = comparison.revision;
+                                                setComparison(null);
+                                                handlePlan(event.currentTarget);
+                                            }}>{t('agentTeamSetup.teamManagement.rebase')}</Button>
+                                        </details>}
                                         <div className="row wrap">
                                             <Button
                                                 type="button"
                                                 variant="secondary"
                                                 disabled={busy}
-                                                onClick={event => handlePlan(event.currentTarget)}
+                                                onClick={event => {
+                                                    if (!scoped) { handlePlan(event.currentTarget); return; }
+                                                    void startingPoints.refetch().then(result => {
+                                                        if (result.data?.current && result.data.topology_revision) {
+                                                            setComparison({ manifest: result.data.current, revision: result.data.topology_revision });
+                                                        }
+                                                    });
+                                                }}
                                             >
                                                 {t('agentTeamSetup.planConflict.retryPlan')}
                                             </Button>
@@ -1162,7 +1265,7 @@ const AgentManifestEditor = ({
                                             onClick={event => handleApply(repairAction ? [repairAction] : groupedActions, event.currentTarget, !repairAction)}
                                             isLoading={applyMutation.isPending && (applyMutation.variables?.group || Boolean(repairAction))}
                                         >
-                                            {t(archiveCleanupIds === null ? 'agentTeamSetup.applyChanges' : 'agentTeamSetup.applyArchiveCleanup')}
+                                            {t(archiveCleanupIds !== null ? 'agentTeamSetup.applyArchiveCleanup' : scoped ? 'agentTeamSetup.teamManagement.applySelected' : 'agentTeamSetup.applyChanges')}
                                         </Button>
                                     </div>
                                 )}

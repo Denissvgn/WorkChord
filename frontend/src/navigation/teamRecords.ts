@@ -5,13 +5,15 @@ export type TeamRecord =
     | { tab: 'models'; catalogKey: string }
     | { tab: 'cards'; cardKey: string }
     | { tab: 'quotas'; accountId?: number; actorId?: number }
-    | { tab: 'connect'; profileId: number };
+    | { tab: 'connect'; profileId?: number; team?: string; actor?: string; createTeam?: 1 }
+    | { tab: 'teams'; team?: string };
 
-const recordKeys = ['actor', 'actorId', 'profileId', 'bindingId', 'catalogKey', 'cardKey', 'accountId', 'add'];
+const recordKeys = ['actor', 'actorId', 'profileId', 'bindingId', 'catalogKey', 'cardKey', 'accountId', 'add', 'createTeam'];
 
 export function teamCollection(search: URLSearchParams, tab: TeamRecord['tab']) {
     const next = new URLSearchParams(search);
     for (const key of recordKeys) next.delete(key);
+    if (tab !== 'connect' && tab !== 'teams') next.delete('team');
     if (tab === 'members') next.delete('tab');
     else next.set('tab', tab);
     return next;

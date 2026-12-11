@@ -63,7 +63,18 @@ const cases: Case[] = [
     { name: 'validates a manifest', send: () => agentService.validateAgentTeamMaster(manifest), method: 'post', url: '/agent/team-setup/validate' },
     { name: 'plans without a topology key', send: () => agentService.planAgentTeamMaster(manifest, 0), method: 'post', url: '/agent/team-setup/plan' },
     { name: 'plans for a named topology', send: () => agentService.planAgentTeamMaster(manifest, 3, 'delivery-team'), method: 'post', url: '/agent/team-setup/plan' },
+    { name: 'reviews team settings', send: () => agentService.planAgentTeamMaster(manifest, 3, 'delivery-team', true), method: 'post', url: '/agent/team-setup/plan' },
     { name: 'reviews a new connection', send: () => agentService.planAgentTeamConnection(connection), method: 'post', url: '/agent/team-setup/connection/plan' },
+    {
+        name: 'reviews a named team with its first PM',
+        send: () => agentService.planAgentTeamConnection({ ...connection, expected_topology_revision: 0, member: manifest.controller, team_display_name: 'Delivery' }),
+        method: 'post', url: '/agent/team-setup/connection/plan',
+    },
+    { name: 'renames a team', send: () => agentService.renameAgentTeam('delivery-team', 'Delivery', 1), method: 'put', url: '/agent/team-setup/teams/delivery-team/name' },
+    { name: 'previews waiting agent removal', send: () => agentService.previewWaitingAgentRemoval('delivery-team', 'builder'),
+        method: 'get', url: '/agent/team-setup/teams/delivery-team/waiting/builder/removal' },
+    { name: 'removes a reviewed waiting agent', send: () => agentService.removeWaitingAgent('delivery-team', 'builder', digest),
+        method: 'post', url: '/agent/team-setup/teams/delivery-team/waiting/builder/removal' },
     {
         name: 'applies a confirmed connection',
         send: () => agentService.applyAgentTeamConnection(connection, plan, 'create-actor:builder', metadata),
@@ -71,6 +82,8 @@ const cases: Case[] = [
     },
     { name: 'applies one confirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', true, metadata), method: 'post', url: '/agent/team-setup/apply' },
     { name: 'applies one unconfirmed action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'create-actor:builder', false, metadata), method: 'post', url: '/agent/team-setup/apply' },
+    { name: 'applies only the team settings action', send: () => agentService.applyAgentTeamAction(manifest, plan, 'update-team-settings', false, metadata, true),
+        method: 'post', url: '/agent/team-setup/apply' },
     {
         name: 'applies several safe actions',
         send: () => agentService.applyAgentTeamActions(manifest, plan, ['update-profile:builder', 'update-profile:checker'], metadata),

@@ -18,8 +18,11 @@ available for a particular task.
 
 ## Connect an agent
 
-Open **Team**, then the **Connect** tab. The **Members** tab lists the people and
-agents already on the team, and the **Models** tab holds the model catalog.
+Open **Team**, then the **Connect** tab. Choose the destination in the **Team**
+selector. **Create team** asks for a name and opens setup for the team's primary
+PM. The team is saved once the server configures that PM, while the runtime
+connection may still be pending. **Members** lists people and agent profiles.
+**Models** holds the workspace model catalog.
 
 Connecting an agent needs the admin view. In a managed workspace, sign in with
 an account that holds the owner or operator role. In a trusted-local workspace,
@@ -72,6 +75,13 @@ The page then shows **Waiting for the runtime acknowledgement…**, and **Connec
 once the runtime has acknowledged. Use **Check connection** to look again.
 A member is not routed work until its runtime acknowledges.
 
+Use **Resume** to reopen a waiting agent's connection. If you have abandoned
+that connection, choose **Remove from team** and review the named agent and
+team before confirming. WorkChord revokes the connection and retains the
+agent's history. Connect a replacement and transfer the primary role before
+removing a primary PM. Reassign any projects the agent owns. To abandon the
+entire team, use **Remove this team** and review its separate impact.
+
 If the connection fails, the page explains why:
 
 - **The server could not confirm the key was written.** The server created the
@@ -82,6 +92,19 @@ If the connection fails, the page explains why:
   original receipt and does not create a second agent.
 - **The credential folder is not available.** Ask the operator to configure it,
   then review again.
+
+## Change team settings
+
+Open **Team → Agent teams**, then **Team settings** for the selected team.
+**Rename team** changes its display name while links, runtime handoffs and
+manifests continue to identify it by its saved team ID.
+
+Use **Connection settings**, **Readiness** and **Members** to edit the team.
+Open a member to choose its profile, runtime, models, role package and assignment
+modes. Select **Review changes** to see saved and proposed values. Supply a
+reason and approve the changes you want to apply. Changes that affect authority
+ask for explicit confirmation. Use **Advanced JSON** to import or edit a
+manifest in the same review flow.
 
 ## Connect more than one PM or harness
 
@@ -226,7 +249,9 @@ to that exact revision:
 `expected_topology_revision`, and an optional `expected_topology_key`: the key
 of the team you mean to change. The manifest editor reads status again before
 each dry run and sends both the key and the revision. The
-`setup_agent_team.py plan` command sends no key, only `--expected-revision`.
+`setup_agent_team.py plan` command sends the manifest's key and the expected
+revision. Add `--review-team-settings` to review changes to connection settings
+and readiness policy as an action you can approve independently.
 
 A plan request can be refused with one of two `409` codes, and each has its own
 recovery:
