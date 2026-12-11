@@ -13,7 +13,7 @@ import TeamPage from './TeamPage';
 import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
 const services = vi.hoisted(() => ({
-    team: { previewCleanup: vi.fn(), cleanDirectory: vi.fn(), getProfiles: vi.fn() },
+    team: { previewCleanup: vi.fn(), cleanDirectory: vi.fn(), getProfiles: vi.fn(), previewAgentDeletion: vi.fn() },
     agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
@@ -119,6 +119,25 @@ describe('Team page', () => {
         renderTeam('/team?actorId=20');
         expect(await screen.findByRole('dialog', { name: /Old worker/ })).toBeVisible();
         expect(screen.queryByRole('button', { name: /^Open Old worker/ })).not.toBeInTheDocument();
+    });
+
+    it('refreshes the directory when a deletion preview is missing', async () => {
+        grantTestAdmin();
+        services.agent.getActorRoster.mockResolvedValue([actor({
+            id: 20, name: 'Retired worker', display_name: 'Retired worker', profile_id: null,
+            enabled: false, lifecycle_state: 'disabled',
+        })]);
+        services.team.previewAgentDeletion.mockRejectedValueOnce({ response: { status: 404 } });
+        const { user } = renderTeam();
+        await screen.findByRole('button', { name: 'Clean up team' });
+        await user.click(screen.getByRole('checkbox', { name: /Show disabled agents/ }));
+        await user.click(await screen.findByRole('button', { name: 'Clean up agent Retired worker' }));
+        const dialog = await screen.findByRole('dialog');
+        expect(await within(dialog).findByText(/This agent is no longer available/)).toBeVisible();
+        services.agent.getActorRoster.mockResolvedValue([]);
+        await user.click(within(dialog).getByRole('button', { name: 'Refresh directory' }));
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Clean up agent Retired worker' })).not.toBeInTheDocument());
+        expect(services.team.previewAgentDeletion).toHaveBeenCalledTimes(1);
     });
 
     it('reviews cleanup before applying it and keeps disabled identities available in history', async () => {

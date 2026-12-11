@@ -5636,6 +5636,7 @@ class AgentWorkService:
         *,
         assignment_view: AgentTaskAssignmentResponse | None = None,
         rework_read: ReworkReadCache | None = None,
+        effective_deferred: bool | None = None,
     ) -> list[str]:
         blockers: list[str] = []
         if assignment is None:
@@ -5723,7 +5724,9 @@ class AgentWorkService:
         if task.status == TaskStatus.POSTPONED.value:
             blockers.append("task_postponed")
         from app.services.work_metrics import effective_work_flags
-        if effective_work_flags(task)["effective_is_deferred"] or task.canceled_at or task.blocked_reason:
+        if effective_deferred is None:
+            effective_deferred = effective_work_flags(task)["effective_is_deferred"]
+        if effective_deferred or task.canceled_at or task.blocked_reason:
             blockers.append("task_deferred")
         if task.effort_hours is None or task.effort_hours <= 0:
             blockers.append("effort_priority")

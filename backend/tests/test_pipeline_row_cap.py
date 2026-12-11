@@ -4,7 +4,10 @@ import pytest
 
 from app.models.task import Task
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
+from app.schemas.agent import AgentPipelinePageQuery
 from app.services.agent_service import AgentService
+from app.services.pipeline_read_service import InvalidPipelineCursor, PipelineReadService
+from app.services.task_service import TaskService
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 
 
@@ -51,3 +54,30 @@ async def test_more_shown_tasks_than_the_cap_still_refuses(delivery_store):
     async with factory() as db:
         with pytest.raises(CollectionLimitExceededError):
             await AgentService(db).get_pipeline()
+
+
+async def test_pipeline_pages_are_complete_and_scope_bound_above_legacy_cap(delivery_store):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        template = await db.get(Task, scenario.tasks["parent"])
+        visible = await add_tasks(db, template, 501, priority=2, tags='["pipeline-example"]')
+        [hidden] = await add_tasks(db, template, 1, priority=1, is_deferred=True, tags='["pipeline-example"]')
+        ids = [task.id for task in visible]
+        hidden_id = hidden.id
+        await db.commit()
+    async with factory() as db:
+        reader = PipelineReadService(db, TaskService(db))
+        query = AgentPipelinePageQuery(stage="needs_definition", limit=100, label_slugs=["pipeline-example"])
+        page = await reader.page(query)
+        assert page.counts["needs_definition"] == 501
+        assert page.next_cursor is not None
+        with pytest.raises(InvalidPipelineCursor):
+            await reader.page(query.model_copy(update={"cursor": page.next_cursor, "search": "different query"}))
+        seen = [item.id for item in page.items]
+        while page.next_cursor is not None:
+            page = await reader.page(query.model_copy(update={"cursor": page.next_cursor}))
+            seen.extend(item.id for item in page.items)
+        assert seen == ids
+        assert hidden_id not in seen
+        search = await reader.page(query.model_copy(update={"search": "Task 500"}))
+        assert [item.id for item in search.items] == ids[-1:]

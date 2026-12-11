@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { teamService } from '../../services/teamService';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
@@ -29,14 +29,21 @@ export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; n
         },
     });
     const plan = preview.data;
+    const missingAgent = getApiErrorStatus(preview.error) === 404 || getApiErrorStatus(deletion.error) === 404;
     const reviewAgain = () => {
         deletion.reset();
         void preview.refetch();
     };
+    const refreshDirectory = () => {
+        onClose();
+        void client.invalidateQueries({ queryKey: ['agent-actor-roster'] });
+    };
     return <ConfirmDialog open
         title={t(plan?.action === 'delete' ? 'teamPage.deletion.title' : plan?.action === 'archive'
             ? 'teamPage.deletion.archiveTitle' : 'teamPage.deletion.reviewTitle', { name: plan?.name ?? actor.name })}
-        description={deletion.isError ? <QueryErrorState error={deletion.error}
+        description={missingAgent ? <QueryErrorState message={t('teamPage.deletion.missing')}
+            retryLabel={t('teamPage.deletion.refreshDirectory')} onRetry={refreshDirectory} />
+            : deletion.isError ? <QueryErrorState error={deletion.error}
             message={getApiErrorMessage(deletion.error, t('teamPage.deletion.failed'))} onRetry={reviewAgain} />
             : preview.isError ? <QueryErrorState error={preview.error} onRetry={reviewAgain} />
             : !plan || preview.isFetching ? <QueryLoadingState />

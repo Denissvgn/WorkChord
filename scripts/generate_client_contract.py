@@ -66,6 +66,7 @@ ADMIN_PATHS = (
     "/api/agent/team-setup/teams", "/api/agent/team-setup/teams/{topology_key}/removal",
     "/api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
     "/api/agent/actors",
+    "/api/agent/pipeline/page",
     "/api/agent/actors/{actor_id}/pm-harnesses", "/api/agent/actors/{actor_id}/pm-harnesses/{installation_id}",
     "/api/agent/me/pm-harnesses", "/api/agent/me/pm-harnesses/{installation_id}/enroll",
     "/api/agent/me/pm-harnesses/{installation_id}/activate",

@@ -1027,11 +1027,11 @@
         1,
         0
       ],
-      "fingerprint": "521455e7005036e2",
+      "fingerprint": "dbc97d44c5cb064f",
       "calls": [
         {
           "kind": "query",
-          "signature": "773b083dfa779f97"
+          "signature": "de286f76209fced2"
         }
       ]
     },
@@ -1453,15 +1453,11 @@
     },
     "src/pages/TasksPage.tsx": {
       "counts": [
-        4,
+        3,
         0
       ],
-      "fingerprint": "826f718625e7f291",
+      "fingerprint": "13b6684eab5a4b87",
       "calls": [
-        {
-          "kind": "query",
-          "signature": "56d9443df77093c0"
-        },
         {
           "kind": "query",
           "signature": "8ae89ad0ecc478c9"

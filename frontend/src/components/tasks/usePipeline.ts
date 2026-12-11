@@ -6,6 +6,7 @@ import { useAdminAccess, useKeylessReader } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { getApiErrorStatus } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
+import { isGraphLimitError } from '../../utils/graphLimitError';
 
 const EMPTY_PIPELINE: AgentPipeline = {
     needs_definition: [], ready_to_assign: [], assigned_waiting: [], start_ready: [],
@@ -20,8 +21,11 @@ export function usePipeline(enabled: boolean) {
     // feedback-policy: query loading,error,retry,empty - PipelineView owns the states.
     const query = useQuery({
         queryKey: ['agent-pipeline'], queryFn: agentService.getPipeline,
-        enabled: enabled && canRead, retry: protectedQueryRetry,
-        refetchInterval: enabled && canRead ? 5000 : false,
+        enabled: enabled && canRead,
+        retry: (count, error) => !isGraphLimitError(error) && protectedQueryRetry(count, error),
+        refetchInterval: ({ state }) => !isGraphLimitError(state.error) ? 5000 : false,
+        refetchOnWindowFocus: ({ state }) => !isGraphLimitError(state.error),
+        refetchOnReconnect: ({ state }) => !isGraphLimitError(state.error),
     });
     const status = getApiErrorStatus(query.error);
     const usableData = !canRead || (query.isError && (status === 401 || status === 403)) ? undefined : query.data;

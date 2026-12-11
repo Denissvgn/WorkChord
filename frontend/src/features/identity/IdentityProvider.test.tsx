@@ -10,6 +10,7 @@ import { planningNavigationSummaryKey } from '../planningMasters/usePlanningNavi
 import { useEffect } from 'react';
 import { useScopeStore } from '../scope/scopeStore';
 import i18n, { changeAppLanguage, ensureLanguageResources } from '../../i18n/i18n';
+import { IDENTITY_EXPIRED_EVENT } from '../../services/api';
 
 const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn() }));
 vi.mock('./identityService', () => ({ identityService: service }));
@@ -42,6 +43,29 @@ describe('signed-out navigation', () => {
         client.setQueryData(['tasks', 7], []);
         await act(async () => { await client.invalidateQueries({ queryKey: ['tasks', 7] }); });
         expect(client.getQueryState(planningNavigationSummaryKey(7))?.isInvalidated).toBe(true);
+    });
+
+    it('coalesces expired-session responses into one identity refresh', async () => {
+        renderWithProviders(<IdentityProvider><IdentityBadge /></IdentityProvider>);
+        await screen.findByText('Ada');
+        let finish!: (value: unknown) => void;
+        service.get.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+        await act(async () => {
+            for (let i = 0; i < 6; i++) window.dispatchEvent(new Event(IDENTITY_EXPIRED_EVENT));
+        });
+        expect(service.get).toHaveBeenCalledTimes(2);
+        await act(async () => { finish({
+            mode: 'managed', authenticated: false, configured: true, authentication_error: 'session_expired',
+        }); });
+        expect(service.get).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers a fresh sign-in at the retry route', async () => {
+        renderWithProviders(<IdentityProvider><IdentityBadge /></IdentityProvider>, {
+            initialEntries: ['/sign-in/retry'],
+        });
+        expect(await screen.findByText(i18n.t('identity.signInExpired'))).toBeVisible();
+        expect(screen.getByRole('link', { name: i18n.t('identity.signIn') })).toHaveAttribute('href', '/api/auth/login?return_to=%2F');
     });
 
     it('replaces the access cache and cancels an old private request on account change', async () => {

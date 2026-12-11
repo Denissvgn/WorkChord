@@ -18,6 +18,7 @@ import type {
     ModelCard,
     AgentModelMutationReceipt,
     AgentPipeline,
+    AgentPipelinePage,
     AgentProfileSkillCatalogItem,
     AgentRoutingPreviewCreate,
     AgentRoutingPreviewResponse,
@@ -537,6 +538,13 @@ export const agentService = {
 
     async getPipeline(): Promise<AgentPipeline> {
         const response = await api.get<AgentPipeline>('/agent/pipeline', keyGatedRead);
+        return response.data;
+    },
+
+    async getPipelinePage(params: Record<string, unknown>, signal?: AbortSignal): Promise<AgentPipelinePage> {
+        const response = await api.get<AgentPipelinePage>('/agent/pipeline/page', {
+            ...keyGatedRead, params, signal, paramsSerializer: { indexes: null },
+        });
         return response.data;
     },
 
