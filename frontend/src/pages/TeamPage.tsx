@@ -11,7 +11,6 @@ import { PageHeader, PageLayout } from '../components/ui';
 import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
 import { TeamDirectory, type DrawerTarget } from '../components/team/TeamDirectory';
-import { ModelCardsView } from '../components/team/ModelCardsView';
 import { ModelCardManagement } from '../components/team/ModelCardManagement';
 import { TaskModelPicker } from '../components/team/TaskModelPicker';
 import { useLinkScope } from '../features/scope/useScopeLink';
@@ -29,11 +28,12 @@ const parseTab = (value: string | null): TeamTab => (
     TEAM_TABS.find(tab => tab === value) ?? 'members'
 );
 
-const ModelsWork = ({ taskId, onSelect }: { taskId?: number; onSelect: (id?: number) => void }) => {
+const ModelsWork = ({ taskId, onSelect, onManageCards }: {
+    taskId?: number; onSelect: (id?: number) => void; onManageCards: () => void;
+}) => {
     const { t } = useTranslation();
     const { project } = useLinkScope();
     const [queueOpen, setQueueOpen] = useState(false);
-    const [cardsOpen, setCardsOpen] = useState(false);
     const showQueue = queueOpen || taskId !== undefined;
     return <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
@@ -41,12 +41,11 @@ const ModelsWork = ({ taskId, onSelect }: { taskId?: number; onSelect: (id?: num
                 setQueueOpen(!showQueue);
                 if (taskId !== undefined) onSelect();
             }}>{t('modelChoice.queue')}</Button>
-            <Button type="button" variant="secondary" aria-expanded={cardsOpen} onClick={() => setCardsOpen(open => !open)}>
+            <Button type="button" variant="secondary" onClick={onManageCards}>
                 {t('modelCardManagement.title')}
             </Button>
         </div>
         {showQueue && <TaskModelPicker taskId={taskId} projectId={typeof project === 'number' ? project : undefined} onSelect={onSelect} />}
-        {cardsOpen && <ModelCardManagement />}
     </div>;
 };
 
@@ -180,7 +179,7 @@ const TeamPage = () => {
                 )}
                 {activeTab === 'models' && (
                     <>
-                        <ModelsWork taskId={recordId(searchParams, 'modelTask')} onSelect={id => {
+                        <ModelsWork taskId={recordId(searchParams, 'modelTask')} onManageCards={() => openTab('cards')} onSelect={id => {
                             const next = tabParams('models');
                             if (id !== undefined) next.set('modelTask', String(id));
                             setSearchParams(next);
@@ -190,8 +189,7 @@ const TeamPage = () => {
                 )}
                 {activeTab === 'cards' && (
                     <section className="space-y-3" aria-label={t('modelCards.title')}>
-                        <p className="text-sm text-content-secondary">{t('modelCards.description')}</p>
-                        <ModelCardsView cardKey={searchParams.get('cardKey')} />
+                        <ModelCardManagement cardKey={searchParams.get('cardKey')} />
                     </section>
                 )}
                 {activeTab === 'quotas' && <QuotaAdministration accountId={recordId(searchParams, 'accountId')} actorId={actorId} />}

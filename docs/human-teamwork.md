@@ -76,6 +76,17 @@ approved free local execution. A local model label alone does not approve free
 usage. A mixed setup can use a supplier account for remote runs and track local
 runs separately.
 
+For a disabled agent without a linked profile, open **Actor directory by ID**
+and select **Clean up agent**. Review the proposed action. An unused account
+can be permanently deleted. An account with retained history is archived
+and leaves the directory, team picker and quota review list. Its past work
+keeps its attribution.
+
+In **Team → Teams → Records to review**, search by name, description or ID.
+Expand a group to review its records. **Edit** opens the initiative or project
+with its current team choices. Capacity rows show the member and iteration.
+Use **Open capacity** to review that iteration in Plan.
+
 An operating team can include people and agents from the directory. Adding or
 removing a member changes only that roster. The same identity can serve on
 several teams. Each initiative needs a nonempty team. A project can inherit
@@ -91,8 +102,10 @@ For a planned task with a brief, open **Team → Models → Needs model**. Choos
 the task, compare model cards and review the exact agent, binding and quota.
 Saving an unassigned task also selects the corresponding capacity row. An
 existing model, human assignee or live assignment is protected. Dispatch is
-a separate action. Use **Manage model cards** to preview imports and retire
-obsolete cards while retaining history.
+a separate action. Open **Team → Model cards** or use **Manage model cards**
+in Models. Choose **Import model cards** to preview a JSON batch. Choose
+**Retire card** beside an obsolete card to remove it from active comparisons.
+Select **Retired** under **Card status** to review its history.
 
 ## Start with a person and a project
 

@@ -55,7 +55,9 @@ async def test_directory_visibility_and_reuse(db_session, actor_factory, profile
     team = await service.save(OperatingTeamChange(expected_version=1, members=refs), draft.id)
     assert await teams_required(db)
     other = await service.save(OperatingTeamCreate(name="Other", members=refs[1:]))
-    assert (await transition_report(db)).shared_profiles == [shared.id]
+    report = await transition_report(db)
+    assert report.shared_profiles == [shared.id]
+    assert report.records["shared_profiles"][0].name == shared.display_name
     for invalid in ([refs[0], refs[0]], [blocked], [ActorRef(kind="person", id=9999)]):
         with pytest.raises(ValueError):
             await service.save(OperatingTeamCreate(name="Invalid", members=invalid))
@@ -77,6 +79,25 @@ async def test_directory_visibility_and_reuse(db_session, actor_factory, profile
     db.info["authority"] = Authority(None, "human", local=True)
     assert (await actor_directory(db, q="Casey")).items[0].id == refs[0].id
     assert (await list_teams(db))[0].members == refs[:1]
+
+
+async def test_archived_agents_do_not_consume_directory_pages(db_session, actor_factory, profile_factory):
+    operator(db_session)
+    archived = await actor_factory(enabled=False, lifecycle_state="disabled", directory_archived_revision=1)
+    disabled = await actor_factory(enabled=False, lifecycle_state="disabled")
+    person = await profile_factory(profile_kind="human")
+    await db_session.commit()
+    first = await actor_directory(db_session, limit=1)
+    assert [(a.kind, a.id) for a in first.items] == [("agent", disabled.id)]
+    assert first.next_offset == 1
+    last = await actor_directory(db_session, offset=first.next_offset, limit=1)
+    assert [(a.kind, a.id) for a in last.items] == [("person", person.id)]
+    assert last.next_offset is None
+    assert (await transition_report(db_session)).unlinked_agents == [disabled.id]
+    assert (await transition_report(db_session)).records["unlinked_agents"][0].name == disabled.display_name
+    archived.queue_revision += 1
+    await db_session.commit()
+    assert (await actor_directory(db_session, limit=1)).items[0].id == archived.id
 
 
 async def test_scope_and_imports(delivery_store):
@@ -198,20 +219,32 @@ async def test_backfill_is_reviewed_restartable_and_never_guesses(delivery_store
     async with factory() as db:
         teams = operator(db)
         person = TeamMemberProfile(display_name="Jordan")
-        initiative = Initiative(name="Legacy")
-        project = Project(name="Standalone")
+        initiative = Initiative(name="Legacy", description="Coordinate delivery")
+        project = Project(name="Standalone", description="An independent project")
+        inherited = Project(name="Linked", initiative=initiative)
         db.add(project)
         await db.flush()
         iteration = Iteration(name="Old", project_id=project.id, calendar=Calendar(name="Old", year=2025),
                               start_date=date(2025, 1, 1), end_date=date(2025, 2, 1))
         unknown = TeamMember(name="Unknown", position="QA", iteration=iteration)
-        db.add_all([person, unknown, initiative, project])
+        db.add_all([person, unknown, initiative, project, inherited])
         await db.commit()
         await initialize_team_policy(db)
         await db.commit()
         assert await teams_required(db)
         before = await transition_report(db)
         assert unknown.id in before.unmapped_allocations and project.id in before.unmapped_projects
+        for key, rows in before.records.items():
+            assert [row.id for row in rows] == getattr(before, key)
+        goal = next(row for row in before.records["unmapped_initiatives"] if row.id == initiative.id)
+        assert (goal.name, goal.description) == ("Legacy", "Coordinate delivery")
+        projects = {row.id: row for row in before.records["unmapped_projects"]}
+        assert projects[project.id].description == "An independent project"
+        assert projects[inherited.id].initiative_name == "Legacy"
+        capacity = next(row for row in before.records["unmapped_allocations"] if row.id == unknown.id)
+        assert (capacity.name, capacity.description, capacity.iteration_name, capacity.project_name) == (
+            "Unknown", "QA", "Old", "Standalone")
+        assert (capacity.iteration_id, capacity.project_id) == (iteration.id, project.id)
         ref = ActorRef(kind="person", id=person.id)
         team = await teams.save(OperatingTeamCreate(name="Review", members=[ref]))
         mapping = TeamMapping(allocations={unknown.id: ref}, initiatives={initiative.id: team.id},

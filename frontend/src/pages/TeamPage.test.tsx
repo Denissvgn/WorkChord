@@ -15,7 +15,7 @@ import i18n, { ensureLanguageResources } from '../i18n/i18n';
 const services = vi.hoisted(() => ({
     team: { previewCleanup: vi.fn(), cleanDirectory: vi.fn(), getProfiles: vi.fn(), previewAgentDeletion: vi.fn() },
     agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getAgentTeamSetupTargets: vi.fn(),
-        getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn(),
+        getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getModelCards: vi.fn(), getProfilePresets: vi.fn(),
         previewWaitingAgentRemoval: vi.fn(), removeWaitingAgent: vi.fn(), renameAgentTeam: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
@@ -99,6 +99,26 @@ describe('Team page', () => {
         }));
     });
     afterEach(() => { revokeTestAdmin(); clearAgentApiKey(); vi.useRealTimers(); });
+
+    it('offers card management alongside comparison from Models and directly on the Model cards tab', async () => {
+        grantTestAdmin();
+        services.agent.getModelCatalog.mockResolvedValue([]);
+        services.agent.getModelBindings.mockResolvedValue([binding]);
+        services.agent.getModelCards.mockResolvedValue([{
+            key: 'example', name: 'Example', provider: 'Test', state: 'active', revision: 1,
+            catalog_keys: ['sonnet'], benchmarks: [], modalities: [], domain_strengths: [], pricing: null, context_window: null,
+        }]);
+        const { user } = renderTeam('/team?tab=models&fromTask=41');
+        await user.click(screen.getByRole('button', { name: 'Manage model cards' }));
+        expect(screen.getByRole('tab', { name: 'Model cards' })).toHaveAttribute('aria-selected', 'true');
+        expect(await screen.findByRole('button', { name: 'Retire Example' })).toBeVisible();
+        expect(await screen.findByRole('link', { name: 'Builder' })).toHaveAttribute('href', '/team?fromTask=41&actorId=9');
+        expect(screen.getAllByRole('listitem', { name: 'Example' })).toHaveLength(1);
+        await user.click(screen.getByRole('link', { name: 'Example' }));
+        expect(screen.getByRole('button', { name: 'Retire Example' })).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Import model cards' }));
+        expect(screen.getByRole('dialog', { name: 'Import model cards' })).toBeVisible();
+    });
 
     it('resolves a copied actor link within a shared profile and preserves the task origin', async () => {
         grantTestAdmin();

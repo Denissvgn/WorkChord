@@ -21,7 +21,8 @@ Every write carries the headers the other catalog commands use: `Idempotency-Key
 - `catalog_keys` must name existing routing catalog entries; an unknown key is refused with 422 naming `catalog_keys`. At most one active card may describe a catalog entry; another active holder is refused with 409 (`model_card_catalog_key_in_use`). Retiring a card releases its entries.
 - Prices are exact decimals per million tokens, up to 12 decimal places, and are returned as strings.
 - Retiring keeps the card readable with `state: "retired"`. A retired card cannot be updated.
-- Use **Team → Models → Manage model cards** to preview a JSON batch, review each result and apply accepted changes. For new keys, send `"create_only": true` on both preview and apply. For replacements, send the observed `expected_revision` instead. A concurrent change then requires a fresh review.
+- Use **Team → Model cards → Import model cards** to preview a JSON batch, review each result and apply accepted changes. The **Manage model cards** shortcut in Models opens the same tab. For new keys, send `"create_only": true` on both preview and apply. For replacements, send the observed `expected_revision` instead. A concurrent change then requires a fresh review.
+- Choose **Retire card** beside an active card, enter the reason and confirm. Use the **Card status** filter to view retired cards.
 - Retirement removes a card from active comparisons. Future cost estimates may lose a price until another active card supplies it. Existing bindings, assignments and booked charges remain intact.
 - A card linked to catalog entries is named in the `model_cards` list of `GET /agent/model-catalog` and `GET /agent/model-catalog/{key}`.
 

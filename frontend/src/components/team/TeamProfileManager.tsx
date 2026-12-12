@@ -132,6 +132,7 @@ const useInvalidateTeam = () => {
     return () => Promise.all([
         queryClient.invalidateQueries({ queryKey: ['teamMemberProfiles'] }),
         queryClient.invalidateQueries({ queryKey: ['actor-directory'] }),
+        queryClient.invalidateQueries({ queryKey: ['operating-teams', 'transition'] }),
         queryClient.invalidateQueries({ queryKey: ['team'] }),
         queryClient.invalidateQueries({ queryKey: ['assigneeRecommendations'] }),
         queryClient.invalidateQueries({ queryKey: ['agent-actor-roster'] }),

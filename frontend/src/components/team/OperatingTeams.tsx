@@ -16,6 +16,7 @@ import {
 import { projectService } from '../../services/projectService';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { ActorDirectoryBrowser } from './ActorDirectoryBrowser';
+import { TeamReview } from './TeamReview';
 
 const NEW_TEAM: OperatingTeam = { id: 0, name: '', version: 0, members: [], archived: false, roster_complete: true };
 
@@ -134,10 +135,6 @@ export function OperatingTeams() {
     // feedback-policy: query loading,error,retry,empty
     const transition = useQuery({ queryKey: [...operatingTeamKey, 'transition'], queryFn: operatingTeamService.transition, enabled: canEdit });
     const missing = canEdit && transition.isSuccess ? transition.data : undefined;
-    const gaps = missing ? [
-        ['unmappedInitiatives', missing.unmapped_initiatives], ['unmappedProjects', missing.unmapped_projects],
-        ['unlinkedAgents', missing.unlinked_agents], ['sharedProfiles', missing.shared_profiles], ['unmappedAllocations', missing.unmapped_allocations],
-    ] as const : [];
     return <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{t('operatingTeams.title')}</h2>
@@ -151,11 +148,7 @@ export function OperatingTeams() {
         {teams.isError && <QueryErrorState error={teams.error} fallback={t('operatingTeams.loadFailed')} onRetry={() => void teams.refetch()} />}
         {canEdit && transition.isPending && <QueryLoadingState />}
         {canEdit && transition.isError && <QueryErrorState error={transition.error} fallback={t('operatingTeams.transitionFailed')} onRetry={() => void transition.refetch()} />}
-        {gaps.some(([, ids]) => ids.length > 0) && <section className="space-y-1 rounded-md border border-border p-3 text-sm">
-            <h3 className="font-medium">{t('operatingTeams.transitionTitle')}</h3>
-            {gaps.filter(([, ids]) => ids.length > 0).map(([key, ids]) => <p key={key}>{t(`operatingTeams.${key}`, { ids: ids.join(', ') })}</p>)}
-            {missing?.truncated && <p>{t('operatingTeams.truncated')}</p>}
-        </section>}
+        {missing && <TeamReview report={missing} />}
         {teams.isSuccess && teams.data.length === 0 && <p className="text-sm text-content-secondary">{t('operatingTeams.empty')}</p>}
         <ul className="divide-y divide-border">
             {teams.isSuccess && teams.data.map(team => <li key={team.id} className="flex flex-wrap items-center justify-between gap-3 py-3">

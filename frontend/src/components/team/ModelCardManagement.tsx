@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Upload } from 'lucide-react';
+import { useIdentity } from '../../features/identity/identityContext';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
@@ -22,7 +24,8 @@ const cardKey = (item: ModelCardImportItem) => typeof item.key === 'string' ? it
 const readCards = (source: string): ModelCardImportItem[] | null => {
     try {
         const input = JSON.parse(source);
-        const items: unknown = Array.isArray(input) ? input : input?.cards;
+        const items: unknown = Array.isArray(input) ? input
+            : typeof input?.key === 'string' && !('cards' in input) ? [input] : input?.cards;
         if (Array.isArray(items) && items.length >= 1 && items.length <= 100
             && items.every(item => item && typeof item === 'object' && !Array.isArray(item))) return items;
     } catch {
@@ -65,7 +68,7 @@ const ImportResults = ({ report, title, sourceIndex }: { report: ModelCardImport
     </section>;
 };
 
-const ModelCardImport = () => {
+const ModelCardImport = ({ onClose }: { onClose: () => void }) => {
     const { t } = useTranslation();
     const client = useQueryClient();
     const [source, setSource] = useState('');
@@ -117,8 +120,8 @@ const ModelCardImport = () => {
         apply.reset();
     };
 
-    return <div className="space-y-3 rounded-md border border-border p-3">
-        <h3 className="font-semibold">{t('modelCardManagement.import')}</h3>
+    return <Modal open onClose={onClose} closeDisabled={busy} closeLabel={t('actions.close')}
+        title={t('modelCardManagement.import')} contentClassName="space-y-3">
         <form className="space-y-3" onSubmit={event => {
             event.preventDefault();
             if (busy) return;
@@ -135,7 +138,7 @@ const ModelCardImport = () => {
                 if (!file) return;
                 setReading(true);
                 try { updateSource(await file.text()); }
-                catch { setInputError(t('modelCardManagement.fileError')); }
+                catch { updateSource(''); setInputError(t('modelCardManagement.fileError')); }
                 finally { setReading(false); }
             }} />
             <Textarea label={t('modelCardManagement.json')} help={t('modelCardManagement.jsonHelp')} error={inputError ?? undefined}
@@ -165,16 +168,20 @@ const ModelCardImport = () => {
         {apply.isError && <p role="alert">
             {getApiErrorMessage(apply.error, t('modelCardManagement.applyFailed'))}{' '}{t('modelCardManagement.reviewAgain')}
         </p>}
-    </div>;
+    </Modal>;
 };
 
-export const ModelCardManagement = () => {
+export const ModelCardManagement = ({ cardKey }: { cardKey?: string | null }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
     const agentReadOnly = useAgentAdminSession() !== null;
+    const identity = useIdentity()?.identity;
+    // The transport suppresses a stored agent key when a person is signed in.
+    const usingKey = hasAgentKey && identity?.principal?.kind !== 'human' && !agentReadOnly;
     const { readOnly } = useReadOnly();
     const client = useQueryClient();
+    const [importOpen, setImportOpen] = useState(false);
     const [target, setTarget] = useState<ModelCard | null>(null);
     const [reason, setReason] = useState('');
     const [retired, setRetired] = useState<string | null>(null);
@@ -182,11 +189,12 @@ export const ModelCardManagement = () => {
     // feedback-policy: query loading,error,retry,empty - an empty scope set allows browsing and hides writes.
     const capabilities = useQuery({
         queryKey: ['agent-capabilities'], queryFn: agentService.getCapabilities,
-        enabled: hasAgentKey, retry: protectedQueryRetry,
+        enabled: usingKey, retry: protectedQueryRetry,
     });
     const scopes = capabilities.isSuccess ? capabilities.data.scopes : [];
-    const canWrite = !readOnly && (!hasAgentKey
+    const canWrite = !readOnly && (!usingKey
         ? hasAdminAccess : scopes.includes('admin') || scopes.includes('catalog:write'));
+    const showBindings = !usingKey || scopes.includes('admin') || scopes.includes('planning:read');
 
     // feedback-policy: mutation pending,inline - confirm a specific card revision and refresh on an intervening change.
     const retire = useMutation({
@@ -203,25 +211,29 @@ export const ModelCardManagement = () => {
         },
     });
 
-    if (hasAgentKey && capabilities.isPending) return <QueryLoadingState message={t('modelCards.loading')} />;
-    if (capabilities.isError) return <QueryErrorState error={capabilities.error} fallback={t('modelCards.loadFailed')}
-        onRetry={() => void capabilities.refetch()} isRetrying={capabilities.isFetching} />;
-
     return <div className="space-y-4">
-        {!canWrite && (hasAdminAccess || hasAgentKey || agentReadOnly) && <p className="text-sm text-content-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-content-secondary">{t('modelCards.description')}</p>
+            {canWrite && <Button type="button" aria-haspopup="dialog" onClick={() => { setRetired(null); setImportOpen(true); }}>
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                {t('modelCardManagement.import')}
+            </Button>}
+        </div>
+        {usingKey && capabilities.isPending && <QueryLoadingState message={t('modelCards.loading')} />}
+        {usingKey && capabilities.isError && <QueryErrorState error={capabilities.error} fallback={t('modelCards.loadFailed')}
+            onRetry={() => void capabilities.refetch()} isRetrying={capabilities.isFetching} />}
+        {!canWrite && (hasAdminAccess || (usingKey && capabilities.isSuccess) || agentReadOnly) && <p className="text-sm text-content-secondary">
             {t(readOnly ? 'disabledReasons.readOnlySession' : 'modelCardManagement.writeAccess')}
         </p>}
-        {canWrite && <ModelCardImport />}
+        {canWrite && importOpen && <ModelCardImport onClose={() => setImportOpen(false)} />}
         {retired && <p role="status">{t('modelCardManagement.retiredSuccess', { name: retired })}</p>}
-        <ModelCardsView showBindings={false} defaultState="active" cardActions={card => canWrite && card.state === 'active' && (
-            <Button type="button" variant="secondary" size="sm" onClick={() => {
-                setRetired(null);
-                retire.reset();
-                setReason('');
-                setTarget(card);
-            }} aria-label={t('modelCardManagement.retireCard', { name: card.name })}>{t('modelCardManagement.retire')}</Button>
-        )} />
-        <Modal open={target !== null} title={t('modelCardManagement.retireCard', { name: target?.name })} closeLabel={t('actions.close')}
+        <ModelCardsView cardKey={cardKey} showBindings={showBindings} defaultState="active" onRetire={canWrite ? card => {
+            setRetired(null);
+            retire.reset();
+            setReason('');
+            setTarget(card);
+        } : undefined} />
+        <Modal open={canWrite && target !== null} title={t('modelCardManagement.retireCard', { name: target?.name })} closeLabel={t('actions.close')}
             onClose={() => setTarget(null)} closeDisabled={retire.isPending}>
             <form className="space-y-3" onSubmit={event => {
                 event.preventDefault();

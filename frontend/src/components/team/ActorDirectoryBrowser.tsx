@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useReadOnly } from '../../features/identity/useReadOnly';
+import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { AgentDeletionDialog } from './AgentDeletionDialog';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
@@ -13,6 +16,10 @@ export function ActorDirectoryBrowser({ selected, onToggle, onOpen }: {
     onOpen?: (actor: DirectoryActor) => void;
 }) {
     const { t } = useTranslation();
+    const { hasAdminAccess } = useAdminAccess();
+    const { readOnly } = useReadOnly();
+    const canReviewCleanup = !onToggle && hasAdminAccess && !readOnly;
+    const [cleanup, setCleanup] = useState<DirectoryActor | null>(null);
     const [search, setSearch] = useState('');
     const [offset, setOffset] = useState(0);
     const [role, setRole] = useState('');
@@ -24,7 +31,7 @@ export function ActorDirectoryBrowser({ selected, onToggle, onOpen }: {
         queryFn: ({ signal }) => operatingTeamService.directory({ q: search.trim(), offset, limit }, signal),
     });
     const data = directory.data;
-    const visible = (data?.items ?? []).filter(actor => (!role || actor.role === role)
+    const visible = (data?.items ?? []).filter(actor => actor.reason !== 'archived' && (!role || actor.role === role)
         && (!availability || actor.available === (availability === 'available')));
     return <div className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-3">
@@ -51,7 +58,7 @@ export function ActorDirectoryBrowser({ selected, onToggle, onOpen }: {
                 const key = actorRefKey(actor);
                 const checked = selected?.has(key) ?? false;
                 const label = t('operatingTeams.actorLabel', { name: actor.display_name, kind: t(`capacity.${actor.kind}`), id: actor.id });
-                return <li key={key} className="flex items-start gap-3 py-2 text-sm">
+                return <li key={key} className="flex flex-wrap items-start gap-3 py-2 text-sm">
                     {onToggle ? <label className="flex min-w-0 flex-1 items-start gap-3">
                         <input type="checkbox" className="mt-1" checked={checked} disabled={!checked && !actor.available} onChange={() => onToggle(actor)} />
                         <span className="break-all">{label}</span>
@@ -61,9 +68,19 @@ export function ActorDirectoryBrowser({ selected, onToggle, onOpen }: {
                         {!actor.available && <div>{t('operatingTeams.actorBlocked', { reason: t(`operatingTeams.actorReasons.${actor.reason}`, { defaultValue: actor.reason ?? '' }) })}</div>}
                         {actor.capabilities.length > 0 && <div className="break-all">{actor.capabilities.join(', ')}</div>}
                     </div>
+                    {canReviewCleanup && actor.kind === 'agent' && actor.profile_id === null && actor.reason === 'inactive' && (
+                        <Button type="button" variant="secondary" size="sm" aria-haspopup="dialog"
+                            aria-label={t('teamPage.deletion.namedAction', { name: label })} onClick={() => setCleanup(actor)}>
+                            {t('teamPage.deletion.action')}
+                        </Button>
+                    )}
                 </li>;
             })}
         </ul>
+        {cleanup && canReviewCleanup && <AgentDeletionDialog actor={{ id: cleanup.id, name: cleanup.display_name }}
+            onClose={() => setCleanup(null)} onRemoved={() => {
+                if (offset > 0 && data?.items.length === 1) setOffset(offset - limit);
+            }} />}
         {(offset > 0 || data?.next_offset != null) && <nav className="flex gap-2" aria-label={t('operatingTeams.directoryPages')}>
             <Button type="button" size="sm" variant="secondary" disabled={!offset} onClick={() => setOffset(offset - limit)}>{t('operatingTeams.previous')}</Button>
             <Button type="button" size="sm" variant="secondary" disabled={data?.next_offset == null} onClick={() => data?.next_offset != null && setOffset(data.next_offset)}>{t('operatingTeams.next')}</Button>

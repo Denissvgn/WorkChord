@@ -77,13 +77,15 @@ class _Snapshot:
         return default
 
 
-async def _snapshots(db, actor_id=None, *, lock=False, replacement=None, actor_ids=None) -> list[_Snapshot]:
+async def _snapshots(db, actor_id=None, *, lock=False, replacement=None, actor_ids=None, directory_only=False) -> list[_Snapshot]:
     """Take actor locks before account locks, in the same order as account moves."""
     with internal_authority(db):
         if lock:
             actors = list((await lock_actors(db, [actor_id])).values())
         else:
             query = select(AgentActor).order_by(AgentActor.id)
+            if directory_only:
+                query = query.where(~AgentActor.directory_archived)
             if actor_id is not None:
                 query = query.where(AgentActor.id == actor_id)
             if actor_ids is not None:
@@ -104,6 +106,8 @@ async def _snapshots(db, actor_id=None, *, lock=False, replacement=None, actor_i
                  .options(contains_eager(AgentModelBinding.model_catalog))
                  .where(AgentModelBinding.enabled.is_(True), AgentModelCatalogEntry.enabled.is_(True))
                  .order_by(AgentModelBinding.id))
+        if directory_only:
+            query = query.where(AgentModelBinding.actor_id.in_(select(AgentActor.id).where(~AgentActor.directory_archived)))
         if actor_id is not None:
             query = query.where(AgentModelBinding.actor_id == actor_id)
         if actor_ids is not None:
@@ -159,12 +163,12 @@ class QuotaCoverageService:
         self.db = db
 
     async def report(self, actor_id=None) -> list[dict]:
-        """Every identity, including legacy, inactive and unbound actors. No inferred approvals."""
+        """Include unbound and disabled directory actors. Archived identities retain their ledger only."""
         from app.http_authority import require_workspace_admin_authority
 
         if authority := self.db.info.get("authority"):
             require_workspace_admin_authority(authority, write=False)
-        snapshots = await _snapshots(self.db, actor_id)
+        snapshots = await _snapshots(self.db, actor_id, directory_only=True)
         with internal_authority(self.db):
             end = func.coalesce(AgentRun.ended_at, utc_now())
             if self.db.bind.dialect.name == "sqlite":
@@ -202,6 +206,8 @@ class QuotaCoverageService:
         require_admin(self.db.info.get("authority"))
         snapshot, = await _snapshots(self.db, actor_id, lock=True, replacement=data.account_id)
         actor = snapshot.actor
+        if actor.directory_archived:
+            raise PlanningConflict("quota_coverage_changed", "This agent was archived. Refresh quota coverage.")
         if expected is not None and expected != snapshot.complete().revision:
             raise PlanningConflict("quota_coverage_changed", "Reload quota coverage and review the current bindings.")
         if data.account_id is None and not data.free_local and actor.enabled:

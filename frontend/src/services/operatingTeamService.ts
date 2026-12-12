@@ -32,14 +32,24 @@ export interface OperatingTeam {
     roster_complete: boolean;
 }
 
-interface TeamTransition {
+export interface TeamReviewRecord {
+    id: number;
+    name: string;
+    description?: string | null;
+    initiative_name?: string | null;
+    project_id?: number | null;
+    project_name?: string | null;
+    iteration_id?: number | null;
+    iteration_name?: string | null;
+    role?: string | null;
+}
+
+export type ReviewGroup = 'unmapped_initiatives' | 'unmapped_projects' | 'unlinked_agents' | 'shared_profiles' | 'unmapped_allocations';
+
+export interface TeamTransition extends Record<ReviewGroup, number[]> {
     required: boolean;
-    unmapped_initiatives: number[];
-    unmapped_projects: number[];
-    unlinked_agents: number[];
-    shared_profiles: number[];
-    unmapped_allocations: number[];
     truncated: boolean;
+    records?: Partial<Record<ReviewGroup, TeamReviewRecord[]>>;
 }
 
 export const actorRefKey = ({ kind, id }: ActorRef) => `${kind}:${id}`;

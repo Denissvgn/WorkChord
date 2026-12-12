@@ -111,6 +111,10 @@ async def test_archive_from_directory_preserves_actor_and_history(managed_store,
     async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as admin:
         plan = (await admin.get(url + "/deletion")).json()
         assert plan["action"] == "archive"
+        coverage_url = "/api/supplier-accounts/coverage"
+        coverage = next(item for item in (await admin.get(coverage_url)).json() if item["actor_id"] == actor.id)
+        directory_url = "/api/actor-directory?q=Retired"
+        assert any(row["id"] == actor.id for row in (await admin.get(directory_url)).json()["items"])
         args = {"revision": plan["revision"]}
         assert (await admin.post(url + "/deletion", json=args)).status_code == 409
         async with factory() as db:
@@ -133,6 +137,15 @@ async def test_archive_from_directory_preserves_actor_and_history(managed_store,
         assert full_roster[actor.id]["directory_archived"] is True
         assert full_roster[scenario.actors[0]]["directory_archived"] is False
         assert actor.id not in {a["id"] for a in (await admin.get(roster_url + "&directory_only=true")).json()}
+        assert (await admin.get(directory_url)).json()["items"] == []
+        assert actor.id not in (await admin.get("/api/operating-teams/transition")).json()["unlinked_agents"]
+        assert actor.id not in {item["actor_id"] for item in (await admin.get(coverage_url)).json()}
+        stale = await admin.put(f"{coverage_url}/{actor.id}", json={
+            "expected_revision": coverage["revision"], "account_id": None, "free_local": True,
+            "reason": "Approve local execution",
+        })
+        assert stale.status_code == 409, stale.text
+        assert stale.json()["detail"]["code"] == "quota_coverage_changed"
     async with factory() as db:
         assert not (await db.get(AgentActor, actor.id)).enabled
         if history == "assignments":

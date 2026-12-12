@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import { adminIdentity, memberIdentity } from '../../test/identityFixtures';
 import { clearAgentApiKey, setAgentApiKey } from '../../utils/agentAccess';
 import { ModelCardManagement } from './ModelCardManagement';
 
@@ -34,6 +35,8 @@ beforeEach(() => {
     setAgentApiKey('catalog-author');
     service.getCapabilities.mockResolvedValue({ scopes: ['catalog:write'] });
     service.getModelCards.mockResolvedValue([existing]);
+    service.getModelBindings.mockResolvedValue([]);
+    service.getActorRoster.mockResolvedValue([]);
 });
 afterEach(() => clearAgentApiKey());
 
@@ -45,6 +48,7 @@ describe('model card management', () => {
             ], audit_event_ids: [42],
         });
         const { user } = renderWithProviders(<ModelCardManagement />);
+        await user.click(await screen.findByRole('button', { name: 'Import model cards' }));
         const source = await screen.findByLabelText('Model cards JSON');
         await user.click(source);
         await user.paste(JSON.stringify({ cards: additions }));
@@ -102,6 +106,36 @@ describe('model card management', () => {
         renderWithProviders(<ModelCardManagement />);
         expect(await screen.findByRole('listitem', { name: 'Existing' })).toBeVisible();
         expect(screen.queryByLabelText('Model cards JSON')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Import model cards' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Retire Existing' })).not.toBeInTheDocument();
+    });
+
+    it('can import into an empty catalog as a signed-in admin even with a stored key', async () => {
+        service.getModelCards.mockResolvedValue([]);
+        const { user } = renderWithProviders(<ModelCardManagement />, { identity: adminIdentity() });
+        await screen.findByText('No model cards yet');
+        await user.click(screen.getByRole('button', { name: 'Import model cards' }));
+        const dialog = within(screen.getByRole('dialog', { name: 'Import model cards' }));
+        const json = JSON.stringify(additions[0]);
+        const file = new File([json], 'cards.json', { type: 'application/json' });
+        Object.defineProperty(file, 'text', { value: async () => json });
+        await user.upload(dialog.getByLabelText('JSON file'), file);
+        await waitFor(() => expect(dialog.getByLabelText('Model cards JSON')).toHaveValue(json));
+        expect(service.getCapabilities).not.toHaveBeenCalled();
+        expect(service.importModelCards).not.toHaveBeenCalled();
+        service.importModelCards.mockResolvedValue({ ...review, updated: [], refused: [] });
+        await user.click(dialog.getByRole('button', { name: 'Preview import' }));
+        expect(await dialog.findByText('new will be added')).toBeVisible();
+        expect(service.importModelCards).toHaveBeenCalledWith(
+            { dry_run: true, cards: [{ ...additions[0], create_only: true }] }, expect.anything(),
+        );
+    });
+
+    it.each([memberIdentity(), adminIdentity({ access: 'observe' })])('does not elevate a restricted session with the stored key', async identity => {
+        renderWithProviders(<ModelCardManagement />, { identity });
+        expect(await screen.findByText(identity.admin ? 'Existing' : /Unlock the admin view/)).toBeVisible();
+        expect(service.getCapabilities).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Import model cards' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retire Existing' })).not.toBeInTheDocument();
     });
 });

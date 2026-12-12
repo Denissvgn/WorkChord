@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { teamService } from '../../services/teamService';
+import { actorDirectoryKey } from '../../services/operatingTeamService';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
 
-export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; name: string }; onClose: () => void }) {
+export function AgentDeletionDialog({ actor, onClose, onRemoved }: {
+    actor: { id: number; name: string }; onClose: () => void; onRemoved?: () => void;
+}) {
     const { t } = useTranslation();
     const client = useQueryClient();
     const toast = useToast();
@@ -24,6 +27,7 @@ export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; n
             action === 'archive' ? teamService.archiveAgent(actor.id, revision) : teamService.deleteAgent(actor.id, revision),
         onSuccess: plan => {
             toast.success(t(plan.action === 'archive' ? 'teamPage.deletion.archived' : 'teamPage.deletion.done', { name: plan.name }));
+            onRemoved?.();
             onClose();
             void client.invalidateQueries();
         },
@@ -35,7 +39,9 @@ export function AgentDeletionDialog({ actor, onClose }: { actor: { id: number; n
         void preview.refetch();
     };
     const refreshDirectory = () => {
+        onRemoved?.();
         onClose();
+        void client.invalidateQueries({ queryKey: actorDirectoryKey });
         void client.invalidateQueries({ queryKey: ['agent-actor-roster'] });
     };
     return <ConfirmDialog open

@@ -55,6 +55,19 @@ class OperatingTeamResponse(BaseModel):
     roster_complete: bool
 
 
+class TeamReviewRecord(BaseModel):
+    """Display context for one entry in an operator's transition report."""
+    id: int
+    name: str
+    description: str | None = None
+    initiative_name: str | None = None
+    project_id: int | None = None
+    project_name: str | None = None
+    iteration_id: int | None = None
+    iteration_name: str | None = None
+    role: str | None = None
+
+
 class TeamTransitionReport(BaseModel):
     required: bool
     unmapped_initiatives: list[int]
@@ -63,6 +76,7 @@ class TeamTransitionReport(BaseModel):
     shared_profiles: list[int]
     unmapped_allocations: list[int]
     truncated: bool
+    records: dict[str, list[TeamReviewRecord]] = Field(default_factory=dict)
 
 
 PositiveId = Annotated[int, Field(gt=0)]

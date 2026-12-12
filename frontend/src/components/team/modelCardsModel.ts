@@ -85,6 +85,7 @@ export const cardAgents = (card: ModelCard, bindings: AgentModelBinding[], actor
                 chooseable: binding.enabled && binding.selectable && actor !== null && actor.enabled,
             };
         })
+        .filter(({ actor }) => !actor?.directory_archived)
 );
 
 const toNumber = (value: string | number | null | undefined) => {

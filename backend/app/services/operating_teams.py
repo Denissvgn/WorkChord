@@ -17,7 +17,7 @@ from app.models.team_member import TeamMember, TeamMemberProfile, TeamMemberProf
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS, CollectionLimitExceededError
 from app.schemas.operating_teams import (
     ActorDirectory, ActorRef, DirectoryActor, OperatingTeamChange, OperatingTeamCreate,
-    OperatingTeamResponse, TeamTransitionReport,
+    OperatingTeamResponse, TeamReviewRecord, TeamTransitionReport,
 )
 from app.utils.not_found import NotFoundError
 
@@ -142,7 +142,9 @@ async def actor_directory(db, *, offset=0, limit=100, q=None, team_id=None) -> A
         raise ValueError("Choose a nonnegative offset and a limit from 1 to 100.")
     allowed, reason = await _visibility(db)
     people = select(literal("person").label("kind"), Profile.id.label("id")).where(Profile.profile_kind != "agent")
-    agents = select(literal("agent").label("kind"), AgentActor.id.label("id"))
+    # Apply the same archive boundary as the Members roster before paging the union.
+    agents = select(literal("agent").label("kind"), AgentActor.id.label("id")).where(
+        ~AgentActor.directory_archived)
     if allowed is not None:
         agents = agents.where(AgentActor.id.in_(allowed))
     if q and (term := q.strip()):
@@ -331,21 +333,39 @@ class OperatingTeamService:
 
 async def transition_report(db) -> TeamTransitionReport:
     require_workspace_admin_authority(db.info.get("authority"), write=False)
+    # Keep the mapping API's IDs and its display context on the same bounded rows.
+    # Project descriptions are free text, so only send an excerpt for review.
     queries = {
-        "unmapped_initiatives": select(Initiative.id).where(Initiative.team_id.is_(None)),
-        "unmapped_projects": select(Project.id).where(Project.effective_team_id.is_(None)),
-        "unlinked_agents": select(AgentActor.id).where(AgentActor.profile_id.is_(None)),
-        "shared_profiles": select(AgentActor.profile_id).where(AgentActor.profile_id.is_not(None))
-            .group_by(AgentActor.profile_id).having(func.count() > 1),
-        "unmapped_allocations": select(TeamMember.id).where(TeamMember.profile_id.is_(None)),
+        "unmapped_initiatives": select(
+            Initiative.id, Initiative.name, func.substr(Initiative.description, 1, 320).label("description"),
+        ).where(Initiative.team_id.is_(None)),
+        "unmapped_projects": select(
+            Project.id, Project.name, func.substr(Project.description, 1, 320).label("description"),
+            Initiative.name.label("initiative_name"),
+        ).outerjoin(Initiative, Initiative.id == Project.initiative_id).where(Project.effective_team_id.is_(None)),
+        "unlinked_agents": select(
+            AgentActor.id, AgentActor.display_name.label("name"), AgentActor.name.label("description"), AgentActor.role,
+        ).where(AgentActor.profile_id.is_(None), ~AgentActor.directory_archived),
+        "shared_profiles": select(
+            Profile.id, Profile.display_name.label("name"), Profile.headline.label("description"),
+        ).where(Profile.id.in_(select(AgentActor.profile_id).where(AgentActor.profile_id.is_not(None))
+                                .group_by(AgentActor.profile_id).having(func.count() > 1))),
+        "unmapped_allocations": select(
+            TeamMember.id, TeamMember.name, TeamMember.position.label("description"),
+            Iteration.id.label("iteration_id"), Iteration.name.label("iteration_name"),
+            Project.id.label("project_id"), Project.name.label("project_name"),
+        ).outerjoin(Iteration, Iteration.id == TeamMember.iteration_id).outerjoin(
+            Project, Project.id == Iteration.project_id,
+        ).where(TeamMember.profile_id.is_(None)),
     }
-    result = {}
+    records = {}
     truncated = False
     for key, query in queries.items():
-        ids = (await db.scalars(query.order_by(*query.selected_columns).limit(501))).all()
-        truncated |= len(ids) > 500
-        result[key] = ids[:500]
-    return TeamTransitionReport(required=await teams_required(db), truncated=truncated, **result)
+        rows = (await db.execute(query.order_by(query.selected_columns.id).limit(501))).mappings().all()
+        truncated |= len(rows) > 500
+        records[key] = [TeamReviewRecord(**row) for row in rows[:500]]
+    ids = {key: [row.id for row in entries] for key, entries in records.items()}
+    return TeamTransitionReport(required=await teams_required(db), truncated=truncated, records=records, **ids)
 
 
 async def profile_referenced(db, profile_id):
