@@ -380,7 +380,7 @@ def free_port() -> int:
 @pytest.mark.allow_network
 @pytest.mark.parametrize("service", ["backend", "frontend"])
 @pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0", "::1"])
-def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_path, service, host):
+def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_path, capsys, service, host):
     import errno
     import socket
 
@@ -422,14 +422,16 @@ def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_pa
         loopback = "127.0.0.1" if host == "0.0.0.0" else host
         listener.settimeout(1)
         with socket.create_connection((loopback, occupied), timeout=1) as client:
-            # The launcher's preflight connection may still be first in the accept queue.
-            for _ in range(2):
-                accepted, peer = listener.accept()
-                with accepted:
-                    if peer == client.getsockname():
-                        break
-            else:
-                pytest.fail("The existing listener did not accept the new connection")
+            marker = b"intentional client\n"
+            client.sendall(marker)
+            accepted, peer = listener.accept()
+            with accepted, accepted.makefile("rb") as stream:
+                accepted.settimeout(1)
+                assert peer == client.getsockname()
+                assert stream.readline() == marker
+    output = capsys.readouterr()
+    assert "http://" not in output.out + output.err
+    assert "Local admin code" not in output.out + output.err
     assert not data_dir.exists()
 
 
@@ -441,11 +443,11 @@ def demo_http_servers():
     from threading import Thread
 
     with ExitStack() as cleanup:
-        def start(port, headers, status=200):
+        def start(port, response_headers, status=200):
             class Handler(BaseHTTPRequestHandler):
                 def do_GET(self):
                     self.send_response(status)
-                    for name, value in headers.items():
+                    for name, value in response_headers().items():
                         self.send_header(name, value)
                     self.end_headers()
                     self.wfile.write(b'{"status": "ready"}')
@@ -469,9 +471,9 @@ def test_readiness_does_not_follow_a_redirect(demo_http_servers):
 
     module = start_command_module()
     headers = {module.LAUNCH_HEADER: "expected-launch"}
-    target_port = demo_http_servers(0, headers)
+    target_port = demo_http_servers(0, lambda: headers)
     redirect_port = demo_http_servers(
-        0, {**headers, "Location": f"http://127.0.0.1:{target_port}/health/ready"}, status=302,
+        0, lambda: {**headers, "Location": f"http://127.0.0.1:{target_port}/health/ready"}, status=302,
     )
     process = Mock()
     process.poll.return_value = None
@@ -482,12 +484,21 @@ def test_readiness_does_not_follow_a_redirect(demo_http_servers):
 
 
 @pytest.mark.allow_network
-@pytest.mark.parametrize(("collision", "retain"), [
-    ("backend", False),
-    ("frontend", False),
-    ("frontend", True),
+@pytest.mark.parametrize(("collision", "backend_only", "boundary", "retain"), [
+    ("backend", True, "startup", False),
+    ("frontend", False, "startup", False),
+    ("frontend", False, "startup", True),
+    ("backend", False, "before-code", False),
+    ("frontend", False, "before-code", False),
+    ("backend", True, "before-code", True),
+    ("backend", False, "after-code", False),
+    ("frontend", False, "after-code", True),
+    ("backend", True, "after-code", False),
 ])
-def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys, demo_http_servers, collision, retain):
+def test_a_late_listener_never_publishes_the_demo(
+    monkeypatch, tmp_path, capsys, demo_http_servers, collision, backend_only, boundary, retain,
+):
+    from datetime import datetime, timezone
     from http.client import HTTPConnection
     from unittest.mock import Mock
 
@@ -504,7 +515,7 @@ def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys,
     while frontend_port == backend_port:
         frontend_port = free_port()
     args = ["demo", "--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
-    if collision == "backend":
+    if backend_only:
         args.append("--no-frontend")
     if retain:
         args.extend(["--data-dir", str(data_dir)])
@@ -517,10 +528,15 @@ def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys,
     monkeypatch.setattr(module.tempfile, "mkdtemp", make_temp_dir)
     seed_commands = Mock()
     monkeypatch.setattr(module.subprocess, "run", seed_commands)
-    issue_code = Mock(side_effect=AssertionError("issued a code for a failed launch"))
+    fake_code = "fake-demo-code"
+    issue_code = Mock(return_value=(fake_code, datetime(2026, 1, 1, tzinfo=timezone.utc)))
     monkeypatch.setattr(module, "issue_local_admin_code", issue_code)
+    monkeypatch.setattr(module, "monitor", Mock(side_effect=AssertionError("started monitoring a failed launch")))
+    monkeypatch.setattr(module.StopRequest, "wait", Mock(side_effect=AssertionError("retried a readiness probe")))
     children = {}
-    foreign_id = "foreign-launch" if collision == "frontend" else None
+    probe_counts = {}
+    foreign_id = None if collision == "backend" and boundary == "startup" else "foreign-launch"
+    failed_probe = {"startup": 1, "before-code": 2, "after-code": 3}[boundary]
 
     def launch(command, **kwargs):
         child = Mock()
@@ -534,11 +550,16 @@ def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys,
             port = int(command[command.index("--port") + 1])
             assert command[command.index("--host") + 1] == module.DEMO_HOST
             launch_id = command[command.index("--header") + 1].split(":", 1)[1]
-        # The competing listener appears only after preflight. The launched child
-        # still looks alive when the competing listener answers the probe.
-        response_id = foreign_id if service == collision else launch_id
-        headers = {module.LAUNCH_HEADER: response_id} if response_id else {}
-        demo_http_servers(port, headers)
+        probe_counts[service] = 0
+
+        def response_headers():
+            probe_counts[service] += 1
+            # The child still looks alive when a competing listener answers.
+            replaced = service == collision and probe_counts[service] >= failed_probe
+            response_id = foreign_id if replaced else launch_id
+            return {module.LAUNCH_HEADER: response_id} if response_id else {}
+
+        demo_http_servers(port, response_headers)
         children[service] = child
         return child
 
@@ -549,9 +570,14 @@ def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys,
     output = capsys.readouterr()
     assert "http://" not in output.out + output.err
     assert "Local admin code" not in output.out + output.err
-    issue_code.assert_not_called()
+    assert fake_code not in output.out + output.err
+    if boundary == "after-code":
+        issue_code.assert_called_once()
+    else:
+        issue_code.assert_not_called()
     assert seed_commands.call_count == 4
-    assert set(children) == ({"backend"} if collision == "backend" else {"backend", "frontend"})
+    assert set(children) == ({"backend"} if backend_only else {"backend", "frontend"})
+    assert probe_counts[collision] == failed_probe
     for child in children.values():
         child.terminate.assert_called_once_with()
         child.wait.assert_called_once_with(timeout=10)

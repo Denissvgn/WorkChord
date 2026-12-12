@@ -177,24 +177,12 @@ def run(command: list[str], environment: dict, cwd: Path, **extra: object) -> No
 
 
 def check_port_available(service: str, port: int) -> None:
-    """Check both loopback families before starting any setup."""
+    """Check both loopback families without connecting to an existing listener."""
     for family, host in ((socket.AF_INET, DEMO_HOST), (socket.AF_INET6, "::1")):
         try:
-            with socket.socket(family, socket.SOCK_STREAM) as connection:
-                # A reusable bind can coexist with a wildcard listener on some systems.
-                connection.settimeout(0.25)
-                result = connection.connect_ex((host, port))
-                if result == 0:
-                    result = errno.EADDRINUSE
-                if result != errno.ECONNREFUSED:
-                    raise OSError(result, os.strerror(result))
             with socket.socket(family, socket.SOCK_STREAM) as probe:
-                # Permit a restart after TCP connections from an earlier demo have closed.
-                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                if family == socket.AF_INET6:
-                    probe.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+                # A reusable bind can coexist with a wildcard listener on some systems.
                 probe.bind((host, port))
-                probe.listen()
         except OSError as error:
             if family == socket.AF_INET6 and error.errno in (
                 errno.EAFNOSUPPORT, errno.EPROTONOSUPPORT, errno.EADDRNOTAVAIL, errno.ENETUNREACH,
@@ -237,6 +225,23 @@ def require_running(service: str, port: int, process: subprocess.Popen) -> None:
         raise SystemExit(f"The {service} stopped during startup on port {port}; see its output above.")
 
 
+def probe_ready(service: str, port: int, path: str, launch_id: str) -> bool:
+    """Make one direct request and reject a response that identifies another listener."""
+    connection = http.client.HTTPConnection(DEMO_HOST, port, timeout=2)
+    try:
+        connection.request("GET", path)
+        with connection.getresponse() as response:
+            ready = response.status == 200
+            response_id = response.getheader(LAUNCH_HEADER)
+            if response_id != launch_id and (ready or response_id is not None):
+                raise SystemExit(f"Another server answered the {service} readiness probe on port {port}.")
+            return ready
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
 def wait_ready(service: str, port: int, path: str, process: subprocess.Popen, launch_id: str,
                stop: StopRequest, seconds: float = 60) -> None:
     """Wait for a successful response carrying the ID configured only on this child."""
@@ -244,21 +249,10 @@ def wait_ready(service: str, port: int, path: str, process: subprocess.Popen, la
     while time.monotonic() < deadline:
         stop.check_startup()
         require_running(service, port, process)
-        # Connect directly to the advertised address. Never follow redirects or use a proxy.
-        connection = http.client.HTTPConnection(DEMO_HOST, port, timeout=2)
-        try:
-            connection.request("GET", path)
-            with connection.getresponse() as response:
-                if response.status == 200:
-                    stop.check_startup()
-                    if response.getheader(LAUNCH_HEADER) != launch_id:
-                        raise SystemExit(f"Another server answered the {service} readiness probe on port {port}.")
-                    require_running(service, port, process)
-                    return
-        except (OSError, http.client.HTTPException):
-            pass
-        finally:
-            connection.close()
+        if probe_ready(service, port, path, launch_id):
+            stop.check_startup()
+            require_running(service, port, process)
+            return
         stop.wait(min(0.5, max(0.0, deadline - time.monotonic())))
     stop.check_startup()
     raise SystemExit(f"The {service} did not become ready on port {port} within {seconds:.0f} seconds.")
@@ -296,6 +290,8 @@ def main() -> int:
     if not args.no_frontend and not (frontend / "node_modules").is_dir():
         raise SystemExit("Run `npm ci --prefix frontend` first, or pass --no-frontend.")
 
+    readiness_paths = {"backend": "/health/ready", "frontend": "/"}
+    launch_ids = {service: uuid4().hex for service in ports}
     stop = StopRequest()
 
     def request_stop(signum: int, frame: object) -> None:
@@ -312,6 +308,17 @@ def main() -> int:
     else:
         data_dir, remove = Path(tempfile.mkdtemp(prefix="workchord-demo-")).resolve(), True
     children: dict[str, subprocess.Popen] = {}
+
+    def require_ready_listeners() -> None:
+        for service, port in ports.items():
+            stop.check_startup()
+            require_running(service, port, children[service])
+            if not probe_ready(service, port, readiness_paths[service], launch_ids[service]):
+                raise SystemExit(f"The {service} is no longer ready on port {port}.")
+        stop.check_startup()
+        for service, child in children.items():
+            require_running(service, ports[service], child)
+
     announced = False
     stopped = False
     try:
@@ -333,32 +340,27 @@ def main() -> int:
         stop.check_startup()
         run([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, cwd, stdout=subprocess.DEVNULL)
         stop.check_startup()
-        backend_id = uuid4().hex
         children["backend"] = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--host", DEMO_HOST, "--port", str(args.backend_port),
-             "--workers", "1", "--log-level", "warning", "--header", f"{LAUNCH_HEADER}:{backend_id}"],
+             "--workers", "1", "--log-level", "warning", "--header", f"{LAUNCH_HEADER}:{launch_ids['backend']}"],
             cwd=cwd, env=environment,
         )
-        wait_ready("backend", args.backend_port, "/health/ready", children["backend"], backend_id, stop)
+        wait_ready("backend", args.backend_port, readiness_paths["backend"], children["backend"],
+                   launch_ids["backend"], stop)
         address = f"http://{DEMO_HOST}:{args.backend_port}"
         if not args.no_frontend:
             stop.check_startup()
-            frontend_id = uuid4().hex
             children["frontend"] = subprocess.Popen(
                 ["node", str(frontend / "scripts/start-demo-server.mjs"), DEMO_HOST, str(args.frontend_port),
-                 LAUNCH_HEADER, frontend_id, str(data_dir / "vite-cache")],
+                 LAUNCH_HEADER, launch_ids["frontend"], str(data_dir / "vite-cache")],
                 cwd=frontend, env=environment,
             )
-            wait_ready("frontend", args.frontend_port, "/", children["frontend"], frontend_id, stop)
+            wait_ready("frontend", args.frontend_port, readiness_paths["frontend"], children["frontend"],
+                       launch_ids["frontend"], stop)
             address = f"http://{DEMO_HOST}:{args.frontend_port}"
-        stop.check_startup()
-        for service, child in children.items():
-            require_running(service, ports[service], child)
+        require_ready_listeners()
         code, expires = issue_local_admin_code(environment, cwd)
-        # A server can stop while the separate code command is running.
-        stop.check_startup()
-        for service, child in children.items():
-            require_running(service, ports[service], child)
+        require_ready_listeners()
         announced = True
         print(f"\nWorkChord demo workspace: {address}", flush=True)
         print(f"Data directory: {data_dir}", flush=True)
