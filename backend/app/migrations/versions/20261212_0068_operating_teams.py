@@ -2,6 +2,8 @@
 from alembic import op
 import sqlalchemy as sa
 
+from app.migrations.team_links import alter_links
+
 revision = "20261212_0068"
 down_revision = "20261211_0067"
 branch_labels = None
@@ -46,9 +48,10 @@ def upgrade() -> None:
         sa.UniqueConstraint("team_id", "version", name="uq_operating_event_version"),
     )
     for table, field in LINKS:
-        # Inline nullable FK avoids rebuilding parent tables with live children on SQLite.
-        op.execute(f"ALTER TABLE {table} ADD COLUMN {field} INTEGER REFERENCES operating_teams(id) ON DELETE RESTRICT")
-        op.add_column(table, sa.Column("team_version", sa.Integer, nullable=False, server_default="1"))
+        with alter_links(table) as batch:
+            batch.add_column(sa.Column(field, sa.Integer, nullable=True))
+            batch.create_foreign_key(f"fk_{table}_{field}", "operating_teams", [field], ["id"], ondelete="RESTRICT")
+            batch.add_column(sa.Column("team_version", sa.Integer, nullable=False, server_default="1"))
         op.create_index(f"ix_{table}_{field}", table, [field])
 
 
@@ -57,8 +60,10 @@ def downgrade() -> None:
         raise RuntimeError("Downgrade would discard team history. Restore a reviewed backup instead.")
     for table, field in reversed(LINKS):
         op.drop_index(f"ix_{table}_{field}", table_name=table)
-        op.drop_column(table, field)
-        op.drop_column(table, "team_version")
+        with alter_links(table) as batch:
+            batch.drop_constraint(f"fk_{table}_{field}", type_="foreignkey")
+            batch.drop_column(field)
+            batch.drop_column("team_version")
     op.drop_table("operating_team_events")
     op.drop_table("operating_team_members")
     op.drop_table("operating_teams")

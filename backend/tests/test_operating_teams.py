@@ -251,14 +251,23 @@ def test_upgrading_legacy_scope_does_not_infer_membership(dialect, request, tmp_
             projects = sa.Table("projects", sa.MetaData(), autoload_with=db)
             db.execute(projects.insert().values(id=1, name="Legacy", health="unknown", status="planned",
                                                 sort_order=0, created_at=now, updated_at=now))
+            if dialect == "sqlite":
+                db.execute(sa.text("UPDATE sqlite_sequence SET seq=51 WHERE name='projects'"))
+                db.execute(sa.text("DELETE FROM sqlite_sequence WHERE name='tasks'"))
+                db.execute(sa.text("INSERT INTO sqlite_sequence(name, seq) VALUES ('tasks', 72)"))
+                sequences = sa.text("SELECT name, seq FROM sqlite_sequence WHERE name IN ('projects','tasks')")
             db.commit()
             for _ in range(2):
                 command.upgrade(config, "head")
                 assert db.execute(sa.text("SELECT id, team_override_id FROM projects")).all() == [(1, None)]
                 assert db.scalar(sa.text("SELECT count(*) FROM operating_team_members")) == 0
+                if dialect == "sqlite":
+                    assert dict(db.execute(sequences).all()) == {"projects": 51, "tasks": 72}
                 db.commit()
                 command.downgrade(config, "20261211_0067")
                 assert db.scalar(sa.text("SELECT name FROM projects WHERE id=1")) == "Legacy"
+                if dialect == "sqlite":
+                    assert dict(db.execute(sequences).all()) == {"projects": 51, "tasks": 72}
                 db.commit()
     finally:
         engine.dispose()
