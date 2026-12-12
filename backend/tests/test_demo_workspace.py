@@ -377,6 +377,199 @@ def free_port() -> int:
         return probe.getsockname()[1]
 
 
+@pytest.mark.allow_network
+@pytest.mark.parametrize("service", ["backend", "frontend"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0", "::1"])
+def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_path, service, host):
+    import errno
+    import socket
+
+    module = start_command_module()
+    monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: pytest.fail("setup started"))
+    monkeypatch.setattr(module, "issue_local_admin_code", lambda *args: pytest.fail("issued a code"))
+    data_dir = tmp_path / "demo"
+    family = socket.AF_INET6 if host == "::1" else socket.AF_INET
+    try:
+        listener = socket.socket(family, socket.SOCK_STREAM)
+    except OSError as error:
+        if family == socket.AF_INET6 and error.errno in (errno.EAFNOSUPPORT, errno.EPROTONOSUPPORT):
+            pytest.skip("IPv6 sockets are unavailable")
+        raise
+    with listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        if family == socket.AF_INET6:
+            listener.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        try:
+            listener.bind((host, 0))
+        except OSError as error:
+            if family == socket.AF_INET6 and error.errno == errno.EADDRNOTAVAIL:
+                pytest.skip("IPv6 loopback is unavailable")
+            raise
+        listener.listen()
+        occupied = listener.getsockname()[1]
+        if service == "backend":
+            args = ["--backend-port", str(occupied), "--no-frontend"]
+        else:
+            backend_port = free_port()
+            while backend_port == occupied:
+                backend_port = free_port()
+            args = ["--frontend-port", str(occupied), "--backend-port", str(backend_port)]
+        monkeypatch.setattr(module.sys, "argv", ["demo", *args, "--data-dir", str(data_dir)])
+        with pytest.raises(SystemExit, match=f"The {service} port {occupied} is unavailable") as failure:
+            module.main()
+        assert "http://" not in str(failure.value)
+        loopback = "127.0.0.1" if host == "0.0.0.0" else host
+        listener.settimeout(1)
+        with socket.create_connection((loopback, occupied), timeout=1) as client:
+            # The launcher's preflight connection may still be first in the accept queue.
+            for _ in range(2):
+                accepted, peer = listener.accept()
+                with accepted:
+                    if peer == client.getsockname():
+                        break
+            else:
+                pytest.fail("The existing listener did not accept the new connection")
+    assert not data_dir.exists()
+
+
+@pytest.fixture
+def demo_http_servers():
+    """Disposable loopback servers that answer readiness requests with controlled headers."""
+    from contextlib import ExitStack
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+
+    with ExitStack() as cleanup:
+        def start(port, headers, status=200):
+            class Handler(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    self.send_response(status)
+                    for name, value in headers.items():
+                        self.send_header(name, value)
+                    self.end_headers()
+                    self.wfile.write(b'{"status": "ready"}')
+
+                def log_message(self, *_):
+                    pass
+
+            server = cleanup.enter_context(HTTPServer(("127.0.0.1", port), Handler))
+            thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+            thread.start()
+            cleanup.callback(thread.join)
+            cleanup.callback(server.shutdown)
+            return server.server_port
+
+        yield start
+
+
+@pytest.mark.allow_network
+def test_readiness_does_not_follow_a_redirect(demo_http_servers):
+    from unittest.mock import Mock
+
+    module = start_command_module()
+    headers = {module.LAUNCH_HEADER: "expected-launch"}
+    target_port = demo_http_servers(0, headers)
+    redirect_port = demo_http_servers(
+        0, {**headers, "Location": f"http://127.0.0.1:{target_port}/health/ready"}, status=302,
+    )
+    process = Mock()
+    process.poll.return_value = None
+
+    with pytest.raises(SystemExit, match="The backend did not become ready"):
+        module.wait_ready("backend", redirect_port, "/health/ready", process, "expected-launch",
+                          module.StopRequest(), seconds=0.25)
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize(("collision", "retain"), [
+    ("backend", False),
+    ("frontend", False),
+    ("frontend", True),
+])
+def test_a_late_listener_never_publishes_the_demo(monkeypatch, tmp_path, capsys, demo_http_servers, collision, retain):
+    from http.client import HTTPConnection
+    from unittest.mock import Mock
+
+    module = start_command_module()
+    monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
+    monkeypatch.setattr(module.signal, "signal", lambda *args: None)
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    (tmp_path / "frontend" / "node_modules").mkdir(parents=True)
+    data_dir = tmp_path / "demo"
+    unrelated = tmp_path / "other-demo"
+    unrelated.mkdir()
+    (unrelated / "keep").touch()
+    backend_port, frontend_port = free_port(), free_port()
+    while frontend_port == backend_port:
+        frontend_port = free_port()
+    args = ["demo", "--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
+    if collision == "backend":
+        args.append("--no-frontend")
+    if retain:
+        args.extend(["--data-dir", str(data_dir)])
+    monkeypatch.setattr(module.sys, "argv", args)
+
+    def make_temp_dir(**kwargs):
+        data_dir.mkdir()
+        return str(data_dir)
+
+    monkeypatch.setattr(module.tempfile, "mkdtemp", make_temp_dir)
+    seed_commands = Mock()
+    monkeypatch.setattr(module.subprocess, "run", seed_commands)
+    issue_code = Mock(side_effect=AssertionError("issued a code for a failed launch"))
+    monkeypatch.setattr(module, "issue_local_admin_code", issue_code)
+    children = {}
+    foreign_id = "foreign-launch" if collision == "frontend" else None
+
+    def launch(command, **kwargs):
+        child = Mock()
+        child.poll.return_value = None
+        if command[0] == "node":
+            service, port, launch_id = "frontend", int(command[3]), command[5]
+            assert command[2] == module.DEMO_HOST
+            assert kwargs["env"]["VITE_API_URL"] == f"http://{module.DEMO_HOST}:{backend_port}"
+        else:
+            service = "backend"
+            port = int(command[command.index("--port") + 1])
+            assert command[command.index("--host") + 1] == module.DEMO_HOST
+            launch_id = command[command.index("--header") + 1].split(":", 1)[1]
+        # The competing listener appears only after preflight. The launched child
+        # still looks alive when the competing listener answers the probe.
+        response_id = foreign_id if service == collision else launch_id
+        headers = {module.LAUNCH_HEADER: response_id} if response_id else {}
+        demo_http_servers(port, headers)
+        children[service] = child
+        return child
+
+    monkeypatch.setattr(module.subprocess, "Popen", launch)
+    with pytest.raises(SystemExit, match=f"Another server answered the {collision} readiness probe") as failure:
+        module.main()
+    assert "http://" not in str(failure.value)
+    output = capsys.readouterr()
+    assert "http://" not in output.out + output.err
+    assert "Local admin code" not in output.out + output.err
+    issue_code.assert_not_called()
+    assert seed_commands.call_count == 4
+    assert set(children) == ({"backend"} if collision == "backend" else {"backend", "frontend"})
+    for child in children.values():
+        child.terminate.assert_called_once_with()
+        child.wait.assert_called_once_with(timeout=10)
+    assert data_dir.exists() is retain
+    if retain:
+        assert list((data_dir / "credentials").iterdir()) == []
+    assert (unrelated / "keep").is_file()
+
+    port = backend_port if collision == "backend" else frontend_port
+    connection = HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        connection.request("GET", "/")
+        with connection.getresponse() as response:
+            assert response.status == 200 and response.getheader(module.LAUNCH_HEADER) == foreign_id
+    finally:
+        connection.close()
+
+
 def process_is_alive(pid: int) -> bool:
     import os
 
