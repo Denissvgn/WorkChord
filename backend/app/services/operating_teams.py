@@ -157,7 +157,7 @@ async def actor_directory(db, *, offset=0, limit=100, q=None, team_id=None) -> A
     # Compound queries do not propagate ORM loader criteria consistently. Repeat
     # the profile visibility predicate before pagination, including for counts.
     authority = db.info.get("authority")
-    if authority and not (authority.operator or authority.local or authority.workspace_role):
+    if authority and not (authority.operator or authority.is_local_person or authority.workspace_role):
         people = people.where(Profile.id == authority.profile_id)
         reason = reason or "profile_permission_required"
     candidates = union_all(people, agents).subquery()
@@ -177,7 +177,7 @@ async def list_teams(db) -> list[OperatingTeamResponse]:
         raise CollectionLimitExceededError("operating teams", MAX_BOUNDED_LIST_ITEMS)
     query = select(Member).where(Member.team_id.in_([t.id for t in teams])).order_by(Member.id)
     authority = db.info.get("authority")
-    if authority and not (authority.operator or authority.local or authority.workspace_role):
+    if authority and not (authority.operator or authority.is_local_person or authority.workspace_role):
         query = query.where(or_(Member.agent_id.is_not(None), Member.person_id == authority.profile_id))
         reason = reason or "profile_permission_required"
     if allowed is not None:

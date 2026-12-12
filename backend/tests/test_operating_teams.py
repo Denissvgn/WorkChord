@@ -46,6 +46,8 @@ async def test_directory_visibility_and_reuse(db_session, actor_factory, profile
     assert {a.reason for a in page.items} == {"inactive", "profile_required", None, "person_mapping_required"}
     assert (await actor_directory(db, q="casey")).items[0].kind == "person"
     refs = [ActorRef(kind="person", id=person.id), ActorRef(kind="agent", id=first.id)]
+    local_agent = Authority(None, "agent", local=True, actor_id=first.id, profile_id=shared.id,
+                            scopes=frozenset({"planning:read"}))
     blocked = ActorRef(kind="agent", id=disabled.id)
     key = first.api_key_hash
     draft = await service.save(OperatingTeamCreate(name="Draft"))
@@ -69,6 +71,12 @@ async def test_directory_visibility_and_reuse(db_session, actor_factory, profile
     assert (await list_teams(db))[1].members == []
     with pytest.raises(AuthorityError):
         await service.save(OperatingTeamCreate(name="Denied"))
+    db.info["authority"] = local_agent
+    assert not (await actor_directory(db, q="Casey")).items
+    assert (await list_teams(db))[0].members == []
+    db.info["authority"] = Authority(None, "human", local=True)
+    assert (await actor_directory(db, q="Casey")).items[0].id == refs[0].id
+    assert (await list_teams(db))[0].members == refs[:1]
 
 
 async def test_scope_and_imports(delivery_store):
