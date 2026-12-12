@@ -3,7 +3,7 @@ import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, Ag
 import type { TeamMemberProfile } from '../../types/team';
 import {
     UNKNOWN_STATUS, actorIdentityLabel, actorShortLabel, agentStatus, buildDirectory, catalogModelName, connectionKey, connectionLabelKey, heldRoles, indexTeamStatus,
-    modelKey, modelName, reasoningTierLabel, sameForAllActors, statusKnown,
+    indexTeamStatuses, modelKey, modelName, reasoningTierLabel, sameForAllActors, statusKnown,
 } from './directoryModel';
 import { englishResources } from '../../i18n/resources.en';
 import { russianResources } from '../../i18n/resources.ru';
@@ -98,6 +98,41 @@ describe('team directory model', () => {
         const [row] = buildDirectory([profile({})], [actor({ id: 21, role: 'pm' }), actor({ id: 22, name: 'pm-two', role: 'pm' })], 'loaded', NOW, team);
 
         expect(heldRoles(row).map(group => [group.controller, group.entries.length])).toEqual([['current', 1], ['not_current', 1]]);
+    });
+
+    it('never promotes an additional PM, archived member or inactive team by position', () => {
+        const pm = { actor_id: 9, role: 'pm', configured: true };
+        const controller = (members: object[], topology_state = 'configured') => {
+            const index = indexTeamStatus({ members, topology_state } as AgentTeamStatus);
+            return buildDirectory([profile({})], [actor({ role: 'pm' })], 'loaded', NOW, index)[0].actors[0].controller;
+        };
+        expect(controller([pm])).toBe('current');
+        expect(controller([pm, { ...pm, actor_id: 10 }])).toBe('unknown');
+        expect(controller([{ ...pm, primary_pm: false }])).toBe('not_current');
+        expect(controller([{ ...pm, primary_pm: true, directory_archived: true }])).toBe('not_current');
+        expect(controller([{ ...pm, primary_pm: true, configured: false }])).toBe('not_current');
+        expect(controller([{ ...pm, primary_pm: true }], 'disabled')).toBe('not_current');
+    });
+
+    it('retains both team identities when primary PMs share one profile', () => {
+        const index = indexTeamStatuses([9, 10].map(id => ({
+            label: 'Team ' + id,
+            status: { members: [{ actor_id: id, role: 'pm', configured: true, primary_pm: true }] } as AgentTeamStatus,
+        })));
+        const managers = [9, 10].map(id => actor({ id, role: 'pm', name: 'lead-' + id }));
+        const rows = buildDirectory([profile({})], managers, 'loaded', NOW, index);
+        expect(rows).toHaveLength(1);
+        expect(rows[0].name).toBe('Shared Agent');
+        expect(rows[0].actors.map(a => [a.actor.name, a.controller, a.teamName])).toEqual([
+            ['lead-9', 'current', 'Team 9'], ['lead-10', 'current', 'Team 10'],
+        ]);
+    });
+
+    it('keeps handles in the accessible names of identically named single-agent profiles', () => {
+        const profiles = [1, 2].map(id => profile({ id, display_name: 'Writer' }));
+        const roster = profiles.map(p => actor({ id: p.id, profile_id: p.id, display_name: 'Writer', name: 'writer-' + p.id }));
+        const rows = buildDirectory(profiles, roster, 'loaded', NOW);
+        expect(rows.map(row => row.name)).toEqual(['Writer (writer-1)', 'Writer (writer-2)']);
     });
 
     it('names an actor within its row by its role, then its display name, then its stable name', () => {
