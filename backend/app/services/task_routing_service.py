@@ -381,13 +381,17 @@ async def check_routing(db, *, task=None, task_id=None, project_id, assignee_id,
                 message="The brief names its routing only in free text, which an assignee change does not update. Convert it to structured routing."))
         return check
     policy, mode = await project_policy(db, project_id)
+    stored = routing if isinstance(routing, TaskRouting) else TaskRouting.model_validate(routing)
+    # Notes on unassigned work have no roster or catalog references to validate.
+    if (assignee_id is None and not policy and stored.first_rung is None
+            and not stored.escalation and stored.reviewer is None):
+        return RoutingCheck(task_id=task_id, assignee_id=None, conflict_mode=mode, structured=True, routing=stored)
     from app.services.operating_teams import resolve_project_team
     from app.services.team_eligibility import project_actors
     team = await resolve_project_team(db, project_id)
     workers = await project_actors(db, project_id, team)
     reviewers = await project_actors(db, project_id, team, review=True)
     models = await assignee_models(db, assignee_id, workers)
-    stored = routing if isinstance(routing, TaskRouting) else TaskRouting.model_validate(routing)
     catalog = await catalog_entries(db)
     facts = _Facts(policy=policy, models=models, catalog=catalog, verifiers=await _verifier_profiles(db, reviewers))
     if policy and task is not None:

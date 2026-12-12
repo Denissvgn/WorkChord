@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 import json
-from typing import Any
 
 import pytest
 
-from app.models.agent import AgentActor, AgentRun
+from app.models.agent import AgentRun
 from app.routers.agent import _run_detail_response, _run_response
 from app.schemas.agent import AgentRunCreate
 from app.services.agent_service import AgentService
@@ -24,63 +23,17 @@ from app.services.agent_service import AgentService
     ],
 )
 async def test_legacy_run_start_classifies_reported_model_evidence(
-    monkeypatch: pytest.MonkeyPatch,
+    db_session, actor_factory,
     reported_model: str | None,
     expected_trust_state: str,
 ) -> None:
-    class RecordingSession:
-        added: AgentRun | None = None
-
-        def __init__(self) -> None:
-            self.info: dict[str, Any] = {}
-
-        def add(self, value: AgentRun) -> None:
-            self.added = value
-
-        async def scalar(self, _statement: Any) -> None:
-            # No maintenance window is open.
-            return None
-
-        async def scalars(self, _statement: Any) -> Any:
-            # The actor has no supplier account to charge.
-            class NoRows:
-                def all(self) -> list[Any]:
-                    return []
-
-            return NoRows()
-
-        async def flush(self) -> None:
-            assert self.added is not None
-            self.added.id = 1
-
-        async def commit(self) -> None:
-            return None
-
-        async def refresh(self, _value: Any) -> None:
-            return None
-
-    async def suppress_webhook(*_args, **_kwargs) -> None:
-        return None
-
-    monkeypatch.setattr(
-        "app.services.agent_service.emit_outbound_webhook_event",
-        suppress_webhook,
-    )
-    actor = AgentActor(
-        id=7,
-        name="legacy-runner",
-        display_name="Legacy Runner",
-        api_key_hash="legacy-runner-key-hash",
-        scopes=json.dumps(["runs:write"]),
-    )
-    session = RecordingSession()
-
-    run = await AgentService(session).start_run(  # type: ignore[arg-type]
-        actor,
-        AgentRunCreate(model=reported_model),
-    )
-
-    assert session.added is run
+    # Exercise the quota lookup and persisted evidence in the same transaction as a legacy start.
+    actor = await actor_factory(name="legacy-runner", scopes=json.dumps(["runs:write"]))
+    run = await AgentService(db_session).start_run(actor, AgentRunCreate(model=reported_model))
+    run_id = run.id
+    db_session.expunge(run)
+    run = await db_session.get(AgentRun, run_id)
+    assert run is not None and run.actor_id == actor.id
     assert run.model_trust_state == expected_trust_state
     assert run.model_match_basis is None
 

@@ -354,10 +354,12 @@ async def test_person_calendar_cannot_be_deleted_while_selected(db_session):
 
 
 @pytest.mark.asyncio
-async def test_overflow_forecast_cannot_commit_outside_allocation_dates(db_session):
+async def test_overflow_forecast_cannot_commit_outside_allocation_dates(db_session, monkeypatch):
     from app.models.task import Task
     from app.commands import command_transaction
     from app.services.scheduler_service import SchedulerService
+    # Forecast from the fixture's week so overflow stays within its declared calendar year.
+    monkeypatch.setattr("app.services.work_metrics.working_today", lambda *_: date(2026, 9, 28))
     profile = TeamMemberProfile(display_name="Sam")
     member = await allocation(db_session, profile=profile)
     task = Task(title="Work beyond this allocation", iteration=member.iteration, assignee=member, effort_hours=90)
