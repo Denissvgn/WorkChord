@@ -49,22 +49,50 @@ export const connectionLabelKey = (connection: DirectoryConnection) => {
     return connection.basis === 'none' ? 'teamPage.connection.no_actor' : 'teamPage.connection.unknown';
 };
 
-/** The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. */
-export type TeamStatusIndex = ReadonlyMap<number, AgentTeamMemberStatus> | null;
+interface TeamEntry {
+    member: AgentTeamMemberStatus;
+    teamName: string;
+    controller: ControllerState;
+}
 
-export const indexTeamStatus = (status: AgentTeamStatus | null | undefined): TeamStatusIndex => (
-    status ? new Map(status.members.flatMap(member => (member.actor_id == null ? [] : [[member.actor_id, member] as const]))) : null
-);
+export type TeamStatusIndex = { entries: ReadonlyMap<number, TeamEntry>; complete: boolean } | null;
+
+/** A primary belongs to a runtime team. Only older, single-PM responses can omit the flag safely. */
+export function indexTeamStatuses(teams: { status?: AgentTeamStatus; label?: string }[]): TeamStatusIndex {
+    const entries = new Map<number, TeamEntry>();
+    let complete = teams.length > 0;
+    for (const { status, label } of teams) {
+        if (!status) {
+            complete = false;
+            continue;
+        }
+        const managers = status.members.filter(m => m.role === 'pm' && m.configured && !m.directory_archived && m.actor_id != null);
+        const primaries = managers.filter(m => m.primary_pm === true);
+        const primary = primaries.length === 1 ? primaries[0]
+            : managers.length === 1 && managers[0].primary_pm == null ? managers[0] : null;
+        for (const member of status.members) {
+            if (member.actor_id == null || member.directory_archived) continue;
+            const eligible = status.topology_state !== 'disabled' && member.configured && member.role === 'pm';
+            let controller: ControllerState = 'not_current';
+            if (eligible && member.primary_pm !== false) {
+                if (!primary) controller = 'unknown';
+                else if (member === primary) controller = 'current';
+            }
+            entries.set(member.actor_id, { member, teamName: label ?? status.topology_key ?? '', controller });
+        }
+    }
+    return { entries, complete };
+}
+
+export const indexTeamStatus = (status: AgentTeamStatus) => indexTeamStatuses([{ status }]);
 
 /** One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. */
 export interface DirectoryActor {
     actor: AgentActorRosterItem;
     role: DirectoryRole | null;
-    /**
-     * For a PM actor, whether it is the active topology's controller: `current`, `not_current` (a PM actor the
-     * topology does not use) or `unknown` (the team status could not be read). Null for any other role.
-     */
+    /** Whether a PM is primary for its own team. Null for other roles. */
     controller: ControllerState | null;
+    teamName?: string;
     status: AgentStatus;
 }
 
@@ -74,6 +102,8 @@ export interface DirectoryRow {
     key: string;
     kind: DirectoryKind;
     name: string;
+    /** First team label in directory order for a profile with one or more primary PMs. */
+    primaryTeam?: string;
     /** Absent for an agent that has no profile yet. */
     profile: TeamMemberProfile | null;
     /** Every agent actor of this row, in role order. Empty for people, and for agents whose roster could not be read. */
@@ -106,7 +136,7 @@ const rosterContact = (actor: AgentActorRosterItem, now: number): RosterContact 
 
 /** The team status when it covers this actor, otherwise the roster's last contact. */
 const connectionOf = (actor: AgentActorRosterItem, team: TeamStatusIndex, now: number): DirectoryConnection => {
-    const memberStatus = team?.get(actor.id);
+    const memberStatus = team?.entries.get(actor.id)?.member;
     return memberStatus ? { basis: 'team', member: memberConnection(memberStatus) } : { basis: 'roster', contact: rosterContact(actor, now) };
 };
 
@@ -209,8 +239,13 @@ export const rosterActorLabel = (actor: AgentActorRosterItem, translate?: (key: 
 /** The name a row's profile goes by, whatever the row is named by in the directory. */
 export const rowProfileName = (row: DirectoryRow) => row.profile?.display_name ?? row.name;
 
-/** The profile name to show beneath a row's name when the row is named by something else (the current PM by its actor); null otherwise. */
-export const profileBeneath = (row: DirectoryRow) => (row.profile && row.profile.display_name !== row.name ? row.profile.display_name : null);
+/** Single agents use their registered identity. Shared profiles keep their own heading. */
+export const singleAgent = (row: DirectoryRow) =>
+    row.kind !== 'person' && row.actors.length === 1 ? row.actors[0].actor : null;
+export const profileBeneath = (row: DirectoryRow) => {
+    const actor = singleAgent(row);
+    return actor && row.profile && row.profile.display_name !== actorName(actor) ? row.profile.display_name : null;
+};
 
 export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' }, identity: null };
 
@@ -287,21 +322,11 @@ export const sameForAllActors = (row: DirectoryRow, key: (status: AgentStatus) =
 
 const profileRoles = (profile: TeamMemberProfile) => inRoleOrder(profile.assignment_modes.map(mode => MODE_ROLES[mode]));
 
-/** The actor id of the active topology's configured PM; null when it has none, undefined when the team status cannot be read. */
-const controllerActorId = (team: TeamStatusIndex) => (
-    team ? [...team.values()].find(member => member.role === 'pm' && member.configured)?.actor_id ?? null : undefined
-);
-
-const controllerState = (actor: AgentActorRosterItem, team: TeamStatusIndex): ControllerState | null => {
-    if (actor.role !== 'pm') return null;
-    const id = controllerActorId(team);
-    return id === undefined ? 'unknown' : id === actor.id ? 'current' : 'not_current';
-};
-
 const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex): DirectoryActor => ({
     actor,
     role: ACTOR_ROLES[actor.role] ?? null,
-    controller: controllerState(actor, team),
+    controller: actor.role === 'pm' ? team?.entries.get(actor.id)?.controller ?? (team?.complete ? 'not_current' : 'unknown') : null,
+    teamName: team?.entries.get(actor.id)?.teamName,
     status: agentStatus([actor], rosterState, now, team),
 });
 
@@ -320,9 +345,12 @@ export const buildDirectory = (
     const profileIds = new Set(profiles.map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
+    const names = new Map<string, number>();
     for (const actor of roster) {
         if (actor.directory_archived) continue;
-        const entry = directoryActor(actor, rosterState, now, team);
+        const name = actorName(actor);
+        names.set(name, (names.get(name) ?? 0) + 1);
+        const entry = directoryActor(actor, rosterState, now, rosterState === 'loaded' ? team : null);
         if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
@@ -334,13 +362,15 @@ export const buildDirectory = (
     // A person's profile keeps any actor linked to it on its row; that actor is not given work through the person.
     const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[], kind: DirectoryKind): DirectoryRow => {
         const actors = [...linked].sort((a, b) => rolePosition(a.role) - rolePosition(b.role) || a.actor.id - b.actor.id);
-        // The current PM is named by its actor, as the role step names it; its profile is shown beneath the name.
-        const current = actors.find(entry => entry.controller === 'current');
-        const shown = kind !== 'person' && current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
+        const single = kind !== 'person' && actors.length === 1 ? actors[0].actor : null;
+        const shown = single && (actorName(single) !== name || (names.get(name) ?? 0) > 1) ? rosterActorLabel(single) : name;
+        const primaryTeam = actors.filter(a => a.controller === 'current')
+            .map(a => a.teamName ?? '').sort((a, b) => a.localeCompare(b))[0];
         return {
             key,
             kind,
             name: shown,
+            primaryTeam,
             profile,
             actors,
             allowedRoles: profile ? profileRoles(profile) : [],
@@ -371,5 +401,11 @@ export const buildDirectory = (
         };
     });
     for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry], 'agent'));
-    return rows.sort((a, b) => a.name.localeCompare(b.name));
+    return rows.sort((a, b) => {
+        const first = a.primaryTeam;
+        const second = b.primaryTeam;
+        if (first === undefined && second !== undefined) return 1;
+        if (first !== undefined && second === undefined) return -1;
+        return (first ?? '').localeCompare(second ?? '') || a.name.localeCompare(b.name) || a.key.localeCompare(b.key);
+    });
 };

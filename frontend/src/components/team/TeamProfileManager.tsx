@@ -298,7 +298,11 @@ const ActorBinding = ({ entry, guard, account }: { account?: SupplierAccount; en
     const bindings = statusKnown(entry.status) ? entry.actor.eligible_model_bindings : [];
     return (
         <>
-            {entry.role && <p className="text-sm">{t('teamPage.columns.role')} · {t(`teamPage.roles.${entry.role}`)}</p>}
+            {entry.role && <p className="text-sm">
+                {t('teamPage.columns.role')} · {entry.controller ? t(`teamPage.controller.${entry.controller}`) : t(`teamPage.roles.${entry.role}`)}
+                {entry.teamName && ` · ${entry.teamName}`}
+            </p>}
+            {entry.role === 'pm' && <p className="text-sm text-content-secondary" data-testid="pm-execution-rule">{t('teamPage.pmExecutionRule')}</p>}
             <StatusList status={entry.status} lastSeenAt={entry.actor.last_seen_at} />
             <TeamRecordLink guard={guard} target={{ tab: 'quotas', actorId: entry.actor.id, accountId: account?.id }}>{account?.name ?? t('teamPage.actorQuota')}{account?.kind === 'api' && account.state === 'active' && ` · ${t('quotaAdmin.limits.setAllocation')}`}</TeamRecordLink>
             {remaining !== null && <p className="text-sm">{t('quotaAdmin.limits.remaining')} · {remaining}</p>}
