@@ -17,7 +17,6 @@ import type {
     AgentModelCatalogUpdate,
     ModelCard,
     AgentModelMutationReceipt,
-    AgentPipeline,
     AgentPipelinePage,
     AgentProfileSkillCatalogItem,
     AgentRoutingPreviewCreate,
@@ -559,11 +558,6 @@ export const agentService = {
             params: { task_id: taskId, limit: 50 },
             signal,
         });
-        return response.data;
-    },
-
-    async getPipeline(): Promise<AgentPipeline> {
-        const response = await api.get<AgentPipeline>('/agent/pipeline', keyGatedRead);
         return response.data;
     },
 

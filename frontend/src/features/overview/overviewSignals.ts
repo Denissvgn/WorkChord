@@ -60,16 +60,6 @@ export const pipelineStageHref = (stage: PipelineStage) => (
     `/tasks?${new URLSearchParams({ layout: 'pipeline', stage }).toString()}`
 );
 
-/** The pipeline tasks that belong to one scope, by the rule the pipeline view applies. */
-export const pipelineTasksInScope = <T extends Task>(
-    tasks: T[],
-    project: ScopeProject | undefined,
-    iteration: ScopeIteration | undefined,
-) => tasks.filter(task => (
-    (project === undefined || project === 'all' || task.project_id === project)
-    && (iteration === undefined || (iteration === 'backlog' ? task.iteration_id === null : task.iteration_id === iteration))
-));
-
 const DONE_STATUSES = new Set(['resolved', 'closed']);
 
 /**

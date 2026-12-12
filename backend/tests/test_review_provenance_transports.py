@@ -522,10 +522,10 @@ async def test_compatibility_review_uses_receipted_worker_and_evidence(
                 assert hold["worker_actor_id"] == (None if case == "missing_receipt" else worker.id)
                 recovery, = (await call(*recover, pm_key))["items"]
                 assert recovery["rework_handoff"] == hold and recovery["live_assignments"] == []
-                pipeline = await call("agent_get_pipeline", "/api/agent/pipeline", pm_key)
-                [(stage, item)] = [(stage, item) for stage, items in pipeline.items()
-                                   for item in items if item["id"] == task.id]
-                assert stage == "recovery_required" and item["rework_handoff"] == hold
+                page = await call("agent_get_pipeline_page", "/api/agent/pipeline/page?stage=recovery_required",
+                                  pm_key, tool_args={"query": {"stage": "recovery_required"}})
+                [item] = [item for item in page["items"] if item["id"] == task.id]
+                assert page["stage"] == "recovery_required" and item["rework_handoff"] == hold
                 assert item["assignee"]["id"] == task.assignee_id
                 assert item["status"] == "active" and item["version"] == recovery["task"]["version"]
                 assert recovery["recovery_codes"] == hold["reason_codes"]
@@ -553,8 +553,9 @@ async def test_compatibility_review_uses_receipted_worker_and_evidence(
             alternate_queue = await call(*work, alternate_key)
             assert alternate_queue["next"]["assignment"]["id"] == requeued["assignment"]["id"]
             assert not (await call(*recover, pm_key))["items"]
-            pipeline = await call("agent_get_pipeline", "/api/agent/pipeline", pm_key)
-            assert task.id not in {item["id"] for item in pipeline["recovery_required"]}
+            page = await call("agent_get_pipeline_page", "/api/agent/pipeline/page?stage=recovery_required",
+                              pm_key, tool_args={"query": {"stage": "recovery_required"}})
+            assert task.id not in {item["id"] for item in page["items"]}
         if case == "fallback_budget":
             assert await call(*verdict, reviewer_key, payload=first_request, receipt="reject-compatibility-1") == first_rejection
             assert (await call(*work, worker_key))["state"] == "no_work"

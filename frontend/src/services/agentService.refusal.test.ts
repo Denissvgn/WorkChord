@@ -35,7 +35,7 @@ const keyGatedReads: [string, () => Promise<unknown>, string][] = [
     ['routing assessment', () => agentService.getTaskRoutingAssessment(7), '/agent/planning/tasks/7/routing-assessment'],
     ['routing assessment history', () => agentService.getTaskRoutingAssessmentHistory(7), '/agent/planning/tasks/7/routing-assessments'],
     ['assignments', () => agentService.listAssignments({ taskId: 7 }), '/agent/assignments'],
-    ['pipeline', () => agentService.getPipeline(), '/agent/pipeline'],
+    ['pipeline page', () => agentService.getPipelinePage({ limit: 1 }), '/agent/pipeline/page'],
     ['run detail', () => agentService.getRunDetail(9), '/agent/runs/9'],
 ];
 

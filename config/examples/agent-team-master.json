@@ -17,8 +17,8 @@
     "scope_preset": "pm-v1",
     "skill_package": {
       "name": "workchord-pm",
-      "sha256": "9b983f45053880e540caba51ebf538d5d70392a13f31a175e45df170b7aa8ff8",
-      "version": "1.24.3"
+      "sha256": "b3ac200a5ef60e1ecb6b8c21b1275eb94047e4123d65581516ddd030fcb1e322",
+      "version": "1.24.4"
     }
   },
   "credential_sink_ref": "agent-team-secure-sink",
@@ -55,8 +55,8 @@
       "scope_preset": "verifier-v1",
       "skill_package": {
         "name": "workchord-reviewer",
-        "sha256": "75f5f109148e28467da51be201714845145995bd1ec24553030e13e28e8fd866",
-        "version": "1.11.2"
+        "sha256": "8462eb08ca8197bf4d2b2ac113c6732e46039af2dbdee3b7bb71a5c3cad3a89b",
+        "version": "1.11.3"
       }
     }
   ],
@@ -79,8 +79,8 @@
       "scope_preset": "worker-v1",
       "skill_package": {
         "name": "workchord-worker",
-        "sha256": "6757a450ec2697611c2ef0b36a2e9a615b678fe158a2145134284f913ccb39b7",
-        "version": "1.23.2"
+        "sha256": "cc176f547f3b61550eb742baf26a003fe37fd983287a6f19b0c62a3eae5b84c0",
+        "version": "1.23.3"
       }
     }
   ]

@@ -30,6 +30,7 @@ from app.project_access import EXPLAINED_STATUSES, db_project_access_notice
 from app.database import async_session_maker, close_database, init_db
 from app.maintenance import MaintenanceModeError, enforce_mcp_access
 from app.models.agent import AgentActor
+from app.schemas.agent import AgentPipelinePage, AgentPipelinePageQuery
 from app.services.agent_service import (
     AgentConflictError,
     AgentPermissionError,
@@ -1325,10 +1326,22 @@ def create_mcp_server() -> FastMCP:
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_get_pipeline() -> dict[str, list[dict[str, Any]]]:
-        """Return the complete PM supervision pipeline."""
+        """Return the whole Pipeline for up to 500 tasks. Use agent_get_pipeline_page for paging."""
         return await _tool_call(
             "planning:read",
             lambda db, actor: mcp_agent_tools.get_agent_pipeline(db, actor),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_pipeline_page(query: AgentPipelinePageQuery | None = None) -> AgentPipelinePage:
+        """Read one stage page and counts for all stages in the same scope.
+
+        Continue with the returned stage and next_cursor as query.stage and
+        query.cursor, keeping the scope and filters the same.
+        """
+        return await _tool_call(
+            "planning:read",
+            lambda db, _actor: mcp_agent_tools.get_agent_pipeline_page(db, query),
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)

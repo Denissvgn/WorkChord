@@ -30,6 +30,8 @@ from app.project_access import db_project_access_notice, with_access_notice
 from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentDiscoveryTriageCreate,
+    AgentPipelinePage,
+    AgentPipelinePageQuery,
     AgentProjectUpdateCreate,
     AgentActorDrain,
     AgentRecoveryRelease,
@@ -172,6 +174,7 @@ from app.services.task_context_revision_service import (
     TaskContextVersionConflictError,
     lock_task_context,
 )
+from app.services.pipeline_read_service import PipelineReadService
 from app.services.task_service import TaskService
 from app.services.template_service import TemplateService
 from app.services.team_service import TeamService
@@ -2571,6 +2574,13 @@ async def get_agent_pipeline(
         key: [task.model_dump(mode="json") for task in tasks]
         for key, tasks in pipeline.items()
     }
+
+
+async def get_agent_pipeline_page(
+    db: AsyncSession,
+    query: AgentPipelinePageQuery | None = None,
+) -> AgentPipelinePage:
+    return await PipelineReadService(db, TaskService(db)).page(query or AgentPipelinePageQuery())
 
 
 async def get_execution_usage(db: AsyncSession, actor: AgentActor, run_id: int):

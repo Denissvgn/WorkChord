@@ -32,7 +32,7 @@ const access = vi.hoisted(() => ({ hasAdminAccess: true }));
 vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => adminAccess(access), useKeylessReader: () => keylessReader({ workViews: access.hasAdminAccess }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: {
-    getPipeline: api.pipeline, getPipelinePage: api.pipelinePage, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }),
+    getPipelinePage: api.pipelinePage, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }),
 } }));
 vi.mock('../services/iterationService', () => ({
     iterationService: {
@@ -257,7 +257,7 @@ describe('Overview', () => {
         api.readiness.mockResolvedValue(readinessResponse());
         api.tasks.mockImplementation(async (id: number) => TASKS_BY_ITERATION[id] ?? []);
         api.pipeline.mockResolvedValue(pipelineResponse());
-        api.pipelinePage.mockImplementation(async ({ stage, project_id, iteration_id, backlog }): Promise<AgentPipelinePage> => {
+        api.pipelinePage.mockImplementation(async ({ stage, project_id, iteration_id, backlog, limit = 30 }): Promise<AgentPipelinePage> => {
             const pipeline: AgentPipeline = await api.pipeline();
             const scoped = (column: keyof AgentPipeline) => (pipeline[column] ?? []).filter(item => (
                 (project_id === undefined || item.project_id === project_id)
@@ -266,7 +266,8 @@ describe('Overview', () => {
             ));
             const counts = Object.fromEntries(PIPELINE_COLUMNS.map(column => [column, scoped(column).length])) as AgentPipelinePage['counts'];
             const selected = stage ?? PIPELINE_COLUMNS.find(column => counts[column]) ?? PIPELINE_COLUMNS[0];
-            return { stage: selected, items: scoped(selected), counts, next_cursor: null, agents: [] };
+            const items = scoped(selected);
+            return { stage: selected, items: items.slice(0, limit), counts, next_cursor: items.length > limit ? 'next' : null, agents: [] };
         });
         api.task.mockImplementation(async (id: number) => task(id));
         api.iteration.mockImplementation(async (id: number) => ITERATIONS.find(item => item.id === id));
@@ -427,6 +428,20 @@ describe('Overview', () => {
         expect(daysLeft).toHaveTextContent('11');
         expect(daysLeft.tagName).toBe('SPAN');
         expect(daysLeft.closest('a')).toBeNull();
+    });
+
+    it('shows the scoped Pipeline count above 500 from one page with a single item', async () => {
+        api.pipeline.mockResolvedValue({
+            ...pipelineResponse(),
+            executing: Array.from({ length: 501 }, (_, index) => task(1000 + index, { status: 'active' })),
+        });
+        renderOverview('/?project=1&iteration=12');
+
+        expect(await screen.findByTestId('overview-stage-executing')).toHaveTextContent('501');
+        expect(api.pipelinePage).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ project_id: 1, iteration_id: 12, limit: 1 }),
+            expect.any(AbortSignal),
+        );
     });
 
     it.each(STAGES.map(stage => ({ stage })))('links the $stage stage count to that stage of the pipeline view, which holds that many tasks', async ({ stage }) => {
