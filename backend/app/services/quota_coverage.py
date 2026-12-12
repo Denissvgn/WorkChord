@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import contains_eager
 
 from app.authority import internal_authority
 from app.commands import PlanningConflict, atomic_command
@@ -99,6 +100,8 @@ async def _snapshots(db, actor_id=None, *, lock=False, replacement=None, actor_i
                 select(SupplierAccount).where(SupplierAccount.id.in_(ids)))).all()} if ids else {}
         query = (select(AgentModelBinding, AgentModelCatalogEntry)
                  .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+                 # A locked refresh must keep the catalog loaded for the assignment response.
+                 .options(contains_eager(AgentModelBinding.model_catalog))
                  .where(AgentModelBinding.enabled.is_(True), AgentModelCatalogEntry.enabled.is_(True))
                  .order_by(AgentModelBinding.id))
         if actor_id is not None:

@@ -30,6 +30,20 @@ from tests.test_supplier_run_charges import (
 )
 
 
+async def test_dispatch_quota_refresh_keeps_the_selected_catalog_loaded(delivery_store):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    worker = scenario.actors[0]
+    await _subscription_account(factory, [worker])
+    async with factory() as db:
+        binding = await db.scalar(select(AgentModelBinding).where(AgentModelBinding.actor_id == worker))
+        await db.refresh(binding, ["model_catalog"])
+        catalog_id = binding.model_catalog.id
+        await SupplierLimitService(db).require_dispatchable(await db.get(AgentActor, worker), binding_id=binding.id)
+        assert "model_catalog" not in sa.inspect(binding).unloaded
+        assert binding.model_catalog.id == catalog_id
+
+
 async def test_report_and_versioned_admin_repair(delivery_store, operator_key):
     factory, scenario, _ = delivery_store
     _, pm, _, local = await _store(factory, scenario)
