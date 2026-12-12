@@ -1,4 +1,5 @@
 """Alembic environment configuration."""
+import logging
 from logging.config import fileConfig
 
 from alembic import context
@@ -17,8 +18,9 @@ config.set_main_option(
     alembic_safe_url(database_configuration.sync_url),
 )
 
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+# Preserve the caller's root handlers when Alembic runs in-process.
+if config.config_file_name is not None and not logging.getLogger().handlers:
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
