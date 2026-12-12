@@ -45,6 +45,7 @@ from app.models.iteration import Iteration
 from app.models.external_link import ExternalLink
 from app.models.project import Project
 from app.models.system_settings import SystemSetting
+from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord
 from app.models.triage import TriageItem
@@ -79,7 +80,7 @@ USER_DATA_MODELS = (
     AgentActor,
     AgentModelCatalogEntry,
     AgentTeamTopologyMember,
-    SystemSetting,
+    OperatingTeam,
     TriageItem,
 )
 
@@ -137,6 +138,13 @@ async def database_state(db: AsyncSession) -> str:
     """``demo`` for a seeded demo, ``empty`` for a new database, ``foreign`` for anything else."""
     if await has_demo_marker(db):
         return "demo"
+    from app.services.operating_teams import TEAM_POLICY_KEY
+    # Only the exact workspace policy seeded by normal database repair belongs
+    # to an empty installation. Any operator setting still fences the database.
+    for setting in (await db.scalars(select(SystemSetting).limit(2))).all():
+        if (setting.key != TEAM_POLICY_KEY or setting.category != "workspace"
+                or setting.value_json is not True or setting.is_secret or setting.secret_ciphertext is not None):
+            return "foreign"
     for model in USER_DATA_MODELS:
         if await db.scalar(select(func.count()).select_from(model)):
             return "foreign"
@@ -460,7 +468,6 @@ async def _seed_triage(db: AsyncSession) -> None:
 
 
 async def _seed_operating_team(db: AsyncSession) -> None:
-    from app.models.operating_teams import OperatingTeam, OperatingTeamMember
     from app.models.project import Initiative
 
     team = OperatingTeam(name="Harbor team")
