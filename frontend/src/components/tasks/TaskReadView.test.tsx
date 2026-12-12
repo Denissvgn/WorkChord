@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { Task } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
@@ -84,6 +85,94 @@ describe('read-first task view', () => {
         await user.click(screen.getByRole('button', { name: 'Save brief' }));
         await waitFor(() => expect(service.writeBrief).toHaveBeenCalledWith(312, 4, expect.objectContaining({ goal: 'Load a year of holidays from a CSV file.' })));
         await waitFor(() => expect(onTaskUpdated).toHaveBeenCalledWith(expect.objectContaining({ version: 5 })));
+    });
+});
+
+describe.each([
+    { language: 'en', acceptedLabel: 'Work & review · Accepted', partialCount: 'Work & review · 1 of 2 criteria',
+        emptyCount: 'Work & review · 0 of 2 criteria', met: 'Met', gap: 'Accepted without per-criterion evidence',
+        implemented: 'Implemented', pending: 'Pending' },
+    { language: 'ru', acceptedLabel: 'Работа и проверка · Принято', partialCount: 'Работа и проверка · 1 из 2 критериев',
+        emptyCount: 'Работа и проверка · 0 из 2 критериев', met: 'Выполнен', gap: 'Принято без доказательств по критерию',
+        implemented: 'Реализовано', pending: 'Не начато' },
+])('work summary and criterion rows in $language', ({ language, acceptedLabel, partialCount, emptyCount, met, gap, implemented, pending }) => {
+    const accepted: Task = { ...task, status: 'closed', accepted_at: '2026-11-22T10:00:00Z', is_accepted: true };
+    const secondResult = { criterion_id: 'errors', criterion_revision: 1, state: 'completed', evidence: 'Test names line 4' } as const;
+    const approval: NonNullable<Task['merge_approval']> = {
+        id: 8, task_id: task.id, approver_kind: 'person', state: 'pending', stale_reasons: [], close_ready: false,
+        reviewed_task_version: task.version, brief_revision: 1, artifact_revision: 0, hold_reason: 'open', created_at: '2026-11-22T09:00:00Z',
+    };
+    const awaitingMerge: Task = { ...task, status: 'resolved', accepted_at: null, is_accepted: false, accepted_awaiting_merge: true, merge_approval: approval };
+    const criteriaRows = () => within(screen.getByRole('heading', { name: i18n.t('taskView.acceptanceCriteria') }).parentElement!.parentElement!)
+        .queryAllByRole('listitem');
+
+    beforeEach(() => changeAppLanguage(language));
+
+    it('shows acceptance and the evidence gap when only one criterion has progress', () => {
+        renderView({ task: accepted });
+        expect(screen.getByRole('button', { name: acceptedLabel })).toBeVisible();
+        expect(screen.queryByRole('button', { name: partialCount })).not.toBeInTheDocument();
+        const rows = criteriaRows();
+        expect(rows).toHaveLength(2);
+        expect(within(rows[0]).getByText(met)).toBeVisible();
+        expect(rows[0]).toHaveTextContent('Screenshot');
+        expect(within(rows[1]).getByText(gap)).toBeVisible();
+        expect(within(rows[1]).queryByText(met)).not.toBeInTheDocument();
+    });
+
+    it('shows acceptance and both evidence rows when fully documented', () => {
+        renderView({ task: { ...accepted, progress: { ...task.progress!, criteria: [...task.progress!.criteria, secondResult] } } });
+        expect(screen.getByRole('button', { name: acceptedLabel })).toBeVisible();
+        const rows = criteriaRows();
+        expect(rows).toHaveLength(2);
+        expect(within(rows[0]).getByText(met)).toBeVisible();
+        expect(rows[0]).toHaveTextContent('Screenshot');
+        expect(within(rows[1]).getByText(met)).toBeVisible();
+        expect(rows[1]).toHaveTextContent(secondResult.evidence);
+    });
+
+    it('shows acceptance and a gap for evidence from an older criterion revision', () => {
+        const [preview, errors] = task.brief!.acceptance_criteria;
+        renderView({ task: {
+            ...accepted,
+            brief: { ...task.brief!, acceptance_criteria: [preview, { ...errors, revision: 2 }] },
+            progress: { ...task.progress!, criteria: [...task.progress!.criteria, secondResult] },
+        } });
+        expect(screen.getByRole('button', { name: acceptedLabel })).toBeVisible();
+        const [, row] = criteriaRows();
+        expect(within(row).getByText(gap)).toBeVisible();
+        expect(row).not.toHaveTextContent(secondResult.evidence);
+    });
+
+    it('shows acceptance for a task with no criteria', () => {
+        renderView({ task: { ...accepted, brief: { ...task.brief!, acceptance_criteria: [] }, progress: null } });
+        expect(screen.getByRole('button', { name: acceptedLabel })).toBeVisible();
+        expect(criteriaRows()).toHaveLength(0);
+    });
+
+    it('shows zero completed criteria for reopened work with cleared progress', () => {
+        renderView({ task: { ...accepted, status: 'active', accepted_at: null, is_accepted: false, progress: null } });
+        expect(screen.getByRole('button', { name: emptyCount })).toBeVisible();
+        expect(screen.queryByRole('button', { name: acceptedLabel })).not.toBeInTheDocument();
+        const rows = criteriaRows();
+        expect(rows).toHaveLength(2);
+        for (const row of rows) expect(within(row).getByText(pending)).toBeVisible();
+    });
+
+    it.each<[string, Task]>([
+        ['a stale approval', { ...awaitingMerge, accepted_awaiting_merge: false,
+            merge_approval: { ...approval, state: 'stale', stale_reasons: ['submission_changed'] } }],
+        ['unknown acceptance', { ...task, status: 'closed', accepted_at: null, is_accepted: false, acceptance_unknown: true }],
+        ['approval awaiting merge', awaitingMerge],
+    ])('shows recorded progress for %s', (_state, shown) => {
+        renderView({ task: shown });
+        expect(screen.getByRole('button', { name: partialCount })).toBeVisible();
+        expect(screen.queryByRole('button', { name: acceptedLabel })).not.toBeInTheDocument();
+        const rows = criteriaRows();
+        expect(rows).toHaveLength(2);
+        expect(within(rows[0]).getByText(implemented)).toBeVisible();
+        expect(within(rows[1]).getByText(pending)).toBeVisible();
+        expect(within(rows[1]).queryByText(gap)).not.toBeInTheDocument();
     });
 });
 

@@ -6,9 +6,10 @@ import type { Task, TaskActions, TaskDetail } from '../../types/task';
 import { emptyTaskBrief } from './taskEditorContract';
 import { TaskEditorDrawer } from './TaskEditorDrawer';
 
-const service = vi.hoisted(() => ({ getDetail: vi.fn(), getById: vi.fn(), actions: vi.fn(), command: vi.fn(), writeBrief: vi.fn(), progress: vi.fn(), review: vi.fn(), lookup: vi.fn(), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn().mockResolvedValue([]) }));
+const service = await vi.hoisted(async () => (await import('../../test/taskServiceMock')).createTaskServiceMock());
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../../services/githubService', () => ({ githubService: { getReconciliation: vi.fn().mockResolvedValue({ pull_requests: [] }) } }));
 vi.mock('../../features/identity/identityContext', () => ({ useIdentity: () => ({ identity: { mode: 'trusted_local', principal: null } }) }));
 vi.mock('./TaskTimelinePanel', () => ({ TaskTimelinePanel: () => null }));
 vi.mock('./TaskDiscussion', () => ({ TaskDiscussion: () => null }));
@@ -132,6 +133,49 @@ describe('task drawer start, submit and review', () => {
         expect(within(drawer()).queryByText('No acceptance criteria yet.')).not.toBeInTheDocument();
         expect(within(drawer()).getByRole('textbox', { name: /Reason for the action or review/ })).toHaveValue('Checked the checklist');
         expect(duplicateKeyWarnings()).toEqual([]);
+    });
+});
+
+describe('task drawer work summary', () => {
+    const additionalCriterion = { id: 'errors', revision: 1, text: 'An invalid row names its line.', verification: '' };
+    const submitted: Task = {
+        ...baseTask, status: 'resolved', version: 3,
+        brief: { ...baseTask.brief!, acceptance_criteria: [criterion, additionalCriterion] },
+        progress: { criteria: [{ criterion_id: criterion.id, criterion_revision: 1, state: 'completed', evidence: 'Preview shown.' }],
+            artifacts: [], brief_revision: 1, artifact_revision: 0 },
+    };
+
+    it('shows acceptance in the header and the recorded evidence gap in Work & review', async () => {
+        const { user } = openDrawer({ ...submitted, status: 'closed', version: 4, accepted_at: '2026-11-22T10:00:00Z', is_accepted: true });
+        const view = within(drawer());
+        const header = await view.findByRole('button', { name: 'Work & review · Accepted' });
+        expect(view.queryByRole('button', { name: 'Work & review · 1 of 2 criteria' })).not.toBeInTheDocument();
+        await user.click(header);
+
+        const progress = within(view.getByRole('region', { name: 'Criterion progress' }));
+        const rows = progress.getAllByRole('listitem');
+        expect(rows).toHaveLength(2);
+        expect(within(rows[0]).getByText('Met')).toBeVisible();
+        expect(rows[0]).toHaveTextContent('Preview shown.');
+        expect(within(rows[1]).getByText('Accepted without per-criterion evidence')).toBeVisible();
+        expect(rows[1]).toHaveTextContent(additionalCriterion.text);
+        expect(view.getByRole('button', { name: 'Work & review · Accepted', current: 'page' })).toBeVisible();
+    });
+
+    it('shows the progress count and pending row for approval awaiting merge', async () => {
+        const { user } = openDrawer({ ...submitted, accepted_awaiting_merge: true, merge_approval: {
+            id: 8, task_id: submitted.id, approver_kind: 'person', state: 'pending', stale_reasons: [], close_ready: false,
+            reviewed_task_version: submitted.version, brief_revision: 1, artifact_revision: 0, hold_reason: 'open', created_at: '2026-11-22T10:00:00Z',
+        } });
+        const view = within(drawer());
+        await user.click(await view.findByRole('button', { name: 'Work & review · 1 of 2 criteria' }));
+
+        expect(view.getByText('Accepted, awaiting merge')).toBeVisible();
+        const progress = within(view.getByRole('group', { name: 'Criterion progress' }));
+        expect(progress.getByRole('combobox', { name: criterion.text })).toHaveDisplayValue('Implemented');
+        expect(progress.getByRole('combobox', { name: additionalCriterion.text })).toHaveDisplayValue('Pending');
+        expect(view.getByRole('button', { name: 'Work & review · 1 of 2 criteria', current: 'page' })).toBeVisible();
+        expect(view.queryByRole('button', { name: 'Work & review · Accepted' })).not.toBeInTheDocument();
     });
 });
 

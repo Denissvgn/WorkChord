@@ -847,6 +847,7 @@ export const russianResources = {
                 partBrief: 'Описание',
                 partWork: 'Работа и проверка',
                 partWorkCount: 'Работа и проверка · {{done}} из {{total}} критериев',
+                partWorkAccepted: 'Работа и проверка · Принято',
                 partActivity: 'Активность',
                 parts: 'Части задачи',
                 owner: 'Владелец',
