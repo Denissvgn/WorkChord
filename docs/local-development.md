@@ -147,14 +147,14 @@ workspace. For shared deployments, use the
 
 ### Install the wiki tool
 
-The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.2.0: the
-`agent-wiki-cli` package and its `llm-wiki-engine` dependency, both at 6.2.0.
+The wiki in `docs/llm_wiki/` is maintained with llm-wiki 6.3.0. Install
+`agent-wiki-cli` and its `llm-wiki-engine` dependency at that version.
 Use that version for every command that writes the wiki. An older writer
 rewrites records it does not understand, and a newer reader then refuses the
 wiki and asks for a complete recovery.
 
 ```bash
-.venv/bin/pip install "agent-wiki-cli==6.2.0" "llm-wiki-engine==6.2.0"
+.venv/bin/pip install "agent-wiki-cli==6.3.0" "llm-wiki-engine==6.3.0"
 .venv/bin/llm-wiki --version
 ```
 
@@ -290,7 +290,7 @@ The team policy gives the generated wiki one writer. Only `main` and
   ```
 
   The tool refuses a sync that affects more than 50 source files (it counts new,
-  changed, removed and moved files) and reports the file counts. llm-wiki 6.2.0
+  changed, removed and moved files) and reports the file counts. llm-wiki 6.3.0
   has no option to change this limit.
   Do not add `--force` yourself: show the owner the reported file counts and run
   a forced sync only after the owner approves it, each time.
