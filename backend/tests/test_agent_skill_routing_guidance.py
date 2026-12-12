@@ -379,10 +379,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.7"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.7"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.5"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.5"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.8"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.8"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.6"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.6"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs

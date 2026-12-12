@@ -1,3 +1,4 @@
+import { quotaModelName } from './quotaAdminModel';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -93,7 +94,7 @@ export function AgentQuotaCoveragePanel({ actorId, accounts = [], canEdit = fals
                 {entry.account_id != null && <p>{t('operatingTeams.linkedAccount', { name: accounts.find(account => account.id === entry.account_id)?.name ?? `#${entry.account_id}` })}</p>}
                 {(entry.free_local || entry.local_runs > 0) && <p>{t('operatingTeams.localUsage', { count: entry.local_runs, seconds: entry.local_seconds })}</p>}
                 <ul className="list-disc space-y-0.5 pl-5 text-content-secondary">
-                    {entry.bindings.map(binding => <li key={binding.binding_id}>{binding.catalog_key} · {t(quotaModeKey(binding.mode))}
+                    {entry.bindings.map(binding => <li key={binding.binding_id}><span title={binding.catalog_key}>{quotaModelName(binding, t)}</span> · {t(quotaModeKey(binding.mode))}
                         {binding.reason && ` · ${t(`operatingTeams.quotaReasons.${binding.reason}`, { defaultValue: binding.reason })}`}
                     </li>)}
                 </ul>

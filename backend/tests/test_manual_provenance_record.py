@@ -263,7 +263,7 @@ async def test_recorded_provenance_allows_an_independent_review_of_work_merged_o
             expected.add(("recorder", base.pm.id, "planning-model-maker"))
         assert contributors == expected
         verdict = {"assignment_id": assignment["id"], "expected_task_version": after["version"], "verdict": "pass",
-                   "observed_model": verifier.default_model_binding_key,
+                   "observed_model": f"runtime-{verifier.default_model_binding_key}",
                    "reviewed_candidate_digest": selection["candidate"]["digest"], "evidence": {"pull_request": PR_URL}}
         accepted = await agent("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                                payload=verdict, receipt="accept-recorded-work")

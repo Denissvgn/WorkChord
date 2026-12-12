@@ -151,6 +151,60 @@ async def test_subscription_weight_is_learned_and_capacity_follows_the_worked_ex
     assert over["account_remaining_units"] < 0 and over["available_units"] == 0 and over["available_hours"] == 0
 
 
+async def test_quota_samples_are_scoped_to_the_runtime_at_begin(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    task = scenario.tasks["planned"]
+    account_id = await _subscription_account(factory, [worker])
+    await _measured_run(factory, clock, worker, task, NOW, 2, "30", "36")
+    async with factory() as db:
+        entry = await db.scalar(select(AgentModelCatalogEntry).where(AgentModelCatalogEntry.key == CATALOG_KEY))
+        account = await db.get(SupplierAccount, account_id)
+        service = SupplierCapacityService(db)
+        assert await service.samples(account, entry.id) == [Decimal("3")]
+        entry.configured_model_alias = "new-runtime"
+        entry.revision += 1
+        await db.flush()
+        assert await service.samples(account, entry.id) == []
+        entry.configured_model_alias = "claude-opus-5-5"
+        entry.effort = "low"
+        await db.flush()
+        assert await service.samples(account, entry.id) == []
+        entry.effort = "high"
+        await db.flush()
+        assert await service.samples(account, entry.id) == [Decimal("3")]
+
+
+async def test_catalog_edit_keeps_past_charges_and_resets_learning(delivery_store, clock, operator_key):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    account = await _subscription_account(factory, [worker])
+    for i in range(3):
+        await _measured_run(factory, clock, worker, scenario.tasks["planned"], NOW + 2 * i * H,
+                            2, str(30 + i * 4), str(34 + i * 4))
+    before = (await _read(factory, actor_id=worker))["agents"][0]
+    assert before["weight"]["sample_count"] == 3 and before["weight"]["weight_per_hour"] == Decimal("2")
+    async with _client() as client:
+        headers = {**OPERATOR, "Idempotency-Key": "new-model", "X-Correlation-ID": "change-model",
+                   "X-Agent-Rationale": "Use the new provider alias."}
+        receipt = await client.patch(f"/api/agent/model-catalog/{before['catalog_entry_id']}", headers=headers,
+                                     json={"expected_revision": 1, "configured_model_alias": "new-runtime"})
+        assert receipt.status_code == 200, receipt.text
+        coverage = await client.get("/api/supplier-accounts/coverage", headers=OPERATOR)
+        assert coverage.status_code == 200
+        entry = next(row for row in coverage.json() if row["actor_id"] == worker)["bindings"][0]
+        assert entry["configured_model_alias"] == "new-runtime" and entry["catalog_key"] == CATALOG_KEY
+        old = (await client.get(f"/api/supplier-accounts/{account}/runs", headers=OPERATOR)).json()["items"]
+        assert len(old) == 3 and all(row["configured_model_alias"] == "claude-opus-5-5" for row in old)
+    after = (await _read(factory, actor_id=worker))["agents"][0]
+    assert after["weight"]["sample_count"] == 0 and after["weight"]["weight_per_hour"] is None
+    assert after["account_remaining_units"] == before["account_remaining_units"]
+
+
 async def test_a_person_weight_wins_until_cleared(delivery_store, clock):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)

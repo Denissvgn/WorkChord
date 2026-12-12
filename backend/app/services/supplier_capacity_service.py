@@ -104,15 +104,30 @@ class SupplierCapacityService:
 
     async def samples(self, account: SupplierAccount, catalog_entry_id: int) -> list[Decimal]:
         """The model's last samples, newest first (at most 10)."""
+        entry = await self.db.get(AgentModelCatalogEntry, catalog_entry_id)
+        if entry is None:
+            return []
+        # A catalog key can outlive its runtime. Only learn from comparable
+        # charges. Pre-snapshot charges cannot identify a revised model.
+        identity = SupplierRunCharge.details
+        same_model = (
+            (identity["configured_model_alias"].as_string() == entry.configured_model_alias)
+            & (identity["provider"].as_string() == entry.provider)
+            & (identity["effort"].as_string() == entry.effort)
+        )
+        if entry.revision == 1:
+            same_model = same_model | identity["configured_model_alias"].as_string().is_(None)
         if account.kind == "subscription":
             return [sample for sample in (await self.db.scalars(
-                select(SupplierWeightSample.sample).where(
+                select(SupplierWeightSample.sample)
+                .join(SupplierRunCharge, SupplierRunCharge.id == SupplierWeightSample.run_charge_id)
+                .where(same_model,
                     SupplierWeightSample.account_id == account.id,
                     SupplierWeightSample.catalog_entry_id == catalog_entry_id)
                 .order_by(SupplierWeightSample.id.desc()).limit(SAMPLE_WINDOW))).all()]
         rows = (await self.db.execute(
             select(SupplierRunCharge.booked_total, SupplierRunCharge.run_started_at, SupplierRunCharge.run_ended_at)
-            .where(SupplierRunCharge.account_id == account.id, SupplierRunCharge.catalog_entry_id == catalog_entry_id,
+            .where(same_model, SupplierRunCharge.account_id == account.id, SupplierRunCharge.catalog_entry_id == catalog_entry_id,
                    SupplierRunCharge.state == "settled", SupplierRunCharge.basis.in_(API_SAMPLE_BASES),
                    SupplierRunCharge.run_ended_at.is_not(None))
             .order_by(SupplierRunCharge.id.desc()).limit(SAMPLE_WINDOW * 5))).all()
@@ -305,6 +320,8 @@ class SupplierCapacityService:
             "actor_id": actor.id if actor is not None else None,
             "catalog_entry_id": entry.id if entry is not None else None,
             "catalog_key": entry.key if entry is not None else None,
+            "configured_model_alias": entry.configured_model_alias if entry is not None else None,
+            "effort": entry.effort if entry is not None else None,
         }
         if account is not None:
             base.update(account_id=account.id, account_key=account.key, account_kind=account.kind,

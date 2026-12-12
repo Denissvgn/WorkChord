@@ -131,6 +131,8 @@ class QuotaBasis:
     catalog_entry_id: int
     catalog_key: str
     weight: Decimal | None
+    configured_model_alias: str | None = None
+    effort: str | None = None
 
 
 @dataclass
@@ -194,7 +196,7 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
             if weight is None or weight <= 0:
                 continue
             bases[profile_id] = QuotaBasis(profile_id, actor.id, actor.supplier_account_id, entry.id, entry.key,
-                                           weight)
+                                           weight, entry.configured_model_alias, entry.effort)
             break
     return bases
 
@@ -353,7 +355,8 @@ class QuotaPlanner:
             if binding.revision != row.planned_binding_revision:
                 continue
             weight = weights.get((source.account_id, entry.id))
-            result[row.id] = QuotaBasis(profile, actor.actor.id, source.account_id, entry.id, entry.key, weight)
+            result[row.id] = QuotaBasis(profile, actor.actor.id, source.account_id, entry.id, entry.key, weight,
+                                        entry.configured_model_alias, entry.effort)
         return result
 
     @staticmethod
@@ -471,6 +474,7 @@ class QuotaPlanner:
                 "account_id": account.id, "account_key": account.key, "account_name": account.name,
                 "account_kind": account.kind, "quota_unit": account.quota_unit,
                 "currency": account.currency, "catalog_entry_id": entry_id, "catalog_key": basis.catalog_key,
+                "configured_model_alias": basis.configured_model_alias, "effort": basis.effort,
                 "team_member_ids": sorted(member.id for member in rows),
                 "status": "available", "reason": None,
                 "target_percent": _amount(share), "target_source": "iteration" if target is not None else "default",
@@ -692,6 +696,7 @@ class QuotaPlanner:
                     cumulative += units
                     if cumulative > current.capacity + EPSILON:
                         at_risk.append({"task_id": row.id, "title": row.title, "catalog_key": basis.catalog_key,
+                                        "configured_model_alias": basis.configured_model_alias, "effort": basis.effort,
                                         "start_date": row.start_date.isoformat(),
                                         "planned_units": _number(units) if money else None})
                 if not at_risk:

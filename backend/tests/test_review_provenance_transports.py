@@ -93,10 +93,10 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
             assert (await audit.get(AgentTaskAssignment, original["id"])).state == "queued"
             assert not await audit.scalar(select(AgentRun.id).where(AgentRun.task_id == task.id))
         claim = await call(*begin, worker_key, payload={"assignment_id": original["id"], "queue_revision": decision["queue_revision"],
-            "model": member.default_model_binding_key}, receipt="first-begin")
+            "model": f"runtime-{member.default_model_binding_key}"}, receipt="first-begin")
         if sealed:
             claim = await call("agent_renew_my_work", "/api/agent/me/work/renew", worker_key,
-                payload={**fence(claim), "interruption_checkpoint": {"output_state": "no_output", "observed_model": member.default_model_binding_key}},
+                payload={**fence(claim), "interruption_checkpoint": {"output_state": "no_output", "observed_model": f"runtime-{member.default_model_binding_key}"}},
                 receipt="sealed-renew")
         else:
             async with db_session_factory() as clock:
@@ -121,9 +121,9 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
                 assert reconstructed == terminal and source_ids == sources
         decision = await call(*work, worker_key)
         next_run = await call(*begin, worker_key, payload={"assignment_id": recovery["assignment"]["id"],
-            "queue_revision": decision["queue_revision"], "model": member.default_model_binding_key}, receipt="next-begin")
+            "queue_revision": decision["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"}, receipt="next-begin")
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key, payload={
-            **fence(next_run), "observed_model": member.default_model_binding_key, "summary": "Ready for review",
+            **fence(next_run), "observed_model": f"runtime-{member.default_model_binding_key}", "summary": "Ready for review",
             "evidence": {"tests": "passed"}, "commit_url": url+"commit/"+head_sha, "pr_url": url+"pull/1",
             "commit_urls": [url+"commit/"+first_sha, url+"commit/"+head_sha]}, receipt="submit-candidate")
         request = {"task_id": task.id, "actor_id": reviewer.id, "expected_task_version": submitted["task"]["version"], "purpose": "verification"}
@@ -140,20 +140,20 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
         assignment = await call(*assign, pm_key, payload=request, receipt="assign-review")
         candidate = assignment["review_selection"]["candidate"]
         verdict = {"assignment_id": assignment["id"], "expected_task_version": submitted["task"]["version"],
-                   "observed_model": verifier.default_model_binding_key, "reviewed_candidate_digest": candidate["digest"],
+                   "observed_model": f"runtime-{verifier.default_model_binding_key}", "reviewed_candidate_digest": candidate["digest"],
                    "evidence": {"tests": "passed", "criteria": "The original prose review remains valid"}, "verdict": "pass"}
         pulls["head"]["sha"] = first_sha
         await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                    payload=verdict, receipt="stale-head", error="verification_candidate_stale")
         if outcome == "sealed_rework":
             reject = {"assignment_id": assignment["id"], "expected_task_version": submitted["task"]["version"],
-                      "observed_model": verifier.default_model_binding_key, "evidence": {"defect": "changed PR head"},
+                      "observed_model": f"runtime-{verifier.default_model_binding_key}", "evidence": {"defect": "changed PR head"},
                       "verdict": "reject", "reason": "Rebuild the changed candidate", "rework_actor_id": worker.id}
             await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                 payload={**reject, "reviewed_candidate_digest": "0" * 64}, receipt="wrong-review-candidate",
                 error="verification_candidate_stale")
             await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
-                payload={**reject, "observed_model": member.default_model_binding_key}, receipt="wrong-reviewer-model",
+                payload={**reject, "observed_model": f"runtime-{member.default_model_binding_key}"}, receipt="wrong-reviewer-model",
                 error="verification_publisher_unverifiable")
             result = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                 payload=reject, receipt="return-changed-head")
@@ -237,7 +237,7 @@ async def test_open_pr_rework_follows_effective_policy(db_session, db_session_fa
             queue = await call(*work, worker_key)
             assert queue["state"] == "start_assigned"
             next_id = queue["next"]["assignment"]["id"]
-            start = {"assignment_id": next_id, "queue_revision": queue["queue_revision"], "model": worker_model}
+            start = {"assignment_id": next_id, "queue_revision": queue["queue_revision"], "model": f"runtime-{worker_model}"}
             if attempt > 1:
                 await call(*begin, worker_key, payload={**start, "queue_revision": queue["queue_revision"] - 1},
                            receipt=f"stale-queue-{attempt}", error="Queue revision conflict")
@@ -247,7 +247,7 @@ async def test_open_pr_rework_follows_effective_policy(db_session, db_session_fa
             run_ids.append(begun["run"]["id"])
             provider_head = format(attempt, "x") * 40
             commit_url = f"{repository}/commit/{provider_head}"
-            submission = {"observed_model": worker_model, "summary": f"Candidate {attempt}", "evidence": {"check": attempt},
+            submission = {"observed_model": f"runtime-{worker_model}", "summary": f"Candidate {attempt}", "evidence": {"check": attempt},
                           "commit_url": commit_url, "pr_url": pr_url, "commit_urls": [commit_url], "artifact_links": [pr_url],
                           "criterion_progress": [{"criterion_id": "behavior", "criterion_revision": 1,
                                                   "state": "completed", "evidence": f"Candidate evidence {attempt}"}]}
@@ -275,7 +275,7 @@ async def test_open_pr_rework_follows_effective_policy(db_session, db_session_fa
             assert "typed-rework-recovery" in capabilities["features"]
             assert capabilities["model_aware_routing"]["effective_mode"] == expected_mode
             request = {"assignment_id": review["id"], "verdict": "reject", "reason": "Clarify the behavior",
-                       "expected_task_version": submitted["task"]["version"], "observed_model": reviewer_model,
+                       "expected_task_version": submitted["task"]["version"], "observed_model": f"runtime-{reviewer_model}",
                        "reviewed_candidate_digest": candidate["digest"], "rework_actor_id": worker.id,
                        "evidence": {"criterion_id": "behavior", "criterion_revision": 1, "finding": f"Defect {attempt}"}}
             if mode == "off" and attempt == 1:
@@ -289,7 +289,7 @@ async def test_open_pr_rework_follows_effective_policy(db_session, db_session_fa
             if attempt == 2:
                 provider_head = "1" * 40
                 await call(*verdict, reviewer_key, payload={"assignment_id": review["id"], "verdict": "pass",
-                           "expected_task_version": submitted["task"]["version"], "observed_model": reviewer_model,
+                           "expected_task_version": submitted["task"]["version"], "observed_model": f"runtime-{reviewer_model}",
                            "reviewed_candidate_digest": candidate["digest"], "evidence": {"check": "Inspected candidate"}},
                            receipt="provider-head-drift", error="verification_candidate_stale")
                 provider_head = format(attempt, "x") * 40
@@ -402,7 +402,7 @@ async def test_compatibility_review_uses_receipted_worker_and_evidence(
             queue = await call(*work, worker_key)
             assert queue["state"] == "start_assigned"
             begun = await call(*begin, worker_key, payload={"assignment_id": queue["next"]["assignment"]["id"],
-                "queue_revision": queue["queue_revision"], "model": member.default_model_binding_key}, receipt=f"begin-compatibility-{attempt}")
+                "queue_revision": queue["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"}, receipt=f"begin-compatibility-{attempt}")
             run_ids.append(begun["run"]["id"])
             commit = f"https://github.com/example/result/commit/{str(attempt) * 40}"
             pr = "https://github.com/example/result/pull/1"

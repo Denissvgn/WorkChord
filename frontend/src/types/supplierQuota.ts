@@ -1,4 +1,4 @@
-import type { QuotaDecimal } from './quota';
+import type { QuotaDecimal, QuotaModelIdentity } from './quota';
 
 export type SupplierAccountKind = 'subscription' | 'api';
 export type SupplierWindowSource = 'measured' | 'person' | 'estimated' | 'window_reset';
@@ -159,6 +159,8 @@ export interface SupplierCapacity {
     quota_unit?: 'percent' | 'cost' | null;
     currency?: string | null;
     catalog_key?: string | null;
+    configured_model_alias?: string | null;
+    effort?: import('./agent').ModelEffort | null;
     available_units?: QuotaDecimal | null;
     weight?: SupplierCapacityWeight | null;
     available_hours?: QuotaDecimal | null;
@@ -188,11 +190,10 @@ export interface AgentQuotaCoverage extends AgentQuotaSource {
     mode: AgentQuotaMode | null;
     local_runs: number;
     local_seconds: number;
-    bindings: {
+    bindings: Array<QuotaModelIdentity & {
         binding_id: number;
-        catalog_key: string;
         local_first: boolean;
         mode: AgentQuotaMode | null;
         reason: string | null;
-    }[];
+    }>;
 }

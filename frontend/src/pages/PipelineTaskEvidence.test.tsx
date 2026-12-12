@@ -214,6 +214,28 @@ describe('Pipeline task bounded run evidence', () => {
         expectSensitiveValuesWithheld();
     });
 
+    it('distinguishes a historical catalog key from a runtime alias', async () => {
+        agentServiceMock.getRunDetail.mockResolvedValue({
+            ...runFixture('succeeded'), model_match_basis: 'catalog_key',
+        });
+        await openRunConsole();
+        expect(await screen.findByText(i18n.t('agentPipeline.modelTrustStates.legacyKey'))).toBeVisible();
+        expectSensitiveValuesWithheld();
+    });
+
+    it('shows the captured alias and flags a different final report without exposing it', async () => {
+        agentServiceMock.getRunDetail.mockResolvedValue({
+            ...runFixture('failed'), execution_provenance: {
+                source: 'authenticated_work_begin', configured_model_alias: 'configured-current',
+                terminal_model: { reported_model: sensitive.resolvedModel },
+            },
+        });
+        await openRunConsole();
+        expect(await screen.findByText('configured-current')).toBeVisible();
+        expect(screen.getAllByText(i18n.t('agentPipeline.modelTrustStates.mismatch')).length).toBeGreaterThan(0);
+        expectSensitiveValuesWithheld();
+    });
+
     it('maps unsupported status and trust values to closed fallback labels', async () => {
         const statusSentinel = 'secret-unsupported-run-status';
         const trustSentinel = 'secret-unsupported-trust-state';

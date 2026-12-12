@@ -1,5 +1,7 @@
+import type { TFunction } from 'i18next';
+import type { QuotaDecimal, QuotaModelIdentity } from '../../types/quota';
+import { catalogModelName } from './directoryModel';
 import type { QueryClient } from '@tanstack/react-query';
-import type { QuotaDecimal } from '../../types/quota';
 import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
 
 /** How often the account list is read again while the page is visible. */
@@ -96,4 +98,12 @@ export const ageParts = (seconds: number): AgeParts => {
     if (seconds < 3600) return { unit: 'minutes', count: Math.max(0, Math.floor(seconds / 60)) };
     if (seconds < 86400) return { unit: 'hours', count: Math.floor(seconds / 3600) };
     return { unit: 'days', count: Math.floor(seconds / 86400) };
+};
+
+/** Older servers supply only the storage key. Keep it as a fallback and a link target. */
+export const quotaModelName = (model: QuotaModelIdentity, t: TFunction) => {
+    const alias = model.configured_model_alias;
+    if (!alias) return model.catalog_key;
+    return catalogModelName({ configured_model_alias: alias, effort: model.effort ?? 'unknown' },
+        effort => t(`modelAdministration.effort_${effort}`));
 };

@@ -453,7 +453,7 @@ async def test_review_of_commit_in_submission_artifacts(
         queue = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
         begun = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key,
                            payload={"assignment_id": queue["next"]["assignment"]["id"], "queue_revision": queue["queue_revision"],
-                                    "model": member.default_model_binding_key}, receipt="begin-export")
+                                    "model": f"runtime-{member.default_model_binding_key}"}, receipt="begin-export")
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key,
                                payload={**fence(begun), "summary": "Export ready", "evidence": {"inspection": "Verified output"},
                                         "pr_url": pr, "artifact_links": [commit]}, receipt="submit-export")

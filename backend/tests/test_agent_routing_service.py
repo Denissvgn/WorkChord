@@ -1318,11 +1318,18 @@ async def test_model_aware_assignment_and_begin_enforce_observed_model(
                 queue_revision=worker.queue_revision,
                 model_binding_id=binding.id,
                 model_binding_revision=binding.revision,
-                resolved_model_id="wrong-model",
+                resolved_model_id=catalog.key,
             ),
             idempotency_key="begin-wrong-model",
         )
     assert mismatch.value.code == "resolved_model_mismatch"
+    await reload_session_fixture(db_session)
+    with pytest.raises(AgentRoutingConflictError) as unrelated:
+        await work.begin(worker, ModelAwareAgentWorkBegin(
+            assignment_id=assignment.id, queue_revision=worker.queue_revision,
+            model_binding_id=binding.id, model_binding_revision=binding.revision,
+            resolved_model_id="wrong-model"), idempotency_key="begin-unrelated-model")
+    assert unrelated.value.code == "resolved_model_mismatch"
     await reload_session_fixture(db_session)
 
     begun = await work.begin(
@@ -1332,14 +1339,14 @@ async def test_model_aware_assignment_and_begin_enforce_observed_model(
             queue_revision=worker.queue_revision,
             model_binding_id=binding.id,
             model_binding_revision=binding.revision,
-            resolved_model_id=catalog.key,
+            resolved_model_id=catalog.configured_model_alias,
         ),
         idempotency_key="begin-matched-model",
     )
     assert begun.run.configured_model_alias == catalog.configured_model_alias
-    assert begun.run.resolved_model_id == catalog.key
+    assert begun.run.resolved_model_id == catalog.configured_model_alias
     assert begun.run.model_trust_state == "matched"
-    assert begun.run.model_match_basis == "catalog_key"
+    assert begun.run.model_match_basis == "configured_alias"
     assert begun.assignment.model_binding_status == "current"
 
     rollback_replay = await AgentWorkService(

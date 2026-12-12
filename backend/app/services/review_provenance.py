@@ -14,6 +14,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import contains_eager, selectinload
 
+from app.services.model_identity import matches_runtime_model
 from app.authority import internal_authority
 from app.models.agent import (
     AgentActor, AgentIdempotencyRecord, AgentModelBinding, AgentModelCatalogEntry, AgentRun, AgentRunEvent,
@@ -134,7 +135,7 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
             or event.get("verdict") != "reject" or event.get("assignment_id") != review.id
             or event.get("rework_assignment_id") != assignment.id or event.get("task_version") != assignment.task_version
             or event.get("review_selection") != selection or event.get("routing_lineage_digest") != digest(lineage)
-            or event.get("observed_model") not in (reviewer.get("catalog_key"), reviewer.get("configured_model_alias"))
+            or not matches_runtime_model(event.get("observed_model"), reviewer.get("configured_model_alias"))
             or event.get("reviewed_candidate_digest") not in (None, candidate.get("digest"))):
         return None
     return receipt.id, stored_review, event_id
@@ -588,7 +589,7 @@ async def actor_provenance(db, actor, *, observed_model=None, binding_id=None, l
         query = query.where(AgentModelBinding.is_default.is_(True))
     matches = []
     for binding, catalog in await db.execute(query):
-        if observed_model is None or observed_model in {catalog.key, catalog.configured_model_alias}:
+        if observed_model is None or matches_runtime_model(observed_model, catalog.configured_model_alias):
             matches.append((binding, catalog))
     receipt = {"actor_id": actor.id, "profile_id": actor.profile_id,
                "profile_revision": AgentRoutingService._profile_revision(profile),
@@ -638,10 +639,10 @@ async def no_output_corroborated(db, run, reported_evidence=None):
 
 
 async def record_terminal_observation(db, actor, run, observed_model, *, submitting, output_state=None,
-                                      commit_urls=(), evidence=None, checkpoint=False):
+                                      commit_urls=(), evidence=None, checkpoint=False, require_publisher=True):
     """Preserve a second contributing model on an interrupted or switched execution."""
     initial = run.execution_provenance or {}
-    expected = {initial.get("catalog_key"), initial.get("configured_model_alias")}
+    expected = initial.get("configured_model_alias")
     if not observed_model:
         _conflict("execution_publisher_unverifiable", "Provide the observed model on this terminal command.",
                   missing=[{"run_id": run.id, "facts": ["observed_model"]}])
@@ -651,7 +652,7 @@ async def record_terminal_observation(db, actor, run, observed_model, *, submitt
                                     binding_id=initial.get("binding_id") if submitting else None, lock=True)
     publisher = current["publisher_key"]
     identity_fields = ("profile_id", "binding_id", "binding_revision", "catalog_id", "catalog_revision", "publisher_key")
-    if submitting and (observed_model not in expected or not publisher
+    if submitting and (not matches_runtime_model(observed_model, expected) or (require_publisher and not publisher)
                        or any(current[key] != initial.get(key) for key in identity_fields)):
         _conflict("execution_publisher_unverifiable", "The model binding changed during execution. Report the interruption and retained work.")
     field = "interruption_checkpoint" if checkpoint else "terminal_model"
@@ -1266,7 +1267,7 @@ async def verify_verdict(db, task, assignments, assignment, actor, data, observe
         and data.reviewed_candidate_digest != (current["candidate"] or {}).get("digest")
     )):
         _conflict("verification_candidate_stale", "Refresh the review assignment and review its exact candidate.")
-    if data.observed_model not in {current["reviewer"]["catalog_key"], current["reviewer"]["configured_model_alias"]}:
+    if not matches_runtime_model(data.observed_model, current["reviewer"]["configured_model_alias"]):
         _conflict("verification_publisher_unverifiable", "The authenticated reviewer's observed model must match its selected binding.")
     if data.verdict == "pass" and current["candidate"]["commit_url"]:
         if not observed_candidate or observed_candidate[0] != current["candidate"]["digest"]:

@@ -80,6 +80,13 @@ other secret in evidence, reasons, or rationale.
 
 ## Review One Assignment At A Time
 
+Check the selected runtime alias and binding revision against the actual
+review runtime. Report that alias in `observed_model`, including any effort
+suffix. A catalog key can outlive a model version. Never use the key as a
+substitute for a runtime observation. Stop and report a mismatch or missing
+required evidence before the verdict. Distinguish a worker self-report from
+independent verification when assessing historical evidence.
+
 1. Read My Work → To review. Take its first item; never pick a task from
    Tasks, a notification, or a label.
 2. Read the task's complete context with the review assignment ID. Confirm the
