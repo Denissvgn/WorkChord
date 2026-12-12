@@ -11,6 +11,7 @@ from app.models.agent import AgentActor, AgentTaskAssignment
 from app.models.iteration import Iteration
 from app.models.operating_teams import OperatingTeam, OperatingTeamEvent, OperatingTeamMember
 from app.models.project import Initiative, Project
+from app.models.system_settings import SystemSetting
 from app.models.task import Task
 from app.models.team_member import TeamMember, TeamMemberProfile, TeamMemberProfileSkill
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS, CollectionLimitExceededError
@@ -22,6 +23,7 @@ from app.utils.not_found import NotFoundError
 
 Member = OperatingTeamMember
 Profile = TeamMemberProfile
+TEAM_POLICY_KEY = "workspace.operating_teams_required"
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ async def teams_required(db) -> bool:
     """Serialized setup or a usable roster enforces membership permanently."""
     with internal_authority(db):
         return bool(await db.scalar(select(or_(
+            select(SystemSetting.id).where(SystemSetting.key == TEAM_POLICY_KEY).exists(),
             select(OperatingTeamEvent.id).where(OperatingTeamEvent.usable).exists(),
             select(Member.id).exists(),
         ))))
@@ -46,10 +49,11 @@ async def teams_required(db) -> bool:
 
 async def initialize_team_policy(db):
     """Protect upgraded workspaces too. Never infer membership from existing work."""
-    if not await teams_required(db):
-        db.add(OperatingTeamEvent(team_id=None, version=1, principal_id=None, actor_id=None,
-                                  correlation_id="workspace-initialization", usable=True,
-                                  snapshot={"required": True}, reason="Require explicit team and quota mappings"))
+    # Serialized repairs own settings. The team audit history must survive a
+    # database copy byte-for-byte, including when it was previously empty.
+    if not await db.scalar(select(SystemSetting.id).where(SystemSetting.key == TEAM_POLICY_KEY)):
+        db.add(SystemSetting(key=TEAM_POLICY_KEY, category="workspace", value_json=True, is_secret=False))
+        await db.flush()
 
 
 def _ref(member) -> ActorRef:

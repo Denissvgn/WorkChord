@@ -138,11 +138,15 @@ async def test_scope_and_imports(delivery_store):
 
 
 async def test_new_workspace_requires_registration_and_teams(db_session):
+    from app.models.system_settings import SystemSetting
+    from app.services.operating_teams import TEAM_POLICY_KEY
+
     db = db_session
     await initialize_team_policy(db)
     await db.commit()
     await initialize_team_policy(db)
-    assert await db.scalar(select(func.count()).select_from(OperatingTeamEvent)) == 1
+    assert await db.scalar(select(func.count()).select_from(OperatingTeamEvent)) == 0
+    assert (await db.scalars(select(SystemSetting.value_json).where(SystemSetting.key == TEAM_POLICY_KEY))).all() == [True]
     assert await teams_required(db)
     with pytest.raises(ValueError):
         await ProjectService(db).create_initiative(InitiativeCreate(name="Missing team"))
