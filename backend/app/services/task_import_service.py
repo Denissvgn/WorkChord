@@ -214,6 +214,8 @@ class TaskImportService:
                 ambiguous_names,
                 line_label=f"Task '{parsed.title}'",
             )
+            from app.services.operating_teams import require_assignee
+            await require_assignee(self.db, iteration_project_id, assignee_id)
             task = self._task_from_parsed_import(
                 iteration_id,
                 parsed,
@@ -331,6 +333,8 @@ class TaskImportService:
                 ambiguous_names,
                 line_label=f"Task '{parsed.title}'",
             )
+            from app.services.operating_teams import require_assignee
+            await require_assignee(self.db, iteration_project_id, assignee_id)
             task = self._task_from_parsed_import(
                 iteration_id,
                 parsed,

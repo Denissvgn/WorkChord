@@ -7,6 +7,8 @@ import { adminAccess, keylessReader } from '../../test/adminAccessMock';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
+import type { TeamMemberProfile } from '../../types/team';
+import type { AgentActorRosterItem } from '../../types/agent';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 import type {
     AgentModelCatalogEntry, AgentTeamApplyResponse, AgentTeamConnectRequest, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamPlan, AgentTeamStatus,
@@ -18,7 +20,7 @@ import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/maste
 import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
 vi.mock('../../services/agentService', () => ({ agentService: {
-    getAgentTeamStatus: vi.fn(), getAgentTeamSetupTargets: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
+    getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamSetupTargets: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
     planAgentTeamConnection: vi.fn(), applyAgentTeamConnection: vi.fn(),
 } }));
@@ -138,6 +140,30 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Connect agent steps', () => {
+    it('binds the reviewed registered actor and only its existing models', async () => {
+        service.getAgentTeamStartingPoints.mockResolvedValue({ template: current, current, existing_actors_only: true });
+        service.getActorRoster.mockResolvedValue([{ id: 501, enabled: true, role: 'worker', name: 'registered-worker',
+            display_name: 'Registered worker', profile_id: 17,
+            eligible_model_bindings: [{ selectable: true, model_catalog_key: 'catalog-model' }] } as AgentActorRosterItem]);
+        teams.getProfiles.mockResolvedValue([{ id: 17, seed_key: 'registered-profile', display_name: 'Engineer',
+            automation_enabled: true, profile_kind: 'agent', assignment_modes: ['execution'] } as TeamMemberProfile]);
+        service.planAgentTeamConnection.mockImplementationOnce(async (request: AgentTeamConnectRequest) => {
+            const plan = planForConnection(request);
+            Object.assign(plan.actions[0], { operation: 'adopt_member', target_actor_id: 501,
+                preconditions: { registered_actor_id: 501 } });
+            return plan;
+        });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.selectOptions(await screen.findByRole('combobox', { name: 'Registered agent' }), '501');
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByRole('button', { name: 'Continue to connect' })).toBeVisible();
+        expect(service.planAgentTeamConnection.mock.calls[0][0]).toMatchObject({ existing_actor_id: 501,
+            member: { actor_name: 'registered-worker', profile_key: 'registered-profile', model_binding_keys: ['catalog-model'] } });
+    });
+
     it('names the team and its scope at entry, apart from where Connect was opened, and again before the final confirmation', async () => {
         const view = renderWithProviders(<ConnectAgentSteps origin={{ project: 'Interface review', iteration: 'Sprint 4' }} />);
         const header = await screen.findByRole('region', { name: 'Team this change applies to' });

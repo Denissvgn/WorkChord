@@ -4,6 +4,11 @@ import { createTestQueryClient, renderWithProviders } from '../../test/renderWit
 import type { TeamMember } from '../../types/team';
 import { ImportTeamModal } from './ImportTeamModal';
 
+const roster = vi.hoisted(() => vi.fn());
+vi.mock('../../services/operatingTeamService', async importOriginal => {
+    const original = await importOriginal<typeof import('../../services/operatingTeamService')>();
+    return { ...original, operatingTeamService: { ...original.operatingTeamService, roster } };
+});
 const planningMock = vi.hoisted(() => ({ readInitial: vi.fn() }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 
@@ -60,6 +65,10 @@ class ControlledFileReader {
 describe('ImportTeamModal', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        roster.mockResolvedValue({ items: [
+            { id: 21, profile_id: 21, display_name: 'Ada Lovelace', kind: 'person', available: true },
+            { id: 22, profile_id: 22, display_name: 'Ada Lovelace', kind: 'person', available: true },
+        ], roster_complete: true, required: true });
         planningMock.readInitial.mockResolvedValue({ resource: { id: 9 }, resource_id: 9, expected_revisions: { 9: 4, 10: 8 }, complete: true });
         ControlledFileReader.instances = [];
         teamServiceMock.importFromText.mockResolvedValue({
@@ -135,10 +144,14 @@ describe('ImportTeamModal', () => {
         });
 
         await user.click(screen.getByRole('button', { name: 'Review import' }));
+        expect(screen.getByRole('alert')).toHaveTextContent('Choose an existing actor for every row');
+        expect(planningMock.readInitial).not.toHaveBeenCalled();
+        await user.selectOptions(await screen.findByRole('combobox', { name: /Row 1/ }), 'person:22');
+        await user.click(screen.getByRole('button', { name: 'Review import' }));
         await waitFor(() => expect(screen.getByRole('button', { name: 'Import' })).toBeEnabled());
         await user.click(screen.getByRole('button', { name: 'Import' }));
         await waitFor(() => {
-            expect(teamServiceMock.importFromText).toHaveBeenCalledWith(9, validText, { 9: 4, 10: 8 });
+            expect(teamServiceMock.importFromText).toHaveBeenCalledWith(9, validText, { 9: 4, 10: 8 }, [22], [null]);
             expect(onStateChange).toHaveBeenLastCalledWith({ dirty: true, pending: true });
         });
 

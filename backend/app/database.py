@@ -49,7 +49,7 @@ async def request_command_mode(request: Request) -> str:
         return "preview"
     if "/team-capacity-transfers" in request.url.path and request.url.path.endswith("/preview"):
         return "preview"
-    if request.method == "POST" and request.url.path.endswith(("/bulk-operations", "/import-legacy")):
+    if request.method == "POST" and request.url.path.endswith(("/bulk-operations", "/import-legacy", "/operating-teams/transition")):
         from pydantic import TypeAdapter, ValidationError
         payload = await request.json()
         if isinstance(payload, dict):

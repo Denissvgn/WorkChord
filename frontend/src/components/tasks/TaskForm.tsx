@@ -1,3 +1,6 @@
+import { StaffingRosterStatus } from '../capacity/StaffingRoster';
+import { useStaffingRoster } from '../capacity/useStaffingRoster';
+import { actorRefKey, type DirectoryActor } from '../../services/operatingTeamService';
 import { TaskCreateSections } from './TaskCreateSections';
 import { AssigneePicker } from './AssigneePicker';
 import type { TeamMemberProfile } from '../../types/team';
@@ -135,6 +138,7 @@ export const TaskForm = ({
     const draftScope = identity?.identity?.principal?.id ?? (identity?.identity?.mode === 'trusted_local' ? 'local' : null);
     const draftKey = draftScope === null ? null : `workchord-draft:${draftScope}:${mode}:${iterationId}:${parentProjectId ?? initialData?.project_id ?? "none"}:${initialData?.id ?? `new-${parentId ?? 'root'}`}`;
     const queryClient = useQueryClient();
+    const [outsideActor, setOutsideActor] = useState<DirectoryActor>();
     const [outsideProfile, setOutsideProfile] = useState<TeamMemberProfile | null>(null);
     const [addingCapacity, setAddingCapacity] = useState(false);
     const [capacityAdded, setCapacityAdded] = useState(false);
@@ -216,7 +220,7 @@ export const TaskForm = ({
     };
 
     // Fetch team for assignee dropdown
-    const { data: teamMembers, error: teamError, refetch: refetchTeam } = useQuery({
+    const { data: allTeamMembers, error: teamError, refetch: refetchTeam } = useQuery({
         queryKey: ['team', iterationId],
         queryFn: () => teamService.getByIteration(iterationId!),
         enabled: iterationId !== null,
@@ -237,6 +241,12 @@ export const TaskForm = ({
     const scopedProjectId = iteration?.project_id ?? null;
     const scopedProject = iteration?.project ?? null;
     const effectiveProjectId = scopedProjectId ?? formData.project_id ?? null;
+
+    const scopedStaffing = effectiveProjectId !== null && iterationId !== null;
+    const staffingRoster = useStaffingRoster(effectiveProjectId, scopedStaffing);
+    const restrictStaffing = scopedStaffing && (staffingRoster.project.data?.effective_team_id != null || staffingRoster.directory.data?.required);
+    const rosterProfiles = new Set(staffingRoster.actors.map(actor => actor.profile_id));
+    const teamMembers = restrictStaffing ? allTeamMembers?.filter(member => rosterProfiles.has(member.profile_id ?? null)) : allTeamMembers;
 
     const selectedProjectId = effectiveProjectId;
     const owners = useQuery({
@@ -519,9 +529,15 @@ export const TaskForm = ({
     };
 
     const handleProjectChange = (projectId: number | null) => {
+        if (projectId !== formData.project_id) {
+            setOutsideProfile(null);
+            setOutsideActor(undefined);
+            setCapacityAdded(false);
+        }
         setFormData(prev => ({
             ...prev,
             project_id: projectId,
+            assignee_id: projectId === prev.project_id ? prev.assignee_id : null,
             milestone_id: projectId === prev.project_id ? prev.milestone_id : null,
         }));
     };
@@ -538,8 +554,13 @@ export const TaskForm = ({
             milestone_id: effectiveMilestoneId,
         };
         if (iterationId === null && effectiveProjectId === null) { setMoreOpen(true); setError(t('domain.projectRequired')); return; }
+        const changingAssignee = !currentTask || (currentTask.assignee?.id ?? null) !== values.assignee_id || currentTask.project_id !== effectiveProjectId;
+        if (scopedStaffing && (outsideProfile != null || (values.assignee_id != null && changingAssignee)) && !staffingRoster.ready) {
+            setError(t('operatingTeams.rosterRequired'));
+            return;
+        }
         const assigneeIds = teamMembers
-            ? new Set(teamMembers.map(member => member.id))
+            ? new Set([...teamMembers.map(member => member.id), ...(!changingAssignee && values.assignee_id != null ? [values.assignee_id] : [])])
             : undefined;
         const validationIssue = validateTaskEditor(values, assigneeIds)[0];
         if (validationIssue) {
@@ -549,6 +570,10 @@ export const TaskForm = ({
         }
 
         if (outsideProfile && iterationId !== null && mode === 'direct') {
+            if (restrictStaffing && (!outsideActor || !staffingRoster.actors.some(actor => actorRefKey(actor) === actorRefKey(outsideActor)))) {
+                setError(t('operatingTeams.rosterRequired'));
+                return;
+            }
             setAddingCapacity(true);
             onPendingChange?.(true);
             try {
@@ -559,6 +584,7 @@ export const TaskForm = ({
                     const context = await planningInputService.readInitial('member', iterationId, true, { profile_id: outsideProfile.id });
                     member = await teamService.create(iterationId, {
                         profile_id: outsideProfile.id, name: outsideProfile.display_name,
+                        ...(outsideActor?.kind === 'agent' ? { agent_id: outsideActor.id } : {}),
                         position: outsideProfile.headline?.trim() || t(outsideProfile.profile_kind === 'agent' ? 'assigneePicker.agentRole' : 'assigneePicker.personRole'), email: outsideProfile.email ?? undefined,
                         availability_percent: 100, professionalism_coefficient: 1,
                         operational_utilization: outsideProfile.profile_kind === 'agent' ? 0 : 20,
@@ -680,12 +706,17 @@ export const TaskForm = ({
                 />
     );
     const assigneeField = (
+            <div className="space-y-2">
                 <AssigneePicker id={`${formId}-assignee`} members={teamMembers ?? []} value={formData.assignee_id ?? null}
-                    profile={outsideProfile} disabled={Boolean(currentTask?.is_composite) || iterationId === null}
-                    allowAdd={mode === 'direct'} onChange={(assigneeId, profile) => {
-                        setOutsideProfile(profile); setCapacityAdded(false);
+                    profile={outsideProfile} selectedActor={outsideActor && actorRefKey(outsideActor)}
+                    rosterActors={restrictStaffing ? staffingRoster.actors : undefined}
+                    disabled={Boolean(currentTask?.is_composite) || iterationId === null || !iteration || (scopedStaffing && !staffingRoster.ready)}
+                    allowAdd={mode === 'direct'} onChange={(assigneeId, profile, actor) => {
+                        setOutsideProfile(profile); setOutsideActor(actor); setCapacityAdded(false);
                         setFormData(values => ({ ...values, assignee_id: assigneeId }));
                     }} />
+                {scopedStaffing && <StaffingRosterStatus roster={staffingRoster} />}
+            </div>
     );
     const projectField = (
             <div>

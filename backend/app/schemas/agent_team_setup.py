@@ -932,6 +932,7 @@ class AgentTeamArchiveCleanup(AgentTeamSetupModel):
 
 
 class AgentTeamStartingPoints(AgentTeamSetupModel):
+    existing_actors_only: bool = False
     # Templates can describe missing server catalog entries. Stored manifests can
     # contain an older role contract. Validate either through the setup workflow.
     current: dict[str, Any] | None
@@ -973,6 +974,7 @@ class AgentTeamConnectPlanRequest(AgentTeamSetupModel):
     topology_key: str = Field(pattern=STABLE_KEY_PATTERN, max_length=100)
     expected_topology_revision: int = Field(ge=0)
     member: AgentTeamMemberSpec
+    existing_actor_id: int | None = Field(default=None, gt=0, exclude_if=lambda value: value is None)
     additional_pm: bool = Field(default=False, exclude_if=lambda value: not value)
     team_display_name: str | None = Field(default=None, exclude_if=lambda value: value is None)
 

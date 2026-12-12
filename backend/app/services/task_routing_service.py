@@ -110,7 +110,7 @@ async def resolve_routing(db, routing: TaskRouting) -> TaskRouting:
     return TaskRouting.model_validate(data)
 
 
-async def assignee_models(db, assignee_id) -> AssigneeModels:
+async def assignee_models(db, assignee_id, actor_ids=None) -> AssigneeModels:
     """Enabled catalog entries bound to the enabled, active agents of the assignee row's profile."""
     if assignee_id is None:
         return AssigneeModels()
@@ -121,6 +121,7 @@ async def assignee_models(db, assignee_id) -> AssigneeModels:
         select(AgentModelBinding.is_default, AgentModelCatalogEntry)
         .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
         .join(AgentActor, AgentActor.id == AgentModelBinding.actor_id)
+        .where(AgentActor.id.in_(actor_ids) if actor_ids is not None else True)
         .where(AgentActor.profile_id == profile_id, AgentActor.enabled.is_(True), AgentActor.lifecycle_state == "active",
                AgentModelBinding.enabled.is_(True), AgentModelCatalogEntry.enabled.is_(True))
         .order_by(AgentModelCatalogEntry.id)
@@ -135,13 +136,14 @@ async def assignee_models(db, assignee_id) -> AssigneeModels:
     return AssigneeModels(assignee_id=assignee_id, profile_id=profile_id, entries=entries, default_keys=defaults)
 
 
-async def _verifier_profiles(db) -> dict[str, list[int]]:
+async def _verifier_profiles(db, actor_ids=None) -> dict[str, list[int]]:
     """Catalog key -> profiles of enabled agents that hold it and whose profile verifies."""
     rows = (await db.execute(
         select(AgentModelCatalogEntry.key, TeamMemberProfile.id, TeamMemberProfile.assignment_modes)
         .join(AgentModelBinding, AgentModelBinding.model_catalog_id == AgentModelCatalogEntry.id)
         .join(AgentActor, AgentActor.id == AgentModelBinding.actor_id)
         .join(TeamMemberProfile, TeamMemberProfile.id == AgentActor.profile_id)
+        .where(AgentActor.id.in_(actor_ids) if actor_ids is not None else True)
         .where(AgentActor.enabled.is_(True), AgentActor.lifecycle_state == "active", AgentModelBinding.enabled.is_(True),
                AgentModelCatalogEntry.enabled.is_(True), TeamMemberProfile.automation_enabled.is_(True))
     )).all()
@@ -379,10 +381,15 @@ async def check_routing(db, *, task=None, task_id=None, project_id, assignee_id,
                 message="The brief names its routing only in free text, which an assignee change does not update. Convert it to structured routing."))
         return check
     policy, mode = await project_policy(db, project_id)
-    models = await assignee_models(db, assignee_id)
+    from app.services.operating_teams import resolve_project_team
+    from app.services.team_eligibility import project_actors
+    team = await resolve_project_team(db, project_id)
+    workers = await project_actors(db, project_id, team)
+    reviewers = await project_actors(db, project_id, team, review=True)
+    models = await assignee_models(db, assignee_id, workers)
     stored = routing if isinstance(routing, TaskRouting) else TaskRouting.model_validate(routing)
     catalog = await catalog_entries(db)
-    facts = _Facts(policy=policy, models=models, catalog=catalog, verifiers=await _verifier_profiles(db))
+    facts = _Facts(policy=policy, models=models, catalog=catalog, verifiers=await _verifier_profiles(db, reviewers))
     if policy and task is not None:
         facts.contributor_publishers, facts.contributors_unknown = await _contributor_publishers(db, task)
     current = _refreshed(stored, catalog)

@@ -35,6 +35,7 @@ from app.schemas.task import (
     TaskUpdate,
 )
 from app.services.agent_readiness import evaluate_agent_readiness
+from app.services.operating_teams import clear_planned_choice, require_assignee
 from app.services.external_link_service import ExternalLinkService
 from app.services.language_service import (
     automatic_child_status_reason,
@@ -366,6 +367,8 @@ class TaskService:
             if child.project_id != project_id:
                 from app.services.task_domain_service import require_owner
                 await require_owner(self.db, child.owner_profile_id, project_id)
+                await require_assignee(self.db, project_id, child.assignee_id)
+                clear_planned_choice(child)
                 old_project_id = child.project_id
                 child.project_id = project_id
                 child_changes["project_id"] = {
@@ -676,6 +679,7 @@ class TaskService:
         require_project(self.db, project_id, "create")
         await self._require_milestone_compatible(milestone_id, project_id)
         await self.require_iteration_assignee(data.assignee_id, iteration_id)
+        await require_assignee(self.db, project_id, data.assignee_id)
 
         from app.services.task_domain_service import normalize_effort, require_owner, nominal_day_hours
         day_hours = await nominal_day_hours(self.db, iteration_id)
@@ -892,6 +896,11 @@ class TaskService:
                 task.iteration_id,
             )
 
+        if assignee_id_was_set or effective_project_id != task.project_id:
+            next_assignee = update_data.get("assignee_id", task.assignee_id)
+            await require_assignee(self.db, effective_project_id, next_assignee)
+            if task.assignee_id != next_assignee or effective_project_id != task.project_id:
+                clear_planned_choice(task)
         if project_id_was_set:
             if task.project_id != project_id_requested:
                 if task.iteration_id is None:
@@ -1494,6 +1503,7 @@ class TaskService:
             parent.is_summary = True
             parent.status = "planned"
             parent.effort_days = parent.effort_hours = 0.0
+            clear_planned_choice(parent)
             parent.assignee_id = None
             parent.accepted_at = parent.accepted_by_principal_id = parent.accepted_version = None
         await self.db.flush()
@@ -1688,6 +1698,9 @@ class TaskService:
                 moving_task.nominal_day_hours = await nominal_day_hours(self.db, target_iteration_id)
                 moving_task._legacy_effort_days = moving_task.effort_days
                 moving_task.start_date = moving_task.end_date = moving_task.calculated_effort_days = None
+            if changes or moving_task.project_id != effective_project_id:
+                await require_assignee(self.db, effective_project_id, moving_task.assignee_id)
+                clear_planned_choice(moving_task)
             if moving_task.project_id != effective_project_id:
                 changes["project_id"] = {
                     "old": moving_task.project_id,

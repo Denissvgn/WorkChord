@@ -158,6 +158,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const runtimeName = RUNTIME_PRODUCT_NAMES[runtime] ?? t(`${P}.runtimes.${runtime}`);
     const snippetTitle = runtime === 'other' ? t(`${P}.manualSetup`) : t(`${P}.snippetLabel`, { runtime: runtimeName });
     const filename = useCredentialFilename(member);
+    const registered = memberStatus?.credential_delivery_state === 'not_required';
     const adapter = runtimeAdapterFolder(runtime);
     const connection = memberConnection(memberStatus);
     const model = useHandoffModel(member, memberStatus);
@@ -185,8 +186,10 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             ? <p role="status" className="font-medium" data-connection-state="reading">{t('agentTeamSetup.connectionState.reading')}</p>
             : <MemberConnectionSummary connection={connection} announce />}
         <dl className="space-y-3 text-sm">
-            <div><dt className="text-content-secondary">{t(`${P}.sinkRef`)}</dt><dd className="break-all font-mono">{manifest.credential_sink_ref}</dd></div>
-            <div><dt className="text-content-secondary">{t(`${P}.sinkFile`)}</dt><dd className="break-all font-mono">{filename ?? ''}</dd></div>
+            {!registered && <>
+                <div><dt className="text-content-secondary">{t(`${P}.sinkRef`)}</dt><dd className="break-all font-mono">{manifest.credential_sink_ref}</dd></div>
+                <div><dt className="text-content-secondary">{t(`${P}.sinkFile`)}</dt><dd className="break-all font-mono">{filename ?? ''}</dd></div>
+            </>}
             <div>
                 <dt className="text-content-secondary">{t(`${P}.packageToInstall`)}</dt>
                 <dd>{t(`${P}.packageName`, { name: member.skill_package.name, version: member.skill_package.version })}</dd>
@@ -198,7 +201,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
         <ol aria-label={t(`${P}.startupLabel`, { name: member.display_name })} className="list-decimal space-y-3 pl-5 text-sm">
             <li>
                 <p className="font-medium">{t(`${P}.startup.credentialTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
-                <p className="text-content-secondary">{t(`${P}.hostNote`)}</p>
+                <p className="text-content-secondary">{t(`${P}.${registered ? 'registeredHostNote' : 'hostNote'}`)}</p>
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.installTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
@@ -213,8 +216,8 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
                 <p className="font-medium">{t(`${P}.startup.startTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
                 <ServerAddress server={manifest.server_url} actor={member.display_name} />
                 <p className="font-medium">{snippetTitle}</p>
-                {filename
-                    ? <CopyableBlock text={withIntendedModel(runtime, runtimeSnippet(runtime, manifest.server_url, filename), model.intended)} label={snippetTitle} actor={member.display_name} />
+                {registered || filename
+                    ? <CopyableBlock text={withIntendedModel(runtime, runtimeSnippet(runtime, manifest.server_url, registered ? null : filename), model.intended)} label={snippetTitle} actor={member.display_name} />
                     : <pre aria-label={snippetTitle} className="max-w-full overflow-x-auto rounded-md border border-border bg-surface-muted p-3 text-xs"><code></code></pre>}
             </li>
             <li>

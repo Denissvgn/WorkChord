@@ -26,13 +26,13 @@ import type {
     TaskBatchUpdateRequest,
     TaskBatchUpdateResponse,
 } from '../types/task';
-import type { RoutingCheck, TaskRouting } from '../types/task';
+import type { ModelTaskPage, RoutingCheck, TaskModelChoiceRequest, TaskModelOptions, TaskModelSaved, TaskRouting } from '../types/task';
 import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput, TaskApprovals, TaskApprovalRecord, TaskApprovalWrite } from '../types/task';
 import type { AssigneeRecommendation } from '../types/team';
 
 export const taskService = {
     ownerOptions: async (projectId?: number) => (await api.get<{ items: { id: number; name: string }[]; has_more: boolean }>("/tasks/owner-options", { params: { project_id: projectId } })).data,
-    getDetail: async (taskId: number, params: { limit?: number; children_after_id?: number; dependencies_after_id?: number } = {}, signal?: AbortSignal) => (await api.get<TaskDetail>(`/tasks/${taskId}/detail`, { params, signal })).data,
+    getDetail: async (taskId: number, params: { limit?: number; children_after_id?: number; dependencies_after_id?: number } = {}, signal?: AbortSignal, agentCredential = false) => (await api.get<TaskDetail>(`/tasks/${taskId}/detail`, { params, signal, ...(agentCredential ? { agentCredential, skipIdentityExpiry: true } : {}) })).data,
     lookup: async (params: { project_id?: number; iteration_id?: number; q?: string; backlog_only?: boolean; after_id?: number; limit?: number; task_status?: string; parent_id?: number; roots_only?: boolean; leaf_only?: boolean }, signal?: AbortSignal) => {
         const page = (await api.get<TaskReferencePage>('/tasks/lookup', { params, signal })).data;
         if (!Array.isArray(page.items) || typeof page.has_more !== 'boolean'
@@ -43,9 +43,29 @@ export const taskService = {
         return page;
     },
     /** Checks the stored routing, or a proposed one, for the current or a proposed assignee. Nothing is saved. */
-    routingCheck: async (taskId: number, assigneeId?: number | null, routing?: TaskRouting | null) => (routing
-        ? (await api.post<RoutingCheck>(`/tasks/${taskId}/routing/check`, { ...(assigneeId ? { assignee_id: assigneeId } : {}), routing })).data
+    routingCheck: async (taskId: number, assigneeId?: number | null, routing?: TaskRouting | null, transport?: { agentCredential?: boolean; signal?: AbortSignal }) => (routing
+        ? (await api.post<RoutingCheck>(`/tasks/${taskId}/routing/check`, { ...(assigneeId ? { assignee_id: assigneeId } : {}), routing }, transport && { ...transport, skipIdentityExpiry: transport.agentCredential })).data
         : (await api.get<RoutingCheck>(`/tasks/${taskId}/routing/check`, { params: assigneeId ? { assignee_id: assigneeId } : {} })).data),
+    tasksNeedingModel: async (params: { project_id?: number; after_id: number }, signal?: AbortSignal) => {
+        const page = (await api.get<ModelTaskPage>('/tasks/routing/unassigned', { params, signal, agentCredential: true, skipIdentityExpiry: true })).data;
+        if (!Array.isArray(page.items) || (page.next_after_id !== null && !(page.next_after_id > params.after_id))) {
+            throw new Error('Invalid model task page');
+        }
+        return page;
+    },
+    taskModelOptions: async (taskId: number, afterBindingId: number, signal?: AbortSignal) => {
+        const page = (await api.get<TaskModelOptions>(`/tasks/${taskId}/model-choice`, {
+            params: afterBindingId ? { after_binding_id: afterBindingId } : undefined,
+            signal, agentCredential: true, skipIdentityExpiry: true,
+        })).data;
+        if (!Array.isArray(page.options) || (page.next_after_binding_id != null && !(page.next_after_binding_id > afterBindingId))) {
+            throw new Error('Invalid model options page');
+        }
+        return page;
+    },
+    saveTaskModel: async (taskId: number, data: TaskModelChoiceRequest) => (await api.post<TaskModelSaved>(
+        `/tasks/${taskId}/model-choice`, data, { agentCredential: true, skipIdentityExpiry: true },
+    )).data,
     actions: async (taskId: number) => (await api.get<TaskActions>(`/tasks/${taskId}/actions`)).data,
     postpone: async (taskId: number, data: { expected_version: number; reason: string; requirements: ReactivationRequirementInput[];
         expected_claim_generation?: number; expected_running_run_ids?: number[]; expected_live_assignment_ids?: number[] }) => (await api.post<TaskPostponementResponse>(`/tasks/${taskId}/postpone`, data)).data,

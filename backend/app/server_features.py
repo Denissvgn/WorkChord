@@ -6,6 +6,9 @@ stable once published; a server without a feature does not list it.
 """
 
 SERVER_FEATURES = (
+    "operating-teams-v1",
+    "task-model-choice-v1",
+    "agent-quota-coverage-v1",
     # Pairing a read-only observer session, on managed and trusted-local servers,
     # and renewal that keeps the access level and stops at an absolute cap.
     "observer-sessions-v1",

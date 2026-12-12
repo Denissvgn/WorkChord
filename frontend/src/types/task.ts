@@ -550,6 +550,63 @@ export interface TaskRouting {
 export type TaskRoutingConflictMode = 'refuse' | 'warn';
 export type TaskRoutingResolution = 'check' | 'apply_suggestion';
 
+export interface ModelTask {
+    task_id: number;
+    title: string;
+    project_id: number | null;
+    iteration_id: number | null;
+    version: number;
+    assignee_id: number | null;
+    reason: string | null;
+}
+
+export interface ModelTaskPage {
+    items: ModelTask[];
+    next_after_id: number | null;
+}
+
+export interface TaskModelOption {
+    actor_id: number;
+    actor_name: string;
+    binding_id: number;
+    binding_revision: number;
+    catalog_key: string;
+    model: string;
+    assignee_id: number;
+    effort: string;
+    quota_mode: string | null;
+    available_hours: number | null;
+    reason: string | null;
+    revision: string;
+}
+
+export interface TaskModelOptions extends ModelTask {
+    planned_actor_id?: number | null;
+    planned_binding_id?: number | null;
+    planned_catalog_key?: string | null;
+    planned_stale?: boolean;
+    options: TaskModelOption[];
+    next_after_binding_id?: number | null;
+    team_id?: number | null;
+    team_source?: string | null;
+}
+
+export interface TaskModelChoiceRequest {
+    expected_version: number;
+    actor_id: number;
+    binding_id: number;
+    assignee_id: number;
+    revision: string;
+}
+
+export interface TaskModelSaved {
+    task_id: number;
+    version: number;
+    actor_id: number;
+    binding_id: number;
+    catalog_key: string;
+}
+
 export interface RoutingIssue {
     code: string;
     severity: 'conflict' | 'warning';

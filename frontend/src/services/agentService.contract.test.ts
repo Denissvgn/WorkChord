@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentCommandMetadata, AgentTeamMaster, AgentTeamPlan } from '../types/agent';
+import type { AgentCommandMetadata, AgentTeamMaster, AgentTeamPlan, ModelCardImportReport } from '../types/agent';
 import { callFromAxiosArgs, contractViolations, expectContractCall, loadContract, type ContractCall } from '../test/apiContract';
 import { agentService } from './agentService';
 
@@ -116,6 +116,64 @@ describe('team-setup calls match the admin client contract', () => {
         const call = sentCall();
         expect({ method: call.method, url: call.url }).toEqual({ method, url });
         expectContractCall(contract, call);
+    });
+});
+
+describe('model card calls match the admin client contract', () => {
+    const cards = [
+        { key: 'new-card', name: 'New card', provider: 'Example', create_only: true },
+        { key: 'existing-card', name: 'Existing card', provider: 'Example', expected_revision: 3 },
+    ];
+    const headers = {
+        'Idempotency-Key': metadata.idempotencyKey,
+        'X-Agent-Rationale': metadata.rationale,
+        'X-Correlation-ID': metadata.correlationId,
+    };
+
+    it('requests the card list including retired cards', async () => {
+        await agentService.getModelCards();
+        const call = sentCall();
+        expect(call).toMatchObject({ method: 'get', url: '/agent/model-cards', params: { include_retired: true } });
+        expectContractCall(contract, call);
+    });
+
+    it.each([true, false])('sends an audited import (dry run: %s) and returns partial refusals', async dryRun => {
+        const report: ModelCardImportReport = {
+            dry_run: dryRun, created: ['new-card'], updated: [], unchanged: [],
+            refused: [{
+                index: 1, key: 'existing-card', code: 'model_card_revision_conflict', message: 'Revision is stale',
+                errors: [{ field: 'expected_revision', message: 'Revision is stale' }],
+            }],
+            audit_event_ids: dryRun ? [] : [12],
+        };
+        api.post.mockResolvedValue({ data: report });
+        const data = { dry_run: dryRun, cards };
+        await expect(agentService.importModelCards(data, metadata)).resolves.toEqual(report);
+        const call = sentCall();
+        expect(call).toMatchObject({ method: 'post', url: '/agent/model-cards/import', data, headers });
+        expectContractCall(contract, call);
+        expect(contract.components.schemas.ModelCardImportItem.properties).toEqual(expect.objectContaining({
+            create_only: expect.objectContaining({ type: 'boolean' }),
+            expected_revision: expect.any(Object),
+        }));
+    });
+
+    it('sends the audited retirement at the reviewed revision', async () => {
+        const receipt = { operation: 'model_card.retire', target_type: 'model_card', authoritative_revision: 4 };
+        api.post.mockResolvedValue({ data: receipt });
+        const data = { expected_revision: 3 };
+        await expect(agentService.retireModelCard('existing-card', data, metadata)).resolves.toEqual(receipt);
+        const call = sentCall();
+        expect(call).toMatchObject({ method: 'post', url: '/agent/model-cards/existing-card/retire', data, headers });
+        expectContractCall(contract, call);
+    });
+
+    it('propagates denied writes and stale retirement errors', async () => {
+        const denied = { response: { status: 403 } };
+        const stale = { response: { status: 409, data: { detail: { code: 'model_card_revision_conflict' } } } };
+        api.post.mockRejectedValueOnce(denied).mockRejectedValueOnce(stale);
+        await expect(agentService.importModelCards({ cards }, metadata)).rejects.toBe(denied);
+        await expect(agentService.retireModelCard('existing-card', { expected_revision: 3 }, metadata)).rejects.toBe(stale);
     });
 });
 

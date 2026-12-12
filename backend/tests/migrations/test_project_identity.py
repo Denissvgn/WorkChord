@@ -85,7 +85,10 @@ def database_rows(engine):
 
 # Columns later revisions add, with the value every retained row receives.
 LATER_COLUMNS = {
+    "agent_runs": {"quota_mode": None},
+    "initiatives": {"team_id": None, "team_version": 1},
     "agent_actors": {
+        "quota_free_local": 0, "quota_revision": 0,
         "directory_archived_revision": None,
         "supplier_account_assignment_source": None,
         "supplier_account_assigned_at": None,
@@ -93,9 +96,10 @@ LATER_COLUMNS = {
     },
     "agent_task_assignments": {"pm_authority": None},
     "agent_model_bindings": {"archived_at": None},
-    "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
+    "projects": {"team_override_id": None, "team_version": 1, "require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]", "archived_at": None},
-    "tasks": {"execution_planning_window": None},
+    "tasks": {"execution_planning_window": None, "planned_actor_id": None, "planned_binding_id": None,
+              "planned_binding_revision": None, "planned_team_revision": None},
     "team_member_profiles": {"merged_into_profile_id": None, "merged_at": None},
     "iterations": {
         "require_merged_prerequisites": 0,
@@ -151,6 +155,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
             assert after_rows.pop(table) == []
         for table in ("pm_harness_installations", "pm_harness_sessions", "pm_project_owners"):
+            assert after_rows.pop(table) == []
+        for table in ("operating_teams", "operating_team_events", "operating_team_members"):
             assert after_rows.pop(table) == []
         for table, columns in LATER_COLUMNS.items():
             for row in after_rows[table]:
@@ -268,6 +274,20 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column)["nullable"] is True
         # A later revision remembers the privileged extra scopes an operator confirmed keeping.
         assert members.pop("confirmed_privileged_scopes") == {"type": {"family": "text"}, "nullable": False}
+        for field in ("quota_free_local", "quota_revision"):
+            assert not after_catalog["agent_actors"]["columns"].pop(field)["nullable"]
+        assert after_catalog["agent_runs"]["columns"].pop("quota_mode")["nullable"]
+        for table, field in (("projects", "team_override_id"), ("initiatives", "team_id")):
+            assert after_catalog[table]["columns"].pop(field)["nullable"]
+            assert not after_catalog[table]["columns"].pop("team_version")["nullable"]
+            after_catalog[table]["indexes"].remove((f"ix_{table}_{field}", (field,), False))
+            after_catalog[table]["foreign_keys"].remove(((field,), "operating_teams", ("id",), "RESTRICT"))
+        for table in ("operating_teams", "operating_team_events", "operating_team_members"):
+            assert after_catalog.pop(table)["columns"]["id"]["nullable"] is False
+        for field in ("planned_actor_id", "planned_binding_id", "planned_binding_revision", "planned_team_revision"):
+            assert after_catalog["tasks"]["columns"].pop(field)["nullable"]
+        for field, table in (("planned_actor_id", "agent_actors"), ("planned_binding_id", "agent_model_bindings")):
+            after_catalog["tasks"]["foreign_keys"].remove(((field,), table, ("id",), "RESTRICT"))
         teams = after_catalog["agent_team_topologies"]["columns"]
         assert teams.pop("display_name") == {"type": {"family": "text"}, "nullable": True}
         assert teams.pop("name_revision") == {"type": {"family": "integer"}, "nullable": False}

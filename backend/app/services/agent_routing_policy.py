@@ -222,6 +222,8 @@ class RoutingBlockerCode(StrEnum):
     ACTOR_SCOPE_MISSING = "actor_scope_missing"
     ACTOR_POLICY_INCOMPATIBLE = "actor_policy_incompatible"
     ACTOR_TOPOLOGY_INCOMPATIBLE = "actor_topology_incompatible"
+    QUOTA_UNAVAILABLE = "quota_unavailable"
+    PLANNED_MODEL_CHANGED = "planned_model_changed"
     ACTOR_PROFILE_MISSING = "actor_profile_missing"
     CAPACITY_OWNER_MISSING = "capacity_owner_missing"
     CAPACITY_OWNER_PROFILE_MISSING = "capacity_owner_profile_missing"

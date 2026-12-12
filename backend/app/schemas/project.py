@@ -59,6 +59,7 @@ STALE_PROJECT_UPDATE_DAYS = 7
 
 class InitiativeCreate(BaseModel):
     """Schema for creating an initiative."""
+    team_id: int | None = Field(default=None, gt=0)
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., min_length=1, max_length=255)
@@ -71,6 +72,8 @@ class InitiativeCreate(BaseModel):
 
 class InitiativeUpdate(BaseModel):
     """Schema for updating an initiative."""
+    team_id: int | None = Field(default=None, gt=0)
+    expected_team_revision: str | None = None
     model_config = ConfigDict(extra="forbid")
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
@@ -83,6 +86,8 @@ class InitiativeUpdate(BaseModel):
 
 class InitiativeResponse(BaseModel):
     """Schema for initiative responses."""
+    team_id: int | None = None
+    team_revision: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -100,6 +105,7 @@ class InitiativeResponse(BaseModel):
 
 class ProjectInitiativeSummary(BaseModel):
     """Compact initiative identity embedded in project responses."""
+    team_id: int | None = None
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -114,6 +120,7 @@ class ProjectInitiativeSummary(BaseModel):
 
 class ProjectCreate(BaseModel):
     """Schema for creating a project."""
+    team_override_id: int | None = Field(default=None, gt=0)
     timezone: WorkingZone = "UTC"
     require_different_review_publisher: bool = False
     routing_conflict_mode: Literal["refuse", "warn"] = Field(default="refuse",
@@ -133,6 +140,8 @@ class ProjectCreate(BaseModel):
 
 class ProjectUpdate(PlanningInputRevisions):
     """Schema for updating a project."""
+    team_override_id: int | None = Field(default=None, gt=0)
+    expected_team_revision: str | None = None
     timezone: WorkingZone | None = None
     require_different_review_publisher: bool | None = None
     routing_conflict_mode: Literal["refuse", "warn"] | None = None
@@ -283,6 +292,10 @@ class ProjectMilestoneTaskGroup(WorkMetricSummary):
 
 class ProjectResponse(BaseModel):
     """Schema for project response."""
+    team_override_id: int | None = None
+    effective_team_id: int | None = None
+    effective_team_source: Literal["initiative", "override", "unresolved"] = "unresolved"
+    team_revision: str | None = None
     timezone: str = "UTC"
     require_different_review_publisher: bool = False
     routing_conflict_mode: str = "refuse"

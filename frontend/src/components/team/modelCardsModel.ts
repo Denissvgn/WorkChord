@@ -17,12 +17,22 @@ export interface ModelCardFilters {
 
 export const EMPTY_CARD_FILTERS: ModelCardFilters = { provider: '', domain: '', modality: '', maxInputPrice: '' };
 
+const DOMAIN_ALIASES: Record<string, string> = {
+    'software engineering': 'coding',
+    'classification and extraction': 'extraction',
+};
+
+export const normalizeCardDomain = (value: string): string => {
+    const domain = value.trim().toLowerCase().replace(/[-_\s]+/g, ' ');
+    return DOMAIN_ALIASES[domain] ?? domain;
+};
+
 /** A card with no price states none, so a price limit leaves it out rather than treating it as free. */
 export const filterCards = (cards: ModelCard[], filters: ModelCardFilters): ModelCard[] => {
     const limit = filters.maxInputPrice.trim() === '' ? null : Number(filters.maxInputPrice);
     return cards.filter(card => {
         if (filters.provider && card.provider !== filters.provider) return false;
-        if (filters.domain && !card.domain_strengths.some(strength => strength.domain === filters.domain)) return false;
+        if (filters.domain && !card.domain_strengths.some(strength => normalizeCardDomain(strength.domain) === normalizeCardDomain(filters.domain))) return false;
         if (filters.modality && !card.modalities.includes(filters.modality)) return false;
         if (limit !== null && Number.isFinite(limit)) {
             if (!card.pricing || Number(card.pricing.input_per_million) > limit) return false;
@@ -38,21 +48,20 @@ export const distinctCardValues = (cards: ModelCard[], pick: (card: ModelCard) =
 /** The readable name a card gives a domain key, else the key itself. */
 export const domainTitle = (cards: ModelCard[], domain: string): string => {
     for (const card of cards) {
-        const titled = card.domain_strengths.find(strength => strength.domain === domain && strength.title);
-        if (titled?.title) return titled.title;
+        const strength = card.domain_strengths.find(strength => normalizeCardDomain(strength.domain) === domain);
+        if (strength) return strength.title || strength.domain;
     }
     return domain;
 };
 
-const CAPABILITY_DOMAINS: Record<string, string> = { code: 'coding', review: 'review', docs: 'writing', research: 'research', data: 'extraction' };
+const CAPABILITY_DOMAINS: Record<string, string> = { code: 'coding', test: 'coding', review: 'review', docs: 'writing', research: 'research', data: 'extraction' };
 
 /** The domain a task asks for: an explicit `domain:` label, else the one its capability label implies. */
 export const taskCardDomain = (task: Pick<Task, 'tags'>): string => {
-    const tags = task.tags ?? [];
+    const tags = task.tags?.map(tag => tag.trim().toLowerCase()) ?? [];
     const explicit = tags.find(tag => tag.startsWith('domain:'));
-    if (explicit) return explicit.slice('domain:'.length).trim().toLowerCase();
-    const capability = tags.find(tag => tag.startsWith('cap:'));
-    return capability ? CAPABILITY_DOMAINS[capability.slice('cap:'.length)] ?? '' : '';
+    if (explicit) return normalizeCardDomain(explicit.slice('domain:'.length));
+    return tags.map(tag => tag.startsWith('cap:') ? CAPABILITY_DOMAINS[tag.slice('cap:'.length)] : undefined).find(Boolean) ?? '';
 };
 
 export interface CardAgent {

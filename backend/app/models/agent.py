@@ -89,7 +89,10 @@ class AgentActor(Base):
     # NULL retains the single-harness credential contract. Activation is irreversible
     # for the actor, including across key rotation.
     pm_write_generation: Mapped[int | None]
-    # The supplier account whose quota this agent draws on; null keeps the agent day-based.
+    # Free execution requires explicit operator approval, independent of the paid account.
+    quota_free_local: Mapped[bool] = mapped_column(Boolean, server_default=false(), nullable=False)
+    quota_revision: Mapped[int] = mapped_column(Integer, server_default="0", nullable=False)
+    # Existing supplier identities, measurements and allocations remain on the same account.
     supplier_account_id: Mapped[Optional[int]] = mapped_column(
         Integer,
         ForeignKey("supplier_accounts.id", ondelete="SET NULL", name="fk_agent_actors_supplier_account_id"),
@@ -128,7 +131,7 @@ class AgentActor(Base):
         )
 
     claimed_tasks: Mapped[list["Task"]] = relationship(
-        "Task", back_populates="claimed_agent"
+        "Task", back_populates="claimed_agent", foreign_keys="Task.claimed_by"
     )
     task_events: Mapped[list["TaskEvent"]] = relationship(
         "TaskEvent", back_populates="actor"
@@ -1253,6 +1256,8 @@ class AgentRun(Base):
     status: Mapped[str] = mapped_column(String(50), default="running", nullable=False, index=True)
     trace_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
     execution_provenance: Mapped[Optional[dict]] = mapped_column(JSON(none_as_null=True))
+    # Frozen at start. Historical runs without evidence remain unknown.
+    quota_mode: Mapped[Optional[str]] = mapped_column(String(12), nullable=True)
     model_binding_id: Mapped[Optional[int]] = mapped_column(
         Integer,
         ForeignKey("agent_model_bindings.id", ondelete="RESTRICT"),

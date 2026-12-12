@@ -41,12 +41,13 @@ than from a checkbox:
    choose or add your profile from the account menu ("Add me"). In managed
    sign-in, an operator links your account to a profile. The step is done when
    this session works as a profile.
-2. **Create a project.** A project holds the iterations and tasks of one piece
-   of work. You create it in the panel. The step is done when a project exists.
+2. **Create a project.** First select existing people or agents under
+   **Team → Teams → New operating team**. A single person is enough.
+   Choose this team when creating a standalone project in the panel.
 3. **Create an iteration.** An iteration is the dated stretch of work you plan.
    The step opens Plan at its **Iteration** checkpoint.
-4. **Add capacity.** Say who does the work in this iteration: add yourself,
-   connect an agent, or add other profiles. The step opens Plan at **Capacity**.
+4. **Add capacity.** Select people and agents from the project's team.
+   The step opens Plan at **Capacity**.
    To connect an agent, see [agent team setup](agent-team-setup.md).
 5. **Add tasks.** The step opens Plan at **Work**. A new workspace has an empty
    backlog, so create the first task there: choose **Open in Tasks**, type a
@@ -64,6 +65,34 @@ than from a checkbox:
 When all six steps are done, the panel hides from Overview by itself. **Dismiss**
 hides it earlier, in this browser only. To see it again, open **Help**, then
 **Setup guide**; it then shows "Every step is done. The schedule is applied."
+
+## Choose who can work on a project
+
+**Team → Members** lists existing identities. Check the type and ID when names
+match. Use **Register agent** separately for a new agent. Select its automation
+profile, binding and quota source. Save the key securely when it appears.
+Use **Team → Quotas** to review paid API accounts, subscriptions and explicitly
+approved free local execution. A local model label alone does not approve free
+usage. A mixed setup can use a supplier account for remote runs and track local
+runs separately.
+
+An operating team can include people and agents from the directory. Adding or
+removing a member changes only that roster. The same identity can serve on
+several teams. Each initiative needs a nonempty team. A project can inherit
+that team or use its own. Clear the override to follow the initiative again.
+Review open work before removing members or changing the team. A member still
+needs project access and, for agent execution, a suitable runtime connection.
+
+When importing capacity, match each row to an existing directory ID. If an
+identity is missing, register it in Members, refresh and select it. Two agents
+sharing a profile share a single capacity row for the iteration.
+
+For a planned task with a brief, open **Team → Models → Needs model**. Choose
+the task, compare model cards and review the exact agent, binding and quota.
+Saving an unassigned task also selects the corresponding capacity row. An
+existing model, human assignee or live assignment is protected. Dispatch is
+a separate action. Use **Manage model cards** to preview imports and retire
+obsolete cards while retaining history.
 
 ## Start with a person and a project
 

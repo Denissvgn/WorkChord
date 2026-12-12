@@ -270,6 +270,11 @@ class IterationService:
         )
         task_service = TaskService(self.db)
         for task in tasks_to_update:
+            from app.services.operating_teams import clear_planned_choice, require_assignee
+            from app.services.task_domain_service import require_owner
+            await require_assignee(self.db, new_project_id, task.assignee_id)
+            await require_owner(self.db, task.owner_profile_id, new_project_id)
+            clear_planned_choice(task)
             old_project_id = task.project_id
             task.project_id = new_project_id
             task.version += 1

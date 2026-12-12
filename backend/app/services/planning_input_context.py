@@ -27,7 +27,16 @@ async def prospective_member_profiles(db, values):
     if text:
         if len(text.encode()) > 2 * 1024 * 1024 or len(text.splitlines()) > 500:
             raise PlanningConflict('planning_scope_oversized', 'Preview at most 500 member rows at a time.')
-        candidates += [{'name': member.name} for member in parse_team_members_text(text)]
+        parsed = parse_team_members_text(text)
+        mapped = values.get('profile_ids', data.get('profile_ids'))
+        if mapped is not None and len(parsed) != len(mapped):
+            raise ValueError("Map each imported row to exactly one existing profile ID.")
+        agents = values.get('agent_ids', data.get('agent_ids'))
+        if agents is not None and len(agents) != len(parsed):
+            raise ValueError("Provide one agent ID or null per imported row.")
+        candidates += [{'name': member.name, 'profile_id': mapped[i] if mapped else None,
+                        'agent_id': agents[i] if agents else None}
+                       for i, member in enumerate(parsed)]
     imported = values.get('import_data')
     if imported is not None:
         members = imported.get('team_members', [])
@@ -52,6 +61,9 @@ async def prospective_member_profiles(db, values):
                     ids.add(member.profile_id)
         service = TeamService(db)
         for candidate in candidates:
+            if values.get("iteration_id") and not values.get("member_id"):
+                from app.services.operating_teams import require_capacity_profile
+                await require_capacity_profile(db, values["iteration_id"], candidate.get("profile_id"), candidate.get("agent_id"))
             profile = await service._resolve_profile_for_member(name=candidate.get('name', ''), email=candidate.get('email'),
                 profile_id=candidate.get('profile_id'), create_if_missing=False)
             if profile is not None:
@@ -148,10 +160,18 @@ async def observe_planning_input(db, kind, resource_id, *, creating_member=False
 
     before = await revisions()
     columns = list(model.__table__.columns)
-    row = (await db.execute(select(*columns).where(model.id == resource_id))).mappings().first()
+    if model is Project:
+        # Observe the inherited roster and the project fields in a single statement.
+        columns.append(Project)
+    row = (await db.execute(select(*columns).where(model.id == resource_id)
+                            .execution_options(populate_existing=True))).mappings().first()
     if row is None:
         raise PlanningInputUnavailable("Planning input not found or inaccessible")
     resource = dict(row)
+    if model is Project:
+        project = resource.pop("Project")
+        resource.update(team_revision=project.team_revision, effective_team_id=project.effective_team_id,
+                        effective_team_source=project.effective_team_source)
     if kind == "iteration":
         from app.models.calendar import iteration_annual_calendars
         annual = iteration_annual_calendars.c

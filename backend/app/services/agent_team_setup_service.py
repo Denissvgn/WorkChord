@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from app.services.agent_team_credentials import CredentialDeliveryError, AgentTeamCredentialSink, FilesystemAgentTeamCredentialSink
 
+from app.services.operating_teams import teams_required
 from app.commands import atomic_command, command_transaction, commit_or_flush, current_command, lock_planning
 
 import hashlib
@@ -535,7 +536,8 @@ class AgentTeamSetupService:
         if new_member is None:
             snapshot = await self._current_snapshot(manifest)
             current_members = {item.actor_key: item for item in snapshot.members}
-        profile_keys = {item["key"] for item in ALL_PROFILE_PRESETS}
+        require_existing = await teams_required(self.db)
+        profile_keys = set() if require_existing else {item["key"] for item in ALL_PROFILE_PRESETS}
         existing_profile_rows = (
             await self.db.execute(
                 select(TeamMemberProfile.seed_key).where(
@@ -595,9 +597,8 @@ class AgentTeamSetupService:
             ):
                 blockers.add("credential_sink_reference_mismatch")
 
-        if (
-            not self.credential_sink.available
-            or self.credential_sink.reference != manifest.credential_sink_ref
+        if not require_existing and (
+            not self.credential_sink.available or self.credential_sink.reference != manifest.credential_sink_ref
         ):
             blockers.add("credential_sink_unavailable")
         if not all((await self._person_profile_links(members)).values()):
@@ -1097,6 +1098,7 @@ class AgentTeamSetupService:
             "credential_sink_reference_mismatch",
         }
 
+        existing_only = await teams_required(self.db)
         for action in baseline.actions:
             desired = desired_by_key.get(action.actor_key)
             current = next(
@@ -1448,6 +1450,16 @@ class AgentTeamSetupService:
                                 action,
                                 **updates,
                             )
+            if (existing_only and desired is not None
+                    and adjusted.operation in {"create_member", "adopt_member", "replace_member"}
+                    and adjusted.blocker_code != "credential_delivery_uncertain"):
+                try:
+                    candidate = await self._registered_actor(desired)
+                    adjusted = self._action_with(adjusted, preconditions={**adjusted.preconditions,
+                        "registered_actor_id": candidate.id, "registered_revision": candidate.queue_revision})
+                except AgentTeamSetupConflictError as exc:
+                    adjusted = self._action_with(adjusted, operation="blocked", blocker_code=exc.code,
+                        reconciliation_class=AgentTeamReconciliationClass.BLOCKED_CONFLICT.value)
             actions.append(adjusted)
             if (
                 desired is not None
@@ -1630,6 +1642,40 @@ class AgentTeamSetupService:
             "package_version": member.skill_package.version,
         }
 
+    async def _registered_actor(self, member: AgentTeamMemberSpec, *, expected_id=None, lock=False) -> AgentActor:
+        """Resolve the reviewed identity without creating a profile, actor or credential."""
+        from app.services.quota_coverage import resolve_coverage
+        query = select(AgentActor).where(AgentActor.name == member.actor_name).options(
+            selectinload(AgentActor.profile), selectinload(AgentActor.model_bindings).selectinload(
+                AgentModelBinding.model_catalog))
+        if lock:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        existing = await self.db.scalar(query)
+        if existing is None or expected_id is not None and existing.id != expected_id:
+            raise AgentTeamSetupConflictError("directory_actor_required",
+                "Register the actor in Members first and review its existing identity.", actor_key=member.actor_key)
+        if (not existing.enabled or existing.lifecycle_state != "active" or existing.role != member.role
+                or existing.profile is None or existing.profile.seed_key != member.profile_key
+                or existing.profile.merged_into_profile_id is not None
+                or existing.profile.profile_kind not in {"agent", "hybrid"}):
+            raise AgentTeamSetupConflictError("agent_team_profile_incompatible",
+                "Select an active actor with the registered role and profile.", actor_key=member.actor_key)
+        owner = await self.db.scalar(select(AgentTeamTopologyMember.id).where(
+            AgentTeamTopologyMember.actor_id == existing.id))
+        if owner is not None:
+            raise AgentTeamSetupConflictError("cross_topology_owner",
+                "This actor already has a runtime connection.", actor_key=member.actor_key)
+        if {b.model_catalog.key for b in existing.model_bindings if b.selectable} != set(member.model_binding_keys):
+            raise AgentTeamSetupConflictError("agent_team_model_catalog_incompatible",
+                "Review all enabled model bindings for the registered actor.", actor_key=member.actor_key)
+        if await self._member_has_live_work(existing.id, lock_actor=False):
+            raise AgentTeamSetupConflictError("agent_team_member_has_live_work",
+                "Complete the actor's current work before changing its connection.")
+        coverage = await resolve_coverage(self.db, existing.id, lock=lock)
+        if coverage.reason:
+            raise AgentTeamSetupConflictError(coverage.reason, "Configure the actor's quota source before connecting.")
+        return existing
+
     async def _plan_connection(
         self,
         request: AgentTeamConnectPlanRequest,
@@ -1677,7 +1723,15 @@ class AgentTeamSetupService:
             code = next((code for code in blockers if code.startswith("role_package_")), blockers[0])
             raise AgentTeamSetupConflictError(code, "The new agent cannot be configured", **member_detail)
 
-        if await self._actor_by_name(member.actor_name) is not None:
+        registered = None
+        if await teams_required(self.db) or request.existing_actor_id is not None:
+            if request.existing_actor_id is None:
+                raise AgentTeamSetupConflictError("directory_actor_required", "Choose a registered agent in Members.")
+            registered = await self._registered_actor(member, expected_id=request.existing_actor_id)
+            if extra_scopes_held(registered, member.scope_preset)[1]:
+                raise AgentTeamSetupConflictError("agent_team_extra_scopes_conflict",
+                    "Review this agent's additional privileges in advanced setup.")
+        elif await self._actor_by_name(member.actor_name) is not None:
             raise AgentTeamSetupConflictError(
                 "agent_team_action_stale", "The proposed agent identity is already in use", **member_detail,
             )
@@ -1726,6 +1780,13 @@ class AgentTeamSetupService:
             and (record.actor is None or not record.actor.directory_archived)
         ]
         action = build_agent_team_create_action(manifest, member)
+        if registered is not None:
+            action = self._action_with(action, operation="adopt_member",
+                reconciliation_class=AgentTeamReconciliationClass.SAFE_UPDATE.value,
+                target_actor_id=registered.id, expected_actor_revision=registered.queue_revision,
+                requires_explicit_confirmation=True, authority_change=True,
+                preconditions={**action.preconditions, "registered_actor_id": registered.id,
+                               "registered_revision": registered.queue_revision})
         if replacement is not None:
             assert previous is not None and replacement.actor is not None
             action = self._action_with(
@@ -1970,6 +2031,8 @@ class AgentTeamSetupService:
                 AGENT_PROFILE_IS_PERSON_MESSAGE,
                 profile_key=member.profile_key,
             )
+        if profile is None and await teams_required(self.db):
+            raise AgentTeamSetupConflictError("profile_reference_missing", "Register this profile in Members first.")
         if profile is None:
             profile = await AgentProfileCatalogService(self.db).apply_preset(
                 member.profile_key,
@@ -2321,6 +2384,8 @@ class AgentTeamSetupService:
         before_revision = record.object_revision if record else None
 
         if action.operation == "create_member":
+            if await teams_required(self.db):
+                raise AgentTeamSetupConflictError("directory_actor_required", "Select an existing directory actor.")
             if record is not None or await self._actor_by_name(member.actor_name):
                 raise AgentTeamSetupConflictError(
                     "agent_team_action_stale",
@@ -2386,7 +2451,10 @@ class AgentTeamSetupService:
                 actor=actor,
                 member=member,
                 entries=entries,
+                allow_binding_replacement=action.operation == "replace_member",
             )
+            from app.services.quota_coverage import require_coverage
+            await require_coverage(self.db, actor.id)
             await self._upsert_managed_object(
                 topology=topology,
                 object_type="profile",
@@ -2487,7 +2555,9 @@ class AgentTeamSetupService:
             topology.state = "onboarding"
             await self.db.flush()
         else:
-            if action.target_actor_id is not None:
+            if action.operation == "adopt_member" and await teams_required(self.db):
+                actor = await self._registered_actor(member, expected_id=action.target_actor_id, lock=True)
+            elif action.target_actor_id is not None:
                 actor = await self.db.get(AgentActor, action.target_actor_id)
             if actor is None:
                 actor = await self._actor_by_name(member.actor_name)
@@ -2649,7 +2719,10 @@ class AgentTeamSetupService:
                 actor=actor,
                 member=member,
                 entries=entries,
+                allow_binding_replacement=action.operation == "replace_member",
             )
+            from app.services.quota_coverage import require_coverage
+            await require_coverage(self.db, actor.id)
             await self._upsert_managed_object(
                 topology=topology,
                 object_type="profile",
@@ -2784,6 +2857,33 @@ class AgentTeamSetupService:
                 False,
             )
 
+        if await teams_required(self.db):
+            replacement = await self._registered_actor(member,
+                expected_id=action.preconditions.get("registered_actor_id"), lock=True)
+            if (replacement.queue_revision != action.preconditions.get("registered_revision")
+                    or extra_scopes_held(replacement, member.scope_preset)[1]
+                    or (old_actor and await self._member_has_live_work(old_actor.id))):
+                raise AgentTeamSetupConflictError("agent_team_action_stale", "Review the replacement and outstanding work.")
+            if old_actor and not old_actor.directory_archived:
+                old_actor.enabled = False
+                old_actor.lifecycle_state = "disabled"
+                old_actor.queue_revision += 1
+            record.actor = replacement
+            record.actor_id = replacement.id
+            record.confirmed_privileged_scopes = "[]"
+            record.credential_delivery_state = "not_required"
+            record.credential_delivery_receipt_digest = None
+            record.issued_runtime_instance_id = new_runtime_instance_id()
+            record.acknowledged_runtime_instance_id = None
+            record.previous_runtime_instance_id = None
+            record.rejected_runtime_instance_id = None
+            record.runtime_identity_changed_at = None
+            record.handoff_digest = None
+            await self.db.flush()
+            return await self._apply_create_or_update(topology=topology, member=member,
+                action=self._action_with(action, target_actor_id=replacement.id,
+                    expected_actor_revision=replacement.queue_revision),
+                run=run, is_controller=is_controller)
         name_owner = await self._actor_by_name(member.actor_name)
         if name_owner is not None:
             if old_actor is not None and name_owner.id == old_actor.id:
@@ -4864,6 +4964,7 @@ class AgentTeamSetupService:
         return {
             "current": current.model_dump(mode="json") if current is not None else None,
             "template": template,
+            "existing_actors_only": await teams_required(self.db),
             "topology_revision": topology.revision if topology is not None else 0,
             "role_packages": [
                 {"role": entry.role, "name": entry.name, "version": entry.version, "sha256": sha256}
@@ -5975,6 +6076,10 @@ class AgentTeamSetupService:
         member.acknowledged_runtime_instance_id = supplied_instance_id
         member.rejected_runtime_instance_id = None
         member.rejected_runtime_instance_at = None
+        from app.services.quota_coverage import require_coverage
+        await require_coverage(self.db, actor.id)
+        # Quota locking refreshes the actor. Reload the relations used to check the handoff.
+        await self._actor_by_name(actor.name)
         member.lifecycle_state = "runtime_ready"
         member.object_revision += 1
         actor.enabled = True

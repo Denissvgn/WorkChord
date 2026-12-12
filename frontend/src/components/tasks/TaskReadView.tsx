@@ -26,6 +26,7 @@ import { emptyTaskBrief } from './taskEditorContract';
 import { TaskBriefEditor } from './TaskBriefEditor';
 import { TaskWorkPanel } from './TaskWorkPanel';
 import { TaskRoutingSummary } from './TaskRoutingSummary';
+import { TeamRecordLink } from '../team/TeamRecordLink';
 import { TaskReassign } from './TaskReassign';
 import { DeliveryDependencies } from './DeliveryDependencies';
 import { GitHubReconciliationPanel } from './GitHubReconciliationPanel';
@@ -319,6 +320,11 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     <section aria-label={t('taskReassign.title')} className="flex flex-col gap-3 border-t border-border-subtle pt-4">
                         <h3 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('taskReassign.title')}</h3>
                         <TaskRoutingSummary routing={task.brief?.routing} />
+                        {task.status === 'planned' && !task.is_composite && !task.claimed_by && !task.agent_working && !task.brief?.routing?.first_rung && (
+                            <TeamRecordLink target={{ tab: 'models', modelTask: task.id }} taskId={task.id}>
+                                {t('modelChoice.openModels')}
+                            </TeamRecordLink>
+                        )}
                         {task.iteration_id !== null && (
                             <TaskReassign key={`${task.id}:${task.version}`} task={task} disabled={locked} readOnlyReason={readOnly.reason} focusOnMount={refocusVersion === task.version}
                                 onSaved={updated => setRefocusVersion(updated.version)} onTaskUpdated={onTaskUpdated} onPending={onPending} />

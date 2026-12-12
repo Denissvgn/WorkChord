@@ -16,6 +16,8 @@ import type { GanttTask, SchedulePreviewResponse } from '../types/gantt';
 import planPageSource from './PlanPage.tsx?raw';
 
 const services = vi.hoisted(() => ({
+    operating: { roster: vi.fn(), list: vi.fn() },
+    projects: { getById: vi.fn() },
     iterations: { getAll: vi.fn(), getPlanningReadiness: vi.fn(), getById: vi.fn() },
     team: { getByIteration: vi.fn(), getProfiles: vi.fn(), create: vi.fn(), getWorkload: vi.fn(), addVacation: vi.fn() },
     tasks: { getByIteration: vi.fn(), getAssigneeRecommendations: vi.fn(), runBulkOperation: vi.fn(), update: vi.fn(), lookup: vi.fn(), move: vi.fn(), importFromText: vi.fn() },
@@ -25,6 +27,14 @@ const services = vi.hoisted(() => ({
     share: { getCurrent: vi.fn(), create: vi.fn(), revoke: vi.fn() },
 }));
 
+vi.mock('../services/operatingTeamService', async importOriginal => {
+    const original = await importOriginal<typeof import('../services/operatingTeamService')>();
+    return { ...original, operatingTeamService: { ...original.operatingTeamService, ...services.operating } };
+});
+vi.mock('../services/projectService', async importOriginal => {
+    const original = await importOriginal<typeof import('../services/projectService')>();
+    return { ...original, projectService: { ...original.projectService, ...services.projects } };
+});
 vi.mock('../services/iterationService', () => ({ iterationService: services.iterations }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
 vi.mock('../services/taskService', () => ({ taskService: services.tasks }));
@@ -444,6 +454,14 @@ const capacityWorkspace = (initial: TeamMember[] = []) => {
     const profiles = [profile(1, 'human'), profile(2, 'agent'), profile(3, 'human')];
     let revision = 1;
     services.team.getProfiles.mockResolvedValue(profiles);
+    services.projects.getById.mockResolvedValue({ id: 1, effective_team_id: 7, team_revision: 'reviewed' });
+    services.operating.list.mockResolvedValue([{ id: 7, name: 'Plan operating team' }]);
+    services.operating.roster.mockResolvedValue({
+        required: true, roster_complete: true, items: profiles.map(row => ({
+            id: row.profile_kind === 'agent' ? row.id + 100 : row.id, profile_id: row.id,
+            kind: row.profile_kind === 'agent' ? 'agent' : 'person', display_name: row.display_name, available: true,
+        })),
+    });
     services.team.getByIteration.mockImplementation(async () => [...rows]);
     services.team.getWorkload.mockImplementation(async (id: number) => ({
         team_member_id: id, capacity_hours: rows.find(row => row.id === id)?.vacations.length ? 57.6 : 64,
@@ -496,7 +514,7 @@ describe('capacity inside Plan', () => {
         services.iterations.getAll.mockResolvedValue([ITERATION, previous,
             { ...previous, id: 99, project_id: 8, end_date: '2026-08-01' },
             { ...previous, id: 98, end_date: '2026-09-01' }]);
-        const source = [capacityRow(1, 'human'), capacityRow(2, 'agent'), { ...capacityRow(3, 'human'), profile_id: null, profile: null }]
+        const source = [capacityRow(1, 'human'), capacityRow(2, 'agent'), capacityRow(3, 'human')]
             .map((row, index) => ({ ...row, availability_percent: [75, 50, 90][index], operational_utilization: index === 1 ? 5 : 20, professionalism_coefficient: 1.2 }));
         services.team.getByIteration.mockImplementation(async (id: number) => id === 2 ? source : [...rows]);
         const { user } = renderPlan('/plan?step=team&project=1&iteration=1');
@@ -515,6 +533,18 @@ describe('capacity inside Plan', () => {
         expect(services.team.getByIteration).not.toHaveBeenCalledWith(99);
         expect(services.team.getByIteration).not.toHaveBeenCalledWith(98);
         expect(stateText('team')).toBe('Done');
+    });
+
+    it('pauses copy when a previous row lacks an existing actor', async () => {
+        capacityWorkspace();
+        const previous = { ...ITERATION, id: 2, start_date: '2026-07-20', end_date: '2026-07-31' };
+        services.iterations.getAll.mockResolvedValue([ITERATION, previous]);
+        services.team.getByIteration.mockImplementation(async (id: number) => id === 2
+            ? [capacityRow(1, 'human'), { ...capacityRow(3, 'human'), profile_id: null, profile: null }] : []);
+        const { user } = renderPlan('/plan?step=team&project=1&iteration=1');
+        await user.click(await screen.findByRole('button', { name: 'Copy from previous iteration' }));
+        expect(await screen.findByText('Match Person 3 to an existing actor before copying capacity.')).toBeVisible();
+        expect(services.team.create).not.toHaveBeenCalled();
     });
 
     it('adds time off in Plan and refreshes the member row and its hours', async () => {

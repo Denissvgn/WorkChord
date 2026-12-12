@@ -2,8 +2,8 @@ import { useActiveMount } from '../tasks/useDraftDismissal';
 import { PlanningInputBoundary } from '../planning/PlanningInputBoundary';
 import type { MemberPlanningIntent, ObservedRevisions } from '../../services/planningInputService';
 import type { ReactNode } from 'react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Save } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -12,7 +12,9 @@ import { CollapsibleSection } from '../common/CollapsibleSection';
 import { teamService } from '../../services/teamService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import type { TeamMember, TeamMemberCreate, TeamMemberProfile } from '../../types/team';
-import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
+import { StaffingRosterStatus } from './StaffingRoster';
+import { useStaffingRoster } from './useStaffingRoster';
+import { actorRefKey } from '../../services/operatingTeamService';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 
@@ -23,6 +25,7 @@ const AGENT_OVERHEAD = 0;
 
 interface TeamFormProps {
     iterationId: number;
+    projectId?: number | null;
     initialData?: TeamMember;
     initialProfile?: TeamMemberProfile;
     onSuccess: () => void;
@@ -75,6 +78,7 @@ const formsMatch = (left: TeamMemberCreate, right: TeamMemberCreate) => (
     && left.position === right.position
     && (left.email ?? '') === (right.email ?? '')
     && (left.profile_id ?? null) === (right.profile_id ?? null)
+    && left.agent_id === right.agent_id
     && Object.is(left.availability_percent, right.availability_percent)
     && Object.is(left.professionalism_coefficient, right.professionalism_coefficient)
     && Object.is(left.operational_utilization, right.operational_utilization)
@@ -82,6 +86,7 @@ const formsMatch = (left: TeamMemberCreate, right: TeamMemberCreate) => (
 
 const TeamFormEditor = ({
     iterationId,
+    projectId,
     initialData,
     initialProfile,
     onSuccess,
@@ -91,8 +96,6 @@ const TeamFormEditor = ({
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const isActive = useActiveMount();
-    const profileSelectId = useId();
-    const profileHelpId = useId();
     const [error, setError] = useState<string | null>(null);
     const [baselineFormData] = useState<TeamMemberCreate>(() => (
         initialFormData(t('teamCapacity.defaultRole'), initialData, initialProfile)
@@ -101,14 +104,18 @@ const TeamFormEditor = ({
         baselineFormData,
     );
 
-    const profilesQuery = useQuery({
-        queryKey: ['teamMemberProfiles'],
-        queryFn: teamService.getProfiles,
-    });
-    const profiles = profilesQuery.data ?? [];
-    const isLoadingProfiles = profilesQuery.isLoading;
-    const hasLinkedProfile = formData.profile_id !== null && formData.profile_id !== undefined;
-    const selectedProfileKind = profiles.find(candidate => candidate.id === formData.profile_id)?.profile_kind ?? 'human';
+    const roster = useStaffingRoster(projectId);
+    const scope = `${projectId}:${roster.project.data?.team_revision}`;
+    const [selection, setSelection] = useState<{ key: string; scope: string }>();
+    const selectedActor = selection?.scope === scope
+        ? roster.actors.find(actor => actorRefKey(actor) === selection.key)
+        : undefined;
+    const existingProfile = initialData?.profile_id
+        ?? initialProfile?.id;
+    const eligibleExisting = !selection && existingProfile != null
+        && roster.actors.some(actor => actor.profile_id === existingProfile);
+    const canSave = roster.ready && (Boolean(selectedActor) || Boolean(initialData && eligibleExisting));
+    const selectedProfileKind = selectedActor?.kind ?? roster.actors.find(actor => actor.profile_id === existingProfile)?.kind ?? initialData?.profile?.profile_kind ?? initialProfile?.profile_kind;
 
     const createMutation = useMutation({
         mutationFn: (data: TeamMemberCreate) => teamService.create(iterationId, data, revisions),
@@ -149,7 +156,7 @@ const TeamFormEditor = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (isPending) return;
+        if (isPending || !canSave) return;
         setError(null);
         const payload = { ...formData };
         if (initialData) {
@@ -159,26 +166,22 @@ const TeamFormEditor = ({
         }
     };
 
-    const handleProfileChange = (profileId: number | null) => {
+    const chooseActor = (key: string) => {
         if (isPending) return;
-        const profile = profiles.find(candidate => candidate.id === profileId) ?? null;
+        const actor = roster.actors.find(candidate => actorRefKey(candidate) === key);
+        if (!actor) { setSelection(undefined); setFormData(baselineFormData); return; }
+        setSelection({ key, scope });
         setError(null);
-        // An agent has no meetings to take out of its hours, so a new agent row starts with no overhead.
-        const overheadDefault = (previous: number) => {
-            if (initialData) return previous;
-            if (profile?.profile_kind === 'agent' && previous === PERSON_OVERHEAD) return AGENT_OVERHEAD;
-            if (profile?.profile_kind !== 'agent' && previous === AGENT_OVERHEAD) return PERSON_OVERHEAD;
-            return previous;
-        };
-        setFormData(prev => ({
-            ...prev,
-            operational_utilization: overheadDefault(prev.operational_utilization),
-            profile_id: profileId,
-            name: profile ? profile.display_name : prev.name,
-            email: profile ? profile.email || '' : prev.email,
-            position: profile && (!prev.position || prev.position === t('teamCapacity.defaultRole'))
-                ? profile.headline || t('teamCapacity.defaultRole')
-                : prev.position,
+        setFormData(current => ({
+            ...current,
+            profile_id: actor.profile_id,
+            ...(actor.kind === 'agent' ? { agent_id: actor.id } : { agent_id: undefined }),
+            name: actor.display_name,
+            email: current.profile_id === actor.profile_id ? current.email : undefined,
+            operational_utilization: initialData ? current.operational_utilization
+                : actor.kind === 'agent' && current.operational_utilization === PERSON_OVERHEAD ? AGENT_OVERHEAD
+                    : actor.kind === 'person' && current.operational_utilization === AGENT_OVERHEAD ? PERSON_OVERHEAD
+                        : current.operational_utilization,
         }));
     };
 
@@ -195,18 +198,6 @@ const TeamFormEditor = ({
 
     return (
         <div className="space-y-6">
-            {profilesQuery.isLoading && <QueryLoadingState />}
-            {profilesQuery.isError && (
-                <QueryErrorState
-                    error={profilesQuery.error}
-                    fallback={t(
-                        'teamCapacity.profileLoadFailedManual',
-                        'Existing profiles could not be loaded. Retry, or enter person details manually below.',
-                    )}
-                    onRetry={isPending ? undefined : () => void profilesQuery.refetch()}
-                />
-            )}
-
             <form onSubmit={handleSubmit} aria-busy={isPending} className="space-y-6">
                 {contextControls && <fieldset disabled={isPending} className="m-0 min-w-0 border-0 p-0">{contextControls}</fieldset>}
                 <fieldset disabled={isPending} className="min-w-0 space-y-6 border-0 p-0">
@@ -219,70 +210,18 @@ const TeamFormEditor = ({
                         </div>
                     )}
 
-                    <div className="rounded-md border border-action bg-action-muted p-3 text-sm text-action">
-                        {t('teamCapacity.intro')}
-                    </div>
-
-                    <div>
-                        <label
-                            className="mb-1 block text-sm font-medium text-content-primary"
-                            htmlFor={profileSelectId}
-                        >
-                            {t('teamCapacity.globalProfile')}
-                        </label>
-                        <Select
-                            id={profileSelectId}
-                            aria-describedby={profileHelpId}
-                            value={formData.profile_id ?? ''}
-                            onChange={event => handleProfileChange(event.target.value ? Number(event.target.value) : null)}
-                            disabled={isPending || isLoadingProfiles || profilesQuery.isError}
-                            className="w-full rounded-md border border-border-strong bg-surface-card px-3 py-2 shadow-xs focus:outline-hidden focus:ring-1 focus:ring-focus"
-                        >
-                            <option value="">{t('teamCapacity.selectProfile')}</option>
-                            {profiles.map(profile => (
-                                <option key={profile.id} value={profile.id}>
-                                    {profile.display_name}
-                                    {profile.headline ? ` - ${profile.headline}` : ''}
-                                </option>
-                            ))}
-                        </Select>
-                        <p id={profileHelpId} className="mt-1 text-xs text-content-secondary">
-                            {t('teamCapacity.profileHelp')}
-                        </p>
-                        {profilesQuery.isSuccess && profiles.length === 0 && !initialData && (
-                            <p className="mt-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted px-3 py-2 text-xs text-feedback-warning-foreground">
-                                {t('teamCapacity.noProfilesCreateFromDetails')}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <Input
-                            label={t('teamCapacity.person')}
-                            value={formData.name}
-                            onChange={event => updateForm({ name: event.target.value })}
-                            disabled={hasLinkedProfile || isPending}
-                            maxLength={255}
-                            required
-                        />
-                        <Input
-                            label={t('teamCapacity.iterationRole')}
-                            value={formData.position}
-                            onChange={event => updateForm({ position: event.target.value })}
-                            maxLength={255}
-                            required
-                        />
-                    </div>
-
-                    <Input
-                        type="email"
-                        label={t('teamCapacity.profileEmail')}
-                        value={formData.email || ''}
-                        onChange={event => updateForm({ email: event.target.value })}
-                        placeholder={t('teamCapacity.emailPlaceholder')}
-                        disabled={hasLinkedProfile || isPending}
-                        maxLength={255}
-                    />
+                    <StaffingRosterStatus roster={roster} />
+                    <Select label={t('operatingTeams.staffingActor')} value={selectedActor ? actorRefKey(selectedActor) : ''}
+                        onChange={event => chooseActor(event.target.value)} disabled={isPending || !roster.ready}>
+                        <option value="">{eligibleExisting && initialData ? baselineFormData.name : t('operatingTeams.chooseActor')}</option>
+                        {roster.actors.map(actor => (
+                            <option key={actorRefKey(actor)} value={actorRefKey(actor)}>{t('operatingTeams.actorLabel', {
+                                name: actor.display_name, kind: t(`capacity.${actor.kind}`), id: actor.id,
+                            })}</option>
+                        ))}
+                    </Select>
+                    <Input label={t('teamCapacity.iterationRole')} value={formData.position}
+                        onChange={event => updateForm({ position: event.target.value })} maxLength={255} required />
 
                     <CollapsibleSection title={t('teamForm.iterationCapacity')} defaultOpen={initialData?.availability_percent !== 100 || initialData?.professionalism_coefficient !== 1 || initialData?.operational_utilization !== 20}>
                         <p className="mb-3 text-sm text-content-secondary">
@@ -327,7 +266,7 @@ const TeamFormEditor = ({
                         <Button
                             type="submit"
                             isLoading={isPending}
-                            disabled={isPending}
+                            disabled={isPending || !canSave}
                         >
                             <Save aria-hidden="true" className="mr-2 h-4 w-4" />
                             {initialData ? t('teamCapacity.updateAssignment') : t('teamCapacity.addToIteration')}
@@ -341,7 +280,7 @@ const TeamFormEditor = ({
 
 export const TeamForm = (props: TeamFormProps) => {
     const intent = useRef<MemberPlanningIntent>({ profile_id: props.initialData?.profile_id ?? props.initialProfile?.id });
-    return <PlanningInputBoundary<TeamMember> key={`${props.iterationId}:${props.initialData?.id ?? 'new'}`} onCancel={props.onCancel} kind="member"
+    return <PlanningInputBoundary<TeamMember> key={`${props.iterationId}:${props.projectId}:${props.initialData?.id ?? 'new'}`} onCancel={props.onCancel} kind="member"
         resourceId={props.initialData?.id ?? props.iterationId} creatingMember={!props.initialData} getIntent={() => intent.current}>
         {(observed, controls) => <TeamFormEditor {...props} initialData={props.initialData ? observed.resource : undefined}
             revisions={observed.expected_revisions} contextControls={controls} onIntentChange={value => { intent.current = value; }} />}

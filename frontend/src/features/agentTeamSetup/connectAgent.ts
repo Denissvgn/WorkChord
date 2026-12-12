@@ -307,13 +307,18 @@ export const isLoopbackAddress = (server: string): boolean => {
 export const connectivityCheck = (server: string): string => `curl -fsS ${shellQuote(`${serverBase(server)}/health`)}`;
 
 /** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
-export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string): string {
+export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string | null): string {
     const base = serverBase(server);
     const setup = [
         'set +x',
         `export WORKCHORD_BASE_URL=${shellQuote(base)}`,
-        ': "${WORKCHORD_CREDENTIAL_DIR:?Set this to the private credential folder on the runtime host}"',
-        `export AGENT_API_KEY="$(jq -er '.api_key' "$WORKCHORD_CREDENTIAL_DIR/${filename}")"`,
+        ...(filename === null ? [
+            ': "${AGENT_API_KEY:?Load the registered agent key from the private runtime environment}"',
+            'export AGENT_API_KEY',
+        ] : [
+            ': "${WORKCHORD_CREDENTIAL_DIR:?Set this to the private credential folder on the runtime host}"',
+            `export AGENT_API_KEY="$(jq -er '.api_key' "$WORKCHORD_CREDENTIAL_DIR/${filename}")"`,
+        ]),
     ];
     if (runtime === 'codex') return [
         `# Role skills: ${runtimeAdapterFolder('codex')} in the WorkChord repository.`,

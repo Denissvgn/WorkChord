@@ -11,6 +11,7 @@ from app.schemas.merge_approval import AgentMergeApprovalReceipt  # noqa: F401 -
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
 from app.schemas.project_access import ProjectAccessNotice
 from app.schemas.request_source import RequestSourceLinkWithSourceResponse
+from app.schemas.supplier_quota import AgentQuotaSource
 from app.schemas.task import TaskCreate, TaskResponse, TaskStatus, TaskUpdate
 from app.schemas.triage import TriageItemResponse
 from app.services.agent_routing_policy import (
@@ -219,6 +220,7 @@ class AgentActorCreate(BaseModel):
     work_policy: Literal["assigned_only"] = "assigned_only"
     max_parallel_work: Literal[1] = 1
     model_binding: Optional[AgentActorModelBindingCreate] = None
+    quota: Optional[AgentQuotaSource] = None
 
     @field_validator("scopes")
     @classmethod

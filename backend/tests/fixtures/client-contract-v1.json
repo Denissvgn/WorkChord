@@ -3286,6 +3286,41 @@
       },
       "MemberPlanningIntent": {
         "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Id"
+          },
+          "agent_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "exclusiveMinimum": 0.0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Ids"
+          },
           "csv_text": {
             "anyOf": [
               {
@@ -3327,6 +3362,22 @@
               }
             ],
             "title": "Profile Id"
+          },
+          "profile_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "exclusiveMinimum": 0.0,
+                  "type": "integer"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Ids"
           },
           "text": {
             "anyOf": [
@@ -4065,6 +4116,18 @@
             ],
             "title": "Target Date"
           },
+          "team_override_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Override Id"
+          },
           "timezone": {
             "default": "UTC",
             "title": "Timezone",
@@ -4156,6 +4219,17 @@
               }
             ],
             "title": "Target Date"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
           }
         },
         "required": [
@@ -4421,6 +4495,27 @@
             ],
             "title": "Description"
           },
+          "effective_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Team Id"
+          },
+          "effective_team_source": {
+            "default": "unresolved",
+            "enum": [
+              "initiative",
+              "override",
+              "unresolved"
+            ],
+            "title": "Effective Team Source",
+            "type": "string"
+          },
           "health": {
             "title": "Health",
             "type": "string"
@@ -4538,6 +4633,28 @@
               }
             ],
             "title": "Target Date"
+          },
+          "team_override_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Override Id"
+          },
+          "team_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Revision"
           },
           "timezone": {
             "default": "UTC",

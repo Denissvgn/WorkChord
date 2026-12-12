@@ -196,6 +196,8 @@ async def run_post_migration_repairs() -> None:
     async with async_session_maker() as db:
         from app.services.identity_service import initialize_control_plane
         await initialize_control_plane(db)
+        from app.services.operating_teams import initialize_team_policy
+        await initialize_team_policy(db)
         await commit_or_flush(db)
         await CalendarService(db).get_or_create_default()
         await TemplateService(db).seed_default_templates()

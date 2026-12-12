@@ -1,3 +1,4 @@
+import { refreshTeamScope } from '../services/operatingTeamService';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -502,8 +503,7 @@ const ProjectsPage = () => {
         mutationFn: (initiativeId: number) => projectService.deleteInitiative(initiativeId),
         meta: { success: (_data, initiativeId) => feedbackMessage(t, 'deleted', 'initiative', initiatives.find(item => item.id === initiativeId)?.name) } satisfies MutationFeedbackMeta,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['initiatives'] });
-            queryClient.invalidateQueries({ queryKey: ['projects'] });
+            void refreshTeamScope(queryClient);
             setInitiativeError(null);
         },
         onError: (err: unknown) => {
@@ -512,6 +512,11 @@ const ProjectsPage = () => {
     });
 
     const handleDeleteInitiative = (initiative: Initiative) => {
+        const inheriting = projects.filter(project => project.initiative_id === initiative.id && project.team_override_id == null);
+        if (initiative.team_id != null && inheriting.length > 0) {
+            setInitiativeError(t('operatingTeams.deleteInitiativeBlocked', { names: inheriting.map(project => project.name).join(', ') }));
+            return;
+        }
         const projectCount = projectCountByInitiative.get(initiative.id) ?? 0;
         requestConfirmation({
             title: t('actions.delete'),

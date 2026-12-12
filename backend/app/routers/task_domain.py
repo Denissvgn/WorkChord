@@ -16,6 +16,8 @@ from app.models.task import Task
 from app.schemas.manual_provenance import ManualProvenanceResponse, ManualProvenanceWrite
 from app.schemas.task import TaskCreate, TaskResponse
 from app.schemas.task_brief import BriefWrite, BriefConvert, ClosedAcceptanceWrite, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
+from app.schemas.task_model_choice import ModelTaskPage, TaskModelOptions, SetTaskModel, TaskModelSaved
+from app.services.task_model_choice import TaskModelChoiceService
 from app.schemas.task_routing import RoutingCheck, RoutingCheckRequest, RoutingConvert, RoutingConvertResponse
 from app.schemas.task_domain import BacklogRestoreRequest, CodedRefusalResponse, TaskActionRequest, TaskActionsResponse
 from app.schemas.task_detail import TaskDetailResponse, TaskReferencePage, HumanWorkResponse
@@ -280,6 +282,22 @@ async def write_task_brief(task_id: int, data: BriefWrite, db: DB):
 @router.post("/tasks/{task_id}/brief/convert")
 async def convert_task_brief(task_id: int, data: BriefConvert, db: DB):
     return await domain_result(TaskBriefService(db).conversion(task_id, data))
+
+
+@router.get("/tasks/routing/unassigned", response_model=ModelTaskPage)
+async def tasks_needing_model(db: DB, after_id: int = Query(0, ge=0), project_id: int | None = Query(None, ge=1)):
+    return await domain_result(TaskModelChoiceService(db).pending(after_id, project_id))
+
+
+@router.get("/tasks/{task_id}/model-choice", response_model=TaskModelOptions)
+async def task_model_options(task_id: int, db: DB, after_binding_id: int = Query(0, ge=0)):
+    return await domain_result(TaskModelChoiceService(db).options(task_id, after_binding_id=after_binding_id))
+
+
+@router.post("/tasks/{task_id}/model-choice", response_model=TaskModelSaved)
+async def choose_task_model(task_id: int, data: SetTaskModel, db: DB):
+    """Fill an empty planning choice without dispatching the task."""
+    return await domain_result(TaskModelChoiceService(db).save(task_id, data))
 
 
 @router.get("/tasks/{task_id}/routing/check", response_model=RoutingCheck)

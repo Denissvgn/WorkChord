@@ -82,7 +82,13 @@ other secret in evidence, reasons, or rationale.
 
 1. Read My Work → To review. Take its first item; never pick a task from
    Tasks, a notification, or a label.
-2. Read the task's complete context with the review assignment ID.
+2. Read the task's complete context with the review assignment ID. Confirm the
+   exact verification actor, its independent profile, and any selected review
+   model binding and revision. The worker's planned binding is execution
+   evidence. Review using your verification binding, and report a stale
+   assignment, a binding mismatch or lost eligibility to the PM before any
+   verdict. Report your observed review model through `observed_model` when
+   the verdict contract supports it.
 3. When your runtime gives you its own session identifier, declare it for the
    exact verification assignment before you record a verdict:
    `POST /api/agent/me/reviews/{assignment_id}/harness-sessions` with
@@ -186,12 +192,16 @@ in the receipt before reporting the verdict to the PM.
   Never request, receive, or send the workspace admin key; read admin facts only
   with your own key and the `admin:read` scope, as in
   [api-and-mcp.md](references/api-and-mcp.md#read-admin-facts-without-the-admin-key).
-- When your run shows a harness usage display, measure and report it as a
-  worker does: every weekly window with `agent_report_supplier_quota`, always
-  with `harness`, right after you take the review and right after the verdict.
-  When the harness stops you at a short session limit, send
-  `session_limited_until` with the reset time, stop, and say so to the PM, who
-  restarts you then.
+- Check the quota mode for the review binding. For a subscription, report the
+  harness's actual weekly windows with `agent_report_supplier_quota` and
+  `harness`, right after you take the review and right after the verdict. If
+  the harness stops you at a short session limit, report
+  `session_limited_until` with the displayed reset time and stop. For a paid
+  API binding, include observed review usage in your evidence and use the
+  attempt-usage operation only when the server gives you an authorized run.
+  For `free_local`, include elapsed time and available usage in the evidence
+  and skip supplier window reporting. Give the PM the assignment, review
+  binding and reason when coverage is missing or the server refuses review.
 - For a diff that adds or changes MCP tools, confirm that each new or changed
   write or removal tool requires a mutating scope, and run the project's runtime
   boundary test on the candidate yourself. A passing CI log alone is not

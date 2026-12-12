@@ -16,6 +16,9 @@ import type {
     AgentModelCatalogEntry,
     AgentModelCatalogUpdate,
     ModelCard,
+    ModelCardImportReport,
+    ModelCardImportRequest,
+    ModelCardRetire,
     AgentModelMutationReceipt,
     AgentPipelinePage,
     AgentProfileSkillCatalogItem,
@@ -306,6 +309,27 @@ export const agentService = {
             params: { include_retired: true },
             ...keyGatedRead,
         });
+        return response.data;
+    },
+
+    async importModelCards(data: ModelCardImportRequest, metadata: AgentCommandMetadata): Promise<ModelCardImportReport> {
+        const response = await api.post<ModelCardImportReport>('/agent/model-cards/import', data, {
+            skipIdentityExpiry: true,
+            headers: commandHeaders(metadata),
+        });
+        return response.data;
+    },
+
+    async retireModelCard(
+        cardKey: string,
+        data: ModelCardRetire,
+        metadata: AgentCommandMetadata,
+    ): Promise<AgentModelMutationReceipt<ModelCard>> {
+        const response = await api.post<AgentModelMutationReceipt<ModelCard>>(
+            `/agent/model-cards/${encodeURIComponent(cardKey)}/retire`,
+            data,
+            { skipIdentityExpiry: true, headers: commandHeaders(metadata) },
+        );
         return response.data;
     },
 

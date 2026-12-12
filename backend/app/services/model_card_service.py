@@ -13,6 +13,7 @@ from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -46,7 +47,7 @@ from app.services.agent_service import (
 from app.utils.time import utc_now
 
 TARGET_TYPE = "model_card"
-CARD_READ_SCOPES = ("planning:read", "team:read", "tasks:read")
+CARD_READ_SCOPES = ("planning:read", "team:read", "tasks:read", CATALOG_WRITE_SCOPE)
 CARD_WRITE_SCOPE = CATALOG_WRITE_SCOPE
 _LISTS_OF_MODELS = ("benchmarks", "domain_strengths", "sources")
 _PLAIN_COLUMNS = (
@@ -432,7 +433,7 @@ class ModelCardService:
         """The schema objects of a body, keeping nested models instead of dumping them."""
 
         fields = names if names is not None else set(type(data).model_fields)
-        return {name: getattr(data, name) for name in fields if name not in {"expected_revision", "key"}}
+        return {name: getattr(data, name) for name in fields if name not in {"create_only", "expected_revision", "key"}}
 
     async def _target_id(self, key: str) -> int:
         row = await self._card(key)
@@ -584,14 +585,14 @@ class ModelCardService:
         held_by: dict[str, str | None] = {}
         try:
             for index, raw in enumerate(request.cards):
-                key_hint = raw.get("key") if isinstance(raw.get("key"), str) else None
+                key_hint = raw.get("key") if isinstance(raw, dict) else raw.key
                 try:
                     item = ModelCardImportItem.model_validate(raw)
                 except ValidationError as exc:
                     report.refused.append(
                         ModelCardImportRefusal(
                             index=index,
-                            key=key_hint,
+                            key=key_hint if isinstance(key_hint, str) else None,
                             code="model_card_invalid",
                             message="The card is not valid",
                             errors=self._field_errors(exc),
@@ -615,6 +616,9 @@ class ModelCardService:
                     continue
                 seen.add(item.key)
                 row = await self._card(item.key, for_update=not dry)
+                if item.create_only and row is not None:
+                    refuse("model_card_exists", "A model card with this key already exists", field="key")
+                    continue
                 try:
                     entries = await self._entries(
                         item.catalog_keys,
@@ -636,14 +640,27 @@ class ModelCardService:
                             field="expected_revision",
                         )
                         continue
-                    report.created.append(item.key)
-                    held_by.update({key: item.key for key in item.catalog_keys})
                     if not dry:
                         row = ModelCard(key=item.key, state="active", revision=1)
                         self._apply_fields(row, self._typed(item))
-                        self.db.add(row)
                         self._apply_links(row, entries, item.catalog_keys)
+                        if item.create_only:
+                            # A PostgreSQL row lock cannot lock a key that has no row yet.
+                            # Isolate the insert so a competing create only refuses this item.
+                            try:
+                                async with self.db.begin_nested():
+                                    self.db.add(row)
+                                    await self.db.flush()
+                            except IntegrityError:
+                                if await self._card(item.key, for_update=True) is None:
+                                    raise
+                                refuse("model_card_exists", "A model card with this key already exists", field="key")
+                                continue
+                        else:
+                            self.db.add(row)
                         changed.append(item.key)
+                    report.created.append(item.key)
+                    held_by.update({key: item.key for key in item.catalog_keys})
                     continue
                 if row.state != "active":
                     refuse("model_card_retired", "A retired model card cannot be replaced", field="key")
@@ -655,7 +672,7 @@ class ModelCardService:
                         field="expected_revision",
                     )
                     continue
-                incoming = item.model_dump(exclude={"expected_revision"})
+                incoming = item.model_dump(exclude={"create_only", "expected_revision"})
                 if incoming == self._comparable(row):
                     report.unchanged.append(item.key)
                     continue

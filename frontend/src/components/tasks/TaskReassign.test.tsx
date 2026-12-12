@@ -10,6 +10,19 @@ import { TaskReadView } from './TaskReadView';
 
 const service = vi.hoisted(() => ({ routingCheck: vi.fn(), update: vi.fn(), actions: vi.fn(), writeBrief: vi.fn(), command: vi.fn() }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
+vi.mock('../../services/projectService', () => ({ projectService: { getById: vi.fn().mockResolvedValue({
+    id: 1, effective_team_id: 3, team_revision: 'reviewed',
+}) } }));
+vi.mock('../../services/operatingTeamService', async importOriginal => ({
+    ...await importOriginal<typeof import('../../services/operatingTeamService')>(),
+    operatingTeamService: {
+        list: vi.fn().mockResolvedValue([{ id: 3, name: 'Delivery' }]),
+        roster: vi.fn().mockResolvedValue({ required: true, roster_complete: true, items: [
+            { id: 1, profile_id: 70, available: true, kind: 'agent' },
+            { id: 2, profile_id: 90, available: true, kind: 'agent' },
+        ] }),
+    },
+}));
 vi.mock('../../services/teamService', () => ({
     teamService: { getByIteration: vi.fn().mockResolvedValue([
         { id: 7, name: 'Sam Ortiz', iteration_id: 2, profile_id: 70, profile: { id: 70, profile_kind: 'agent' } },

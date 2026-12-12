@@ -21,6 +21,7 @@ from pydantic import (
     PlainSerializer,
     field_validator,
     model_validator,
+    ValidationInfo,
 )
 
 from app.schemas.agent_routing import PositiveRevision, RoutingKey, _normalize_tags
@@ -321,15 +322,30 @@ class ModelCardRetire(_CardModel):
 class ModelCardImportItem(ModelCardCreate):
     """One card of a batch: created when new, replaced when the key exists."""
 
+    create_only: bool = Field(
+        default=False,
+        strict=True,
+        description="Refuse the item if any card already uses this key.",
+    )
     expected_revision: PositiveRevision | None = Field(
         default=None,
         description="When the key exists, the revision the batch was prepared against.",
     )
 
+    @field_validator("expected_revision")
+    @classmethod
+    def require_one_precondition(cls, value: int | None, info: ValidationInfo) -> int | None:
+        if value is not None and info.data.get("create_only"):
+            raise ValueError("expected_revision cannot be combined with create_only")
+        return value
+
 
 class ModelCardImportRequest(_CardModel):
     dry_run: bool = Field(default=False, description="Report what would change without writing.")
-    cards: list[dict[str, Any]] = Field(..., min_length=1, max_length=MAX_IMPORT_CARDS)
+    # Keep raw JSON objects for per-item validation, and publish the item model for clients.
+    cards: list[Annotated[dict[str, Any] | ModelCardImportItem, Field(union_mode="left_to_right")]] = Field(
+        ..., min_length=1, max_length=MAX_IMPORT_CARDS
+    )
 
 
 class ModelCardFieldError(_CardModel):

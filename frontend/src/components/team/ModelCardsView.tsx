@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -23,6 +23,7 @@ import {
     filterCards,
     formatPrice,
     isPriceExpired,
+    normalizeCardDomain,
     type CardAgent,
     type ModelCardFilters,
 } from './modelCardsModel';
@@ -108,7 +109,7 @@ const BenchmarkList = ({ card }: { card: ModelCard }) => {
     );
 };
 
-const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[] }) => {
+const ComparisonTable = ({ cards, agentsOf, showBindings }: { cards: ModelCard[]; agentsOf: (card: ModelCard) => CardAgent[]; showBindings: boolean }) => {
     const { t, i18n } = useTranslation();
     const number = (value: number | null) => (value === null ? t('common.none') : new Intl.NumberFormat(i18n.language).format(value));
     const rows: { key: string; render: (card: ModelCard) => React.ReactNode }[] = [
@@ -136,7 +137,7 @@ const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (c
                 <th scope="col" className="p-2"><span className="sr-only">{t('modelCards.comparedAttribute')}</span></th>
                 {cards.map(card => <th scope="col" key={card.key} className="p-2 align-top">{card.name}{card.state === 'retired' && <span className="ml-2 text-xs font-normal text-feedback-warning-foreground">{t('modelCards.retired')}</span>}</th>)}
             </tr></thead>
-            <tbody>{rows.map(row => <tr key={row.key} className="border-t border-border">
+            <tbody>{rows.filter(row => showBindings || row.key !== 'agents').map(row => <tr key={row.key} className="border-t border-border">
                 <th scope="row" className="p-2 align-top text-xs font-semibold text-content-secondary">{t(`modelCards.attributes.${row.key}`)}</th>
                 {cards.map(card => <td key={card.key} className="p-2 align-top">{row.render(card)}</td>)}
             </tr>)}</tbody>
@@ -149,44 +150,57 @@ const ComparisonTable = ({ cards, agentsOf }: { cards: ModelCard[]; agentsOf: (c
  * agents that can run it with what they can still take. With `onChoose` each usable agent offers a Choose
  * action; the view saves nothing itself. Capacity is shown as hours and percent only.
  */
-export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
+export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey, showBindings = true, defaultState = '', cardActions, eligibleActorIds }: {
     cardKey?: string | null;
     initialDomain?: string;
     onChoose?: (choice: ModelCardChoice) => void;
+    showBindings?: boolean;
+    defaultState?: '' | ModelCard['state'];
+    cardActions?: (card: ModelCard) => ReactNode;
+    eligibleActorIds?: ReadonlySet<number>;
 }) => {
     const { t, i18n } = useTranslation();
     const { hasAgentKey } = useAgentAccess();
     const { hasAdminAccess } = useAdminAccess();
     const agentReadOnly = useAgentAdminSession() !== null;
     const enabled = hasAgentKey || hasAdminAccess || agentReadOnly;
-    const [filters, setFilters] = useState<ModelCardFilters>({ ...EMPTY_CARD_FILTERS, domain: initialDomain });
+    const [filters, setFilters] = useState<ModelCardFilters>({ ...EMPTY_CARD_FILTERS, domain: normalizeCardDomain(initialDomain) });
+    const [state, setState] = useState<'' | ModelCard['state']>(defaultState);
     const [compared, setCompared] = useState<string[]>([]);
 
     // feedback-policy: query loading,error,retry,empty
     const cardsQuery = useQuery({ queryKey: ['agent-model-cards'], queryFn: agentService.getModelCards, enabled, retry: protectedQueryRetry });
     // feedback-policy: query loading,error,retry,empty
-    const bindingsQuery = useQuery({ queryKey: ['agent-model-bindings', true], queryFn: () => agentService.getModelBindings({ includeDisabled: true }), enabled, retry: protectedQueryRetry });
+    const bindingsQuery = useQuery({ queryKey: ['agent-model-bindings', true], queryFn: () => agentService.getModelBindings({ includeDisabled: true }), enabled: enabled && showBindings, retry: protectedQueryRetry });
     // feedback-policy: query loading,error,retry,empty
-    const rosterQuery = useQuery({ queryKey: ['agent-actor-roster', true], queryFn: () => agentService.getActorRoster(true), enabled, retry: protectedQueryRetry });
+    const rosterQuery = useQuery({ queryKey: ['agent-actor-roster', true], queryFn: () => agentService.getActorRoster(true), enabled: enabled && showBindings, retry: protectedQueryRetry });
 
     const cards = useMemo(() => cardsQuery.data ?? [], [cardsQuery.data]);
-    const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
+    const bindings = useMemo(() => {
+        const all = bindingsQuery.data ?? [];
+        return eligibleActorIds ? all.filter(binding => eligibleActorIds.has(binding.actor_id)) : all;
+    }, [bindingsQuery.data, eligibleActorIds]);
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
-    const visible = useMemo(() => filterCards(cardKey == null ? cards : cards.filter(card => card.key === cardKey), filters), [cards, filters, cardKey]);
+    const visible = useMemo(() => filterCards(cards.filter(card => cardKey == null ? !state || card.state === state : card.key === cardKey), filters), [cards, filters, cardKey, state]);
     const agentsOf = (card: ModelCard) => cardAgents(card, bindings, actors);
     const comparedCards = compared.map(key => cards.find(card => card.key === key)).filter((card): card is ModelCard => card !== undefined);
 
     if (!enabled) return <p className="text-sm text-content-secondary">{t('modelCards.accessNote')}</p>;
-    const failed = cardsQuery.error ?? bindingsQuery.error ?? rosterQuery.error;
+    const bindingError = showBindings ? bindingsQuery.error ?? rosterQuery.error : null;
+    const showAgents = showBindings && bindingsQuery.isSuccess && rosterQuery.isSuccess;
+    const failed = cardsQuery.error ?? (onChoose ? bindingError : null);
     if (failed) {
-        return <QueryErrorState error={failed} fallback={t('modelCards.loadFailed')} onRetry={() => { void cardsQuery.refetch(); void bindingsQuery.refetch(); void rosterQuery.refetch(); }} />;
+        return <QueryErrorState error={failed} fallback={t('modelCards.loadFailed')} onRetry={() => {
+            void cardsQuery.refetch();
+            if (showBindings) { void bindingsQuery.refetch(); void rosterQuery.refetch(); }
+        }} />;
     }
-    if (cardsQuery.isPending || bindingsQuery.isPending || rosterQuery.isPending) return <QueryLoadingState message={t('modelCards.loading')} />;
+    if (cardsQuery.isPending || (onChoose && showBindings && (bindingsQuery.isPending || rosterQuery.isPending))) return <QueryLoadingState message={t('modelCards.loading')} />;
     if (cardKey != null && !cards.some(card => card.key === cardKey)) return <p role="status">{t('teamPage.recordUnavailable')}</p>;
     if (cards.length === 0) return <QueryEmptyState title={t('modelCards.emptyTitle')} description={t('modelCards.emptyBody')} />;
 
     const providers = distinctCardValues(cards, card => [card.provider]);
-    const domains = distinctCardValues(cards, card => card.domain_strengths.map(strength => strength.domain));
+    const domains = distinctCardValues(cards, card => card.domain_strengths.map(strength => normalizeCardDomain(strength.domain)));
     const modalities = distinctCardValues(cards, card => card.modalities);
     const setFilter = (key: keyof ModelCardFilters, value: string) => setFilters(current => ({ ...current, [key]: value }));
     const toggleCompared = (key: string, checked: boolean) => setCompared(current => (
@@ -196,6 +210,9 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
 
     return (
         <div className="space-y-4">
+            {showBindings && !onChoose && bindingError != null && <QueryErrorState error={bindingError} fallback={t('modelCards.loadFailed')}
+                onRetry={() => { void bindingsQuery.refetch(); void rosterQuery.refetch(); }} />}
+            {showBindings && !onChoose && !bindingError && !showAgents && <QueryLoadingState message={t('modelCards.loading')} />}
             <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label={t('modelCards.filters')} onSubmit={event => event.preventDefault()}>
                 <Select label={t('modelCards.provider')} value={filters.provider} onChange={event => setFilter('provider', event.target.value)}>
                     <option value="">{t('modelCards.any')}</option>
@@ -211,6 +228,11 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
                     {modalities.map(value => <option key={value} value={value}>{value}</option>)}
                 </Select>
                 <Input label={t('modelCards.maxInputPrice')} type="number" min="0" step="any" inputMode="decimal" value={filters.maxInputPrice} onChange={event => setFilter('maxInputPrice', event.target.value)} />
+                {cardKey == null && <Select label={t('modelCardManagement.state')} value={state} onChange={event => setState(event.target.value as typeof state)}>
+                    <option value="">{t('modelCards.any')}</option>
+                    <option value="active">{t('modelCardManagement.active')}</option>
+                    <option value="retired">{t('modelCards.retired')}</option>
+                </Select>}
             </form>
             <div className="flex flex-wrap items-center gap-3">
                 <p className="text-xs text-content-secondary">{t('modelCards.maxInputPriceHelp')}</p>
@@ -222,7 +244,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
             {comparedCards.length >= 2 && (
                 <section className="card space-y-3" aria-label={t('modelCards.comparison')}>
                     <h3 className="font-semibold text-content-primary">{t('modelCards.comparison')}</h3>
-                    <ComparisonTable cards={comparedCards} agentsOf={agentsOf} />
+                    <ComparisonTable cards={comparedCards} agentsOf={agentsOf} showBindings={showAgents} />
                 </section>
             )}
             {comparedCards.length === 1 && <p className="text-sm text-content-secondary">{t('modelCards.pickMore')}</p>}
@@ -257,7 +279,7 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
                                     <div><dt className="text-xs text-content-secondary">{t('modelCards.attributes.modalities')}</dt><dd>{card.modalities.length > 0 ? card.modalities.join(', ') : t('common.none')}</dd></div>
                                     {card.benchmarks.length > 0 && <div className="sm:col-span-2"><dt className="text-xs text-content-secondary">{t('modelCards.attributes.benchmarks')}</dt><dd><BenchmarkList card={card} /></dd></div>}
                                 </dl>
-                                <div className="space-y-1 border-t border-border-subtle pt-2">
+                                {showAgents && <div className="space-y-1 border-t border-border-subtle pt-2">
                                     <h4 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('modelCards.agentsHeading')}</h4>
                                     {agents.length === 0 ? (
                                         <p className="text-sm text-content-secondary">{t('modelCards.noAgents')}</p>
@@ -288,7 +310,8 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey }: {
                                         </ul>
                                     )}
                                     {onChoose && retired && <p className="text-xs text-content-secondary">{t('modelCards.retiredNotChoosable')}</p>}
-                                </div>
+                                </div>}
+                                {cardActions?.(card)}
                                 <Checkbox label={t('modelCards.compare')} checked={isCompared}
                                     disabled={!isCompared && compared.length >= MAX_COMPARED_CARDS}
                                     aria-label={t('modelCards.compareAction', { model: card.name })}

@@ -6,6 +6,10 @@ import { Upload, FileText, AlertCircle } from 'lucide-react';
 import { Button } from '../common/Button';
 import { DisabledReason } from '../common/DisabledReason';
 import { Modal } from '../common/Modal';
+import { Select } from '../common/Select';
+import { StaffingRosterStatus } from '../capacity/StaffingRoster';
+import { useStaffingRoster } from '../capacity/useStaffingRoster';
+import { actorRefKey } from '../../services/operatingTeamService';
 import { teamService } from '../../services/teamService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
@@ -14,6 +18,7 @@ const MAX_IMPORT_ROWS = 500;
 
 interface ImportTeamModalProps {
     iterationId: number;
+    projectId?: number | null;
     onClose: () => void;
     onSuccess?: () => void;
     onStateChange?: (state: { dirty: boolean; pending: boolean }) => void;
@@ -21,6 +26,7 @@ interface ImportTeamModalProps {
 
 export const ImportTeamModal = ({
     iterationId,
+    projectId,
     onClose,
     onSuccess: onImportSuccess,
     onStateChange,
@@ -28,7 +34,19 @@ export const ImportTeamModal = ({
     const [text, setText] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isReadingFile, setIsReadingFile] = useState(false);
-    const [previewText, setPreviewText] = useState<string | null>(null);
+    const [reviewedKey, setReviewedKey] = useState<string | null>(null);
+    const [mapping, setMapping] = useState<Record<number, string>>({});
+    const roster = useStaffingRoster(projectId);
+    const rows = text.split(/\r?\n/).flatMap((line, index) => line.trim().startsWith('-- ')
+        ? [{ number: index + 1, line: line.trim() }] : []);
+    const mapped = rows.map(row => roster.actors.find(actor => actorRefKey(actor) === mapping[row.number]));
+    const allMapped = rows.length > 0 && mapped.every(actor => actor?.profile_id != null);
+    const profileIds = allMapped ? mapped.map(actor => actor!.profile_id!) : [];
+    const agentIds = allMapped ? mapped.map(actor => actor?.kind === 'agent' ? actor.id : null) : [];
+    const distinct = profileIds.length === new Set(profileIds).size;
+    const canPreview = roster.ready && allMapped && distinct;
+    const reviewKey = JSON.stringify([text, projectId, roster.project.data?.team_revision, profileIds, agentIds]);
+    const previewMatches = reviewedKey === reviewKey && canPreview;
     const context = usePlanningObservation();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const fileReaderRef = useRef<FileReader | null>(null);
@@ -40,7 +58,7 @@ export const ImportTeamModal = ({
     const textHintId = useId();
 
     const importMutation = useMutation({
-        mutationFn: (text: string) => teamService.importFromText(iterationId, text, context.observation!.expected_revisions),
+        mutationFn: () => teamService.importFromText(iterationId, text, context.observation!.expected_revisions, profileIds, agentIds),
         meta: { success: t('feedback.teamImported') } satisfies MutationFeedbackMeta,
         onSuccess: async () => {
             await Promise.all([
@@ -109,6 +127,7 @@ export const ImportTeamModal = ({
                 ));
                 return;
             }
+            setMapping({});
             setText(reader.result);
             setError(null);
         };
@@ -168,13 +187,14 @@ export const ImportTeamModal = ({
         return true;
     };
     const handleImport = () => {
-        if (isPending || isReadingFile || context.loading || !validateDraft() || !context.observation || previewText !== text) return;
-        setError(null); importMutation.mutate(text);
+        if (isPending || isReadingFile || context.loading || !validateDraft() || !context.observation || !previewMatches) return;
+        setError(null); importMutation.mutate();
     };
 
     const handleTextChange = (value: string) => {
         if (isPending) return;
         cancelPendingFileRead();
+        setMapping({});
         setText(value);
         setError(null);
     };
@@ -194,18 +214,23 @@ export const ImportTeamModal = ({
             closeDisabled={isPending}
             footer={(
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                    <DisabledReason className="mr-auto" reason={!isPending && !context.loading && (!context.observation || previewText !== text) && t('disabledReasons.previewFirst')} />
+                    <DisabledReason className="mr-auto" reason={!isPending && !context.loading && (!context.observation || !previewMatches) && t('disabledReasons.previewFirst')} />
                     <Button type="button" variant="secondary" onClick={handleClose} disabled={isPending}>
                         {t('actions.cancel')}
                     </Button>
                     <Button type="button" variant="secondary" disabled={isPending || isReadingFile || context.loading}
-                        onClick={() => { if (!validateDraft()) return; const reviewedText = text; void context.read('member', iterationId, false, true, { text: reviewedText }).then(value => {
-                            if (value) { setPreviewText(reviewedText); importMutation.reset(); }
-                        }); }}>{t('planningInput.preview')}</Button>
+                        onClick={() => {
+                            if (!validateDraft()) return;
+                            if (!canPreview) { setError(t(distinct ? 'operatingTeams.mapEveryRow' : 'operatingTeams.duplicateAllocation')); return; }
+                            setError(null);
+                            void context.read('member', iterationId, false, true, { text, profile_ids: profileIds, agent_ids: agentIds }).then(value => {
+                                if (value) { setReviewedKey(reviewKey); importMutation.reset(); }
+                            });
+                        }}>{t('planningInput.preview')}</Button>
                     <Button
                         type="button"
                         onClick={handleImport}
-                        disabled={isPending || isReadingFile || context.loading || !context.observation || previewText !== text || importMutation.isError}
+                        disabled={isPending || isReadingFile || context.loading || !context.observation || !previewMatches || importMutation.isError}
                         isLoading={isPending}
                     >
                         {t('teamImport.submit')}
@@ -281,6 +306,20 @@ export const ImportTeamModal = ({
                     />
                 </div>
 
+                {rows.length > 0 && rows.length <= MAX_IMPORT_ROWS && <div className="space-y-2">
+                    <h3 className="text-sm font-semibold">{t('operatingTeams.mapRows')}</h3>
+                    <StaffingRosterStatus roster={roster} />
+                    {rows.map(row => <Select key={row.number} label={t('operatingTeams.importRow', { number: row.number, line: row.line })}
+                        value={mapping[row.number] ?? ''} disabled={isPending || !roster.ready} onChange={event => {
+                            setMapping(current => ({ ...current, [row.number]: event.target.value }));
+                            setError(null);
+                        }}>
+                        <option value="">{t('operatingTeams.chooseActor')}</option>
+                        {roster.actors.map(actor => <option key={actorRefKey(actor)} value={actorRefKey(actor)}>
+                            {t('operatingTeams.actorLabel', { name: actor.display_name, kind: t(`capacity.${actor.kind}`), id: actor.id })}
+                        </option>)}
+                    </Select>)}
+                </div>}
                 {context.loading && <p role="status">{t('common.loading')}</p>}
                 {Boolean(context.error) && <p role="alert">{getApiErrorMessage(context.error, t('teamImport.importError'))}</p>}
                 {error && (

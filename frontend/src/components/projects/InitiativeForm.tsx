@@ -7,14 +7,17 @@ import { Input } from '../common/Input';
 import { CollapsibleSection } from '../common/CollapsibleSection';
 import { projectService } from '../../services/projectService';
 import { teamService } from '../../services/teamService';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { formatTeamMemberProfileLabel } from '../../utils/teamMemberLabels';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
-import type { Initiative, InitiativeCreate, ProjectHealth } from '../../types/project';
+import type { Initiative, InitiativeCreate, InitiativeUpdate, ProjectHealth } from '../../types/project';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { Textarea } from '../common/Textarea';
 import { Select } from '../common/Select';
+import { OperatingTeamField } from './OperatingTeamField';
+import { useOperatingTeamChoices } from './useOperatingTeamChoices';
+import { refreshTeamScope } from '../../services/operatingTeamService';
 
 interface InitiativeFormProps {
     initialData?: Initiative;
@@ -36,6 +39,19 @@ const dateValue = (value?: string | null) => value?.slice(0, 10) || '';
 export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeFormProps) => {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
+    const teamChoices = useOperatingTeamChoices();
+    const [base, setBase] = useState(initialData);
+    const [teamId, setTeamId] = useState<number | null>(initialData?.team_id ?? null);
+    const [reviewed, setReviewed] = useState<string>();
+    const teamChanged = Boolean(base && teamId !== (base.team_id ?? null));
+    const targetVersion = teamChoices.choices.find(team => team.id === teamId)?.version;
+    const reviewKey = `${base?.team_revision}:${teamId}:${targetVersion}`;
+    const teamReady = !teamChoices.pending && !teamChoices.error &&
+        (teamId != null || (!teamChanged && (base != null || !teamChoices.policy.data?.required)));
+    // feedback-policy: query loading,error,retry,empty
+    const projects = useQuery({ queryKey: ['projects'], queryFn: projectService.getAll, enabled: teamChanged });
+    const affected = projects.data?.filter(project => project.initiative_id === base?.id && project.team_override_id == null) ?? [];
+    const scopeReviewed = !teamChanged || (projects.isSuccess && reviewed === reviewKey);
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState<InitiativeFormState>({
         name: initialData?.name || '',
@@ -58,8 +74,7 @@ export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeF
     );
 
     const invalidateInitiativeQueries = () => {
-        queryClient.invalidateQueries({ queryKey: ['initiatives'] });
-        queryClient.invalidateQueries({ queryKey: ['projects'] });
+        void refreshTeamScope(queryClient);
     };
 
     const createMutation = useMutation({
@@ -74,8 +89,15 @@ export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeF
         },
     });
 
+    // feedback-policy: mutation pending,inline
+    const reload = useMutation({
+        mutationFn: () => projectService.getInitiativeById(initialData!.id),
+        onSuccess: initiative => { setBase(initiative); setReviewed(undefined); setError(null); },
+        onError: err => setError(getApiErrorMessage(err, t('operatingTeams.loadFailed'))),
+    });
+
     const updateMutation = useMutation({
-        mutationFn: (data: InitiativeFormState) => projectService.updateInitiative(initialData!.id, data),
+        mutationFn: (data: InitiativeUpdate) => projectService.updateInitiative(initialData!.id, data),
         meta: { success: data => feedbackMessage(t, 'saved', 'initiative', (data as Initiative).name) } satisfies MutationFeedbackMeta,
         onSuccess: initiative => {
             invalidateInitiativeQueries();
@@ -98,12 +120,16 @@ export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeF
         event.preventDefault();
         setError(null);
 
+        if (!teamReady || !scopeReviewed || reload.isPending) return;
         const payload = normalizePayload();
         if (initialData) {
-            updateMutation.mutate(payload);
+            updateMutation.mutate({
+                ...payload,
+                ...(teamChanged && teamId != null ? { team_id: teamId, expected_team_revision: base?.team_revision } : {}),
+            });
         }
         else {
-            createMutation.mutate(payload);
+            createMutation.mutate({ ...payload, ...(teamId != null ? { team_id: teamId } : {}) });
         }
     };
 
@@ -130,6 +156,23 @@ export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeF
                 required
             />
 
+            <OperatingTeamField state={teamChoices} value={teamId}
+                requireSelection={Boolean(teamChoices.policy.data?.required && (!base || teamChanged))} onChange={value => {
+                setTeamId(value);
+                setReviewed(undefined);
+            }} />
+            {teamChanged && <section className="space-y-2 rounded-md border border-border p-3 text-sm">
+                <h3 className="font-semibold">{t('operatingTeams.initiativeImpact')}</h3>
+                {projects.isPending && <QueryLoadingState />}
+                {projects.isError && <QueryErrorState error={projects.error} onRetry={() => void projects.refetch()} />}
+                {projects.isSuccess && <>
+                    {affected.length > 0
+                        ? <ul className="list-disc pl-5">{affected.map(project => <li key={project.id}>{project.name}</li>)}</ul>
+                        : <p>{t('operatingTeams.noAffectedProjects')}</p>}
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={reviewed === reviewKey} onChange={event => setReviewed(event.target.checked ? reviewKey : undefined)} />{t('operatingTeams.confirmImpact')}</label>
+                </>}
+            </section>}
+            {error && [409, 412].includes(getApiErrorStatus(updateMutation.error) ?? 0) && <Button type="button" variant="secondary" isLoading={reload.isPending} onClick={() => reload.mutate()}>{t('operatingTeams.refreshReview')}</Button>}
             <Textarea label={t('surfaces.initiativeForm.description')} value={formData.description || ''} onChange={event => setFormData({ ...formData, description: event.target.value })} className="min-h-[96px]" />
 
             <Select label={t('surfaces.initiativeForm.health')} value={formData.health} onChange={event => setFormData({ ...formData, health: event.target.value as ProjectHealth })}>{healthOptions.map(option => (
@@ -169,7 +212,7 @@ export const InitiativeForm = ({ initialData, onSuccess, onCancel }: InitiativeF
                 <Button
                     type="submit"
                     isLoading={createMutation.isPending || updateMutation.isPending}
-                    disabled={!formData.name.trim() || ownerOptionsQuery.isLoading || ownerOptionsQuery.isError}
+                    disabled={!formData.name.trim() || ownerOptionsQuery.isLoading || ownerOptionsQuery.isError || !teamReady || !scopeReviewed || reload.isPending}
                 >
                     <Save className="mr-2 h-4 w-4" />
                     {initialData ? t('surfaces.initiativeForm.updateInitiative') : t('surfaces.initiativeForm.createInitiative')}

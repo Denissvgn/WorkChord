@@ -1,11 +1,9 @@
 """Planning agent work by supplier quota instead of days of availability.
 
-A capacity row plans by quota (a *quota row*) when its profile is an ``agent``
-profile, an agent the PM can dispatch for it (``agent_dispatchability``) draws on
-an active supplier account, and that agent's default catalog model has a
-consumption weight on the account. Every other row (people, hybrid profiles,
-agent rows without an account or weight, local models) is a *day row* and plans
-exactly as before.
+An explicit task choice addresses a single actor and binding. A profile default
+is usable for legacy work only when it identifies one eligible actor. Rows with
+local or unresolved work keep their shared calendar limit, even when some
+tasks on the same row also draw on a supplier account.
 
 For each supplier model used by the iteration's quota rows:
 
@@ -125,14 +123,14 @@ def _hours(value: Decimal) -> Decimal:
 
 @dataclass(frozen=True)
 class QuotaBasis:
-    """Why a profile's rows plan by quota: the agent, its account and its default model."""
+    """The account and model of an exact actor, or an unambiguous default."""
 
     profile_id: int
     actor_id: int
     account_id: int
     catalog_entry_id: int
     catalog_key: str
-    weight: Decimal
+    weight: Decimal | None
 
 
 @dataclass
@@ -184,11 +182,13 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
                        SupplierModelSetting.account_id.in_(active)))).all()} if active else {}
     bases = {}
     for profile_id in agents:
+        if len(judged[profile_id].actor_ids) != 1:
+            continue
         for actor_id in judged[profile_id].actor_ids:
             actor, entry = actors.get(actor_id), defaults.get(actor_id)
             if actor is None or entry is None or actor.supplier_account_id not in active:
                 continue
-            if not entry.enabled or entry.local_first:
+            if not entry.enabled or entry.local_first or actor.supplier_account_opt_out:
                 continue
             weight = weights.get((actor.supplier_account_id, entry.id))
             if weight is None or weight <= 0:
@@ -308,9 +308,53 @@ class QuotaPlanner:
         with internal_authority(self.db):
             included = await included_work_ids(self.db, set(iteration_ids))
             return list((await self.db.execute(
-                select(Task.id, Task.title, Task.assignee_id, Task.iteration_id, Task.effort_hours, Task.start_date)
+                select(Task.id, Task.title, Task.assignee_id, Task.iteration_id, Task.effort_hours, Task.start_date,
+                       Task.planned_actor_id, Task.planned_binding_id, Task.planned_binding_revision,
+                       Task.project_id, Task.planned_team_revision)
                 .where(Task.assignee_id.in_(ids), Task.id.in_(included), Task.status.notin_(CLOSED_STATUSES))
                 .order_by(Task.id))).all())
+
+    async def _work_bases(self, work, members, defaults) -> dict[int, QuotaBasis]:
+        """Resolve selected pairs in batches. A stale selection never falls back to its sibling."""
+        from app.services.agent_dispatchability import profile_dispatchability
+        from app.services.operating_teams import resolve_project_team
+        from app.services.quota_coverage import coverage_by_actor
+
+        profiles = {member.id: member.profile_id for member in members}
+        result = {row.id: defaults[profiles[row.assignee_id]] for row in work
+                  if row.planned_actor_id is None and row.planned_binding_id is None
+                  and profiles[row.assignee_id] in defaults}
+        selected = [row for row in work if row.planned_actor_id and row.planned_binding_id]
+        if not selected:
+            return result
+        candidates = await profile_dispatchability(
+            self.db, {profiles[row.assignee_id] for row in selected if profiles[row.assignee_id]}, team=self.team)
+        actors = await coverage_by_actor(self.db, {row.planned_actor_id for row in selected})
+        accounts = {item.account.id for item in actors.values() if item.account}
+        with internal_authority(self.db):
+            weights = {(setting.account_id, setting.catalog_entry_id): setting.weight_per_hour
+                       for setting in await self.db.scalars(select(SupplierModelSetting).where(
+                           SupplierModelSetting.account_id.in_(accounts)))}
+            teams = {key: await resolve_project_team(self.db, key)
+                     for key in {row.project_id for row in selected if row.project_id}}
+        for row in selected:
+            profile = profiles[row.assignee_id]
+            actor = actors.get(row.planned_actor_id)
+            if not actor or profile not in candidates or actor.actor.id not in candidates[profile].actor_ids:
+                continue
+            team = teams.get(row.project_id)
+            if team and team.required and (actor.actor.id not in team.agent_ids
+                                           or team.revision != row.planned_team_revision):
+                continue
+            source = actor.resolve(row.planned_binding_id)
+            if source.account_id is None:
+                continue
+            binding, entry = actor.by_id[row.planned_binding_id]
+            if binding.revision != row.planned_binding_revision:
+                continue
+            weight = weights.get((source.account_id, entry.id))
+            result[row.id] = QuotaBasis(profile, actor.actor.id, source.account_id, entry.id, entry.key, weight)
+        return result
 
     @staticmethod
     def _span(iteration: Iteration, today: date) -> tuple[date, datetime, datetime]:
@@ -365,11 +409,33 @@ class QuotaPlanner:
             return plan
         self.language = await resolve_runtime_ui_language(self.db)
         bases = await resolve_quota_profiles(self.db, (member.profile_id for member in members), team=self.team)
-        quota_members = [member for member in members if member.profile_id in bases]
-        if not quota_members:
+        work = await self._open_work([member.id for member in members], [iteration.id])
+        task_bases = await self._work_bases(work, members, bases)
+        by_member = defaultdict(list)
+        for row in work:
+            by_member[row.assignee_id].append(row)
+        models = defaultdict(dict)
+        model_work = defaultdict(list)
+        model_actors = defaultdict(set)
+        model_bases = {}
+        for member in members:
+            assigned = by_member[member.id]
+            # Count a member once per model. Never duplicate its tasks across models.
+            choices = [(row, task_bases.get(row.id)) for row in assigned] or [(None, bases.get(member.profile_id))]
+            for row, basis in choices:
+                if not basis:
+                    continue
+                pair = basis.account_id, basis.catalog_entry_id
+                models[pair][member.id] = member
+                model_actors[pair].add(basis.actor_id)
+                model_bases[pair] = basis
+                if row is not None:
+                    model_work[pair].append(row)
+            if all(basis and basis.weight for _, basis in choices):
+                plan.bases[member.profile_id] = choices[0][1]
+                plan.member_ids.add(member.id)
+        if not models:
             return plan
-        plan.bases = bases
-        plan.member_ids = {member.id for member in quota_members}
         authority = self.db.info.get("authority")
         try:
             access = read_access(authority)
@@ -378,24 +444,17 @@ class QuotaPlanner:
         today = working_today(iteration.working_timezone)
         first, start, end = self._span(iteration, today)
 
-        models: dict[tuple[int, int], list[TeamMember]] = defaultdict(list)
-        for member in quota_members:
-            basis = bases[member.profile_id]
-            models[(basis.account_id, basis.catalog_entry_id)].append(member)
         with internal_authority(self.db):
             await self.capacity._load({account_id for account_id, _ in models})
             targets = {(row.account_id, row.catalog_entry_id): row for row in (await self.db.scalars(
                 select(IterationModelTarget).where(IterationModelTarget.iteration_id == iteration.id))).all()}
-        work = await self._open_work(plan.member_ids, [iteration.id])
-        work_by_member: dict[int, list[Any]] = defaultdict(list)
-        for row in work:
-            work_by_member[row.assignee_id].append(row)
 
         account_windows: dict[int, dict[str, _Window]] = defaultdict(dict)
-        for (account_id, entry_id), rows in sorted(models.items(), key=lambda item: (
-                item[0][0], bases[item[1][0].profile_id].catalog_key)):
+        for pair in sorted(models, key=lambda key: (key[0], model_bases[key].catalog_key)):
+            account_id, entry_id = pair
+            rows = list(models[pair].values())
             account = self.capacity._accounts[account_id]
-            basis = bases[rows[0].profile_id]
+            basis = model_bases[pair]
             setting = self.capacity._settings.get((account_id, entry_id))
             utilization = (setting.default_target_utilization_percent
                            if setting is not None and setting.default_target_utilization_percent is not None
@@ -404,7 +463,7 @@ class QuotaPlanner:
             if target is not None and target.target_utilization_percent is None:
                 target = None  # A cleared target: the default share applies.
             share = target.target_utilization_percent if target is not None else HUNDRED
-            tasks = [row for member in rows for row in work_by_member.get(member.id, [])]
+            tasks = model_work[pair]
             planned_hours = _hours(sum((Decimal(str(row.effort_hours)) for row in tasks
                                         if row.effort_hours is not None), ZERO))
             weight = basis.weight
@@ -420,13 +479,15 @@ class QuotaPlanner:
                 "weight_per_hour": weight, "binding_window": None,
                 "projected_units": None, "allotment_units": None, "capacity_hours": None,
                 "available_units": None, "available_hours": None,
-                "planned_hours": planned_hours, "planned_units": _amount(planned_hours * weight),
+                "planned_hours": planned_hours, "planned_units": _amount(planned_hours * weight) if weight else None,
                 "planned_percent": None,
                 "unknown_effort_task_count": sum(row.effort_hours is None for row in tasks),
                 "pace_hours": await self._pace_hours(rows, first, iteration.capacity_end_date),
                 "limited_by": None,
             }
             windows, reason = self._windows(account, basis.catalog_key, start, end)
+            if not weight:
+                reason = "weight_learning"
             if reason is not None:
                 item.update(status="unknown", reason=reason)
                 plan.issues.append(self._issue(UNKNOWN, item, access, reason=reason))
@@ -437,7 +498,7 @@ class QuotaPlanner:
                 account_windows[account_id][window.key] = window
             projected = binding.projected
             if account.kind == "api":
-                actors = {bases[member.profile_id].actor_id for member in rows}
+                actors = model_actors[pair]
                 projected = min(projected, await self._allocation_units(account, actors, start, end))
             allotment = _amount(projected * share / HUNDRED)
             available = _amount(allotment * utilization / HUNDRED)
@@ -453,12 +514,12 @@ class QuotaPlanner:
             plan.utilization.append(self._mask(item, access))
 
         if account_windows:
-            plan.issues.extend(await self._shared(iteration, bases, quota_members, account_windows, work, access, today))
-            plan.issues.extend(self._drift(bases, quota_members, account_windows, work, access))
+            plan.issues.extend(await self._shared(iteration, bases, task_bases, account_windows, work, access, today))
+            plan.issues.extend(self._drift(task_bases, account_windows, work, access))
         return plan
 
     # ------------------------------------------------------------------ cross-iteration sharing
-    async def _shared(self, iteration: Iteration, bases: dict[int, QuotaBasis], own_members: list[TeamMember],
+    async def _shared(self, iteration: Iteration, bases: dict[int, QuotaBasis], task_bases: dict[int, QuotaBasis],
                       account_windows: dict[int, dict[str, _Window]], own_work: list[Any], access: str,
                       today: date) -> list[dict[str, Any]]:
         """Each window instance's planned consumption over every open iteration sharing the account."""
@@ -481,19 +542,16 @@ class QuotaPlanner:
         other_bases = await resolve_quota_profiles(
             self.db, {member.profile_id for member in others} - set(bases), team=self.team)
         all_bases = {**bases, **other_bases}
-        others = [member for member in others if member.profile_id in all_bases
-                  and all_bases[member.profile_id].account_id in account_windows]
         other_work = await self._open_work([member.id for member in others], {m.iteration_id for m in others})
         member_iteration = {member.id: member.iteration_id for member in others}
-        member_profile = {member.id: member.profile_id for member in others}
-        member_profile.update({member.id: member.profile_id for member in own_members})
+        all_tasks = {**task_bases, **await self._work_bases(other_work, others, all_bases)}
         iterations = {iteration.id: iteration, **{m.iteration_id: m.iteration for m in others}}
 
         # Planned units per (iteration, account, catalog key), from the open work assigned to quota rows.
         planned: dict[tuple[int, int, str], Decimal] = defaultdict(lambda: ZERO)
         for row in [*own_work, *other_work]:
-            basis = all_bases.get(member_profile.get(row.assignee_id))
-            if basis is None or row.effort_hours is None:
+            basis = all_tasks.get(row.id)
+            if basis is None or not basis.weight or row.effort_hours is None:
                 continue
             if row.assignee_id in member_iteration and row.iteration_id != member_iteration[row.assignee_id]:
                 continue
@@ -605,12 +663,11 @@ class QuotaPlanner:
         return self._worded(issue)
 
     # ------------------------------------------------------------------ drift
-    def _drift(self, bases: dict[int, QuotaBasis], members: list[TeamMember],
+    def _drift(self, task_bases: dict[int, QuotaBasis],
                account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]:
         """Work dated inside each window's current instance, in planned order, against what the window has left."""
         from app.services.supplier_capacity_service import _applies
 
-        profile_of = {member.id: member.profile_id for member in members}
         issues = []
         for account_id, windows in sorted(account_windows.items()):
             account = self.capacity._accounts[account_id]
@@ -620,8 +677,8 @@ class QuotaPlanner:
                 current = window.instances[0]
                 dated = []
                 for row in work:
-                    basis = bases.get(profile_of.get(row.assignee_id))
-                    if basis is None or basis.account_id != account_id or row.effort_hours is None:
+                    basis = task_bases.get(row.id)
+                    if basis is None or not basis.weight or basis.account_id != account_id or row.effort_hours is None:
                         continue
                     if row.start_date is None or datetime.combine(row.start_date, NOON) >= current.resets_at:
                         continue
@@ -716,7 +773,7 @@ class IterationModelTargetService:
                            account_id: Optional[int]) -> SupplierAccount:
         """The account the target applies to: one that serves the model, named or the only one."""
         plan = await self._plan(iteration)
-        used = {basis.account_id for basis in plan.bases.values() if basis.catalog_entry_id == entry.id}
+        used = {item["account_id"] for item in plan.utilization if item["catalog_entry_id"] == entry.id}
         with internal_authority(self.db):
             # Active accounts with an enabled agent bound to the model (as model capacity resolves them).
             serving = set((await self.db.scalars(

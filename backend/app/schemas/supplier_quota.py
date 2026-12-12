@@ -22,6 +22,47 @@ Reason = Annotated[str, Field(min_length=1, max_length=2000)]
 CatalogKeys = Annotated[list[Annotated[str, Field(min_length=1, max_length=120)]], Field(max_length=50)]
 
 
+QuotaMode = Literal["subscription", "api", "free_local"]
+
+
+class AgentQuotaSource(BaseModel):
+    """Approve a paid account, local execution, or both for a mixed runtime."""
+
+    model_config = ConfigDict(extra="forbid")
+    account_id: int | None = Field(default=None, gt=0)
+    free_local: bool = False
+
+
+class AgentQuotaRepair(AgentQuotaSource):
+    account_id: int | None = Field(gt=0)
+    free_local: bool
+    expected_revision: str = Field(min_length=1, max_length=64)
+    reason: Reason
+
+
+class BindingQuotaCoverage(BaseModel):
+    binding_id: int
+    catalog_key: str
+    local_first: bool
+    mode: QuotaMode | None
+    reason: str | None
+
+
+class AgentQuotaCoverage(BaseModel):
+    actor_id: int
+    name: str
+    role: str
+    enabled: bool
+    account_id: int | None
+    free_local: bool
+    revision: str
+    reason: str | None
+    mode: QuotaMode | None
+    local_runs: int
+    local_seconds: int
+    bindings: list[BindingQuotaCoverage]
+
+
 class MeasuredWindow(BaseModel):
     """One weekly window as the harness shows it: percent used and when it resets."""
 

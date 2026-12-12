@@ -1,3 +1,5 @@
+import { StaffingRosterStatus } from '../capacity/StaffingRoster';
+import { useStaffingRoster } from '../capacity/useStaffingRoster';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -38,9 +40,18 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const toast = useToast();
-    const { options, error: optionsError, refetch: refetchOptions } = useAssigneeOptions(task.iteration_id);
+    const { options: allOptions, error: optionsError, refetch: refetchOptions } = useAssigneeOptions(task.iteration_id);
+    const scoped = task.project_id != null && task.iteration_id != null;
+    const roster = useStaffingRoster(task.project_id, scoped);
+    const restricted = scoped && (roster.project.data?.effective_team_id != null || roster.directory.data?.required);
+    const profiles = new Set(roster.actors.map(actor => actor.profile_id));
+    const options = restricted ? allOptions.filter(option => profiles.has(option.profileId ?? null)) : allOptions;
     const formRef = useRef<HTMLFormElement>(null);
-    useEffect(() => { if (focusOnMount) formRef.current?.querySelector('select')?.focus(); }, [focusOnMount]);
+    useEffect(() => {
+        if (focusOnMount && (!scoped || roster.ready)) formRef.current?.querySelector('select')?.focus();
+    }, [focusOnMount, scoped, roster.ready]);
+    const scope = `${task.id}:${task.project_id}:${roster.project.data?.team_revision}`;
+    const [pickedScope, setPickedScope] = useState(scope);
     const [choice, setChoice] = useState<number | null | undefined>(undefined);
     const [refused, setRefused] = useState<RoutingCheck | null>(null);
     // A model and agent chosen by capability stay here, unsaved, until the person saves.
@@ -65,7 +76,10 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
             },
         };
     }, [rungChanging, staged, task.brief, task.assignee?.id, choice]);
-    const checkEnabled = assigneeToCheck !== null || stagedRouting !== null;
+    // Managed projects choose an exact binding through the Models link in TaskReadView.
+    const actorAllowed = !staged || !restricted;
+    const choiceAllowed = (choice == null || options.some(option => option.id === choice)) && actorAllowed && pickedScope === scope;
+    const checkEnabled = choiceAllowed && (assigneeToCheck !== null || stagedRouting !== null);
     // feedback-policy: query loading,error,retry,empty - saving waits for the routing check; a failed check offers retry.
     // The staged routing and the chosen assignee are checked together, without saving either.
     const check = useQuery({
@@ -109,6 +123,7 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
 
     const choose = (next: number | null | undefined) => {
         setChoice(next);
+        setPickedScope(scope);
         if (next === undefined) setStaged(null);
         setPickerNote(null);
         setRefused(null);
@@ -119,17 +134,23 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
         setPickerOpen(false);
         save.reset();
         setRefused(null);
+        if (restricted && !roster.actors.some(actor => actor.kind === 'agent' && actor.id === picked.actor.id)) {
+            setStaged(null);
+            setPickerNote(t('operatingTeams.rosterRequired'));
+            return;
+        }
         if (!option) {
             setStaged(null);
             setPickerNote(t('taskReassign.agentNotInIteration', { agent: picked.actor.display_name || picked.actor.name }));
             return;
         }
         setPickerNote(null);
+        setPickedScope(scope);
         setStaged(picked);
         setChoice(option.id);
     };
     const waiting = checkEnabled && !refused && (check.isLoading || check.isError);
-    const canSave = changing && !waiting && !disabled && !save.isPending;
+    const canSave = changing && choiceAllowed && (choice === null || !scoped || roster.ready) && !waiting && !disabled && !save.isPending;
     const refuses = needsResolution && activeCheck.conflict_mode === 'refuse';
     const suggestion = needsResolution && Boolean(activeCheck.suggestion);
     const refusedMessage = save.isError && !refused ? getApiErrorMessage(save.error, t('taskReassign.reassignFailed')) : null;
@@ -141,7 +162,7 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
                 <label className="flex flex-col gap-1 text-xs text-content-secondary">
                     {t('taskReassign.reassignTo')}
                     <AssigneeSelect aria-label={t('taskReassign.reassignTo')} value={choice === undefined ? task.assignee?.id ?? null : choice}
-                        options={options} emptyLabel={t('common.unassigned')} disabled={disabled || Boolean(readOnlyReason) || save.isPending || task.iteration_id === null}
+                        options={options} emptyLabel={t('common.unassigned')} disabled={disabled || Boolean(readOnlyReason) || save.isPending || task.iteration_id === null || (scoped && !roster.ready)}
                         title={readOnlyReason ?? undefined}
                         className="h-9 min-w-48 rounded-md border border-border-strong bg-surface-card px-2 text-sm text-content-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus"
                         onChange={choose} />
@@ -154,11 +175,12 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
                 </p>
             )}
             {pickerNote && <p role="alert" className="text-sm text-feedback-danger-foreground">{pickerNote}</p>}
-            <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} closeLabel={t('actions.close')} title={t('taskReassign.chooseByCapability')} description={t('taskReassign.chooseByCapabilityHelp')} className="max-w-5xl" footerCommits={false}>
+            <Modal open={pickerOpen && !restricted} onClose={() => setPickerOpen(false)} closeLabel={t('actions.close')} title={t('taskReassign.chooseByCapability')} description={t('taskReassign.chooseByCapabilityHelp')} className="max-w-5xl" footerCommits={false}>
                 <ModelCardsView initialDomain={taskCardDomain(task)} onChoose={takeChoice} />
             </Modal>
             {/* Mounted before it has text, so a conflict that appears is announced. */}
             <p role="status" className="sr-only">{needsResolution && changing ? t('taskReassign.conflictStatus', { name: chosenName }) : ''}</p>
+            {changing && !choiceAllowed && <p role="alert" className="text-sm text-feedback-danger-foreground">{t('operatingTeams.rosterRequired')}</p>}
             {optionsError != null && <QueryErrorState error={optionsError} fallback={t('queryFeedback.optionLoadFailed')} onRetry={() => void refetchOptions()} />}
             {checkEnabled && !refused && check.isLoading && <p role="status" className="text-sm text-content-secondary">{t('taskReassign.checking')}</p>}
             {checkEnabled && !refused && check.isError && (
@@ -173,13 +195,14 @@ export const TaskReassign = ({ task, disabled = false, readOnlyReason, focusOnMo
                     <Button type="button" size="sm" variant="ghost" disabled={save.isPending} onClick={() => choose(undefined)}>{t('actions.cancel')}</Button>
                 </div>
             )}
-            <div>
-                <DisabledControl reason={readOnlyReason} disabled={disabled || save.isPending || task.iteration_id === null}>
+            {!restricted && <div>
+                <DisabledControl reason={readOnlyReason} disabled={disabled || save.isPending || task.iteration_id === null || (scoped && !roster.ready)}>
                     {props => <Button {...props} type="button" size="sm" variant="secondary" onClick={() => setPickerOpen(true)}>{t('taskReassign.chooseByCapability')}</Button>}
                 </DisabledControl>
                 <DisabledReason reason={readOnlyReason} className="mt-1" />
-            </div>
+            </div>}
             {refusedMessage && <p role="alert" className="text-sm text-feedback-danger-foreground">{refusedMessage}</p>}
+            {scoped && <StaffingRosterStatus roster={roster} />}
         </form>
     );
 };

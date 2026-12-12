@@ -2493,3 +2493,53 @@ async def test_an_unchanged_pm_member_holding_work_execute_is_reported_and_recov
     assert actor_scopes(actor) == list(ROLE_SCOPE_PRESETS["pm-v1"])
     plan = await service.plan(admin, AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=2))
     assert plan.warnings == ()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_connect_existing_directory_identity_and_never_provision_from_a_roster(db_session):
+    from app.models.agent import AgentModelBinding
+    from app.services.operating_teams import initialize_team_policy
+    from app.services.agent_profile_catalog_service import AgentProfileCatalogService
+
+    await initialize_team_policy(db_session)
+    master = AgentTeamMaster.model_validate(example_payload())
+    await _catalog_for(db_session, master)
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink)
+    admin = operator()
+    points = await service.starting_points(admin, server_url=master.server_url)
+    assert points["existing_actors_only"]
+    actors = []
+    for revision, spec in enumerate((master.controller, master.workers[0])):
+        profile = await AgentProfileCatalogService(db_session).apply_preset(spec.profile_key)
+        request = AgentTeamConnectPlanRequest(topology_key=master.topology_key,
+            expected_topology_revision=revision, member=spec)
+        with pytest.raises(AgentTeamSetupConflictError) as refusal:
+            await service.plan_connection(admin, request, server_url=master.server_url)
+        assert refusal.value.code == "directory_actor_required"
+        actor = AgentActor(name=spec.actor_name, display_name=spec.display_name, role=spec.role, profile_id=profile.id,
+                           api_key_hash=hash_api_key(f"standalone-{revision}"), quota_free_local=True)
+        db_session.add(actor)
+        await db_session.flush()
+        for key in spec.model_binding_keys:
+            entry = await db_session.scalar(select(AgentModelCatalogEntry).where(AgentModelCatalogEntry.key == key))
+            entry.local_first = True
+            db_session.add(AgentModelBinding(actor_id=actor.id, model_catalog_id=entry.id,
+                                             is_default=key == spec.default_model_binding_key))
+        await db_session.commit()
+        actors.append(actor.id)
+        request = request.model_copy(update={"existing_actor_id": actor.id})
+        plan = await service.plan_connection(admin, request, server_url=master.server_url)
+        action, = plan.actions
+        assert action.operation == "adopt_member" and action.target_actor_id == actor.id
+        receipt = await service.apply_connection(admin, AgentTeamConnectApplyRequest(
+            **request.model_dump(), plan_digest=plan.plan_digest, confirmed_action_id=action.action_id,
+        ), command=AgentPlanningCommandContext(idempotency_key=f"adopt-{revision}", rationale="Connect a registered agent",
+            correlation_id=f"adopt-{revision}"), server_url=master.server_url)
+        assert receipt.status == "completed" and receipt.receipts[0].target_actor_id == actor.id
+        assert (await db_session.scalars(select(AgentActor.id).order_by(AgentActor.id))).all() == actors
+        assert actor.api_key_hash == hash_api_key(f"standalone-{revision}")
+        assert not sink.keys
+    plan = await service.plan(admin, AgentTeamPlanRequest(manifest=master, expected_topology_revision=2))
+    assert all(action.operation != "create_member" for action in plan.actions)

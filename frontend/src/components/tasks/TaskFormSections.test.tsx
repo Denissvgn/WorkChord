@@ -28,6 +28,8 @@ describe('editing an existing task goes by section', () => {
         api.get.mockReset();
         api.get.mockImplementation(async (path: string) => {
             if (path === '/iterations/2') return { data: iteration };
+            if (path === '/projects/1') return { data: iteration.project };
+            if (path === '/actor-directory') return { data: { items: [], required: false, roster_complete: true, next_offset: null } };
             if (path === '/projects/page') return { data: { items: [iteration.project], has_more: false, upper_id: 1 } };
             if (path === '/tasks/owner-options' || path === '/tasks/lookup') return { data: { items: [], has_more: false } };
             return { data: [] };

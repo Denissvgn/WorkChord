@@ -11,6 +11,8 @@ export type ProjectOwner = TeamMemberOption;
 export type ProjectProfileOwner = TeamMemberProfileCompact;
 
 export interface Initiative {
+    team_id?: number | null;
+    team_revision?: string;
     id: number;
     name: string;
     description?: string | null;
@@ -25,6 +27,7 @@ export interface Initiative {
 }
 
 export interface InitiativeCreate {
+    team_id?: number;
     name: string;
     description?: string | null;
     owner_id?: number | null;
@@ -34,6 +37,8 @@ export interface InitiativeCreate {
 }
 
 export interface InitiativeUpdate {
+    team_id?: number;
+    expected_team_revision?: string;
     name?: string;
     description?: string | null;
     owner_id?: number | null;
@@ -43,6 +48,7 @@ export interface InitiativeUpdate {
 }
 
 export interface ProjectInitiativeSummary {
+    team_id?: number | null;
     id: number;
     name: string;
     owner_id: number | null;
@@ -54,6 +60,10 @@ export interface ProjectInitiativeSummary {
 }
 
 export interface Project {
+    team_override_id?: number | null;
+    effective_team_id?: number | null;
+    effective_team_source?: 'initiative' | 'override' | 'unresolved';
+    team_revision?: string;
     id: number;
     name: string;
     description?: string | null;
@@ -74,6 +84,7 @@ export interface Project {
 }
 
 export interface ProjectCreate {
+    team_override_id?: number | null;
     name: string;
     description?: string | null;
     status: ProjectStatus;
@@ -87,6 +98,8 @@ export interface ProjectCreate {
 }
 
 export interface ProjectUpdate {
+    team_override_id?: number | null;
+    expected_team_revision?: string;
     name?: string;
     description?: string | null;
     status?: ProjectStatus;

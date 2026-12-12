@@ -1,7 +1,7 @@
 // Russian Agent Team Setup strings, kept in their own chunk to bound the main Russian bundle.
 export const agentTeamSetupRussian = {
     teamManagement: {
-        tab: "Команды агентов",
+        tab: "Команды",
         allTeams: "Все команды агентов",
         create: "Создать команду",
         selector: "Команда",
@@ -152,6 +152,15 @@ export const agentTeamSetupRussian = {
         stepsLabel: 'Шаги подключения',
         stepHeading: '{{number}}. {{name}}',
         steps: { role: 'Роль', runtime: 'Рантайм', model: 'Модель', review: 'Проверка', connect: 'Подключение' },
+        loadingActors: 'Загрузка зарегистрированных агентов…',
+        registeredActor: 'Зарегистрированный агент',
+        registeredIntro: 'Выберите зарегистрированного агента для подключения среды выполнения. Проверьте изменение перед применением.',
+        adoptConfirm: 'Подключить {{name}} с действующим ключом. Источники квоты останутся прежними.',
+        registeredHostNote: 'В защищённой среде выполнения задайте AGENT_API_KEY из ключа, сохранённого при регистрации. При подключении новый ключ не выдаётся.',
+        chooseActor: 'Выберите агента',
+        noActors: 'Нет свободных агентов с подходящей ролью, профилем и моделью.',
+        registerActor: 'Зарегистрировать агента в разделе «Участники»',
+        adoptIntro: 'Проверьте роль и модель существующего агента. Его текущий ключ останется в силе.',
         roleQuestion: 'Что будет делать этот агент?',
         roles: {
             pm: { name: 'Менеджер проекта', description: 'Планирует работу, распределяет её и ведёт команду.' },

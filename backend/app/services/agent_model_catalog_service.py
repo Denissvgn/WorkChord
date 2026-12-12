@@ -1158,6 +1158,9 @@ class AgentModelCatalogService:
                 binding.data_policy_tags = list(data.data_policy_tags)
                 binding.revision += 1
             await self.db.flush()
+            if binding.enabled and target_actor.enabled:
+                from app.services.quota_coverage import require_coverage
+                await require_coverage(self.db, binding.actor_id, binding.id)
             audit = await self._mutation_audit_event(
                 principal=actor,
                 command=command,
@@ -1290,6 +1293,9 @@ class AgentModelCatalogService:
                 locked_actors=locked_actors,
             )
             await self.db.flush()
+            if binding.enabled and (await self.db.get(AgentActor, binding.actor_id)).enabled:
+                from app.services.quota_coverage import require_coverage
+                await require_coverage(self.db, binding.actor_id, binding.id)
             audit = await self._mutation_audit_event(
                 principal=actor,
                 command=command,
