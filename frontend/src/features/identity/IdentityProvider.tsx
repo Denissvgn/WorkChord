@@ -6,13 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { LogIn } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { getApiErrorMessage } from '../../utils/apiError';
-import { clearAgentApiKey } from '../../utils/agentAccess';
-import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
+import { AGENT_API_KEY_CHANGED_EVENT, clearAgentApiKey, type AgentApiKeyChange } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
 import { setAgentAdminSessionMode } from '../../utils/sessionMode';
 import i18n, { changeAppLanguage } from '../../i18n/i18n';
-import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
 import type { WorkspaceIdentity } from './identityService';
@@ -30,6 +28,9 @@ const clearDrafts = (scope?: string) => {
     }
 };
 
+const principalScope = (identity: WorkspaceIdentity) => identity.principal ? String(identity.principal.id)
+    : identity.mode === 'trusted_local' ? 'local' : null;
+
 export const IdentityProvider = ({ children, navigateAfterSignOut = target => window.location.assign(target) }:
     { children: ReactNode; navigateAfterSignOut?: (target: string) => void }) => {
     const { t } = useTranslation();
@@ -39,39 +40,66 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     const [error, setError] = useState<string | null>(null);
     const [bannerHosts, setBannerHosts] = useState(0);
     const [credentialEpoch, setCredentialEpoch] = useState(0);
+    const firstRunLandingDecided = useRef(false);
+    const tryDecideFirstRunLanding = useCallback(() => {
+        if (firstRunLandingDecided.current) return false;
+        firstRunLandingDecided.current = true;
+        return true;
+    }, []);
     const expiryRefresh = useRef<Promise<unknown> | null>(null);
-    const [verified, setVerified] = useState<{ resolved?: WorkspaceIdentity; lastAuthenticated: WorkspaceIdentity | null }>({ lastAuthenticated: null });
+    const lastAuthenticated = useRef<WorkspaceIdentity | null>(null);
+    const [verified, setVerified] = useState<{
+        identity: WorkspaceIdentity;
+        workspaceLanguage: WorkspaceIdentity['ui_language'];
+        retainExpiredAccess: boolean;
+    }>();
     const previous = useRef(sessionStorage.getItem('workchord-principal-scope'));
     const fetchIdentity = useCallback(async ({ signal }: { signal: AbortSignal }) => {
         const result = await identityService.get(signal);
         if (signal.aborted) throw new DOMException('Request cancelled', 'AbortError');
-        setVerified(previousValue => ({ resolved: result, lastAuthenticated: result.authenticated ? result
-            : result.authentication_error === 'session_expired' ? previousValue.lastAuthenticated : null }));
-        setExpired(result.authentication_error === 'session_expired');
+        const sessionExpired = result.authentication_error === 'session_expired';
+        if (result.authenticated) lastAuthenticated.current = result;
+        else if (!sessionExpired) lastAuthenticated.current = null;
+        const retained = sessionExpired ? lastAuthenticated.current : null;
+        const identity = retained
+            ? { ...retained, authenticated: false, csrf_token: null, authentication_error: 'session_expired' }
+            : result;
+        const scope = principalScope(identity);
+
+        // Settle transport and discard the previous scope before mounting workspace queries and drafts.
+        // A person's session and an agent's read-only admin session use session credentials alone.
+        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human' || Boolean(identity.agent_admin_session));
+        setAgentAdminSessionMode(identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session));
+        const previousScope = previous.current;
+        if (previousScope && scope && scope !== previousScope) {
+            queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' });
+            clearDrafts(previousScope);
+            clearAgentApiKey('scope-cleanup');
+            useScopeStore.getState().remember({ project: null, iteration: null });
+        } else if (previousScope && !result.authenticated && result.mode === 'managed' && !sessionExpired) {
+            clearDrafts(previousScope);
+        }
+        if (scope) {
+            previous.current = scope;
+            sessionStorage.setItem('workchord-principal-scope', scope);
+        }
+        setVerified({ identity, workspaceLanguage: result.ui_language, retainExpiredAccess: retained !== null });
+        setExpired(sessionExpired);
         return result;
-    }, []);
+    }, [queryClient]);
     // feedback-policy: query loading,error,retry,empty
     const identityQuery = useQuery({ queryKey: ['workspaceIdentity'], queryFn: fetchIdentity,
         retry: false, staleTime: 15000, refetchInterval: 30000, refetchOnWindowFocus: true });
     const { refetch: refreshIdentity } = identityQuery;
-    const lastAuthenticated = verified.lastAuthenticated;
-    const expiredSession = verified.resolved?.authentication_error === 'session_expired';
-    const identity = useMemo(() => expiredSession && lastAuthenticated
-        ? { ...lastAuthenticated, authenticated: false, csrf_token: null, authentication_error: 'session_expired' }
-        : verified.resolved, [expiredSession, lastAuthenticated, verified.resolved]);
-    const scope = identity?.principal ? String(identity.principal.id) : identity?.mode === 'trusted_local' ? 'local' : null;
+    const identity = verified?.identity;
+    const expiredSession = identity?.authentication_error === 'session_expired';
+    const scope = identity ? principalScope(identity) : null;
     const accessKey = JSON.stringify([scope, identity?.workspace_role, identity?.projects, identity?.profile?.id, credentialEpoch]);
     const workClient = useMemo(() => createWorkspaceQueryClient(accessKey), [accessKey]);
-    useEffect(() => {
-        const current = verified.resolved;
-        if (current && !current.authenticated && current.mode === 'managed' && current.authentication_error !== 'session_expired') {
-            if (previous.current) clearDrafts(previous.current);
-        }
-    }, [verified.resolved]);
     // Every session, including the locked sign-in screen, uses the workspace language. It is applied only when the
     // identity reports a new value: react-i18next hands out a new i18n object on each language change, so depending
     // on that object would undo every change that did not come from this identity response.
-    const workspaceLanguage = verified.resolved?.ui_language;
+    const workspaceLanguage = verified?.workspaceLanguage;
     useEffect(() => {
         if (workspaceLanguage && (i18n.resolvedLanguage || i18n.language).split('-')[0] !== workspaceLanguage) {
             void changeAppLanguage(workspaceLanguage);
@@ -81,29 +109,17 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
         return installWorkspaceQueryPolicy(workClient);
     }, [workClient]);
     useEffect(() => {
-        const changed = () => { markCredentialRemount(); setCredentialEpoch(value => value + 1); };
+        const changed = (event: Event) => {
+            // A scope change already rebuilds the workspace with a new access key.
+            if ((event as CustomEvent<AgentApiKeyChange>).detail === 'scope-cleanup') return;
+            tryDecideFirstRunLanding();
+            setCredentialEpoch(value => value + 1);
+        };
         window.addEventListener(AGENT_API_KEY_CHANGED_EVENT, changed);
         return () => {
             window.removeEventListener(AGENT_API_KEY_CHANGED_EVENT, changed);
         };
-    }, []);
-    useEffect(() => {
-        if (!identity) return;
-        // An agent's read-only admin session, like a person's session, never sends a key stored in this tab.
-        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human' || Boolean(identity.agent_admin_session));
-        setAgentAdminSessionMode(identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session));
-        if (scope && previous.current && scope !== previous.current) {
-            queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' });
-            clearDrafts(previous.current);
-            clearAgentApiKey();
-            // The remembered project and iteration belong to the previous person.
-            useScopeStore.getState().remember({ project: null, iteration: null });
-        }
-        if (scope) {
-            previous.current = scope;
-            sessionStorage.setItem('workchord-principal-scope', scope);
-        }
-    }, [identity, queryClient, scope]);
+    }, [tryDecideFirstRunLanding]);
     useEffect(() => {
         const handleExpiry = () => {
             if (expiryRefresh.current || expiredSession) return;
@@ -147,7 +163,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     const returnTo = retrySignIn ? '/' : location.pathname + location.search;
     const login = `/api/auth/login?return_to=${encodeURIComponent(returnTo)}`;
     const publicRoute = location.pathname === '/welcome' || location.pathname.startsWith('/plan/share/');
-    const mayEnter = identity?.mode === 'trusted_local' || identity?.authenticated || expiredSession && lastAuthenticated !== null;
+    const mayEnter = identity?.mode === 'trusted_local' || identity?.authenticated || verified?.retainExpiredAccess;
     // The second window of a confirmation sign-in lands here, says it is done and closes.
     if (location.pathname === ELEVATION_COMPLETE_PATH) return <ElevationComplete />;
     if (retrySignIn || (!publicRoute && !mayEnter)) {
@@ -174,7 +190,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
         membershipMissing: Boolean(identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && !identity.agent_admin_session),
         signInHref: login,
     };
-    return <IdentityContext.Provider value={{ identity, refresh: () => { void identityQuery.refetch(); }, signOut, banners, claimBanners }}>
+    return <IdentityContext.Provider value={{ identity, refresh: () => { void identityQuery.refetch(); }, signOut, banners, claimBanners, tryDecideFirstRunLanding }}>
         {!bannersClaimed && <IdentityBanners />}
         <QueryClientProvider client={workClient}><MutationSuccessFeedback /><StepUpPrompt /><div key={accessKey}>{children}</div></QueryClientProvider>
     </IdentityContext.Provider>;
