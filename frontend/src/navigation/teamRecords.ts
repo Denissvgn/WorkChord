@@ -3,12 +3,13 @@ export type TeamRecord =
     | { tab: 'members'; actorId: number }
     | { tab: 'models'; bindingId: number }
     | { tab: 'models'; catalogKey: string }
+    | { tab: 'models'; modelTask: number }
     | { tab: 'cards'; cardKey: string }
     | { tab: 'quotas'; accountId?: number; actorId?: number }
     | { tab: 'connect'; profileId?: number; team?: string; actor?: string; createTeam?: 1 }
     | { tab: 'teams'; team?: string };
 
-const recordKeys = ['actor', 'actorId', 'profileId', 'bindingId', 'catalogKey', 'cardKey', 'accountId', 'add', 'createTeam'];
+const recordKeys = ['actor', 'actorId', 'profileId', 'bindingId', 'catalogKey', 'modelTask', 'cardKey', 'accountId', 'add', 'createTeam'];
 
 export function teamCollection(search: URLSearchParams, tab: TeamRecord['tab']) {
     const next = new URLSearchParams(search);

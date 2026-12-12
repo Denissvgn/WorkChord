@@ -91,6 +91,22 @@ def target_sha256(iteration_id, revisions: dict) -> str:
     return _sha256({"iteration_id": iteration_id, "revisions": {str(key): value for key, value in sorted(revisions.items())}})
 
 
+async def _reviewed_target(db, iteration_id, revisions, data):
+    """Pin team membership along with the iteration revisions before applying."""
+    from app.models.iteration import Iteration
+    from app.models.project import Project
+    from app.services.operating_teams import teams_required
+
+    digest = target_sha256(iteration_id, revisions)
+    if not await teams_required(db):
+        return digest
+    iteration = await db.get(Iteration, iteration_id) if iteration_id is not None else None
+    ids = _referenced_project_ids(iteration, data) - {None}
+    projects = await db.scalars(select(Project).where(Project.id.in_(ids)).order_by(Project.id)
+                                .execution_options(populate_existing=True))
+    return _sha256([digest, [(project.id, project.team_revision) for project in projects]])
+
+
 def changes_sha256(changes: dict) -> str:
     return _sha256(changes)
 
@@ -556,7 +572,7 @@ async def dry_run_import(db, iteration_id, data) -> dict[str, Any]:
     # Work the root command does on exit (delivery reconciliation, discussion enqueueing)
     # runs after this diff and is rolled back with everything else.
     file_sha = import_file_sha256(data)
-    target_sha = target_sha256(iteration_id, revisions)
+    target_sha = await _reviewed_target(db, iteration_id, revisions, data)
     return {
         "target_iteration_id": iteration_id,
         "file_sha256": file_sha,
@@ -577,7 +593,7 @@ async def apply_reviewed_import(db, iteration_id, data, review_digest: str):
         raise ImportReviewRefused("import_review_file_changed",
             "The import file differs from the reviewed one. Run the dry run again and review the new changes.")
     revisions = await import_scope_revisions(db, iteration_id, data)
-    if target_sha256(iteration_id, revisions) != target_sha:
+    if await _reviewed_target(db, iteration_id, revisions, data) != target_sha:
         raise ImportReviewRefused("import_review_target_changed",
             "The import target changed since the review. Run the dry run again and review the new changes.")
     try:
@@ -589,6 +605,8 @@ async def apply_reviewed_import(db, iteration_id, data, review_digest: str):
             raise
         raise ImportReviewRefused("import_review_target_changed",
             "The import target changed since the review. Run the dry run again and review the new changes.") from exc
+    if await _reviewed_target(db, iteration_id, revisions, data) != target_sha:
+        raise ImportReviewRefused("import_review_target_changed", "The operating team changed. Review the import again.")
     if changes_sha256(changes) != change_sha:
         # Raising here rolls back the whole command, including the writes just made.
         raise ImportReviewRefused("import_review_changes_differ",

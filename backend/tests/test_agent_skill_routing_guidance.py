@@ -35,6 +35,7 @@ from app.schemas.agent_routing import (
 )
 from scripts import build_agent_skills
 from app.schemas.execution_usage import ExecutionUsageWrite
+from app.schemas.task_model_choice import SetTaskModel
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,7 @@ SKILLS_ROOT = REPOSITORY_ROOT / "agent-skills"
 MODEL_AWARE_BODY_MODELS = {
     model.__name__: model
     for model in (
+        SetTaskModel,
         TaskRoutingAssessmentCommand,
         AgentRoutingPreviewCreate,
         ModelAwareAgentTaskAssignmentCreate,
@@ -272,7 +274,7 @@ async def test_model_aware_package_contract_matches_live_rest_and_mcp() -> None:
     operations = [
         operation
         for operation in build_agent_skills.ASSIGNED_WORK_V1_CONTRACT["operations"]
-        if operation["id"] in {"actor-roster", "pipeline"}
+        if operation["id"] in {"actor-roster", "actor-directory", "pipeline", "task-model-options", "task-model-save"}
         or operation.get("required_feature") == MODEL_AWARE_ROUTING_FEATURE
     ]
 
@@ -377,10 +379,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.4"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.4"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.3"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.3"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.7"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.7"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.5"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.5"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -510,6 +512,16 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-worker", "1.23.3") in releases
     assert ("workchord-reviewer", "1.11.3") in releases
     assert "1.26.4" in catalogs
+    assert ("workchord-pm", "1.24.5") in releases
+    assert ("workchord-worker", "1.23.4") in releases
+    assert ("workchord-reviewer", "1.11.4") in releases
+    assert "1.26.5" in catalogs
+    assert ("workchord-pm", "1.24.6") in releases
+    assert ("workchord-worker", "1.23.5") in releases
+    assert ("workchord-reviewer", "1.11.5") in releases
+    assert "1.26.6" in catalogs
+    assert ("workchord-pm", "1.24.7") in releases
+    assert "1.26.7" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 
@@ -601,7 +613,7 @@ async def test_review_session_and_release_operations_match_live_rest_and_mcp() -
 ROLE_GUIDES = sorted(SKILLS_ROOT.glob("*/**/*.md"))
 # Refusal codes, contract fields and reason codes that read like tool names but are not tools.
 NOT_TOOL_NAMES = {
-    "agent_definition_blockers", "agent_definition_incomplete", "agent_protocol_required", "agent_readiness",
+    "agent_definition_blockers", "agent_definition_incomplete", "agent_id", "agent_protocol_required", "agent_readiness",
     "agent_ready",
     "agent_resource_not_found", "agent_team_ack_runtime_instance_mismatch",
     "agent_team_ack_runtime_instance_missing", "agent_team_actor_outside_topology", "agent_working_no_capacity",

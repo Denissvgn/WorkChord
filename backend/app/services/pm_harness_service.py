@@ -114,7 +114,10 @@ class PMHarnessService:
         revision = binding_revisions.get(model_binding_key)
         if revision is None:
             return None
-        return _digest(f"{member.desired_member_digest}:{profile_revision}:{model_binding_key}:{revision}:{actor.supplier_account_id}")
+        source = f"{actor.supplier_account_id}"
+        if actor.quota_revision:
+            source += f":{actor.quota_revision}"
+        return _digest(f"{member.desired_member_digest}:{profile_revision}:{model_binding_key}:{revision}:{source}")
 
     async def _contract(self, member, actor, model_binding_key):
         return self.contract_digest(
@@ -263,6 +266,8 @@ class PMHarnessService:
         if (not self._current_key(actor, installation) or installation.acknowledged_at is None
                 or contract != installation.contract_digest):
             raise AuthorityError("pm_harness_handoff_stale", "Enroll the installation with a current handoff.", 409)
+        from app.services.quota_coverage import require_coverage
+        await require_coverage(self.db, actor.id)
         digest = _credential_hash(data.credential.get_secret_value(), SESSION_PREFIX)
         now = utc_now()
         with internal_authority(self.db):

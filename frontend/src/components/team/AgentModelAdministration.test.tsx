@@ -604,6 +604,7 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.getActorRoster.mockResolvedValue([archived, visible]);
         const { user, queryClient } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(await screen.findByText(/Retired agent \(retired-actor\)/)).toBeVisible();
+        expect(screen.queryByRole('link', { name: /Retired agent \(retired-actor\)/ })).not.toBeInTheDocument();
         await user.click(within(screen.getByTestId('page-header')).getByRole('button', { name: 'Add a binding' }));
         const drawer = within(screen.getByRole('dialog', { name: 'Create model binding' }));
         const picker = drawer.getByRole('combobox', { name: 'Actor' });

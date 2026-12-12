@@ -7,6 +7,8 @@ declare module 'axios' {
     interface AxiosRequestConfig {
         /** Set on a request whose 401 must not be read as an expired session (for example a pairing check). */
         skipIdentityExpiry?: boolean;
+        /** Opt an individual non-agent route into the browser's agent key transport. */
+        agentCredential?: boolean;
         /** Set once a refused sensitive write has been sent again after the person confirmed. */
         stepUpRetried?: boolean;
     }
@@ -38,7 +40,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
     const agentApiKey = getAgentApiKey();
-    const sendsAgentCredential = config.url?.startsWith('/agent') ?? false;
+    const sendsAgentCredential = config.agentCredential || config.url?.startsWith('/agent');
     if (
         (csrfToken || (agentApiKey && sendsAgentCredential))
         && (!config.headers || typeof config.headers.set !== 'function')

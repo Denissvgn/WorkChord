@@ -244,7 +244,7 @@ PROJECTLESS_WRITES = {
 
 # Tables a caller reads only with a workspace role. Every name is a mapped
 # table; a test keeps it so, because a wrong name silently disables the rule.
-WORKSPACE_READ_TABLES = frozenset({"initiatives", "work_templates", "labels", "label_groups", "request_sources"})
+WORKSPACE_READ_TABLES = frozenset({"operating_teams", "operating_team_members", "initiatives", "work_templates", "labels", "label_groups", "request_sources"})
 
 # Tables every identified caller reads, whatever its roles. Model catalog
 # entries are secret-free capability declarations: routing, readiness, begin,
@@ -718,6 +718,16 @@ def forget_audited_objects(session, transaction):
     # same session audits its own writes again.
     if transaction.parent is None:
         session.info.pop("authority_audited", None)
+
+
+@event.listens_for(Session, "after_soft_rollback")
+def discard_failed_flush_audits(session, _transaction):
+    # A failed flush leaves its queued entries behind. A later successful
+    # flush in the same outer transaction must not audit the refused writes.
+    pending = session.info.pop("authority_audit_pending", [])
+    seen = session.info.get("authority_audited", {})
+    for obj, *_ in pending:
+        seen.pop(id(obj), None)
 
 
 @event.listens_for(Session, "after_flush_postexec")

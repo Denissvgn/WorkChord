@@ -174,6 +174,8 @@ describe('the create form', () => {
         api.post.mockResolvedValue({ data: { id: 42, title: 'Ship it' } });
         api.get.mockImplementation(async (path: string) => {
             if (path === '/iterations/2') return { data: iteration };
+            if (path === '/projects/1') return { data: iteration.project };
+            if (path === '/actor-directory') return { data: { items: [], required: false, roster_complete: true, next_offset: null } };
             if (path === '/iterations/2/team') return { data: [person] };
             if (path.startsWith('/templates')) return { data: [kit] };
             if (path.endsWith('/workload')) return { data: { workload_percent: 40 } };

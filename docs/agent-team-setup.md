@@ -6,7 +6,7 @@ several harness installations to its identity. There are
 two ways to set one up:
 
 - **Connect an agent** (the default path) adds one member at a time from
-  **Team → Connect**. You answer five questions and the server creates the member.
+  **Team → Connect**. You select a registered agent and review the connection.
 - **Advanced: apply a team manifest** reconciles a whole team from a portable,
   secret-free master file. It is the path for reviewing every change, adopting
   existing members, rotating credentials, and rolling back.
@@ -15,6 +15,20 @@ The server remains authoritative for actor IDs, scopes, profile and binding
 revisions, lifecycle state, topology revision, and handoff checks. A
 configured member is desired state, not proof that a runtime is connected or
 available for a particular task.
+
+## Prepare the directory
+
+First use **Team → Members → Register agent** to select an existing automation
+profile, assign a model and approve a quota source. Save the one-time registration
+key in the runtime's private credential store. If an identity is missing,
+register it separately before continuing. Use **Team → Quotas** to repair
+unmapped agents. Connect and manifest apply require a matching identity with
+valid quota coverage.
+
+Use **Team → Teams** to build an operating team from existing actors, including
+people. The operating team determines who can work on a project. Runtime teams
+connect PMs, workers and reviewers to their tools. See
+[project teams and model selection](human-teamwork.md#choose-who-can-work-on-a-project).
 
 ## Connect an agent
 
@@ -31,19 +45,19 @@ server (`python -m app.cli.local_admin_code`). Applying the team setup is a
 sensitive change, so it asks for a fresh sign-in or a new code once 15 minutes
 have passed since the last confirmation. The browser never takes the admin key.
 See [identity and recovery](identity-and-recovery.md#account-menu-and-the-admin-view).
-The operator must also have configured the server's credential folder.
+Credential recovery and rotation require a configured server credential folder.
 
 Then answer five questions:
 
 1. **Role.** What the agent will do. **PM** plans the work, assigns it, and keeps
    the team moving. Connect the primary first when starting a team. Choose
-   **Add another PM** to give a separate PM its own key. **Worker** does
+   **Add another PM** to connect another registered PM. **Worker** does
    the tasks assigned to it and reports the evidence. **Reviewer** checks
    finished work against its acceptance criteria. The manifest calls this role
    `verifier`.
 2. **Runtime.** Where the agent runs: **Pi with a local model**, or **Other**.
-3. **Model.** An enabled catalog entry. A catalog entry describes a model; it
-   does not install it. If no entry is enabled, add one in the Models tab first.
+3. **Model.** Select an enabled binding on that agent. If needed, add a
+   binding in the Models tab first.
    For Pi, choose the entry that matches the local model configured in Pi.
 4. **Review.** Choose **Review change**. The server validates and plans the
    new connection using the saved team revision. When the team needs a
@@ -51,18 +65,16 @@ Then answer five questions:
    If a role package blocks setup, the wizard shows the affected agent and
    the exact package version.
 5. **Connect.** Choose **Connect agent**. The server applies the one reviewed
-   connection, preserves the other team members, and writes the new key to
-   the credential folder. This page never receives the key.
+   connection, preserves the other members and retains the agent's existing key.
 
-After the connection is created, the page shows the credential folder reference,
-the skill package to install, and a configuration snippet for the runtime:
+After the connection is created, the page shows the skill package and a
+configuration snippet for the runtime.
 
 - Install the role package from the server skill catalog. The page shows its
   name, version, and SHA-256 digest.
-- On the runtime host, set `WORKCHORD_CREDENTIAL_DIR` to the private folder
-  behind the reference shown. For a runtime on another machine, move the key
-  file over a secure channel. The snippet needs `jq` and keeps the key inside the
-  runtime environment.
+- On the runtime host, load the registration key into `AGENT_API_KEY` from
+  the private credential store. For earlier connections with a delivered key
+  file, follow the displayed `WORKCHORD_CREDENTIAL_DIR` instructions instead.
 - Check the server address in the snippet. A loopback address (`localhost`,
   `127.0.0.1`, `::1`) works only on the machine that runs WorkChord; on another
   machine it names that machine itself. For a runtime there, replace it with the
@@ -296,12 +308,11 @@ plan says confirmation is required. Keep the same idempotency key when
 resuming an interrupted request. Reusing it with different inputs fails
 closed.
 
-The service creates new actors disabled and in onboarding state, writes their
-one-time API keys only to the configured sink, and stores a non-secret
-delivery receipt. It then configures profiles, model bindings, and handoff
-metadata. If delivery is uncertain, the actor stays disabled and the response
-identifies the explicit recovery or replacement action; WorkChord never
-redisplays the credential.
+The server resolves each stable actor name and verifies the registered profile,
+role, bindings and quota coverage. Review the resolved IDs before approval.
+For a replacement, register the new identity first. An adoption preserves the
+existing key. If a separate credential rotation has uncertain delivery, use
+the recovery action shown for that member.
 
 ### Start and acknowledge runtimes
 
@@ -316,8 +327,8 @@ Each configured member's status includes a secret-free handoff with:
 - the `runtime_instance_id` the server issued for this member's runtime;
 - the external credential reference.
 
-The operator delivers the handoff and retrieves the corresponding credential
-from the external sink through its own secure process. The runtime checks the
+The operator delivers the handoff and supplies the existing key separately
+through a secure process. The runtime checks the
 package checksum, starts with the restricted onboarding identity, and posts
 the exact handoff acknowledgement to:
 

@@ -1,5 +1,7 @@
 import api from './api';
 import type {
+    AgentQuotaCoverage,
+    AgentQuotaSource,
     SupplierAccount,
     SupplierAccountCreate,
     SupplierCapacity,
@@ -15,6 +17,9 @@ const base = (accountId: number) => `/supplier-accounts/${accountId}`;
  * write the server refuses with `step_up_required` is confirmed and sent again by the API client.
  */
 export const supplierQuotaService = {
+    coverage: async () => (await api.get<AgentQuotaCoverage[]>('/supplier-accounts/coverage', { skipIdentityExpiry: true })).data,
+    repairCoverage: async (actorId: number, data: AgentQuotaSource & { expected_revision: string; reason: string }) =>
+        (await api.put<AgentQuotaCoverage>(`/supplier-accounts/coverage/${actorId}`, data)).data,
     list: async () => {
         const { data } = await api.get<SupplierAccount[]>('/supplier-accounts');
         if (!Array.isArray(data)) throw new Error('Invalid supplier account response');

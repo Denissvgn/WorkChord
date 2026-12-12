@@ -54,6 +54,13 @@ const pageStatus = () => { const found = pageStatuses(); expect(found).toHaveLen
 const summary = () => pageStatus().closest('[data-connection-state]') as HTMLElement;
 
 describe('the connection state shown with the connection steps', () => {
+    it('uses the existing registered key without directing an operator to a new file', () => {
+        render({ ...status(), credential_delivery_state: 'not_required' });
+        expect(screen.getByText(/Load the key saved at registration/)).toBeVisible();
+        expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+        expect(document.body).toHaveTextContent('export AGENT_API_KEY');
+        expect(document.body).not.toHaveTextContent('WORKCHORD_CREDENTIAL_DIR');
+    });
     const evidence = (acknowledgement: 'missing' | 'current' | 'stale', observation: AgentTeamMemberStatus['connection_state']) => ({
         ...status(undefined, acknowledgement), package_acknowledged: acknowledgement !== 'missing', connection_state: observation,
     });

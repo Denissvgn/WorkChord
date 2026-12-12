@@ -139,6 +139,7 @@ class TeamMemberCreate(PlanningInputRevisions):
     name: str = Field(..., min_length=1, max_length=255)
     position: str = Field(..., min_length=1, max_length=255)
     email: Optional[str] = Field(default=None, max_length=255)
+    agent_id: int | None = Field(default=None, gt=0, strict=True)
     profile_id: Optional[int] = None
     availability_percent: float = Field(default=100.0, ge=0, le=100)
     professionalism_coefficient: float = Field(default=1.0, ge=0.5, le=5.0)
@@ -150,6 +151,7 @@ class TeamMemberUpdate(PlanningInputRevisions):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     position: Optional[str] = Field(default=None, min_length=1, max_length=255)
     email: Optional[str] = Field(default=None, max_length=255)
+    agent_id: int | None = Field(default=None, gt=0, strict=True)
     profile_id: Optional[int] = None
     availability_percent: Optional[float] = Field(default=None, ge=0, le=100)
     professionalism_coefficient: Optional[float] = Field(default=None, ge=0.5, le=5.0)
@@ -528,6 +530,8 @@ class MemberWorkload(BaseModel):
 class TeamImportRequest(PlanningInputRevisions):
     """Request for importing team members from text."""
     text: str
+    profile_ids: list[int] | None = Field(default=None, max_length=500)
+    agent_ids: list[int | None] | None = Field(default=None, max_length=500)
 
 
 class TeamImportResponse(BaseModel):

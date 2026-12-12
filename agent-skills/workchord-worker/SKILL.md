@@ -151,9 +151,12 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
 - For model-aware work in effective `enforced` mode, also send the exact
   assigned binding ID/revision and the runtime's observed resolved model
   through the advertised begin fields. Never substitute another binding, omit
-  required model evidence, or switch models unilaterally. Effective `off` or
-  `shadow`, a stale binding, mismatch, unavailable assigned runtime, or unknown
-  required field is `attention_required`, not permission to continue.
+  required model evidence, or switch models unilaterally. A planned model
+  choice guides dispatch. Start from the exact assignment and report a
+  conflict between the saved choice and the assignment to the PM. If a
+  model-bound assignment is stale, mismatched, or unsupported by the live
+  mode, follow `attention_required`. In `off` and `shadow`, an unbound
+  assignment follows supervised compatibility rules.
 - When the runtime supplies its session identifier only after begin, or you
   resume under a new session identifier, declare it on your running run
   (`agent_declare_run_harness_session` or
@@ -214,16 +217,14 @@ state.
 
 ## Report Harness Usage And Quota
 
-Your harness usage display is the only source of your quota. Right after begin
-and again right after submit, read it (Claude Code `/usage`, Codex `/status`) and
-report every weekly window shown with `agent_report_supplier_quota` or
-`POST /api/agent/supplier-quota/measurements`: each window's `key`,
-`used_percent` and `resets_at`, plus `observed_at` and always `harness` (for
-example `claude-code` or `codex`). Report usage for the run itself with the
-canonical token names. When the harness stops you at a short session limit, send
-the measurement with `session_limited_until` set to the reset time it shows, say
-so in your hand-off, and stop: the PM restarts you at that time and you resume
-the same assignment. Follow
+Use the quota mode resolved for the assigned binding. For a subscription,
+report the harness's weekly windows at begin and after submit. For a paid API
+binding, report observed run usage with canonical token names and supported
+cost evidence. With explicit `free_local` coverage, WorkChord records the run
+and elapsed time at zero supplier charge. Report usage when you observe it.
+If coverage is missing or the server refuses a start, give the PM the exact
+actor, binding and reason code and wait for a fresh assignment decision.
+Follow
 [Report Harness Quota](references/events-errors-and-recovery.md#report-harness-quota).
 
 ## Check Interface Changes And Admin Screens

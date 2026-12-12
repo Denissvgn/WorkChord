@@ -293,6 +293,9 @@ class TaskBriefService:
                 raise ValueError("A new criterion starts at revision 1")
         if payload == task.brief:
             return False
+        if (previous.get("routing") or {}).get("first_rung") != (payload.get("routing") or {}).get("first_rung"):
+            from app.services.operating_teams import clear_planned_choice
+            clear_planned_choice(task)
         gate_changed = bool(payload.get("owner_approval_gate")) != bool(previous.get("owner_approval_gate"))
         if task.brief is not None and evidence_brief(payload) == evidence_brief(task.brief):
             # Only the routing or the owner-approval start gate changed. Routing names who executes and

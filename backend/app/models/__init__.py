@@ -17,6 +17,7 @@ from app.models.agent import (
     TaskEvent,
     TaskRoutingAssessment,
 )
+from app.models.operating_teams import OperatingTeam, OperatingTeamMember, OperatingTeamEvent
 from app.models.calendar import Calendar
 from app.models.pm import PMHarnessInstallation, PMHarnessSession, PMProjectOwner
 from app.models.autonomy import (
@@ -80,6 +81,7 @@ from app.models.identity import Principal, IdentitySubject, WorkspaceMembership,
 from app.models.recovery import ApplicationSnapshot, LegacySnapshotImport, TaskScheduleBaseline, TaskDeletionFence
 
 __all__ = [
+    "OperatingTeam", "OperatingTeamMember", "OperatingTeamEvent",
     "PMHarnessInstallation",
     "PMHarnessSession",
     "PMProjectOwner",

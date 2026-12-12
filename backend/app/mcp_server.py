@@ -574,6 +574,58 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_list_directory_actors(
+        offset: Annotated[int, Field(ge=0)] = 0, limit: Annotated[int, Field(ge=1, le=100)] = 100,
+        q: Annotated[str | None, Field(max_length=255)] = None, team_id: Annotated[int | None, Field(gt=0)] = None,
+    ) -> dict[str, Any]:
+        """Look up existing directory actors within the caller's visibility."""
+        from app.services.operating_teams import actor_directory
+
+        async def read_directory(db, actor):
+            result = await actor_directory(db, offset=offset, limit=limit, q=q, team_id=team_id)
+            return result.model_dump(mode="json")
+
+        return await _tool_call(("planning:read", "team:read"), read_directory)
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_project_team(project_id: Annotated[int, Field(gt=0)]) -> dict[str, Any]:
+        """Read a project's effective team, source, revision and visible members."""
+        from app.services.operating_teams import actor_directory, resolve_project_team
+        from app.authority import require_project
+
+        async def read_team(db, actor):
+            require_project(db, project_id)
+            team = await resolve_project_team(db, project_id)
+            page = await actor_directory(db, team_id=team.team_id) if team.team_id else None
+            return {"team_id": team.team_id, "source": team.source, "revision": team.revision,
+                    "required": team.required, "directory": page.model_dump(mode="json") if page else None}
+
+        return await _tool_call(("planning:read", "team:read"), read_team)
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_task_model_options(task_id: Annotated[int, Field(gt=0)],
+                                           after_binding_id: Annotated[int, Field(ge=0)] = 0) -> dict[str, Any]:
+        """Read versioned choices for a task with no planned execution model."""
+        from app.services.task_model_choice import TaskModelChoiceService
+
+        async def read_choices(db, actor):
+            return (await TaskModelChoiceService(db).options(task_id, after_binding_id=after_binding_id)).model_dump(mode="json")
+
+        return await _tool_call("planning:read", read_choices)
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_set_task_model(task_id: Annotated[int, Field(gt=0)], payload: dict[str, Any]) -> dict[str, Any]:
+        """Save the reviewed actor, assignee and model for an unassigned task without dispatching."""
+        from app.services.task_model_choice import TaskModelChoiceService
+        from app.schemas.task_model_choice import SetTaskModel
+
+        async def choose(db, actor):
+            choice = SetTaskModel.model_validate(payload)
+            return (await TaskModelChoiceService(db).save(task_id, choice)).model_dump(mode="json")
+
+        return await _tool_call("planning:write", choose)
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_get_model_capacity(
         account_id: Annotated[int | None, Field(gt=0)] = None,
         catalog_key: Annotated[str | None, Field(min_length=1, max_length=120)] = None,

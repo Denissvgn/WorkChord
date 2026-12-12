@@ -30,13 +30,14 @@ See the [PM Pipeline guide](../agent-skills/workchord-pm/references/api-and-mcp.
 
 ## Provision and connect
 
-1. Follow [agent-team setup](agent-team-setup.md) to create the exact actors,
-   capability profiles and model bindings. Use the current
+1. Register identities, quota sources and model bindings in **Team → Members**
+   before [agent-team setup](agent-team-setup.md). Use the current
    [portable master](../config/examples/agent-team-master.json), validate it,
    inspect its revision-bound plan, and apply only reviewed actions.
-2. Deliver the secret-free handoff and the agent key separately through the
-   configured external sink. Provider credentials stay in the runtime's secret
-   store; a WorkChord model binding contains intended configuration metadata.
+2. Deliver the secret-free handoff separately from the registration key.
+   Load the key from the runtime's private environment. A connection reuses
+   the registered identity. Provider credentials stay in the runtime's secret
+   store.
 3. Obtain the exact role version and checksum from the verified server catalog.
    Install those bytes, or use the tracked role adapter for the runtime:
    [Codex](../adapters/codex/workchord-agent-roles),

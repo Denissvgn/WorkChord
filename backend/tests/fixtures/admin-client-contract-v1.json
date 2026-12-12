@@ -53,6 +53,80 @@
         "title": "AbsenceUpdate",
         "type": "object"
       },
+      "ActorDirectory": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryActor"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "roster_complete": {
+            "title": "Roster Complete",
+            "type": "boolean"
+          },
+          "roster_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roster Reason"
+          }
+        },
+        "required": [
+          "required",
+          "items",
+          "next_offset",
+          "roster_complete",
+          "roster_reason"
+        ],
+        "title": "ActorDirectory",
+        "type": "object"
+      },
+      "ActorRef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "person",
+              "agent"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "ActorRef",
+        "type": "object"
+      },
       "AgentActorCreate": {
         "additionalProperties": false,
         "description": "Request for creating an agent actor.",
@@ -100,6 +174,16 @@
               }
             ],
             "title": "Profile Id"
+          },
+          "quota": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentQuotaSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "role": {
             "default": "worker",
@@ -1229,6 +1313,101 @@
         "title": "AgentModelCatalogResponse",
         "type": "object"
       },
+      "AgentModelMutationReceipt": {
+        "additionalProperties": false,
+        "description": "Durable, replay-safe receipt for an operator model mutation.\n\n``actor_id`` is null when the operator's admin key made the change; that\nreceipt is returned once and not stored for replay.",
+        "properties": {
+          "actor_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "audit_event_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Audit Event Ids",
+            "type": "array"
+          },
+          "authoritative_revision": {
+            "minimum": 1.0,
+            "title": "Authoritative Revision",
+            "type": "integer"
+          },
+          "correlation_id": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "invalidated_assignment_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Invalidated Assignment Ids",
+            "type": "array"
+          },
+          "operation": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Operation",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "target_id": {
+            "minimum": 1.0,
+            "title": "Target Id",
+            "type": "integer"
+          },
+          "target_type": {
+            "enum": [
+              "model_catalog",
+              "model_binding",
+              "routing_qualification_key",
+              "routing_calibration_contract",
+              "model_card"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "actor_id",
+          "target_type",
+          "target_id",
+          "idempotency_key",
+          "rationale",
+          "correlation_id",
+          "authoritative_revision",
+          "result"
+        ],
+        "title": "AgentModelMutationReceipt",
+        "type": "object"
+      },
       "AgentPipelinePage": {
         "properties": {
           "agents": {
@@ -2036,6 +2215,169 @@
         "title": "AgentPipelineRecoveryTask",
         "type": "object"
       },
+      "AgentQuotaCoverage": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "bindings": {
+            "items": {
+              "$ref": "#/components/schemas/BindingQuotaCoverage"
+            },
+            "title": "Bindings",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "free_local": {
+            "title": "Free Local",
+            "type": "boolean"
+          },
+          "local_runs": {
+            "title": "Local Runs",
+            "type": "integer"
+          },
+          "local_seconds": {
+            "title": "Local Seconds",
+            "type": "integer"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "subscription",
+                  "api",
+                  "free_local"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_id",
+          "name",
+          "role",
+          "enabled",
+          "account_id",
+          "free_local",
+          "revision",
+          "reason",
+          "mode",
+          "local_runs",
+          "local_seconds",
+          "bindings"
+        ],
+        "title": "AgentQuotaCoverage",
+        "type": "object"
+      },
+      "AgentQuotaRepair": {
+        "additionalProperties": false,
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "expected_revision": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Expected Revision",
+            "type": "string"
+          },
+          "free_local": {
+            "title": "Free Local",
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "free_local",
+          "expected_revision",
+          "reason"
+        ],
+        "title": "AgentQuotaRepair",
+        "type": "object"
+      },
+      "AgentQuotaSource": {
+        "additionalProperties": false,
+        "description": "Approve a paid account, local execution, or both for a mixed runtime.",
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "free_local": {
+            "default": false,
+            "title": "Free Local",
+            "type": "boolean"
+          }
+        },
+        "title": "AgentQuotaSource",
+        "type": "object"
+      },
       "AgentReworkHandoff": {
         "description": "Current disposition of work returned by a verifier.",
         "properties": {
@@ -2438,6 +2780,18 @@
             "title": "Confirmed Action Id",
             "type": "string"
           },
+          "existing_actor_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existing Actor Id"
+          },
           "expected_topology_revision": {
             "minimum": 0.0,
             "title": "Expected Topology Revision",
@@ -2488,6 +2842,18 @@
             "default": false,
             "title": "Additional Pm",
             "type": "boolean"
+          },
+          "existing_actor_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existing Actor Id"
           },
           "expected_topology_revision": {
             "minimum": 0.0,
@@ -4074,6 +4440,11 @@
             ],
             "title": "Current"
           },
+          "existing_actors_only": {
+            "default": false,
+            "title": "Existing Actors Only",
+            "type": "boolean"
+          },
           "reserved_actor_keys": {
             "items": {
               "type": "string"
@@ -4413,6 +4784,58 @@
         "title": "BindingCleanupPreview",
         "type": "object"
       },
+      "BindingQuotaCoverage": {
+        "properties": {
+          "binding_id": {
+            "title": "Binding Id",
+            "type": "integer"
+          },
+          "catalog_key": {
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "local_first": {
+            "title": "Local First",
+            "type": "boolean"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "subscription",
+                  "api",
+                  "free_local"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "binding_id",
+          "catalog_key",
+          "local_first",
+          "mode",
+          "reason"
+        ],
+        "title": "BindingQuotaCoverage",
+        "type": "object"
+      },
       "BriefCriterion": {
         "additionalProperties": false,
         "properties": {
@@ -4502,6 +4925,77 @@
         ],
         "title": "CostTier",
         "type": "string"
+      },
+      "DirectoryActor": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "person",
+              "agent"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "profile_id",
+          "display_name",
+          "role",
+          "capabilities",
+          "available",
+          "reason"
+        ],
+        "title": "DirectoryActor",
+        "type": "object"
       },
       "ExternalLinkResponse": {
         "description": "Schema for external link responses, including synthetic legacy links.",
@@ -4875,6 +5369,874 @@
         "title": "MessageResponse",
         "type": "object"
       },
+      "ModelBenchmark": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the score was measured; null when the source states no date.",
+            "title": "As Of"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "source_kind": {
+            "enum": [
+              "independent",
+              "vendor"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
+          "unit": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "score",
+          "unit",
+          "source_kind"
+        ],
+        "title": "ModelBenchmark",
+        "type": "object"
+      },
+      "ModelCardCreate": {
+        "additionalProperties": false,
+        "description": "A new card. The key is the card's stable name and never changes.",
+        "properties": {
+          "api_model_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Api Model Ids",
+            "type": "array"
+          },
+          "benchmarks": {
+            "items": {
+              "$ref": "#/components/schemas/ModelBenchmark"
+            },
+            "maxItems": 50,
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "catalog_keys": {
+            "description": "Routing catalog keys this card describes; each must exist.",
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Catalog Keys",
+            "type": "array"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window"
+          },
+          "domain_strengths": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDomainStrength"
+            },
+            "maxItems": 50,
+            "title": "Domain Strengths",
+            "type": "array"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Highlights",
+            "type": "array"
+          },
+          "key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Key",
+            "type": "string"
+          },
+          "knowledge_cutoff": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Cutoff"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          },
+          "modalities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modalities",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 255,
+            "title": "Name",
+            "type": "string"
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelPricing-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "maxLength": 120,
+            "title": "Provider",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSource"
+            },
+            "maxItems": 30,
+            "title": "Sources",
+            "type": "array"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelSpeed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tier_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Label"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          },
+          "weights": {
+            "default": "closed",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Weights",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "provider"
+        ],
+        "title": "ModelCardCreate",
+        "type": "object"
+      },
+      "ModelCardFieldError": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "ModelCardFieldError",
+        "type": "object"
+      },
+      "ModelCardImportItem": {
+        "additionalProperties": false,
+        "description": "One card of a batch: created when new, replaced when the key exists.",
+        "properties": {
+          "api_model_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Api Model Ids",
+            "type": "array"
+          },
+          "benchmarks": {
+            "items": {
+              "$ref": "#/components/schemas/ModelBenchmark"
+            },
+            "maxItems": 50,
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "catalog_keys": {
+            "description": "Routing catalog keys this card describes; each must exist.",
+            "items": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Catalog Keys",
+            "type": "array"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window"
+          },
+          "create_only": {
+            "default": false,
+            "description": "Refuse the item if any card already uses this key.",
+            "title": "Create Only",
+            "type": "boolean"
+          },
+          "domain_strengths": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDomainStrength"
+            },
+            "maxItems": 50,
+            "title": "Domain Strengths",
+            "type": "array"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the key exists, the revision the batch was prepared against.",
+            "title": "Expected Revision"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Highlights",
+            "type": "array"
+          },
+          "key": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Key",
+            "type": "string"
+          },
+          "knowledge_cutoff": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Cutoff"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          },
+          "modalities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modalities",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 255,
+            "title": "Name",
+            "type": "string"
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelPricing-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "maxLength": 120,
+            "title": "Provider",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSource"
+            },
+            "maxItems": 30,
+            "title": "Sources",
+            "type": "array"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelSpeed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tier_label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Label"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          },
+          "weights": {
+            "default": "closed",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Weights",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "provider"
+        ],
+        "title": "ModelCardImportItem",
+        "type": "object"
+      },
+      "ModelCardImportRefusal": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCardFieldError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "code",
+          "message"
+        ],
+        "title": "ModelCardImportRefusal",
+        "type": "object"
+      },
+      "ModelCardImportReport": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_event_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Audit Event Ids",
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "refused": {
+            "items": {
+              "$ref": "#/components/schemas/ModelCardImportRefusal"
+            },
+            "title": "Refused",
+            "type": "array"
+          },
+          "unchanged": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unchanged",
+            "type": "array"
+          },
+          "updated": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Updated",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dry_run"
+        ],
+        "title": "ModelCardImportReport",
+        "type": "object"
+      },
+      "ModelCardImportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "items": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "$ref": "#/components/schemas/ModelCardImportItem"
+                }
+              ]
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Cards",
+            "type": "array"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Report what would change without writing.",
+            "title": "Dry Run",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cards"
+        ],
+        "title": "ModelCardImportRequest",
+        "type": "object"
+      },
+      "ModelCardResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_model_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Api Model Ids",
+            "type": "array"
+          },
+          "benchmarks": {
+            "items": {
+              "$ref": "#/components/schemas/ModelBenchmark"
+            },
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "catalog_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Catalog Keys",
+            "type": "array"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "domain_strengths": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDomainStrength"
+            },
+            "title": "Domain Strengths",
+            "type": "array"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "knowledge_cutoff": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Cutoff"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          },
+          "modalities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modalities",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pricing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelPricing-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "retired_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retired At"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ModelSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelSpeed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tier_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier Label"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          },
+          "weights": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Weights",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "provider",
+          "weights",
+          "state",
+          "revision",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ModelCardResponse",
+        "type": "object"
+      },
+      "ModelCardRetire": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "ModelCardRetire",
+        "type": "object"
+      },
       "ModelCleanupDuplicate": {
         "properties": {
           "keep": {
@@ -4941,6 +6303,61 @@
         "title": "ModelCleanupPreview",
         "type": "object"
       },
+      "ModelDomainStrength": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9 ._/&-]*[a-z0-9])?$",
+            "title": "Domain",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "role": {
+            "enum": [
+              "ceiling",
+              "default",
+              "subagent",
+              "open_weights"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A readable name for the domain; the domain key stays the filter value.",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "domain",
+          "role"
+        ],
+        "title": "ModelDomainStrength",
+        "type": "object"
+      },
       "ModelEffort": {
         "description": "Reasoning-effort setting a catalog entry runs at.\n\n``unknown`` is the explicit value for an entry whose setting is not\nrecorded; it is not ordered and can never satisfy a stated requirement.",
         "enum": [
@@ -4953,6 +6370,512 @@
         ],
         "title": "ModelEffort",
         "type": "string"
+      },
+      "ModelOption": {
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "assignee_id": {
+            "title": "Assignee Id",
+            "type": "integer"
+          },
+          "available_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "binding_id": {
+            "title": "Binding Id",
+            "type": "integer"
+          },
+          "binding_revision": {
+            "title": "Binding Revision",
+            "type": "integer"
+          },
+          "catalog_key": {
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "effort": {
+            "title": "Effort",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "quota_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota Mode"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_id",
+          "actor_name",
+          "binding_id",
+          "binding_revision",
+          "catalog_key",
+          "model",
+          "assignee_id",
+          "effort",
+          "quota_mode",
+          "available_hours",
+          "reason",
+          "revision"
+        ],
+        "title": "ModelOption",
+        "type": "object"
+      },
+      "ModelPriceCliff-Input": {
+        "additionalProperties": false,
+        "description": "Rates that apply once a request passes a token threshold.",
+        "properties": {
+          "cached_input_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Per Million"
+          },
+          "input_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Input Per Million"
+          },
+          "output_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Output Per Million"
+          },
+          "threshold_tokens": {
+            "description": "Input tokens above which the rates below apply.",
+            "minimum": 1.0,
+            "title": "Threshold Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "threshold_tokens",
+          "input_per_million",
+          "output_per_million"
+        ],
+        "title": "ModelPriceCliff",
+        "type": "object"
+      },
+      "ModelPriceCliff-Output": {
+        "additionalProperties": false,
+        "description": "Rates that apply once a request passes a token threshold.",
+        "properties": {
+          "cached_input_per_million": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Per Million"
+          },
+          "input_per_million": {
+            "title": "Input Per Million",
+            "type": "string"
+          },
+          "output_per_million": {
+            "title": "Output Per Million",
+            "type": "string"
+          },
+          "threshold_tokens": {
+            "description": "Input tokens above which the rates below apply.",
+            "minimum": 1.0,
+            "title": "Threshold Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "threshold_tokens",
+          "input_per_million",
+          "output_per_million"
+        ],
+        "title": "ModelPriceCliff",
+        "type": "object"
+      },
+      "ModelPricing-Input": {
+        "additionalProperties": false,
+        "description": "Prices per million tokens in one currency.",
+        "properties": {
+          "cached_input_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Per Million"
+          },
+          "cliffs": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPriceCliff-Input"
+            },
+            "maxItems": 10,
+            "title": "Cliffs",
+            "type": "array"
+          },
+          "currency": {
+            "default": "USD",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day these prices apply, such as the end of a promotion; null when no end is known.",
+            "title": "Effective Until"
+          },
+          "input_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Input Per Million"
+          },
+          "output_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Output Per Million"
+          }
+        },
+        "required": [
+          "input_per_million",
+          "output_per_million"
+        ],
+        "title": "ModelPricing",
+        "type": "object"
+      },
+      "ModelPricing-Output": {
+        "additionalProperties": false,
+        "description": "Prices per million tokens in one currency.",
+        "properties": {
+          "cached_input_per_million": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Per Million"
+          },
+          "cliffs": {
+            "items": {
+              "$ref": "#/components/schemas/ModelPriceCliff-Output"
+            },
+            "maxItems": 10,
+            "title": "Cliffs",
+            "type": "array"
+          },
+          "currency": {
+            "default": "USD",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "effective_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Date"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day these prices apply, such as the end of a promotion; null when no end is known.",
+            "title": "Effective Until"
+          },
+          "input_per_million": {
+            "title": "Input Per Million",
+            "type": "string"
+          },
+          "output_per_million": {
+            "title": "Output Per Million",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input_per_million",
+          "output_per_million"
+        ],
+        "title": "ModelPricing",
+        "type": "object"
+      },
+      "ModelSource": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "ModelSource",
+        "type": "object"
+      },
+      "ModelSpeed": {
+        "additionalProperties": false,
+        "description": "How fast the model answers and how long a typical task takes.",
+        "properties": {
+          "output_tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens Per Second"
+          },
+          "typical_task_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 604800.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Task Seconds"
+          }
+        },
+        "title": "ModelSpeed",
+        "type": "object"
+      },
+      "ModelTask": {
+        "properties": {
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "project_id",
+          "iteration_id",
+          "version",
+          "assignee_id"
+        ],
+        "title": "ModelTask",
+        "type": "object"
+      },
+      "ModelTaskPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ModelTask"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_after_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After Id"
+          }
+        },
+        "required": [
+          "items",
+          "next_after_id"
+        ],
+        "title": "ModelTaskPage",
+        "type": "object"
       },
       "NetworkAccess": {
         "additionalProperties": false,
@@ -5145,6 +7068,125 @@
           "steps"
         ],
         "title": "NetworkAccessPlatformSteps",
+        "type": "object"
+      },
+      "OperatingTeamChange": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          },
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "members": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ActorRef"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Members"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "OperatingTeamChange",
+        "type": "object"
+      },
+      "OperatingTeamCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ActorRef"
+            },
+            "maxItems": 500,
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "OperatingTeamCreate",
+        "type": "object"
+      },
+      "OperatingTeamResponse": {
+        "properties": {
+          "archived": {
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ActorRef"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "roster_complete": {
+            "title": "Roster Complete",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "archived",
+          "members",
+          "roster_complete"
+        ],
+        "title": "OperatingTeamResponse",
         "type": "object"
       },
       "PMHarnessActivation": {
@@ -6335,6 +8377,45 @@
           "catalog_key"
         ],
         "title": "RoutingRung",
+        "type": "object"
+      },
+      "SetTaskModel": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "assignee_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Assignee Id",
+            "type": "integer"
+          },
+          "binding_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Binding Id",
+            "type": "integer"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "revision": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Revision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "actor_id",
+          "binding_id",
+          "revision",
+          "assignee_id"
+        ],
+        "title": "SetTaskModel",
         "type": "object"
       },
       "SupplierAccountCreate": {
@@ -9469,6 +11550,188 @@
         "title": "TaskMilestone",
         "type": "object"
       },
+      "TaskModelOptions": {
+        "properties": {
+          "assignee_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "next_after_binding_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next After Binding Id"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ModelOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "planned_actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Actor Id"
+          },
+          "planned_binding_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Binding Id"
+          },
+          "planned_catalog_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Catalog Key"
+          },
+          "planned_stale": {
+            "default": false,
+            "title": "Planned Stale",
+            "type": "boolean"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "team_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Source"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "project_id",
+          "iteration_id",
+          "version",
+          "assignee_id",
+          "options"
+        ],
+        "title": "TaskModelOptions",
+        "type": "object"
+      },
+      "TaskModelSaved": {
+        "properties": {
+          "actor_id": {
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "binding_id": {
+            "title": "Binding Id",
+            "type": "integer"
+          },
+          "catalog_key": {
+            "title": "Catalog Key",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task_id",
+          "version",
+          "actor_id",
+          "binding_id",
+          "catalog_key"
+        ],
+        "title": "TaskModelSaved",
+        "type": "object"
+      },
       "TaskProject": {
         "description": "Brief project info for task.",
         "properties": {
@@ -10347,6 +12610,87 @@
           "runs"
         ],
         "title": "TeamCleanupPreview",
+        "type": "object"
+      },
+      "TeamMapping": {
+        "additionalProperties": false,
+        "description": "Only fill missing references. No actor, grant, account or credential payloads.",
+        "properties": {
+          "allocations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ActorRef"
+            },
+            "maxProperties": 100,
+            "title": "Allocations",
+            "type": "object"
+          },
+          "dry_run": {
+            "default": true,
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "expected_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Digest"
+          },
+          "initiatives": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 100,
+            "title": "Initiatives",
+            "type": "object"
+          },
+          "projects": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0.0,
+              "type": "integer"
+            },
+            "maxProperties": 100,
+            "title": "Projects",
+            "type": "object"
+          }
+        },
+        "title": "TeamMapping",
+        "type": "object"
+      },
+      "TeamMappingResult": {
+        "properties": {
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "remaining": {
+            "$ref": "#/components/schemas/TeamTransitionReport"
+          }
+        },
+        "required": [
+          "dry_run",
+          "digest",
+          "changed",
+          "remaining"
+        ],
+        "title": "TeamMappingResult",
         "type": "object"
       },
       "TeamMemberProfileCreate": {
@@ -11428,6 +13772,170 @@
         "title": "TeamMemberProfileUpdate",
         "type": "object"
       },
+      "TeamReviewRecord": {
+        "description": "Display context for one entry in an operator's transition report.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "initiative_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initiative Name"
+          },
+          "iteration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Id"
+          },
+          "iteration_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iteration Name"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamReviewRecord",
+        "type": "object"
+      },
+      "TeamTransitionReport": {
+        "properties": {
+          "records": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/TeamReviewRecord"
+              },
+              "type": "array"
+            },
+            "title": "Records",
+            "type": "object"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "shared_profiles": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Shared Profiles",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unlinked_agents": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unlinked Agents",
+            "type": "array"
+          },
+          "unmapped_allocations": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unmapped Allocations",
+            "type": "array"
+          },
+          "unmapped_initiatives": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unmapped Initiatives",
+            "type": "array"
+          },
+          "unmapped_projects": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unmapped Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "required",
+          "unmapped_initiatives",
+          "unmapped_projects",
+          "unlinked_agents",
+          "shared_profiles",
+          "unmapped_allocations",
+          "truncated"
+        ],
+        "title": "TeamTransitionReport",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -11473,6 +13981,96 @@
   "contract": "admin",
   "openapi": "3.1.0",
   "paths": {
+    "/api/actor-directory": {
+      "get": {
+        "operationId": "directory_api_actor_directory_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 255,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "team_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActorDirectory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Directory",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
     "/api/agent/actors": {
       "get": {
         "description": "Return the secret-free actor roster for scoped PM planning.",
@@ -11964,6 +14562,512 @@
         "summary": "Enroll My Pm Harness",
         "tags": [
           "Agent"
+        ]
+      }
+    },
+    "/api/agent/model-cards": {
+      "get": {
+        "description": "List model cards; every filter given must match. Retired cards only on request.",
+        "operationId": "list_model_cards_api_agent_model_cards_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "provider",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider"
+            }
+          },
+          {
+            "in": "query",
+            "name": "domain",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modality",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modality"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_input_price",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Input Price"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_output_price",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,25}0*$)\\d{0,12}\\.\\d{0,12}0*$)",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Output Price"
+            }
+          },
+          {
+            "in": "query",
+            "name": "catalog_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Catalog Key"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_retired",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Retired",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModelCardResponse"
+                  },
+                  "title": "Response List Model Cards Api Agent Model Cards Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Model Cards",
+        "tags": [
+          "Agent Catalog"
+        ]
+      },
+      "post": {
+        "description": "Add a card at revision 1; a key already in use is refused with 409.",
+        "operationId": "create_model_card_api_agent_model_cards_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelCardCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentModelMutationReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Model Card",
+        "tags": [
+          "Agent Catalog"
+        ]
+      }
+    },
+    "/api/agent/model-cards/import": {
+      "post": {
+        "description": "Create or replace cards from a batch; a dry run reports the outcome and writes nothing.",
+        "operationId": "import_model_cards_api_agent_model_cards_import_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelCardImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelCardImportReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Model Cards",
+        "tags": [
+          "Agent Catalog"
+        ]
+      }
+    },
+    "/api/agent/model-cards/{card_key}/retire": {
+      "post": {
+        "description": "Retire a card; it stays readable and marked retired.",
+        "operationId": "retire_model_card_api_agent_model_cards__card_key__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_key",
+            "required": true,
+            "schema": {
+              "title": "Card Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Admin-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Api-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelCardRetire"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentModelMutationReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retire Model Card",
+        "tags": [
+          "Agent Catalog"
         ]
       }
     },
@@ -13810,6 +16914,182 @@
         ]
       }
     },
+    "/api/operating-teams": {
+      "get": {
+        "operationId": "teams_api_operating_teams_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OperatingTeamResponse"
+                  },
+                  "title": "Response Teams Api Operating Teams Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Teams",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "create_team_api_operating_teams_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatingTeamCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatingTeamResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Team",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/operating-teams/transition": {
+      "get": {
+        "operationId": "coverage_api_operating_teams_transition_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamTransitionReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Coverage",
+        "tags": [
+          "Team"
+        ]
+      },
+      "post": {
+        "operationId": "map_existing_api_operating_teams_transition_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamMapping"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMappingResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Map Existing",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
+    "/api/operating-teams/{team_id}": {
+      "patch": {
+        "operationId": "change_team_api_operating_teams__team_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team_id",
+            "required": true,
+            "schema": {
+              "title": "Team Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatingTeamChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatingTeamResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change Team",
+        "tags": [
+          "Team"
+        ]
+      }
+    },
     "/api/supplier-accounts": {
       "get": {
         "description": "Every supplier account with its windows (used, remaining, reset time, source, age, stale) and actors.",
@@ -13871,6 +17151,84 @@
           }
         },
         "summary": "Create Supplier Account",
+        "tags": [
+          "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/supplier-accounts/coverage": {
+      "get": {
+        "description": "Review all actors, unresolved bindings and elapsed local work without changing assignments.",
+        "operationId": "quota_coverage_api_supplier_accounts_coverage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentQuotaCoverage"
+                  },
+                  "title": "Response Quota Coverage Api Supplier Accounts Coverage Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quota Coverage",
+        "tags": [
+          "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/supplier-accounts/coverage/{actor_id}": {
+      "put": {
+        "operationId": "repair_quota_coverage_api_supplier_accounts_coverage__actor_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "actor_id",
+            "required": true,
+            "schema": {
+              "title": "Actor Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentQuotaRepair"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentQuotaCoverage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Repair Quota Coverage",
         "tags": [
           "Supplier Accounts"
         ]
@@ -14896,6 +18254,171 @@
         "summary": "Read Supplier Capacity",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/tasks/routing/unassigned": {
+      "get": {
+        "operationId": "tasks_needing_model_api_tasks_routing_unassigned_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after_id",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelTaskPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tasks Needing Model",
+        "tags": [
+          "Task domain"
+        ]
+      }
+    },
+    "/api/tasks/{task_id}/model-choice": {
+      "get": {
+        "operationId": "task_model_options_api_tasks__task_id__model_choice_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_binding_id",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "After Binding Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskModelOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Task Model Options",
+        "tags": [
+          "Task domain"
+        ]
+      },
+      "post": {
+        "description": "Fill an empty planning choice without dispatching the task.",
+        "operationId": "choose_task_model_api_tasks__task_id__model_choice_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTaskModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskModelSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Task Model",
+        "tags": [
+          "Task domain"
         ]
       }
     },

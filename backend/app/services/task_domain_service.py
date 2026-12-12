@@ -73,6 +73,10 @@ async def require_owner(db, profile_id, project_id):
     if profile_id is None:
         return
     require_project(db, project_id, "edit")
+    from app.services.operating_teams import resolve_project_team
+    scope = await resolve_project_team(db, project_id, lock=True)
+    if scope.required and profile_id not in scope.person_ids:
+        raise ValueError("Choose a person on the project's operating team.")
     from app.models.identity import Principal, PrincipalProfileLink, ProjectMembership, WorkspaceMembership
     # Membership lookup reveals only an eligibility result, never another identity's credentials.
     with internal_authority(db):
@@ -477,6 +481,8 @@ class TaskDomainService:
         old_parent = task.parent_id
         for item in rows:
             await self.tasks.reserve_task_version(item, item.version)
+            from app.services.operating_teams import clear_planned_choice
+            clear_planned_choice(item)
             previous = item.iteration_id
             item.iteration_id = item.assignee_id = item.start_date = item.end_date = item.calculated_effort_days = None
             if item.id == task.id:

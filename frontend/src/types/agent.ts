@@ -290,6 +290,72 @@ export interface ModelCard {
     revision: number;
 }
 
+type ModelCardPriceInput = string | number;
+
+export interface ModelCardImportItem {
+    key: string;
+    name: string;
+    provider: string;
+    tier_label?: ModelCard['tier_label'];
+    api_model_ids?: string[];
+    weights?: ModelCard['weights'];
+    license?: string | null;
+    pricing?: {
+        currency?: string;
+        input_per_million: ModelCardPriceInput;
+        output_per_million: ModelCardPriceInput;
+        cached_input_per_million?: ModelCardPriceInput | null;
+        effective_date?: string | null;
+        effective_until?: string | null;
+        cliffs?: {
+            threshold_tokens: number;
+            input_per_million: ModelCardPriceInput;
+            output_per_million: ModelCardPriceInput;
+            cached_input_per_million?: ModelCardPriceInput | null;
+        }[];
+    } | null;
+    context_window?: ModelCard['context_window'];
+    max_output_tokens?: ModelCard['max_output_tokens'];
+    knowledge_cutoff?: string | null;
+    modalities?: string[];
+    speed?: ModelCard['speed'];
+    benchmarks?: ModelCardBenchmark[];
+    domain_strengths?: ModelCardDomainStrength[];
+    highlights?: string[];
+    verdict?: ModelCard['verdict'];
+    sources?: { title: string; url: string }[];
+    verified_on?: ModelCard['verified_on'];
+    catalog_keys?: string[];
+    /** Refuse the item when its key already exists. */
+    create_only?: boolean;
+    /** Revision of the existing card being replaced. */
+    expected_revision?: number | null;
+}
+
+export interface ModelCardImportRequest {
+    dry_run?: boolean;
+    cards: ModelCardImportItem[];
+}
+
+export interface ModelCardImportReport {
+    dry_run: boolean;
+    created: string[];
+    updated: string[];
+    unchanged: string[];
+    refused: {
+        index: number;
+        key: string | null;
+        code: string;
+        message: string;
+        errors: { field: string; message: string }[];
+    }[];
+    audit_event_ids: number[];
+}
+
+export interface ModelCardRetire {
+    expected_revision: number;
+}
+
 export interface AgentModelCatalogCreate {
     key: string;
     provider: string;
@@ -376,13 +442,13 @@ export interface AgentModelBindingDisable {
 }
 
 export interface AgentModelMutationReceipt<
-    TResult extends AgentModelCatalogEntry | AgentModelBinding | RoutingQualificationKey =
+    TResult extends AgentModelCatalogEntry | AgentModelBinding | ModelCard | RoutingQualificationKey =
         AgentModelCatalogEntry | AgentModelBinding,
 > {
     operation: string;
     /** Null when the operator's admin key made the change. */
     actor_id: number | null;
-    target_type: 'model_catalog' | 'model_binding' | 'routing_qualification_key' | 'routing_calibration_contract';
+    target_type: 'model_catalog' | 'model_binding' | 'model_card' | 'routing_qualification_key' | 'routing_calibration_contract';
     target_id: number;
     idempotency_key: string;
     rationale: string;
@@ -917,6 +983,7 @@ export interface AgentTeamMemberSpec {
 }
 
 export interface AgentTeamConnectRequest {
+    existing_actor_id?: number;
     topology_key: string;
     expected_topology_revision: number;
     member: AgentTeamMemberSpec;
@@ -964,6 +1031,7 @@ export interface AgentTeamMaster {
 }
 
 export interface AgentTeamStartingPoints {
+    existing_actors_only?: boolean;
     current: AgentTeamMaster | null;
     template: AgentTeamMaster;
     archive_cleanup?: {

@@ -92,7 +92,7 @@ class AssigneeRecommendationService:
                 else None
             ),
         )
-        return await self._rank(effective_iteration_id, context)
+        return await self._rank(effective_iteration_id, context, item.project_hint_id)
 
     async def recommend_for_task(
         self,
@@ -124,7 +124,7 @@ class AssigneeRecommendationService:
             end_date=task.end_date,
             current_assignee_id=task.assignee_id,
         )
-        return await self._rank(task.iteration_id, context)
+        return await self._rank(task.iteration_id, context, task.project_id)
 
     async def _latest_classification(
         self,
@@ -146,6 +146,7 @@ class AssigneeRecommendationService:
         self,
         iteration_id: int,
         context: RecommendationContext,
+        project_id: int | None = None,
     ) -> list[AssigneeRecommendationResponse]:
         """Rank all team members in an iteration against normalized context."""
         result = await self.db.execute(
@@ -159,6 +160,15 @@ class AssigneeRecommendationService:
             .order_by(TeamMember.name, TeamMember.id)
         )
         candidates = result.scalars().unique().all()
+        from app.services.operating_teams import resolve_project_team
+        if project_id is None and iteration_id is not None:
+            from app.models.iteration import Iteration
+            project_id = await self.db.scalar(select(Iteration.project_id).where(Iteration.id == iteration_id))
+        team = await resolve_project_team(self.db, project_id)
+        if team.required:
+            from app.services.team_eligibility import eligible_worker_profiles
+            allowed = team.person_ids | await eligible_worker_profiles(self.db, project_id, team)
+            candidates = [m for m in candidates if m.profile_id in allowed]
         return sorted(
             [
                 await self._score_candidate(candidate, context)

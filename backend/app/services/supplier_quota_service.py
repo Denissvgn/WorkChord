@@ -172,6 +172,10 @@ async def lock_actors(db, actor_ids) -> dict[int, AgentActor]:
         return {}
     await db.flush()
     with internal_authority(db):
+        if db.bind.dialect.name == "sqlite":
+            # FOR UPDATE is ignored by SQLite. Acquire the writer slot before reading the links.
+            await db.execute(update(AgentActor).where(AgentActor.id.in_(ids)).values(id=AgentActor.id)
+                             .execution_options(synchronize_session=False))
         actors = (await db.scalars(select(AgentActor).where(AgentActor.id.in_(ids)).order_by(AgentActor.id)
                                    .with_for_update(key_share=True).execution_options(populate_existing=True))).all()
     return {actor.id: actor for actor in actors}
@@ -727,8 +731,19 @@ class SupplierQuotaService:
     @atomic_command
     async def update_account(self, account_id: int, data: SupplierAccountUpdate) -> dict[str, Any]:
         require_admin(self._authority)
+        if data.state == "disabled":
+            with internal_authority(self.db):
+                linked = select(AgentActor.id).where(AgentActor.supplier_account_id == account_id)
+                actors = await lock_actors(self.db, (await self.db.scalars(linked)).all())
         account = await lock_supplier_account(self.db, account_id)
         self._check_revision(account, data.expected_revision)
+        if data.state == "disabled" and account.state == "active":
+            from app.services.quota_coverage import guard_account_removal
+            with internal_authority(self.db):
+                for actor_id in await self.db.scalars(linked):
+                    if actor_id not in actors:
+                        raise SupplierQuotaError("supplier_actor_changed", "Reload the account and its agents.")
+                    await guard_account_removal(self.db, actors[actor_id])
         changes: dict[str, list[Any]] = {}
         values = data.model_dump(exclude_unset=True, exclude={"expected_revision", "reason"})
         if account.kind == "subscription" and ("billing_cycle_day" in values or values.get("default_run_charge") is not None
@@ -929,6 +944,8 @@ class SupplierQuotaService:
         actor = await self._actor(actor_id)
         if actor.supplier_account_id != account.id:
             raise SupplierQuotaError("supplier_actor_not_linked", "The actor is not linked to this account.", 404)
+        from app.services.quota_coverage import guard_account_removal
+        await guard_account_removal(self.db, actor)
         await self._set_actor(actor.id, supplier_account_id=None, supplier_account_opt_out=True,
                               supplier_account_assignment_source=None, supplier_account_assigned_at=None,
                               session_limited_until=None)

@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ObservedPlanningInput } from '../../services/planningInputService';
+import { operatingTeamKey, operatingTeamService } from '../../services/operatingTeamService';
 import { projectService } from '../../services/projectService';
 import { teamService } from '../../services/teamService';
 import type { Project, ProjectUpdate } from '../../types/project';
@@ -76,6 +77,9 @@ export const ProjectHeaderFields = ({ project }: { project: Project }) => {
     const { t } = useTranslation();
     const [editing, setEditing] = useState<Field | null>(null);
     const readOnly = useReadOnly();
+    // feedback-policy: query loading,error,retry,empty
+    const teams = useQuery({ queryKey: operatingTeamKey, queryFn: operatingTeamService.list, enabled: project.effective_team_id != null });
+    const team = teams.data?.find(candidate => candidate.id === project.effective_team_id);
     const values: Record<Field, string> = {
         status: t(projectStatusLabelKeys[project.status]),
         health: t(healthLabelKeys[project.health]),
@@ -93,5 +97,16 @@ export const ProjectHeaderFields = ({ project }: { project: Project }) => {
                     onClick={() => setEditing(field)} variant="secondary">{values[field]}<Pencil className="h-3 w-3 text-content-tertiary" aria-hidden="true" /></Button>}
             </DisabledControl>}</dd>
         </div>)}
+        {project.effective_team_source && <div>
+            <dt className="mb-1 text-xs font-medium text-content-secondary">{t('operatingTeams.workTeam')}</dt>
+            <dd className="space-y-1 text-sm">
+                {project.effective_team_source === 'unresolved' || project.effective_team_id == null ? t('operatingTeams.unresolved')
+                    : t(`operatingTeams.workTeamSource.${project.effective_team_source}`, {
+                        name: team?.name ?? t('operatingTeams.teamId', { id: project.effective_team_id }),
+                    })}
+                {project.effective_team_id != null && teams.isPending && <p role="status">{t('common.loading')}</p>}
+                {teams.isError && <QueryErrorState error={teams.error} onRetry={() => void teams.refetch()} />}
+            </dd>
+        </div>}
     </dl>;
 };

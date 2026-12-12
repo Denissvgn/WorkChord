@@ -11,9 +11,14 @@ import { PageHeader, PageLayout } from '../components/ui';
 import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
 import { TeamDirectory, type DrawerTarget } from '../components/team/TeamDirectory';
-import { ModelCardsView } from '../components/team/ModelCardsView';
+import { ModelCardManagement } from '../components/team/ModelCardManagement';
+import { TaskModelPicker } from '../components/team/TaskModelPicker';
+import { useLinkScope } from '../features/scope/useScopeLink';
 import { TeamConnect, type ConnectTeamLocation } from '../components/team/TeamConnect';
 import { AgentTeams } from '../components/team/AgentTeams';
+import { OperatingTeams } from '../components/team/OperatingTeams';
+import { ActorDirectoryBrowser } from '../components/team/ActorDirectoryBrowser';
+import { RegisterAgentDialog } from '../components/team/RegisterAgentDialog';
 import { QuotaAdministration } from '../components/team/QuotaAdministration';
 
 const TEAM_TABS = ['members', 'teams', 'models', 'cards', 'quotas', 'connect'] as const;
@@ -22,6 +27,27 @@ type TeamTab = (typeof TEAM_TABS)[number];
 const parseTab = (value: string | null): TeamTab => (
     TEAM_TABS.find(tab => tab === value) ?? 'members'
 );
+
+const ModelsWork = ({ taskId, onSelect, onManageCards }: {
+    taskId?: number; onSelect: (id?: number) => void; onManageCards: () => void;
+}) => {
+    const { t } = useTranslation();
+    const { project } = useLinkScope();
+    const [queueOpen, setQueueOpen] = useState(false);
+    const showQueue = queueOpen || taskId !== undefined;
+    return <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" aria-expanded={showQueue} onClick={() => {
+                setQueueOpen(!showQueue);
+                if (taskId !== undefined) onSelect();
+            }}>{t('modelChoice.queue')}</Button>
+            <Button type="button" variant="secondary" onClick={onManageCards}>
+                {t('modelCardManagement.title')}
+            </Button>
+        </div>
+        {showQueue && <TaskModelPicker taskId={taskId} projectId={typeof project === 'number' ? project : undefined} onSelect={onSelect} />}
+    </div>;
+};
 
 const TeamPage = () => {
     const { t } = useTranslation();
@@ -44,12 +70,17 @@ const TeamPage = () => {
     };
     const [modelActions, setModelActions] = useState<ModelHeaderActions | null>(null);
     // An empty members list offers Add person itself, so the header does not repeat it.
+    const [directoryOpen, setDirectoryOpen] = useState(false);
     const [membersEmpty, setMembersEmpty] = useState(false);
     // That header button can disappear while the drawer it opened is still open, so the drawer falls back to Members.
     const membersTabRef = useRef<HTMLAnchorElement>(null);
     const activeTab = parseTab(searchParams.get('tab'));
 
-    const tabParams = (tab: TeamTab) => teamCollection(searchParams, tab);
+    const tabParams = (tab: TeamTab) => {
+        const next = teamCollection(searchParams, tab);
+        next.delete('registerAgent');
+        return next;
+    };
     // Selecting or leaving a handoff is a navigation step, so Back and Forward move between the list and each actor's handoff.
     const navigateConnect = ({ actorKey, teamKey, creating }: ConnectTeamLocation, options?: { replace?: boolean }) => {
         const next = new URLSearchParams(searchParams);
@@ -65,6 +96,11 @@ const TeamPage = () => {
         setSearchParams(next, { replace: options?.replace });
     };
     const openTab = (tab: TeamTab) => setSearchParams(tabParams(tab));
+    const setRegistering = (open: boolean) => {
+        const next = tabParams('members');
+        if (open) next.set('registerAgent', '1');
+        setSearchParams(next, { replace: !open });
+    };
 
     return (
         <PageLayout>
@@ -81,9 +117,16 @@ const TeamPage = () => {
                 )}
                 overflowItems={activeTab === 'models' ? modelActions?.overflowItems : undefined}
                 secondaryActions={activeTab !== 'connect' && (
-                    <Button type="button" variant="secondary" onClick={() => openTab('connect')}>
-                        {t('teamPage.connectAgent')}
-                    </Button>
+                    <>
+                        {activeTab === 'members' && <DisabledControl reason={readOnly.reason}>
+                            {props => <Button {...props} type="button" variant="secondary" onClick={() => setRegistering(true)}>
+                                {t('operatingTeams.registerAgent')}
+                            </Button>}
+                        </DisabledControl>}
+                        <Button type="button" variant="secondary" onClick={() => openTab('connect')}>
+                            {t('teamPage.connectAgent')}
+                        </Button>
+                    </>
                 )}
             />
             <PlanReturnBar />
@@ -126,24 +169,41 @@ const TeamPage = () => {
                 {activeTab === 'members' && (
                     <>
                         <p className="text-sm text-content-secondary">{t('teamPage.capacityNote')}</p>
+                        <details className="rounded-md border border-border p-3" onToggle={event => setDirectoryOpen(event.currentTarget.open)}>
+                            <summary className="cursor-pointer text-sm font-medium">{t('operatingTeams.directory')}</summary>
+                            {directoryOpen && <div className="mt-3"><ActorDirectoryBrowser onOpen={actor => setDrawer({ mode: 'edit', key: `${actor.kind === 'person' ? 'profile' : 'actor'}-${actor.id}` })} /></div>}
+                        </details>
+                        {searchParams.has('registerAgent') && !readOnly.readOnly && <RegisterAgentDialog onClose={() => setRegistering(false)} />}
                         <TeamDirectory drawer={drawer} onDrawerChange={setDrawer} onEmptyChange={setMembersEmpty} drawerFallbackFocusRef={membersTabRef} />
                     </>
                 )}
                 {activeTab === 'models' && (
-                    <AgentModelAdministration bindingId={recordId(searchParams, 'bindingId')} catalogKey={searchParams.get('catalogKey')} onHeaderActionsChange={setModelActions} />
+                    <>
+                        <ModelsWork taskId={recordId(searchParams, 'modelTask')} onManageCards={() => openTab('cards')} onSelect={id => {
+                            const next = tabParams('models');
+                            if (id !== undefined) next.set('modelTask', String(id));
+                            setSearchParams(next);
+                        }} />
+                        <AgentModelAdministration bindingId={recordId(searchParams, 'bindingId')} catalogKey={searchParams.get('catalogKey')} onHeaderActionsChange={setModelActions} />
+                    </>
                 )}
                 {activeTab === 'cards' && (
                     <section className="space-y-3" aria-label={t('modelCards.title')}>
-                        <p className="text-sm text-content-secondary">{t('modelCards.description')}</p>
-                        <ModelCardsView cardKey={searchParams.get('cardKey')} />
+                        <ModelCardManagement cardKey={searchParams.get('cardKey')} />
                     </section>
                 )}
                 {activeTab === 'quotas' && <QuotaAdministration accountId={recordId(searchParams, 'accountId')} actorId={actorId} />}
-                {activeTab === 'teams' && <AgentTeams teamKey={searchParams.get('team') ?? undefined} onTeamRemoved={() => {
-                    const next = tabParams('teams');
-                    next.delete('team');
-                    setSearchParams(next, { replace: true });
-                }} />}
+                {activeTab === 'teams' && <>
+                    <OperatingTeams />
+                    <section className="space-y-3 border-t border-border pt-3">
+                        <h2 className="text-lg font-semibold">{t('operatingTeams.runtimeTeams')}</h2>
+                        <AgentTeams teamKey={searchParams.get('team') ?? undefined} onTeamRemoved={() => {
+                            const next = tabParams('teams');
+                            next.delete('team');
+                            setSearchParams(next, { replace: true });
+                        }} />
+                    </section>
+                </>}
                 {activeTab === 'connect' && (
                     <TeamConnect key={profileId} profileId={profileId} onNavigate={navigateConnect}
                         location={{ teamKey: searchParams.get('team'), actorKey: searchParams.get('actor'), creating: searchParams.has('createTeam') }} />

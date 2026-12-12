@@ -170,3 +170,29 @@ export interface SupplierCapacityRead {
     models: SupplierCapacity[];
     agents: SupplierCapacity[];
 }
+
+export type AgentQuotaMode = SupplierAccountKind | 'free_local';
+
+export interface AgentQuotaSource {
+    account_id: number | null;
+    free_local: boolean;
+}
+
+export interface AgentQuotaCoverage extends AgentQuotaSource {
+    actor_id: number;
+    name: string;
+    role: string;
+    enabled: boolean;
+    revision: string;
+    reason: string | null;
+    mode: AgentQuotaMode | null;
+    local_runs: number;
+    local_seconds: number;
+    bindings: {
+        binding_id: number;
+        catalog_key: string;
+        local_first: boolean;
+        mode: AgentQuotaMode | null;
+        reason: string | null;
+    }[];
+}

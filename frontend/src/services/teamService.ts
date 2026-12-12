@@ -222,10 +222,10 @@ export const teamService = {
         return response.data;
     },
 
-    importFromText: async (iterationId: number, text: string, expectedRevisions: ObservedRevisions) => {
+    importFromText: async (iterationId: number, text: string, expectedRevisions: ObservedRevisions, profileIds?: number[], agentIds?: (number | null)[]) => {
         const response = await api.post<{ imported_count: number; members: TeamMember[] }>(
             `/iterations/${iterationId}/team/import`,
-            { text, expected_revisions: expectedRevisions }
+            { text, expected_revisions: expectedRevisions, ...(profileIds ? { profile_ids: profileIds } : {}), ...(agentIds ? { agent_ids: agentIds } : {}) }
         );
         return response.data;
     }

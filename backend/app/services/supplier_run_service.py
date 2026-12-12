@@ -55,7 +55,6 @@ from app.services.supplier_quota_service import (
     SupplierQuotaService,
     _amount,
     _json,
-    lock_actors,
     lock_supplier_account,
 )
 from app.utils.time import as_utc, utc_now
@@ -375,7 +374,7 @@ class SupplierRunService:
     # ------------------------------------------------------------------ hooks
     @staticmethod
     def _account_at_run_start(actor: Optional[AgentActor], run: AgentRun) -> Optional[int]:
-        if actor is None or (
+        if run.quota_mode == "free_local" or actor is None or (
             actor.supplier_account_assigned_at is not None and as_utc(run.started_at) < actor.supplier_account_assigned_at
         ):
             return None
@@ -390,17 +389,18 @@ class SupplierRunService:
         """
         from app.services.execution_usage_service import run_identity
         from app.services.supplier_limit_service import SupplierLimitService
+        from app.services.quota_coverage import require_coverage
 
         await self.db.flush()
-        # The actor before the account, as usage reports and measurements take them.
-        actor = (await lock_actors(self.db, [run.actor_id])).get(run.actor_id)
-        account_id = self._account_at_run_start(actor, run)
-        if account_id is None:
+        if run.quota_mode is not None:
             return
+        decision = await require_coverage(self.db, run.actor_id, run.model_binding_id)
         with internal_authority(self.db):
-            account = await lock_supplier_account(self.db, account_id)
-            if account.state != "active":
+            run.quota_mode = decision.mode
+            await self.db.flush()
+            if decision.account_id is None:
                 return
+            account = await self.db.get(SupplierAccount, decision.account_id)
             now = utc_now()
             limits = SupplierLimitService(self.db, self.quota)
             created = False
@@ -409,7 +409,8 @@ class SupplierRunService:
                 await self._sweep(account, now)
                 # The weight-based expected charge, capped by what the allocation and the total have left.
                 expected, basis = await self.expected_charge(account, run, await self._catalog_entry_id(run))
-                expected, sized = await limits.reserve(account, run.actor_id, expected, now=now)
+                expected, sized = await limits.reserve(account, run.actor_id, expected, now=now,
+                                                       catalog_key=decision.catalog_key)
                 _, created = await self._ensure_charge(account, run, expected=expected,
                                                        details={**basis, **({"reservation": sized} if sized else {})})
             if created:
@@ -423,6 +424,8 @@ class SupplierRunService:
         """Book an accepted usage report of an API run once; a later revision books only the difference."""
         from app.services.execution_usage_service import run_identity
 
+        if run.quota_mode == "free_local":
+            return
         await self.db.flush()
         with internal_authority(self.db):
             identity = run_identity(run)

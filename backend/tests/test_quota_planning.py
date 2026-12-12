@@ -792,3 +792,40 @@ def test_an_unknown_quota_window_key_is_shown_as_the_key_itself():
     assert "in its weekly:opus window" in supplier_quota_issue_text(issue, "en")
     assert "в окне «weekly:opus»" in supplier_quota_issue_text(issue, "ru")
     assert supplier_quota_issue_params(issue)[1]["window"] == "weekly:opus"
+
+
+async def test_exact_choice_accounts_once_across_shared_rows_and_nondefault_models(factory):
+    async with factory() as db:
+        iteration, account, rows, entries = await _a2(db)
+        row = rows["opus"]
+        first = await db.scalar(select(AgentActor).where(AgentActor.profile_id == row.profile_id))
+        sibling = AgentActor(name="sibling", display_name="Sibling", role="worker", profile_id=row.profile_id,
+                             api_key_hash=hash_api_key("sibling-key"), scopes=WORKER_SCOPES,
+                             supplier_account_id=account.id, quota_free_local=True)
+        db.add(sibling)
+        await db.flush()
+        nondefault = AgentModelBinding(actor_id=sibling.id, model_catalog_id=entries["sonnet"].id)
+        default = AgentModelBinding(actor_id=sibling.id, model_catalog_id=entries["opus"].id, is_default=True)
+        db.add_all([nondefault, default])
+        await db.flush()
+        task = await db.scalar(select(Task).where(Task.assignee_id == row.id))
+        task.planned_actor_id = sibling.id
+        task.planned_binding_id = nondefault.id
+        task.planned_binding_revision = nondefault.revision
+        db.add(_work(row, "Same capacity, distinct task", 5, planned_actor_id=sibling.id,
+                     planned_binding_id=default.id, planned_binding_revision=default.revision))
+        await db.commit()
+        _, plan = await _issues(db, iteration.id)
+        models = _by_model(plan)
+        assert models["sonnet"]["planned_hours"] == 70
+        assert models["opus"]["planned_hours"] == 5
+        assert models["sonnet"]["team_member_ids"] == sorted([row.id, rows["sonnet"].id])
+        assert sum(item["planned_hours"] for item in models.values()) == 95
+
+        # A stale or wrong ownership pair cannot silently become the sibling's default.
+        task.planned_actor_id = first.id
+        await db.commit()
+        _, pending = await _issues(db, iteration.id)
+        assert _by_model(pending)["sonnet"]["planned_hours"] == 30
+        assert _by_model(pending)["opus"]["planned_hours"] == 5
+        assert row.id not in pending.member_ids

@@ -321,6 +321,7 @@ export const buildDirectory = (
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
+        if (actor.directory_archived) continue;
         const entry = directoryActor(actor, rosterState, now, team);
         if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);

@@ -48,8 +48,14 @@ CLIENT_PATHS = (
 )
 # Routes outside the v1 contract, grouped by area. A new area adds its own group of paths here.
 ADMIN_PATHS = (
+    "/api/tasks/routing/unassigned", "/api/tasks/{task_id}/model-choice",
+    "/api/actor-directory", "/api/operating-teams", "/api/operating-teams/{team_id}",
+    "/api/operating-teams/transition",
+    # Model cards: browse cards, import a batch, and retire a reviewed revision.
+    "/api/agent/model-cards", "/api/agent/model-cards/import", "/api/agent/model-cards/{card_key}/retire",
     # Supplier quota: accounts, their windows, allocations and ledger, measurements and capacity.
     "/api/supplier-accounts", "/api/supplier-accounts/resolve", "/api/supplier-accounts/{account_id}",
+    "/api/supplier-accounts/coverage", "/api/supplier-accounts/coverage/{actor_id}",
     "/api/supplier-accounts/{account_id}/windows/{window_key}",
     "/api/supplier-accounts/{account_id}/observations", "/api/supplier-accounts/{account_id}/corrections",
     "/api/supplier-accounts/{account_id}/actors/{actor_id}", "/api/supplier-accounts/{account_id}/allocations",

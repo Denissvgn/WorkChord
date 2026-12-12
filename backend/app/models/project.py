@@ -1,5 +1,10 @@
 """Project model."""
 from datetime import date, datetime
+from hashlib import sha256
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import column_property
+from app.models.operating_teams import OperatingTeam
 from enum import Enum
 from typing import TYPE_CHECKING, Optional
 
@@ -57,6 +62,16 @@ class Initiative(Base):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    team_id: Mapped[int | None] = mapped_column(ForeignKey("operating_teams.id", ondelete="RESTRICT"), index=True)
+    team_version: Mapped[int] = mapped_column(server_default="1")
+    _roster_version = column_property(
+        select(OperatingTeam.version).where(OperatingTeam.id == team_id).correlate_except(OperatingTeam).scalar_subquery()
+    )
+
+    @property
+    def team_revision(self) -> str:
+        return sha256(f"initiative:{self.id}:{self.team_version}:{self.team_id}:{self._roster_version}".encode()).hexdigest()
+
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     owner_id: Mapped[Optional[int]] = mapped_column(
@@ -144,6 +159,21 @@ class Project(Base):
     initiative_id: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("initiatives.id", ondelete="SET NULL"), nullable=True, index=True
     )
+    team_override_id: Mapped[int | None] = mapped_column(ForeignKey("operating_teams.id", ondelete="RESTRICT"), index=True)
+    team_version: Mapped[int] = mapped_column(server_default="1")
+
+    @property
+    def effective_team_source(self) -> str:
+        if self.team_override_id is not None:
+            return "override"
+        return "initiative" if self.effective_team_id is not None else "unresolved"
+
+    @property
+    def team_revision(self) -> str:
+        parent = self._initiative_version if self.team_override_id is None else None
+        identity = (self.id, self.team_version, self.initiative_id, parent, self.effective_team_id, self._roster_version)
+        return sha256(str(identity).encode()).hexdigest()
+
 
     owner: Mapped[Optional["TeamMember"]] = relationship(
         "TeamMember", back_populates="owned_projects"
@@ -192,6 +222,22 @@ class Project(Base):
         passive_deletes=True,
         order_by="RequestSourceLink.created_at, RequestSourceLink.id",
     )
+
+
+# Only project-visible scope facts are projected. A project reader may lack
+# permission to read the initiative's name, description or owner.
+_parent = Initiative.__table__
+_teams = OperatingTeam.__table__
+_project = Project.__table__
+_inherited = select(_parent.c.team_id).where(_parent.c.id == _project.c.initiative_id).correlate(_project).scalar_subquery()
+_effective = func.coalesce(_project.c.team_override_id, _inherited)
+Project.effective_team_id = column_property(_effective)
+Project._initiative_version = column_property(
+    select(_parent.c.team_version).where(_parent.c.id == _project.c.initiative_id).correlate(_project).scalar_subquery()
+)
+Project._roster_version = column_property(
+    select(_teams.c.version).where(_teams.c.id == _effective).correlate(_project).scalar_subquery()
+)
 
 
 class ProjectUpdateEntry(Base):

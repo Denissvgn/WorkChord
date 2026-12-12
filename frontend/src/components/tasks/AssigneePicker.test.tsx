@@ -25,6 +25,8 @@ beforeEach(() => {
     api.put.mockResolvedValue({ data: { id: 101, title: 'Import holidays' } });
     api.get.mockImplementation(async (path: string) => {
         if (path === '/iterations/2') return { data: iteration };
+        if (path === '/projects/1') return { data: iteration.project };
+        if (path === '/actor-directory') return { data: { items: [], next_offset: null, required: false, roster_complete: true } };
         if (path === '/iterations/2/team') return { data: members };
         if (path === '/team-member-profiles') return { data: [profile] };
         if (path.endsWith('/workload')) return { data: { workload_percent: 40 } };
@@ -58,6 +60,29 @@ describe('assigning iteration capacity from the task form', () => {
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/iterations/2/tasks', expect.objectContaining({ assignee_id: 10, expected_revision: 4 })));
         expect(api.post).toHaveBeenCalledWith('/iterations/2/team', expect.objectContaining({ profile_id: 9, position: kind === 'agent' ? 'Agent' : 'Team member', operational_utilization: kind === 'agent' ? 0 : 20 }), { headers: { 'X-Expected-Revisions': '{"2":3}' } });
         expect(api.post.mock.calls.filter(([path]) => path === '/iterations/2/team')).toHaveLength(1);
+    });
+
+    it('selects an exact scoped actor without offering an outsider on the same profile', async () => {
+        const original = api.get.getMockImplementation()!;
+        api.get.mockImplementation(async (path: string) => {
+            if (path === '/projects/1') return { data: { ...iteration.project, effective_team_id: 17, team_revision: 'reviewed' } };
+            if (path === '/operating-teams') return { data: [{ id: 17, name: 'Delivery team' }] };
+            if (path === '/actor-directory') return { data: {
+                items: [{ id: 23, profile_id: 9, display_name: 'Builder', kind: 'agent', available: true }],
+                next_offset: null, required: true, roster_complete: true,
+            } };
+            return original(path);
+        });
+        const { user } = openForm();
+        const select = await screen.findByRole('combobox', { name: 'Assignee' });
+        await within(select).findByRole('option', { name: 'Builder · Agent #23 · Add to iteration and assign' });
+        expect(within(select).queryByRole('option', { name: 'Builder · Add to iteration and assign' })).toBeNull();
+        expect(within(select).queryByRole('option', { name: /Sam/ })).toBeNull();
+        await user.selectOptions(select, 'agent:23');
+        await user.click(screen.getByRole('button', { name: 'Add to iteration and assign' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith(
+            '/iterations/2/team', expect.objectContaining({ profile_id: 9, agent_id: 23 }), expect.anything(),
+        ));
     });
 
     it('adds capacity and assigns an existing task with its observed version in one save', async () => {

@@ -10,6 +10,8 @@ import { checkAllocations } from './quotaAdminModel';
 
 const service = vi.hoisted(() => ({
     list: vi.fn(),
+    coverage: vi.fn(),
+    repairCoverage: vi.fn(),
     create: vi.fn(),
     rename: vi.fn(),
     merge: vi.fn(),
@@ -88,12 +90,46 @@ describe('QuotaAdministration', () => {
         Object.values(service).forEach(mock => mock.mockReset());
         roster.mockReset();
         service.list.mockResolvedValue([subscription(), api()]);
+        service.coverage.mockResolvedValue([]);
         service.capacity.mockResolvedValue(capacity());
         service.ledger.mockResolvedValue({ items: [], has_more: false, next_before_id: null, limit: 25 });
         service.setAllocation.mockResolvedValue(api());
         service.setMonthLimit.mockResolvedValue(api());
     });
     afterEach(() => vi.useRealTimers());
+
+    it('repairs local coverage with the reviewed revision and refreshes the result', async () => {
+        const missing = { actor_id: 22, name: 'Local worker', role: 'worker', enabled: false, account_id: null,
+            free_local: false, revision: 'reviewed-22', reason: 'quota_local_approval_required', mode: null, bindings: [], local_runs: 0, local_seconds: 0 };
+        service.coverage.mockResolvedValueOnce([missing]).mockResolvedValue([{ ...missing, free_local: true, revision: 'saved-22',
+            reason: null, mode: 'free_local', local_runs: 2, local_seconds: 60 }]);
+        service.repairCoverage.mockResolvedValue({});
+        const { user } = renderWithProviders(<QuotaAdministration actorId={22} />, { identity: confirmedLocalIdentity() });
+        await user.click(await screen.findByRole('button', { name: 'Change quota sources' }));
+        const dialog = screen.getByRole('dialog');
+        await user.click(within(dialog).getByRole('checkbox', { name: 'Approve free local execution' }));
+        await user.type(within(dialog).getByRole('textbox', { name: 'Reason for this change' }), 'Approved local use');
+        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        expect(service.repairCoverage).toHaveBeenCalledWith(22, {
+            account_id: null, free_local: true, expected_revision: 'reviewed-22', reason: 'Approved local use',
+        });
+        expect(await screen.findByText('2 local runs · 60 s · zero supplier charge')).toBeVisible();
+    });
+
+    it('invalidates an open repair when refreshed coverage has a new revision', async () => {
+        const entry = { actor_id: 22, name: 'Local worker', role: 'worker', enabled: false, account_id: null,
+            free_local: false, revision: 'reviewed-22', reason: 'quota_local_approval_required', mode: null, bindings: [], local_runs: 0, local_seconds: 0 };
+        service.coverage.mockResolvedValue([entry]);
+        const { user, queryClient } = renderWithProviders(<QuotaAdministration actorId={22} />, { identity: confirmedLocalIdentity() });
+        await user.click(await screen.findByRole('button', { name: 'Change quota sources' }));
+        const dialog = within(screen.getByRole('dialog'));
+        await user.click(dialog.getByRole('checkbox', { name: 'Approve free local execution' }));
+        await user.type(dialog.getByRole('textbox', { name: 'Reason for this change' }), 'Approved local use');
+        act(() => { queryClient.setQueryData(['supplier-accounts', 'coverage'], [{ ...entry, revision: 'changed-22' }]); });
+        expect(await dialog.findByRole('alert')).toHaveTextContent('The quota sources changed while you were reviewing them');
+        expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+        expect(service.repairCoverage).not.toHaveBeenCalled();
+    });
 
     it('shows each account with remaining quota, reset time, age and source', async () => {
         renderQuotas();

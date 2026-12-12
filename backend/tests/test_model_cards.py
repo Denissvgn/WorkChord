@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.authority import CATALOG_WRITE_SCOPE, Authority
 from app.commands import command_transaction
@@ -21,6 +21,7 @@ from app.models.agent import AgentActor, AgentModelCatalogEntry, TaskEvent
 from app.models.identity import CommandAudit, Principal, WorkspaceAuthorityState
 from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.services.agent_service import hash_api_key
+from app.services.model_card_service import ModelCardService
 from tests.support.both_databases import both_databases, both_databases_session_factory  # noqa: F401
 
 ADMIN_KEY = "cards-admin-key"
@@ -248,6 +249,8 @@ async def test_a_catalog_author_writes_cards_through_the_authority_layer(
     try:
         created = await _create(client, _card(catalog_keys=["example.large.high"]), "author-create", AUTHOR_KEY)
         assert created.status_code == 201, created.text
+        author_list = await client.get(CARDS, headers=_headers(AUTHOR_KEY))
+        assert author_list.status_code == 200 and author_list.json()[0]["revision"] == 1
         relinked = await client.patch(
             f"{CARDS}/example-large",
             headers=_headers(AUTHOR_KEY, "author-relink"),
@@ -266,6 +269,15 @@ async def test_a_catalog_author_writes_cards_through_the_authority_layer(
             f"{CARDS}/example-large/retire", headers=_headers(AUTHOR_KEY, "author-retire"), json={"expected_revision": 2}
         )
         assert retired.status_code == 200, retired.text
+
+        catalog = await client.get("/api/agent/model-catalog/example.large.low", headers=_headers(AUTHOR_KEY))
+        assert catalog.status_code == 200, catalog.text
+        model_changes = await client.patch(
+            f"/api/agent/model-catalog/{catalog.json()['id']}",
+            headers=_headers(AUTHOR_KEY, "author-model-patch"),
+            json={"expected_revision": 1, "provider": "Changed"},
+        )
+        assert model_changes.status_code == 403, model_changes.text
 
         # Project write scopes do not open the card tables.
         for key in (PLANNER_KEY, READER_KEY):
@@ -566,6 +578,125 @@ async def test_import_dry_run_reports_without_writing_and_a_real_import_applies_
         assert (await client.post(f"{CARDS}/import", headers=_headers(ADMIN_KEY, "empty"), json={"cards": []})).status_code == 422
     finally:
         main_app.dependency_overrides.pop(get_db, None)
+        await client.aclose()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_import_create_only_refuses_a_key_claimed_since_preview(db_session: AsyncSession) -> None:
+    await _setup(db_session)
+    client = await _client(main_app, db_session)
+    try:
+        batch = [
+            _card("contested", name="Reviewed") | {"create_only": True},
+            _card("independent") | {"create_only": True},
+            _card("ambiguous") | {"create_only": True, "expected_revision": 1},
+            _card("string-flag") | {"create_only": "false"},
+            _card("number-flag") | {"create_only": 0},
+        ]
+        preview = await client.post(
+            f"{CARDS}/import", headers=_headers(AUTHOR_KEY, "guard-preview"), json={"dry_run": True, "cards": batch}
+        )
+        assert preview.status_code == 200, preview.text
+        assert preview.json()["created"] == ["contested", "independent"]
+        assert preview.json()["audit_event_ids"] == []
+        assert preview.json()["refused"][0]["errors"][0]["field"] == "expected_revision"
+
+        assert (await _create(client, _card("contested", name="Competing card"), "guard-competing")).status_code == 201
+        applied = await client.post(
+            f"{CARDS}/import", headers=_headers(AUTHOR_KEY, "guard-apply"), json={"dry_run": False, "cards": batch}
+        )
+        assert applied.status_code == 200, applied.text
+        assert applied.json()["created"] == ["independent"]
+        assert applied.json()["updated"] == []
+        assert len(applied.json()["audit_event_ids"]) == 1
+        assert [(item["index"], item["code"]) for item in applied.json()["refused"]] == [
+            (0, "model_card_exists"), (2, "model_card_invalid"),
+            (3, "model_card_invalid"), (4, "model_card_invalid"),
+        ]
+        stored = (await client.get(f"{CARDS}/contested", headers=_headers(READER_KEY))).json()
+        assert (stored["name"], stored["revision"]) == ("Competing card", 1)
+
+        stale = await client.post(
+            f"{CARDS}/contested/retire",
+            headers=_headers(AUTHOR_KEY, "guard-retire-stale"),
+            json={"expected_revision": 2},
+        )
+        assert stale.status_code == 409, stale.text
+        assert stale.json()["detail"]["code"] == "model_card_revision_conflict"
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        await client.aclose()
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_concurrent_insert_only_refuses_the_contested_import_item(
+    db_session: AsyncSession,
+    db_session_factory: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await _setup(db_session)
+    operator = Principal(kind="system", display_name="Operator API")
+    db_session.add(operator)
+    await db_session.flush()
+    db_session.add(WorkspaceAuthorityState(id=1, operator_principal_id=operator.id))
+    await db_session.commit()
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+    get_settings.cache_clear()
+    client = await _client(main_app, db_session)
+    lookup = ModelCardService._card
+    sqlite = db_session.get_bind().dialect.name == "sqlite"
+    if sqlite:
+        # SQLite takes a write lock before looking up the key. Simulate a missed
+        # lookup to exercise the savepoint and audit recovery on both databases.
+        async with db_session_factory.begin() as competing:
+            competing.add(ModelCard(key="contested", name="Competing card", provider="Example"))
+    missed = False
+
+    async def lookup_with_competitor(self: ModelCardService, key: str, *, for_update: bool = False):
+        nonlocal missed
+        found = await lookup(self, key, for_update=for_update)
+        if key == "contested" and not missed:
+            missed = True
+            if not sqlite:
+                assert found is None
+                async with db_session_factory.begin() as competing:
+                    competing.add(ModelCard(key=key, name="Competing card", provider="Example"))
+            return None
+        return found
+
+    monkeypatch.setattr(ModelCardService, "_card", lookup_with_competitor)
+    try:
+        applied = await client.post(
+            f"{CARDS}/import",
+            headers=_headers(AUTHOR_KEY, "in-flight-apply"),
+            json={"cards": [
+                _card("before") | {"create_only": True},
+                _card("contested") | {"create_only": True},
+                _card("after") | {"create_only": True},
+            ]},
+        )
+        assert applied.status_code == 200, applied.text
+        assert applied.json()["created"] == ["before", "after"]
+        assert applied.json()["refused"][0]["code"] == "model_card_exists"
+        assert len(applied.json()["audit_event_ids"]) == 1
+        stored = (await client.get(CARDS, headers=_headers(READER_KEY))).json()
+        assert [(card["key"], card["name"]) for card in stored] == [
+            ("after", "Example Large"), ("before", "Example Large"), ("contested", "Competing card"),
+        ]
+        db_session.info.pop("authority", None)
+        audited_cards = (
+            await db_session.execute(select(CommandAudit.details).where(CommandAudit.action.like("model_cards:%")))
+        ).scalars().all()
+        assert {audit["entity_id"] for audit in audited_cards} == {
+            card["id"] for card in stored if card["key"] != "contested"
+        }
+    finally:
+        main_app.dependency_overrides.pop(get_db, None)
+        db_session.info.pop("authority", None)
+        monkeypatch.undo()
+        get_settings.cache_clear()
         await client.aclose()
 
 

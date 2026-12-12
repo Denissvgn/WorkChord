@@ -333,6 +333,7 @@ class AgentService:
             created_at=utc_now(),
         )
 
+    @atomic_command
     async def create_actor(
         self,
         data: AgentActorCreate,
@@ -428,6 +429,16 @@ class AgentService:
                     ),
                 )
             )
+        from app.services.quota_coverage import QuotaCoverageService, require_coverage
+        from app.services.supplier_quota_service import SupplierQuotaError
+
+        if data.quota is not None:
+            try:
+                await QuotaCoverageService(self.db).configure(actor.id, data.quota)
+            except SupplierQuotaError as exc:
+                raise PlanningConflict(exc.code, str(exc)) from exc
+        elif actor.enabled:
+            await require_coverage(self.db, actor.id)
         await commit_or_flush(self.db)
         await self.db.refresh(actor)
         if binding is not None:
@@ -479,6 +490,12 @@ class AgentService:
         active_capability_slugs = await self._active_capability_slugs()
 
         ready: list[Task] = []
+        from app.services.operating_teams import teams_required
+        from app.services.supplier_limit_service import SupplierLimitService
+        from app.services.team_eligibility import require_task_actor
+        managed = await teams_required(self.db)
+        if managed and await SupplierLimitService(self.db).blocker(actor, now=now):
+            return []
         scope_trees = {}
         required_tags = set(tags or [])
         required_capabilities = set(capabilities or [])
@@ -505,6 +522,11 @@ class AgentService:
             )
             if not readiness.is_ready:
                 continue
+            if managed:
+                try:
+                    await require_task_actor(self.db, task, actor, "execution")
+                except PlanningConflict:
+                    continue
             ready.append(task)
             if len(ready) >= limit:
                 break
@@ -537,6 +559,7 @@ class AgentService:
             tags = []
         return set(tags if isinstance(tags, list) else [])
 
+    @atomic_command
     async def claim_task(
         self,
         task_id: int,
@@ -556,14 +579,16 @@ class AgentService:
             return existing
         from app.services.maintenance_window_service import require_start_admission
         await require_start_admission(self.db)
-        from app.services.supplier_limit_service import SupplierLimitService
-        # No lease for an agent whose supplier quota, cost total or allocation is used up; nothing is reserved yet.
-        await SupplierLimitService(self.db).require_dispatchable(actor)
-
+        await self.task_service._lock_task_scope(task_id)
         await self.db.execute(select(Task.id).where(Task.id == task_id).with_for_update())
         task = await self.task_service.get_by_id(task_id)
         if not task:
             return None
+
+        from app.services.supplier_limit_service import SupplierLimitService
+        from app.services.team_eligibility import require_task_actor
+        await require_task_actor(self.db, task, actor, "execution")
+        await SupplierLimitService(self.db).require_dispatchable(actor)
 
         now = utc_now()
         readiness = evaluate_agent_readiness(

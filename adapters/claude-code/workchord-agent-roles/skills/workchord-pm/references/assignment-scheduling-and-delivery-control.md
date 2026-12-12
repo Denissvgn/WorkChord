@@ -105,8 +105,10 @@ comparison evidence, not assignment authority.
 
 ## Check Quota, Cost, and Model Choice Before Assigning
 
-Agents measure their harness usage display and report it; read what they
-reported before you assign or schedule agent work.
+When the server lists `agent-quota-coverage-v1`, check the approved quota source
+for the exact actor and binding before activation, planning or dispatch. This
+applies to PMs, workers and verifiers. A mixed local and remote actor can use
+different sources by binding. Ask the operator to repair missing coverage.
 
 1. **Capacity.** Read `GET /api/supplier-capacity?actor_id=<id>` (or
    `catalog_key=`), MCP `agent_get_model_capacity`. `available_hours` is how much
@@ -114,7 +116,7 @@ reported before you assign or schedule agent work.
    remaining effort. `status: learning` means the model has no weight yet (plan
    by days); `unknown` means no account or no measurement, not zero. Catalog and
    binding reads carry the same `capacity`.
-2. **Accounts.** Read `GET /api/supplier-accounts` (MCP `agent_get_supplier_quota`)
+2. **Quota sources.** For subscriptions, read `GET /api/supplier-accounts` (MCP `agent_get_supplier_quota`)
    for remaining quota, reset times, `stale` measurements and each actor's
    `session_limited_until`. `GET /api/supplier-accounts/resolve?catalog_key=` says
    which account a model draws on. For an API agent, read
@@ -123,7 +125,11 @@ reported before you assign or schedule agent work.
    new notices. `GET /api/supplier-accounts/{account_id}/runs?flag=unmeasured`
    (or `unreported`, `unconvertible`, `partial`) lists runs needing attention, and
    `flagged_runs` on the account counts them; ask the agent for the missing
-   measurement or usage report.
+   measurement or usage report. For `free_local`, confirm explicit local approval.
+   WorkChord tracks run count and elapsed time with zero supplier charge. Plan
+   within the calendar and queue, and use observed usage when available.
+   An unlinked account, unknown price or a `local_first` flag alone leaves
+   coverage unresolved.
 3. **Iteration quota.** Before scheduling, read
    `GET /api/iterations/{iteration_id}/model-targets` and the schedule preview's
    `quota_utilization[]`, and set a model's share with
@@ -141,7 +147,15 @@ reported before you assign or schedule agent work.
    planned amount as a percentage of `available_units`. Quote quantities with
    their base. For quota rows, ignore the availability percentage and the
    shared-profile day overlap.
-4. **Model choice.** Look the model up with `GET /api/agent/model-cards`
+4. **Model choice.** On Team → Models, use Needs model for planned agent work
+   that lacks a first execution model. Over MCP, read `agent_get_task_model_options`.
+   Inspect the task version, effective team, exact actor and binding, capacity
+   row, quota mode, and any refusal reason. A missing brief or iteration is a
+   prerequisite. Leave a human assignee, an existing model, or live work in
+   place. Reconcile text routing explicitly. If no assignee is recorded, ask a
+   person to select the actor and row before saving.
+
+   Look the model up with `GET /api/agent/model-cards`
    (`domain`, price caps, `catalog_key`; MCP `agent_list_model_cards`, then
    `agent_get_model_card`) and read the verdict, domain strengths and price
    cliffs. Cards are reference only and never change routing. Writing a card needs
@@ -151,7 +165,22 @@ reported before you assign or schedule agent work.
    check it before you rely on the price for a cost estimate. A run that starts
    after that day is not charged at the card's price: its charge is
    provisional, with the reason `card_price_expired`. A domain strength
-   may carry a readable `title`; filter by the `domain` key, not the title.
+   may carry a readable `title`; filter by the `domain` key.
+
+   Save the reviewed pair with `agent_set_task_model` and the task's
+   `expected_version`, the option's `actor_id`, `binding_id`, `revision`
+   and `assignee_id`. For example, when two workers share one profile and the
+   owner approves the worker's non-default binding, use that worker's exact
+   actor and binding IDs with the shared row ID. The save records the first
+   rung, preserves the reviewer and escalation ladder, and returns a new task
+   version without enqueueing work. Re-read and review if the version or
+   option revision changes.
+
+   Dispatch separately. Recheck team membership, project access, runtime
+   readiness, quota, and reviewer independence. In enforced mode, make a
+   fresh routing preview for the saved actor and binding. A refusal or
+   changed choice returns to the PM for a decision. A shadow preview is
+   advisory. In off mode use the supported supervised assignment path.
 5. **Refusals and holds.** The dispatcher holds work with
    `supplier_quota_exhausted` when the model has no quota left, and begin refuses
    with `supplier_cost_limit_reached`, `agent_cost_allocation_reached` or

@@ -9,6 +9,8 @@ import { OverflowMenu } from '../ui/OverflowMenu';
 import { VacationCsvImport } from '../team/VacationCsvImport';
 import { ImportTeamModal } from '../team/ImportTeamModal';
 import { teamService } from '../../services/teamService';
+import { projectService } from '../../services/projectService';
+import { operatingTeamService } from '../../services/operatingTeamService';
 import type { Iteration, UndispatchableAgentRow } from '../../types/iteration';
 import type { TeamMember } from '../../types/team';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -25,6 +27,8 @@ import { quotaByMember } from './quotaPlanning';
 import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
 
 const CONNECT_PARAM = 'connect';
+
+class CapacityCopyBlocked extends Error {}
 
 export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], canManage = true }: {
     iteration: Iteration; iterations: Iteration[]; members: TeamMember[]; primary: boolean;
@@ -55,10 +59,11 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         if (open) { next.set(CONNECT_PARAM, '1'); next.set('step', 'team'); } else next.delete(CONNECT_PARAM);
         return next;
     }, { replace: true });
-    // A connected agent is a new profile: Add capacity offers it once the drawer closes.
+    // Refresh staffing after a runtime setup change.
     const closeConnect = () => {
         setConnecting(false);
         void client.invalidateQueries({ queryKey: ['teamMemberProfiles'] });
+        void client.invalidateQueries({ queryKey: ['actor-directory'] });
         void refreshCapacity(client);
     };
     const previous = iterations.filter(candidate => candidate.id !== iteration.id
@@ -68,7 +73,17 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
     // feedback-policy: mutation pending,inline
     const copy = useMutation({
         mutationFn: async () => {
-            const rows = await teamService.getByIteration(previous!.id);
+            const projectId = iteration.project_id;
+            const project = projectId == null ? null : await projectService.getById(projectId);
+            const [rows, directory] = await Promise.all([
+                teamService.getByIteration(previous!.id), operatingTeamService.roster(project?.effective_team_id ?? undefined),
+            ]);
+            const eligible = new Set(directory.items.filter(actor => actor.available).map(actor => actor.profile_id));
+            const unmapped = rows.find(row => row.profile_id == null || !eligible.has(row.profile_id));
+            if (projectId != null && directory.required && project?.effective_team_id == null) {
+                throw new CapacityCopyBlocked(t('operatingTeams.unresolvedStaffing'));
+            }
+            if (unmapped) throw new CapacityCopyBlocked(t('operatingTeams.copyNeedsMapping', { name: unmapped.name }));
             await addCapacityRows(iteration.id, rows.map(row => ({
                 name: row.name, position: row.position, email: row.email, profile_id: row.profile_id,
                 availability_percent: row.availability_percent,
@@ -81,6 +96,8 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
     // The profile this session works as can add itself in one step, as a person with full availability.
     const me = useIdentity()?.identity?.profile ?? null;
     const meOnIteration = me !== null && members.some(member => member.profile_id === me.id);
+    // The shortcut uses the same server-side eligibility checks as other capacity writes.
+
     // feedback-policy: mutation pending,inline
     const addMe = useMutation({
         mutationFn: (profile: { id: number; display_name: string }) => addCapacityRows(iteration.id, [{
@@ -111,7 +128,7 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
             ]} />
         </div>
         {addMe.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(addMe.error, t('plan.quickCapacity.addFailed'))}</p>}
-        {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
+        {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{copy.error instanceof CapacityCopyBlocked ? copy.error.message : getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
         <UndispatchableAgentRows rows={undispatchable} />
         <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
@@ -119,7 +136,7 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table" readOnlyReason={readOnly.reason}
             quota={quotaRows} editingTarget={editingTarget} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
         {editing && <SlideOverDrawer open title={t('teamPage.editCapacity')} subtitle={editing.name} closeDisabled={formState.pending} onClose={() => setEditing(null)}>
-            <div className="p-5"><TeamForm iterationId={iteration.id} initialData={editing} onStateChange={setFormState}
+            <div className="p-5"><TeamForm iterationId={iteration.id} projectId={iteration.project_id} initialData={editing} onStateChange={setFormState}
                 onCancel={() => setEditing(null)} onSuccess={() => { setEditing(null); void refreshCapacity(client); }} /></div>
         </SlideOverDrawer>}
         {/* A link (?connect=1) does not open the drawer in a read-only session; Plan says why under its header. */}
@@ -135,6 +152,6 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
                     setSearchParams(next, { replace: options?.replace });
                 }} /></div>
         </SlideOverDrawer>}
-        {importing && <ImportTeamModal iterationId={iteration.id} onClose={() => setImporting(false)} onSuccess={() => { setImporting(false); void refreshCapacity(client); }} />}
+        {importing && <ImportTeamModal key={iteration.id} iterationId={iteration.id} projectId={iteration.project_id} onClose={() => setImporting(false)} onSuccess={() => { setImporting(false); void refreshCapacity(client); }} />}
     </div>;
 };

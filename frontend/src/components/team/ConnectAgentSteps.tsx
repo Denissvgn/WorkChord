@@ -34,14 +34,18 @@ import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
-type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean };
+type Candidate = ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number };
 
 const connectionAction = (plan: AgentTeamPlan, candidate: Candidate) => {
     const [action] = plan.actions;
     if (plan.actions.length !== 1 || action?.actor_key !== candidate.member.actor_key || action.blocker_code) return undefined;
+    if (candidate.existingActorId !== undefined && action.preconditions.registered_actor_id !== candidate.existingActorId) return undefined;
     if (candidate.replacement) {
         return action.operation === 'replace_member' && action.target_actor_id === candidate.replacement.actor_id
             && action.preconditions.directory_archived === true ? action : undefined;
+    }
+    if (candidate.existingActorId !== undefined) {
+        return action.operation === 'adopt_member' && action.target_actor_id === candidate.existingActorId ? action : undefined;
     }
     return action.operation === 'create_member' ? action : undefined;
 };
@@ -121,6 +125,7 @@ export const ConnectAgentSteps = ({
     const [selectedRole, setRole] = useState<AgentTeamRole>('worker');
     const [runtime, setRuntime] = useState<AgentRuntime>('codex');
     const [model, setModel] = useState('');
+    const [actorId, setActorId] = useState<number>();
     // A choice made for another runtime is not carried over silently: it waits here until the operator keeps it on purpose.
     const [dropped, setDropped] = useState<{ key: string; from: AgentRuntime } | null>(null);
     const [custom, setCustom] = useState(false);
@@ -177,6 +182,26 @@ export const ConnectAgentSteps = ({
 
     const needsFirstPM = status.data?.topology_key === null;
     const role = needsFirstPM ? 'pm' : selectedRole;
+
+    const registeredOnly = points.data?.existing_actors_only === true;
+    // feedback-policy: query loading,error,retry,empty - the role step offers retry or separate registration.
+    const roster = useQuery({
+        queryKey: ['agent-actor-roster', false, 'connect', topologyKey],
+        queryFn: async () => {
+            const [actors, targets] = await Promise.all([agentService.getActorRoster(), agentService.getAgentTeamSetupTargets()]);
+            const linked = new Set(targets.flatMap(target => target.members?.map(m => m.actor_id) ?? []));
+            return actors.filter(actor => !linked.has(actor.id));
+        },
+        enabled: registeredOnly && hasAdminAccess,
+        retry: false,
+    });
+    const choices = (roster.data ?? []).filter(actor => actor.role === role && actor.enabled
+        && (profileId === undefined || actor.profile_id === profileId)
+        && profiles.data?.some(item => item.id === actor.profile_id && item.seed_key && item.automation_enabled)
+        && actor.eligible_model_bindings.some(binding => binding.selectable));
+    const selectedActorRow = registeredOnly ? choices.find(actor => actor.id === actorId) : undefined;
+    const selectedBindings = selectedActorRow?.eligible_model_bindings.flatMap(
+        binding => binding.selectable && binding.model_catalog_key ? [binding.model_catalog_key] : []) ?? [];
 
     useEffect(() => {
         if (previousStep.current !== step) heading.current?.focus();
@@ -282,7 +307,17 @@ export const ConnectAgentSteps = ({
             const additionalPM = role === 'pm' && freshStatus.data.members.some(row => row.primary_pm === true && row.configured && !row.directory_archived);
             const built = buildConnectedMember(freshPoints.data, freshStatus.data, role, runtime, model, additionalPM,
                 topologyKey ? newAgentIdentityNamespace() : undefined);
-            if (profileId !== undefined) {
+            if (freshPoints.data.existing_actors_only) {
+                const target = profiles.data?.find(profile => profile.id === selectedActorRow?.profile_id);
+                if (!target?.seed_key || !selectedActorRow || !selectedBindings.includes(model)) {
+                    showIssues([connectIssue('agent_team_profile_incompatible')]);
+                    return;
+                }
+                built.member.actor_name = selectedActorRow.name;
+                built.member.display_name = selectedActorRow.display_name;
+                built.member.profile_key = target.seed_key;
+                built.member.model_binding_keys = selectedBindings;
+            } else if (profileId !== undefined) {
                 const latest = await profiles.refetch();
                 const target = latest.data?.find(item => item.id === profileId);
                 if (latest.error || !target?.seed_key || !target.automation_enabled || target.profile_kind === 'human'
@@ -297,17 +332,18 @@ export const ConnectAgentSteps = ({
                 topology_key: built.team.topology_key,
                 expected_topology_revision: revision,
                 member: built.member,
+                ...(selectedActorRow && { existing_actor_id: selectedActorRow.id }),
                 ...(additionalPM ? { additional_pm: true } : {}),
                 ...(newTeamName ? { team_display_name: newTeamName } : {}),
             });
             if (
                 plan.topology_key !== built.team.topology_key || plan.expected_topology_revision !== revision
-                || !connectionAction(plan, built) || plan.blocker_codes.length
+                || !connectionAction(plan, { ...built, existingActorId: selectedActorRow?.id }) || plan.blocker_codes.length
             ) {
                 showIssues([connectIssue('create_action_unavailable')]);
                 return;
             }
-            setCandidate({ ...built, plan, additionalPM });
+            setCandidate({ ...built, plan, additionalPM, existingActorId: selectedActorRow?.id });
             setStep(STEP_INDEX.review);
         } catch (error) {
             showIssues(error instanceof Error && error.message === 'role_unavailable'
@@ -329,6 +365,7 @@ export const ConnectAgentSteps = ({
                 topology_key: candidate.team.topology_key,
                 expected_topology_revision: plan.expected_topology_revision,
                 member: candidate.member,
+                ...(candidate.existingActorId && { existing_actor_id: candidate.existingActorId }),
                 ...(candidate.additionalPM ? { additional_pm: true } : {}),
                 ...(newTeamName ? { team_display_name: newTeamName } : {}),
             }, plan, action.action_id, command.current);
@@ -361,6 +398,7 @@ export const ConnectAgentSteps = ({
                 onCreated(candidate.member.actor_key, ownReceipt.target_actor_id, receipt.resulting_topology_revision);
             } else select(candidate.member.actor_key);
             if (topologyKey) void queryClient.invalidateQueries({ queryKey: TEAM_TARGETS_KEY });
+            if (candidate.existingActorId) void queryClient.invalidateQueries({ queryKey: ['agent-actor-roster'] });
             await Promise.all([status.refetch(), points.refetch()]);
         } catch (error) {
             if (!applyOutcomeUnknown(error)) { reviewAgain(requestIssues(error)); return; }
@@ -497,7 +535,7 @@ export const ConnectAgentSteps = ({
                 <div>
                     {/* A resumed handoff is headed by its own step heading, which names the agent, so the page title is not repeated above it. */}
                     {!advanced && showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
-                    {!advanced && !invalidTeam && <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>}
+                    {!advanced && !invalidTeam && <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : registeredOnly ? 'registeredIntro' : 'intro'}`)}</p>}
                 </div>
                 {((advanced && !hasAdminAccess) || (hasAdminAccess && !invalidTeam && (status.isError || status.data?.can_mutate === false))) && (
                     <AdminUnlockButton controls={unlock.controls} />
@@ -605,13 +643,25 @@ export const ConnectAgentSteps = ({
                             <legend className="mb-3 text-sm">{t(`${P}.roleQuestion`)}</legend>
                             {roles.map(value => <label key={value} className="flex cursor-pointer items-start gap-3 py-2">
                                 <input type="radio" aria-label={value === 'pm' ? pmLabel : t(`${P}.roles.${value}.name`)} aria-describedby={`role-description-${value}`} name="agent-role"
-                                    checked={role === value} disabled={busy || !roleAllowed(value)} onChange={() => { setRole(value); reset(); }} className="mt-1" />
+                                    checked={role === value} disabled={busy || !roleAllowed(value)} onChange={() => { setRole(value); setActorId(undefined); setModel(''); reset(); }} className="mt-1" />
                                 <span>
                                     <strong className="text-sm">{value === 'pm' ? pmLabel : t(`${P}.roles.${value}.name`)}</strong>
-                                    <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{value === 'pm' && primary
+                                    <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{value === 'pm' && primary && !registeredOnly
                                         ? t('agentTeamSetup.pm.addHelp') : t(`${P}.roles.${value}.description`)}</span>
                                 </span>
                             </label>)}
+                            {registeredOnly && <div className="space-y-2 text-sm">
+                                {roster.isError || profiles.isError
+                                    ? <Button variant="secondary" onClick={() => { void roster.refetch(); void profiles.refetch(); }}>{t(`${P}.retryLoading`)}</Button>
+                                    : roster.isPending || profiles.isPending
+                                        ? <p role="status">{t(`${P}.loadingActors`)}</p>
+                                        : choices.length ? <Select label={t(`${P}.registeredActor`)} disabled={busy} value={selectedActorRow?.id ?? ''}
+                                            onChange={event => { setActorId(Number(event.target.value)); setModel(''); reset(); }}>
+                                            <option value="">{t(`${P}.chooseActor`)}</option>
+                                            {choices.map(actor => <option key={actor.id} value={actor.id}>{actorLabel({ display_name: actor.display_name, actor_name: actor.name })}</option>)}
+                                        </Select> : <p role="status">{t(`${P}.noActors`)}</p>}
+                                <a className="text-action underline" href="/team?tab=members&registerAgent=1">{t(`${P}.registerActor`)}</a>
+                            </div>}
                             {!pmAvailable && !primary && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
                                 {t(`${P}.pmTaken`, { name: actorIdentityLabel({ displayName: pmHolder.displayName, actorName: pmHolder.actorName }) })}
                             </p>}
@@ -638,7 +688,7 @@ export const ConnectAgentSteps = ({
                             <Select label={t(`${P}.modelQuestion`)} value={model} disabled={busy} onChange={event => chooseModel(event.target.value)}
                                 help={runtime === 'pi' ? t(`${P}.piModelNote`) : undefined}>
                                 <option value="">{t(`${P}.chooseModel`)}</option>
-                                {catalog.data.filter(entry => entry.enabled).map(entry => <option key={entry.key} value={entry.key}>
+                                {catalog.data.filter(entry => entry.enabled && (!registeredOnly || selectedBindings.includes(entry.key))).map(entry => <option key={entry.key} value={entry.key}>
                                     {entryText(entry)}
                                 </option>)}
                             </Select>
@@ -659,17 +709,17 @@ export const ConnectAgentSteps = ({
                             {customEntry && <p className="text-sm text-content-secondary">{t(`${P}.customNote`, { name: catalogModelName(customEntry, effortLabel) })} {compatibility(customEntry)}</p>}
                             {!catalog.data.some(entry => entry.enabled) && <p className="text-sm">{t(`${P}.noModels`)}</p>}
                             {savedModelKey && <p role="status" className="text-sm text-feedback-success-foreground">{t(`${P}.modelSaved`, { key: savedModelKey })}</p>}
-                            <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t(`${P}.addModel`)}</Button>
+                            {!registeredOnly && <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t(`${P}.addModel`)}</Button>}
                         </div>}
                         {step === STEP_INDEX.review && candidate && <>
-                            <p className="text-sm">{t(`${P}.reviewIntro`)}</p>
+                            <p className="text-sm">{t(`${P}.${candidate.existingActorId ? 'adoptIntro' : 'reviewIntro'}`)}</p>
                             <dl className="divide-y divide-border text-sm">{([
                                 ['member', actorLabel(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
                                 ['profile', profileDetails(candidate.member)], ['model', modelDetails(candidate.member)],
                                 ...(custom ? [['configuration', t(`${P}.customReview`)] as const] : []),
                                 ['package', t(`${P}.packageName`, { name: candidate.member.skill_package.name, version: candidate.member.skill_package.version })],
                             ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
-                                <dt className="text-content-secondary">{t(`${P}.reviewList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
+                                <dt className="text-content-secondary">{t(`${P}.${label === 'member' && candidate.existingActorId ? 'registeredActor' : `reviewList.${label}`}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
                             </div>)}</dl>
                             {!points.data.current && <p className="text-sm text-content-secondary">{t(`${P}.templateNote`)}</p>}
                             {role === 'pm' && hasPendingPM(points.data.current, status.data!) && (
@@ -699,13 +749,13 @@ export const ConnectAgentSteps = ({
                             {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
                             {!applied ? <>
                                 {teamSummary('connect-team-confirm')}
-                                <p className="text-sm">{t(`${P}.connectIntro`, { name: actorLabel(candidate.member) })}</p>
+                                <p className="text-sm">{t(`${P}.${candidate.existingActorId ? 'adoptConfirm' : 'connectIntro'}`, { name: actorLabel(candidate.member) })}</p>
                             </> : <>
                                 <ConnectionSteps manifest={candidate.team} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
                                     checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                                     onCheck={() => void status.refetch()} />
-                                {connectedActorId && !memberEntry(candidate.member)?.local_first && (
+                                {connectedActorId && !registeredOnly && !memberEntry(candidate.member)?.local_first && (
                                     <ConnectSupplierAccount key={connectedActorId} actorId={connectedActorId} provider={memberEntry(candidate.member)?.provider} />
                                 )}
                             </>}
@@ -737,9 +787,9 @@ export const ConnectAgentSteps = ({
                         })}
                         <div className="flex gap-3 border-t border-border pt-4">
                             {step > 0 && !locked && <Button variant="secondary" disabled={busy} onClick={() => editStep(step - 1)}>{t(`${P}.back`)}</Button>}
-                            {step < STEP_INDEX.model && <Button disabled={busy || !roleAllowed(role) || rolePackageUnavailable || (role === 'pm' && !canChoosePm)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
+                            {step < STEP_INDEX.model && <Button disabled={busy || (registeredOnly && (!selectedActorRow || roster.isError || profiles.isError)) || !roleAllowed(role) || rolePackageUnavailable || (role === 'pm' && !canChoosePm)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
                             {(step === STEP_INDEX.model || (step === STEP_INDEX.review && !candidate)) && (
-                                <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
+                                <Button disabled={busy || !model || (registeredOnly && !selectedBindings.includes(model))} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
                             )}
                             {step === STEP_INDEX.connect && applied && candidate && (
                                 <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11" onClick={returnToWaiting}>{t(`${P}.returnToWaiting`)}</Button>

@@ -93,6 +93,7 @@ from app.schemas.agent import (
 )
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.admin_read import record_admin_read_grant
+from app.services.team_eligibility import require_task_actor
 from app.services.agent_service import (
     AGENT_PROFILE_IS_PERSON,
     AGENT_PROFILE_IS_PERSON_WARNING,
@@ -1423,6 +1424,12 @@ class AgentWorkService:
     async def _rework_worker_blocker(self, worker: AgentActor | None, project_id: int | None) -> str | None:
         if worker is None:
             return "assignment_actor_ineligible"
+        from app.services.operating_teams import resolve_project_team
+        from app.services.team_eligibility import project_actors
+        scope = await resolve_project_team(self.db, project_id)
+        allowed = await project_actors(self.db, project_id, scope)
+        if allowed is not None and worker.id not in allowed:
+            return "rework_worker_project_execution_denied"
         try:
             self._validate_assignment_actor(worker, "execution")
         except ValueError:
@@ -1862,7 +1869,10 @@ class AgentWorkService:
                                                   task_id=task.id)
         from app.services.supplier_limit_service import SupplierLimitService
         # No work for an agent whose supplier quota, cost total or allocation is used up; nothing is reserved yet.
-        await SupplierLimitService(self.db).require_dispatchable(target)
+        binding_id = getattr(data, "model_binding_id", None) or getattr(data, "review_binding_id", None)
+        await require_task_actor(self.db, task, target, data.purpose, binding_id,
+                                 reviewer_profile_id=data.reviewer_profile_id, initial=data.queue_class == "normal")
+        await SupplierLimitService(self.db).require_dispatchable(target, binding_id=binding_id)
         assignment = AgentTaskAssignment(
             review_selection=review_selection,
             pm_authority=decision,
@@ -2087,6 +2097,14 @@ class AgentWorkService:
                 selected_actor.id,
                 project_id=task.project_id,
             )
+            from app.services.supplier_limit_service import SupplierLimitService
+            binding_id = getattr(data, "model_binding_id", None) or getattr(data, "review_binding_id", None)
+            if selected_actor.id == assignment.actor_id and binding_id is None:
+                binding_id = assignment.model_binding_id
+            await require_task_actor(self.db, task, selected_actor, assignment.purpose, binding_id,
+                reviewer_profile_id=(data.reviewer_profile_id if "reviewer_profile_id" in data.model_fields_set
+                                     else assignment.reviewer_profile_id), initial=assignment.queue_class == "normal")
+            await SupplierLimitService(self.db).require_dispatchable(selected_actor, binding_id=binding_id)
         if "reviewer_profile_id" in data.model_fields_set:
             await self._validate_assignment_context(
                 task,
@@ -2809,7 +2827,10 @@ class AgentWorkService:
                                             retained_output_attestation=retained)
         from app.services.supplier_limit_service import SupplierLimitService
         # Refuse early, with the limit and amounts; the run start below checks again and reserves under the account lock.
-        await SupplierLimitService(self.db).require_dispatchable(actor)
+        await require_task_actor(self.db, task, actor, "execution", assignment.model_binding_id,
+                                 reviewer_profile_id=assignment.reviewer_profile_id,
+                                 initial=assignment.queue_class == "normal")
+        await SupplierLimitService(self.db).require_dispatchable(actor, binding_id=assignment.model_binding_id)
         if not model_aware_request and assignment.queue_class in {"rework", "recovery"}:
             mode = (await self._resolve_rework_mode(actor, project_id=task.project_id) if assignment.queue_class == "rework"
                     else (await self._resolve_rollout(actor, project_id=task.project_id)).status().effective_mode)
@@ -3610,7 +3631,6 @@ class AgentWorkService:
             or assignment.actor_id != current_hint[1]
         ):
             raise AgentConflictError("Review assignment changed while acquiring row locks")
-        review_boundary = await self._require_team_dispatch_member(actor, assignment.actor_id, project_id=task.project_id)
         command, request_payload = self._audited_command_request(
             data,
             idempotency_key=idempotency_key,
@@ -3630,6 +3650,8 @@ class AgentWorkService:
             if snapshot is not None:
                 return AgentReviewVerdictResponse.model_validate(snapshot)
             raise AgentConflictError("Idempotent verification receipt is unavailable")
+        await require_task_actor(self.db, task, actor, "verification")
+        review_boundary = await self._require_team_dispatch_member(actor, assignment.actor_id, project_id=task.project_id)
         if (
             self._is_model_aware_assignment(assignment)
             and (await self._verification_rollout(actor, assignment.actor_id, task.project_id))[0].status().effective_mode
@@ -4593,6 +4615,9 @@ class AgentWorkService:
             raise ValueError("Recovery actor must be an enabled worker or PM")
         boundary = await self._require_team_dispatch_member(principal, target.id, project_id=task.project_id)
         self._validate_assignment_actor(target, "execution")
+        await require_task_actor(self.db, task, target, "execution", initial=False)
+        from app.services.supplier_limit_service import SupplierLimitService
+        await SupplierLimitService(self.db).require_dispatchable(target, binding_id=getattr(data, "model_binding_id", None))
 
         task_assignments = await self._lock_task_assignments(task.id)
         live_assignments = [
@@ -5297,6 +5322,10 @@ class AgentWorkService:
         actor, tasks = await self._lock_actor_holdings(actor_id)
         if expected_queue_revision is not None and actor.queue_revision != expected_queue_revision:
             raise PlanningConflict("team_cleanup_stale", "An agent changed. Review the team cleanup again.")
+        if "profile_id" in data.model_fields_set and data.profile_id != actor.profile_id:
+            from app.models.operating_teams import OperatingTeamMember
+            if await self.db.scalar(select(OperatingTeamMember.id).where(OperatingTeamMember.agent_id == actor.id).limit(1)):
+                raise PlanningConflict("agent_in_team", "Remove this agent from operating teams before changing its profile.")
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
             profile = await self.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
@@ -5313,6 +5342,9 @@ class AgentWorkService:
                 data.scopes if "scopes" in data.model_fields_set else actor_scopes(actor),
             )
         disabling = "enabled" in data.model_fields_set and data.enabled is False
+        if data.enabled or (data.role and actor.enabled and not disabling):
+            from app.services.quota_coverage import require_coverage
+            await require_coverage(self.db, actor.id)
         stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
         if disabling or (drain_held_work and stays_disabled):
             held = await self.held_work(actor_id)
@@ -5688,9 +5720,15 @@ class AgentWorkService:
         if assignment.not_before is not None and as_utc(assignment.not_before) > as_utc(now):
             blockers.append("not_before_future")
         if assignment_actor is not None:
+            try:
+                await require_task_actor(self.db, task, assignment_actor, assignment.purpose,
+                                         assignment.model_binding_id, reviewer_profile_id=assignment.reviewer_profile_id,
+                                         initial=assignment.queue_class == "normal")
+            except PlanningConflict as exc:
+                blockers.append(exc.code)
             from app.services.supplier_limit_service import SupplierLimitService
-            supplier_blocker = await SupplierLimitService(self.db).blocker(assignment_actor, now=now,
-                                                                           cache=read.supplier_blockers)
+            supplier_blocker = await SupplierLimitService(self.db).blocker(
+                assignment_actor, now=now, binding_id=assignment.model_binding_id, cache=read.supplier_blockers)
             if supplier_blocker is not None:
                 blockers.append(supplier_blocker)
         if assignment.model_binding_id is not None:

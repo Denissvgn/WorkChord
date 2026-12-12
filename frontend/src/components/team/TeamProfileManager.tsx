@@ -1,3 +1,4 @@
+import { AgentQuotaCoveragePanel } from './AgentQuotaCoveragePanel';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -130,6 +131,8 @@ const useInvalidateTeam = () => {
     const queryClient = useQueryClient();
     return () => Promise.all([
         queryClient.invalidateQueries({ queryKey: ['teamMemberProfiles'] }),
+        queryClient.invalidateQueries({ queryKey: ['actor-directory'] }),
+        queryClient.invalidateQueries({ queryKey: ['operating-teams', 'transition'] }),
         queryClient.invalidateQueries({ queryKey: ['team'] }),
         queryClient.invalidateQueries({ queryKey: ['assigneeRecommendations'] }),
         queryClient.invalidateQueries({ queryKey: ['agent-actor-roster'] }),
@@ -140,11 +143,13 @@ const useInvalidateTeam = () => {
 const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<typeof useDraftDismissal>['request'] }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
+    const { readOnly } = useReadOnly();
     // Actor details (last seen, eligible models) come from the same roster read, so they are shown only when its status is known.
     const readable = statusKnown(row.status) && row.actors.length > 0;
     // feedback-policy: query loading,error,empty - the quota link also opens the owning view to retry a restricted or failed read.
     const accounts = useQuery({ queryKey: ['supplier-accounts'], queryFn: supplierQuotaService.list,
         enabled: readable && hasAdminAccess, retry: false });
+    const [viewingQuota, setViewingQuota] = useState<number>();
     const quotaFor = (id: number) => hasAdminAccess && accounts.isSuccess ? accounts.data.find(account => account.actors.some(actor => actor.id === id)) : undefined;
     return (
         <section aria-labelledby="team-drawer-agent" className="space-y-2">
@@ -164,6 +169,15 @@ const AgentSection = ({ row, guard }: { row: DirectoryRow; guard?: ReturnType<ty
                     </div>
                 );
             })}
+            {readable && hasAdminAccess && row.actors.map(({ actor }) => (
+                <div key={actor.id} className="pt-1">
+                    <Button type="button" variant="secondary" size="sm" aria-expanded={viewingQuota === actor.id}
+                        onClick={() => setViewingQuota(viewingQuota === actor.id ? undefined : actor.id)}>
+                        {t('operatingTeams.viewNamedQuota', { name: actor.display_name, id: actor.id })}
+                    </Button>
+                    {viewingQuota === actor.id && <AgentQuotaCoveragePanel actorId={actor.id} accounts={accounts.data ?? []} canEdit={accounts.isSuccess && !readOnly} />}
+                </div>
+            ))}
             {row.rosterState === 'unavailable' && <AdminLockedSurface surface="memberConnection" headingLevel={4} compact returnFocusTo="team-drawer-agent" />}
             {hasAdminAccess && row.profile?.automation_enabled && row.kind !== 'person' &&
                 <TeamRecordLink guard={guard} target={{ tab: 'connect', profileId: row.profile.id }}>{t('teamPage.connectAnother')}</TeamRecordLink>}

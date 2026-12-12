@@ -9,6 +9,12 @@ import { emptyTaskBrief } from './taskEditorContract';
 import { TaskReassign } from './TaskReassign';
 
 const tasks = vi.hoisted(() => ({ routingCheck: vi.fn(), update: vi.fn(), writeBrief: vi.fn() }));
+const scope = vi.hoisted(() => ({ project: vi.fn(), roster: vi.fn(), list: vi.fn() }));
+vi.mock('../../services/projectService', () => ({ projectService: { getById: scope.project } }));
+vi.mock('../../services/operatingTeamService', async importOriginal => {
+    const original = await importOriginal<typeof import('../../services/operatingTeamService')>();
+    return { ...original, operatingTeamService: { ...original.operatingTeamService, roster: scope.roster, list: scope.list } };
+});
 const agents = vi.hoisted(() => ({ getModelCards: vi.fn(), getModelBindings: vi.fn(), getActorRoster: vi.fn() }));
 vi.mock('../../services/taskService', () => ({ taskService: tasks }));
 vi.mock('../../services/agentService', () => ({ agentService: agents }));
@@ -43,6 +49,8 @@ const binding = (id: number, actor_id: number, key: string) => ({
 beforeEach(async () => {
     vi.clearAllMocks();
     await changeAppLanguage('en');
+    scope.project.mockResolvedValue({ id: 1, effective_team_id: null });
+    scope.roster.mockResolvedValue({ items: [], required: false, roster_complete: true });
     agents.getModelCards.mockResolvedValue([
         card('alpha-large', 'Alpha Large'),
         card('beta-review', 'Beta Review', { domain_strengths: [{ domain: 'review', role: 'default' }] }),
@@ -62,7 +70,9 @@ beforeEach(async () => {
 
 const open = async () => {
     const view = renderWithProviders(<TaskReassign task={task} onTaskUpdated={vi.fn()} onPending={vi.fn()} />);
-    await view.user.click(await screen.findByRole('button', { name: 'Choose by capability' }));
+    const picker = await screen.findByRole('button', { name: 'Choose by capability' });
+    await waitFor(() => expect(picker).toBeEnabled());
+    await view.user.click(picker);
     return view;
 };
 
@@ -97,7 +107,9 @@ describe('choosing a model and agent by capability from the routing section', ()
     it('keeps the previous harness only when the chosen agent is the current assignee', async () => {
         const same = { ...task, assignee: { id: 9, name: 'Vendor Agent' }, brief: { ...task.brief, routing: { ...routing, first_rung: { catalog_key: 'old.model', harness: 'Claude Code' } } } } as unknown as Task;
         const view = renderWithProviders(<TaskReassign task={same} onTaskUpdated={vi.fn()} onPending={vi.fn()} />);
-        await view.user.click(await screen.findByRole('button', { name: 'Choose by capability' }));
+        const picker = await screen.findByRole('button', { name: 'Choose by capability' });
+    await waitFor(() => expect(picker).toBeEnabled());
+    await view.user.click(picker);
         await view.user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
         await view.user.click(await screen.findByRole('button', { name: 'Save first rung and assignee' }));
         await waitFor(() => expect(tasks.update).toHaveBeenCalledTimes(1));
@@ -132,7 +144,9 @@ describe('choosing a model and agent by capability from the routing section', ()
 
     it('shows no staged first rung for a task without a brief', async () => {
         const view = renderWithProviders(<TaskReassign task={{ ...task, brief: null } as unknown as Task} onTaskUpdated={vi.fn()} onPending={vi.fn()} />);
-        await view.user.click(await screen.findByRole('button', { name: 'Choose by capability' }));
+        const picker = await screen.findByRole('button', { name: 'Choose by capability' });
+    await waitFor(() => expect(picker).toBeEnabled());
+    await view.user.click(picker);
         await view.user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
         expect(screen.queryByText(/as first rung/)).not.toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: 'Reassign to' })).toHaveValue('9');

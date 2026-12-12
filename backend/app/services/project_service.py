@@ -1,7 +1,7 @@
 """Project service with CRUD and summary logic."""
 
 from app.utils.not_found import NotFoundError
-from app.commands import atomic_command, lock_planning, commit_or_flush, schedule_input_command
+from app.commands import PlanningConflict, atomic_command, lock_planning, commit_or_flush, schedule_input_command
 from datetime import date, datetime
 from typing import Optional, Sequence
 
@@ -52,6 +52,8 @@ from app.sql_semantics import portable_case_insensitive_equal
 from app.utils.time import as_utc, utc_now
 from app.services.work_metrics import working_today
 
+from app.services.operating_teams import require_scope, teams_required
+
 
 class ProjectService:
     """Service for project CRUD, linked task retrieval, and summary metrics."""
@@ -74,7 +76,7 @@ class ProjectService:
 
     def _project_query(self) -> Select:
         """Build a base project query with common relationship options."""
-        return select(Project).options(*self._project_options())
+        return select(Project).options(*self._project_options()).execution_options(populate_existing=True)
 
     def _enum_value(self, value):
         """Normalize Pydantic enum values before assigning to string columns."""
@@ -158,6 +160,8 @@ class ProjectService:
                 refuse_merged_profile(profile)
                 return profile
 
+        if await teams_required(self.db):
+            raise ValueError("Select an existing profile for this legacy owner.")
         profile = await self._find_matching_profile_for_member(member)
         if profile is None:
             profile = TeamMemberProfile(
@@ -230,7 +234,7 @@ class ProjectService:
     async def list_initiatives(self) -> Sequence[Initiative]:
         """List initiatives ordered for portfolio planning."""
         result = await self.db.execute(
-            select(Initiative)
+            select(Initiative).execution_options(populate_existing=True)
             .options(
                 selectinload(Initiative.owner).selectinload(TeamMember.iteration),
                 selectinload(Initiative.owner_profile).selectinload(TeamMemberProfile.skills),
@@ -253,7 +257,7 @@ class ProjectService:
     async def get_initiative_by_id(self, initiative_id: int) -> Optional[Initiative]:
         """Get initiative by ID."""
         result = await self.db.execute(
-            select(Initiative)
+            select(Initiative).execution_options(populate_existing=True)
             .options(
                 selectinload(Initiative.owner).selectinload(TeamMember.iteration),
                 selectinload(Initiative.owner_profile).selectinload(TeamMemberProfile.skills),
@@ -269,14 +273,18 @@ class ProjectService:
         )
         return int(result.scalar_one())
 
+    @atomic_command
     async def create_initiative(self, data: InitiativeCreate) -> Initiative:
         """Create an initiative."""
+        await lock_planning(self.db)
+        await require_scope(self.db, data.team_id, explicit="team_id" in data.model_fields_set)
         owner_id, owner_profile_id = await self._resolve_owner_refs(
             data.owner_id,
             data.owner_profile_id,
         )
 
         initiative = Initiative(
+            team_id=data.team_id,
             name=data.name,
             description=data.description,
             owner_id=owner_id,
@@ -312,17 +320,29 @@ class ProjectService:
             raise RuntimeError("Created initiative could not be reloaded")
         return created
 
+    @atomic_command
     async def update_initiative(
         self,
         initiative_id: int,
         data: InitiativeUpdate,
     ) -> Optional[Initiative]:
         """Apply a partial initiative update."""
+        await lock_planning(self.db)
         initiative = await self.get_initiative_by_id(initiative_id)
         if not initiative:
             return None
 
         update_data = data.model_dump(exclude_unset=True, exclude={"expected_revisions"})
+        expected = update_data.pop("expected_team_revision", None)
+        if "team_id" in update_data:
+            if update_data["team_id"] is None:
+                raise ValueError("Choose a nonempty operating team.")
+            if expected is not None and expected != initiative.team_revision:
+                raise PlanningConflict("team_revision_conflict", "Reload the initiative and review its team.")
+            if update_data["team_id"] != initiative.team_id:
+                affected = select(Project.id).where(Project.initiative_id == initiative_id, Project.team_override_id.is_(None))
+                await require_scope(self.db, update_data["team_id"], projects=affected)
+                initiative.team_version += 1
         await self._normalize_owner_update_data(update_data)
 
         for field, value in update_data.items():
@@ -352,18 +372,26 @@ class ProjectService:
             raise
         return await self.get_initiative_by_id(initiative.id)
 
+    @atomic_command
     async def delete_initiative(self, initiative_id: int) -> bool:
         """Delete an initiative, leaving assigned projects intact."""
+        await lock_planning(self.db)
         initiative = await self.get_initiative_by_id(initiative_id)
         if not initiative:
             return False
 
+        if await teams_required(self.db):
+            from app.authority import internal_authority
+            with internal_authority(self.db):
+                if await self.db.scalar(select(Project.id).where(Project.initiative_id == initiative_id,
+                        Project.team_override_id.is_(None)).limit(1)):
+                    raise PlanningConflict("team_in_use", "Move inheriting projects or give them a team before deleting this initiative.")
         initiative_name = initiative.name
         try:
             await self.db.execute(
                 update(Project)
                 .where(Project.initiative_id == initiative_id)
-                .values(initiative_id=None)
+                .values(initiative_id=None, team_version=Project.team_version + 1)
             )
             await self.db.delete(initiative)
             await emit_outbound_webhook_event(
@@ -466,17 +494,22 @@ class ProjectService:
         )
         return result.scalar_one_or_none() is not None
 
+    @atomic_command
     async def create(self, data: ProjectCreate, *, commit: bool = True) -> Project:
         """Create a project, optionally leaving commit ownership to the caller."""
+        await lock_planning(self.db)
         owner_id, owner_profile_id = await self._resolve_owner_refs(
             data.owner_id,
             data.owner_profile_id,
         )
         await self._require_initiative_exists(data.initiative_id)
+        await require_scope(self.db, data.team_override_id, initiative_id=data.initiative_id,
+                            explicit="team_override_id" in data.model_fields_set)
         if data.require_different_review_publisher or data.routing_conflict_mode != "refuse":
             from app.authority import require_operator
             require_operator(self.db)
         project = Project(
+            team_override_id=data.team_override_id,
             name=data.name,
             timezone=data.timezone,
             require_different_review_publisher=data.require_different_review_publisher,
@@ -537,6 +570,9 @@ class ProjectService:
             return None
 
         update_data = data.model_dump(exclude_unset=True, exclude={"expected_revisions"})
+        expected = update_data.pop("expected_team_revision", None)
+        if expected is not None and expected != project.team_revision:
+            raise PlanningConflict("team_revision_conflict", "Reload the project and review its team.")
         policy = update_data.pop("require_different_review_publisher", None)
         if policy is not None and policy != project.require_different_review_publisher:
             from app.authority import require_operator
@@ -551,6 +587,12 @@ class ProjectService:
         await self._normalize_owner_update_data(update_data)
         if "initiative_id" in update_data:
             await self._require_initiative_exists(update_data["initiative_id"])
+        if any(key in update_data and update_data[key] != getattr(project, key)
+               for key in ("team_override_id", "initiative_id")):
+            await require_scope(self.db, update_data.get("team_override_id", project.team_override_id),
+                                initiative_id=update_data.get("initiative_id", project.initiative_id),
+                                projects=[project.id], explicit=project.effective_team_id is not None)
+            project.team_version += 1
         if update_data.get("completed_at") is not None:
             update_data["completed_at"] = as_utc(update_data["completed_at"])
 

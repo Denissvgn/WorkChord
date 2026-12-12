@@ -9,6 +9,8 @@ from app.database import get_db
 from app.models.agent import AgentActor
 from app.routers.agent import get_agent_actor, require_agent_scopes
 from app.schemas.supplier_quota import (
+    AgentQuotaCoverage,
+    AgentQuotaRepair,
     SupplierAccountCreate,
     SupplierAccountMerge,
     SupplierAccountResponse,
@@ -29,6 +31,7 @@ from app.schemas.supplier_quota import (
     SupplierWindowUpdate,
 )
 from app.services.supplier_capacity_service import SupplierCapacityService
+from app.services.quota_coverage import QuotaCoverageService
 from app.services.supplier_quota_service import (
     QUOTA_REPORT_SCOPES,
     SupplierQuotaError,
@@ -119,6 +122,20 @@ async def create_supplier_account(data: SupplierAccountCreate, db: Database):
     """Create an account; API accounts need the month limit a person sets and its currency."""
     try:
         return await SupplierQuotaService(db).create_account(data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-accounts/coverage", response_model=list[AgentQuotaCoverage])
+async def quota_coverage(db: Database):
+    """Review all actors, unresolved bindings and elapsed local work without changing assignments."""
+    return await QuotaCoverageService(db).report()
+
+
+@router.put("/supplier-accounts/coverage/{actor_id}", response_model=AgentQuotaCoverage, dependencies=[Admin])
+async def repair_quota_coverage(actor_id: int, data: AgentQuotaRepair, db: Database):
+    try:
+        return await QuotaCoverageService(db).repair(actor_id, data)
     except Exception as exc:
         _refuse(exc)
 

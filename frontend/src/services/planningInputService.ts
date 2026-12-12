@@ -9,7 +9,7 @@ export interface ObservedPlanningInput<T> {
     complete: true;
 }
 
-export type MemberPlanningIntent = { profile_id?: number | null; name?: string; email?: string | null; text?: string; csv_text?: string };
+export type MemberPlanningIntent = { profile_id?: number | null; name?: string; email?: string | null; text?: string; csv_text?: string; profile_ids?: number[]; agent_ids?: (number | null)[] };
 export type ObservedRevisions = Record<number, number>;
 export const revisionHeaders = (revisions: ObservedRevisions) => ({ 'X-Expected-Revisions': JSON.stringify(revisions) });
 

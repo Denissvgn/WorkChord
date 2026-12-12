@@ -267,15 +267,19 @@ class SupplierLimitService:
                                  "window_key": hold["window_key"], "used_percent": hold["used_percent"],
                                  "resets_at": hold["resets_at"]}))
 
-    async def refusal_for(self, actor: AgentActor, *, now: Optional[datetime] = None):
+    async def refusal_for(self, actor: AgentActor, *, now: Optional[datetime] = None, binding_id=None, decision=None):
         """Why no work may be handed to this agent now, as a refusal, or None. Reserves nothing."""
         now = as_utc(now or utc_now())
         with internal_authority(self.db):
+            from app.services.quota_coverage import resolve_coverage
+            decision = decision or await resolve_coverage(self.db, actor.id, binding_id)
+            if decision.mode == "free_local":
+                return None
             account = await self._actor_account(actor)
             if account is None:
                 return None
             if account.kind == "subscription":
-                holds = await self.active_holds(account, catalog_key=await self._catalog_key(actor.id),
+                holds = await self.active_holds(account, catalog_key=decision.catalog_key or await self._catalog_key(actor.id),
                                                 any_model=False, now=now)
                 return self._hold_refusal(account, actor.id, holds) if holds else None
             position = await self.position(account, actor.id, now=now)
@@ -283,10 +287,42 @@ class SupplierLimitService:
                 return None
             return self._cost_refusal(position, _amount(account.default_run_charge or ZERO))
 
-    async def require_dispatchable(self, actor: AgentActor, *, now: Optional[datetime] = None) -> None:
-        refusal = await self.refusal_for(actor, now=now)
+    async def require_dispatchable(self, actor: AgentActor, *, now: Optional[datetime] = None, binding_id=None) -> None:
+        from app.services.quota_coverage import require_coverage
+        decision = await require_coverage(self.db, actor.id, binding_id)
+        refusal = await self.refusal_for(actor, now=now, binding_id=binding_id, decision=decision)
         if refusal is not None:
             raise refusal
+
+    async def binding_blockers(self, coverage, *, now=None):
+        """Check each reviewed binding against its own source and model-specific holds."""
+        now = as_utc(now or utc_now())
+        links = {key: item.account.id for key, item in coverage.items()
+                 if item.account and item.account.state == "active"}
+        accounts = {item.account.id: item.account for item in coverage.values() if item.account}
+        api = [key for key, ident in links.items() if accounts[ident].kind == "api"]
+        costs = {}
+        with internal_authority(self.db):
+            if api:
+                await self._api_blockers(api, links, accounts, now, costs)
+            holds = (await self.db.execute(
+                select(SupplierDispatchHold.account_id, SupplierQuotaWindow.applies_to)
+                .join(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierDispatchHold.window_state_id)
+                .join(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id)
+                .where(SupplierDispatchHold.account_id.in_(set(links.values())),
+                       SupplierDispatchHold.lifted_at.is_(None), SupplierDispatchHold.until > now))).all() if links else []
+        blocked = {}
+        for key, item in coverage.items():
+            for binding, entry in item.bindings:
+                decision = item.resolve(binding.id)
+                if decision.reason:
+                    blocked[binding.id] = decision.reason
+                elif decision.mode == "api" and costs.get(key):
+                    blocked[binding.id] = costs[key]
+                elif decision.mode == "subscription" and any(
+                        account == decision.account_id and (not keys or entry.key in keys) for account, keys in holds):
+                    blocked[binding.id] = SUPPLIER_QUOTA_EXHAUSTED
+        return blocked
 
     async def blockers(self, actor_ids, *, now: Optional[datetime] = None) -> dict[int, Optional[str]]:
         """The refusal code (or None) for each agent, read in a fixed number of queries however many agents.
@@ -409,9 +445,25 @@ class SupplierLimitService:
             positions[actor_id] = position
         return positions
 
-    async def blocker(self, actor: AgentActor, *, now: Optional[datetime] = None, cache: Optional[dict] = None
+    async def blocker(self, actor: AgentActor, *, now: Optional[datetime] = None, cache: Optional[dict] = None,
+                      binding_id=None
                       ) -> Optional[str]:
         """One agent's refusal code; ``cache`` keeps the answers of one queue read, filled in a batch."""
+        if binding_id is not None or not actor.supplier_account_id:
+            from app.services.quota_coverage import coverage_required, resolve_coverage
+            key = (actor.id, binding_id)
+            if cache is not None and key in cache:
+                return cache[key]
+            decision = await resolve_coverage(self.db, actor.id, binding_id)
+            reason = None
+            if decision.reason and await coverage_required(self.db, actor):
+                reason = decision.reason
+            elif decision.account_id:
+                refusal = await self.refusal_for(actor, now=now, decision=decision)
+                reason = refusal.code if refusal else None
+            if cache is not None:
+                cache[key] = reason
+            return reason
         if cache is not None and actor.id in cache:
             return cache[actor.id]
         found = await self.blockers([actor.id], now=now)
@@ -420,7 +472,7 @@ class SupplierLimitService:
         return found.get(actor.id)
 
     async def reserve(self, account: SupplierAccount, actor_id: int, expected: Decimal, *,
-                      now: datetime) -> tuple[Decimal, dict[str, Any]]:
+                      now: datetime, catalog_key=None) -> tuple[Decimal, dict[str, Any]]:
         """Check and size a run's reservation. Call with the actor and then the account locked.
 
         Returns ``min(expected, agent remaining, total remaining)``, or raises
@@ -428,7 +480,7 @@ class SupplierLimitService:
         """
         expected = _amount(expected)
         if account.kind == "subscription":
-            holds = await self.active_holds(account, catalog_key=await self._catalog_key(actor_id), any_model=False,
+            holds = await self.active_holds(account, catalog_key=catalog_key or await self._catalog_key(actor_id), any_model=False,
                                             now=now)
             if holds:
                 raise self._hold_refusal(account, actor_id, holds)

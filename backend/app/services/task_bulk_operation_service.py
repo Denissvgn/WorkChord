@@ -364,6 +364,9 @@ class TaskBulkOperationService:
                 project_id,
             )
 
+        if assignee_id_was_set or project_id_was_set:
+            from app.services.operating_teams import require_assignee
+            await require_assignee(self.db, project_id, update_data.get("assignee_id", task.assignee_id))
         if assignee_id_was_set:
             await self.task_service.require_iteration_assignee(
                 update_data.get("assignee_id"),

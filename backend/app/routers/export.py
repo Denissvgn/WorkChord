@@ -160,6 +160,7 @@ async def export_iteration(
         "team_members": [
             {
                 "name": m.name,
+                "profile_id": m.profile_id,
                 "position": m.position,
                 "availability_percent": m.availability_percent,
                 "professionalism_coefficient": m.professionalism_coefficient,
@@ -227,6 +228,7 @@ def _task_to_export(task, delivery_by_task=None) -> dict:
         "project_id": task.project_id,
         "milestone_id": task.milestone_id,
         "assignee_name": task.assignee.name if task.assignee else None,
+        "assignee_profile_id": task.assignee.profile_id if task.assignee else None,
         # Scheduled dates from Gantt
         "start_date": task.start_date.isoformat() if task.start_date else None,
         "end_date": task.end_date.isoformat() if task.end_date else None,
@@ -406,8 +408,8 @@ async def _process_import(
     """Import team members and tasks while preserving task metadata and dependencies."""
     imported_count = 0
 
-    # Build name -> id mapping for team members
-    name_to_member_id: dict[str, int] = {}
+    # Integer profile keys cannot collide with legacy display names.
+    name_to_member_id: dict[str | int, int] = {}
 
     # Import team members
     team_service = TeamService(db)
@@ -417,6 +419,8 @@ async def _process_import(
         for member_data in data["team_members"]:
             member_create = TeamMemberCreate(
                 name=member_data["name"],
+                profile_id=member_data.get("profile_id"),
+                agent_id=member_data.get("agent_id"),
                 position=member_data.get("position", "Developer"),
                 availability_percent=member_data.get("availability_percent", 100),
                 professionalism_coefficient=member_data.get("professionalism_coefficient", 1.0),
@@ -425,7 +429,10 @@ async def _process_import(
             member = await team_service.create(iteration_id, member_create)
 
             # Store mapping for assignee lookup
-            name_to_member_id[member_data["name"]] = member.id
+            name = member_data["name"]
+            name_to_member_id[name] = 0 if name in name_to_member_id else member.id
+            if member.profile_id is not None:
+                name_to_member_id[member.profile_id] = member.id
 
             # Import vacations
             for vac_data in member_data.get("vacations", []):
@@ -550,7 +557,7 @@ async def _import_task_record(
     iteration_id: int,
     task_data: dict,
     parent_id: Optional[int],
-    name_to_member_id: dict[str, int],
+    name_to_member_id: dict[str | int, int],
     id_to_new_id: dict[int, int],
     external_key_to_new_id: dict[str, int],
     pending_dependencies: list[tuple[int, list[int], list[str]]],
@@ -561,11 +568,19 @@ async def _import_task_record(
     from app.schemas.task import TaskCreate
     from datetime import date
 
-    # Look up assignee_id from assignee_name
+    # A stale explicit identity must never resolve to a namesake.
     assignee_id = None
     assignee_name = task_data.get("assignee_name")
-    if assignee_name and assignee_name in name_to_member_id:
-        assignee_id = name_to_member_id[assignee_name]
+    profile_id = task_data.get("assignee_profile_id")
+    if profile_id is not None:
+        if type(profile_id) is not int or profile_id not in name_to_member_id:
+            raise ValueError("Map the task assignee to a profile in the imported capacity rows.")
+        assignee_id = name_to_member_id[profile_id]
+    elif assignee_name:
+        from app.services.operating_teams import teams_required
+        if await teams_required(task_service.db) or name_to_member_id.get(assignee_name) == 0:
+            raise ValueError("Map the task assignee to an explicit assignee_profile_id.")
+        assignee_id = name_to_member_id.get(assignee_name)
 
     # Parse date constraints
     min_start_date = None
@@ -645,7 +660,7 @@ async def _import_task(
     iteration_id: int,
     task_data: dict,
     parent_id: Optional[int],
-    name_to_member_id: dict[str, int],
+    name_to_member_id: dict[str | int, int],
     id_to_new_id: dict[int, int],
     external_key_to_new_id: dict[str, int],
     pending_dependencies: list[tuple[int, list[int], list[str]]],

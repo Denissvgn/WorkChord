@@ -113,6 +113,9 @@ async def test_the_seed_refuses_a_database_that_holds_data(demo_session):
 
 
 async def test_the_seed_refuses_a_database_with_only_settings(demo_session):
+    from app.services.operating_teams import initialize_team_policy
+    await initialize_team_policy(demo_session)
+    await refuse_unless_empty(demo_session)
     demo_session.add(SystemSetting(key="smtp_host", category="mail", value_json="mail.example.test"))
     await demo_session.commit()
     with pytest.raises(DemoWorkspaceRefusal, match="not a demo workspace"):

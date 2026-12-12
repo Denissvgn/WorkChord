@@ -18,6 +18,19 @@ def routes():
 
 
 EVIDENCE = {
+    "operating-teams-v1": lambda: {
+        ("GET", "/api/actor-directory"), ("GET", "/api/operating-teams"),
+        ("POST", "/api/operating-teams"), ("PATCH", "/api/operating-teams/{team_id}"),
+        ("GET", "/api/operating-teams/transition"), ("POST", "/api/operating-teams/transition"),
+    } <= routes() and {"agent_list_directory_actors", "agent_get_project_team"}
+    <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "agent-quota-coverage-v1": lambda: {
+        ("GET", "/api/supplier-accounts/coverage"), ("PUT", "/api/supplier-accounts/coverage/{actor_id}"),
+    } <= routes(),
+    "task-model-choice-v1": lambda: {
+        ("GET", "/api/tasks/{task_id}/model-choice"), ("POST", "/api/tasks/{task_id}/model-choice"),
+    } <= routes() and {"agent_get_task_model_options", "agent_set_task_model"}
+    <= {tool.name for tool in asyncio.run(mcp.list_tools())},
     "observer-sessions-v1": lambda: "access" in NativeConnectionStart.model_fields,
     "person-assignment-reads-v1": lambda: ("GET", "/api/agent/assignments") in routes(),
     "team-topology-read-v1": lambda: ("GET", "/api/agent/team-setup/topology") in routes(),

@@ -394,8 +394,15 @@ class SnapshotService:
                 setattr(iteration, key, saved_iteration[key])
         for key in ["start_date", "end_date"]:
             setattr(iteration, key, date.fromisoformat(saved_iteration[key]))
+        from app.services.operating_teams import clear_planned_choice, require_assignee, require_capacity_profile
         members = {}
+        profiles = set()
         for data in payload["team_members"]:
+            profile_id = data.get("profile_id")
+            await require_capacity_profile(self.db, iteration_id, profile_id)
+            if profile_id is not None and profile_id in profiles:
+                raise ValueError("Snapshot has duplicate capacity rows for one profile.")
+            profiles.add(profile_id)
             if not isinstance(data.get("id"), int):
                 raise ValueError("Snapshot capacity identity is unknown")
             member = await self.db.get(TeamMember, data["id"])
@@ -484,9 +491,12 @@ class SnapshotService:
             task.is_summary = bool(row.get("is_summary", row.get("children")))
             task.tags = json.dumps(row.get("tags", []))
             task.parent_id = None
+            if task.assignee_id != row.get("assignee_id"):
+                clear_planned_choice(task)
             task.assignee_id = row.get("assignee_id")
             if task.assignee_id is not None and task.assignee_id not in members:
                 raise ValueError("Snapshot task refers to unknown capacity")
+            await require_assignee(self.db, task.project_id, task.assignee_id)
             for key in ["start_date", "end_date", "actual_start_date", "actual_end_date", "min_start_date", "max_end_date", "baseline_start_date", "baseline_end_date"]:
                 setattr(task, key, date.fromisoformat(row[key]) if row.get(key) else None)
             for key in ["started_at", "resolved_at"]:

@@ -219,6 +219,9 @@ class ProfileMergeService:
             conflicts.append({"code": code, "blocking": blocking, "message": message, "iteration_id": None,
                               "iteration_name": None, "row_ids": [], "details": {}, **extra})
 
+        from app.services.operating_teams import profile_referenced
+        if await profile_referenced(db, source.id):
+            conflict("profile_in_team", True, "Remove the source profile from operating teams before merging.")
         if survivor.profile_kind != source.profile_kind:
             conflict("profile_kind_differs", True,
                      f"The profiles are of different kinds ({source.profile_kind} and {survivor.profile_kind}). "

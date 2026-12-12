@@ -24,6 +24,18 @@ def main():
         nonlocal dataset_counts
         async with async_session_maker() as db:
             scenario = await seed_delivery_scenario(db)
+            # The shared owner works on both projects. Give the fixture an
+            # explicit roster without changing either project's access grants.
+            from app.models.operating_teams import OperatingTeam, OperatingTeamMember
+            from app.models.project import Project
+            team = OperatingTeam(name="Delivery")
+            db.add(team)
+            await db.flush()
+            db.add(OperatingTeamMember(team_id=team.id, person_id=scenario.profile))
+            for project_id in scenario.projects:
+                project = await db.get(Project, project_id)
+                project.team_override_id = team.id
+            await db.commit()
             if os.environ.get('WORKCHORD_FIXTURE_PERFORMANCE') == 'true':
                 from datetime import date
                 from app.models.iteration import Iteration

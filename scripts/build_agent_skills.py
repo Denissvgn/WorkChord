@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.4"
+CATALOG_VERSION = "1.26.7"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -206,6 +206,47 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             "Read enabled secret-free dispatch targets.",
             query_optional=("include_disabled",),
             tool_optional=("include_disabled",),
+        ),
+        _assigned_work_operation(
+            "actor-directory",
+            "PM",
+            "GET",
+            "/api/actor-directory",
+            "agent_list_directory_actors",
+            "Find existing people and agents in the caller's visible directory.",
+            query_optional=("offset", "limit", "q", "team_id"),
+            tool_optional=("offset", "limit", "q", "team_id"),
+            required_feature="operating-teams-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
+            "task-model-options",
+            "PM",
+            "GET",
+            "/api/tasks/{task_id}/model-choice",
+            "agent_get_task_model_options",
+            "Read one page of actor and binding options for a task missing its first model. "
+            "Pass next_after_binding_id as after_binding_id until the cursor is null.",
+            path_required=("task_id",),
+            query_optional=("after_binding_id",),
+            tool_required=("task_id",),
+            tool_optional=("after_binding_id",),
+            required_feature="task-model-choice-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
+            "task-model-save",
+            "PM",
+            "POST",
+            "/api/tasks/{task_id}/model-choice",
+            "agent_set_task_model",
+            "Save the reviewed actor, binding and assignee without dispatching.",
+            body_model="SetTaskModel",
+            body_required=("expected_version", "actor_id", "binding_id", "revision", "assignee_id"),
+            path_required=("task_id",),
+            tool_required=("task_id", "payload"),
+            required_feature="task-model-choice-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
         ),
         _assigned_work_operation(
             "model-catalog",
@@ -960,7 +1001,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.4",
+        "version": "1.24.7",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1001,7 +1042,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.3",
+        "version": "1.23.5",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1029,7 +1070,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.3",
+        "version": "1.11.5",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,

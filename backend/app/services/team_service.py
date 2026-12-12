@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.services.operating_teams import profile_referenced, require_capacity_profile, teams_required
 from app.models.identity import CommandAudit
 from app.models.team_member import TeamMember, TeamMemberProfile, TeamMemberProfileSkill, Vacation
 from app.models.task import Task
@@ -141,6 +142,10 @@ class TeamService:
             refuse_merged_profile(profile)
             return profile
 
+        if await teams_required(self.db):
+            if create_if_missing:
+                raise ValueError("Select an existing profile ID. Register missing people or agents separately.")
+            return None
         normalized_email = self._normalize_text_key(email)
         if normalized_email:
             result = await self.db.execute(
@@ -250,6 +255,8 @@ class TeamService:
         if not profile:
             return None
         refuse_merged_profile(profile)
+        if data.profile_kind and data.profile_kind != profile.profile_kind and await profile_referenced(self.db, profile.id):
+            raise PlanningConflict("profile_in_team", "Remove this profile from operating teams before changing its kind.")
         if data.profile_kind == "human" and profile.profile_kind != "human":
             await self._refuse_person_kind_with_linked_agent(profile.id)
 
@@ -350,6 +357,8 @@ class TeamService:
             retained = await self.db.scalar(select(ProfileAbsence.id).where(ProfileAbsence.profile_id == profile_id).limit(1))
             merged_here = await self.db.scalar(select(TeamMemberProfile.id).where(
                 TeamMemberProfile.merged_into_profile_id == profile_id).limit(1))
+        if await profile_referenced(self.db, profile_id):
+            raise PlanningConflict("profile_in_team", "Remove this profile from operating teams before deleting it.")
         if retained is not None:
             raise PlanningConflict("availability_history_retained", "This profile has retained absence history and cannot be deleted.")
         if profile.merged_into_profile_id is not None or merged_here is not None:
@@ -509,6 +518,7 @@ class TeamService:
         commit: bool = True,
     ) -> TeamMember:
         """Create a team member, optionally leaving commit ownership to the caller."""
+        await require_capacity_profile(self.db, iteration_id, data.profile_id, data.agent_id)
         profile = await self._resolve_profile_for_member(
             name=data.name,
             email=data.email,
@@ -550,6 +560,14 @@ class TeamService:
             return None
 
         update_data = data.model_dump(exclude_unset=True, exclude={"expected_revisions"})
+        profile_id = update_data.get("profile_id", member.profile_id)
+        await require_capacity_profile(self.db, member.iteration_id, profile_id, update_data.pop("agent_id", None))
+        if await teams_required(self.db):
+            if member.profile_id != profile_id and member.tasks:
+                raise ValueError("Reassign tasks before changing the profile of this capacity row.")
+            if {"name", "email"} & update_data.keys():
+                # Keep the canonical directory identity when editing percentages.
+                update_data["profile_id"] = profile_id
         if "profile_id" in update_data:
             await self.detach_absence_adapters(member, update_data["profile_id"])
         if "profile_id" in update_data and update_data["profile_id"] is not None:
@@ -879,7 +897,8 @@ class TeamService:
         self,
         iteration_id: int,
         text: str,
-        *, expected_revisions: dict[int, int] | None = None,
+        *, profile_ids: list[int] | None = None, agent_ids: list[int | None] | None = None,
+        expected_revisions: dict[int, int] | None = None,
     ) -> list[TeamMember]:
         """
         Import multiple team members from text format.
@@ -895,18 +914,25 @@ class TeamService:
         parsed_members = parse_team_members_text(text)
         created_members: list[TeamMember] = []
 
-        for parsed in parsed_members:
+        if profile_ids is not None and len(profile_ids) != len(parsed_members):
+            raise ValueError("Map each imported row to exactly one existing profile ID.")
+        if agent_ids is not None and len(agent_ids) != len(parsed_members):
+            raise ValueError("Provide one agent ID or null per imported row.")
+        for index, parsed in enumerate(parsed_members):
+            profile_id = profile_ids[index] if profile_ids is not None else None
+            await require_capacity_profile(self.db, iteration_id, profile_id, agent_ids[index] if agent_ids else None)
             profile = await self._resolve_profile_for_member(
                 name=parsed.name,
                 email=None,
-                profile_id=None,
+                profile_id=profile_id,
                 create_if_missing=True,
             )
             if profile is not None:
                 await self._require_profile_not_assigned_to_iteration(profile.id, iteration_id)
             member = TeamMember(
                 iteration_id=iteration_id,
-                name=parsed.name,
+                name=profile.display_name if profile_id else parsed.name,
+                email=profile.email if profile_id else None,
                 position=parsed.position,
                 profile_id=profile.id if profile else None,
                 availability_percent=parsed.availability_percent,

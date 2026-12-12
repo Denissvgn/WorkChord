@@ -45,6 +45,7 @@ from app.models.iteration import Iteration
 from app.models.external_link import ExternalLink
 from app.models.project import Project
 from app.models.system_settings import SystemSetting
+from app.models.operating_teams import OperatingTeam, OperatingTeamMember
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord
 from app.models.triage import TriageItem
@@ -79,7 +80,7 @@ USER_DATA_MODELS = (
     AgentActor,
     AgentModelCatalogEntry,
     AgentTeamTopologyMember,
-    SystemSetting,
+    OperatingTeam,
     TriageItem,
 )
 
@@ -137,6 +138,13 @@ async def database_state(db: AsyncSession) -> str:
     """``demo`` for a seeded demo, ``empty`` for a new database, ``foreign`` for anything else."""
     if await has_demo_marker(db):
         return "demo"
+    from app.services.operating_teams import TEAM_POLICY_KEY
+    # Only the exact workspace policy seeded by normal database repair belongs
+    # to an empty installation. Any operator setting still fences the database.
+    for setting in (await db.scalars(select(SystemSetting).limit(2))).all():
+        if (setting.key != TEAM_POLICY_KEY or setting.category != "workspace"
+                or setting.value_json is not True or setting.is_secret or setting.secret_ciphertext is not None):
+            return "foreign"
     for model in USER_DATA_MODELS:
         if await db.scalar(select(func.count()).select_from(model)):
             return "foreign"
@@ -200,6 +208,26 @@ async def _seed_team(db: AsyncSession) -> None:
     service = AgentTeamSetupService(db, credential_sink=sink)
     template = (await service.starting_points(_operator(), server_url=SERVER_URL))["template"]
     manifest = _manifest(template)
+    # Provision first, so that the same existing-identity rule applies to the demo.
+    from app.services.agent_service import AgentService
+    from app.services.agent_profile_catalog_service import AgentProfileCatalogService
+    from app.services.supplier_quota_service import SupplierQuotaService
+    from app.schemas.supplier_quota import SupplierAccountCreate
+    from app.schemas.agent import AgentActorCreate
+    from app.schemas.agent_team_setup import ROLE_SCOPE_PRESETS
+
+    account = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+        kind="subscription", key="demo-subscription", provider="demo-provider", name="Demo subscription"))
+    for member in manifest.all_members:
+        profile = await AgentProfileCatalogService(db).apply_preset(member.profile_key)
+        actor, credential, _ = await AgentService(db).create_actor(AgentActorCreate(
+            name=member.actor_name, display_name=member.display_name, role=member.role,
+            scopes=list(ROLE_SCOPE_PRESETS[member.scope_preset]), profile_id=profile.id,
+            model_binding={"model_catalog_key": member.default_model_binding_key},
+            quota={"free_local": True} if member.default_model_binding_key == "demo.local.small"
+            else {"account_id": account["id"]},
+        ))
+        sink.keys[member.actor_key] = credential
     plan = await service.plan(_operator(), AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=0))
     approved = tuple(action.action_id for action in plan.actions)
     await service.apply(
@@ -261,6 +289,11 @@ async def _shape_connection_states(db: AsyncSession, states: dict[str, str]) -> 
             record.rejected_runtime_instance_at = now - timedelta(minutes=15)
         elif state in {"waiting", "unconfirmed"}:
             seen = None
+            if state == "unconfirmed":
+                record.credential_delivery_state = "uncertain"
+            record.lifecycle_state = "onboarding"
+            await db.execute(update(AgentActor).where(AgentActor.id == record.actor_id)
+                             .values(enabled=False, lifecycle_state="onboarding"))
         await db.execute(update(AgentActor).where(AgentActor.id == record.actor_id).values(last_seen_at=seen))
     await db.commit()
 
@@ -434,6 +467,35 @@ async def _seed_triage(db: AsyncSession) -> None:
     await db.commit()
 
 
+async def _seed_operating_team(db: AsyncSession) -> None:
+    from app.models.project import Initiative
+
+    team = OperatingTeam(name="Harbor team")
+    db.add(team)
+    await db.flush()
+    people = await db.scalars(select(TeamMemberProfile.id).where(TeamMemberProfile.profile_kind == "human"))
+    db.add_all([OperatingTeamMember(team_id=team.id, person_id=pid) for pid in people])
+    actors = list(await db.scalars(select(AgentActor).where(AgentActor.enabled)))
+    db.add_all([OperatingTeamMember(team_id=team.id, agent_id=actor.id) for actor in actors])
+    initiative = Initiative(name="Guest experience", team_id=team.id)
+    db.add(initiative)
+    await db.flush()
+    await db.execute(update(Project).where(Project.name == "Harbor Redesign").values(initiative_id=initiative.id))
+    await db.execute(update(Project).where(Project.name == "Mobile Companion").values(team_override_id=team.id))
+    iteration = await db.scalar(select(Iteration).where(Iteration.name == "Demo iteration"))
+    worker = next(actor for actor in actors if actor.name == "demo-builder-ready")
+    db.add(TeamMember(name=worker.display_name, position="Engineer", profile_id=worker.profile_id, iteration=iteration))
+    brief = TaskBrief.model_validate({
+        "goal": "Check the booking flow", "scope": "Review date selection",
+        "acceptance_criteria": [{"text": "Date selection feedback is documented."}],
+        "verification": "Check the booking form with a keyboard.",
+    }).model_dump(mode="json")
+    db.add(Task(title="Check keyboard date selection", status="planned", priority=3, iteration=iteration,
+                project_id=iteration.project_id, brief=brief, brief_revision=1, brief_provenance="structured",
+                description=render_brief(brief), effort_hours=2))
+    await db.commit()
+
+
 async def _record_marker(db: AsyncSession) -> None:
     db.add(SystemSetting(key=DEMO_MARKER_KEY, category=DEMO_MARKER_CATEGORY,
                          value_json={"seeded_at": utc_now().isoformat()}, is_secret=False))
@@ -447,6 +509,7 @@ async def seed_demo_workspace(db: AsyncSession) -> None:
     await _seed_models(db)
     await _seed_planning(db)
     await _seed_team(db)
+    await _seed_operating_team(db)
     await _seed_delivery(db)
     await _seed_triage(db)
 

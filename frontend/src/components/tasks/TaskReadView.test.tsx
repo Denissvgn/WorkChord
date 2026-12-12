@@ -10,6 +10,15 @@ import { memberIdentity } from '../../test/identityFixtures';
 const service = vi.hoisted(() => ({ writeBrief: vi.fn(), actions: vi.fn(), command: vi.fn(), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../../services/projectService', () => ({ projectService: { getById: vi.fn().mockResolvedValue({ id: 1, effective_team_id: 3 }) } }));
+vi.mock('../../services/operatingTeamService', async importOriginal => {
+    const original = await importOriginal<typeof import('../../services/operatingTeamService')>();
+    return { ...original, operatingTeamService: {
+        ...original.operatingTeamService,
+        list: vi.fn().mockResolvedValue([{ id: 3, name: 'Holiday team' }]),
+        roster: vi.fn().mockResolvedValue({ items: [], required: true, roster_complete: true, roster_reason: null, next_offset: null }),
+    } };
+});
 vi.mock('./TaskWorkPanel', () => ({ TaskWorkPanel: () => <p>Work panel</p> }));
 vi.mock('./DeliveryDependencies', () => ({ DeliveryDependencies: () => null }));
 vi.mock('./GitHubReconciliationPanel', () => ({ GitHubReconciliationPanel: () => <p>Reconciliation panel</p> }));
@@ -191,7 +200,7 @@ describe('read-first task view in a read-only session', () => {
         const onEditAll = vi.fn();
         const { user } = renderAs('observe', onEditAll);
         expect(screen.getByText('Load a year of holidays from a CSV file.')).toBeInTheDocument();
-        for (const name of ['Submit for review', 'Edit brief', 'Edit planning', 'Edit all fields', 'Choose by capability']) {
+        for (const name of ['Submit for review', 'Edit brief', 'Edit planning', 'Edit all fields']) {
             const button = screen.getByRole('button', { name });
             expect(button).toBeDisabled();
             expect(button).toHaveAccessibleDescription(READ_ONLY);
@@ -209,9 +218,11 @@ describe('read-first task view in a read-only session', () => {
     it('leaves the same actions open in an editable session', async () => {
         renderAs('full');
         await waitFor(() => expect(screen.getByRole('button', { name: 'Submit for review' })).toBeEnabled());
-        for (const name of ['Edit brief', 'Edit planning', 'Edit all fields', 'Choose by capability']) {
+        for (const name of ['Edit brief', 'Edit planning', 'Edit all fields']) {
             expect(screen.getByRole('button', { name })).toBeEnabled();
         }
+        await waitFor(() => expect(screen.getByRole('combobox', { name: 'Reassign to' })).toBeEnabled());
+        expect(screen.queryByRole('button', { name: 'Choose by capability' })).not.toBeInTheDocument();
         expect(screen.queryByText(READ_ONLY)).toBeNull();
     });
 });

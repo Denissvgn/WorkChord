@@ -19,6 +19,7 @@ import type { Iteration, PlanCheckpoint } from '../../types/iteration';
 import type { Project } from '../../types/project';
 import type { Task } from '../../types/task';
 import type { TeamMember } from '../../types/team';
+import type { OperatingTeam } from '../../services/operatingTeamService';
 import { FirstRunLanding } from './FirstRunLanding';
 import { useGetStartedVisibility } from './getStartedVisibility';
 import { SETUP_RETURN_KEY, useSetupReturn } from './setupReturn';
@@ -27,6 +28,7 @@ import { SETUP_RETURN_KEY, useSetupReturn } from './setupReturn';
 const server = vi.hoisted(() => ({
     identity: null as unknown as WorkspaceIdentity,
     profiles: [] as { id: number; display_name: string; profile_kind: 'human' | 'agent' }[],
+    operatingTeams: [] as OperatingTeam[],
     projects: [] as Project[],
     iterations: [] as Iteration[],
     members: [] as TeamMember[],
@@ -49,14 +51,32 @@ vi.mock('../../services/agentService', () => ({
 vi.mock('../../services/projectService', () => ({
     projectService: {
         getAll: vi.fn(async () => [...server.projects]),
+        getById: vi.fn(async (id: number) => server.projects.find(project => project.id === id)),
         create: vi.fn(async (data: Partial<Project>) => {
             server.writes.push('project');
-            const project = { id: 40 + server.projects.length, sort_order: 1, initiative: null, ...data } as Project;
+            const project = { id: 40 + server.projects.length, sort_order: 1, initiative: null,
+                effective_team_id: data.team_override_id, ...data } as Project;
             server.projects.push(project);
             return project;
         }),
     },
 }));
+vi.mock('../../services/operatingTeamService', async importOriginal => {
+    const original = await importOriginal<typeof import('../../services/operatingTeamService')>();
+    const directory = (teamId?: number) => ({
+        items: server.profiles.filter(profile => teamId === undefined || server.operatingTeams.find(team => team.id === teamId)
+            ?.members.some(member => member.kind === 'person' && member.id === profile.id))
+            .map(profile => ({ kind: 'person', id: profile.id, profile_id: profile.id, display_name: profile.display_name,
+                role: 'human', capabilities: [], available: true, reason: null })),
+        required: true, roster_complete: true, roster_reason: null, next_offset: null,
+    });
+    return { ...original, operatingTeamService: {
+        ...original.operatingTeamService,
+        list: vi.fn(async () => [...server.operatingTeams]),
+        directory: vi.fn(async (params?: { team_id?: number }) => directory(params?.team_id)),
+        roster: vi.fn(async (teamId?: number) => directory(teamId)),
+    } };
+});
 vi.mock('../../services/calendarService', () => ({
     calendarService: {
         getAll: vi.fn(async () => [{ id: 1, name: 'Company calendar', year: 2026, holidays: [], weekend_days: [5, 6], short_days: [] }]),
@@ -299,6 +319,7 @@ beforeEach(() => {
     useScopeStore.setState({ project: null, iteration: null });
     server.identity = localIdentity();
     server.profiles = [];
+    server.operatingTeams = [];
     server.projects = [];
     server.iterations = [];
     server.members = [];
@@ -314,7 +335,7 @@ afterEach(() => {
 });
 
 describe('Get started panel with the real Plan and Tasks pages', () => {
-    it('takes an empty workspace through the six steps to an applied schedule, then hides itself', async () => {
+    it('completes the six steps with an operating team, applies the schedule, and hides itself', async () => {
         const { user } = renderWorkspace();
         await panel();
 
@@ -323,15 +344,23 @@ describe('Get started panel with the real Plan and Tasks pages', () => {
         await user.click(within(step('profile')).getByRole('button', { name: i18n.t('identity.addMe') }));
         await waitFor(() => expect(step('profile')).toHaveAttribute('data-done', 'true'));
 
-        // 2 Create a project: name, start and target date in a short modal.
+        // The workspace admin has registered a team with Ada before she plans a project.
+        server.operatingTeams.push({ id: 16, name: 'Launch team', version: 1, archived: false,
+            roster_complete: true, members: [{ kind: 'person', id: 7 }] });
+
+        // 2 Create a project: name, operating team, start and target date in a short modal.
         await waitFor(() => expect(toggleOf('project')).toHaveAttribute('aria-expanded', 'true'));
         await user.click(within(step('project')).getByRole('button', { name: i18n.t('firstRun.steps.project.action') }));
         const dialog = await screen.findByRole('dialog', { name: i18n.t('firstRun.createProject.title') });
         await user.type(within(dialog).getByLabelText(i18n.t('surfaces.projectForm.projectName')), 'Launch');
+        const team = within(dialog).getByRole('combobox', { name: i18n.t('operatingTeams.workTeam') });
+        await within(team).findByRole('option', { name: /Launch team/ });
+        await user.selectOptions(team, '16');
         await user.type(within(dialog).getByLabelText(i18n.t('surfaces.projectForm.startDate')), '2026-11-16');
         await user.type(within(dialog).getByLabelText(i18n.t('surfaces.projectForm.targetDate')), '2026-12-18');
         await user.click(within(dialog).getByRole('button', { name: i18n.t('surfaces.projectForm.createProject') }));
         await waitFor(() => expect(step('project')).toHaveAttribute('data-done', 'true'));
+        expect(server.projects[0]).toMatchObject({ team_override_id: 16, effective_team_id: 16 });
         const projectId = server.projects[0].id;
 
         // 3 Create an iteration: Plan, checkpoint 1. Saving puts the iteration in scope, which

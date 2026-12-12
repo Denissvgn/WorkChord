@@ -105,6 +105,14 @@ describe('the model cards view', () => {
         expect(within(small).getByText('No agent is connected to this model.')).toBeVisible();
     });
 
+    it('omits archived actors and their links while keeping the other bindings visible', async () => {
+        service.getActorRoster.mockResolvedValue([actor(1, 'Archived', { directory_archived: true, enabled: false }), actor(2, 'Current')]);
+        renderWithProviders(<ModelCardsView />);
+        expect(await screen.findByRole('link', { name: 'Current' })).toBeVisible();
+        expect(screen.queryByRole('link', { name: 'Archived' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: '#1' })).not.toBeInTheDocument();
+    });
+
     it('offers Choose only with a handler, never for a retired card, and returns the model and agent', async () => {
         const onChoose = vi.fn();
         const { user, rerender } = renderWithProviders(<ModelCardsView />);

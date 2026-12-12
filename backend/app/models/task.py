@@ -170,6 +170,11 @@ class Task(Base):
     assignee_id: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("team_members.id"), nullable=True
     )
+    # An iteration row can represent several agents. Preserve the selected pair.
+    planned_actor_id: Mapped[int | None] = mapped_column(ForeignKey("agent_actors.id", ondelete="RESTRICT"))
+    planned_binding_id: Mapped[int | None] = mapped_column(ForeignKey("agent_model_bindings.id", ondelete="RESTRICT"))
+    planned_binding_revision: Mapped[int | None] = mapped_column(Integer)
+    planned_team_revision: Mapped[str | None] = mapped_column(String(255))
     claimed_by: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("agent_actors.id"), nullable=True
     )
@@ -184,7 +189,7 @@ class Task(Base):
     )
     assignee: Mapped[Optional["TeamMember"]] = relationship("TeamMember", back_populates="tasks")
     claimed_agent: Mapped[Optional["AgentActor"]] = relationship(
-        "AgentActor", back_populates="claimed_tasks"
+        "AgentActor", back_populates="claimed_tasks", foreign_keys=[claimed_by]
     )
 
     # Self-referential relationship for tree structure

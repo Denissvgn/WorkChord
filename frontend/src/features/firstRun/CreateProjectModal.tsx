@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
+import { OperatingTeamField } from '../../components/projects/OperatingTeamField';
+import { useOperatingTeamChoices } from '../../components/projects/useOperatingTeamChoices';
 import { Modal } from '../../components/common/Modal';
 import { projectService } from '../../services/projectService';
 import type { Project } from '../../types/project';
@@ -19,6 +21,9 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
     const [name, setName] = useState('');
     const [startDate, setStartDate] = useState('');
     const [targetDate, setTargetDate] = useState('');
+    const [teamId, setTeamId] = useState<number | null>(null);
+    const teams = useOperatingTeamChoices();
+    const teamReady = !teams.pending && !teams.error && (teamId != null || !teams.policy.data?.required);
     const datesInvalid = Boolean(startDate && targetDate && targetDate < startDate);
     // feedback-policy: mutation pending,inline - the modal keeps the draft and shows the error in place.
     const create = useMutation({
@@ -29,6 +34,7 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
             start_date: startDate || null,
             target_date: targetDate || null,
             sort_order: 0,
+            ...(teamId != null ? { team_override_id: teamId } : {}),
         }),
         meta: { success: data => feedbackMessage(t, 'created', 'project', (data as Project).name) } satisfies MutationFeedbackMeta,
         onSuccess: async project => {
@@ -39,7 +45,7 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
     const close = () => { if (!create.isPending) onClose(); };
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        if (!name.trim() || datesInvalid || create.isPending) return;
+        if (!name.trim() || datesInvalid || !teamReady || create.isPending) return;
         create.mutate();
     };
     const formId = 'get-started-project-form';
@@ -57,7 +63,7 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
                 <div className="flex justify-end gap-2">
                     <Button variant="secondary" onClick={close} disabled={create.isPending}>{t('surfaces.projectForm.cancel')}</Button>
                     <Button type="submit" form={formId} isLoading={create.isPending}
-                        disabled={!name.trim() || datesInvalid || create.isPending}>
+                        disabled={!name.trim() || datesInvalid || !teamReady || create.isPending}>
                         {t('surfaces.projectForm.createProject')}
                     </Button>
                 </div>
@@ -72,6 +78,7 @@ export const CreateProjectModal = ({ onClose, onCreated }: { onClose: () => void
                     maxLength={255}
                     required
                 />
+                <OperatingTeamField state={teams} value={teamId} onChange={setTeamId} />
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Input
                         type="date"

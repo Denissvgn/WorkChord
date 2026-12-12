@@ -1690,6 +1690,21 @@ class AgentRoutingService:
             running_counts=running_counts,
             capacity=capacity,
         )
+        from app.services.operating_teams import resolve_project_team
+        from app.services.team_eligibility import project_actors
+        team = await resolve_project_team(self.db, task.project_id)
+        roster = await project_actors(self.db, task.project_id, team, review=data.purpose == "verification")
+        quota_blockers = {}
+        if roster is not None:
+            from app.services.quota_coverage import coverage_by_actor
+            from app.services.supplier_limit_service import SupplierLimitService
+            coverage = await coverage_by_actor(self.db, roster)
+            quota_blockers = await SupplierLimitService(self.db).binding_blockers(coverage, now=generated_at)
+            input_evidence["operating_team"] = [team.team_id, team.revision, sorted(roster)]
+            input_evidence["quota"] = [[key, item.revision] for key, item in sorted(coverage.items())]
+            input_evidence["quota_blockers"] = [list(pair) for pair in sorted(quota_blockers.items())]
+            input_evidence["planned_model"] = [task.planned_actor_id, task.planned_binding_id,
+                                               task.planned_binding_revision, task.planned_team_revision]
         input_evidence["topology"] = (
             {
                 "key": topology_boundary.topology_key,
@@ -1768,6 +1783,8 @@ class AgentRoutingService:
         # exactly as before, so eligibility and reviewer independence are
         # unchanged.
         visible_actor_ids = self._caller_visible_actor_ids(topology_boundary)
+        if roster is not None:
+            visible_actor_ids = roster if visible_actor_ids is None else visible_actor_ids & roster
         candidate_actors = (
             actors
             if visible_actor_ids is None
@@ -1990,6 +2007,13 @@ class AgentRoutingService:
                     review_evidence["reviewer"]["actor_id"], review_evidence["reviewer"]["binding_id"]
                 ):
                     blockers = sorted(set((*blockers, RoutingBlockerCode.VERIFICATION_EVIDENCE_UNAVAILABLE.value)))
+                if data.purpose == "execution" and task.planned_binding_id is not None and (
+                    task.planned_actor_id != actor.id or task.planned_binding_id != binding.id
+                    or task.planned_binding_revision != binding.revision or task.planned_team_revision != team.revision
+                ):
+                    blockers = sorted(set((*blockers, RoutingBlockerCode.PLANNED_MODEL_CHANGED.value)))
+                if binding.id in quota_blockers:
+                    blockers = sorted(set((*blockers, RoutingBlockerCode.QUOTA_UNAVAILABLE.value)))
                 schedule_delay_days = (
                     float(
                         max(

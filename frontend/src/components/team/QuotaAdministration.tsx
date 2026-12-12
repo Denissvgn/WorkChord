@@ -15,6 +15,7 @@ import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import type { SupplierAccountKind } from '../../types/supplierQuota';
+import { AgentQuotaCoveragePanel } from './AgentQuotaCoveragePanel';
 import { QuotaAccountPanel } from './QuotaAccountPanel';
 import { TeamRecordLink } from './TeamRecordLink';
 import { QUOTA_POLL_MS, parseAmount } from './quotaAdminModel';
@@ -93,7 +94,7 @@ export const QuotaAdministration = ({ accountId, actorId }: { accountId?: number
     const visible = all.filter(account => targeted
         ? (accountId === undefined || account.id === accountId) && (actorId === undefined || account.actors.some(actor => actor.id === actorId))
         : showDisabled || account.state === 'active');
-    if (targeted && !visible.length) return <div className="space-y-2 text-sm">
+    if (targeted && !visible.length && !(hasAdminAccess && actorId !== undefined && accountId === undefined)) return <div className="space-y-2 text-sm">
         <p role="status">{t('teamPage.quotaUnavailable')}</p>
         <TeamRecordLink target={{ tab: 'quotas' }}>{t('quotaAdmin.binding.openQuotas')}</TeamRecordLink>
     </div>;
@@ -110,6 +111,7 @@ export const QuotaAdministration = ({ accountId, actorId }: { accountId?: number
                 <p className="min-w-0 basis-full text-sm text-content-secondary sm:flex-1 sm:basis-0">{t(canEdit ? 'quotaAdmin.purposeAdmin' : 'quotaAdmin.purposeReader')}</p>
                 {canEdit && <Button type="button" onClick={() => setCreating(true)}>{t('quotaAdmin.create.open')}</Button>}
             </div>
+            {hasAdminAccess && (accountId === undefined || actorId !== undefined) && <AgentQuotaCoveragePanel actorId={actorId} accounts={all} canEdit={canEdit} />}
             {!canEdit && <AdminLockedSurface surface="quotas" compact returnFocusTo="team-tab-quotas" extra={<p>{t('quotaAdmin.readOnly')}</p>} />}
             {!targeted && hiddenCount > 0 && (
                 <Button type="button" variant="ghost" aria-pressed={showDisabled} onClick={() => setShowDisabled(value => !value)}>

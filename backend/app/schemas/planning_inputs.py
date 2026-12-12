@@ -29,6 +29,9 @@ class PlanningInputContext(BaseModel):
 
 
 class MemberPlanningIntent(BaseModel):
+    profile_ids: list[PositiveInt] | None = Field(default=None, max_length=500)
+    agent_ids: list[PositiveInt | None] | None = Field(default=None, max_length=500)
+    agent_id: PositiveInt | None = None
     profile_id: PositiveInt | None = None
     name: str = Field(default='', max_length=255)
     email: str | None = Field(default=None, max_length=255)

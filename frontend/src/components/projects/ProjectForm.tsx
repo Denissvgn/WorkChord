@@ -18,7 +18,7 @@ import {
     appendChecklistToDescription,
     getPayloadNumber,
 } from '../../utils/templateDefaults';
-import type { Project, ProjectCreate, ProjectHealth, ProjectStatus } from '../../types/project';
+import type { Project, ProjectCreate, ProjectHealth, ProjectStatus, ProjectUpdate } from '../../types/project';
 import type { WorkTemplate } from '../../types/template';
 import { templateDisplay } from '../../i18n/seedDisplay';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
@@ -26,6 +26,9 @@ import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { Select } from '../common/Select';
 import { Textarea } from '../common/Textarea';
+import { OperatingTeamField } from './OperatingTeamField';
+import { useOperatingTeamChoices } from './useOperatingTeamChoices';
+import { refreshTeamScope } from '../../services/operatingTeamService';
 
 interface ProjectFormProps {
     initialData?: Project;
@@ -64,6 +67,8 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const isActive = useActiveMount();
+    const teamChoices = useOperatingTeamChoices();
+    const [reviewed, setReviewed] = useState<string>();
     const [error, setError] = useState<string | null>(null);
     const [selectedTemplateId, setSelectedTemplateId] = useState('');
     const canApplyTemplates = !initialData;
@@ -75,6 +80,7 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
         owner_id: null,
         owner_profile_id: initialData?.owner_profile_id ?? null,
         initiative_id: initialData?.initiative_id ?? null,
+        team_override_id: initialData?.team_override_id ?? null,
         start_date: dateValue(initialData?.start_date) || null,
         target_date: dateValue(initialData?.target_date) || null,
         completed_at: dateTimeValue(initialData?.completed_at) || null,
@@ -99,6 +105,23 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
     const projectTemplates = projectTemplatesQuery.data ?? [];
     const initiatives = initiativesQuery.data ?? [];
     const ownerOptions = ownerOptionsQuery.data ?? [];
+    const inheritedTeamId = initiatives.find(item => item.id === formData.initiative_id)?.team_id
+        ?? (initialData?.initiative_id === formData.initiative_id ? initialData?.initiative?.team_id : null);
+    const teamChanged = Boolean(initialData && (formData.team_override_id !== (initialData.team_override_id ?? null)
+        || formData.initiative_id !== (initialData.initiative_id ?? null)));
+    const chosenTeamId = formData.team_override_id ?? inheritedTeamId;
+    const targetTeam = teamChoices.teams.data?.find(team => team.id === chosenTeamId);
+    const reviewKey = `${initialData?.team_revision}:${formData.initiative_id}:${formData.team_override_id}:${chosenTeamId}:${targetTeam?.version}`;
+    const teamReady = !teamChoices.pending && !teamChoices.error &&
+        (chosenTeamId != null || !teamChoices.policy.data?.required || Boolean(initialData && !teamChanged));
+    // feedback-policy: query loading,error,retry,empty
+    const affectedTasks = useQuery({
+        queryKey: ['projectTasks', initialData?.id],
+        queryFn: () => projectService.getTasks(initialData!.id),
+        enabled: teamChanged,
+    });
+    const openWork = affectedTasks.data?.filter(task => task.status !== 'closed' && !task.canceled_at) ?? [];
+    const scopeReviewed = !teamChanged || (affectedTasks.isSuccess && reviewed === reviewKey);
     const optionQueries = [projectTemplatesQuery, initiativesQuery, ownerOptionsQuery];
     const optionError = optionQueries.find(query => query.isError)?.error;
     const optionsLoading = optionQueries.some(query => query.isLoading);
@@ -108,23 +131,13 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
         !ownerOptions.some(owner => owner.id === formData.owner_profile_id),
     );
 
-    const invalidateProjectQueries = (projectId?: number) => {
-        queryClient.invalidateQueries({ queryKey: ['projects'] });
-        queryClient.invalidateQueries({ queryKey: ['initiatives'] });
-        queryClient.invalidateQueries({ queryKey: ['projectSummary'] });
-        queryClient.invalidateQueries({ queryKey: ['projectTasks'] });
-        if (projectId) {
-            queryClient.invalidateQueries({ queryKey: ['project', projectId] });
-            queryClient.invalidateQueries({ queryKey: ['projectSummary', projectId] });
-            queryClient.invalidateQueries({ queryKey: ['projectTasks', projectId] });
-        }
-    };
+    const invalidateProjectQueries = () => { void refreshTeamScope(queryClient); };
 
     const createMutation = useMutation({
         mutationFn: (data: ProjectCreate) => projectService.create(data),
         meta: { success: data => feedbackMessage(t, 'created', 'project', (data as Project).name) } satisfies MutationFeedbackMeta,
         onSuccess: (project) => {
-            invalidateProjectQueries(project.id);
+            invalidateProjectQueries();
             if (isActive()) onSuccess(project);
         },
         onError: (err: unknown) => {
@@ -133,10 +146,10 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
     });
 
     const updateMutation = useMutation({
-        mutationFn: (data: typeof formData) => projectService.update(initialData!.id, data, revisions!),
+        mutationFn: (data: ProjectUpdate) => projectService.update(initialData!.id, data, revisions!),
         meta: { success: data => feedbackMessage(t, 'saved', 'project', (data as Project).name) } satisfies MutationFeedbackMeta,
         onSuccess: (project) => {
-            invalidateProjectQueries(project.id);
+            invalidateProjectQueries();
             if (isActive()) onSuccess(project);
         },
         onError: (err: unknown) => {
@@ -159,10 +172,14 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
+        if (!teamReady || !scopeReviewed) return;
         setError(null);
         const payload = normalizePayload();
         if (initialData) {
-            updateMutation.mutate(payload);
+            updateMutation.mutate({
+                ...payload,
+                ...(teamChanged ? { team_override_id: formData.team_override_id, expected_team_revision: initialData.team_revision } : {}),
+            });
         } else {
             const createPayload: ProjectCreate = {
                 name: payload.name,
@@ -171,6 +188,7 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
                 health: payload.health,
                 owner_profile_id: payload.owner_profile_id,
                 initiative_id: payload.initiative_id,
+                ...(formData.team_override_id != null ? { team_override_id: formData.team_override_id } : {}),
                 start_date: payload.start_date,
                 target_date: payload.target_date,
                 sort_order: payload.sort_order,
@@ -303,19 +321,35 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
                 </div>
             </div>
 
+            <Select label={t('surfaces.projectForm.initiative')} value={formData.initiative_id ?? ''}
+                onChange={event => {
+                    setFormData(current => ({ ...current, initiative_id: event.target.value ? Number(event.target.value) : null }));
+                    setReviewed(undefined);
+                }}>
+                <option value="">{t('surfaces.projectForm.noInitiative')}</option>
+                {initiatives.map(initiative => <option key={initiative.id} value={initiative.id}>{initiative.name}</option>)}
+            </Select>
+
+            <OperatingTeamField state={teamChoices} value={formData.team_override_id ?? null}
+                allowInherit={inheritedTeamId != null} inheritedTeamId={inheritedTeamId}
+                requireSelection={Boolean(teamChoices.policy.data?.required && (!initialData || teamChanged))}
+                onChange={value => { setFormData(current => ({ ...current, team_override_id: value })); setReviewed(undefined); }} />
+            {teamChanged && <section className="space-y-2 rounded-md border border-border p-3 text-sm">
+                <h3 className="font-semibold">{t('operatingTeams.projectImpact', { name: initialData?.name })}</h3>
+                <p>{t('operatingTeams.proposedTeam', { name: targetTeam?.name ?? t('operatingTeams.unresolved') })}</p>
+                {affectedTasks.isPending && <QueryLoadingState />}
+                {affectedTasks.isError && <QueryErrorState error={affectedTasks.error} onRetry={() => void affectedTasks.refetch()} />}
+                {affectedTasks.isSuccess && <>
+                    <p>{t('operatingTeams.openWork', { count: openWork.length })}</p>
+                    {openWork.length > 0 && <ul className="max-h-40 list-disc overflow-y-auto pl-5">
+                        {openWork.map(task => <li key={task.id}>{task.title}</li>)}
+                    </ul>}
+                    <label className="flex items-center gap-2"><input type="checkbox" checked={reviewed === reviewKey} onChange={event => setReviewed(event.target.checked ? reviewKey : undefined)} />{t('operatingTeams.confirmImpact')}</label>
+                </>}
+            </section>}
+
             {/* Collapsible: Advanced Options */}
             <CollapsibleSection title={t('taskForm.advancedOptions')}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Select label={t('surfaces.projectForm.initiative')} value={formData.initiative_id ?? ''} onChange={event => setFormData({
-                                ...formData,
-                                initiative_id: event.target.value ? parseInt(event.target.value) : null,
-                            })}><option value="">{t('surfaces.projectForm.noInitiative')}</option>{initiatives.map(initiative => (
-                                <option key={initiative.id} value={initiative.id}>
-                                    {initiative.name}
-                                </option>
-                            ))}</Select>
-                </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input
                         type="number"
@@ -343,7 +377,7 @@ const ProjectFormEditor = ({ initialData, onSuccess, onCancel, revisions, contex
                 <Button
                     type="submit"
                     isLoading={createMutation.isPending || updateMutation.isPending}
-                    disabled={optionsLoading || Boolean(optionError)}
+                    disabled={optionsLoading || Boolean(optionError) || !teamReady || !scopeReviewed}
                 >
                     <Save className="w-4 h-4 mr-2" />
                     {initialData ? t('surfaces.projectForm.updateProject') : t('surfaces.projectForm.createProject')}

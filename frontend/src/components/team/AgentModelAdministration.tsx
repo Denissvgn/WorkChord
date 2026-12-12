@@ -1017,7 +1017,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelBindings bindings={shownBindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={toggleBinding} />
+                        <ModelBindings bindings={shownBindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))}
+                            archivedActorIds={new Set(actors.filter(actor => actor.directory_archived).map(actor => actor.id))}
+                            catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={toggleBinding} />
                     )}
                 </div>
 

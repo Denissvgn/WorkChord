@@ -17,9 +17,19 @@ Use this reference to create a feasible execution timebox and staff it with reus
 ## Create the Outcome and Timebox
 
 1. Select an initiative only when several projects contribute to one strategic goal.
-2. Create or select one accountable project for the outcome.
-3. Set `owner_profile_id`, `status`, `start_date`, `target_date`, and
-   `initiative_id` on the project. Projects, Roadmap view draws a project's bar from its
+2. Create or select one accountable project for the outcome. Where operating
+   teams are required, supply an existing `team_override_id` for a standalone
+   project. With an initiative, set `initiative_id` to inherit its operating
+   team. Supply `team_override_id` as well when the project needs a different
+   team. If the initiative has no usable team, ask its owner to resolve it or
+   select an explicit project team.
+3. Re-read `effective_team_id`, `effective_team_source` and `team_revision`.
+   When updating an initiative link or a project override, send that revision
+   as `expected_team_revision`. Set `team_override_id` to null to restore a
+   valid initiative team's inheritance. Supply a team override when detaching
+   a project that would otherwise lose its team.
+   Set `owner_profile_id`, `status`, `start_date`, and `target_date` on the
+   project. Projects, Roadmap view draws a project's bar from its
    start and target dates, or else from its dated milestones; a project with
    neither has no bar. Use `planned` until the first task starts, then `active`.
    Set health through project updates. The agent contract has no initiative
@@ -59,23 +69,24 @@ Do this after the iteration exists and before the first task enters it. A plan i
 ### 1. Check the existing team
 
 1. List the workers the plan needs. Take them from the plan itself: every agent, model or tier, role, and person it names for a task, and every reviewer. Note the tasks for which it names nobody.
-2. Read what exists: the reusable profiles, the iteration's capacity rows, and the agent roster with each agent's profile binding and enabled state.
-3. Match each planned worker to one profile and one row of this iteration. Record the result per worker:
+2. Read the actor directory, each project's effective operating team, the iteration's capacity rows, and the runtime roster with each agent's profile binding and enabled state. The effective team comes from the project override or its initiative. A team membership grants neither project access nor runtime scopes. If the server requires a team, resolve a missing team before proceeding.
+3. Resolve each planned worker to the existing person or agent ID, then match the worker's profile to a row of this iteration. Ask the owner to resolve duplicate names and ambiguous profile bindings. Record the result per worker:
 
 | Result | Meaning | Next |
 | --- | --- | --- |
-| Ready | The worker has a profile and a row in this iteration; an agent is enabled and bound to that profile. | Use the row. |
-| No row | The profile exists, but the iteration has no row for it. | Add the row. |
-| No profile | The plan names the worker, but no profile describes it. | Create the profile, then the row. |
-| No agent | The plan names an agent that is not on the roster, is disabled, or has no profile binding. | Ask the operator; you cannot provision or bind agents. |
+| Ready | The worker is an authorized effective-team member with a profile and a row. An agent is also enabled and bound to that profile. | Use the row and keep the exact actor ID for routing. |
+| No row | The eligible actor has a profile and the iteration has no row for it. | Add the row with that profile ID. |
+| Missing identity or profile | The worker has no matching registered identity or usable profile binding. | Ask the operator for separate registration or binding and wait for a confirmed ID. |
+| Outside the team or access boundary | The identity exists and lacks effective-team membership or project access. | Ask the authorized owner to resolve the gap. |
+| Agent unavailable | The agent is disabled or its runtime is unavailable. | Ask the operator to resolve readiness. |
 | Not named | The plan names nobody for one or more tasks. | Ask a person, as described below. |
 
 A worker that is on the team but that the plan does not use needs no action. Do not remove rows.
 
-### 2. Add the missing teammates, or ask
+### 2. Add capacity rows, or ask
 
-- **The plan names the worker.** Create the missing profile and row with `team:write`, as described in [Configure reusable profiles](#configure-reusable-profiles) and [Create iteration capacity rows](#create-iteration-capacity-rows). Create exactly what the plan names; do not add teammates it does not call for.
-- **The plan needs an agent that does not exist or is not bound.** Ask the operator for it, with the agent's role, the profile it must be bound to, and the tasks that wait for it. Keep those tasks out of the schedule until the agent is on the roster.
+- **The plan names the worker.** Add its missing capacity row with `team:write` and the existing profile ID, as described in [Create iteration capacity rows](#create-iteration-capacity-rows).
+- **The plan needs an identity that does not exist or is not bound.** Ask the operator to register or bind it separately. Give the operator the required role and the tasks that wait for it. Re-read the directory and select the confirmed ID after registration.
 - **The plan names nobody.** Ask a person who should take the tasks. Do not choose silently, do not put everything on one row, and do not leave the tasks unassigned for dispatch to sort out. Put one question to the project owner, or to the requester when the project has no owner:
   - the tasks without a worker, grouped by capability label, with their total effort;
   - for each group, the rows that could take it, with free capacity, the assignee recommendation, and its rationale;
@@ -95,7 +106,7 @@ Report what you added and what you asked, for example: "Team: 4 of 6 planned wor
 
 ## Configure Reusable Profiles
 
-Create one reusable `TeamMemberProfile` per stable person or agent capability identity. Set:
+Review the reusable `TeamMemberProfile` linked to the existing actor. When authorized to maintain it, update:
 
 - `display_name`, optional contact and headline;
 - a concise summary of responsibilities and operating limits;
@@ -124,7 +135,8 @@ Set and review:
 
 | Field | Meaning | Review rule |
 | --- | --- | --- |
-| `profile_id` | Reusable capability identity | Link the intended profile; avoid duplicate capacity rows unless explicitly partitioning capacity. |
+| `profile_id` | Reusable capability identity | Supply the existing profile ID. An iteration holds at most one capacity row per profile. |
+| `agent_id` | Exact agent selected for the allocation | Include the existing agent ID with its `profile_id` so the server checks that actor's profile and membership. |
 | `name`, `position`, `email` | Iteration display identity | Keep aligned with the profile where practical. |
 | `availability_percent` | Portion of the timebox available to project work | Reduce for part-time or shared allocation. |
 | `professionalism_coefficient` | Delivery-efficiency adjustment, constrained to `0.5..5.0` | Use documented team policy; do not inflate it to force a schedule. |
@@ -155,7 +167,10 @@ A publish can also refuse with `committed_capacity_exceeded`. That code is about
 An agent carries planned work the same way a person does: through the capacity row of its profile.
 
 - Read the agent roster and note each agent's profile binding. An operator sets the binding; ask for it when an agent you will dispatch has none.
-- Create one row per profile and pass `profile_id`. An iteration holds at most one row per profile. A row created without `profile_id` is matched by email or name and otherwise creates a new human profile.
+- Create one row per eligible profile. Supply its existing `profile_id` and
+  the exact `agent_id` on create or update when the allocation names an agent.
+  The row still carries shared capacity for the profile. Resolve missing or
+  ambiguous identities before adding rows.
 - Expect one sequence per row. The scheduler places a row's tasks one after another and different rows side by side, which matches one current task per agent. Agents that share a profile share a row and a sequence.
 - Add reviewer profiles as rows too, so verification routing finds them and review load is visible.
 - New rows reserve 20 percent for operations. Keep `operational_utilization` at the agent's real share of other duties.
@@ -262,7 +277,7 @@ Before you apply, read the preview's `effective_capacity` or `shortfalls` and co
 
 **Allowed mutations**
 
-- Create or update profiles and profile skills.
+- Update existing profiles and profile skills when authorized.
 - Add or update iteration team rows and vacations.
 - Request actor provisioning or profile binding from an operator; do not perform secret administration.
 

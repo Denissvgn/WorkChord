@@ -25,6 +25,12 @@ const sentCall = (): ContractCall => {
 type Case = { name: string; send: () => Promise<unknown>; method: string; url: string };
 
 const supplierCases: Record<keyof typeof supplierQuotaService, Case[]> = {
+    coverage: [{ name: 'reads agent quota coverage', send: () => supplierQuotaService.coverage(), method: 'get', url: '/supplier-accounts/coverage' }],
+    repairCoverage: [{
+        name: 'repairs quota coverage at a reviewed revision',
+        send: () => supplierQuotaService.repairCoverage(9, { account_id: 4, free_local: true, expected_revision: 'reviewed', reason: 'Approved sources' }),
+        method: 'put', url: '/supplier-accounts/coverage/9',
+    }],
     list: [{ name: 'lists accounts', send: () => supplierQuotaService.list(), method: 'get', url: '/supplier-accounts' }],
     resolveModel: [{ name: 'resolves accounts for a catalog model', send: () => supplierQuotaService.resolveModel('deep-reasoning'), method: 'get', url: '/supplier-accounts/resolve' }],
     create: [

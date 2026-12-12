@@ -195,6 +195,7 @@ export interface TeamMemberOption {
 }
 
 export interface TeamMemberCreate {
+    agent_id?: number;
     name: string;
     position: string;
     email?: string;

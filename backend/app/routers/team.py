@@ -26,7 +26,10 @@ from app.http_authority import require_workspace_admin
 from app.services.profile_merge_service import ProfileMergeService
 from app.services.team_service import TeamService
 
+from app.routers import operating_teams
+
 router = APIRouter()
+router.include_router(operating_teams.router)
 
 
 async def get_team_service(db: Annotated[AsyncSession, Depends(get_db, scope="function")]) -> TeamService:
@@ -632,7 +635,8 @@ async def import_team_members(
 ):
     """Import team members from text format."""
     try:
-        members = await service.import_members(iteration_id, data.text, expected_revisions=data.expected_revisions if "expected_revisions" in data.model_fields_set else None)
+        members = await service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids,
+            expected_revisions=data.expected_revisions if "expected_revisions" in data.model_fields_set else None)
         # Re-fetch members with vacations loaded
         full_members = []
         for member in members:

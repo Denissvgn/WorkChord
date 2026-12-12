@@ -79,7 +79,20 @@ fence request under the same key.
 
 ## Report Harness Quota
 
-Read your harness usage display (Claude Code `/usage`, Codex `/status`) right
+Check the source approved for the exact binding. A mixed runtime can use
+`subscription`, `api`, or `free_local` depending on its assignment. Use these
+reporting paths:
+
+- For a paid API binding, report measured attempt usage through
+  `agent_record_execution_usage` when `execution-usage-v1` is available. Supply
+  observed quantities and coverage. Include cost and its pricing basis when
+  measured. Leave a missing measurement explicit.
+- For a `free_local` binding, WorkChord records run count and elapsed time.
+  Record observed usage through the same attempt-usage operation when
+  available. Skip supplier window reports.
+- For a subscription binding, use the measured weekly windows below.
+
+Read your subscription harness usage display (Claude Code `/usage`, Codex `/status`) right
 after begin (within 10 minutes of the start) and again right after submit or
 fail (within 30 minutes of the end). The pair gives the run's measured share and
 the model's weight; without the second measurement the run is flagged
