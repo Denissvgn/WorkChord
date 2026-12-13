@@ -173,10 +173,6 @@ def run_directory(data_dir: Path) -> Path:
     return path
 
 
-def run(command: list[str], environment: dict, cwd: Path, **extra: object) -> None:
-    subprocess.run(command, cwd=cwd, env=environment, check=True, **extra)
-
-
 def reserve_ports(ports: dict[str, int], reservations: ExitStack) -> dict[str, socket.socket]:
     """Hold both loopback families and give the children the IPv4 sockets to listen on."""
     listeners = {}
@@ -234,6 +230,26 @@ class StopRequest:
         while not self.requested and time.monotonic() < deadline:
             time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
         return self.requested
+
+
+def run_setup(command: list[str], environment: dict, cwd: Path, stop: StopRequest) -> None:
+    """Run one setup step while honoring stop requests and reaping its child before cleanup."""
+    stop.check_startup()
+    child = subprocess.Popen(command, cwd=cwd, env=environment, stdout=subprocess.DEVNULL)
+    try:
+        while (returncode := child.poll()) is None:
+            stop.wait(0.1)
+            stop.check_startup()
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait(timeout=2)
+    if returncode:
+        raise subprocess.CalledProcessError(returncode, command)
 
 
 def require_running(service: str, port: int, process: subprocess.Popen) -> None:
@@ -354,18 +370,18 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
         environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
         cwd = run_directory(data_dir)
         credentials_directory(data_dir)
-        subprocess.run(
+        run_setup(
             [sys.executable, str(ROOT / "scripts/build_agent_skills.py"), "--skills-dir", str(ROOT / "agent-skills"),
              "build", "--output-dir", str(skills_dir)],
-            cwd=ROOT, env=environment, check=True, stdout=subprocess.DEVNULL,
+            environment, ROOT, stop,
         )
         for role, flag in (("migration", "--no-repairs"), ("repair", "--repairs-only")):
-            stop.check_startup()
-            run([sys.executable, "-m", "app.cli.upgrade", flag],
+            run_setup(
+                [sys.executable, "-m", "app.cli.upgrade", flag],
                 {**environment, "DATABASE_PROCESS_ROLE": role, "DATABASE_POOL_SIZE": "1", "DATABASE_MAX_OVERFLOW": "0"},
-                cwd, stdout=subprocess.DEVNULL)
-        stop.check_startup()
-        run([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, cwd, stdout=subprocess.DEVNULL)
+                cwd, stop,
+            )
+        run_setup([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, cwd, stop)
         stop.check_startup()
         backend_fd = listeners["backend"].fileno()
         children["backend"] = subprocess.Popen(

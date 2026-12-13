@@ -386,7 +386,7 @@ def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_pa
 
     module = start_command_module()
     monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
-    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: pytest.fail("setup started"))
+    monkeypatch.setattr(module, "run_setup", lambda *args, **kwargs: pytest.fail("setup started"))
     monkeypatch.setattr(module, "issue_local_admin_code", lambda *args: pytest.fail("issued a code"))
     data_dir = tmp_path / "demo"
     family = socket.AF_INET6 if host == "::1" else socket.AF_INET
@@ -544,7 +544,7 @@ def fake_demo_launch(monkeypatch, tmp_path, demo_http_servers):
 
     monkeypatch.setattr(module.tempfile, "mkdtemp", make_temp_dir)
     seed_commands = Mock()
-    monkeypatch.setattr(module.subprocess, "run", seed_commands)
+    monkeypatch.setattr(module, "run_setup", seed_commands)
     fake_code = "fake-demo-code"
     issue_code = Mock(return_value=(fake_code, datetime(2026, 1, 1, tzinfo=timezone.utc)))
     monkeypatch.setattr(module, "issue_local_admin_code", issue_code)
@@ -676,7 +676,7 @@ def test_required_ports_are_reserved_during_seeding(fake_demo_launch, capsys, ba
     required = ["backend"] if backend_only else ["backend", "frontend"]
     attempted = []
 
-    def seed(command, **kwargs):
+    def seed(command, *_):
         if command[-1] == "seed":
             assert not demo.children
             for service in required:
@@ -794,6 +794,87 @@ def process_is_alive(pid: int) -> bool:
     except ProcessLookupError:
         return False
     return True
+
+
+@pytest.mark.allow_network
+@pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
+@pytest.mark.parametrize("retain", [False, True])
+def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, retain):
+    import signal
+    import subprocess
+    import sys
+    import time
+    from contextlib import ExitStack
+
+    (tmp_path / "frontend" / "node_modules").mkdir(parents=True)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "build_agent_skills.py").touch()
+    cli = tmp_path / "backend" / "app" / "cli"
+    cli.mkdir(parents=True)
+    (cli.parent / "__init__.py").touch()
+    (cli / "upgrade.py").touch()
+    (cli / "demo_workspace.py").write_text(
+        "import os, signal\n"
+        "from pathlib import Path\n"
+        "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        "Path(f'blocked-{os.getpid()}').touch()\n"
+        "while True:\n"
+        "    signal.pause()\n",
+    )
+    data_parent = tmp_path / "data"
+    data_parent.mkdir()
+    backend_port, frontend_port = free_port(), free_port()
+    while frontend_port == backend_port:
+        frontend_port = free_port()
+    ports = {"backend": backend_port, "frontend": frontend_port}
+    args = ["--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
+    if retain:
+        args.extend(["--data-dir", str(data_parent / "retained")])
+
+    # Use the real launcher and setup subprocesses with an inert build, migration and seed.
+    launcher = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "sys.path.insert(0, sys.argv.pop(1))\n"
+        "import start_demo_workspace as demo\n"
+        "demo.ROOT = Path(sys.argv.pop(1))\n"
+        "demo.BACKEND = demo.ROOT / 'backend'\n"
+        "demo.reexec_in_backend_environment = lambda _: None\n"
+        "raise SystemExit(demo.main())\n"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-c", launcher, str(ROOT / "scripts" / "demo"), str(tmp_path), *args],
+        env={"TMPDIR": str(data_parent)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, start_new_session=True,
+    ) as process:
+        try:
+            deadline = time.monotonic() + 10
+            while not (markers := list(data_parent.glob("*/run/blocked-*"))):
+                assert process.poll() is None, "the launcher exited before the seed blocked"
+                assert time.monotonic() < deadline, "the seed did not signal that it was blocked"
+                time.sleep(0.05)
+            marker, = markers
+            child_pid = int(marker.name.removeprefix("blocked-"))
+            for port in ports.values():
+                assert_replacement_cannot_bind(port)
+
+            process.send_signal(signal.SIGTERM)
+            output, _ = process.communicate(timeout=10)
+            assert process.returncode == 0, output
+            assert not process_is_alive(child_pid)
+            assert "http://" not in output
+            assert "Local admin code" not in output
+            assert marker.parents[1].exists() is retain
+            assert marker.is_file() is retain
+            with ExitStack() as reservations:
+                start_command_module().reserve_ports(ports, reservations)
+        except BaseException:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait(timeout=5)
+            raise
 
 
 @pytest.fixture
