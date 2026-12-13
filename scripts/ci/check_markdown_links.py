@@ -7,13 +7,15 @@ Generated wiki pages under ``docs/llm_wiki/`` are left to the wiki tooling.
 Use ``--base`` and ``--head`` (refs or commits, diffed from their merge base) to check
 a committed branch locally. Without a base input, use the merge base of
 ``origin/main`` and the requested head. Diff mode reads the requested head's
-tree. Positional paths check local files relative to the caller. Unknown
-options, unresolvable refs and missing paths exit non-zero.
+tree. Positional paths check local files relative to the caller and resolve
+root-relative links from the checkout root when available. Unknown options,
+unresolvable refs and missing paths exit non-zero.
 """
 
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import os
 from pathlib import Path
 import posixpath
@@ -21,7 +23,7 @@ import re
 import subprocess
 import sys
 
-LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+LINK_PATTERN = re.compile(r'!?\[[^\]]*\]\((<[^<>\n]*>|[^)\s]+)(?:\s+"[^"]*")?\)')
 SKIPPED_PREFIXES = ("http://", "https://", "mailto:", "#", "tel:")
 WIKI_PREFIX = "docs/llm_wiki/"
 
@@ -34,47 +36,98 @@ def _git_paths(root: Path, *args: str) -> list[str]:
     return [os.fsdecode(name) for name in _git(root, *args).split(b"\0") if name]
 
 
+def _tree_modes(root: Path, head: str) -> dict[str, bytes]:
+    modes = {}
+    for entry in _git(root, "ls-tree", "-rtz", "--full-tree", head).split(b"\0"):
+        if entry:
+            metadata, name = entry.split(b"\t", 1)
+            modes[os.fsdecode(name)] = metadata.split(b" ", 1)[0]
+    return modes
+
+
+def _resolve_tree_path(root: Path, head: str, modes: dict[str, bytes], path: str) -> str | None:
+    pending = deque(path.split("/"))
+    resolved: list[str] = []
+    symlinks = 0
+    while pending:
+        part = pending.popleft()
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not resolved:
+                return None
+            resolved.pop()
+            continue
+        name = "/".join([*resolved, part])
+        mode = modes.get(name)
+        if mode == b"120000":
+            symlinks += 1
+            # Bound traversal through cycles as a filesystem lookup does.
+            if symlinks > 40:
+                return None
+            target = os.fsdecode(_git(root, "cat-file", "blob", f"{head}:{name}"))
+            if not target or target.startswith("/") or "\0" in target:
+                return None
+            pending.extendleft(reversed(target.split("/")))
+        elif mode is None or (pending and mode not in (b"040000", b"160000")):
+            return None
+        else:
+            resolved.append(part)
+    return "/".join(resolved) or "."
+
+
 def broken_links(root: Path, paths: list[str], head: str | None = None) -> list[str]:
     problems: list[str] = []
-    entries = None
-    if head is not None and paths:
-        entries = set(_git_paths(root, "ls-tree", "-rtz", "--full-tree", "--name-only", head))
-        entries.add(".")
+    modes = _tree_modes(root, head) if head is not None and paths else {}
+    link_root = None
     for relative in paths:
         source = root / relative
         try:
-            content = (source.read_text(encoding="utf-8") if head is None
-                       else _git(root, "cat-file", "blob", f"{head}:{relative}").decode("utf-8"))
+            if head is None:
+                content = source.read_text(encoding="utf-8")
+            else:
+                name = _resolve_tree_path(root, head, modes, relative)
+                if name is None:
+                    raise FileNotFoundError("Path does not resolve in the requested tree.")
+                content = _git(root, "cat-file", "blob", f"{head}:{name}").decode("utf-8")
         except (OSError, UnicodeError, subprocess.SubprocessError) as exc:
             location = f" at {head}" if head is not None else ""
             problems.append(f"{relative}: could not read Markdown{location}. Check that the file is available "
                             f"and UTF-8 encoded. {exc}")
             continue
         for target in LINK_PATTERN.findall(content):
+            if target.startswith("<") and target.endswith(">"):
+                target = target[1:-1]
             if target.startswith(SKIPPED_PREFIXES) or "://" in target:
                 continue
             path_part = target.split("#", 1)[0]
             if not path_part:
                 continue
-            if entries is None:
-                resolved = root / path_part.lstrip("/") if path_part.startswith("/") else source.parent / path_part
-                exists = resolved.exists()
+            if head is None:
+                if path_part.startswith("/"):
+                    if link_root is None:
+                        checkout = _git_revision(root, "rev-parse", "--show-toplevel", quiet=True)
+                        link_root = Path(checkout) if checkout else root
+                    exists = (link_root / path_part.lstrip("/")).exists()
+                else:
+                    exists = (source.parent / path_part).exists()
             else:
                 resolved = (path_part.lstrip("/") if path_part.startswith("/")
                             else posixpath.join(posixpath.dirname(relative), path_part))
-                exists = posixpath.normpath(resolved) in entries
+                exists = _resolve_tree_path(root, head, modes, resolved) is not None
             if not exists:
                 problems.append(f"{relative}: link target does not exist: {target}")
     return problems
 
 
-def _git_revision(root: Path, *args: str) -> str | None:
+def _git_revision(root: Path, *args: str, quiet: bool = False) -> str | None:
     try:
         return os.fsdecode(_git(root, *args).removesuffix(b"\n")) or None
     except subprocess.CalledProcessError:
         return None
     except (OSError, subprocess.SubprocessError) as exc:
-        print(f"Could not run git {args[0]}: {exc}", file=sys.stderr)
+        if not quiet:
+            print(f"Could not run git {args[0]}: {exc}", file=sys.stderr)
         return None
 
 

@@ -44,6 +44,18 @@ class BrokenLinks(unittest.TestCase):
             ["docs/guide.md: link target does not exist: runbooks/missing.md"],
         )
 
+    def test_explicit_absolute_path_works_outside_git(self):
+        doc = self.root / self._write("docs/local guide.md", "[security](/SECURITY.md) [deploy](runbooks/deploy.md)\n")
+        out, err = io.StringIO(), io.StringIO()
+        # A caller outside Git can still use its directory for root-relative links.
+        with mock.patch.object(links.Path, "cwd", return_value=self.root), \
+             mock.patch.object(links, "_git", side_effect=FileNotFoundError("git")), \
+             contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = links.main([str(doc)])
+        self.assertEqual(code, 0)
+        self.assertEqual(err.getvalue(), "")
+        self.assertIn("Checked links in 1 changed Markdown file(s); 0 broken", out.getvalue())
+
 
 class CommittedBranch(unittest.TestCase):
     """The link check diffs a committed branch against its base, from a real git repository."""
@@ -166,6 +178,17 @@ class CommittedBranch(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("local guide.md: link target does not exist: missing.md", err)
 
+    def test_explicit_and_diff_modes_anchor_links_at_checkout_root(self):
+        doc = "backend/local guide.md"
+        self._commit(doc, "[checkout](/README.md)\n", "Add guide")
+        os.chdir(self.repo / "backend")
+        for args in (["local guide.md"], [str(self.repo / doc)], ["--base", "main"]):
+            with self.subTest(args=args):
+                code, out, err = self._run(args)
+                self.assertEqual(code, 0, err)
+                self.assertEqual(err, "")
+                self.assertIn("Checked links in 1 changed Markdown file(s); 0 broken", out)
+
     def test_requested_head_content_is_used_after_the_guide_is_fixed(self):
         self._commit("docs/guide.md", "[gone](missing.md)\n", "Add broken guide")
         self._commit("docs/guide.md", "[readme](../README.md)\n", "Fix guide")
@@ -187,6 +210,49 @@ class CommittedBranch(unittest.TestCase):
             code, _, err = self._run([])
         self.assertEqual(code, 1)
         self.assertEqual(err, "docs/guide.md: link target does not exist: /upstream.md\n")
+
+    def test_requested_tree_resolves_file_and_directory_symlinks(self):
+        self._commit("assets/real dir/real file.txt", "target\n", "Add target")
+        aliases = self.repo / "aliases"
+        aliases.mkdir()
+        for name, target in (
+            ("file alias", "dir alias/real file.txt"),
+            ("dir alias", "../assets/real dir"),
+            ("missing file", "../assets/missing.txt"),
+            ("missing dir", "../assets/missing dir"),
+            ("loop", "loop"),
+        ):
+            (aliases / name).symlink_to(target)
+        self._git("add", "aliases")
+        self._commit("docs/guide with spaces.md", (
+            "[file](</aliases/file alias>) [dir](</aliases/dir alias/>) "
+            "[nested](<../aliases/dir alias/real file.txt>) "
+            "[missing file](</aliases/missing file>) [missing dir](</aliases/missing dir/>) "
+            "[missing child](</aliases/missing dir/item.txt>) "
+            "[loop](/aliases/loop)\n"
+        ), "Add links to aliases")
+        self._git("rm", "assets/real dir/real file.txt")
+        self._commit("assets/missing.txt", "later target\n", "Change targets")
+
+        code, out, err = self._run(["--base", "main", "--head", "HEAD^"])
+        self.assertEqual(code, 1)
+        self.assertEqual(err.splitlines(), [
+            "docs/guide with spaces.md: link target does not exist: /aliases/missing file",
+            "docs/guide with spaces.md: link target does not exist: /aliases/missing dir/",
+            "docs/guide with spaces.md: link target does not exist: /aliases/missing dir/item.txt",
+            "docs/guide with spaces.md: link target does not exist: /aliases/loop",
+        ])
+        self.assertIn("Checked links in 1 changed Markdown file(s); 4 broken", out)
+
+    def test_diff_reads_markdown_through_a_file_symlink(self):
+        self._commit("docs/original.md", "[gone](missing.md)\n", "Add guide")
+        (self.repo / "docs/alias.md").symlink_to("original.md")
+        self._git("add", "docs/alias.md")
+        self._git("commit", "-qm", "Link to guide")
+
+        code, _, err = self._run(["--base", "HEAD^"])
+        self.assertEqual(code, 1)
+        self.assertEqual(err, "docs/alias.md: link target does not exist: missing.md\n")
 
     def test_unreadable_selected_document_fails(self):
         self._commit("docs/guide.md", b"\xff", "Add invalid Markdown")

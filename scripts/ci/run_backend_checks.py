@@ -119,10 +119,13 @@ def run_pytest_session(args):
         passed, failed, skipped, errors = (len(stats.get(key, ())) for key in ("passed", "failed", "skipped", "error"))
         error_label = "error" if errors == 1 else "errors"
         print(f"pytest results: {passed} passed, {failed} failed, {skipped} skipped, {errors} {error_label}", flush=True)
-    elif report.collected is not None:
+    elif report.collected is not None or status == pytest.ExitCode.OK:
         print("pytest terminal counts are unavailable. Enable the terminal reporter for counts.", file=sys.stderr)
-    if status == pytest.ExitCode.OK and report.collected == 0:
-        return pytest.ExitCode.NO_TESTS_COLLECTED
+    if status == pytest.ExitCode.OK:
+        if report.collected == 0:
+            return pytest.ExitCode.NO_TESTS_COLLECTED
+        if report.terminal is None:
+            return 2
     return status
 
 

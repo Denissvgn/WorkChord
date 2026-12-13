@@ -167,6 +167,28 @@ class TestExecution(unittest.TestCase):
                     self.assertEqual(result.returncode, status, result.stdout + result.stderr)
                     self.assertIn(f"pytest results: {counts}", result.stdout)
 
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
+    def test_disabled_pytest_terminal_never_returns_success_without_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "pytest.ini").write_text("[pytest]\naddopts = -ra --strict-markers\n")
+            path = root / "test outcomes.py"
+            path.write_text("def test_pass():\n    pass\n\ndef test_fail():\n    assert False\n")
+            env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+            for options, status, message in (
+                ([], 4, "unrecognized arguments: -ra"),
+                (["-o", "addopts=", "-k", "pass"], 2, "pytest terminal counts are unavailable"),
+                (["-o", "addopts=", "-k", "fail"], 1, "pytest terminal counts are unavailable"),
+            ):
+                with self.subTest(options=options):
+                    result = subprocess.run(
+                        [sys.executable, checks.__file__, "--run-pytest-session", "-p", "no:terminal",
+                         *options, "--", path.name],
+                        cwd=root, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    self.assertIn(message, result.stderr)
+
     def test_empty_helper_discovery_fails(self):
         output = io.StringIO()
         with mock.patch.object(checks.unittest.defaultTestLoader, "discover", return_value=unittest.TestSuite()), \
