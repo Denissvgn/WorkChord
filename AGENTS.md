@@ -49,7 +49,7 @@ workaround; continue safely and mention the report at handoff.
 # --- End LLM Wiki Constraints ---
 
 # WorkChord repository
-- The wiki has one writer (`.llm-wiki/team.json`): feature branches never sync or commit generated `docs/llm_wiki/` files, and this replaces the per-change sync rule above. Refresh from `llm-wiki/refresh` as described under "Team policy" in `docs/local-development.md`.
+- The single-writer policy (`.llm-wiki/team.json`) replaces the per-change sync rule above. Feature branches leave generated `docs/llm_wiki/` files untouched. After each source merge to `main`, the merge coordinator hands off to the `llm-wiki/refresh` writer using the [wiki refresh checklist](docs/local-development.md#refresh-after-a-main-merge).
 - Backend tests, from `backend/` (the root `.venv` holds tooling only, so use a throwaway environment):
   `PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv ../.venv/bin/uv run --frozen --all-extras --all-groups python -m pytest <files>`.
   `greenlet` is a declared backend dependency (async SQLAlchemy needs it on every platform), so no manual install step is needed.

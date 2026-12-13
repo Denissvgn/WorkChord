@@ -23,6 +23,8 @@ The runner marks the WorkChord release shipped only after the stage named by `sh
 
 Write the plan once. The journal binds its digest, and every decision names that digest.
 
+For this repository, the release coordinator [confirms wiki freshness](../local-development.md#confirm-the-wiki-on-main) against the latest merged source before starting the cut on `main`. If the writer handoff is pending or the check fails, wait for the merge coordinator to complete the handoff and repeat the confirmation. Repeat the check if `main` advances before the cut.
+
 ```json
 {
   "schema_version": 1, "instance": "https://workchord.example.com", "project_id": 9, "release_id": 10,
