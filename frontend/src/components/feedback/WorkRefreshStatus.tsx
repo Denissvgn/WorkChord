@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { notifyManager, useQueryClient, type Query, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { WORKSPACE_QUERY_POLICIES } from '../../features/workQueryFreshness';
+import { Button } from '../common/Button';
 
-import { Button } from '../../components/common/Button';
 /** Live data older than this reads as possibly out of date. */
 const STALE_AFTER_MS = 5 * 60 * 1000;
 const RECHECK_MS = 30 * 1000;
@@ -41,11 +41,15 @@ export const WorkRefreshStatus = () => {
     const old = now - Math.min(...active.map(query => query.state.dataUpdatedAt)) > STALE_AFTER_MS;
     if (!failed && !old) return null;
     const refreshing = active.some(query => query.state.fetchStatus === 'fetching');
-    return <div className="flex shrink-0 items-center gap-2 px-4 py-1 text-xs text-content-secondary" role="status">
-        <span>{t(failed ? 'teamwork.staleWork' : 'teamwork.mayBeStale')}</span>
-        <Button type="button" className="font-medium text-action underline disabled:opacity-60" disabled={refreshing}
-            onClick={() => { void client.refetchQueries({ predicate: query => active.includes(query) }); }} variant="secondary">
-            {t('workFreshness.refresh')}
-        </Button>
-    </div>;
+    return (
+        <div className="flex shrink-0 items-center gap-2 px-3 py-0.5 text-xs">
+            <span role="status" className={failed ? 'text-feedback-danger-foreground' : 'text-content-secondary'}>
+                {t(failed ? 'teamwork.staleWork' : 'teamwork.mayBeStale')}
+            </span>
+            <Button className="shrink-0" size="sm" variant="secondary" disabled={refreshing}
+                onClick={() => { void client.refetchQueries({ predicate: query => active.includes(query) }); }}>
+                {t('workFreshness.refresh')}
+            </Button>
+        </div>
+    );
 };

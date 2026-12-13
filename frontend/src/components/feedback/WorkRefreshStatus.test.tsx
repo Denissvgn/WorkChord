@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState } from 'react';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { WorkRefreshStatus } from './WorkRefreshStatus';
@@ -63,5 +63,34 @@ it('keeps its full height inside the full-height app shell when work data may be
     const queryClient = createTestQueryClient();
     renderWithProviders(<><OldData /><WorkRefreshStatus /></>, { queryClient });
     act(() => { queryClient.setQueryData(['tasks', 'old-status'], 'old', { updatedAt: Date.now() - 10 * 60 * 1000 }); });
-    expect(await screen.findByRole('status')).toHaveClass('shrink-0');
+    expect((await screen.findByRole('status')).parentElement).toHaveClass('shrink-0');
+});
+
+it('distinguishes stale data from a failed refresh and retries with a standard keyboard control', async () => {
+    const key = ['tasks', 'refresh-result'];
+    const load = vi.fn().mockRejectedValueOnce(new Error('Unavailable')).mockResolvedValueOnce('fresh');
+    const RetainedData = () => {
+        const { data } = useQuery({ queryKey: key, queryFn: load, staleTime: Infinity });
+        return <p>{data}</p>;
+    };
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(key, 'retained', { updatedAt: Date.now() - 10 * 60 * 1000 });
+    const { user } = renderWithProviders(<><RetainedData /><WorkRefreshStatus /></>, { queryClient });
+
+    const status = await screen.findByRole('status');
+    expect(status).toHaveTextContent('Data may be stale.');
+    const refresh = screen.getByRole('button', { name: 'Refresh' });
+    expect(refresh).toHaveClass('btn-secondary', 'sm');
+    expect(refresh).not.toHaveClass('underline');
+    await user.tab();
+    expect(refresh).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(status).toHaveTextContent('Refresh failed.'));
+    expect(screen.getByText('retained')).toBeInTheDocument();
+    expect(refresh).toBeEnabled();
+
+    await user.click(refresh);
+    expect(await screen.findByText('fresh')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+    expect(load).toHaveBeenCalledTimes(2);
 });

@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compile, optimize } from '@tailwindcss/node';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { expectPageChrome } from '../test/pageChrome';
+import { changeAppLanguage } from '../i18n/i18n';
 import type { SavedView } from '../types/savedView';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
@@ -100,6 +101,15 @@ const LocationProbe = () => <output data-testid="location-search">{useLocation()
 const taskTitles = () => screen.queryAllByRole('button', { name: /^(Write launch notes|Fix login bug|Ship release build)$/ })
     .map(button => button.textContent);
 
+const setPhoneWidth = () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+        media,
+        matches: media === '(max-width: 639px)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+    }));
+};
+
 describe('Tasks header and toolbar', () => {
     beforeEach(() => {
         workScopeMock.iteration = 1;
@@ -110,6 +120,8 @@ describe('Tasks header and toolbar', () => {
         savedViewServiceMock.update.mockReset();
         savedViewServiceMock.delete.mockReset();
     });
+
+    afterEach(() => vi.unstubAllGlobals());
 
     it('passes the page chrome check with one header, one toolbar and quick add as the first list row', async () => {
         const { container } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
@@ -180,6 +192,115 @@ describe('Tasks header and toolbar', () => {
         expect(moreFilters).toBeInTheDocument();
         expect(controls + end + 2 * 12 + searchMin).toBeLessThanOrEqual(toolbarWidth);
         expect(controls + end + 2 * 12 + searchMin).toBeLessThanOrEqual(1440 - 220 - 32);
+    });
+
+    it('starts with the phone toolbar collapsed and keeps search and view options reachable by keyboard', async () => {
+        setPhoneWidth();
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        expect(await screen.findByRole('button', { name: 'Write launch notes' })).toBeVisible();
+        const toolbar = within(screen.getByTestId('page-toolbar'));
+        const searchToggle = toolbar.getByRole('button', { name: 'Search this list' });
+        const filterToggle = toolbar.getByRole('button', { name: 'Filters' });
+        expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+        expect(toolbar.queryByRole('combobox')).not.toBeInTheDocument();
+        expect(toolbar.queryByRole('searchbox')).not.toBeInTheDocument();
+
+        searchToggle.focus();
+        await user.keyboard('{Enter}');
+        const search = toolbar.getByRole('searchbox', { name: 'Search this list' });
+        expect(search).toHaveFocus();
+        await user.keyboard('login{Escape}');
+        expect(searchToggle).toHaveFocus();
+        expect(searchToggle).toHaveAccessibleName('Search this list (active)');
+        expect(searchToggle).toHaveAttribute('aria-expanded', 'false');
+        expect(taskTitles()).toEqual(['Fix login bug']);
+
+        await user.tab();
+        expect(filterToggle).toHaveFocus();
+        await user.tab();
+        expect(toolbar.getByRole('button', { name: 'List' })).toHaveFocus();
+        await user.tab();
+        expect(toolbar.getByRole('button', { name: 'View options' })).toHaveFocus();
+        await user.keyboard('{Enter}');
+        expect(toolbar.getByRole('dialog', { name: 'View options' })).toBeVisible();
+        await user.keyboard('{Escape}');
+
+        const header = within(screen.getByTestId('page-header'));
+        expect(header.getByRole('button', { name: 'New task' })).toBeEnabled();
+        const moreActions = header.getByRole('button', { name: 'More actions' });
+        moreActions.focus();
+        await user.keyboard('{Enter}');
+        expect(header.getByRole('menuitem', { name: 'Import' })).toHaveFocus();
+        await user.keyboard('{Escape}');
+        expect(moreActions).toHaveFocus();
+    });
+
+    it('opens the phone filters command, restores focus on Escape and keeps the filters across layout and reload', async () => {
+        setPhoneWidth();
+        const first = renderWithProviders(<><TasksPage /><LocationProbe /></>, { initialEntries: ['/tasks?view=12&panel=filters'] });
+        const toolbar = within(await screen.findByTestId('page-toolbar'));
+        const assignee = await toolbar.findByRole('combobox', { name: 'Assignee' });
+        await waitFor(() => expect(assignee).toHaveFocus());
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        const filterToggle = toolbar.getByRole('button', { name: 'Filters (2 active)' });
+        expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toolbar.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Planned');
+        expect(toolbar.queryByRole('button', { name: /More filters/ })).not.toBeInTheDocument();
+        expect(screen.getByTestId('location-search')).not.toHaveTextContent('panel=filters');
+
+        await first.user.keyboard('{Escape}');
+        expect(filterToggle).toHaveFocus();
+        expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+        expect(toolbar.queryByRole('combobox')).not.toBeInTheDocument();
+        expect(taskTitles()).toEqual(['Ship release build']);
+
+        await first.user.tab();
+        expect(toolbar.getByRole('button', { name: 'List' })).toHaveFocus();
+        await first.user.keyboard('{ArrowRight}');
+        expect(toolbar.getByRole('button', { name: 'Board' })).toHaveAttribute('aria-pressed', 'true');
+        expect(filterToggle).toHaveAccessibleName('Filters (2 active)');
+        await first.user.keyboard('{ArrowLeft}');
+        expect(toolbar.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true');
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+
+        const link = `/tasks${screen.getByTestId('location-search').textContent}`;
+        first.unmount();
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: [link] });
+        expect(await screen.findByRole('heading', { name: 'Ana planned' })).toBeVisible();
+        const reloadedToggle = screen.getByRole('button', { name: 'Filters (2 active)' });
+        expect(reloadedToggle).toHaveAttribute('aria-expanded', 'false');
+        await user.click(reloadedToggle);
+        const reopenedToolbar = within(screen.getByTestId('page-toolbar'));
+        expect(reopenedToolbar.getByRole('combobox', { name: 'Assignee' })).toHaveValue('7');
+        expect(reopenedToolbar.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Planned');
+        await user.selectOptions(reopenedToolbar.getByRole('combobox', { name: 'Status' }), '');
+        expect(reloadedToggle).toHaveAccessibleName('Filters (1 active)');
+        await waitFor(() => expect(taskTitles()).toEqual(['Fix login bug', 'Ship release build']));
+        await user.click(reloadedToggle);
+        expect(reloadedToggle).toHaveFocus();
+        expect(reopenedToolbar.queryByRole('combobox')).not.toBeInTheDocument();
+    });
+
+    it('keeps the Russian phone controls usable in dark theme with read-only access', async () => {
+        setPhoneWidth();
+        await changeAppLanguage('ru');
+        const { user } = renderWithProviders(<div className="wc" data-theme="dark"><TasksPage /></div>, {
+            initialEntries: ['/tasks'],
+            identity: memberIdentity({ access: 'observe' }),
+        });
+        expect(await screen.findByRole('button', { name: 'Write launch notes' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Новая задача' })).toBeDisabled();
+        const filters = screen.getByRole('button', { name: 'Фильтры' });
+        filters.focus();
+        await user.keyboard('{Enter}');
+        await user.tab();
+        expect(within(screen.getByTestId('page-toolbar')).getByRole('combobox', { name: 'Исполнитель' })).toHaveFocus();
+        await user.keyboard('{Escape}');
+        expect(filters).toHaveFocus();
+        await user.click(screen.getByRole('button', { name: 'Все задачи' }));
+        await user.click(await screen.findByRole('menuitemradio', { name: /Ana planned/ }));
+        expect(screen.getByRole('button', { name: 'Фильтры (активных: 2)' })).toHaveAttribute('aria-expanded', 'false');
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
     });
 
     it('shows a saved view as chips; removing one marks the view as changed and offers Save changes', async () => {

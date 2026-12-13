@@ -69,12 +69,14 @@ const FilterSelect = ({ filter, onChange, id }: { filter: FilterBarFilter; onCha
  * with `type: 'date'` is a date field; a `chipOnly` condition has no control
  * and shows only as its chip. Place it in the `filters` slot of PageToolbar.
  */
-export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTER_LIMIT, className }: {
+export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTER_LIMIT, showAll = false, className }: {
     filters: FilterBarFilter[];
     onChange: (id: string, value: string) => void;
     onClear: () => void;
     /** How many filters stay in the row, at most five; a toolbar short of room shows fewer. */
     quickLimit?: number;
+    /** Show every filter inline inside a panel that already has its own disclosure. */
+    showAll?: boolean;
     className?: string;
 }) => {
     const { t } = useTranslation();
@@ -83,7 +85,7 @@ export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTE
     const panelId = useId();
 
     const controls = filters.filter(filter => !filter.chipOnly);
-    const quickCount = Math.min(Math.max(quickLimit, 0), QUICK_FILTER_LIMIT);
+    const quickCount = showAll ? controls.length : Math.min(Math.max(quickLimit, 0), QUICK_FILTER_LIMIT);
     const quickFilters = controls.slice(0, quickCount);
     const moreFilters = controls.slice(quickCount);
     const activeFilters = filters.filter(filter => filter.value !== '');
@@ -91,7 +93,7 @@ export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTE
     const activeMoreCount = activeFilters.length - quickFilters.filter(filter => filter.value !== '').length;
 
     useEffect(() => {
-        if (!moreOpen) return;
+        if (!moreOpen || showAll) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
@@ -101,17 +103,27 @@ export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTE
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [moreOpen]);
+    }, [moreOpen, showAll]);
 
     const chipText = (filter: FilterBarFilter): ReactNode => {
         const option = filter.options.find(candidate => candidate.value === filter.value);
         return `${filter.label}: ${option?.label ?? filter.value}`;
     };
 
+    const labelledFilter = (filter: FilterBarFilter) => {
+        const id = `${panelId}-${filter.id}`;
+        return (
+            <label key={filter.id} htmlFor={id} className="field">
+                <span className="field-lbl">{filter.label}</span>
+                <FilterSelect id={id} filter={filter} onChange={value => onChange(filter.id, value)} />
+            </label>
+        );
+    };
+
     return (
         <div className={clsx('wc-filter-bar', className)} data-testid="filter-bar">
             <div className="wc-filter-controls">
-                {quickFilters.map(filter => (
+                {showAll ? quickFilters.map(labelledFilter) : quickFilters.map(filter => (
                     <FilterSelect key={filter.id} filter={filter} onChange={value => onChange(filter.id, value)} />
                 ))}
                 {moreFilters.length > 0 && (
@@ -134,12 +146,7 @@ export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTE
                             <>
                                 <div className="wc-filter-more-backdrop" onClick={() => setMoreOpen(false)} aria-hidden />
                                 <div id={panelId} role="dialog" aria-label={t('filterBar.more')} className="wc-filter-more-panel">
-                                    {moreFilters.map(filter => (
-                                        <label key={filter.id} className="field">
-                                            <span className="field-lbl">{filter.label}</span>
-                                            <FilterSelect filter={filter} onChange={value => onChange(filter.id, value)} />
-                                        </label>
-                                    ))}
+                                    {moreFilters.map(labelledFilter)}
                                 </div>
                             </>
                         )}

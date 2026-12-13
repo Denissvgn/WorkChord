@@ -38,6 +38,7 @@ interface TaskFiltersBarProps {
     onFiltersChange: (filters: TaskFilters) => void;
     agentFilter?: { value: string; options: string[]; onChange: (value: string) => void };
     hideProject?: boolean;
+    showAll?: boolean;
     onClear?: () => void;
 }
 
@@ -57,7 +58,7 @@ const numberFilter = (value: string) => (value === '' ? null : Number(value));
  * The task filters in the shared FilterBar: five quick filters in the row, every other condition under
  * More filters, and one removable chip for every active condition, including each label.
  */
-export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFilter, hideProject, onClear }: TaskFiltersBarProps) => {
+export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFilter, hideProject, showAll, onClear }: TaskFiltersBarProps) => {
     const { t } = useTranslation();
 
     const teamQuery = useQuery({
@@ -299,7 +300,7 @@ export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFil
 
     return (
         <>
-            <FilterBar filters={visibleFilters} quickLimit={QUICK_FILTERS} onChange={changeFilter} onClear={onClear ?? (() => onFiltersChange(defaultFilters))} />
+            <FilterBar filters={visibleFilters} quickLimit={QUICK_FILTERS} showAll={showAll} onChange={changeFilter} onClear={onClear ?? (() => onFiltersChange(defaultFilters))} />
             {optionError && (
                 <QueryErrorState
                     className="mt-2"
