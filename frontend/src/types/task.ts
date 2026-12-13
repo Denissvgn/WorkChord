@@ -218,6 +218,12 @@ export interface Task {
     claimed_by?: TaskClaimedBy | null;
     /** An agent holds live execution work on this task. */
     agent_working?: boolean | null;
+    retained_work?: {
+        run_id: number;
+        kind: 'local_commit' | 'draft' | 'unclassified';
+        evidence_revision?: string | null;
+        remaining_hours?: number | null;
+    } | null;
     claim_expires_at?: string | null;
     updated_at?: string | null;
     children: Task[];

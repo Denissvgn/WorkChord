@@ -39,6 +39,7 @@ SERVER_FEATURES = (
     # (MCP agent_release_recovery, agent_drain_actor); cancelling a queued assignment needs only
     # team membership; disabling an actor that holds work is refused unless drain_held_work is set.
     "agent-work-release-v1",
+    "retained-work-estimates-v1",
     # POST /api/agent/me/reviews/{assignment_id}/harness-sessions and MCP
     # agent_declare_review_harness_session; assignment reads return harness and
     # harness_sessions.

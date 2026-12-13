@@ -218,6 +218,7 @@ def test_built_archives_carry_one_identical_reference_for_every_role(staged, tmp
                 assert f"`{operation['id']}`" in text and operation["rest"]["path"] in text
                 granted = {*meta["required_scopes"], *meta["optional_scopes"]}
                 assert not operation["scope_any"] or granted.intersection(operation["scope_any"])
+                assert set(operation.get("scope_all", [])) <= granted
     for built in Path(tmp_path / "adapters").rglob("runner-lifecycle.md"):
         assert built.read_bytes() == rendered
 
@@ -292,3 +293,10 @@ def test_contract_rejects_bad_advertisements_and_methods(tmp_path: Path) -> None
         path.write_text(json.dumps(contract), encoding="utf-8")
         with pytest.raises(builder.SkillPackError, match=message):
             builder.load_runner_lifecycle(tmp_path)
+
+
+@pytest.mark.parametrize("missing", ["planning:write", "recovery:write"])
+def test_estimate_needs_both_write_scopes(missing):
+    caps = _capabilities("pm", SUPPORTED, scopes=[scope for scope in PM_SCOPES if scope != missing])
+    result = example.plan("pm", caps, list(SERVER_FEATURES), builder.load_runner_lifecycle(REPOSITORY_ROOT))
+    assert _states(result)["recovery-estimate"] == "stop"

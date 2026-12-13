@@ -225,6 +225,15 @@ class PrerequisiteAcceptanceFlag(BaseModel):
     current_approval_id: Optional[int] = None
 
 
+class RetainedWork(BaseModel):
+    """A released attempt with output awaiting a new, authorized delivery."""
+
+    run_id: int
+    kind: Literal["unclassified", "draft", "local_commit"] = "unclassified"
+    evidence_revision: str | None = None
+    remaining_hours: float | None = None
+
+
 class TaskResponse(TaskMetricSignals):
     """Schema for task response."""
     iteration_revision: Optional[int] = None
@@ -253,6 +262,7 @@ class TaskResponse(TaskMetricSignals):
     ownership_provenance: str = "unassigned"
     # True when an agent holds a live execution assignment; None when not loaded.
     agent_working: Optional[bool] = None
+    retained_work: RetainedWork | None = None
     blocked_reason: Optional[str] = None
     canceled_at: Optional[datetime] = None
     canceled_reason: Optional[str] = None

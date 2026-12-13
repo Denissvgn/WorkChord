@@ -293,7 +293,10 @@ A date is calculated only for a task that has an assignee in the iteration. Date
 on an unassigned task are leftovers or imports: people see them on Gantt as
 dashed "no assignee" bars, and the next calculation clears them. Read
 `plan-readiness` first and require the `team` and `blockers` checkpoints to be
-`done` before you preview.
+`done` before you preview. For weekly drift, an operator can preview the
+schedule while the warning remains. A scoped decision on Plan allows only
+the exact supervised task named in the current quota review. It does not
+authorize changing the schedule.
 
 1. Read the iteration, calendar, tasks, dependency graph, constraints, capacity, workload, vacations, and current Gantt before scheduling.
 2. Capture the affected task versions, dates, owners, effort, and current overload warnings.

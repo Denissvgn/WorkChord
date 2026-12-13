@@ -133,6 +133,14 @@
       "version": "1.26.1"
     },
     {
+      "catalog_sha256": "a3aa02377b060c9642daa203a0f1cf93496de38a09b31a280823b339254edf1a",
+      "version": "1.26.10"
+    },
+    {
+      "catalog_sha256": "01030e32722041e9fbcd522f53c1312ce567bce0c800f9930bf319ab1ec7d0cc",
+      "version": "1.26.11"
+    },
+    {
       "catalog_sha256": "9379b6231ed86c15740b06e22355c41834ff5ad0d3d7e6f8a7dd1d9b9dda96d9",
       "version": "1.26.2"
     },
@@ -159,6 +167,10 @@
     {
       "catalog_sha256": "7cd86bc66ccda2f0177f2c838ba1452eaee55c5ae059bf0288846d4d39419d26",
       "version": "1.26.8"
+    },
+    {
+      "catalog_sha256": "5800699f4dc8b1a1af38b19baebf319f290ab96297dd65cf7e38d9d2a665cb90",
+      "version": "1.26.9"
     },
     {
       "catalog_sha256": "ee8e1dcd76b7c75c7f503ddc4b10c5c1c6729ddfc26cb03cf154f9afbf36524f",
@@ -351,6 +363,16 @@
       "version": "1.24.1"
     },
     {
+      "catalog_entry_sha256": "c68b7ada570776a72c590282bc71ebad58d3a5499532997f3bc9c568cd413a68",
+      "name": "workchord-pm",
+      "version": "1.24.10"
+    },
+    {
+      "catalog_entry_sha256": "07361dc16658a9e87298283d09103ee3e2ed92d3ad19bbdab44c4124a4c24ecb",
+      "name": "workchord-pm",
+      "version": "1.24.11"
+    },
+    {
       "catalog_entry_sha256": "c1fa86b46b505fa3f5703c7735765b8c1eeab98403a8f0f9ebe7617a48bf2c4f",
       "name": "workchord-pm",
       "version": "1.24.2"
@@ -384,6 +406,11 @@
       "catalog_entry_sha256": "55bbcf07064568e45552bf9be0654814e35a0fb913ed4d9cb47c58cd2b8efbe6",
       "name": "workchord-pm",
       "version": "1.24.8"
+    },
+    {
+      "catalog_entry_sha256": "3ff6417c60bab651be143b8d7dbd5731d6d1de07b9851addd54f360557bc582b",
+      "name": "workchord-pm",
+      "version": "1.24.9"
     },
     {
       "catalog_entry_sha256": "557c1f2f026da7d305dde4eb9e366ff3b4d584d6a86fc6c8567f65d324ec64c0",
@@ -469,6 +496,21 @@
       "catalog_entry_sha256": "0e50562e98987f2cdcfb95f7180ea93fc0e1ed1c9685d3fc4da08fae2f9ea93a",
       "name": "workchord-reviewer",
       "version": "1.11.6"
+    },
+    {
+      "catalog_entry_sha256": "7b25efa4bf140fec32050598e7b4d7ce123ff4be6481cc6e3adc9d76f113ca92",
+      "name": "workchord-reviewer",
+      "version": "1.11.7"
+    },
+    {
+      "catalog_entry_sha256": "e645b28707820d65ba6c42bc5fbd216707795e158d2311ac37f0b97612ac3ec9",
+      "name": "workchord-reviewer",
+      "version": "1.11.8"
+    },
+    {
+      "catalog_entry_sha256": "47504646c26b2f437a9fbdad1e62c06c09c64189e6791d8aa9c4e153f72c1241",
+      "name": "workchord-reviewer",
+      "version": "1.11.9"
     },
     {
       "catalog_entry_sha256": "5e57a556a4b3672e1ed76a8e7d843fdcbfb88e4229228a705e4cd749809418e8",
@@ -694,6 +736,21 @@
       "catalog_entry_sha256": "2907ee2c40c7c38c3bb51a2f6b8cecf4e2d0757059a641cfb5386d0399b0cd02",
       "name": "workchord-worker",
       "version": "1.23.6"
+    },
+    {
+      "catalog_entry_sha256": "50900865769ec2ef6eea9907756d2d72c5bb217363bddc61589cd0cdf717ffca",
+      "name": "workchord-worker",
+      "version": "1.23.7"
+    },
+    {
+      "catalog_entry_sha256": "b61ba9806f1a8486cb897d805d0b0041e982dee74d9ea4e4c06ce55647e73f8b",
+      "name": "workchord-worker",
+      "version": "1.23.8"
+    },
+    {
+      "catalog_entry_sha256": "ed8a3f2048b6a5b5195d7f51058fff83342b42f0a5b8e08fd455361cabc4caa9",
+      "name": "workchord-worker",
+      "version": "1.23.9"
     },
     {
       "catalog_entry_sha256": "864ba1a6b9851a62aeaf517535ff2d9c23b737b003503f2f621c8a42726a357e",

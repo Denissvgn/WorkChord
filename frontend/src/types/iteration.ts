@@ -111,7 +111,17 @@ export interface ReleasedHoursRow {
     hours: number | null;
 }
 
+export interface QuotaReview {
+    digest: string;
+    at_risk_task_ids: number[];
+    observed_at: string;
+    expires_at: string;
+    allowed_task_id: number | null;
+    allowed_task_version: number | null;
+}
+
 export interface IterationPlanningReadinessSummary {
+    quota_review?: QuotaReview | null;
     closure?: IterationClosure;
     iteration_id: number;
     calendar_name?: string | null;

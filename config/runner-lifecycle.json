@@ -123,6 +123,13 @@
       "fallback": "Leave the task as it is and report the missing feature to the operator."
     },
     {
+      "id": "recovery-estimate", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/recovery/{task_id}/estimate"}, "mcp": "agent_estimate_retained_work",
+      "scope_any": ["recovery:write"], "scope_all": ["planning:write"], "advertised_by": "server_features",
+      "requires": ["retained-work-estimates-v1"], "when_missing": "fallback",
+      "fallback": "Keep the original estimate. Report the retained work and remaining effort for human review."
+    },
+    {
       "id": "recovery-release", "roles": ["pm"],
       "rest": {"method": "POST", "path": "/api/agent/recovery/{task_id}/release"}, "mcp": "agent_release_recovery",
       "scope_any": ["recovery:write"], "advertised_by": "server_features",
