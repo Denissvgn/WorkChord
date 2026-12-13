@@ -598,7 +598,8 @@ def assert_demo_cleanup(demo, *, backend_only=False, retain=False):
     assert set(demo.children) == ({"backend"} if backend_only else {"backend", "frontend"})
     for child in demo.children.values():
         child.terminate.assert_called_once_with()
-        child.wait.assert_called_once_with(timeout=10)
+        child.wait.assert_called_once()
+        assert 0 <= child.wait.call_args.kwargs["timeout"] <= demo.module.CHILD_EXIT_TIMEOUT
     assert all(listener.fileno() == -1 for listener in demo.listeners.values())
     assert demo.data_dir.exists() is retain
     if retain:
@@ -762,7 +763,7 @@ def test_a_failed_announcement_flush_cleans_the_demo(fake_demo_launch, monkeypat
             assert_replacement_cannot_bind(port)
         assert all(listener.fileno() >= 0 for listener in demo.listeners.values())
 
-    def issue_code(*args):
+    def issue_code(*args, **kwargs):
         verify_reservations()
         return demo.issue_code.return_value
 
@@ -799,7 +800,8 @@ def process_is_alive(pid: int) -> bool:
 @pytest.mark.allow_network
 @pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
 @pytest.mark.parametrize("retain", [False, True])
-def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, retain):
+@pytest.mark.parametrize("blocked_stage", ["seed", "issuer"])
+def test_sigterm_cancels_startup_and_reaps_its_children(tmp_path, demo_http_servers, retain, blocked_stage):
     import signal
     import subprocess
     import sys
@@ -813,14 +815,47 @@ def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, r
     cli.mkdir(parents=True)
     (cli.parent / "__init__.py").touch()
     (cli / "upgrade.py").touch()
-    (cli / "demo_workspace.py").write_text(
-        "import os, signal\n"
+    seed = cli / "demo_workspace.py"
+    seed.touch()
+    blocked_child = seed if blocked_stage == "seed" else cli / "local_admin_code.py"
+    # Fill both pipes before signaling that the issuer has blocked.
+    issuer_output = (
+        "print('issuer stdout marker' * 32768, flush=True)\n"
+        "print('issuer stderr marker' * 32768, file=sys.stderr, flush=True)\n"
+        if blocked_stage == "issuer" else ""
+    )
+    blocked_child.write_text(
+        "import os, signal, sys\n"
         "from pathlib import Path\n"
         "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
+        f"{issuer_output}"
         "Path(f'blocked-{os.getpid()}').touch()\n"
         "while True:\n"
         "    signal.pause()\n",
     )
+    (tmp_path / "fake_service.py").write_text(
+        "import socket, sys\n"
+        "from http.server import BaseHTTPRequestHandler, HTTPServer\n"
+        "class Handler(BaseHTTPRequestHandler):\n"
+        "    protocol_version = 'HTTP/1.1'\n"
+        "    def do_GET(self):\n"
+        "        self.send_response(200)\n"
+        "        self.send_header('X-WorkChord-Demo-Launch', sys.argv[2])\n"
+        "        self.send_header('Content-Length', '0')\n"
+        "        self.end_headers()\n"
+        "    def log_message(self, *_):\n"
+        "        pass\n"
+        "with HTTPServer(('127.0.0.1', 0), Handler, bind_and_activate=False) as server:\n"
+        "    server.socket.close()\n"
+        "    server.socket = socket.socket(fileno=int(sys.argv[1]))\n"
+        "    server.server_activate()\n"
+        "    server.serve_forever()\n",
+    )
+    module = start_command_module()
+    other_launch = "other-demo"
+    other_server = demo_http_servers(lambda: {module.LAUNCH_HEADER: other_launch})
+    assert module.probe_ready("backend", other_server.socket, "/health/ready", other_launch)
+
     data_parent = tmp_path / "data"
     data_parent.mkdir()
     backend_port, frontend_port = free_port(), free_port()
@@ -831,7 +866,7 @@ def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, r
     if retain:
         args.extend(["--data-dir", str(data_parent / "retained")])
 
-    # Use the real launcher and setup subprocesses with an inert build, migration and seed.
+    # Use the real launcher with inert setup and disposable services on the inherited sockets.
     launcher = (
         "import sys\n"
         "from pathlib import Path\n"
@@ -840,6 +875,17 @@ def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, r
         "demo.ROOT = Path(sys.argv.pop(1))\n"
         "demo.BACKEND = demo.ROOT / 'backend'\n"
         "demo.reexec_in_backend_environment = lambda _: None\n"
+        "real_popen = demo.subprocess.Popen\n"
+        "def popen(command, **kwargs):\n"
+        "    if 'pass_fds' not in kwargs:\n"
+        "        return real_popen(command, **kwargs)\n"
+        "    launch_id = command[5] if command[0] == 'node' else command[4]\n"
+        "    fd, = kwargs['pass_fds']\n"
+        "    child = real_popen([sys.executable, str(demo.ROOT / 'fake_service.py'), str(fd), launch_id], **kwargs)\n"
+        "    run_dir = Path(kwargs['env']['AGENT_TEAM_CREDENTIAL_SINK_DIR']).parent / 'run'\n"
+        "    (run_dir / f'service-{child.pid}').touch()\n"
+        "    return child\n"
+        "demo.subprocess.Popen = popen\n"
         "raise SystemExit(demo.main())\n"
     )
     with subprocess.Popen(
@@ -850,24 +896,30 @@ def test_sigterm_reaps_a_blocked_setup_child_and_releases_both_ports(tmp_path, r
         try:
             deadline = time.monotonic() + 10
             while not (markers := list(data_parent.glob("*/run/blocked-*"))):
-                assert process.poll() is None, "the launcher exited before the seed blocked"
-                assert time.monotonic() < deadline, "the seed did not signal that it was blocked"
+                assert process.poll() is None, f"the launcher exited before the {blocked_stage} blocked"
+                assert time.monotonic() < deadline, f"the {blocked_stage} did not signal that it was blocked"
                 time.sleep(0.05)
             marker, = markers
-            child_pid = int(marker.name.removeprefix("blocked-"))
+            blocked_pid = int(marker.name.removeprefix("blocked-"))
+            service_pids = [int(path.name.removeprefix("service-")) for path in marker.parent.glob("service-*")]
+            assert len(service_pids) == (2 if blocked_stage == "issuer" else 0)
+            assert all(process_is_alive(pid) for pid in [blocked_pid, *service_pids])
             for port in ports.values():
                 assert_replacement_cannot_bind(port)
 
             process.send_signal(signal.SIGTERM)
             output, _ = process.communicate(timeout=10)
-            assert process.returncode == 0, output
-            assert not process_is_alive(child_pid)
+            assert process.returncode == 0
+            assert not any(process_is_alive(pid) for pid in [blocked_pid, *service_pids])
             assert "http://" not in output
             assert "Local admin code" not in output
+            assert "issuer stdout marker" not in output
+            assert "issuer stderr marker" not in output
             assert marker.parents[1].exists() is retain
             assert marker.is_file() is retain
             with ExitStack() as reservations:
-                start_command_module().reserve_ports(ports, reservations)
+                module.reserve_ports(ports, reservations)
+            assert module.probe_ready("backend", other_server.socket, "/health/ready", other_launch)
         except BaseException:
             try:
                 os.killpg(process.pid, signal.SIGKILL)

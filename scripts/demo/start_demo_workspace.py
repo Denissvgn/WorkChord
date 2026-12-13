@@ -17,13 +17,14 @@ demo stops on its own, the data is kept and its path is printed.
 """
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from datetime import datetime
 import errno
 import http.client
 import importlib.util
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import signal
@@ -32,7 +33,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import Optional
+from typing import Iterator, Optional
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -119,28 +120,37 @@ LOCAL_ADMIN_CODE_SETTINGS = (
 ADMIN_CODE_PLACE = "Settings, then Access: enter it under Admin access in the Admin code field and choose Confirm"
 
 
-def local_admin_code_command(environment: dict) -> list[str]:
-    """The command that issues a local admin code for this demo database, with nothing inherited from the caller's shell."""
-    return ["env", "-i", *(f"{key}={environment[key]}" for key in LOCAL_ADMIN_CODE_SETTINGS),
-            sys.executable, "-m", "app.cli.local_admin_code"]
+def local_admin_code_environment(environment: dict) -> dict:
+    return {key: environment[key] for key in LOCAL_ADMIN_CODE_SETTINGS}
+
+
+def local_admin_code_command() -> list[str]:
+    return [sys.executable, "-m", "app.cli.local_admin_code"]
 
 
 def local_admin_code_shell_command(environment: dict, cwd: Path) -> str:
-    """The same command as one line to copy into a terminal."""
-    return f"cd {shlex.quote(str(cwd))} && {shlex.join(local_admin_code_command(environment))}"
+    """The command to copy into a terminal, with an isolated environment."""
+    settings = [f"{key}={value}" for key, value in local_admin_code_environment(environment).items()]
+    command = ["env", "-i", *settings, *local_admin_code_command()]
+    return f"cd {shlex.quote(str(cwd))} && {shlex.join(command)}"
 
 
-def issue_local_admin_code(environment: dict, cwd: Path) -> tuple[str, datetime]:
+def issue_local_admin_code(environment: dict, cwd: Path, *, stop: Optional["StopRequest"] = None) -> tuple[str, datetime]:
     """Issue a code with the server's own command and return it with its expiry."""
-    result = subprocess.run(local_admin_code_command(environment), cwd=cwd, capture_output=True, text=True)
+    result = run_startup_command(
+        local_admin_code_command(), local_admin_code_environment(environment), cwd, stop or StopRequest(),
+        capture_output=True,
+    )
     if result.returncode != 0:
-        raise SystemExit(f"Could not issue a local admin code:\n{result.stderr.strip()}")
+        raise SystemExit(f"Could not issue a local admin code (exit status {result.returncode}).")
     code = result.stdout.strip()
+    if not re.fullmatch(r"[A-Z2-9]{8}", code):
+        raise SystemExit("The local admin code command did not return a valid code.")
     # The command reports the expiry as "Valid once until <ISO time> ...".
     try:
         expires = datetime.fromisoformat(result.stderr.split("until ", 1)[1].split()[0])
     except (IndexError, ValueError):
-        raise SystemExit(f"The local admin code command did not report an expiry:\n{result.stderr.strip()}") from None
+        raise SystemExit("The local admin code command did not report an expiry.") from None
     return code, expires
 
 
@@ -206,16 +216,21 @@ def serve_backend(fd: int, launch_id: str) -> None:
 # How long a dead child waits for a stop request that may still be on its way: Ctrl-C reaches the whole process
 # group, so the children can be seen dead a moment before the launcher's own signal handler has run.
 STOP_GRACE_SECONDS = 2.0
+CHILD_EXIT_TIMEOUT = 2.0
 
 
 class StopRequest:
-    """A stop request a signal handler can make: it only assigns a flag, which is safe at any point of the main thread."""
+    """Defer signals during resource bookkeeping and interrupt blocking startup waits."""
 
     def __init__(self) -> None:
         self.requested = False
+        self.interruptible = False
 
     def set(self) -> None:
-        self.requested = True
+        if not self.requested:
+            self.requested = True
+            if self.interruptible:
+                raise KeyboardInterrupt
 
     def is_set(self) -> bool:
         return self.requested
@@ -224,32 +239,67 @@ class StopRequest:
         if self.requested:
             raise KeyboardInterrupt
 
+    @contextmanager
+    def interruptible_wait(self) -> Iterator[None]:
+        try:
+            self.interruptible = True
+            self.check_startup()
+            yield
+        finally:
+            self.interruptible = False
+
     def wait(self, seconds: float) -> bool:
-        """Sleep in short steps (a signal ends a sleep early) until the request is made or the time is over."""
+        """Check for a stop request between short sleeps while waiting for the deadline."""
         deadline = time.monotonic() + seconds
         while not self.requested and time.monotonic() < deadline:
             time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
         return self.requested
 
 
-def run_setup(command: list[str], environment: dict, cwd: Path, stop: StopRequest) -> None:
-    """Run one setup step while honoring stop requests and reaping its child before cleanup."""
-    stop.check_startup()
-    child = subprocess.Popen(command, cwd=cwd, env=environment, stdout=subprocess.DEVNULL)
-    try:
-        while (returncode := child.poll()) is None:
-            stop.wait(0.1)
-            stop.check_startup()
-    finally:
+def stop_children(children: list[subprocess.Popen]) -> None:
+    """Ask every child to stop, then kill and reap any that outlast the shared grace period."""
+    for child in children:
         if child.poll() is None:
             child.terminate()
-            try:
-                child.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait(timeout=2)
-    if returncode:
-        raise subprocess.CalledProcessError(returncode, command)
+    deadline = time.monotonic() + CHILD_EXIT_TIMEOUT
+    killed = []
+    for child in children:
+        try:
+            child.wait(timeout=max(0.0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            child.kill()
+            killed.append(child)
+    deadline = time.monotonic() + CHILD_EXIT_TIMEOUT
+    for child in killed:
+        child.wait(timeout=max(0.0, deadline - time.monotonic()))
+
+
+def run_startup_command(command: list[str], environment: dict, cwd: Path, stop: StopRequest,
+                        *, capture_output: bool = False) -> subprocess.CompletedProcess:
+    """Wait for a startup child, draining both output streams when requested."""
+    stop.check_startup()
+    child = subprocess.Popen(
+        command, cwd=cwd, env=environment,
+        stdout=subprocess.PIPE if capture_output else subprocess.DEVNULL,
+        stderr=subprocess.PIPE if capture_output else None, text=True, errors="replace",
+    )
+    try:
+        with stop.interruptible_wait():
+            stdout, stderr = child.communicate()
+    finally:
+        try:
+            if child.poll() is None:
+                stop_children([child])
+        finally:
+            if capture_output:
+                child.stdout.close()
+                child.stderr.close()
+    stop.check_startup()
+    return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+
+
+def run_setup(command: list[str], environment: dict, cwd: Path, stop: StopRequest) -> None:
+    run_startup_command(command, environment, cwd, stop).check_returncode()
 
 
 def require_running(service: str, port: int, process: subprocess.Popen) -> None:
@@ -283,7 +333,9 @@ def wait_ready(service: str, listener: socket.socket, path: str, process: subpro
     while time.monotonic() < deadline:
         stop.check_startup()
         require_running(service, port, process)
-        if probe_ready(service, listener, path, launch_id):
+        with stop.interruptible_wait():
+            ready = probe_ready(service, listener, path, launch_id)
+        if ready:
             stop.check_startup()
             require_running(service, port, process)
             return
@@ -336,7 +388,7 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
     stop = StopRequest()
 
     def request_stop(signum: int, frame: object) -> None:
-        # A flag lets startup register each child before handling the stop.
+        # Startup can register each child before the stop interrupts a wait.
         stop.set()
 
     signal.signal(signal.SIGINT, request_stop)
@@ -356,7 +408,9 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
             port = ports[service]
             stop.check_startup()
             require_running(service, port, children[service])
-            if not probe_ready(service, listeners[service], readiness_paths[service], launch_ids[service]):
+            with stop.interruptible_wait():
+                ready = probe_ready(service, listeners[service], readiness_paths[service], launch_ids[service])
+            if not ready:
                 raise SystemExit(f"The {service} is no longer ready on port {port}.")
         stop.check_startup()
         for service, child in children.items():
@@ -403,11 +457,13 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
                        launch_ids["frontend"], stop)
             address = f"http://{DEMO_HOST}:{args.frontend_port}"
         require_ready_listeners()
-        code, expires = issue_local_admin_code(environment, cwd)
+        code, expires = issue_local_admin_code(environment, cwd, stop=stop)
         require_ready_listeners()
+        instructions = admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd)
+        stop.check_startup()
         print(f"\nWorkChord demo workspace: {address}", flush=True)
         print(f"Data directory: {data_dir}", flush=True)
-        print(admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd), flush=True)
+        print(instructions, flush=True)
         print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
               f"{DEMO_ADMIN_API_KEY}", flush=True)
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
@@ -427,20 +483,14 @@ def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: E
         stopped = True
         return 0
     finally:
-        for child in children.values():
-            if child.poll() is None:
-                child.terminate()
-        for child in children.values():
-            try:
-                child.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait()
-        if remove and (stopped or not announced):
-            shutil.rmtree(data_dir, ignore_errors=True)
-        elif remove:
-            print(f"The demo stopped without being asked to. Its data is kept in {data_dir}; remove it when done.",
-                  file=sys.stderr, flush=True)
+        try:
+            stop_children(list(children.values()))
+        finally:
+            if remove and (stopped or not announced):
+                shutil.rmtree(data_dir, ignore_errors=True)
+            elif remove:
+                print(f"The demo stopped without being asked to. Its data is kept in {data_dir}; remove it when done.",
+                      file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
