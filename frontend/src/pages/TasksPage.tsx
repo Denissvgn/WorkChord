@@ -171,6 +171,7 @@ const TasksPage = () => {
     const searchToggleRef = useRef<HTMLButtonElement>(null);
     const filterToggleRef = useRef<HTMLButtonElement>(null);
     const filterPanelRef = useRef<HTMLDivElement>(null);
+    const filterActionFocus = useRef<HTMLButtonElement | null>(null);
     const toolbarResizeFocus = useRef<{ element: Element; search: boolean; filterLabel: string | null } | null>(null);
     const subscribeToPhoneWidth = useCallback((onChange: () => void) => {
         const query = window.matchMedia?.(PHONE_QUERY);
@@ -442,6 +443,15 @@ const TasksPage = () => {
         const more = previous.filterLabel ? panel.querySelector<HTMLElement>('.wc-filter-more > button') : null;
         (equivalent ?? more ?? fields[0])?.focus();
     }, [phoneWidth]);
+
+    useLayoutEffect(() => {
+        const previous = filterActionFocus.current;
+        filterActionFocus.current = null;
+        if (phoneWidth && mobilePanel === 'filters' && previous && !previous.isConnected
+            && document.activeElement === document.body) {
+            filterToggleRef.current?.focus();
+        }
+    }, [locationSearch, mobilePanel, phoneWidth]);
 
     useEffect(() => {
         if (phoneWidth && mobilePanel === 'search') searchInputRef.current?.focus();
@@ -794,7 +804,14 @@ const TasksPage = () => {
                                     </Button>
                                 )}
                                 <div id={filterPanelId} ref={filterPanelRef} className="tasks-filter-panel"
-                                    hidden={phoneWidth && mobilePanel !== 'filters'}>
+                                    hidden={phoneWidth && mobilePanel !== 'filters'}
+                                    onClickCapture={phoneWidth && mobilePanel === 'filters' ? event => {
+                                        // Clear and chip removal can unmount the focused button after the URL changes.
+                                        const focused = document.activeElement;
+                                        filterActionFocus.current = focused instanceof HTMLButtonElement && event.currentTarget.contains(focused)
+                                            ? focused
+                                            : null;
+                                    } : undefined}>
                                     <TaskFiltersBar
                                         iterationId={selectedIterationId}
                                         filters={filters}

@@ -254,6 +254,41 @@ describe('Tasks header and toolbar', () => {
     });
 
     it.each([
+        [320, 'Clear', '', 'Filters'],
+        [390, 'Clear', '', 'Filters'],
+        [320, 'Remove filter Status: Planned', '7', 'Filters (1 active)'],
+        [390, 'Remove filter Status: Planned', '7', 'Filters (1 active)'],
+    ] as const)('restores phone focus at %ipx after activating %s', async (width, actionName, assigneeValue, toggleName) => {
+        mockViewport(width);
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?assignee=7&status=planned'] });
+        const toolbar = within(await screen.findByTestId('page-toolbar'));
+        const toggle = toolbar.getByRole('button', { name: 'Filters (2 active)' });
+        toggle.focus();
+        await user.keyboard('{Enter}');
+
+        const status = toolbar.getByRole('combobox', { name: 'Status' });
+        const assignee = toolbar.getByRole('combobox', { name: 'Assignee' });
+        expect(status).toHaveValue('planned');
+        expect(assignee).toHaveValue('7');
+        const action = toolbar.getByRole('button', { name: actionName });
+        action.focus();
+        await user.keyboard('{Enter}');
+
+        expect(action).not.toBeInTheDocument();
+        expect(status).toHaveValue('');
+        expect(assignee).toHaveValue(assigneeValue);
+        expect(toggle).toHaveAccessibleName(toggleName);
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle).toBeVisible();
+        expect(toggle).toHaveFocus();
+
+        await user.keyboard('{Escape}');
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(toolbar.queryByRole('combobox')).not.toBeInTheDocument();
+        expect(toggle).toHaveFocus();
+    });
+
+    it.each([
         [390, 'searchbox', 'Search this list'],
         [320, 'combobox', 'Status'],
     ] as const)('moves desktop focus to Filters at %ipx when the %s disappears', async (width, role, name) => {
@@ -457,8 +492,11 @@ describe('Tasks header and toolbar', () => {
         await user.click(reloadedToggle);
         const reopenedToolbar = within(screen.getByTestId('page-toolbar'));
         expect(reopenedToolbar.getByRole('combobox', { name: 'Assignee' })).toHaveValue('7');
-        expect(reopenedToolbar.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Planned');
-        await user.selectOptions(reopenedToolbar.getByRole('combobox', { name: 'Status' }), '');
+        const status = reopenedToolbar.getByRole('combobox', { name: 'Status' });
+        expect(status).toHaveDisplayValue('Planned');
+        status.focus();
+        await user.selectOptions(status, '');
+        expect(status).toHaveFocus();
         expect(reloadedToggle).toHaveAccessibleName('Filters (1 active)');
         await waitFor(() => expect(taskTitles()).toEqual(['Fix login bug', 'Ship release build']));
         await user.click(reloadedToggle);
