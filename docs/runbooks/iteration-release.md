@@ -65,7 +65,9 @@ For this repository, the release coordinator [confirms wiki freshness](../local-
 
 Pass one or more decisions with `--decision`. The runner records each one in the journal and then continues.
 
-Before supplying the `tag` decision for WorkChord, the release coordinator compares the selected release SHA with the SHA recorded by the final freshness confirmation. When they match, the recorded confirmation suffices. If they differ, including when a `docs` receipt selects a post-cut commit, hold `tag` until the coordinator records completed writer coverage for the latest source merge at the selected SHA and a passing read-only freshness check from a clean checkout of that exact SHA. When `docs` is configured, supply its decision first so its receipt is available for this comparison.
+When `docs` is configured, supply its decision first. The release coordinator withholds `tag` until the freshness confirmation covers the exact SHA recorded by the `docs` receipt, or the cut SHA if `docs` is skipped. If the check was missed at that SHA or failed transiently, run the read-only freshness check again from a clean checkout of that SHA. Only a pass there clears the hold.
+
+If freshness requires a committed writer refresh, keep the old journal on hold. Once the writer merge lands, the coordinator starts a new journal and cuts at the revision covered by a passing freshness check.
 
 ```sh
 workchord-iteration release --journal "$journal" --plan "$plan"
