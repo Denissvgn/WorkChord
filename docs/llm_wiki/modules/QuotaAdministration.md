@@ -24,6 +24,7 @@ _Auto-generated from `frontend/src/components/team/QuotaAdministration.tsx`._
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
+| `./AgentQuotaCoveragePanel` | `AgentQuotaCoveragePanel` | — | compiler-dependent |
 | `./QuotaAccountPanel` | `QuotaAccountPanel` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
 | `./quotaAdminModel` | `QUOTA_POLL_MS`, `parseAmount` | — | compiler-dependent |
@@ -60,7 +61,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (17) |
+| Outbound | `frontend` (18) |
 
 ### External packages
 
@@ -68,13 +69,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CreateForm](../entities/CreateForm.md) | Interface | 22 | — | — |
+| [CreateForm](../entities/CreateForm.md) | Interface | 23 | — | — |
 
 ## Functions
 

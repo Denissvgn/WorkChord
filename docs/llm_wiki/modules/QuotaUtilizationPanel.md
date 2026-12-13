@@ -15,6 +15,7 @@ _Auto-generated from `frontend/src/components/capacity/QuotaUtilizationPanel.tsx
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../team/quotaAdminModel` | `quotaModelName` | — | compiler-dependent |
 | `./quotaPlanning` | `accountShare`, `currentEffect`, `PLANNED_SHARE_WARNING_PERCENT`, `quotaKey`, `quotaNumber` | — | compiler-dependent |
 | `i18next` | `TFunction` | Declaration | erased |
 | `lucide-react` | `ArrowRight` | — | compiler-dependent |
@@ -38,29 +39,33 @@ flowchart LR
     n1["frontend/src/components/capacity/quotaPlanning.ts"]
     n2["frontend/src/components/capacity/QuotaUtilizationPanel.tsx"]
     n3["frontend/src/components/common/Button.tsx"]
-    n4["frontend/src/features/scope/useScopeLink.ts"]
-    n5["frontend/src/types/quota.ts"]
-    n6["frontend/src/utils/formatDate.ts"]
-    n7["frontend/src/utils/workNumbers.ts"]
+    n4["frontend/src/components/team/quotaAdminModel.ts"]
+    n5["frontend/src/features/scope/useScopeLink.ts"]
+    n6["frontend/src/types/quota.ts"]
+    n7["frontend/src/utils/formatDate.ts"]
+    n8["frontend/src/utils/workNumbers.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n0 --> n5
-    n1 --> n5
+    n0 --> n6
+    n1 --> n6
     n2 --> n1
     n2 --> n3
     n2 --> n4
     n2 --> n5
     n2 --> n6
     n2 --> n7
+    n2 --> n8
+    n4 --> n6
     click n0 "../modules/CapacitySection.md"
     click n1 "../modules/quotaPlanning.md"
     click n2 "../modules/QuotaUtilizationPanel.md"
     click n3 "../modules/Button.md"
-    click n4 "../modules/useScopeLink.md"
-    click n5 "../modules/quota.md"
-    click n6 "../modules/formatDate.md"
-    click n7 "../modules/workNumbers.md"
+    click n4 "../modules/quotaAdminModel.md"
+    click n5 "../modules/useScopeLink.md"
+    click n6 "../modules/quota.md"
+    click n7 "../modules/formatDate.md"
+    click n8 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
@@ -70,6 +75,7 @@ flowchart LR
 | Inbound | [CapacitySection](../modules/CapacitySection.md) |
 | Outbound | [quotaPlanning](../modules/quotaPlanning.md) |
 | Outbound | [Button](../modules/Button.md) |
+| Outbound | [quotaAdminModel](../modules/quotaAdminModel.md) |
 | Outbound | [useScopeLink](../modules/useScopeLink.md) |
 | Outbound | [quota](../modules/quota.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |

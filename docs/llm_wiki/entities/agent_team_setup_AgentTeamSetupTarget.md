@@ -1,7 +1,7 @@
 # AgentTeamSetupTarget
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1000`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1002`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,10 +11,10 @@ _Auto-generated from `AgentTeamSetupTarget` in `backend/app/schemas/agent_team_s
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `topology_key` | `str` | *required* | — |
-| `topology_revision` | `int` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `topology_key` | `str` | `topology_key` | Yes | No | — | — | — | — |
+| `topology_revision` | `int` | `topology_revision` | Yes | No | — | — | — | — |
 
 ## Methods
 

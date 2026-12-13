@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [upgrade](../modules/upgrade.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [commands](../modules/commands.md), and 19 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [commands](../modules/commands.md), and 20 more
 
 **Complete modules touched:**
 
@@ -24,6 +24,7 @@
 - [models_template](../modules/models_template.md)
 - [project_identity](../modules/project_identity.md)
 - [saved_view_service](../modules/saved_view_service.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [template_service](../modules/template_service.md)
 - [upgrade](../modules/upgrade.md)
@@ -55,19 +56,19 @@ sequenceDiagram
     participant p13 as require_background_writes_enabled
     participant p14 as _sync_engine
     participant p15 as initialize_control_plane
-    participant p16 as commit_or_flush
-    participant p17 as CalendarService.get_or_create_default
-    participant p18 as TemplateService.seed_default_templates
-    participant p19 as LabelService.seed_default_labels
+    participant p16 as initialize_team_policy
+    participant p17 as commit_or_flush
+    participant p18 as CalendarService.get_or_create_default
+    participant p19 as TemplateService.seed_default_templates
     participant p20 as inspect_project_identity
-    participant p21 as SavedViewService.seed_default_views
-    participant p22 as GitHubStatusAutomationService.seed_default_rules
+    participant p21 as LabelService.seed_default_labels
+    participant p22 as SavedViewService.seed_default_views
     participant p23 as _backup_precondition
-    participant p24 as _run_schema_upgrade
-    participant p25 as RuntimeSettingsService.migrate_legacy_email_settings
-    participant p26 as require_identity_writes
-    participant p27 as backup_sqlite_database
-    participant p28 as head_revision
+    participant p24 as GitHubStatusAutomationService.seed_default_rules
+    participant p25 as _run_schema_upgrade
+    participant p26 as RuntimeSettingsService.migrate_legacy_email_settings
+    participant p27 as require_identity_writes
+    participant p28 as backup_sqlite_database
     participant p29 as print (backend/app/cli/upgrade.py:main)
     participant p30 as build_parser().parse_args
     p0->>p1: _print_status
@@ -85,26 +86,26 @@ sequenceDiagram
     p11->>p13: require_background_writes_enabled
     p8->>p14: _sync_engine
     p11->>p15: initialize_control_plane
-    p11->>p16: commit_or_flush
-    p11->>p17: CalendarService.get_or_create_default
-    p11->>p18: TemplateService.seed_default_templates
-    p11->>p19: LabelService.seed_default_labels
+    p11->>p16: initialize_team_policy
+    p11->>p17: commit_or_flush
+    p11->>p18: CalendarService.get_or_create_default
+    p11->>p19: TemplateService.seed_default_templates
     p7->>p20: inspect_project_identity
-    p11->>p21: SavedViewService.seed_default_views
-    p11->>p22: GitHubStatusAutomationService.seed_default_rules
+    p11->>p21: LabelService.seed_default_labels
+    p11->>p22: SavedViewService.seed_default_views
     p7->>p23: _backup_precondition
-    p7->>p24: _run_schema_upgrade
-    p11->>p25: RuntimeSettingsService.migrate_legacy_email_settings
-    p15->>p26: require_identity_writes
-    p23->>p27: backup_sqlite_database
-    p12->>p28: head_revision
+    p11->>p24: GitHubStatusAutomationService.seed_default_rules
+    p7->>p25: _run_schema_upgrade
+    p11->>p26: RuntimeSettingsService.migrate_legacy_email_settings
+    p15->>p27: require_identity_writes
+    p23->>p28: backup_sqlite_database
     p0-->>p29: print (backend/app/cli/upgrade.py:main)(...)
     p0-->>p30: build_parser().parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 488 interactions; 458 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 495 interactions; 465 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 133 (132 omitted); unresolved 1 of 195 (194 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 134 (133 omitted); unresolved 1 of 199 (198 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -114,11 +115,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/upgrade.py:build_parser` | 3 | - | unresolved | 8 |
 | `backend/app/services/upgrade_service.py:_inspect_database_connection` | 15 | - | external | 4 |
 | `backend/app/services/upgrade_service.py:_inspect_database_connection` | 15 | - | unresolved | 1 |
-| `backend/app/services/upgrade_service.py:_inspect_database_connection` | 15 | [backend/app/services/upgrade_service.py](../modules/upgrade_service.md) | internal | 2 |
+| `backend/app/services/upgrade_service.py:_inspect_database_connection` | 15 | [backend/app/services/upgrade_service.py](../modules/upgrade_service.md) | internal | 3 |
 | `backend/app/services/upgrade_service.py:_current_revision` | 19 | - | external | 4 |
 | `backend/app/services/upgrade_service.py:_current_revision` | 19 | - | unresolved | 4 |
 | `backend/app/services/upgrade_service.py:head_revision` | 29 | - | external | 2 |
-> Omission summary shows 8 of 138 groups; 130 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 141 groups; 133 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 161; effect analysis evaluated: 98, partial: 1, unavailable: 62. Counts include steps omitted from the displayed trace.
+Source steps: 163; effect analysis evaluated: 99, partial: 1, unavailable: 63. Counts include steps omitted from the displayed trace.
 
-Collector observations for 99 source steps with known totals: observed: 393, emitted: 385, omitted: 8. Unavailable totals are excluded.
+Collector observations for 100 source steps with known totals: observed: 398, emitted: 390, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

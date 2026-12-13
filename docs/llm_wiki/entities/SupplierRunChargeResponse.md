@@ -1,6 +1,6 @@
 # SupplierRunChargeResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:356`
+**Location:** `backend/app/schemas/supplier_quota.py:399`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -19,6 +19,8 @@ What one run charged to its account: open while its estimate counts, provisional
 | `run_identity` | `str` | `run_identity` | Yes | No | — | — | — | — |
 | `actor_id` | `Optional[int]` | `actor_id` | Yes | Yes | — | — | — | — |
 | `catalog_key` | `Optional[str]` | `catalog_key` | Yes | Yes | — | — | — | — |
+| `configured_model_alias` | `str \| None` | `configured_model_alias` | No | Yes | `None` | — | — | — |
+| `effort` | `str \| None` | `effort` | No | Yes | `None` | — | — | — |
 | `run_started_at` | `datetime` | `run_started_at` | Yes | No | — | — | — | — |
 | `run_ended_at` | `Optional[datetime]` | `run_ended_at` | Yes | Yes | — | — | — | — |
 | `state` | `Literal['open', 'provisional', 'settled']` | `state` | Yes | No | — | — | — | — |
@@ -57,7 +59,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account_id`, `actor_id`, `basis`, `booked_total`, `catalog_key`, `created_at`, `details`, `estimate`, `estimate_open`, `expected_amount`, `flag`, `id` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account_id`, `actor_id`, `basis`, `booked_total`, `catalog_key`, `configured_model_alias`, `created_at`, `details`, `effort`, `estimate`, `estimate_open`, `expected_amount` |
 
 ### Structure
 

@@ -1,6 +1,6 @@
 # RoadmapMilestonePage
 
-**Location:** `frontend/src/types/project.ts:138`
+**Location:** `frontend/src/types/project.ts:151`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)

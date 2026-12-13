@@ -1,6 +1,6 @@
 # ModelCardRefusedError
 
-**Location:** `backend/app/services/model_card_service.py:69`
+**Location:** `backend/app/services/model_card_service.py:70`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [model_card_service](../modules/model_card_service.md)

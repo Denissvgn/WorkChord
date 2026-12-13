@@ -64,13 +64,13 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [MemberConnection](../entities/MemberConnection.md) | Interface | 102 | — | — |
-| [IntendedModel](../entities/IntendedModel.md) | Interface | 347 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 396 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
+| [IntendedModel](../entities/IntendedModel.md) | Interface | 352 | — | The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`, |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 401 | — | `member` names the agent a plan blocker is about, when the plan identifies one. |
 | [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
 | [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 89 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;delivery&#95;unconfirmed&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
 | [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 94 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. |
 | [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 100 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 393 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 398 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39; &#124; &#39;otherDeliveryUnconfirmed&#39;</code></pre> | — |
 
 ## Functions
 
@@ -80,7 +80,7 @@ flowchart LR
 | `newAgentIdentityNamespace` | `() -> string` | — | — |
 | `buildRecoveryManifest` | `(current: AgentTeamMaster, actorKey: string) -> { manifest: AgentTeamMaster; member: AgentTeamMemberSpec } \| null` | — | The manifest that recovers one member's key delivery: the stored manifest unchanged except that the named member |
 | `credentialFilename` | *(async)* `(member: Pick<AgentTeamMemberSpec, 'credential_ref' \| 'actor_key'>) -> Promise<string>` | — | The name the server's filesystem credential sink gives this member's file: |
-| `runtimeSnippet` | `(runtime: AgentRuntime, server: string, filename: string) -> string` | — | Shell setup for the runtime host: the key is read from the delivered file, never written here. |
+| `runtimeSnippet` | `(runtime: AgentRuntime, server: string, filename: string \| null) -> string` | — | Shell setup for the runtime host: the key is read from the delivered file, never written here. |
 | `withIntendedModel` | `(runtime: AgentRuntime, snippet: string, model: IntendedModel \| null) -> string` | — | A runtime setup from `runtimeSnippet` with a comment that names the intended model, placed before the start |
 | `connectIssue` | `(code: string, path = '') -> ConnectIssue` | — | Places a server code beside the answer that caused it, with a plain-language reason. |
 | `applyOutcomeUnknown` | `(error: unknown) -> boolean` | — | Whether a failed apply request may still have been carried out. Without a server |

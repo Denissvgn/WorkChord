@@ -1,6 +1,6 @@
 # AgentTeamStatus
 
-**Location:** `frontend/src/types/agent.ts:1222`
+**Location:** `frontend/src/types/agent.ts:1297`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -43,14 +43,14 @@ flowchart LR
     n2["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
     n3["frontend/src/components/team/directoryModel.test.ts"]
     n4["indexTeamStatus (frontend/src/components/team/directoryModel.ts)"]
-    n5["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
-    n6["PMProjectOwnership (frontend/src/components/team/PMProjectOwnership.tsx)"]
-    n7["TeamManifestForm (frontend/src/components/team/TeamManifestForm.tsx)"]
-    n8["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n9["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n10["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["hasPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n5["indexTeamStatuses (frontend/src/components/team/directoryModel.ts)"]
+    n6["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
+    n7["PMProjectOwnership (frontend/src/components/team/PMProjectOwnership.tsx)"]
+    n8["TeamManifestForm (frontend/src/components/team/TeamManifestForm.tsx)"]
+    n9["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n10["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n11["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,12 +68,12 @@ flowchart LR
     click n2 "../modules/ConnectAgentSteps.test.md"
     click n3 "../modules/directoryModel.test.md"
     click n4 "../modules/directoryModel.md"
-    click n5 "../modules/IdentityChangeRemedy.test.md"
-    click n6 "../modules/PMProjectOwnership.md"
-    click n7 "../modules/TeamManifestForm.md"
-    click n8 "../modules/TeamProfileManager.test.md"
-    click n9 "../modules/connectAgent.test.md"
-    click n10 "../modules/connectAgent.md"
+    click n5 "../modules/directoryModel.md"
+    click n6 "../modules/IdentityChangeRemedy.test.md"
+    click n7 "../modules/PMProjectOwnership.md"
+    click n8 "../modules/TeamManifestForm.md"
+    click n9 "../modules/TeamProfileManager.test.md"
+    click n10 "../modules/connectAgent.test.md"
     click n11 "../modules/connectAgent.md"
     click n12 "../modules/connectAgent.md"
 ```
@@ -92,6 +92,7 @@ flowchart LR
 | `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `indexTeamStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `indexTeamStatuses` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `IdentityChangeRemedy.test` | import | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) | — |
 | `PMProjectOwnership` | type_reference | [PMProjectOwnership](../modules/PMProjectOwnership.md) | — |
 | `TeamManifestForm` | type_reference | [TeamManifestForm](../modules/TeamManifestForm.md) | — |
@@ -99,6 +100,5 @@ flowchart LR
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `currentPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `hasPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

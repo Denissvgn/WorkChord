@@ -23,6 +23,8 @@ An unresolved write freezes its submitted draft and every write target. Its pers
 | `../../features/usePlanningObservation` | `usePlanningObservation` | — | compiler-dependent |
 | `../../i18n/seedDisplay` | `templateDisplay` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `DirectoryActor` | Specifier | compiler-dependent |
+| `../../services/operatingTeamService` | `actorRefKey` | — | compiler-dependent |
 | `../../services/planningInputService` | `planningInputService` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
@@ -38,6 +40,8 @@ An unresolved write freezes its submitted draft and every write target. Its pers
 | `../../utils/formatDate` | `formatDate`, `formatDateTime` | — | compiler-dependent |
 | `../../utils/routingCheck` | `routingCheckFromError` | — | compiler-dependent |
 | `../../utils/templateDefaults` | `getPayloadBoolean`, `getPayloadString`, `mergeLabels` | — | compiler-dependent |
+| `../capacity/StaffingRoster` | `StaffingRosterStatus` | — | compiler-dependent |
+| `../capacity/useStaffingRoster` | `useStaffingRoster` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/CollapsibleSection` | `CollapsibleSection` | — | compiler-dependent |
 | `../common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
@@ -94,7 +98,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (44) |
+| Outbound | `frontend` (47) |
 
 ### External packages
 
@@ -102,14 +106,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 65 | — | — |
-| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 86 | `'labels' \| 'brief' \| 'effort'` | — |
+| [TaskFormProps](../entities/TaskFormProps.md) | Interface | 68 | — | — |
+| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 89 | `'labels' \| 'brief' \| 'effort'` | — |
 
 ## Functions
 

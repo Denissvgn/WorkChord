@@ -47,7 +47,6 @@ flowchart LR
     n10["frontend/src/features/usePlanningObservation.ts"]
     n11["frontend/src/services/planningInputService.ts"]
     n0 --> n2
-    n0 --> n3
     n0 --> n6
     n0 --> n11
     n1 --> n2

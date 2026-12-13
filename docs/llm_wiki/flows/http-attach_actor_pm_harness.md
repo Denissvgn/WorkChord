@@ -196,8 +196,8 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | attach_actor_pm_harness | PMHarnessService.attach | 323 | `PMHarnessService(db).attach(actor_id, data)` |
-| PMHarnessService.attach | PMHarnessService._member | 179 | `self._member(actor_id, locked=True)` |
-| PMHarnessService._member | lock_pm_team | 128 | `lock_pm_team(self.db, actor_id=actor_id)` |
+| PMHarnessService.attach | PMHarnessService._member | 182 | `self._member(actor_id, locked=True)` |
+| PMHarnessService._member | lock_pm_team | 131 | `lock_pm_team(self.db, actor_id=actor_id)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
 | lock_pm_team | select(…).where (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id).where(...)` |
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
@@ -211,7 +211,7 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `self.db.add` | `PMHarnessService.attach` | 208 |
+| mutation | `self.db.add` | `PMHarnessService.attach` | 211 |
 
 ### Static analysis gaps
 

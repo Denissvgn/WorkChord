@@ -21,6 +21,7 @@ Enroll PM installations and fence the writing session on their shared actor.
 | `app.services.agent_team_credentials` | `CredentialDeliveryError` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.pm_ownership_service` | `lock_pm_team` |
+| `app.services.quota_coverage` | `require_coverage` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -50,7 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (7) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

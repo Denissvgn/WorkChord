@@ -1,7 +1,7 @@
 # AgentTeamManifestRequest
 
 **Location:** `backend/app/schemas/agent_team_setup.py:919`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,9 +11,9 @@ _Auto-generated from `AgentTeamManifestRequest` in `backend/app/schemas/agent_te
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `manifest` | `AgentTeamMaster` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `manifest` | `AgentTeamMaster` | `manifest` | Yes | No | — | — | — | — |
 
 ## Methods
 

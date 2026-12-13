@@ -1,7 +1,7 @@
 # prospective_member_profiles
 
 **Entry point:** `planning_input_context.prospective_member_profiles`
-**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [import_parser](../modules/import_parser.md), [planning_input_context](../modules/planning_input_context.md), [team_service](../modules/team_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [import_parser](../modules/import_parser.md), [planning_input_context](../modules/planning_input_context.md), [services_operating_teams](../modules/services_operating_teams.md), [team_service](../modules/team_service.md)
 
 > Resolve import and allocation intent without creating profiles or changing data.
 
@@ -15,7 +15,8 @@
 5. `commands.PlanningConflict`
 6. `commands.PlanningConflict`
 7. `team_service.TeamService`
-8. `team_service.TeamService._resolve_profile_for_member`
+8. `services_operating_teams.require_capacity_profile`
+9. `team_service.TeamService._resolve_profile_for_member`
 
 ## Touches
 
@@ -23,6 +24,7 @@
 - [commands](../modules/commands.md)
 - [import_parser](../modules/import_parser.md)
 - [planning_input_context](../modules/planning_input_context.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [team_service](../modules/team_service.md)
 
 ## Behavior

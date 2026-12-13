@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/types/task.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `BriefCriterion`, `CascadeUpdateInfo`, `CriterionProgress`, `ExternalLink`, `ExternalLinkCreate`, `ExternalLinkProvider`, `ExternalLinkUpdate`, `GitHubExternalLinkCreate`, `GroundedAISuggestionResponse`, `GroundedFact`, `ManualProvenanceExecutor`, `ManualProvenanceWrite`, `PrerequisiteAcceptanceFlag`, `ReactivationRequirement`, `ReactivationRequirementInput`, `ReactivationRequirementKind`, `RefusalNextStep`, `RootBlocker`, `RoutingCheck`, `RoutingIssue`, `RoutingReviewer`, `RoutingRung`, `SuggestedSubtask`, `Task`, `TaskAISuggestRequest`, `TaskActionAvailability`, `TaskActions`, `TaskAgentReadiness`, `TaskAgentReadinessCriterion`, `TaskApprovalRecord`, `TaskApprovalRecorderKind`, `TaskApprovalWrite`, `TaskApprovals`, `TaskAssignee`, `TaskBatchUpdateItem`, `TaskBatchUpdateRequest`, `TaskBatchUpdateResponse`, `TaskBatchUpdateResponseItem`, `TaskBrief`, `TaskBulkAction`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskBulkOperationResult`, `TaskBulkOutcome`, `TaskClaimedBy`, `TaskCommand`, `TaskCreate`, `TaskDetail`, `TaskDisplayedState`, `TaskFormalizeResponse`, `TaskImportDestination`, `TaskImproveDescriptionResponse`, `TaskMergeApprovalReceipt`, `TaskMergeHold`, `TaskMergeRequest`, `TaskMilestone`, `TaskMoveRequest`, `TaskPostponementRecord`, `TaskPostponementResponse`, `TaskProgress`, `TaskProgressHistoryEntry`, `TaskProject`, `TaskReadinessStage`, `TaskReference`, `TaskReferencePage`, `TaskReviewRecord`, `TaskRouting`, `TaskRoutingConflictMode`, `TaskRoutingResolution`, `TaskStatus`, `TaskStatusChangeResponse`, `TaskStatusLog`, `TaskStatusStats`, `TaskTerminalState`, `TaskTextContext`, `TaskTimelineItem`, `TaskTimelineResponse`, `TaskUpdate`, `TaskVersionConflictDetail`, `TasksImportRequest`, `TasksImportResponse` |
+| Exports | `BriefCriterion`, `CascadeUpdateInfo`, `CriterionProgress`, `ExternalLink`, `ExternalLinkCreate`, `ExternalLinkProvider`, `ExternalLinkUpdate`, `GitHubExternalLinkCreate`, `GroundedAISuggestionResponse`, `GroundedFact`, `ManualProvenanceExecutor`, `ManualProvenanceWrite`, `ModelTask`, `ModelTaskPage`, `PrerequisiteAcceptanceFlag`, `ReactivationRequirement`, `ReactivationRequirementInput`, `ReactivationRequirementKind`, `RefusalNextStep`, `RootBlocker`, `RoutingCheck`, `RoutingIssue`, `RoutingReviewer`, `RoutingRung`, `SuggestedSubtask`, `Task`, `TaskAISuggestRequest`, `TaskActionAvailability`, `TaskActions`, `TaskAgentReadiness`, `TaskAgentReadinessCriterion`, `TaskApprovalRecord`, `TaskApprovalRecorderKind`, `TaskApprovalWrite`, `TaskApprovals`, `TaskAssignee`, `TaskBatchUpdateItem`, `TaskBatchUpdateRequest`, `TaskBatchUpdateResponse`, `TaskBatchUpdateResponseItem`, `TaskBrief`, `TaskBulkAction`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskBulkOperationResult`, `TaskBulkOutcome`, `TaskClaimedBy`, `TaskCommand`, `TaskCreate`, `TaskDetail`, `TaskDisplayedState`, `TaskFormalizeResponse`, `TaskImportDestination`, `TaskImproveDescriptionResponse`, `TaskMergeApprovalReceipt`, `TaskMergeHold`, `TaskMergeRequest`, `TaskMilestone`, `TaskModelChoiceRequest`, `TaskModelOption`, `TaskModelOptions`, `TaskModelSaved`, `TaskMoveRequest`, `TaskPostponementRecord`, `TaskPostponementResponse`, `TaskProgress`, `TaskProgressHistoryEntry`, `TaskProject`, `TaskReadinessStage`, `TaskReference`, `TaskReferencePage`, `TaskReviewRecord`, `TaskRouting`, `TaskRoutingConflictMode`, `TaskRoutingResolution`, `TaskStatus`, `TaskStatusChangeResponse`, `TaskStatusLog`, `TaskStatusStats`, `TaskTerminalState`, `TaskTextContext`, `TaskTimelineItem`, `TaskTimelineResponse`, `TaskUpdate`, `TaskVersionConflictDetail`, `TasksImportRequest`, `TasksImportResponse` |
 
 ## Local dependency map
 
@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (148) |
+| Inbound | `frontend` (150) |
 | Outbound | `frontend` (2) |
 
-> All 149 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 151 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -94,29 +94,35 @@ flowchart LR
 | [RoutingRung](../entities/types_task_RoutingRung.md) | Interface | 527 | — | One model catalog entry that may execute a task or review its result. |
 | [RoutingReviewer](../entities/types_task_RoutingReviewer.md) | Interface | 535 | `RoutingRung` | — |
 | [TaskRouting](../entities/types_task_TaskRouting.md) | Interface | 540 | — | — |
-| [RoutingIssue](../entities/types_task_RoutingIssue.md) | Interface | 553 | — | — |
-| [RoutingCheck](../entities/types_task_RoutingCheck.md) | Interface | 563 | — | Whether a task's routing fits an assignee and the project's review policy, with a consistent replacement. |
-| [CriterionProgress](../entities/types_task_CriterionProgress.md) | Interface | 581 | — | — |
-| [TaskProgress](../entities/TaskProgress.md) | Interface | 588 | — | — |
-| [TaskProgressHistoryEntry](../entities/TaskProgressHistoryEntry.md) | Interface | 595 | — | — |
-| [TaskReference](../entities/types_task_TaskReference.md) | Interface | 602 | — | — |
-| [TaskReferencePage](../entities/types_task_TaskReferencePage.md) | Interface | 609 | — | — |
-| [TaskDetail](../entities/TaskDetail.md) | Interface | 610 | — | — |
-| [TaskApprovalRecord](../entities/types_task_TaskApprovalRecord.md) | Interface | 622 | — | An owner's approval, recorded on the owner's instruction. Advisory: it never accepts work. |
-| [TaskApprovals](../entities/TaskApprovals.md) | Interface | 630 | — | — |
-| [TaskApprovalWrite](../entities/types_task_TaskApprovalWrite.md) | Interface | 639 | — | — |
-| [ReactivationRequirementInput](../entities/types_task_ReactivationRequirementInput.md) | Interface | 644 | — | — |
-| [ReactivationRequirement](../entities/ReactivationRequirement.md) | Interface | 647 | — | — |
-| [TaskPostponementRecord](../entities/types_task_TaskPostponementRecord.md) | Interface | 651 | — | — |
-| [TaskPostponementResponse](../entities/types_task_TaskPostponementResponse.md) | Interface | 657 | — | — |
-| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 659 | — | One recorded review. `owner_override` marks an explicit owner or operator override. |
-| [RefusalNextStep](../entities/types_task_RefusalNextStep.md) | Interface | 664 | — | What a person or agent may do about a refusal, from the server's one refusal catalogue. |
-| [RootBlocker](../entities/types_task_RootBlocker.md) | Interface | 670 | — | The first task in a dependency chain that is blocked for its own reason. |
-| [TaskActionAvailability](../entities/types_task_TaskActionAvailability.md) | Interface | 671 | — | — |
-| [ManualProvenanceExecutor](../entities/types_task_ManualProvenanceExecutor.md) | Interface | 678 | — | The executor of work that was delivered outside recorded runs. |
-| [ManualProvenanceWrite](../entities/types_task_ManualProvenanceWrite.md) | Interface | 679 | — | — |
-| [TaskActions](../entities/TaskActions.md) | Interface | 683 | — | — |
-| [TaskCommand](../entities/TaskCommand.md) | Interface | 687 | — | — |
+| [ModelTask](../entities/types_task_ModelTask.md) | Interface | 553 | — | — |
+| [ModelTaskPage](../entities/types_task_ModelTaskPage.md) | Interface | 563 | — | — |
+| [TaskModelOption](../entities/TaskModelOption.md) | Interface | 568 | — | — |
+| [TaskModelOptions](../entities/types_task_TaskModelOptions.md) | Interface | 583 | `ModelTask` | — |
+| [TaskModelChoiceRequest](../entities/TaskModelChoiceRequest.md) | Interface | 594 | — | — |
+| [TaskModelSaved](../entities/types_task_TaskModelSaved.md) | Interface | 602 | — | — |
+| [RoutingIssue](../entities/types_task_RoutingIssue.md) | Interface | 610 | — | — |
+| [RoutingCheck](../entities/types_task_RoutingCheck.md) | Interface | 620 | — | Whether a task's routing fits an assignee and the project's review policy, with a consistent replacement. |
+| [CriterionProgress](../entities/types_task_CriterionProgress.md) | Interface | 638 | — | — |
+| [TaskProgress](../entities/TaskProgress.md) | Interface | 645 | — | — |
+| [TaskProgressHistoryEntry](../entities/TaskProgressHistoryEntry.md) | Interface | 652 | — | — |
+| [TaskReference](../entities/types_task_TaskReference.md) | Interface | 659 | — | — |
+| [TaskReferencePage](../entities/types_task_TaskReferencePage.md) | Interface | 666 | — | — |
+| [TaskDetail](../entities/TaskDetail.md) | Interface | 667 | — | — |
+| [TaskApprovalRecord](../entities/types_task_TaskApprovalRecord.md) | Interface | 679 | — | An owner's approval, recorded on the owner's instruction. Advisory: it never accepts work. |
+| [TaskApprovals](../entities/TaskApprovals.md) | Interface | 687 | — | — |
+| [TaskApprovalWrite](../entities/types_task_TaskApprovalWrite.md) | Interface | 696 | — | — |
+| [ReactivationRequirementInput](../entities/types_task_ReactivationRequirementInput.md) | Interface | 701 | — | — |
+| [ReactivationRequirement](../entities/ReactivationRequirement.md) | Interface | 704 | — | — |
+| [TaskPostponementRecord](../entities/types_task_TaskPostponementRecord.md) | Interface | 708 | — | — |
+| [TaskPostponementResponse](../entities/types_task_TaskPostponementResponse.md) | Interface | 714 | — | — |
+| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 716 | — | One recorded review. `owner_override` marks an explicit owner or operator override. |
+| [RefusalNextStep](../entities/types_task_RefusalNextStep.md) | Interface | 721 | — | What a person or agent may do about a refusal, from the server's one refusal catalogue. |
+| [RootBlocker](../entities/types_task_RootBlocker.md) | Interface | 727 | — | The first task in a dependency chain that is blocked for its own reason. |
+| [TaskActionAvailability](../entities/types_task_TaskActionAvailability.md) | Interface | 728 | — | — |
+| [ManualProvenanceExecutor](../entities/types_task_ManualProvenanceExecutor.md) | Interface | 735 | — | The executor of work that was delivered outside recorded runs. |
+| [ManualProvenanceWrite](../entities/types_task_ManualProvenanceWrite.md) | Interface | 736 | — | — |
+| [TaskActions](../entities/TaskActions.md) | Interface | 740 | — | — |
+| [TaskCommand](../entities/TaskCommand.md) | Interface | 744 | — | — |
 | [TaskReadinessStage](../entities/TaskReadinessStage.md) | Type alias | 39 | `'planned' \| 'active' \| 'in_review' \| 'waiting_on_merge' \| 'done' \| 'postponed' \| 'canceled'` | — |
 | [TaskStatus](../entities/types_task_TaskStatus.md) | Type alias | 56 | `'planned' \| 'active' \| 'resolved' \| 'postponed' \| 'closed'` | — |
 | [TaskTerminalState](../entities/TaskTerminalState.md) | Type alias | 58 | `'canceled' \| 'superseded'` | Withdrawn work: canceled, or superseded when another task delivers its work (a clean replacement included). |
@@ -127,5 +133,5 @@ flowchart LR
 | [TaskBulkOutcome](../entities/types_task_TaskBulkOutcome.md) | Type alias | 398 | `'updated' \| 'deleted' \| 'skipped' \| 'failed' \| 'would_update' \| 'would_delete'` | — |
 | [TaskRoutingConflictMode](../entities/TaskRoutingConflictMode.md) | Type alias | 550 | `'refuse' \| 'warn'` | — |
 | [TaskRoutingResolution](../entities/TaskRoutingResolution.md) | Type alias | 551 | `'check' \| 'apply_suggestion'` | — |
-| [TaskApprovalRecorderKind](../entities/TaskApprovalRecorderKind.md) | Type alias | 620 | `'person' \| 'operator_key' \| 'local_operator' \| 'pm_agent'` | Who recorded an owner's approval: a signed-in owner or operator, the operator key, a trusted-local admin, or the PM agent. |
-| [ReactivationRequirementKind](../entities/ReactivationRequirementKind.md) | Type alias | 643 | `'predecessor_accepted' \| 'date' \| 'owner_decision' \| 'linked_resolved'` | — |
+| [TaskApprovalRecorderKind](../entities/TaskApprovalRecorderKind.md) | Type alias | 677 | `'person' \| 'operator_key' \| 'local_operator' \| 'pm_agent'` | Who recorded an owner's approval: a signed-in owner or operator, the operator key, a trusted-local admin, or the PM agent. |
+| [ReactivationRequirementKind](../entities/ReactivationRequirementKind.md) | Type alias | 700 | `'predecessor_accepted' \| 'date' \| 'owner_decision' \| 'linked_resolved'` | — |

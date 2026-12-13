@@ -19,7 +19,7 @@ sequenceDiagram
     participant p5 as len
     participant p6 as HTTPException
     participant p7 as str
-    p0-->>p1: service.import_members(iteration_id, data.text, expected_revisions=...)
+    p0-->>p1: service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids, expected_revisions=...)
     p0-->>p2: service.get_by_id(member.id)
     p0-->>p3: full_members.append(full_member)
     p0->>p4: TeamImportResponse
@@ -69,7 +69,7 @@ flowchart LR
     s6["6. len"]
     s7["7. HTTPException"]
     s8["8. str"]
-    s1 -. "service.import_members(iteration_id, data.text, expected_revisions=...)" .-> s2
+    s1 -. "service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids, expected_revisions=...)" .-> s2
     s1 -. "service.get_by_id(member.id)" .-> s3
     s1 -. "full_members.append(full_member)" .-> s4
     s1 -->|"TeamImportResponse(imported_count=len(...), members=full_members)"| s5
@@ -101,27 +101,27 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_team_members | service.import_members | 635 | `service.import_members(iteration_id, data.text, expected_revisions=...)` |
-| import_team_members | service.get_by_id | 639 | `service.get_by_id(member.id)` |
-| import_team_members | full_members.append | 640 | `full_members.append(full_member)` |
-| import_team_members | TeamImportResponse | 642 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
-| import_team_members | len | 643 | `len(full_members)` |
-| import_team_members | HTTPException | 647 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| import_team_members | str | 649 | `str(e)` |
+| import_team_members | service.import_members | 638 | `service.import_members(iteration_id, data.text, profile_ids=data.profile_ids, agent_ids=data.agent_ids, expected_revisions=...)` |
+| import_team_members | service.get_by_id | 643 | `service.get_by_id(member.id)` |
+| import_team_members | full_members.append | 644 | `full_members.append(full_member)` |
+| import_team_members | TeamImportResponse | 646 | `TeamImportResponse(imported_count=len(...), members=full_members)` |
+| import_team_members | len | 647 | `len(full_members)` |
+| import_team_members | HTTPException | 651 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| import_team_members | str | 653 | `str(e)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `full_members.append` | `import_team_members` | 640 |
+| mutation | `full_members.append` | `import_team_members` | 644 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `import_team_members` | `service.import_members` | 635 |
-| unresolved_call | `import_team_members` | `service.get_by_id` | 639 |
-| external_call | `import_team_members` | `HTTPException` | 647 |
+| unresolved_call | `import_team_members` | `service.import_members` | 638 |
+| unresolved_call | `import_team_members` | `service.get_by_id` | 643 |
+| external_call | `import_team_members` | `HTTPException` | 651 |
 
 ## Behavior
 

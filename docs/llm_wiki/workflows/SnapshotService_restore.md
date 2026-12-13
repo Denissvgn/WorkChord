@@ -1,7 +1,7 @@
 # SnapshotService_restore
 
 **Entry point:** `snapshot_service.SnapshotService.restore`
-**Modules involved:** [app_authority](../modules/app_authority.md), [calendar_service](../modules/calendar_service.md), [capacity_adjustments](../modules/capacity_adjustments.md), [commands](../modules/commands.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_task](../modules/models_task.md), [recovery](../modules/recovery.md), [snapshot_service](../modules/snapshot_service.md), [snapshots](../modules/snapshots.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_recovery_service](../modules/task_recovery_service.md), [task_replacement_service](../modules/task_replacement_service.md), [task_service](../modules/task_service.md), [team_member](../modules/team_member.md), [team_service](../modules/team_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [calendar_service](../modules/calendar_service.md), [capacity_adjustments](../modules/capacity_adjustments.md), [commands](../modules/commands.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [models_task](../modules/models_task.md), [recovery](../modules/recovery.md), [services_operating_teams](../modules/services_operating_teams.md), [snapshot_service](../modules/snapshot_service.md), [snapshots](../modules/snapshots.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_recovery_service](../modules/task_recovery_service.md), [task_replacement_service](../modules/task_replacement_service.md), [task_service](../modules/task_service.md), [team_member](../modules/team_member.md), [team_service](../modules/team_service.md)
 
 > Restore supported IDs in place, retain history and invalidate current execution acceptance.
 
@@ -18,25 +18,28 @@
 8. `calendar_service.CalendarService`
 9. `calendar_service.CalendarService.get_by_id`
 10. `calendar_service.CalendarService.selected_years`
-11. `team_member.TeamMember`
-12. `team_service.TeamService.detach_absence_adapters`
-13. `team_service.TeamService`
-14. `capacity_adjustments.restore_adjustments`
-15. `team_member.Vacation`
-16. `task_replacement_service.require_restore_compatible`
-17. `task_postponement_service.require_restore_compatible`
-18. `delivery_dependency_service.DeliveryDependencyService.require_unreferenced`
-19. `delivery_dependency_service.DeliveryDependencyService`
-20. `task_postponement_service.require_unreferenced`
-21. `task_recovery_service.reserve_restored_task_version`
-22. `models_task.Task`
-23. `task_domain_service.require_owner`
-24. `task_brief_service.TaskBriefService.restore_brief`
-25. `task_brief_service.TaskBriefService`
-26. `recovery.TaskScheduleBaseline`
-27. `task_service.TaskService.record_task_event`
-28. `models_task.TaskDependency`
-29. `task_service.TaskService.record_task_event`
+11. `services_operating_teams.require_capacity_profile`
+12. `team_member.TeamMember`
+13. `team_service.TeamService.detach_absence_adapters`
+14. `team_service.TeamService`
+15. `capacity_adjustments.restore_adjustments`
+16. `team_member.Vacation`
+17. `task_replacement_service.require_restore_compatible`
+18. `task_postponement_service.require_restore_compatible`
+19. `delivery_dependency_service.DeliveryDependencyService.require_unreferenced`
+20. `delivery_dependency_service.DeliveryDependencyService`
+21. `task_postponement_service.require_unreferenced`
+22. `task_recovery_service.reserve_restored_task_version`
+23. `models_task.Task`
+24. `task_domain_service.require_owner`
+25. `task_brief_service.TaskBriefService.restore_brief`
+26. `task_brief_service.TaskBriefService`
+27. `services_operating_teams.clear_planned_choice`
+28. `services_operating_teams.require_assignee`
+29. `recovery.TaskScheduleBaseline`
+30. `task_service.TaskService.record_task_event`
+31. `models_task.TaskDependency`
+32. `task_service.TaskService.record_task_event`
 
 ## Touches
 
@@ -48,6 +51,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [models_task](../modules/models_task.md)
 - [recovery](../modules/recovery.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [snapshots](../modules/snapshots.md)
 - [task_brief_service](../modules/task_brief_service.md)

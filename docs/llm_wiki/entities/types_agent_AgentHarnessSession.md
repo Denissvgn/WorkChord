@@ -1,6 +1,6 @@
 # AgentHarnessSession
 
-**Location:** `frontend/src/types/agent.ts:742`
+**Location:** `frontend/src/types/agent.ts:808`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

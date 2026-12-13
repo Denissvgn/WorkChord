@@ -109,9 +109,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 745 interactions; 715 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 746 interactions; 716 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 197 (196 omitted); unresolved 1 of 330 (329 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 197 (196 omitted); unresolved 1 of 331 (330 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -215,8 +215,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_list_project_tasks | _tool_call | 2518 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
+| workspace_list_project_tasks | _tool_call | 2583 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

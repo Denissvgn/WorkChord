@@ -1,6 +1,6 @@
 # _Text
 
-**Location:** `backend/app/schemas/model_card.py:35`
+**Location:** `backend/app/schemas/model_card.py:36`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

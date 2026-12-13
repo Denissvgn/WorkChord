@@ -189,17 +189,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_backlog_task | HTTPException (backend/app/routers/task_…in.py:create_backlog_task) | 256 | `HTTPException(422, detail=[...])` |
-| create_backlog_task | domain_result | 257 | `domain_result(...)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 71 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| create_backlog_task | HTTPException (backend/app/routers/task_…in.py:create_backlog_task) | 258 | `HTTPException(422, detail=[...])` |
+| create_backlog_task | domain_result | 259 | `domain_result(...)` |
 | domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 76 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 79 | `HTTPException(422, detail=[...])` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 79 | `str(exc)` |
-| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 75 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 75 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 78 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 78 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 81 | `HTTPException(422, detail=[...])` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 81 | `str(exc)` |
+| domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 83 | `HTTPException(404, detail=str(...))` |
 
 ### Boundary effects
 
@@ -209,15 +209,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `create_backlog_task` | `HTTPException` | 256 |
-| external_call | `domain_result` | `HTTPException` | 71 |
-| unresolved_call | `domain_result` | `exc.detail` | 71 |
+| external_call | `create_backlog_task` | `HTTPException` | 258 |
 | external_call | `domain_result` | `HTTPException` | 73 |
 | unresolved_call | `domain_result` | `exc.detail` | 73 |
-| external_call | `domain_result` | `HTTPException` | 76 |
-| unresolved_call | `domain_result` | `exc.detail` | 76 |
-| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 75 |
+| unresolved_call | `domain_result` | `exc.detail` | 75 |
+| external_call | `domain_result` | `HTTPException` | 78 |
+| unresolved_call | `domain_result` | `exc.detail` | 78 |
 | external_call | `domain_result` | `HTTPException` | 81 |
+| external_call | `domain_result` | `HTTPException` | 83 |
 | step_limit | `create_backlog_task` | `first 12 steps` | 0 |
 | truncated_flow | `create_backlog_task` | `depth limit` | 0 |
 

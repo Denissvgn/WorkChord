@@ -29,12 +29,14 @@ Automated agent identity authorized to operate on tasks.
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `last_seen_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `pm_write_generation` | `Mapped[int \| None]` | *required* | — |
+| `quota_free_local` | `Mapped[bool]` | `mapped_column(Boolean, server_default=false(), nullable=False)` | — |
+| `quota_revision` | `Mapped[int]` | `mapped_column(Integer, server_default='0', nullable=False)` | — |
 | `supplier_account_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('supplier_accounts.id', ondelete='SET NULL', name='fk_agent_actors_supplier_account_id'), nullable=True, index=True)` | — |
 | `supplier_account_opt_out` | `Mapped[bool]` | `mapped_column(Boolean, server_default=false(), nullable=False)` | — |
 | `supplier_account_assignment_source` | `Mapped[Optional[str]]` | `mapped_column(String(12), nullable=True)` | — |
 | `supplier_account_assigned_at` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
 | `session_limited_until` | `Mapped[Optional[datetime]]` | `mapped_column(UTCDateTime(), nullable=True)` | — |
-| `claimed_tasks` | `Mapped[list['Task']]` | `relationship('Task', back_populates='claimed_agent')` | — |
+| `claimed_tasks` | `Mapped[list['Task']]` | `relationship('Task', back_populates='claimed_agent', foreign_keys='Task.claimed_by')` | — |
 | `task_events` | `Mapped[list['TaskEvent']]` | `relationship('TaskEvent', back_populates='actor')` | — |
 | `runs` | `Mapped[list['AgentRun']]` | `relationship('AgentRun', back_populates='actor')` | — |
 | `project_updates_authored` | `Mapped[list['ProjectUpdateEntry']]` | `relationship('ProjectUpdateEntry', back_populates='created_by_actor')` | — |
@@ -125,4 +127,4 @@ flowchart LR
 | `admin_read_settings` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `admin_read_team_setup_status` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 690 logical references; 678 omitted by the 12-row generated summary limit.
+> References: showing 12 of 700 logical references; 688 omitted by the 12-row generated summary limit.

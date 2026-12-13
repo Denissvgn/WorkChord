@@ -1,6 +1,6 @@
 # AgentActorRosterProfile
 
-**Location:** `backend/app/schemas/agent.py:991`
+**Location:** `backend/app/schemas/agent.py:993`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

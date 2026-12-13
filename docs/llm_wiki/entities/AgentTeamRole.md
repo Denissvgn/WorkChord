@@ -1,6 +1,6 @@
 # AgentTeamRole
 
-**Location:** `frontend/src/types/agent.ts:886`
+**Location:** `frontend/src/types/agent.ts:959`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

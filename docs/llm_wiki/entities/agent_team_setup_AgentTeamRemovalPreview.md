@@ -1,7 +1,7 @@
 # AgentTeamRemovalPreview
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1039`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1041`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupTarget`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,13 +11,13 @@ _Auto-generated from `AgentTeamRemovalPreview` in `backend/app/schemas/agent_tea
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `revision` | `str` | *required* | — |
-| `agents` | `tuple[AgentTeamRemovalAgent, ...]` | *required* | — |
-| `assignments` | `int` | *required* | — |
-| `runs` | `int` | *required* | — |
-| `claims` | `int` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `revision` | `str` | `revision` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
+| `agents` | `tuple[AgentTeamRemovalAgent, ...]` | `agents` | Yes | No | — | — | — | — |
+| `assignments` | `int` | `assignments` | Yes | No | — | — | — | — |
+| `runs` | `int` | `runs` | Yes | No | — | — | — | — |
+| `claims` | `int` | `claims` | Yes | No | — | — | — | — |
 
 ## Methods
 

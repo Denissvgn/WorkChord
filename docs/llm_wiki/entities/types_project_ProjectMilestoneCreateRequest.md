@@ -1,6 +1,6 @@
 # ProjectMilestoneCreateRequest
 
-**Location:** `frontend/src/types/project.ts:143`
+**Location:** `frontend/src/types/project.ts:156`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)

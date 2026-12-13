@@ -60,8 +60,8 @@ flowchart LR
     n8["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
     n9["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
     n10["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
-    n11["_read (backend/tests/test_supplier_capacity.py)"]
-    n12["_set (backend/tests/test_supplier_capacity.py)"]
+    n11["TaskModelChoiceService.options (backend/app/services/task_model_choice.py)"]
+    n12["_read (backend/tests/test_supplier_capacity.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -85,7 +85,7 @@ flowchart LR
     click n8 "../modules/supplier_run_service.md"
     click n9 "../modules/supplier_run_service.md"
     click n10 "../modules/supplier_run_service.md"
-    click n11 "../modules/test_supplier_capacity.md"
+    click n11 "../modules/services_task_model_choice.md"
     click n12 "../modules/test_supplier_capacity.md"
 ```
 
@@ -109,7 +109,7 @@ flowchart LR
 | `SupplierRunService._book_report` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService._weight_sample` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService.expected_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
+| `TaskModelChoiceService.options` | call | [services_task_model_choice](../modules/services_task_model_choice.md) | 1 |
 | `_read` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
-| `_set` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

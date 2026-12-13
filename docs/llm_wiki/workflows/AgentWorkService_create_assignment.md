@@ -1,7 +1,7 @@
 # AgentWorkService_create_assignment
 
 **Entry point:** `agent_work_service.AgentWorkService.create_assignment`
-**Modules involved:** [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [services_review_evidence](../modules/services_review_evidence.md), [supplier_limit_service](../modules/supplier_limit_service.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [services_review_evidence](../modules/services_review_evidence.md), [supplier_limit_service](../modules/supplier_limit_service.md), [task_service](../modules/task_service.md), [team_eligibility](../modules/team_eligibility.md), [time](../modules/time.md)
 
 > Dispatch one task to one provisioned actor.
 
@@ -25,10 +25,11 @@
 15. `review_provenance.require_verifiable_candidate`
 16. `services_review_evidence.check_supervised_selection`
 17. `review_provenance.require_independent_profile`
-18. `supplier_limit_service.SupplierLimitService.require_dispatchable`
-19. `supplier_limit_service.SupplierLimitService`
-20. `models_agent.AgentTaskAssignment`
-21. `commands.commit_or_flush`
+18. `team_eligibility.require_task_actor`
+19. `supplier_limit_service.SupplierLimitService.require_dispatchable`
+20. `supplier_limit_service.SupplierLimitService`
+21. `models_agent.AgentTaskAssignment`
+22. `commands.commit_or_flush`
 
 ## Touches
 
@@ -42,6 +43,7 @@
 - [services_review_evidence](../modules/services_review_evidence.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [task_service](../modules/task_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 ## Behavior

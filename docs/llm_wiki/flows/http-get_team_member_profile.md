@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_team_member_profile | service.get_profile | 195 | `service.get_profile(profile_id)` |
-| get_team_member_profile | HTTPException | 197 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_team_member_profile | service.get_profile | 198 | `service.get_profile(profile_id)` |
+| get_team_member_profile | HTTPException | 200 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_team_member_profile` | `service.get_profile` | 195 |
-| external_call | `get_team_member_profile` | `HTTPException` | 197 |
+| unresolved_call | `get_team_member_profile` | `service.get_profile` | 198 |
+| external_call | `get_team_member_profile` | `HTTPException` | 200 |
 
 ## Behavior
 

@@ -1,7 +1,7 @@
 # AgentTeamRuntimeAcknowledgement
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1126`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1128`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 

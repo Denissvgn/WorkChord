@@ -1,7 +1,7 @@
 # AgentTeamRemovalAgent
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1033`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1035`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,11 +11,11 @@ _Auto-generated from `AgentTeamRemovalAgent` in `backend/app/schemas/agent_team_
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `actor_id` | `int` | *required* | — |
-| `actor_name` | `str` | *required* | — |
-| `display_name` | `str` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `actor_id` | `int` | `actor_id` | Yes | No | — | — | — | — |
+| `actor_name` | `str` | `actor_name` | Yes | No | — | — | — | — |
+| `display_name` | `str` | `display_name` | Yes | No | — | — | — | — |
 
 ## Methods
 

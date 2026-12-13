@@ -1,6 +1,6 @@
 # AgentTeamSetupPermissionError
 
-**Location:** `backend/app/services/agent_team_setup_service.py:280`
+**Location:** `backend/app/services/agent_team_setup_service.py:281`
 **Kind:** Class
 **Bases:** `AgentPermissionError`
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)

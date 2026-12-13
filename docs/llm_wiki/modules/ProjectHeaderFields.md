@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/projects/ProjectHeaderFields.tsx`.
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `operatingTeamKey`, `operatingTeamService` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedPlanningInput` | Declaration | erased |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
@@ -58,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (14) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -66,13 +67,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Field](../entities/Field.md) | Type alias | 20 | `'status' \| 'health' \| 'dates' \| 'owner'` | — |
+| [Field](../entities/Field.md) | Type alias | 21 | `'status' \| 'health' \| 'dates' \| 'owner'` | — |
 
 ## Functions
 

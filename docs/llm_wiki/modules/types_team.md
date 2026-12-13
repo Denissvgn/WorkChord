@@ -31,9 +31,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (46) |
+| Inbound | `frontend` (47) |
 
-> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -56,9 +56,9 @@ flowchart LR
 | [CapacityAdjustment](../entities/CapacityAdjustment.md) | Interface | 177 | — | A dated replacement of a capacity row's availability percentage. |
 | [TeamMemberOption](../entities/TeamMemberOption.md) | Interface | 188 | — | — |
 | [TeamMemberCreate](../entities/types_team_TeamMemberCreate.md) | Interface | 197 | — | — |
-| [MemberWorkload](../entities/types_team_MemberWorkload.md) | Interface | 207 | — | — |
-| [MemberCapacity](../entities/types_team_MemberCapacity.md) | Interface | 223 | — | Detailed capacity breakdown from GET /team-members/{id}/capacity. |
-| [AssigneeRecommendation](../entities/AssigneeRecommendation.md) | Interface | 233 | — | — |
+| [MemberWorkload](../entities/types_team_MemberWorkload.md) | Interface | 208 | — | — |
+| [MemberCapacity](../entities/types_team_MemberCapacity.md) | Interface | 224 | — | Detailed capacity breakdown from GET /team-members/{id}/capacity. |
+| [AssigneeRecommendation](../entities/AssigneeRecommendation.md) | Interface | 234 | — | — |
 | [TeamMemberProfileSkillUpdate](../entities/types_team_TeamMemberProfileSkillUpdate.md) | Type alias | 50 | `Partial<TeamMemberProfileSkillCreate>` | — |
 | [TeamMemberProfileKind](../entities/TeamMemberProfileKind.md) | Type alias | 52 | `'human' \| 'agent' \| 'hybrid'` | — |
 | [TeamMemberAssignmentMode](../entities/TeamMemberAssignmentMode.md) | Type alias | 54 | <pre><code>&#124; &#39;ownership&#39;&#10;    &#124; &#39;execution&#39;&#10;    &#124; &#39;verification&#39;&#10;    &#124; &#39;design&#95;handoff&#39;</code></pre> | — |

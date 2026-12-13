@@ -201,45 +201,45 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | _parser().parse_args | 4224 | `_parser().parse_args(argv)` |
-| main | _parser | 4224 | `_parser(data not statically known)` |
-| _parser | argparse.ArgumentParser | 4124 | `argparse.ArgumentParser(description=__doc__)` |
-| _parser | parser.add_argument | 4125 | `parser.add_argument('--skills-dir', type=Path, default=DEFAULT_SKILLS_DIR, help='Canonical agent-skills directory (default: repository agent-skills)')` |
-| _parser | parser.add_subparsers | 4131 | `parser.add_subparsers(dest='command', required=True)` |
-| _parser | subparsers.add_parser | 4132 | `subparsers.add_parser('sync-generated', help='Synchronize shared contract blocks and role openai.yaml adapters')` |
-| _parser | subparsers.add_parser | 4136 | `subparsers.add_parser('adopt-runner-lifecycle', help='Link and write the shared runner lifecycle reference in every role (changes role bytes; a role version bump, catalog write and freeze must follow)')` |
-| _parser | subparsers.add_parser | 4141 | `subparsers.add_parser('contract-json', help='Print the canonical machine-readable assigned-work v1 contract')` |
-| _parser | subparsers.add_parser | 4145 | `subparsers.add_parser('generate', help='Regenerate catalog.json from role folders')` |
-| _parser | subparsers.add_parser | 4146 | `subparsers.add_parser('freeze-release', help='Append current exact role versions to the immutable release baseline')` |
-| _parser | subparsers.add_parser | 4150 | `subparsers.add_parser('validate', help='Validate role folders and catalog.json')` |
+| main | _parser().parse_args | 4274 | `_parser().parse_args(argv)` |
+| main | _parser | 4274 | `_parser(data not statically known)` |
+| _parser | argparse.ArgumentParser | 4174 | `argparse.ArgumentParser(description=__doc__)` |
+| _parser | parser.add_argument | 4175 | `parser.add_argument('--skills-dir', type=Path, default=DEFAULT_SKILLS_DIR, help='Canonical agent-skills directory (default: repository agent-skills)')` |
+| _parser | parser.add_subparsers | 4181 | `parser.add_subparsers(dest='command', required=True)` |
+| _parser | subparsers.add_parser | 4182 | `subparsers.add_parser('sync-generated', help='Synchronize shared contract blocks and role openai.yaml adapters')` |
+| _parser | subparsers.add_parser | 4186 | `subparsers.add_parser('adopt-runner-lifecycle', help='Link and write the shared runner lifecycle reference in every role (changes role bytes; a role version bump, catalog write and freeze must follow)')` |
+| _parser | subparsers.add_parser | 4191 | `subparsers.add_parser('contract-json', help='Print the canonical machine-readable assigned-work v1 contract')` |
+| _parser | subparsers.add_parser | 4195 | `subparsers.add_parser('generate', help='Regenerate catalog.json from role folders')` |
+| _parser | subparsers.add_parser | 4196 | `subparsers.add_parser('freeze-release', help='Append current exact role versions to the immutable release baseline')` |
+| _parser | subparsers.add_parser | 4200 | `subparsers.add_parser('validate', help='Validate role folders and catalog.json')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 4233 |
-| output | `print` | `main` | 4240 |
-| output | `print` | `main` | 4245 |
-| output | `print` | `main` | 4248 |
-| output | `print` | `main` | 4254 |
-| output | `print` | `main` | 4255 |
-| output | `print` | `main` | 4261 |
-| output | `print` | `main` | 4264 |
+| output | `print` | `main` | 4283 |
+| output | `print` | `main` | 4290 |
+| output | `print` | `main` | 4295 |
+| output | `print` | `main` | 4298 |
+| output | `print` | `main` | 4304 |
+| output | `print` | `main` | 4305 |
+| output | `print` | `main` | 4311 |
+| output | `print` | `main` | 4314 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `_parser().parse_args` | 4224 |
-| external_call | `_parser` | `argparse.ArgumentParser` | 4124 |
-| unresolved_call | `_parser` | `parser.add_argument` | 4125 |
-| unresolved_call | `_parser` | `parser.add_subparsers` | 4131 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4132 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4136 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4141 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4145 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4146 |
-| unresolved_call | `_parser` | `subparsers.add_parser` | 4150 |
+| unresolved_call | `main` | `_parser().parse_args` | 4274 |
+| external_call | `_parser` | `argparse.ArgumentParser` | 4174 |
+| unresolved_call | `_parser` | `parser.add_argument` | 4175 |
+| unresolved_call | `_parser` | `parser.add_subparsers` | 4181 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4182 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4186 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4191 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4195 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4196 |
+| unresolved_call | `_parser` | `subparsers.add_parser` | 4200 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

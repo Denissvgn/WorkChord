@@ -41,6 +41,7 @@ is sent as an ``agent.supplier_limit_reached`` event.
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierCostAllocation`, `SupplierDispatchHold`, `SupplierLimitNotice`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
+| `app.services.quota_coverage` | `resolve_coverage`, `require_coverage`, `coverage_required`, `resolve_coverage` |
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `HUNDRED`, `PERCENT`, `ZERO`, `SupplierQuotaError`, `SupplierQuotaService`, `_amount`, `_json`, `lock_actors`, `lock_supplier_account`, `month_bounds`, `require_admin` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -67,8 +68,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -76,7 +77,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

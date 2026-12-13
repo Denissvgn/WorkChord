@@ -1,6 +1,6 @@
 # ProjectMilestoneSummary
 
-**Location:** `backend/app/schemas/project.py:251`
+**Location:** `backend/app/schemas/project.py:260`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)

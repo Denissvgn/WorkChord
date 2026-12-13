@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:212`
+**Location:** `backend/app/services/supplier_quota_service.py:216`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -62,18 +62,18 @@ _Auto-generated from `SupplierQuotaService` in `backend/app/services/supplier_qu
 ```mermaid
 flowchart LR
     n0["SupplierQuotaService (backend/app/services/supplier_quota_service.py)"]
-    n1["get_supplier_quota (backend/app/mcp_agent_tools.py)"]
-    n2["report_supplier_quota (backend/app/mcp_agent_tools.py)"]
-    n3["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n4["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n5["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
-    n6["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n7["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
-    n8["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n9["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
-    n10["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
-    n11["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
-    n12["resolve_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n1["_seed_team (backend/app/cli/demo_workspace.py)"]
+    n2["get_supplier_quota (backend/app/mcp_agent_tools.py)"]
+    n3["report_supplier_quota (backend/app/mcp_agent_tools.py)"]
+    n4["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n5["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n6["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
+    n7["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n8["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
+    n9["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n10["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
+    n11["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
+    n12["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -87,9 +87,9 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/supplier_quota_service.md"
-    click n1 "../modules/mcp_agent_tools.md"
+    click n1 "../modules/demo_workspace.md"
     click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/supplier_accounts.md"
+    click n3 "../modules/mcp_agent_tools.md"
     click n4 "../modules/supplier_accounts.md"
     click n5 "../modules/supplier_accounts.md"
     click n6 "../modules/supplier_accounts.md"
@@ -111,6 +111,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `get_supplier_quota` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `report_supplier_quota` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
@@ -122,6 +123,5 @@ flowchart LR
 | `record_supplier_correction` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_observation` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
-| `resolve_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.

@@ -20,8 +20,8 @@ _Auto-generated from `frontend/src/components/team/ImportTeamModal.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `planningMock`, `teamServiceMock` |
-| Module calls | `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
+| Constants | `roster`, `planningMock`, `teamServiceMock` |
+| Module calls | `roster = hoisted`, `mock`, `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
 
 ## Local dependency map
 
@@ -61,4 +61,4 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ControlledFileReader](../entities/ControlledFileReader.md) | 26 | — | — |
+| [ControlledFileReader](../entities/ControlledFileReader.md) | 31 | — | — |

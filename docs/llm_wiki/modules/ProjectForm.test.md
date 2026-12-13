@@ -13,16 +13,16 @@ _Auto-generated from `frontend/src/components/projects/ProjectForm.test.tsx`._
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/project` | `Project` | Declaration | erased |
 | `./ProjectForm` | `ProjectForm` | — | compiler-dependent |
-| `@testing-library/react` | `screen` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
 | `axios` | `AxiosError` | — | compiler-dependent |
-| `vitest` | `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Constants | `projects`, `planning`, `project` |
-| Module calls | `projects = hoisted`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `describe` |
+| Constants | `teamOptions`, `projects`, `planning`, `project` |
+| Module calls | `teamOptions = hoisted`, `mock`, `projects = hoisted`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `describe` |
 
 ## Local dependency map
 

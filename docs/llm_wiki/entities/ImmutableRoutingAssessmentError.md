@@ -1,6 +1,6 @@
 # ImmutableRoutingAssessmentError
 
-**Location:** `backend/app/models/agent.py:959`
+**Location:** `backend/app/models/agent.py:962`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [models_agent](../modules/models_agent.md)

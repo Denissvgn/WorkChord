@@ -51,6 +51,7 @@ flowchart LR
     n8 --> n5
     n8 --> n7
     n9 --> n3
+    n9 --> n7
     click n0 "../modules/ButtonLink.md"
     click n1 "../modules/PlanningWorkbenchFrame.md"
     click n2 "../modules/PlanReturnBar.test.md"

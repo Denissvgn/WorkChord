@@ -12,10 +12,11 @@ _Auto-generated from `frontend/src/components/projects/InitiativeForm.tsx`._
 |--------|---------|-----------|------------------|
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `refreshTeamScope` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/project` | `Initiative`, `InitiativeCreate`, `ProjectHealth` | Declaration | erased |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../types/project` | `Initiative`, `InitiativeCreate`, `InitiativeUpdate`, `ProjectHealth` | Declaration | erased |
+| `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
 | `../../utils/teamMemberLabels` | `formatTeamMemberProfileLabel` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/CollapsibleSection` | `CollapsibleSection` | — | compiler-dependent |
@@ -23,6 +24,8 @@ _Auto-generated from `frontend/src/components/projects/InitiativeForm.tsx`._
 | `../common/Select` | `Select` | — | compiler-dependent |
 | `../common/Textarea` | `Textarea` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `./OperatingTeamField` | `OperatingTeamField` | — | compiler-dependent |
+| `./useOperatingTeamChoices` | `useOperatingTeamChoices` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Save` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -55,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (1) |
-| Outbound | `frontend` (12) |
+| Inbound | `frontend` (2) |
+| Outbound | `frontend` (15) |
 
 ### External packages
 
@@ -64,14 +67,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [InitiativeFormProps](../entities/InitiativeFormProps.md) | Interface | 19 | — | — |
-| [InitiativeFormState](../entities/InitiativeFormState.md) | Type alias | 25 | `InitiativeCreate` | — |
+| [InitiativeFormProps](../entities/InitiativeFormProps.md) | Interface | 22 | — | — |
+| [InitiativeFormState](../entities/InitiativeFormState.md) | Type alias | 28 | `InitiativeCreate` | — |
 
 ## Functions
 

@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `REPO_BLOB_URL` | — | compiler-dependent |
+| `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
@@ -24,11 +25,13 @@ _Auto-generated from `frontend/src/components/team/ModelCardsView.tsx`._
 | `../common/Select` | `Select` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
-| `./directoryModel` | `actorName` | — | compiler-dependent |
+| `./directoryModel` | `actorName`, `modelName` | — | compiler-dependent |
 | `./modelCardsModel` | `CardAgent`, `ModelCardFilters` | Specifier | compiler-dependent |
-| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired` | — | compiler-dependent |
+| `./modelCardsModel` | `EMPTY_CARD_FILTERS`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired`, `normalizeCardDomain` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `i18next` | `TFunction` | Declaration | erased |
+| `lucide-react` | `Archive` | — | compiler-dependent |
+| `react` | `ReactNode` | Specifier | compiler-dependent |
 | `react` | `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -59,25 +62,25 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
-| Outbound | `frontend` (16) |
+| Inbound | `frontend` (4) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 4 | 0 |
+| typescript | 5 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 34 | — | The model and agent a person picked in the view. |
+| [ModelCardChoice](../entities/ModelCardChoice.md) | Interface | 37 | — | The model and agent a person picked in the view. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `ModelCardsView` | <pre><code>&#40;&#123; initialDomain &#61; &#39;&#39;&#44; onChoose&#44; cardKey &#125;&#58; &#123;&#10;    cardKey&#63;&#58; string &#124; null&#59;&#10;    initialDomain&#63;&#58; string&#59;&#10;    onChoose&#63;&#58; &#40;choice&#58; ModelCardChoice&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Model cards for people choosing a model: filters, a side-by-side comparison and, for each card, the |
+| `ModelCardsView` | <pre><code>&#40;&#123; initialDomain &#61; &#39;&#39;&#44; onChoose&#44; cardKey&#44; showBindings &#61; true&#44; defaultState &#61; &#39;&#39;&#44; cardActions&#44; onRetire&#44; eligibleActorIds &#125;&#58; &#123;&#10;    cardKey&#63;&#58; string &#124; null&#59;&#10;    initialDomain&#63;&#58; string&#59;&#10;    onChoose&#63;&#58; &#40;choice&#58; ModelCardChoice&#41; &#61;&#62; void&#59;&#10;    showBindings&#63;&#58; boolean&#59;&#10;    defaultState&#63;&#58; &#39;&#39; &#124; ModelCard&#91;&#39;state&#39;&#93;&#59;&#10;    cardActions&#63;&#58; &#40;card&#58; ModelCard&#41; &#61;&#62; ReactNode&#59;&#10;    onRetire&#63;&#58; &#40;card&#58; ModelCard&#41; &#61;&#62; void&#59;&#10;    eligibleActorIds&#63;&#58; ReadonlySet&#60;number&#62;&#59;&#10;&#125;&#41;</code></pre> | — | Model cards for people choosing a model: filters, a side-by-side comparison and, for each card, the |

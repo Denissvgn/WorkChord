@@ -48,4 +48,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `apply_reviewed_import` | call | [import_review_service](../modules/import_review_service.md) | 4 |
+| `apply_reviewed_import` | call | [import_review_service](../modules/import_review_service.md) | 5 |

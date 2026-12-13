@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [serve_disposable_api](../modules/serve_disposable_api.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [commands](../modules/commands.md), and 20 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [commands](../modules/commands.md), and 21 more
 
 **Complete modules touched:**
 
@@ -25,13 +25,14 @@
 - [project_identity](../modules/project_identity.md)
 - [saved_view_service](../modules/saved_view_service.md)
 - [serve_disposable_api](../modules/serve_disposable_api.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [support_database](../modules/support_database.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [template_service](../modules/template_service.md)
 - [upgrade_service](../modules/upgrade_service.md)
 - [url_policy](../modules/url_policy.md)
 
-**Related modules:** [app_database](../modules/app_database.md), [app_main](../modules/app_main.md), [config](../modules/config.md), [delivery](../modules/delivery.md), and 5 more
+**Related modules:** [app_database](../modules/app_database.md), [app_main](../modules/app_main.md), [config](../modules/config.md), [delivery](../modules/delivery.md), and 7 more
 
 **Complete related modules:**
 
@@ -41,6 +42,8 @@
 - [delivery](../modules/delivery.md)
 - [models_identity](../modules/models_identity.md)
 - [models_iteration](../modules/models_iteration.md)
+- [models_operating_teams](../modules/models_operating_teams.md)
+- [models_project](../modules/models_project.md)
 - [models_task](../modules/models_task.md)
 - [support_database](../modules/support_database.md)
 - [upgrade_service](../modules/upgrade_service.md)
@@ -67,20 +70,20 @@ sequenceDiagram
     participant p12 as require_background_writes_enabled
     participant p13 as _sync_engine
     participant p14 as initialize_control_plane
-    participant p15 as commit_or_flush
+    participant p15 as initialize_team_policy
     participant p16 as backup_sqlite_database
-    participant p17 as CalendarService.get_or_create_default
-    participant p18 as TemplateService.seed_default_templates
-    participant p19 as LabelService.seed_default_labels
-    participant p20 as SavedViewService.seed_default_views
-    participant p21 as GitHubStatusAutomationService.seed_default_rules
-    participant p22 as RuntimeSettingsService.migrate_legacy_email_settings
-    participant p23 as history_values
-    participant p24 as parse_database_configuration
-    participant p25 as require_identity_writes
-    participant p26 as sqlite_database_path
-    participant p27 as get_settings
-    participant p28 as head_revision
+    participant p17 as commit_or_flush
+    participant p18 as CalendarService.get_or_create_default
+    participant p19 as TemplateService.seed_default_templates
+    participant p20 as LabelService.seed_default_labels
+    participant p21 as SavedViewService.seed_default_views
+    participant p22 as GitHubStatusAutomationService.seed_default_rules
+    participant p23 as RuntimeSettingsService.migrate_legacy_email_settings
+    participant p24 as history_values
+    participant p25 as parse_database_configuration
+    participant p26 as require_identity_writes
+    participant p27 as sqlite_database_path
+    participant p28 as get_settings
     participant p29 as SystemExit
     participant p30 as url.get_backend_name (scripts/ci/serve_disposable_api.py:main)
     p0->>p1: assert_safe_test_database_url
@@ -97,27 +100,27 @@ sequenceDiagram
     p6->>p12: require_background_writes_enabled
     p3->>p13: _sync_engine
     p6->>p14: initialize_control_plane
-    p6->>p15: commit_or_flush
+    p6->>p15: initialize_team_policy
     p8->>p16: backup_sqlite_database
-    p6->>p17: CalendarService.get_or_create_default
-    p6->>p18: TemplateService.seed_default_templates
-    p6->>p19: LabelService.seed_default_labels
-    p6->>p20: SavedViewService.seed_default_views
-    p6->>p21: GitHubStatusAutomationService.seed_default_rules
-    p6->>p22: RuntimeSettingsService.migrate_legacy_email_settings
-    p7->>p23: history_values
-    p10->>p24: parse_database_configuration
-    p14->>p25: require_identity_writes
-    p16->>p26: sqlite_database_path
-    p10->>p27: get_settings
-    p11->>p28: head_revision
+    p6->>p17: commit_or_flush
+    p6->>p18: CalendarService.get_or_create_default
+    p6->>p19: TemplateService.seed_default_templates
+    p6->>p20: LabelService.seed_default_labels
+    p6->>p21: SavedViewService.seed_default_views
+    p6->>p22: GitHubStatusAutomationService.seed_default_rules
+    p6->>p23: RuntimeSettingsService.migrate_legacy_email_settings
+    p7->>p24: history_values
+    p10->>p25: parse_database_configuration
+    p14->>p26: require_identity_writes
+    p16->>p27: sqlite_database_path
+    p10->>p28: get_settings
     p0-->>p29: SystemExit('The browser harness requires its own temporary SQLite database')
     p0-->>p30: url.get_backend_name (scripts/ci/serve_disposable_api.py:main)
 ```
 
-> Call sequence diagram shows 30 of 585 interactions; 555 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 592 interactions; 562 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 169 (168 omitted); unresolved 1 of 215 (214 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 170 (169 omitted); unresolved 1 of 219 (218 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +134,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/database_config.py:parse_database_configuration` | 26 | [backend/app/database_config.py](../modules/database_config.md) | internal | 45 |
 | `backend/app/database_config.py:_settings_value` | 29 | - | external | 1 |
 | `backend/app/database_config.py:_settings_value` | 29 | [backend/app/database_config.py](../modules/database_config.md) | internal | 1 |
-> Omission summary shows 8 of 144 groups; 136 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 147 groups; 139 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +147,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 202; effect analysis evaluated: 113, partial: 1, unavailable: 88. Counts include steps omitted from the displayed trace.
+Source steps: 204; effect analysis evaluated: 114, partial: 1, unavailable: 89. Counts include steps omitted from the displayed trace.
 
-Collector observations for 114 source steps with known totals: observed: 457, emitted: 449, omitted: 8. Unavailable totals are excluded.
+Collector observations for 115 source steps with known totals: observed: 462, emitted: 454, omitted: 8. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -260,11 +263,11 @@ flowchart LR
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | environment_read | `os.environ[...]` | `main` | 14 |
-| environment_read | `os.environ.get` | `main` | 69 |
-| environment_read | `os.environ.get` | `main` | 121 |
-| process | `subprocess.Popen` | `main` | 125 |
-| environment_read | `os.environ.get` | `main` | 127 |
-| environment_read | `os.environ.get` | `main` | 132 |
+| environment_read | `os.environ.get` | `main` | 81 |
+| environment_read | `os.environ.get` | `main` | 133 |
+| process | `subprocess.Popen` | `main` | 137 |
+| environment_read | `os.environ.get` | `main` | 139 |
+| environment_read | `os.environ.get` | `main` | 144 |
 | environment_read | `os.environ.get` | `_deployment_environment` | 32 |
 
 ### Static analysis gaps

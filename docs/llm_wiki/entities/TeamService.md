@@ -1,6 +1,6 @@
 # TeamService
 
-**Location:** `backend/app/services/team_service.py:47`
+**Location:** `backend/app/services/team_service.py:48`
 **Kind:** Class
 **Bases:** —
 **Module:** [team_service](../modules/team_service.md)
@@ -50,7 +50,7 @@ Service for team member operations.
 | `import_vacations` | *(async)* `(iteration_id: int, csv_text: str) -> VacationImportResponse` | `@schedule_input_command('member')` | Import vacation ranges for iteration team members from CSV text. |
 | `calculate_capacity` | *(async)* `(member_id: int) -> MemberCapacity \| None` | — | Calculate capacity for a team member. |
 | `get_workload` | *(async)* `(member_id: int) -> MemberWorkload \| None` | — | Get workload information for a team member. |
-| `import_members` | *(async)* `(iteration_id: int, text: str, *, expected_revisions: dict[int, int] \| None = None) -> list[TeamMember]` | `@schedule_input_command('member')` | Import multiple team members from text format. |
+| `import_members` | *(async)* `(iteration_id: int, text: str, *, profile_ids: list[int] \| None = None, agent_ids: list[int \| None] \| None = None, expected_revisions: dict[int, int] \| None = None) -> list[TeamMember]` | `@schedule_input_command('member')` | Import multiple team members from text format. |
 
 ## Relationships
 
@@ -120,4 +120,4 @@ flowchart LR
 | `add_vacation` | type_reference | [routers_team](../modules/routers_team.md) | — |
 | `bind_team_member_profile_seed_key` | type_reference | [routers_team](../modules/routers_team.md) | — |
 
-> References: showing 12 of 85 logical references; 73 omitted by the 12-row generated summary limit.
+> References: showing 12 of 88 logical references; 76 omitted by the 12-row generated summary limit.
