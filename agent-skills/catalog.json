@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.26.7",
+  "catalog_version": "1.26.8",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,23 +8,23 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.24.7.tar.gz",
-          "sha256": "81b02d961e8f267dc07374baad43a07b955611e326209465a4a69b0ad4a94bba",
+          "path": "workchord-pm-1.24.8.tar.gz",
+          "sha256": "1a9b1f4e2838c8418d3a849b1e9009e440454d3e42829802fed7128f8c04f07c",
           "size": 399413
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.24.7.zip",
-          "sha256": "26c9fd86a3529823b9ef7fad2217f2accef557c0163f0e7f13e813d96f855821",
-          "size": 382305
+          "path": "workchord-pm-1.24.8.zip",
+          "sha256": "d79259ca1734923c915544046974af3dbf0a367ff20e75a2205b5f62d6d0ddca",
+          "size": 382831
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "1e91fbaf11cb8124d7b6bae7e1d52b987fae29a6de52616a16b3db95b4b98c93",
-          "size": 26239
+          "sha256": "2526872db05af93b2882b13373cd32ad26e06400dadf98f309f96216fff1d97f",
+          "size": 26765
         },
         {
           "path": "agents/openai.yaml",
@@ -119,30 +119,30 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.24.7"
+      "version": "1.24.8"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-reviewer-1.11.5.tar.gz",
-          "sha256": "5dd86f2539ff3551d76effe77667df7621fa683a157dff38199e5904d20b43b1",
+          "path": "workchord-reviewer-1.11.6.tar.gz",
+          "sha256": "4f768e3aafce35d34612ba3f6a816e065950bf9704ea85d552e6fa748a34fe62",
           "size": 112668
         },
         {
           "format": "zip",
-          "path": "workchord-reviewer-1.11.5.zip",
-          "sha256": "83a7a6af748df6d8a7f00c0c20a0499ae71fc8bc7a511c681537c94ed463af20",
-          "size": 107212
+          "path": "workchord-reviewer-1.11.6.zip",
+          "sha256": "f224566dfa2c477569f097d1115324149770bf0842dc2f9df9a862a5601c2d02",
+          "size": 107649
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ac2b763488e067631fb79a6b3674fa7a3148453e0f451a1d9a51007b4497c555",
-          "size": 15723
+          "sha256": "a1dbffd3683d3f00694b910c0ca9b1b28dd8c7b7e34b006953aea8e38f5fae0f",
+          "size": 16160
         },
         {
           "path": "agents/openai.yaml",
@@ -194,30 +194,30 @@
       ],
       "role": "verifier",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.11.5"
+      "version": "1.11.6"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-worker-1.23.5.tar.gz",
-          "sha256": "4898af9f43715484f58a39323126de2c1bcbb4658fe091b2b8b2a58f6cb03c67",
-          "size": 163873
+          "path": "workchord-worker-1.23.6.tar.gz",
+          "sha256": "640ac9b7501143cc70853cc12c8bd76291ad113b75b6b8dbb1a26d89492f4299",
+          "size": 174113
         },
         {
           "format": "zip",
-          "path": "workchord-worker-1.23.5.zip",
-          "sha256": "23e5d59ddc99a90fe5ef3dba56873d03d7a2c916f9b216660686adfbb2f1d8b4",
-          "size": 157231
+          "path": "workchord-worker-1.23.6.zip",
+          "sha256": "0c13a429d20799253408953a54766a22da2aaa92c1d4807c1e1c051989aa2071",
+          "size": 158010
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e68e6f7260b81c22cc7d766c778742d5063a84c27fb46001356dc12f74f6f539",
-          "size": 19633
+          "sha256": "f5aa563c36adb786e242af2ed78113c21c1b6bbbf2a3da507263a907530d17a0",
+          "size": 20249
         },
         {
           "path": "agents/openai.yaml",
@@ -236,8 +236,8 @@
         },
         {
           "path": "references/events-errors-and-recovery.md",
-          "sha256": "88cf9d3db5db615cb280bf505e2d0ddf9205b6c63c4270236f7e5138dd207cfd",
-          "size": 15131
+          "sha256": "373f41dd46f28028adce4429a7ad15111c0fdea6ea4a432d336076d6d00bf72a",
+          "size": 15294
         },
         {
           "path": "references/identity-and-my-work.md",
@@ -297,8 +297,8 @@
       ],
       "role": "worker",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.23.5"
+      "version": "1.23.6"
     }
   ],
-  "source_revision": "sha256:8e671801077f9bb5b4fb7693212d041d5b5bea136a938e6fa47d1f527352694c"
+  "source_revision": "sha256:87dfe7dc74b7836fef5f74e9b7fd75c4c155de5cbb89018eed4dc4749ed78337"
 }

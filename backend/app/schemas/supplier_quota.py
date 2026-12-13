@@ -43,6 +43,8 @@ class AgentQuotaRepair(AgentQuotaSource):
 class BindingQuotaCoverage(BaseModel):
     binding_id: int
     catalog_key: str
+    configured_model_alias: str | None = None
+    effort: str | None = None
     local_first: bool
     mode: QuotaMode | None
     reason: str | None
@@ -403,6 +405,8 @@ class SupplierRunChargeResponse(BaseModel):
     run_identity: str
     actor_id: Optional[int]
     catalog_key: Optional[str]
+    configured_model_alias: str | None = None
+    effort: str | None = None
     run_started_at: datetime
     run_ended_at: Optional[datetime]
     state: Literal["open", "provisional", "settled"]
@@ -494,6 +498,8 @@ class SupplierCapacity(BaseModel):
     account_revision: Optional[int] = None
     catalog_entry_id: Optional[int] = None
     catalog_key: Optional[str] = None
+    configured_model_alias: str | None = None
+    effort: str | None = None
     actor_id: Optional[int] = None
     # Subscription agents share the account pool; API agents draw on their allocation.
     share: Optional[Literal["pool", "allocation"]] = None
@@ -532,6 +538,8 @@ class QuotaUtilization(BaseModel):
     currency: Optional[str] = None
     catalog_entry_id: int
     catalog_key: str
+    configured_model_alias: str | None = None
+    effort: str | None = None
     team_member_ids: list[int]
     status: Literal["available", "unknown"]
     reason: Optional[str] = None
@@ -574,6 +582,8 @@ class SupplierQuotaTaskAtRisk(BaseModel):
     task_id: int
     title: str
     catalog_key: str
+    configured_model_alias: str | None = None
+    effort: str | None = None
     start_date: str
     planned_units: Optional[float] = None
 

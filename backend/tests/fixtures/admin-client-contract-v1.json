@@ -4794,6 +4794,28 @@
             "title": "Catalog Key",
             "type": "string"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
           "local_first": {
             "title": "Local First",
             "type": "boolean"
@@ -7810,6 +7832,17 @@
             "title": "Catalog Key",
             "type": "string"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "currency": {
             "anyOf": [
               {
@@ -7820,6 +7853,17 @@
               }
             ],
             "title": "Currency"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "limited_by": {
             "anyOf": [
@@ -9410,6 +9454,17 @@
             ],
             "title": "Catalog Key"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "currency": {
             "anyOf": [
               {
@@ -9420,6 +9475,17 @@
               }
             ],
             "title": "Currency"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "limited_by": {
             "anyOf": [
@@ -10729,6 +10795,17 @@
             ],
             "title": "Catalog Key"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -10738,6 +10815,17 @@
             "additionalProperties": true,
             "title": "Details",
             "type": "object"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "estimate": {
             "title": "Estimate",

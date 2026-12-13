@@ -862,6 +862,13 @@ export interface AgentRunEvent {
 }
 
 export interface AgentRun {
+    execution_provenance?: {
+        source?: string;
+        configured_model_alias?: string | null;
+        catalog_revision?: number | null;
+        terminal_model?: { reported_model?: string | null } | null;
+        interruption_checkpoint?: { reported_model?: string | null } | null;
+    } | null;
     id: number;
     task_id?: number | null;
     actor_id: number;

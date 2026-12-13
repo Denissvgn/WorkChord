@@ -141,6 +141,15 @@ so the plan people read matches the work you do.
 
 ## Begin Or Resume
 
+Report the runtime alias you actually observed, including its effort suffix
+when present. A catalog key identifies a record and can survive a model change.
+Never substitute it for runtime evidence or infer a model from the task. For
+supervised work send the observed alias in `model`, and for enforced work in
+`resolved_model_id`. Recheck before submission and send `observed_model`.
+If the runtime changes, stop, checkpoint retained output with the final
+observation, and request PM recovery. If no observation is available, tell the
+PM and leave it unknown. A matched self-report is not independent verification.
+
 Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
 
 - Prefer the server's atomic begin action. Supply its assignment ID, queue

@@ -2326,7 +2326,10 @@ export const russianResources = {
                 reportedModel: 'Модель по отчёту исполнителя',
                 notReported: 'Не сообщена',
                 modelTrust: 'Достоверность модели',
+                configuredModel: 'Модель при запуске',
+                finalModel: 'Итоговый отчёт среды',
                 modelTrustStates: {
+                    legacyKey: 'Совпал только ключ каталога. Версия модели не подтверждена.',
                     matched: 'Самоотчёт совпал (не подтверждено независимо)',
                     mismatch: 'Модель в отчёте не совпала',
                     unreported: 'Исполнитель не сообщил модель',

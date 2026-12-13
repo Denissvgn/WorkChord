@@ -210,6 +210,14 @@ never dispatch to an actor visible only in a manifest or an older receipt.
 
 ## Handle Failures Conservatively
 
+Use catalog keys for routing references only. Compare the configured alias
+and effort at dispatch with the observed runtime alias and the captured
+binding revision at begin and submission. A historical catalog-key match
+cannot establish which version ran. A matching self-report is not independent
+verification. Reconcile a mismatch or configuration change before resuming,
+and keep unknown observations explicit. Separate measured account usage from
+per-run estimates when runs overlap or are too short for a weight sample.
+
 - Treat `401` and `403` as stop conditions; do not seek broader credentials.
 - Treat version, assignment, queue-revision, or claim `409` as a signal to refetch and re-evaluate.
 - Treat assessment, routing-preview, model-binding, or topology `409` as a

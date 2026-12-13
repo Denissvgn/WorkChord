@@ -2402,7 +2402,10 @@ export const englishResources = {
                 reportedModel: 'Worker-reported model',
                 notReported: 'Not reported',
                 modelTrust: 'Model evidence',
+                configuredModel: 'Configured at start',
+                finalModel: 'Final runtime report',
                 modelTrustStates: {
+                    legacyKey: 'Historical key match only. Model version unverified.',
                     matched: 'Matched self-report (not independently verified)',
                     mismatch: 'Reported model mismatch',
                     unreported: 'No worker report',

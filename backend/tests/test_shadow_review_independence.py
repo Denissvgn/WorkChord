@@ -78,11 +78,16 @@ async def test_compatibility_dispatch_reaches_an_independent_reviewer(
             "reviewer_profile_id": reviewer_profile_id}, receipt="compatibility-execution")
         assert execution["routing_snapshot"] == {}
         decision = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
+        await through(transport, db_session_factory, monkeypatch, "agent_begin_my_work",
+                      "/api/agent/me/work/begin", worker_key,
+                      {"assignment_id": execution["id"], "queue_revision": decision["queue_revision"],
+                       "model": member.default_model_binding_key},
+                      receipt="stale-key", error="resolved_model_mismatch")
         claim = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key, payload={
             "assignment_id": execution["id"], "queue_revision": decision["queue_revision"],
-            "model": member.default_model_binding_key}, receipt="compatibility-begin")
+            "model": f"runtime-{member.default_model_binding_key}"}, receipt="compatibility-begin")
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key, payload={
-            **fence(claim), "observed_model": member.default_model_binding_key, "summary": "Ready for review",
+            **fence(claim), "observed_model": f"runtime-{member.default_model_binding_key}", "summary": "Ready for review",
             "evidence": {"tests": "passed"}, "commit_url": url + "commit/" + "c" * 40, "pr_url": url + "pull/7"},
             receipt="compatibility-submit")
     assert submitted["task"]["status"] == "resolved"
@@ -143,7 +148,7 @@ async def test_compatibility_dispatch_reaches_an_independent_reviewer(
             return
         accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key, payload={
             "assignment_id": review["id"], "expected_task_version": version,
-            "observed_model": verifier.default_model_binding_key, "evidence": {"tests": "passed"},
+            "observed_model": f"runtime-{verifier.default_model_binding_key}", "evidence": {"tests": "passed"},
             "verdict": "pass"}, receipt="independent-verdict")
     # The delivery names a pull request, so accepted work stays Implemented until its merge is confirmed.
     assert accepted["task"]["status"] == "resolved"

@@ -10,7 +10,7 @@ import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import type { SupplierAccount, SupplierCapacity } from '../../types/supplierQuota';
-import { formatQuotaAmount, parseAmount, toNumber } from './quotaAdminModel';
+import { formatQuotaAmount, parseAmount, quotaModelName, toNumber } from './quotaAdminModel';
 
 /**
  * The consumption weight of each model on an account: the weight in use with its source and sample count,
@@ -63,6 +63,7 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
                 <ul className="space-y-2">
                     {models.map(model => {
                         const key = model.catalog_key as string;
+                        const label = quotaModelName({ ...model, catalog_key: key }, t);
                         const weight = model.weight;
                         const inUse = toNumber(weight?.weight_per_hour);
                         const draft = drafts[key];
@@ -71,7 +72,7 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
                         return (
                             <li key={key} className="space-y-1 rounded-md border border-border p-2 text-sm" data-testid={`quota-weight-${key}`}>
                                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                                    <TeamRecordLink target={{ tab: 'models', catalogKey: key }}>{key}</TeamRecordLink>
+                                    <TeamRecordLink target={{ tab: 'models', catalogKey: key }}><span title={key}>{label}</span></TeamRecordLink>
                                     <span data-testid={`quota-weight-value-${key}`}>
                                         {inUse === null
                                             ? t('quotaAdmin.weights.learning', { count: weight?.sample_count ?? 0, required: weight?.samples_required ?? 3 })
@@ -89,7 +90,7 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
                                     <div className="flex flex-wrap items-end gap-2">
                                         <div className="min-w-32 flex-1">
                                             <Input
-                                                label={t('quotaAdmin.weights.personFor', { model: key })}
+                                                label={t('quotaAdmin.weights.personFor', { model: label })}
                                                 inputMode="decimal"
                                                 value={draft ?? ''}
                                                 onChange={event => setDrafts(current => ({ ...current, [key]: event.target.value }))}

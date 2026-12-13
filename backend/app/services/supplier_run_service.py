@@ -169,6 +169,8 @@ class SupplierRunService:
     # ------------------------------------------------------------------ lookups
     async def _catalog_entry_id(self, run: AgentRun) -> Optional[int]:
         """The catalog entry the run was bound to, else the actor's default binding."""
+        if (run.execution_provenance or {}).get("catalog_id") is not None:
+            return run.execution_provenance["catalog_id"]
         if run.model_binding_id is not None:
             entry_id = await self.db.scalar(select(AgentModelBinding.model_catalog_id).where(
                 AgentModelBinding.id == run.model_binding_id))
@@ -224,6 +226,14 @@ class SupplierRunService:
         if expected is None:
             expected, basis = await self.expected_charge(account, run, catalog_entry_id)
             details = {**basis, **(details or {})}
+        entry = await self.db.get(AgentModelCatalogEntry, catalog_entry_id) if catalog_entry_id else None
+        if entry is not None:
+            snapshot = run.execution_provenance or {}
+            details = {**(details or {}),
+                       "configured_model_alias": snapshot.get("configured_model_alias") or entry.configured_model_alias,
+                       "provider": snapshot.get("provider") or entry.provider,
+                       "effort": snapshot.get("effort") or entry.effort,
+                       "catalog_revision": snapshot.get("catalog_revision") or entry.revision}
         charge = SupplierRunCharge(
             account_id=account.id, run_identity=identity, run_id=run.id, actor_id=run.actor_id,
             catalog_entry_id=catalog_entry_id, run_started_at=as_utc(run.started_at),
@@ -394,6 +404,7 @@ class SupplierRunService:
         await self.db.flush()
         if run.quota_mode is not None:
             return
+        # A self-report alone must never exempt a mixed account from a paid reservation.
         decision = await require_coverage(self.db, run.actor_id, run.model_binding_id)
         with internal_authority(self.db):
             run.quota_mode = decision.mode
@@ -696,6 +707,8 @@ class SupplierRunService:
             items.append({
                 "id": charge.id, "account_id": charge.account_id, "run_id": charge.run_id,
                 "run_identity": charge.run_identity, "actor_id": charge.actor_id, "catalog_key": catalog_key,
+                "configured_model_alias": (charge.details or {}).get("configured_model_alias"),
+                "effort": (charge.details or {}).get("effort"),
                 "run_started_at": charge.run_started_at, "run_ended_at": charge.run_ended_at,
                 "state": charge.state, "basis": charge.basis, "flag": charge.flag, "estimate": charge.estimate,
                 "estimate_open": charge.estimate_open, "expected_amount": charge.expected_amount,

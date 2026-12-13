@@ -931,6 +931,18 @@ class AgentModelCatalogService:
             # Qualification is evidence about the model this entry runs, so a
             # new runtime model, provider, reasoning tier or effort clears the
             # keys unless this update restates them.
+            if any(field in updates and updates[field] != getattr(entry, field)
+                   for field in ("configured_model_alias", "provider", "effort")):
+                from app.models.supplier_quota import SupplierModelSetting
+                # Preserve operator overrides, allocation targets and historical charges.
+                settings = await self.db.scalars(select(SupplierModelSetting).where(
+                    SupplierModelSetting.catalog_entry_id == entry.id).with_for_update())
+                for setting in settings:
+                    setting.sample_count = 0
+                    setting.measured_weight = None
+                    setting.weight_per_hour = setting.person_weight
+                    setting.weight_source = "person" if setting.person_weight is not None else None
+                    setting.revision += 1
             cleared_qualification_keys: list[str] = []
             if (
                 any(

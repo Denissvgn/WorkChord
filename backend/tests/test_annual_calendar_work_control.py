@@ -192,7 +192,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
     verdict = ("agent_submit_review_verdict", "/api/agent/me/reviews/verdict")
     retained = {
         "summary": "Delivery notes ready",
-        "observed_model": member.default_model_binding_key,
+        "observed_model": f"runtime-{member.default_model_binding_key}",
         "evidence": {"criterion": "checked examples"},
         "artifact_links": ["https://example.test/notes"],
     }
@@ -218,7 +218,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
             payload={
                 "assignment_id": assigned["id"],
                 "queue_revision": ready["queue_revision"],
-                "model": member.default_model_binding_key,
+                "model": f"runtime-{member.default_model_binding_key}",
             },
             receipt="begin",
         )
@@ -242,7 +242,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
             live_id = verification["id"]
             review = {
                 "assignment_id": live_id,
-                "observed_model": verifier.default_model_binding_key,
+                "observed_model": f"runtime-{verifier.default_model_binding_key}",
                 "reviewed_candidate_digest": verification["review_selection"]["candidate"]["digest"],
                 "evidence": {"criterion": "inspected attached notes"},
             }
@@ -415,7 +415,7 @@ async def test_annual_selection_and_forecast_preserve_live_ownership(
                 payload={
                     "assignment_id": live_id,
                     "queue_revision": queue["queue_revision"],
-                    "model": member.default_model_binding_key,
+                    "model": f"runtime-{member.default_model_binding_key}",
                 },
                 receipt="correct",
             )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.services.model_identity import matches_runtime_model
 from app.utils.not_found import NotFoundError
 from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 
@@ -2837,7 +2838,7 @@ class AgentWorkService:
             supervised, rework_evidence = await self._supervised_handoff(task, assignment, actor, mode, rework_read, lock=True)
         if rework_evidence:
             binding = rework_evidence["worker_binding"]
-            if not data.model or data.model not in (binding["catalog_key"], binding["configured_model_alias"]):
+            if not matches_runtime_model(data.model, binding["configured_model_alias"]):
                 raise AgentRoutingConflictError("execution_publisher_unverifiable",
                     "Report the original supervised model for this authenticated rework handback.")
         if self._selection_pending(assignment) and not supervised:
@@ -2970,10 +2971,8 @@ class AgentWorkService:
             assert selected_binding.model_catalog is not None
             assert configured_model_alias is not None
             resolved_model_id = data.resolved_model_id
-            if resolved_model_id == configured_model_alias:
+            if matches_runtime_model(resolved_model_id, configured_model_alias):
                 model_match_basis = "configured_alias"
-            elif resolved_model_id == selected_binding.model_catalog.key:
-                model_match_basis = "catalog_key"
             else:
                 await record_routing_operational_event(
                     self.db,
@@ -3010,7 +3009,7 @@ class AgentWorkService:
                 )
                 raise AgentRoutingConflictError(
                     "resolved_model_mismatch",
-                    "The observed model does not match the selected configured alias or catalog key",
+                    "The reported model must match the configured runtime alias, including any effort suffix.",
                     assignment_id=assignment.id,
                     model_binding_id=selected_binding.id,
                     observed_model_sha256=opaque_value_digest(
@@ -3070,9 +3069,31 @@ class AgentWorkService:
         actor.queue_revision += 1
         observed_model = resolved_model_id if model_aware_request else data.model
         strict_review = await different_publisher_required(self.db, task.project_id)
-        provenance = await actor_provenance(self.db, actor, observed_model=observed_model or "",
-                                            binding_id=selected_binding.id if selected_binding else None, lock=strict_review)
-        if strict_review and not (provenance["publisher_key"] and provenance["profile_id"]):
+        # Select the intended binding independently of the worker's report. A
+        # report must never select a different eligible model for a planned task.
+        planned_id = task.planned_binding_id if task.planned_actor_id == actor.id else None
+        binding_id = selected_binding.id if selected_binding else planned_id
+        if rework_evidence:
+            binding_id = rework_evidence["worker_binding"]["binding_id"]
+        provenance = await actor_provenance(
+            self.db, actor, observed_model=None,
+            binding_id=binding_id, lock=True,
+        )
+        expected_alias = provenance.get("configured_model_alias")
+        if binding_id and not expected_alias:
+            raise AgentRoutingConflictError("execution_publisher_unverifiable",
+                "The planned model binding is no longer available. Refresh the assignment.")
+        if observed_model and expected_alias and not matches_runtime_model(observed_model, expected_alias):
+            raise AgentRoutingConflictError(
+                "execution_publisher_unverifiable" if strict_review else "resolved_model_mismatch",
+                "The reported model must match the configured runtime alias.",
+                assignment_id=assignment.id, observed_model_sha256=opaque_value_digest(observed_model))
+        if not model_aware_request:
+            configured_model_alias = expected_alias
+            if observed_model and expected_alias:
+                resolved_model_id = observed_model
+                model_match_basis = "configured_alias"
+        if strict_review and not (observed_model and provenance["publisher_key"] and provenance["profile_id"]):
             raise AgentRoutingConflictError("execution_publisher_unverifiable",
                 "The authenticated worker must report a uniquely bound model with a known publisher.")
         if rework_evidence:
@@ -3105,7 +3126,7 @@ class AgentWorkService:
             resolved_model_id=resolved_model_id,
             model_trust_state=(
                 "matched"
-                if model_aware_request
+                if model_match_basis
                 else "unverifiable"
                 if (data.model or "").strip()
                 else "unreported"
@@ -3156,7 +3177,7 @@ class AgentWorkService:
                 "model_match_basis": run.model_match_basis,
                 "model_evidence_source": (
                     "worker_report"
-                    if model_aware_request
+                    if model_match_basis
                     else "legacy_report"
                     if run.model_trust_state == "unverifiable"
                     else "unreported"
@@ -3432,11 +3453,14 @@ class AgentWorkService:
             )
         if success:
             self._require_current_execution_policy(task)
-        if ((run.execution_provenance or {}).get("interruption_checkpoint") or
-                (run.execution_provenance or {}).get("different_publisher_required") or
-                await different_publisher_required(self.db, task.project_id)):
+        initial = run.execution_provenance or {}
+        strict = (initial.get("different_publisher_required")
+                  or await different_publisher_required(self.db, task.project_id))
+        if (strict or initial.get("interruption_checkpoint")
+                or (initial.get("configured_model_alias") and data.observed_model)):
             from app.services.review_provenance import record_terminal_observation
-            await record_terminal_observation(self.db, actor, run, data.observed_model, submitting=success,
+            await record_terminal_observation(
+                self.db, actor, run, data.observed_model, submitting=success, require_publisher=bool(strict),
                 output_state=getattr(data, "output_state", None), commit_urls=data.commit_urls, evidence=data.evidence)
         if run.execution_provenance:
             # Review independence counts a profile changed during the run as a second contributor.
@@ -3708,6 +3732,13 @@ class AgentWorkService:
         else:
             await require_independent_profile(self.db, task_assignments, actor, assignment.reviewer_profile_id,
                                               task_id=task.id)
+            if data.observed_model:
+                from app.services.review_provenance import actor_provenance
+                reviewer = await actor_provenance(self.db, actor, binding_id=assignment.model_binding_id, lock=True)
+                if (reviewer["configured_model_alias"] or assignment.model_binding_id) and not matches_runtime_model(
+                        data.observed_model, reviewer["configured_model_alias"]):
+                    raise AgentRoutingConflictError("verification_publisher_unverifiable",
+                        "The reported review model must match the configured alias.")
         findings = self._review_findings(data.evidence)
         if data.verdict == "pass" and (not verified_review or findings or data.reviewed_candidate_digest is not None):
             submitted_run = await latest_submitted_run(self.db, task)
