@@ -77,7 +77,8 @@ def plan(
         )
         if operation["id"] == "server-features" and server is None:
             state, reason = "skipped", "auth_me_unreadable"
-        elif scopes and not granted.intersection(scopes) and "admin" not in granted:
+        elif "admin" not in granted and (not set(operation.get("scope_all", [])) <= granted
+                                         or scopes and not granted.intersection(scopes)):
             state, reason = "stop", "scope_missing"
         elif advertised is None or not set(operation["requires"]) <= advertised:
             state = {"stop": "stop", "fallback": "fallback", "skip": "skipped"}[operation["when_missing"]]

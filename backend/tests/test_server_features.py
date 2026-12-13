@@ -47,6 +47,8 @@ EVIDENCE = {
     } <= routes() and "deployments" in ReleaseResponse.model_fields
     and {"workspace_record_release_deployment", "workspace_list_release_deployments"}
     <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "retained-work-estimates-v1": lambda: ("POST", "/api/agent/recovery/{task_id}/estimate") in routes()
+    and "agent_estimate_retained_work" in {tool.name for tool in asyncio.run(mcp.list_tools())},
     "agent-work-release-v1": lambda: {("POST", "/api/agent/recovery/{task_id}/release"),
                                       ("POST", "/api/agent/actors/{actor_id}/drain")} <= routes()
     and {"agent_release_recovery", "agent_drain_actor"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},

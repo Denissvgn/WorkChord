@@ -34,6 +34,7 @@ from app.schemas.agent import (
     AgentPipelinePageQuery,
     AgentProjectUpdateCreate,
     AgentActorDrain,
+    AgentRetainedEstimate,
     AgentRecoveryRelease,
     AgentRecoveryRequeue,
     AgentReviewVerdict,
@@ -2513,6 +2514,28 @@ async def requeue_agent_recovery(
         actor,
         task_id,
         AgentRecoveryRequeue(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
+async def estimate_agent_retained_work(
+    db: AsyncSession,
+    actor: AgentActor,
+    task_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """Review remaining delivery effort against an exact released run."""
+    result = await AgentWorkService(db).estimate_retained_work(
+        actor,
+        task_id,
+        AgentRetainedEstimate(**payload),
         idempotency_key=idempotency_key,
         rationale=rationale,
         correlation_id=correlation_id,

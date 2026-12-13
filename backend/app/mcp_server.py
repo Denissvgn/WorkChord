@@ -1333,6 +1333,28 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_estimate_retained_work(
+        task_id: int,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """Review remaining delivery effort against an exact released run."""
+        return await _tool_call(
+            "recovery:write",
+            lambda db, actor: mcp_agent_tools.estimate_agent_retained_work(
+                db,
+                actor,
+                task_id,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
     async def agent_release_recovery(
         task_id: int,
         payload: dict[str, Any],

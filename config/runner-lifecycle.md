@@ -14,9 +14,10 @@ same rules.
    `server_version`, the contract `features` and the `lifecycle_actions`. Read
    `GET /api/auth/me` for the server `features` that the capability response does
    not carry.
-2. Use an operation only when its row below is satisfied: your role is listed, one
-   of its scopes is granted, and every feature in **Needs** is advertised where
-   **Advertised by** says. Do not infer support from a version number, a
+2. Use an operation only if its row lists your role and you hold the scopes in
+   **Scopes**. An **and** requires both scopes. An **or** accepts either one.
+   Check every feature in **Needs** against the source in **Advertised by**.
+   Do not infer support from a version number, a
    recommended skill version, or the existence of a tool name.
 3. When a row is not satisfied, follow its **Without it** column. Availability
    comes from the advertisement, never from probing: do not call an operation to

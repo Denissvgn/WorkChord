@@ -4,7 +4,7 @@ from app.schemas.planning_inputs import PlanningInputRevisions, WorkingZone
 from app.schemas.supplier_quota import QuotaUtilization, SupplierQuotaIssue
 
 from app.schemas.work_metrics import WorkMetricSummary
-from datetime import date
+from datetime import date, datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
@@ -222,6 +222,24 @@ class IterationClosure(BaseModel):
         "recorded at the close; a later change to them can make the rows differ from it. Empty while open."))
 
 
+class QuotaReview(BaseModel):
+    """A weekly drift decision only applies to this exact plan and observation."""
+    digest: str
+    at_risk_task_ids: list[int]
+    observed_at: datetime
+    expires_at: datetime
+    allowed_task_id: int | None = None
+    allowed_task_version: int | None = None
+
+
+class QuotaReviewDecision(BaseModel):
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    task_id: int = Field(gt=0)
+    task_version: int = Field(gt=0)
+    decision: Literal["allow", "hold"]
+    reason: str = Field(min_length=1, max_length=1000, pattern=r"\S")
+
+
 class IterationPlanningReadinessSummary(BaseModel):
     """Compact planning inputs used by persistent navigation."""
     closure: IterationClosure
@@ -262,6 +280,7 @@ class IterationPlanningReadinessSummary(BaseModel):
     checkpoints: list[PlanCheckpoint] = Field(default_factory=list)
     checkpoints_done: int = 0
     checkpoints_total: int = 6
+    quota_review: QuotaReview | None = None
 
 
 class IterationPage(BaseModel):

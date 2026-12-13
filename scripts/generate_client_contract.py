@@ -48,6 +48,7 @@ CLIENT_PATHS = (
 )
 # Routes outside the v1 contract, grouped by area. A new area adds its own group of paths here.
 ADMIN_PATHS = (
+    "/api/agent/recovery/{task_id}/estimate", "/api/iterations/{iteration_id}/quota-review",
     "/api/tasks/routing/unassigned", "/api/tasks/{task_id}/model-choice",
     "/api/actor-directory", "/api/operating-teams", "/api/operating-teams/{team_id}",
     "/api/operating-teams/transition",

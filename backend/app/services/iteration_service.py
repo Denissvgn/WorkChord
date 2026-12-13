@@ -796,7 +796,7 @@ class IterationService:
             agent_rows_undispatchable=len(undispatchable),
             supplier_quota_counts=quota_counts,
         )
-        return IterationPlanningReadinessSummary(
+        summary = IterationPlanningReadinessSummary(
             closure=await self.closure_status(iteration, included),
             iteration_id=iteration_id,
             calendar_name=iteration.calendar.name,
@@ -818,6 +818,9 @@ class IterationService:
             checkpoints_total=len(PLAN_CHECKPOINT_IDS),
             **inputs,
         )
+        from app.services.quota_review import current_review
+        summary.quota_review = await current_review(self.db, summary, quota_plan.review_weights)
+        return summary
 
     async def _undispatchable_agent_rows(self, iteration_id: int, is_planning_leaf):
         """Agent rows carrying open, non-deferred leaf work that no agent can be dispatched for.

@@ -871,7 +871,7 @@ export const surfacesRussian = {
             closedAcceptanceRecorded: "Записана приёмка закрытой работы",
             ownerApprovalRecorded: "Записано одобрение владельца",
             startedOnAcceptedPrerequisites: "Начато на предпосылках, принятых и ждущих слияния",
-            agentProgress: "Ход работы", agentCheckpoint: "Контрольная точка", agentBlocker: "Сообщено о блокере",
+            agentProgress: "Ход работы", agentCheckpoint: "Контрольная точка", agentReleased: "Исполнение снято", retainedEstimate: "Оставшаяся работа оценена", agentBlocker: "Сообщено о блокере",
         },
     },
     templateLabels: {

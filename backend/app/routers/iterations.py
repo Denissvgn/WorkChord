@@ -14,6 +14,8 @@ from app.schemas.iteration import (
     IterationDateMovePreview,
     IterationDateMoveRequest,
     IterationPlanningReadinessSummary,
+    QuotaReview,
+    QuotaReviewDecision,
     IterationSeriesCreate,
     IterationSeriesResponse,
     IterationUpdate,
@@ -246,6 +248,16 @@ async def get_iteration_planning_readiness(
             detail=f"Iteration with id {iteration_id} not found",
         )
     return summary
+
+
+@router.post("/iterations/{iteration_id}/quota-review", response_model=QuotaReview)
+async def record_quota_review(
+    iteration_id: int, data: QuotaReviewDecision,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """A human operator can allow or hold one unaffected task under weekly drift."""
+    from app.services.quota_review import QuotaReviewService
+    return await QuotaReviewService(db).record(iteration_id, data)
 
 
 def _target_not_found(exc: LookupError):

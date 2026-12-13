@@ -630,6 +630,9 @@ class SupplierQuotaIssue(BaseModel):
     iterations: list[SupplierQuotaIssueIteration] = Field(default_factory=list)
     hidden_iteration_count: int = 0
     tasks_at_risk: list[SupplierQuotaTaskAtRisk] = Field(default_factory=list)
+    observed_at: datetime | None = None
+    observation_revision: int | None = None
+    observation_stale: bool = True
 
 
 class IterationModelTargetUpdate(BaseModel):

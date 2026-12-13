@@ -592,8 +592,11 @@ class TaskService:
                     AgentTaskAssignment.purpose == "execution",
                     AgentTaskAssignment.state.in_(LIVE_EXECUTION_ASSIGNMENT_STATES),
                 ))).scalars())
+            from app.services.retained_work import retained_work
+            retained = await retained_work(self.db, tasks)
             for task in tasks:
                 task.__dict__["_agent_working"] = task.id in working
+                task.__dict__["_retained_work"] = retained.get(task.id)
         ids = {task.owner_profile_id for task in tasks if task.owner_profile_id is not None}
         if not ids:
             return
@@ -1829,7 +1832,8 @@ class TaskService:
             )
 
         claimed_by = None
-        if loaded_claimed_agent:
+        # A release can clear the foreign key before its loaded relationship is refreshed.
+        if loaded_claimed_agent and loaded_claimed_agent.id == task.claimed_by:
             claimed_by = TaskClaimedBy(
                 id=loaded_claimed_agent.id,
                 name=loaded_claimed_agent.name,
@@ -1885,6 +1889,7 @@ class TaskService:
             owner=TaskAssignee(id=task.owner_profile_id, name=task.__dict__["_owner_name"]) if task.__dict__.get("_owner_name") else None,
             ownership_provenance=task.ownership_provenance,
             agent_working=task.__dict__.get("_agent_working"),
+            retained_work=task.__dict__.get("_retained_work") if task.status == "active" and not task.claimed_by else None,
             blocked_reason=task.blocked_reason, canceled_at=task.canceled_at, canceled_reason=task.canceled_reason,
             execution_mode=task.execution_mode, brief=brief_for_read, brief_revision=task.brief_revision,
             brief_provenance=task.brief_provenance, legacy_description=task.legacy_description,
