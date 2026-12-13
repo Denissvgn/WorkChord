@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { planningNavigationSummaryKey } from '../../features/planningMasters/usePlanningNavigationSummary';
@@ -19,6 +19,15 @@ export const QuotaReviewPanel = ({ review, tasks, iterationId, canDecide }: {
     const [selected, setSelected] = useState('');
     const [reason, setReason] = useState('');
     const allowed = review.allowed_task_id;
+    const expiry = Date.parse(review.expires_at);
+    const [expired, setExpired] = useState(() => !(expiry > Date.now()));
+    useEffect(() => {
+        const timer = window.setTimeout(() => {
+            setExpired(true);
+            void client.invalidateQueries({ queryKey: planningNavigationSummaryKey(iterationId) });
+        }, Math.max(0, expiry - Date.now()));
+        return () => window.clearTimeout(timer);
+    }, [client, expiry, iterationId]);
     const choices = tasks.filter(task => task.iteration_id === iterationId && !review.at_risk_task_ids.includes(task.id)
         && !task.blocked_reason && !task.claimed_by && !task.agent_working && !task.effective_is_deferred
         && (task.status === 'planned' && task.agent_readiness.start_ready || task.status === 'active' && task.retained_work));
@@ -28,6 +37,7 @@ export const QuotaReviewPanel = ({ review, tasks, iterationId, canDecide }: {
         mutationFn: iterationService.reviewQuota,
         onSettled: () => client.invalidateQueries({ queryKey: planningNavigationSummaryKey(iterationId) }),
     });
+    if (expired) return <p role="status">{t('quotaReview.expired')}</p>;
     return (
         <section className="space-y-2 rounded-md border border-border p-3 text-sm">
             <h4 className="font-semibold">{t('quotaReview.title')}</h4>
@@ -37,7 +47,7 @@ export const QuotaReviewPanel = ({ review, tasks, iterationId, canDecide }: {
                 event.preventDefault();
                 const id = allowed ?? task?.id;
                 const version = review.allowed_task_version ?? task?.version;
-                if (!id || !version || !reason.trim() || save.isPending) return;
+                if (!id || !version || !reason.trim() || save.isPending || expired) return;
                 save.mutate({ iterationId, data: { digest: review.digest, task_id: id, task_version: version,
                     decision: allowed ? 'hold' : 'allow', reason: reason.trim() } });
             }}>

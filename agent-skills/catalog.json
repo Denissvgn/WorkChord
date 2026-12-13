@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.26.9",
+  "catalog_version": "1.26.10",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,15 +8,15 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.24.9.tar.gz",
-          "sha256": "f9b7674e39692c753615f88c48988c9735a28bc9bfc2fb325fe29b7af75c670c",
+          "path": "workchord-pm-1.24.10.tar.gz",
+          "sha256": "97b02135790584534ac4d23e251993931b43401a71b9fea4ba5417b993bab67c",
           "size": 399413
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.24.9.zip",
-          "sha256": "43105ea02ce0eba0e86f27502f0008e64c1fa3b279b612c8dc0f0b3bb7648d32",
-          "size": 385752
+          "path": "workchord-pm-1.24.10.zip",
+          "sha256": "32429c022c228d8f0ff10bcb34b68a8d9e32f2b19764cd8e4323f0cd22b77d4b",
+          "size": 385786
         }
       ],
       "entrypoint": "SKILL.md",
@@ -53,8 +53,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "da077340b1eb77568ddd4b95ab827afe5e719fd1b0a4703ec54f5b45e5b66afe",
-          "size": 17777
+          "sha256": "db02a03370b630cd486e7a73d47bbf140c5e9bfe011c74cf9775e9748d3c7280",
+          "size": 17811
         },
         {
           "path": "references/system-map-and-authority.md",
@@ -119,22 +119,22 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.24.9"
+      "version": "1.24.10"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-reviewer-1.11.7.tar.gz",
-          "sha256": "bca52bc621a9cac23c4897ba5799032dfe48d28dcbff4c2bb8ee1558b5e1fcd5",
+          "path": "workchord-reviewer-1.11.8.tar.gz",
+          "sha256": "2e40f050dec587e62fd934ab1f996566132781a4e58f7e6f2ac82335004319f7",
           "size": 112668
         },
         {
           "format": "zip",
-          "path": "workchord-reviewer-1.11.7.zip",
-          "sha256": "ed67d9c55cc8771ff14ef3c82ae7f066e42319b8a68a1e5fc9af96d3e4b39bbb",
-          "size": 108454
+          "path": "workchord-reviewer-1.11.8.zip",
+          "sha256": "590ee074083c66af3296ac57ab830553835b7cff4f4e0ab53bde1550aabe53b1",
+          "size": 108488
         }
       ],
       "entrypoint": "SKILL.md",
@@ -161,8 +161,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "da077340b1eb77568ddd4b95ab827afe5e719fd1b0a4703ec54f5b45e5b66afe",
-          "size": 17777
+          "sha256": "db02a03370b630cd486e7a73d47bbf140c5e9bfe011c74cf9775e9748d3c7280",
+          "size": 17811
         },
         {
           "path": "references/workflow-and-names.md",
@@ -194,22 +194,22 @@
       ],
       "role": "verifier",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.11.7"
+      "version": "1.11.8"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-worker-1.23.7.tar.gz",
-          "sha256": "70b0a86c9f4e744e953839af612d23e9855962624c3ccfc273fb8f3d238da710",
+          "path": "workchord-worker-1.23.8.tar.gz",
+          "sha256": "09f8fbcdceb6cc627e1044686f1613ec3e4b960f7c40ffc18ad3fc4e40baa1cc",
           "size": 174113
         },
         {
           "format": "zip",
-          "path": "workchord-worker-1.23.7.zip",
-          "sha256": "0193008a9b9ae96bb0b7f6089816157a993daeda7f2391330aedf82b7754cd65",
-          "size": 158815
+          "path": "workchord-worker-1.23.8.zip",
+          "sha256": "b5b827987c1346380f2ae38d0ad78f73483e45cfe84d0bb8c46fcbe426d5478b",
+          "size": 158849
         }
       ],
       "entrypoint": "SKILL.md",
@@ -251,8 +251,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "da077340b1eb77568ddd4b95ab827afe5e719fd1b0a4703ec54f5b45e5b66afe",
-          "size": 17777
+          "sha256": "db02a03370b630cd486e7a73d47bbf140c5e9bfe011c74cf9775e9748d3c7280",
+          "size": 17811
         },
         {
           "path": "references/task-context-and-scope.md",
@@ -297,8 +297,8 @@
       ],
       "role": "worker",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.23.7"
+      "version": "1.23.8"
     }
   ],
-  "source_revision": "sha256:4e084b2437862f7ff5f917280a03c41b6d368b0cedeeb4f52d90cf38c23c26ce"
+  "source_revision": "sha256:455acf3c46f7934a73d2381d00b65055ed3cd1626b84c562444a3112c06257f0"
 }

@@ -22,7 +22,7 @@ from app.utils.time import as_utc, utc_now
 REVIEW = "planning.quota_review"
 
 
-def review_snapshot(summary, now):
+def review_snapshot(summary, now, weights=None):
     """Offer review only for a single drift warning counted again at Review."""
     if (summary.closure.closed_on is not None or not summary.has_schedule
             or summary.risk_count != 1 or len(summary.supplier_quota_issues) != 1
@@ -44,12 +44,18 @@ def review_snapshot(summary, now):
     if not observed <= now < min(reset, observed + STALE_AFTER):
         return None
     at_risk = sorted(row.task_id for row in issue.tasks_at_risk)
-    rates = sorted((row.account_id, row.catalog_entry_id, row.configured_model_alias,
-                    str(row.weight_per_hour), str(row.target_percent), row.target_revision,
-                    str(row.planned_hours), row.team_member_ids) for row in summary.quota_utilization)
-    if not rates or any(row.status != "available" or not row.weight_per_hour or row.unknown_effort_task_count
-                        for row in summary.quota_utilization):
+    rates = []
+    for row in summary.quota_utilization:
+        pair = row.account_id, row.catalog_entry_id
+        weight = (weights or {}).get(pair, row.weight_per_hour)
+        if row.status != "available" or not weight or row.unknown_effort_task_count:
+            return None
+        rates.append((*pair, row.configured_model_alias, str(weight), str(row.target_percent),
+                      str(row.utilization_percent), row.target_revision, str(row.planned_hours),
+                      row.team_member_ids, row.binding_window))
+    if not rates:
         return None
+    rates.sort()
     inputs = [summary.iteration_id, summary.closure.revision, issue.account_id, issue.window_key,
               reset.isoformat(), observed.isoformat(), issue.observation_revision, issue.planned_units,
               issue.available_units, rates, at_risk]
@@ -72,9 +78,9 @@ async def _plan_digest(db, iteration_id, snapshot):
     return hashlib.sha256(scope.encode()).hexdigest()
 
 
-async def current_review(db, summary):
+async def current_review(db, summary, weights=None):
     now = as_utc(utc_now())
-    review = review_snapshot(summary, now)
+    review = review_snapshot(summary, now, weights)
     if not review:
         return None
     plan = await _plan_digest(db, summary.iteration_id, review.digest)
@@ -124,11 +130,20 @@ class QuotaReviewService:
         if (data.decision == "allow" and review.allowed_task_id is not None
                 or data.decision == "hold" and review.allowed_task_id != task.id):
             raise PlanningConflict("quota_review_stale", "Refresh the current review before changing it.")
+        tasks = TaskService(self.db)
+        if data.decision == "allow":
+            current = await tasks.get_by_id(task.id)
+            view = tasks.task_to_response(current) if current else None
+            if (not view or view.agent_working or view.effective_is_deferred
+                    or not any(task.assignee_id in row.team_member_ids for row in summary.quota_utilization)
+                    or task.status == "active" and not view.retained_work
+                    or task.status == "planned" and not view.agent_readiness.start_ready):
+                raise PlanningConflict("quota_review_stale", "Select an idle, ready task or a retained handoff.")
         snapshot = review_snapshot(summary, as_utc(utc_now()))
         if not snapshot:
             raise PlanningConflict("quota_review_stale", "The quota observation expired during review.")
         plan = await _plan_digest(self.db, iteration_id, snapshot.digest)
-        event = await TaskService(self.db).record_task_event(task.id, REVIEW, {
+        event = await tasks.record_task_event(task.id, REVIEW, {
             "plan": plan,
             **data.model_dump(), "iteration_id": iteration_id, "expires_at": review.expires_at.isoformat(),
             "at_risk_task_ids": review.at_risk_task_ids,

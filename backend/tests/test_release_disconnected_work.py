@@ -718,6 +718,11 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert pending["task"]["retained_work"]["run_id"] == claim["run"]["id"]
         assert pending["task"]["retained_work"]["remaining_hours"] is None
         assert pending["task"]["retained_work"]["kind"] == "unclassified"
+        async with db_session_factory() as audit:
+            from app.services.quota_planning import QuotaPlanner
+
+            row, = await QuotaPlanner(audit)._open_work([base.member.id], [base.task.iteration_id])
+            assert row.unreviewed and row.effort_hours == base.task.effort_hours
         estimate = "agent_estimate_retained_work", f"/api/agent/recovery/{base.task.id}/estimate"
         review = dict(expected_task_version=pending["task"]["version"], run_id=claim["run"]["id"],
                       kind="local_commit", evidence_revision="d" * 40, remaining_hours=1.25)
@@ -742,6 +747,20 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
                                pm_key, task_id=base.task.id, receipt="recover-reviewed",
                                payload={**tuple_of(pending), "actor_id": worker.id, "reason": "Deliver existing output"})
         assert recovered["task"]["retained_work"] is None
+        # A queued handoff can be released without its new owner ever starting.
+        released_again = await call("agent_release_recovery", f"/api/agent/recovery/{base.task.id}/release",
+            pm_key, task_id=base.task.id, receipt="release-unstarted", payload={
+                "expected_task_version": recovered["task"]["version"],
+                "expected_live_assignment_ids": [recovered["assignment"]["id"]],
+                "expected_running_run_ids": [], "expected_claim_generation": pending["claim_generation"],
+                "reason": "Wait for a new worker window",
+            })
+        assert released_again["task"]["retained_work"] == pending["task"]["retained_work"]
+        again, = (await call(*recovery, pm_key))["items"]
+        assert again["task"]["retained_work"] == pending["task"]["retained_work"]
+        recovered = await call("agent_requeue_recovery", f"/api/agent/recovery/{base.task.id}/requeue",
+                               pm_key, task_id=base.task.id, receipt="retry-reviewed",
+                               payload={**tuple_of(again), "actor_id": worker.id, "reason": "Retry original handoff"})
         async with db_session_factory() as audit:
             from app.services.retained_work import recovery_hours
             assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], 1.25)

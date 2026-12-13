@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { changeAppLanguage } from '../../i18n/i18n';
 import type { Task } from '../../types/task';
@@ -10,7 +10,7 @@ vi.mock('../../services/iterationService', () => ({ iterationService: { reviewQu
 
 const review = {
     digest: 'c'.repeat(64), at_risk_task_ids: [4], observed_at: '2026-03-10T09:00:00Z',
-    expires_at: '2026-03-11T09:00:00Z', allowed_task_id: null, allowed_task_version: null,
+    expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(), allowed_task_id: null, allowed_task_version: null,
 };
 const tasks = [3, 4, 5, 6].map(id => ({
     id, version: 2, iteration_id: id === 6 ? 7 : 1, title: 'Task ' + id, status: 'active',
@@ -54,4 +54,19 @@ it('shows the scoped decision to a reader and lets an operator withdraw only tha
     await waitFor(() => expect(reviewQuota).toHaveBeenCalledOnce());
     expect(reviewQuota.mock.calls[0][0].data).toEqual({ digest: review.digest, task_id: 3,
         task_version: 2, decision: 'hold', reason: 'Wait for next window' });
+});
+
+it('stops showing an allowance as soon as the observation expires', () => {
+    vi.useFakeTimers();
+    try {
+        const allowed = { ...review, expires_at: new Date(Date.now() + 1000).toISOString(),
+            allowed_task_id: 3, allowed_task_version: 2 };
+        renderWithProviders(<QuotaReviewPanel review={allowed} tasks={tasks} iterationId={1} canDecide />);
+        expect(screen.getByRole('status')).toHaveTextContent('Task #3');
+        act(() => vi.advanceTimersByTime(1001));
+        expect(screen.getByRole('status')).toHaveTextContent('expired');
+        expect(screen.queryByRole('button')).toBeNull();
+    } finally {
+        vi.useRealTimers();
+    }
 });

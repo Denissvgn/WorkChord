@@ -859,6 +859,11 @@ async def test_weekly_drift_disposition_is_one_task_and_one_observation(factory,
         assert summary.checkpoints_done == 4, summary.checkpoints
         review = summary.quota_review
         assert review and review.at_risk_task_ids == [second.id] and review.allowed_task_id is None
+        different = summary.model_copy(deep=True)
+        different.quota_utilization[0].utilization_percent -= 1
+        assert quota_review.review_snapshot(different, NOW).digest != quota_review.review_snapshot(summary, NOW).digest
+        different.quota_utilization[0].unknown_effort_task_count = 1
+        assert quota_review.review_snapshot(different, NOW) is None
         command = QuotaReviewDecision(task_id=first.id, task_version=first.version,
                                       digest=review.digest, decision="allow", reason="Protect the later window")
         at_risk = command.model_copy(update={"task_id": second.id, "task_version": second.version})
@@ -873,6 +878,12 @@ async def test_weekly_drift_disposition_is_one_task_and_one_observation(factory,
         current = await read()
         assert current.checkpoints_done == 4 and current.quota_review.allowed_task_id == command.task_id
         assert current.quota_review.allowed_task_version == command.task_version
+        masked = current.model_copy(deep=True)
+        row = masked.quota_utilization[0]
+        weights = {(row.account_id, row.catalog_entry_id): row.weight_per_hour}
+        row.weight_per_hour = None
+        assert await quota_review.current_review(db, masked, weights) == current.quota_review
+        assert row.weight_per_hour is None
         assert quota_review.review_snapshot(current, NOW + timedelta(hours=25)) is None
         assert quota_review.review_snapshot(current.model_copy(update={"risk_count": 2}), NOW) is None
         with pytest.raises(PlanningConflict):
@@ -898,3 +909,11 @@ async def test_weekly_drift_disposition_is_one_task_and_one_observation(factory,
         await db.commit()
         changed = (await read()).quota_review
         assert changed and changed.digest != before.digest and changed.allowed_task_id is None
+        db.info["authority"] = Authority(principal_id=None, kind="human", local=True, local_admin=True)
+        active = await db.get(Task, command.task_id)
+        active.status = "active"
+        active.version += 1
+        await db.commit()
+        changed = (await read()).quota_review
+        with pytest.raises(PlanningConflict, match="idle"):
+            await service.record(iid, command.model_copy(update={"digest": changed.digest, "task_version": active.version}))

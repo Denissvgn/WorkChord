@@ -41,21 +41,24 @@ describe('agentDispatchState', () => {
     });
 
     it('gives an open agent task exactly one of the listed lines, each with its own label', () => {
-        const listed = new Set(['noAgentConnected', 'notSentYet', 'queued', 'working', 'waitingForReview', 'unknown']);
+        const listed = new Set(['noAgentConnected', 'notSentYet', 'queued', 'working', 'waitingForReview', 'unknown', 'retained']);
         const seen = new Set<string>();
         for (const status of ['planned', 'active', 'resolved'] as const)
             for (const liveAssignment of [true, false, null, undefined])
                 for (const runBegun of [true, false])
                     for (const agentConnected of [true, false, undefined]) {
-                        const facts: AgentDispatchFacts = { status, liveAssignment, runBegun, agentConnected };
-                        const state = agentDispatchState(facts);
-                        expect(state).not.toBeNull();
-                        expect(listed.has(state as string)).toBe(true);
-                        seen.add(state as string);
+                        for (const retained of [false, true]) {
+                            const facts: AgentDispatchFacts = { status, liveAssignment, runBegun, agentConnected, retained };
+                            const state = agentDispatchState(facts);
+                            expect(state).not.toBeNull();
+                            expect(listed.has(state as string)).toBe(true);
+                            expect(state === 'retained').toBe(retained && status === 'active' && !runBegun && !liveAssignment);
+                            seen.add(state as string);
+                        }
                     }
         expect(seen).toEqual(listed);
         const labels = Object.values(AGENT_DISPATCH_LABEL_KEY).map(key => key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], englishResources.translation));
-        expect(labels).toEqual(['No agent connected', 'Not sent to the agent yet', 'Queued', 'Working', 'Waiting for review', 'Agent status unknown']);
+        expect(labels).toEqual(['No agent connected', 'Not sent to the agent yet', 'Queued', 'Working', 'Waiting for review', 'Agent status unknown', 'Retained work awaiting delivery']);
     });
 
     it('reads the facts from the task fields the API returns', () => {

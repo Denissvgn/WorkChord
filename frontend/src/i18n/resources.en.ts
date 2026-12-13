@@ -1472,6 +1472,7 @@ export const englishResources = {
                 capacityAdded: 'Capacity is in the iteration. The task assignment still needs to be saved if saving failed.',
             },
             quotaReview: {
+                expired: 'This quota review expired. Refresh usage before deciding again.',
                 title: 'Review weekly quota risk',
                 hint: 'Usage recorded {{at}}. Capacity and Review flag the same risk. An operator can allow one unaffected task while the plan and reading hold. All other checks still apply.',
                 allowed: 'Task #{{id}} may proceed under this forecast until {{until}} at the latest.',

@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.9"
+CATALOG_VERSION = "1.26.10"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -1016,7 +1016,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.9",
+        "version": "1.24.10",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1057,7 +1057,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.7",
+        "version": "1.23.8",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1085,7 +1085,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.7",
+        "version": "1.11.8",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1791,7 +1791,7 @@ def load_runner_lifecycle(
         raise SkillPackError("Runner lifecycle operations must be a non-empty list")
     for index, operation in enumerate(operations):
         where = f"runner lifecycle operations[{index}]"
-        if not isinstance(operation, dict) or set(operation) != {
+        if not isinstance(operation, dict) or set(operation) - {"scope_all"} != {
             "id", "roles", "rest", "mcp", "scope_any", "advertised_by",
             "requires", "when_missing", "fallback",
         }:
@@ -1815,8 +1815,8 @@ def load_runner_lifecycle(
             raise SkillPackError(f"{where} names an unknown advertisement")
         if operation["when_missing"] not in RUNNER_LIFECYCLE_WHEN_MISSING:
             raise SkillPackError(f"{where} names an unknown missing-operation rule")
-        for field in ("roles", "scope_any", "requires"):
-            value = operation[field]
+        for field in ("roles", "scope_any", "scope_all", "requires"):
+            value = operation.get(field, [])
             if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
                 raise SkillPackError(f"{where}.{field} must be a list of text")
         if not operation["roles"] or set(operation["roles"]) - set(role_by_code):
@@ -1826,7 +1826,8 @@ def load_runner_lifecycle(
         for role_code in operation["roles"]:
             meta = ROLE_METADATA[role_by_code[role_code]]
             granted = {*meta["required_scopes"], *meta["optional_scopes"]}
-            if operation["scope_any"] and not granted.intersection(operation["scope_any"]):
+            if (not set(operation.get("scope_all", [])) <= granted
+                    or operation["scope_any"] and not granted.intersection(operation["scope_any"])):
                 raise SkillPackError(
                     f"{where} needs a scope the {role_code} role package does not declare"
                 )
@@ -1868,16 +1869,20 @@ def render_runner_lifecycle_markdown(
         "",
         "Server features: " + advertisements["server_features"],
         "",
-        "| Operation | Roles | REST | MCP | Scope (any) | Needs | Advertised by | Without it |",
+        "| Operation | Roles | REST | MCP | Scopes | Needs | Advertised by | Without it |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for operation in contract["operations"]:
+        alternatives = " or ".join(f"`{scope}`" for scope in operation["scope_any"])
+        scopes = [f"`{scope}`" for scope in operation.get("scope_all", [])]
+        if alternatives:
+            scopes.append(f"({alternatives})" if scopes and len(operation["scope_any"]) > 1 else alternatives)
         cells = (
             f"`{operation['id']}`",
             ", ".join(f"`{role}`" for role in operation["roles"]),
             f"`{operation['rest']['method']} {operation['rest']['path']}`",
             f"`{operation['mcp']}`" if operation["mcp"] else "none",
-            ", ".join(f"`{scope}`" for scope in operation["scope_any"]) or "none",
+            " and ".join(scopes) or "none",
             ", ".join(f"`{feature}`" for feature in operation["requires"]) or "none",
             RUNNER_LIFECYCLE_ADVERTISED_BY[operation["advertised_by"]],
             ("**Stop.** " if operation["when_missing"] == "stop" else "")

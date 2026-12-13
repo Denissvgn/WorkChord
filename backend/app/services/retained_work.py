@@ -64,12 +64,20 @@ async def retained_work(db, tasks, *, events=None):
         return {}
     if events is None:
         events = await latest_events(db, list(idle), LIFECYCLE)
-    released = {}
+    released, carried = {}, {}
     for task_id, event in events.items():
         if task_id in idle and event.event_type == RELEASE:
-            ids = _payload(event).get("cancelled_run_ids")
+            data = _payload(event)
+            ids = data.get("cancelled_run_ids")
             if isinstance(ids, list) and len(ids) == 1 and type(ids[0]) is int:
                 released[task_id] = ids[0]
+            elif ids == [] and isinstance(data.get("retained_work"), dict):
+                # Canceling a queue entry before begin does not replace the original output.
+                saved = data["retained_work"]
+                if type(saved.get("run_id")) is int:
+                    released[task_id] = saved["run_id"]
+                    if data.get("task_version") == idle[task_id].version:
+                        carried[task_id] = saved
     if not released:
         return {}
     occupied = set(await db.scalars(select(AgentTaskAssignment.task_id).where(
@@ -92,6 +100,9 @@ async def retained_work(db, tasks, *, events=None):
             continue
         record = estimates.get(task_id)
         item = RetainedWork(run_id=run_id)
+        saved = carried.get(task_id)
+        if saved and _hours(saved.get("remaining_hours")) is not None:
+            item = RetainedWork.model_validate(saved)
         if record and record.id > events[task_id].id:
             data = _payload(record)
             if (data.get("run_id") == run_id and data.get("task_id") == task_id
@@ -104,6 +115,28 @@ async def retained_work(db, tasks, *, events=None):
                     pass  # Keep the original estimate for a malformed legacy record.
         result[task_id] = item
     return result
+
+
+async def unstarted_output(db, task, assignments, runs):
+    """Preserve exactly the handoff the PM queued, only until a worker begins."""
+    if runs or len(assignments) != 1:
+        return None
+    queued = assignments[0]
+    if queued.queue_class != "recovery" or queued.state != "queued" or queued.purpose != "execution":
+        return None
+    event = (await latest_events(db, [task.id], LIFECYCLE)).get(task.id)
+    if not event or event.event_type != "agent.recovery_requeued":
+        return None
+    data = _payload(event)
+    if data.get("assignment_id") != queued.id or not isinstance(data.get("retained_work"), dict):
+        return None
+    try:
+        item = RetainedWork.model_validate(data["retained_work"])
+    except ValueError:
+        return None
+    if data.get("task_version") != task.version:
+        return RetainedWork(run_id=item.run_id)
+    return item
 
 
 async def recovery_hours(db, task_ids):
@@ -119,17 +152,16 @@ async def recovery_hours(db, task_ids):
     for task_id, event in events.items():
         data = _payload(event)
         assignment_id = data.get("assignment_id")
-        hours = _hours(data.get("remaining_hours"))
-        if type(assignment_id) is int and owners.get(assignment_id) == task_id and hours is not None:
-            result[task_id] = (assignment_id, hours)
+        retained = data.get("retained_work")
+        if type(assignment_id) is int and owners.get(assignment_id) == task_id and isinstance(retained, dict):
+            result[task_id] = (assignment_id, _hours(retained.get("remaining_hours")))
     return result
 
 
 async def planning_hours(db, tasks):
     active = [task for task in tasks if task.status == "active"]
     pending = await retained_work(db, active)
-    result = {key: Decimal(str(item.remaining_hours)) for key, item in pending.items()
-              if item.remaining_hours is not None}
+    result = {key: _hours(item.remaining_hours) for key, item in pending.items()}
     ongoing = await recovery_hours(db, [task.id for task in active if task.id not in pending])
     result.update({key: hours for key, (_, hours) in ongoing.items()})
     return result

@@ -4864,7 +4864,7 @@ class AgentWorkService:
                 "actor_id": target.id,
                 "task_version": task.version,
                 "reason": data.reason,
-                "remaining_hours": retained.remaining_hours if retained else None,
+                "retained_work": retained.model_dump() if retained else None,
                 "routing_selection_pending": not supervised,
                 "returned_for_evidence": data.return_for_evidence,
                 "routing_lineage_digest": hashlib.sha256(
@@ -5036,6 +5036,7 @@ class AgentWorkService:
         )
         if not released_actor_ids:
             raise AgentConflictError("Task has no live execution ownership to release")
+        carried = await retained_work.unstarted_output(self.db, task, live_assignments, running)
         boundary = await self._team_boundary(principal, project_id=task.project_id)
         self._require_dispatch_owners(boundary, released_actor_ids)
         now = utc_now()
@@ -5060,6 +5061,7 @@ class AgentWorkService:
         task.claim_expires_at = None
         task.claim_id = None
         await self.db.flush()
+        task.__dict__["_retained_work"] = carried
         response = AgentRecoveryReleaseResponse(
             task=self.task_service.task_to_response(task),
             cancelled_assignment_ids=sorted(cancelled_assignment_ids),
@@ -5074,6 +5076,7 @@ class AgentWorkService:
                 "task_id": task.id,
                 "cancelled_assignment_ids": response.cancelled_assignment_ids,
                 "cancelled_run_ids": response.cancelled_run_ids,
+                "retained_work": carried.model_dump() if carried else None,
                 "released_claim_actor_id": released_claim_actor_id,
                 "released_actor_ids": released_actor_ids,
                 "task_version": task.version,

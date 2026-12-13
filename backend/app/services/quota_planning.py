@@ -139,6 +139,8 @@ class QuotaBasis:
 class QuotaPlan:
     """The quota view of one iteration: which rows plan by quota, per-model utilization and the issues."""
 
+    # Internal rate input for a stable forecast digest across differently masked reads.
+    review_weights: dict[tuple[int, int], Decimal] = field(default_factory=dict, repr=False)
     bases: dict[int, QuotaBasis] = field(default_factory=dict)
     member_ids: set[int] = field(default_factory=set)
     utilization: list[dict[str, Any]] = field(default_factory=list)
@@ -321,7 +323,9 @@ class QuotaPlanner:
                 .order_by(Task.id))).all())
             # Replace only the forecast input, never a task or baseline estimate.
             remaining = await planning_hours(self.db, rows)
-            return [SimpleNamespace(**{**row._mapping, "effort_hours": remaining[row.id]})
+            # Until reviewed, charge the original effort and report the uncertainty.
+            return [SimpleNamespace(**{**row._mapping, "effort_hours": remaining[row.id] or row.effort_hours},
+                                    unreviewed=remaining[row.id] is None)
                     if row.id in remaining else row for row in rows]
 
     async def _work_bases(self, work, members, defaults) -> dict[int, QuotaBasis]:
@@ -493,7 +497,8 @@ class QuotaPlanner:
                 "available_units": None, "available_hours": None,
                 "planned_hours": planned_hours, "planned_units": _amount(planned_hours * weight) if weight else None,
                 "planned_percent": None,
-                "unknown_effort_task_count": sum(row.effort_hours is None for row in tasks),
+                "unknown_effort_task_count": sum(row.effort_hours is None or getattr(row, "unreviewed", False)
+                                                 for row in tasks),
                 "pace_hours": await self._pace_hours(rows, first, iteration.capacity_end_date),
                 "limited_by": None,
             }
@@ -505,6 +510,7 @@ class QuotaPlanner:
                 plan.issues.append(self._issue(UNKNOWN, item, access, reason=reason))
                 plan.utilization.append(self._mask(item, access))
                 continue
+            plan.review_weights[pair] = weight
             binding = min(windows, key=lambda window: window.projected)
             for window in windows:
                 account_windows[account_id][window.key] = window

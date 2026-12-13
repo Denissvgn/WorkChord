@@ -819,7 +819,7 @@ class IterationService:
             **inputs,
         )
         from app.services.quota_review import current_review
-        summary.quota_review = await current_review(self.db, summary)
+        summary.quota_review = await current_review(self.db, summary, quota_plan.review_weights)
         return summary
 
     async def _undispatchable_agent_rows(self, iteration_id: int, is_planning_leaf):
