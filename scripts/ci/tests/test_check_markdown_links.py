@@ -60,6 +60,11 @@ class CommittedBranch(unittest.TestCase):
         self.repo = Path(self._dir.name)
         self._cwd = os.getcwd()
         os.chdir(self.repo)
+        environment = mock.patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop("BASE_SHA", None)
+        os.environ.pop("HEAD_SHA", None)
         self._git("init", "-q")
         self._git("symbolic-ref", "HEAD", "refs/heads/main")
         self._commit("README.md", "# Repo\n", "Initial commit")
@@ -110,12 +115,57 @@ class CommittedBranch(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("Cannot resolve base 'origin/does-not-exist'", err)
 
-    def test_missing_base_without_environment_exits_nonzero(self):
-        with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("BASE_SHA", None)
-            code, _, err = self._run([])
+    def test_default_uses_merge_base_with_origin_main(self):
+        self._commit("docs/guide with spaces.md", "[gone](missing.md)\n", "Add guide")
+        self._git("checkout", "-q", "main")
+        self._commit("README.md", "# Upstream change\n", "Advance upstream")
+        self._git("update-ref", "refs/remotes/origin/main", "main")
+        self._git("checkout", "-q", "feature")
+
+        code, out, err = self._run([])
         self.assertEqual(code, 1)
-        self.assertIn("No base commit", err)
+        self.assertIn("docs/guide with spaces.md: link target does not exist: missing.md", err)
+        self.assertIn("Checked links in 1 changed Markdown file(s); 1 broken", out)
+
+    def test_missing_upstream_reports_how_to_supply_a_base(self):
+        code, out, err = self._run([])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("Fetch origin/main", err)
+        self.assertIn("--base", err)
+
+    def test_unrelated_history_reports_how_to_restore_a_merge_base(self):
+        orphan = self._git("commit-tree", "HEAD^{tree}", "-m", "Unrelated root").stdout.strip()
+        self._git("update-ref", "refs/remotes/origin/main", orphan)
+
+        code, out, err = self._run([])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("Cannot find a merge base", err)
+        self.assertIn("deepen shallow history", err)
+
+    def test_environment_base_and_head_are_used_without_origin_main(self):
+        self._commit("docs/guide.md", "[readme](../README.md)\n", "Add guide")
+        self._commit("docs/later.md", "[gone](missing.md)\n", "Add broken link at current HEAD")
+        with mock.patch.dict(os.environ, {"BASE_SHA": "main", "HEAD_SHA": "HEAD^"}):
+            code, out, err = self._run([])
+            self.assertEqual(code, 0)
+            self.assertEqual(err, "")
+            self.assertIn("Checked links in 1 changed Markdown file(s); 0 broken", out)
+
+        with mock.patch.dict(os.environ, {"BASE_SHA": "invalid", "HEAD_SHA": "invalid"}):
+            code, out, _ = self._run(["--base", "main", "--head", "main"])
+        self.assertEqual(code, 0)
+        self.assertIn("Checked links in 0 changed Markdown file(s); 0 broken", out)
+
+    def test_paths_with_spaces_ignore_environment_and_git_history(self):
+        self._commit("docs/local guide.md", "[gone](missing.md)\n", "Add local guide")
+        with mock.patch.dict(os.environ, {"BASE_SHA": "invalid", "HEAD_SHA": "invalid"}), \
+             mock.patch.object(links, "_git_revision") as git:
+            code, _, err = self._run(["docs/local guide.md"])
+        git.assert_not_called()
+        self.assertEqual(code, 1)
+        self.assertIn("docs/local guide.md: link target does not exist: missing.md", err)
 
     def test_missing_positional_path_exits_nonzero(self):
         code, _, err = self._run(["docs/absent.md"])

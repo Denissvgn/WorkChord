@@ -5,8 +5,9 @@ Checks relative links only (external URLs, mail links and same-page anchors are
 skipped) in the Markdown files changed between ``BASE_SHA`` and ``HEAD_SHA``.
 Generated wiki pages under ``docs/llm_wiki/`` are left to the wiki tooling.
 Use ``--base`` and ``--head`` (refs or commits, diffed from their merge base) to check
-a committed branch locally; positional paths check exactly those files. Unknown
-options, unresolvable refs and missing paths exit non-zero.
+a committed branch locally. Without a base input, use the merge base of
+``origin/main`` and the requested head. Positional paths check exactly those
+files. Unknown options, unresolvable refs and missing paths exit non-zero.
 """
 
 from __future__ import annotations
@@ -45,20 +46,25 @@ def broken_links(root: Path, relative_paths: list[str]) -> list[str]:
     return problems
 
 
-def _commit_exists(ref: str, root: Path) -> bool:
+def _git_revision(root: Path, *args: str) -> str | None:
     try:
-        result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
-                                cwd=root, capture_output=True, timeout=30)
+        result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
-        print(f"Could not run git to resolve {ref!r}: {exc}", file=sys.stderr)
-        return False
-    return result.returncode == 0
+        print(f"Could not run git {args[0]}: {exc}", file=sys.stderr)
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def _commit(root: Path, ref: str) -> str | None:
+    return _git_revision(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}")
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Check relative links in the Markdown files changed between two commits.")
     parser.add_argument("--base", default=None,
-                        help="base commit or ref; the diff is taken from the merge base with --head (default: BASE_SHA)")
+                        help="base commit or ref; compare from its merge base with --head (default: BASE_SHA, else origin/main)")
     parser.add_argument("--head", default=None,
                         help="head commit or ref (default: HEAD_SHA, else HEAD)")
     parser.add_argument("paths", nargs="*", help="Markdown paths to check instead of a commit range")
@@ -79,18 +85,29 @@ def main(argv: list[str]) -> int:
             return 1
         paths = args.paths
     else:
-        base = args.base if args.base is not None else os.environ.get("BASE_SHA", "")
-        head = args.head if args.head is not None else (os.environ.get("HEAD_SHA") or "HEAD")
-        if not base:
-            print("No base commit: pass --base or set BASE_SHA", file=sys.stderr)
+        base_ref = args.base if args.base is not None else os.environ.get("BASE_SHA")
+        head_ref = args.head if args.head is not None else (os.environ.get("HEAD_SHA") or "HEAD")
+        head = _commit(root, head_ref)
+        if not head:
+            print(f"Cannot resolve head {head_ref!r} to a commit; fetch it first", file=sys.stderr)
             return 1
-        for label, ref in (("base", base), ("head", head)):
-            if not _commit_exists(ref, root):
-                print(f"Cannot resolve {label} {ref!r} to a commit; fetch it first", file=sys.stderr)
+        if base_ref is None:
+            upstream = _commit(root, "refs/remotes/origin/main")
+            base = _git_revision(root, "merge-base", upstream, head) if upstream else None
+            if not base:
+                print(f"Cannot find a merge base for origin/main and {head_ref!r}. "
+                      "Fetch origin/main and deepen shallow history if needed, or pass --base or explicit paths.",
+                      file=sys.stderr)
+                return 1
+        else:
+            base = _commit(root, base_ref) if base_ref else None
+            if not base:
+                print(f"Cannot resolve base {base_ref!r} to a commit; fetch it or pass a valid --base", file=sys.stderr)
                 return 1
         paths = changed_paths(base, head)
         if paths is None:
-            print("Could not determine the changed files", file=sys.stderr)
+            print("Could not determine the changed files. Fetch the shared history or pass explicit paths.",
+                  file=sys.stderr)
             return 1
     problems = broken_links(root, paths)
     for problem in problems:
