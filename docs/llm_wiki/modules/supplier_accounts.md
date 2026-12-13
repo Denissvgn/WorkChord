@@ -13,7 +13,8 @@ Supplier accounts: agent quota measurements, admin commands and reads for operat
 | `app.database` | `get_db` |
 | `app.models.agent` | `AgentActor` |
 | `app.routers.agent` | `get_agent_actor`, `require_agent_scopes` |
-| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountResponse`, `SupplierAccountUpdate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierCorrectionCreate`, `SupplierCostLimits`, `SupplierLedgerPage`, `SupplierMeasurementResponse`, `SupplierModelSettingUpdate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierResolution`, `SupplierRunPage`, `SupplierWindowUpdate` |
+| `app.schemas.supplier_quota` | `AgentQuotaCoverage`, `AgentQuotaRepair`, `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountResponse`, `SupplierAccountUpdate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierActorLink`, `SupplierAllocationSet`, `SupplierCorrectionCreate`, `SupplierCostLimits`, `SupplierLedgerPage`, `SupplierMeasurementResponse`, `SupplierModelSettingUpdate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierResolution`, `SupplierRunPage`, `SupplierWindowUpdate` |
+| `app.services.quota_coverage` | `QuotaCoverageService` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES`, `SupplierQuotaError`, `SupplierQuotaService`, `quota_report_scope_refusal`, `read_access`, `require_admin` |
@@ -33,10 +34,11 @@ flowchart LR
     n3["backend/app/routers/agent.py"]
     n4["backend/app/routers/supplier_accounts.py"]
     n5["backend/app/schemas/supplier_quota.py"]
-    n6["backend/app/services/supplier_capacity_service.py"]
-    n7["backend/app/services/supplier_limit_service.py"]
-    n8["backend/app/services/supplier_quota_service.py"]
-    n9["backend/app/services/supplier_run_service.py"]
+    n6["backend/app/services/quota_coverage.py"]
+    n7["backend/app/services/supplier_capacity_service.py"]
+    n8["backend/app/services/supplier_limit_service.py"]
+    n9["backend/app/services/supplier_quota_service.py"]
+    n10["backend/app/services/supplier_run_service.py"]
     n1 --> n0
     n1 --> n3
     n1 --> n4
@@ -51,30 +53,38 @@ flowchart LR
     n4 --> n7
     n4 --> n8
     n4 --> n9
+    n4 --> n10
     n6 --> n2
     n6 --> n5
-    n6 --> n7
-    n6 --> n8
+    n6 --> n9
     n7 --> n2
+    n7 --> n5
     n7 --> n8
+    n7 --> n9
     n8 --> n2
-    n8 --> n5
-    n8 --> n7
+    n8 --> n6
     n8 --> n9
     n9 --> n2
+    n9 --> n5
     n9 --> n6
-    n9 --> n7
     n9 --> n8
+    n9 --> n10
+    n10 --> n2
+    n10 --> n6
+    n10 --> n7
+    n10 --> n8
+    n10 --> n9
     click n0 "../modules/app_database.md"
     click n1 "../modules/app_main.md"
     click n2 "../modules/models_agent.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/supplier_accounts.md"
     click n5 "../modules/schemas_supplier_quota.md"
-    click n6 "../modules/supplier_capacity_service.md"
-    click n7 "../modules/supplier_limit_service.md"
-    click n8 "../modules/supplier_quota_service.md"
-    click n9 "../modules/supplier_run_service.md"
+    click n6 "../modules/quota_coverage.md"
+    click n7 "../modules/supplier_capacity_service.md"
+    click n8 "../modules/supplier_limit_service.md"
+    click n9 "../modules/supplier_quota_service.md"
+    click n10 "../modules/supplier_run_service.md"
 ```
 
 ### Internal neighbors
@@ -86,6 +96,7 @@ flowchart LR
 | Outbound | [models_agent](../modules/models_agent.md) |
 | Outbound | [routers_agent](../modules/routers_agent.md) |
 | Outbound | [schemas_supplier_quota](../modules/schemas_supplier_quota.md) |
+| Outbound | [quota_coverage](../modules/quota_coverage.md) |
 | Outbound | [supplier_capacity_service](../modules/supplier_capacity_service.md) |
 | Outbound | [supplier_limit_service](../modules/supplier_limit_service.md) |
 | Outbound | [supplier_quota_service](../modules/supplier_quota_service.md) |
@@ -101,7 +112,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Database](../entities/supplier_accounts_Database.md) | Type alias | 44 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [Database](../entities/supplier_accounts_Database.md) | Type alias | 47 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
 
 ## Functions
 
@@ -115,6 +126,8 @@ flowchart LR
 | `list_supplier_accounts` | *(async)* `(request: Request, db: Database)` | `@router.get('/supplier-accounts', response_model=list[SupplierAccountResponse])` | Every supplier account with its windows (used, remaining, reset time, source, age, stale) and actors. |
 | `resolve_supplier_account` | *(async)* `(request: Request, db: Database, actor_id: Optional[int] = Query(default=None, gt=0), catalog_key: Optional[str] = Query(default=None, min_length=1, max_length=120))` | `@router.get('/supplier-accounts/resolve', response_model=SupplierResolution)` | The one account an actor or catalog model draws on, or why none (not set, ambiguous, local model). |
 | `create_supplier_account` | *(async)* `(data: SupplierAccountCreate, db: Database)` | `@router.post('/supplier-accounts', response_model=SupplierAccountResponse, status_code=status.HTTP_201_CREATED, dependencies=[Admin])` | Create an account; API accounts need the month limit a person sets and its currency. |
+| `quota_coverage` | *(async)* `(db: Database)` | `@router.get('/supplier-accounts/coverage', response_model=list[AgentQuotaCoverage])` | Review all actors, unresolved bindings and elapsed local work without changing assignments. |
+| `repair_quota_coverage` | *(async)* `(actor_id: int, data: AgentQuotaRepair, db: Database)` | `@router.put('/supplier-accounts/coverage/{actor_id}', response_model=AgentQuotaCoverage, dependencies=[Admin])` | — |
 | `get_supplier_account` | *(async)* `(account_id: int, request: Request, db: Database)` | `@router.get('/supplier-accounts/{account_id}', response_model=SupplierAccountResponse)` | — |
 | `update_supplier_account` | *(async)* `(account_id: int, data: SupplierAccountUpdate, db: Database)` | `@router.patch('/supplier-accounts/{account_id}', response_model=SupplierAccountResponse, dependencies=[Admin])` | Rename an account, change its defaults or billing day, or disable it. |
 | `update_supplier_window` | *(async)* `(account_id: int, window_key: str, data: SupplierWindowUpdate, db: Database)` | `@router.patch('/supplier-accounts/{account_id}/windows/{window_key}', response_model=SupplierAccountResponse, dependencies=[Admin])` | Set an API month limit or a window's catalog keys; declares a subscription sub-limit window if missing. |

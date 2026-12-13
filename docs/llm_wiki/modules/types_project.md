@@ -50,23 +50,23 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [Initiative](../entities/types_project_Initiative.md) | Interface | 13 | — | — |
-| [InitiativeCreate](../entities/types_project_InitiativeCreate.md) | Interface | 27 | — | — |
-| [InitiativeUpdate](../entities/types_project_InitiativeUpdate.md) | Interface | 36 | — | — |
-| [ProjectInitiativeSummary](../entities/types_project_ProjectInitiativeSummary.md) | Interface | 45 | — | — |
-| [Project](../entities/types_project_Project.md) | Interface | 56 | — | — |
-| [ProjectCreate](../entities/types_project_ProjectCreate.md) | Interface | 76 | — | — |
-| [ProjectUpdate](../entities/types_project_ProjectUpdate.md) | Interface | 89 | — | — |
-| [ProjectUpdateEntry](../entities/types_project_ProjectUpdateEntry.md) | Interface | 103 | — | — |
-| [ProjectUpdateEntryCreate](../entities/types_project_ProjectUpdateEntryCreate.md) | Interface | 116 | — | — |
-| [ProjectMilestone](../entities/types_project_ProjectMilestone.md) | Interface | 125 | — | — |
-| [RoadmapMilestonePage](../entities/types_project_RoadmapMilestonePage.md) | Interface | 138 | — | — |
-| [ProjectMilestoneCreateRequest](../entities/types_project_ProjectMilestoneCreateRequest.md) | Interface | 143 | — | — |
-| [ProjectMilestoneUpdateRequest](../entities/ProjectMilestoneUpdateRequest.md) | Interface | 152 | — | — |
-| [ProjectMilestoneDeleteResponse](../entities/types_project_ProjectMilestoneDeleteResponse.md) | Interface | 161 | — | — |
-| [ProjectMilestoneSummary](../entities/types_project_ProjectMilestoneSummary.md) | Interface | 167 | — | — |
-| [ProjectMilestoneTaskGroup](../entities/types_project_ProjectMilestoneTaskGroup.md) | Interface | 176 | — | — |
-| [ProjectPortfolioSummary](../entities/types_project_ProjectPortfolioSummary.md) | Interface | 188 | `WorkMetrics` | — |
-| [ProjectSummary](../entities/types_project_ProjectSummary.md) | Interface | 199 | `WorkMetrics` | — |
+| [InitiativeCreate](../entities/types_project_InitiativeCreate.md) | Interface | 29 | — | — |
+| [InitiativeUpdate](../entities/types_project_InitiativeUpdate.md) | Interface | 39 | — | — |
+| [ProjectInitiativeSummary](../entities/types_project_ProjectInitiativeSummary.md) | Interface | 50 | — | — |
+| [Project](../entities/types_project_Project.md) | Interface | 62 | — | — |
+| [ProjectCreate](../entities/types_project_ProjectCreate.md) | Interface | 86 | — | — |
+| [ProjectUpdate](../entities/types_project_ProjectUpdate.md) | Interface | 100 | — | — |
+| [ProjectUpdateEntry](../entities/types_project_ProjectUpdateEntry.md) | Interface | 116 | — | — |
+| [ProjectUpdateEntryCreate](../entities/types_project_ProjectUpdateEntryCreate.md) | Interface | 129 | — | — |
+| [ProjectMilestone](../entities/types_project_ProjectMilestone.md) | Interface | 138 | — | — |
+| [RoadmapMilestonePage](../entities/types_project_RoadmapMilestonePage.md) | Interface | 151 | — | — |
+| [ProjectMilestoneCreateRequest](../entities/types_project_ProjectMilestoneCreateRequest.md) | Interface | 156 | — | — |
+| [ProjectMilestoneUpdateRequest](../entities/ProjectMilestoneUpdateRequest.md) | Interface | 165 | — | — |
+| [ProjectMilestoneDeleteResponse](../entities/types_project_ProjectMilestoneDeleteResponse.md) | Interface | 174 | — | — |
+| [ProjectMilestoneSummary](../entities/types_project_ProjectMilestoneSummary.md) | Interface | 180 | — | — |
+| [ProjectMilestoneTaskGroup](../entities/types_project_ProjectMilestoneTaskGroup.md) | Interface | 189 | — | — |
+| [ProjectPortfolioSummary](../entities/types_project_ProjectPortfolioSummary.md) | Interface | 201 | `WorkMetrics` | — |
+| [ProjectSummary](../entities/types_project_ProjectSummary.md) | Interface | 212 | `WorkMetrics` | — |
 | [ProjectStatus](../entities/types_project_ProjectStatus.md) | Type alias | 5 | `'proposed' \| 'planned' \| 'active' \| 'paused' \| 'completed' \| 'canceled'` | — |
 | [ProjectHealth](../entities/types_project_ProjectHealth.md) | Type alias | 6 | `'unknown' \| 'on_track' \| 'at_risk' \| 'off_track'` | — |
 | [ProjectTargetDateRisk](../entities/types_project_ProjectTargetDateRisk.md) | Type alias | 7 | `'unknown' \| 'on_track' \| 'at_risk' \| 'off_track'` | — |
@@ -74,4 +74,4 @@ flowchart LR
 | [ProjectMilestoneStatus](../entities/types_project_ProjectMilestoneStatus.md) | Type alias | 9 | `'planned' \| 'active' \| 'completed' \| 'canceled'` | — |
 | [ProjectOwner](../entities/ProjectOwner.md) | Type alias | 10 | `TeamMemberOption` | — |
 | [ProjectProfileOwner](../entities/ProjectProfileOwner.md) | Type alias | 11 | `TeamMemberProfileCompact` | — |
-| [ProjectTask](../entities/ProjectTask.md) | Type alias | 237 | `Task` | — |
+| [ProjectTask](../entities/ProjectTask.md) | Type alias | 250 | `Task` | — |

@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | `../../pages/OverviewPage` | `OverviewPage` | — | compiler-dependent |
 | `../../pages/PlanPage` | `PlanPage` | — | compiler-dependent |
 | `../../pages/TasksPage` | `TasksPage` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `OperatingTeam` | Declaration | erased |
 | `../../test/adminAccessMock` | `adminAccess`, `keylessReader` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `PlanCheckpoint` | Declaration | erased |
@@ -40,7 +41,7 @@ _Auto-generated from `frontend/src/features/firstRun/GetStartedFlow.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `server` |
-| Module calls | `server = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe` |
+| Module calls | `server = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -61,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (20) |
 
 ### External packages
 
@@ -69,10 +70,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [User](../entities/User.md) | Type alias | 262 | `ReturnType<typeof renderWorkspace>['user']` | — |
+| [User](../entities/User.md) | Type alias | 282 | `ReturnType<typeof renderWorkspace>['user']` | — |

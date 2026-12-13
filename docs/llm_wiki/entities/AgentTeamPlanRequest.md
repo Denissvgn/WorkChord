@@ -1,7 +1,7 @@
 # AgentTeamPlanRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:956`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:957`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -99,4 +99,4 @@ flowchart LR
 | `test_a_confirmation_is_forgotten_once_its_scope_is_removed_outside_team_setup` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 3 |
 | `test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 
-> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.
+> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.

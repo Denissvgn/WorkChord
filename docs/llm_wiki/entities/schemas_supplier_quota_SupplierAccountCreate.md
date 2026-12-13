@@ -1,6 +1,6 @@
 # SupplierAccountCreate
 
-**Location:** `backend/app/schemas/supplier_quota.py:53`
+**Location:** `backend/app/schemas/supplier_quota.py:96`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -52,16 +52,17 @@ _Auto-generated from `SupplierAccountCreate` in `backend/app/schemas/supplier_qu
 flowchart LR
     n0["SupplierAccountCreate (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
-    n2["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n3["SupplierQuotaService.create_account (backend/app/services/supplier_quota_service.py)"]
-    n4["test_a_window_that_excludes_the_model_is_not_an_input (backend/tests/test_supplier_capacity.py)"]
-    n5["_api_account (backend/tests/test_supplier_cost_limits.py)"]
-    n6["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
-    n7["_linked_api_account (backend/tests/test_supplier_quota.py)"]
-    n8["_subscription_account (backend/tests/test_supplier_quota.py)"]
-    n9["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
-    n10["test_planning_readers_see_percentages_only (backend/tests/test_supplier_quota.py)"]
-    n11["_api_account (backend/tests/test_supplier_run_charges.py)"]
+    n2["_seed_team (backend/app/cli/demo_workspace.py)"]
+    n3["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n4["SupplierQuotaService.create_account (backend/app/services/supplier_quota_service.py)"]
+    n5["test_a_window_that_excludes_the_model_is_not_an_input (backend/tests/test_supplier_capacity.py)"]
+    n6["_api_account (backend/tests/test_supplier_cost_limits.py)"]
+    n7["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
+    n8["_linked_api_account (backend/tests/test_supplier_quota.py)"]
+    n9["_subscription_account (backend/tests/test_supplier_quota.py)"]
+    n10["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
+    n11["test_planning_readers_see_percentages_only (backend/tests/test_supplier_quota.py)"]
+    n12["_api_account (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,17 +74,19 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
-    click n2 "../modules/supplier_accounts.md"
-    click n3 "../modules/supplier_quota_service.md"
-    click n4 "../modules/test_supplier_capacity.md"
-    click n5 "../modules/test_supplier_cost_limits.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/supplier_accounts.md"
+    click n4 "../modules/supplier_quota_service.md"
+    click n5 "../modules/test_supplier_capacity.md"
     click n6 "../modules/test_supplier_cost_limits.md"
-    click n7 "../modules/test_supplier_quota.md"
+    click n7 "../modules/test_supplier_cost_limits.md"
     click n8 "../modules/test_supplier_quota.md"
     click n9 "../modules/test_supplier_quota.md"
     click n10 "../modules/test_supplier_quota.md"
-    click n11 "../modules/test_supplier_run_charges.md"
+    click n11 "../modules/test_supplier_quota.md"
+    click n12 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -102,6 +105,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `create_supplier_account` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `SupplierQuotaService.create_account` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `test_a_window_that_excludes_the_model_is_not_an_input` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |

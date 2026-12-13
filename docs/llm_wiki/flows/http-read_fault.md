@@ -104,38 +104,38 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| read_fault | request.headers.get | 96 | `request.headers.get('X-Fixture-Key')` |
-| read_fault | HTTPException | 97 | `HTTPException(403)` |
-| read_fault | request.json | 98 | `request.json(data not statically known)` |
-| read_fault | isinstance | 99 | `isinstance(body, dict)` |
-| read_fault | HTTPException | 100 | `HTTPException(422)` |
-| read_fault | body.get | 101 | `body.get('status')` |
-| read_fault | body.get | 102 | `body.get('task_id')` |
-| read_fault | HTTPException | 103 | `HTTPException(422)` |
-| read_fault | type | 104 | `type(task_id)` |
-| read_fault | HTTPException | 105 | `HTTPException(422)` |
-| read_fault | faults.clear | 106 | `faults.clear(data not statically known)` |
+| read_fault | request.headers.get | 108 | `request.headers.get('X-Fixture-Key')` |
+| read_fault | HTTPException | 109 | `HTTPException(403)` |
+| read_fault | request.json | 110 | `request.json(data not statically known)` |
+| read_fault | isinstance | 111 | `isinstance(body, dict)` |
+| read_fault | HTTPException | 112 | `HTTPException(422)` |
+| read_fault | body.get | 113 | `body.get('status')` |
+| read_fault | body.get | 114 | `body.get('task_id')` |
+| read_fault | HTTPException | 115 | `HTTPException(422)` |
+| read_fault | type | 116 | `type(task_id)` |
+| read_fault | HTTPException | 117 | `HTTPException(422)` |
+| read_fault | faults.clear | 118 | `faults.clear(data not statically known)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `faults.clear` | `read_fault` | 106 |
+| mutation | `faults.clear` | `read_fault` | 118 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_fault` | `request.headers.get` | 96 |
-| unresolved_call | `read_fault` | `HTTPException` | 97 |
-| unresolved_call | `read_fault` | `request.json` | 98 |
-| external_call | `read_fault` | `isinstance` | 99 |
-| unresolved_call | `read_fault` | `HTTPException` | 100 |
-| unresolved_call | `read_fault` | `body.get` | 101 |
-| unresolved_call | `read_fault` | `body.get` | 102 |
-| unresolved_call | `read_fault` | `HTTPException` | 103 |
-| external_call | `read_fault` | `type` | 104 |
-| unresolved_call | `read_fault` | `HTTPException` | 105 |
+| unresolved_call | `read_fault` | `request.headers.get` | 108 |
+| unresolved_call | `read_fault` | `HTTPException` | 109 |
+| unresolved_call | `read_fault` | `request.json` | 110 |
+| external_call | `read_fault` | `isinstance` | 111 |
+| unresolved_call | `read_fault` | `HTTPException` | 112 |
+| unresolved_call | `read_fault` | `body.get` | 113 |
+| unresolved_call | `read_fault` | `body.get` | 114 |
+| unresolved_call | `read_fault` | `HTTPException` | 115 |
+| external_call | `read_fault` | `type` | 116 |
+| unresolved_call | `read_fault` | `HTTPException` | 117 |
 | step_limit | `read_fault` | `first 12 steps` | 0 |
 
 ## Behavior

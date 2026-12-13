@@ -77,13 +77,17 @@ A durable work item has either iteration scope or explicit project backlog scope
 | `milestone_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('project_milestones.id', ondelete='SET NULL'), nullable=True, index=True)` | — |
 | `parent_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('tasks.id'), nullable=True)` | — |
 | `assignee_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('team_members.id'), nullable=True)` | — |
+| `planned_actor_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('agent_actors.id', ondelete='RESTRICT'))` | — |
+| `planned_binding_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('agent_model_bindings.id', ondelete='RESTRICT'))` | — |
+| `planned_binding_revision` | `Mapped[int \| None]` | `mapped_column(Integer)` | — |
+| `planned_team_revision` | `Mapped[str \| None]` | `mapped_column(String(255))` | — |
 | `claimed_by` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('agent_actors.id'), nullable=True)` | — |
 | `owner_profile` | `Mapped[Optional['TeamMemberProfile']]` | `relationship('TeamMemberProfile')` | — |
 | `iteration` | `Mapped[Optional['Iteration']]` | `relationship('Iteration', back_populates='tasks')` | — |
 | `project` | `Mapped[Optional['Project']]` | `relationship('Project', back_populates='tasks')` | — |
 | `milestone` | `Mapped[Optional['ProjectMilestone']]` | `relationship('ProjectMilestone', back_populates='tasks')` | — |
 | `assignee` | `Mapped[Optional['TeamMember']]` | `relationship('TeamMember', back_populates='tasks')` | — |
-| `claimed_agent` | `Mapped[Optional['AgentActor']]` | `relationship('AgentActor', back_populates='claimed_tasks')` | — |
+| `claimed_agent` | `Mapped[Optional['AgentActor']]` | `relationship('AgentActor', back_populates='claimed_tasks', foreign_keys=[claimed_by])` | — |
 | `parent` | `Mapped[Optional['Task']]` | `relationship('Task', back_populates='children', remote_side=[id])` | — |
 | `children` | `Mapped[list['Task']]` | `relationship('Task', back_populates='parent', cascade='all, delete-orphan', order_by='Task.sort_order, Task.id')` | — |
 | `dependencies` | `Mapped[list['TaskDependency']]` | `relationship('TaskDependency', foreign_keys='TaskDependency.task_id', back_populates='task', cascade='all, delete-orphan')` | — |
@@ -113,17 +117,17 @@ flowchart LR
     n0["Task (backend/app/models/task.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/authority.py"]
-    n3["_seed_planning (backend/app/cli/demo_workspace.py)"]
-    n4["backend/app/commands.py"]
-    n5["backend/app/http_authority.py"]
-    n6["backend/app/models/__init__.py"]
-    n7["backend/app/models/agent.py"]
-    n8["backend/app/models/delivery_dependency.py"]
-    n9["backend/app/models/delivery_observation.py"]
-    n10["backend/app/models/discussion.py"]
-    n11["backend/app/models/iteration.py"]
-    n12["backend/app/models/project.py"]
-    n13["backend/app/models/recovery.py"]
+    n3["_seed_operating_team (backend/app/cli/demo_workspace.py)"]
+    n4["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n5["backend/app/commands.py"]
+    n6["backend/app/http_authority.py"]
+    n7["backend/app/models/__init__.py"]
+    n8["backend/app/models/agent.py"]
+    n9["backend/app/models/delivery_dependency.py"]
+    n10["backend/app/models/delivery_observation.py"]
+    n11["backend/app/models/discussion.py"]
+    n12["backend/app/models/iteration.py"]
+    n13["backend/app/models/project.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -141,16 +145,16 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_authority.md"
     click n3 "../modules/demo_workspace.md"
-    click n4 "../modules/commands.md"
-    click n5 "../modules/http_authority.md"
-    click n6 "../modules/models___init__.md"
-    click n7 "../modules/models_agent.md"
-    click n8 "../modules/models_delivery_dependency.md"
-    click n9 "../modules/delivery_observation.md"
-    click n10 "../modules/models_discussion.md"
-    click n11 "../modules/models_iteration.md"
-    click n12 "../modules/models_project.md"
-    click n13 "../modules/recovery.md"
+    click n4 "../modules/demo_workspace.md"
+    click n5 "../modules/commands.md"
+    click n6 "../modules/http_authority.md"
+    click n7 "../modules/models___init__.md"
+    click n8 "../modules/models_agent.md"
+    click n9 "../modules/models_delivery_dependency.md"
+    click n10 "../modules/delivery_observation.md"
+    click n11 "../modules/models_discussion.md"
+    click n12 "../modules/models_iteration.md"
+    click n13 "../modules/models_project.md"
 ```
 
 ### Summary
@@ -170,6 +174,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `authority` | import | [app_authority](../modules/app_authority.md) | — |
+| `_seed_operating_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 3 |
 | `commands` | import | [commands](../modules/commands.md) | — |
 | `http_authority` | import | [http_authority](../modules/http_authority.md) | — |
@@ -180,6 +185,5 @@ flowchart LR
 | `discussion` | import | [models_discussion](../modules/models_discussion.md) | — |
 | `iteration` | import | [models_iteration](../modules/models_iteration.md) | — |
 | `project` | import | [models_project](../modules/models_project.md) | — |
-| `recovery` | import | [recovery](../modules/recovery.md) | — |
 
-> References: showing 12 of 525 logical references; 513 omitted by the 12-row generated summary limit.
+> References: showing 12 of 535 logical references; 523 omitted by the 12-row generated summary limit.

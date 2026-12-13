@@ -2,11 +2,12 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [demo_workspace](../modules/demo_workspace.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 36 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), and 43 more
 
 **Complete modules touched:**
 
 - [accepted_prerequisites](../modules/accepted_prerequisites.md)
+- [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -32,24 +33,32 @@
 - [models_external_link](../modules/models_external_link.md)
 - [models_identity](../modules/models_identity.md)
 - [models_iteration](../modules/models_iteration.md)
+- [models_operating_teams](../modules/models_operating_teams.md)
 - [models_project](../modules/models_project.md)
 - [models_system_settings](../modules/models_system_settings.md)
 - [models_task](../modules/models_task.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [models_triage](../modules/models_triage.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
+- [schemas_agent](../modules/schemas_agent.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
+- [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_merge_approval](../modules/task_merge_approval.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [team_member](../modules/team_member.md)
 - [time](../modules/time.md)
 
-**Related modules:** [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [app_database](../modules/app_database.md), [config](../modules/config.md), and 18 more
+**Related modules:** [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md), [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), and 26 more
 
 **Complete related modules:**
 
+- [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md)
+- [agent_service](../modules/agent_service.md)
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [app_database](../modules/app_database.md)
@@ -62,13 +71,18 @@
 - [models_calendar](../modules/models_calendar.md)
 - [models_external_link](../modules/models_external_link.md)
 - [models_iteration](../modules/models_iteration.md)
+- [models_operating_teams](../modules/models_operating_teams.md)
 - [models_project](../modules/models_project.md)
 - [models_system_settings](../modules/models_system_settings.md)
 - [models_task](../modules/models_task.md)
 - [models_task_brief](../modules/models_task_brief.md)
 - [models_triage](../modules/models_triage.md)
+- [schemas_agent](../modules/schemas_agent.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
+- [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
 - [schemas_task_brief](../modules/schemas_task_brief.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [team_member](../modules/team_member.md)
 - [time](../modules/time.md)
@@ -89,26 +103,26 @@ sequenceDiagram
     participant p6 as _seed_models
     participant p7 as _seed_planning
     participant p8 as _seed_team
-    participant p9 as _seed_delivery
-    participant p10 as _seed_triage
-    participant p11 as database_state
-    participant p12 as initialize_control_plane
-    participant p13 as AgentTeamSetupService.starting_points
-    participant p14 as _operator
-    participant p15 as AgentTeamSetupService.plan
-    participant p16 as AgentTeamSetupService.apply
-    participant p17 as render_brief
-    participant p18 as AgentTeamSetupService.status
-    participant p19 as AgentTeamSetupService.acknowledge_runtime
-    participant p20 as parse_github_url
-    participant p21 as _shape_connection_states
-    participant p22 as merge_hold
-    participant p23 as IdentityService.actor_context
+    participant p9 as _seed_operating_team
+    participant p10 as _seed_delivery
+    participant p11 as _seed_triage
+    participant p12 as database_state
+    participant p13 as initialize_control_plane
+    participant p14 as AgentTeamSetupService.starting_points
+    participant p15 as _operator
+    participant p16 as AgentProfileCatalogService.apply_preset
+    participant p17 as AgentTeamSetupService.plan
+    participant p18 as AgentTeamSetupService.apply
+    participant p19 as parse_github_url
+    participant p20 as AgentTeamSetupService.status
+    participant p21 as merge_hold
+    participant p22 as IdentityService.actor_context
+    participant p23 as AgentTeamSetupService.acknowledge_runtime
     participant p24 as record_approval
-    participant p25 as require_identity_writes
-    participant p26 as AgentTeamSetupService._select_status_topology
-    participant p27 as AgentTeamSetupService._require_operator
-    participant p28 as command_transaction
+    participant p25 as _shape_connection_states
+    participant p26 as render_brief
+    participant p27 as require_identity_writes
+    participant p28 as AgentTeamSetupService._select_status_topology
     participant p29 as SystemExit
     participant p30 as parser.add_argument
     p0->>p1: _main
@@ -119,33 +133,33 @@ sequenceDiagram
     p3->>p6: _seed_models
     p3->>p7: _seed_planning
     p3->>p8: _seed_team
-    p3->>p9: _seed_delivery
-    p3->>p10: _seed_triage
-    p4->>p11: database_state
-    p8->>p12: initialize_control_plane
-    p8->>p13: AgentTeamSetupService.starting_points
-    p8->>p14: _operator
-    p8->>p15: AgentTeamSetupService.plan
-    p8->>p16: AgentTeamSetupService.apply
-    p9->>p17: render_brief
-    p8->>p18: AgentTeamSetupService.status
-    p8->>p19: AgentTeamSetupService.acknowledge_runtime
-    p9->>p20: parse_github_url
-    p8->>p21: _shape_connection_states
-    p9->>p22: merge_hold
-    p9->>p23: IdentityService.actor_context
-    p9->>p24: record_approval
-    p12->>p25: require_identity_writes
-    p13->>p26: AgentTeamSetupService._select_status_topology
-    p15->>p27: AgentTeamSetupService._require_operator
-    p16->>p28: command_transaction
+    p3->>p9: _seed_operating_team
+    p3->>p10: _seed_delivery
+    p3->>p11: _seed_triage
+    p4->>p12: database_state
+    p8->>p13: initialize_control_plane
+    p8->>p14: AgentTeamSetupService.starting_points
+    p8->>p15: _operator
+    p8->>p16: AgentProfileCatalogService.apply_preset
+    p8->>p17: AgentTeamSetupService.plan
+    p8->>p18: AgentTeamSetupService.apply
+    p10->>p19: parse_github_url
+    p8->>p20: AgentTeamSetupService.status
+    p10->>p21: merge_hold
+    p10->>p22: IdentityService.actor_context
+    p8->>p23: AgentTeamSetupService.acknowledge_runtime
+    p10->>p24: record_approval
+    p8->>p25: _shape_connection_states
+    p9->>p26: render_brief
+    p13->>p27: require_identity_writes
+    p14->>p28: AgentTeamSetupService._select_status_topology
     p0-->>p29: SystemExit(asyncio.run(...))
     p1-->>p30: parser.add_argument('command', choices=[...])
 ```
 
-> Call sequence diagram shows 30 of 1114 interactions; 1084 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1264 interactions; 1234 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 253 (252 omitted); unresolved 1 of 483 (482 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 288 (287 omitted); unresolved 1 of 562 (561 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -158,8 +172,8 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/demo_workspace.py:database_state` | 15 | [backend/app/demo_mode.py](../modules/demo_mode.md) | internal | 1 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | unresolved | 2 |
 | `backend/app/demo_mode.py:has_demo_marker` | 16 | - | external | 1 |
-| `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 2 |
-> Omission summary shows 8 of 214 groups; 206 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/cli/demo_workspace.py:database_state` | 15 | - | unresolved | 5 |
+> Omission summary shows 8 of 244 groups; 236 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -172,9 +186,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 379; effect analysis evaluated: 230, partial: 17, unavailable: 132. Counts include steps omitted from the displayed trace.
+Source steps: 415; effect analysis evaluated: 246, partial: 17, unavailable: 152. Counts include steps omitted from the displayed trace.
 
-Collector observations for 247 source steps with known totals: observed: 1526, emitted: 1380, omitted: 146. Unavailable totals are excluded.
+Collector observations for 263 source steps with known totals: observed: 1622, emitted: 1470, omitted: 152. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -257,37 +271,37 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | SystemExit | 478 | `SystemExit(asyncio.run(...))` |
-| main | asyncio.run | 478 | `asyncio.run(_main(...))` |
-| main | _main | 478 | `_main(...)` |
-| _main | argparse.ArgumentParser | 455 | `argparse.ArgumentParser(description=...)` |
-| _main | __doc__.splitlines | 455 | `__doc__.splitlines(data not statically known)` |
-| _main | parser.add_argument | 456 | `parser.add_argument('command', choices=[...])` |
-| _main | parser.parse_args | 457 | `parser.parse_args(argv)` |
-| _main | get_settings | 461 | `get_settings(data not statically known)` |
+| main | SystemExit | 541 | `SystemExit(asyncio.run(...))` |
+| main | asyncio.run | 541 | `asyncio.run(_main(...))` |
+| main | _main | 541 | `_main(...)` |
+| _main | argparse.ArgumentParser | 518 | `argparse.ArgumentParser(description=...)` |
+| _main | __doc__.splitlines | 518 | `__doc__.splitlines(data not statically known)` |
+| _main | parser.add_argument | 519 | `parser.add_argument('command', choices=[...])` |
+| _main | parser.parse_args | 520 | `parser.parse_args(argv)` |
+| _main | get_settings | 524 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| _main | print | 463 | `print('Refused: set WORKCHORD_DEMO_MODE=true to seed a demo workspace.', file=sys.stderr)` |
-| _main | async_session_maker | 466 | `async_session_maker(data not statically known)` |
+| _main | print | 526 | `print('Refused: set WORKCHORD_DEMO_MODE=true to seed a demo workspace.', file=sys.stderr)` |
+| _main | async_session_maker | 529 | `async_session_maker(data not statically known)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `_main` | 463 |
-| output | `print` | `_main` | 469 |
-| output | `print` | `_main` | 473 |
+| output | `print` | `_main` | 526 |
+| output | `print` | `_main` | 532 |
+| output | `print` | `_main` | 536 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `SystemExit` | 478 |
-| external_call | `main` | `asyncio.run` | 478 |
-| external_call | `_main` | `argparse.ArgumentParser` | 455 |
-| external_call | `_main` | `__doc__.splitlines` | 455 |
-| unresolved_call | `_main` | `parser.add_argument` | 456 |
-| unresolved_call | `_main` | `parser.parse_args` | 457 |
-| unresolved_call | `_main` | `async_session_maker` | 466 |
+| external_call | `main` | `SystemExit` | 541 |
+| external_call | `main` | `asyncio.run` | 541 |
+| external_call | `_main` | `argparse.ArgumentParser` | 518 |
+| external_call | `_main` | `__doc__.splitlines` | 518 |
+| unresolved_call | `_main` | `parser.add_argument` | 519 |
+| unresolved_call | `_main` | `parser.parse_args` | 520 |
+| unresolved_call | `_main` | `async_session_maker` | 529 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 

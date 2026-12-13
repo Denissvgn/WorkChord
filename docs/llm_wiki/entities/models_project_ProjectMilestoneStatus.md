@@ -1,6 +1,6 @@
 # ProjectMilestoneStatus
 
-**Location:** `backend/app/models/project.py:40`
+**Location:** `backend/app/models/project.py:45`
 **Kind:** Enum
 **Bases:** `str`, `Enum`
 **Module:** [models_project](../modules/models_project.md)

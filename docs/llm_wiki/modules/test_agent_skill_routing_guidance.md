@@ -22,6 +22,7 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 | `app.schemas.execution_usage` | `ExecutionUsageWrite` |
 | `app.schemas.task` | `TaskBatchUpdateRequest`, `TaskUpdate` |
 | `app.schemas.task_domain` | `RootBlocker`, `TaskAction`, `TaskActionBlocker`, `TaskActionRequest` |
+| `app.schemas.task_model_choice` | `SetTaskModel` |
 | `app.server_features` | `SERVER_FEATURES` |
 | `app.services` | `delivery_merge_gate` |
 | `app.services.delivery_dependency_service` | `reopen_step` |
@@ -50,7 +51,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (14) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 2 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

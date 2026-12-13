@@ -21,6 +21,7 @@ Bulk preview returns original task and iteration revisions. Apply validates thos
 | `app.services.assignee_recommendation_service` | `AssigneeRecommendationService` |
 | `app.services.delivery_merge_gate` | `DeliveryMergePending`, `require_merged_delivery` |
 | `app.services.language_service` | `backend_error_message`, `incomplete_dependency_message`, `invalid_status_transition_message`, `localized`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.operating_teams` | `require_assignee` |
 | `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_routing_service` | `RoutingConsistencyConflict`, `check_routing`, `routing_check_for` |
 | `app.services.task_service` | `TaskService` |
@@ -50,7 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

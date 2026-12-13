@@ -199,15 +199,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| read_supplier_capacity | read_access | 305 | `read_access(getattr(...), worker_ok=True)` |
-| read_access | authority.scopes.intersection | 185 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 188 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 194 | `any(...)` |
-| read_access | authority.allows | 194 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 197 | `AuthorityError(data not statically known)` |
-| read_supplier_capacity | getattr | 305 | `getattr(request.state, 'authority', None)` |
-| read_supplier_capacity | SupplierCapacityService.read | 307 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
-| SupplierCapacityService.read | as_utc | 512 | `as_utc(utc_now(...))` |
+| read_supplier_capacity | read_access | 322 | `read_access(getattr(...), worker_ok=True)` |
+| read_access | authority.scopes.intersection | 189 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 192 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 198 | `any(...)` |
+| read_access | authority.allows | 198 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 201 | `AuthorityError(data not statically known)` |
+| read_supplier_capacity | getattr | 322 | `getattr(request.state, 'authority', None)` |
+| read_supplier_capacity | SupplierCapacityService.read | 324 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
+| SupplierCapacityService.read | as_utc | 529 | `as_utc(utc_now(...))` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
@@ -215,18 +215,18 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `models.append` | `SupplierCapacityService.read` | 540 |
-| mutation | `pairs.update` | `SupplierCapacityService.read` | 567 |
-| mutation | `models.append` | `SupplierCapacityService.read` | 579 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 557 |
+| mutation | `pairs.update` | `SupplierCapacityService.read` | 584 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 596 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 185 |
-| external_call | `read_access` | `any` | 194 |
-| unresolved_call | `read_access` | `authority.allows` | 194 |
-| external_call | `read_supplier_capacity` | `getattr` | 305 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 189 |
+| external_call | `read_access` | `any` | 198 |
+| unresolved_call | `read_access` | `authority.allows` | 198 |
+| external_call | `read_supplier_capacity` | `getattr` | 322 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
 | unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `read_supplier_capacity` | `first 12 steps` | 0 |

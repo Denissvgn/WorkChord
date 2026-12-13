@@ -2,7 +2,7 @@
 
 **Entry point:** `get_agent_pipeline_page` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 35 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_readiness](../modules/agent_readiness.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 40 more
 
 **Complete modules touched:**
 
@@ -25,6 +25,7 @@
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
+- [model_identity](../modules/model_identity.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [not_found](../modules/not_found.md)
 - [pipeline_filters](../modules/pipeline_filters.md)
@@ -32,17 +33,21 @@
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [schemas_task](../modules/schemas_task.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_approval_service](../modules/task_approval_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 ## Call sequence
@@ -79,8 +84,8 @@ sequenceDiagram
     participant p24 as AgentWorkService._selection_pending
     participant p25 as AgentWorkService._is_model_aware_assignment
     participant p26 as AgentWorkService._rework_worker_blocker
-    participant p27 as SupplierLimitService.blocker
-    participant p28 as AgentWorkService._working_today
+    participant p27 as require_task_actor
+    participant p28 as SupplierLimitService.blocker
     participant p29 as HTTPException
     participant p30 as sha256(…).hexdigest
     p0->>p1: PipelineReadService.page
@@ -109,15 +114,15 @@ sequenceDiagram
     p10->>p24: AgentWorkService._selection_pending
     p10->>p25: AgentWorkService._is_model_aware_assignment
     p10->>p26: AgentWorkService._rework_worker_blocker
-    p10->>p27: SupplierLimitService.blocker
-    p10->>p28: AgentWorkService._working_today
+    p10->>p27: require_task_actor
+    p10->>p28: SupplierLimitService.blocker
     p0-->>p29: HTTPException(status_code=422, detail=str(...))
     p1-->>p30: sha256(…).hexdigest
 ```
 
-> Call sequence diagram shows 30 of 971 interactions; 941 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1041 interactions; 1011 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 238 (237 omitted); unresolved 1 of 498 (497 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 245 (244 omitted); unresolved 1 of 522 (521 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +136,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | - | unresolved | 6 |
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | - | external | 1 |
 | `backend/app/services/pipeline_read_service.py:PipelineReadService._eligible` | 13 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
-> Omission summary shows 8 of 217 groups; 209 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 243 groups; 235 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +149,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 236; effect analysis evaluated: 188, partial: 11, unavailable: 37. Counts include steps omitted from the displayed trace.
+Source steps: 275; effect analysis evaluated: 219, partial: 11, unavailable: 45. Counts include steps omitted from the displayed trace.
 
-Collector observations for 199 source steps with known totals: observed: 1407, emitted: 1301, omitted: 106. Unavailable totals are excluded.
+Collector observations for 230 source steps with known totals: observed: 1592, emitted: 1480, omitted: 112. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -1,7 +1,7 @@
 # TeamMemberProfileSkillCreate
 
-**Location:** `backend/app/schemas/team.py:159`
-**Kind:** Class
+**Location:** `backend/app/schemas/team.py:161`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

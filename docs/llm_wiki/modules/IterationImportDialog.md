@@ -11,15 +11,22 @@ JSON import confirms the retained file against its original complete observation
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../services/exportService` | `exportService` | — | compiler-dependent |
+| `../../services/iterationService` | `iterationService` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `DirectoryActor` | Specifier | compiler-dependent |
+| `../../services/operatingTeamService` | `actorRefKey` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedRevisions` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../capacity/StaffingRoster` | `StaffingRosterStatus` | — | compiler-dependent |
+| `../capacity/useStaffingRoster` | `useStaffingRoster` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../common/Modal` | `Modal` | — | compiler-dependent |
+| `../common/Select` | `Select` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../tasks/useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
+| `./iterationImportMapping` | `exactImportActor`, `mapIterationImport`, `readIterationImport` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
-| `react` | `useId` | — | compiler-dependent |
+| `react` | `useId`, `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -35,60 +42,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/DisabledReason.tsx"]
-    n2["frontend/src/components/common/Modal.tsx"]
-    n3["frontend/src/components/feedback/QueryState.tsx"]
-    n4["frontend/src/components/iteration/AllIterationsDrawer.tsx"]
-    n5["frontend/src/components/iteration/IterationImportDialog.tsx"]
-    n6["frontend/src/components/tasks/useDraftDismissal.ts"]
-    n7["frontend/src/services/exportService.ts"]
-    n8["frontend/src/services/planningInputService.ts"]
-    n9["frontend/src/utils/apiError.ts"]
-    n3 --> n0
-    n3 --> n9
-    n4 --> n0
-    n4 --> n5
-    n5 --> n0
-    n5 --> n1
-    n5 --> n2
-    n5 --> n3
-    n5 --> n6
-    n5 --> n7
-    n5 --> n8
-    n5 --> n9
-    n7 --> n8
-    click n0 "../modules/Button.md"
-    click n1 "../modules/DisabledReason.md"
-    click n2 "../modules/Modal.md"
-    click n3 "../modules/QueryState.md"
-    click n4 "../modules/AllIterationsDrawer.md"
-    click n5 "../modules/IterationImportDialog.md"
-    click n6 "../modules/useDraftDismissal.md"
-    click n7 "../modules/exportService.md"
-    click n8 "../modules/planningInputService.md"
-    click n9 "../modules/apiError.md"
+    n0["frontend"]
+    n1["frontend/src/components/iteration/IterationImportDialog.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/IterationImportDialog.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [AllIterationsDrawer](../modules/AllIterationsDrawer.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [DisabledReason](../modules/DisabledReason.md) |
-| Outbound | [Modal](../modules/Modal.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [useDraftDismissal](../modules/useDraftDismissal.md) |
-| Outbound | [exportService](../modules/exportService.md) |
-| Outbound | [planningInputService](../modules/planningInputService.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 3 | 0 |
+
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

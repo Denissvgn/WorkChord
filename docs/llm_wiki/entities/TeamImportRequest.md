@@ -1,7 +1,7 @@
 # TeamImportRequest
 
-**Location:** `backend/app/schemas/team.py:528`
-**Kind:** Class
+**Location:** `backend/app/schemas/team.py:530`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 
@@ -11,9 +11,11 @@ Request for importing team members from text.
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `text` | `str` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `text` | `str` | `text` | Yes | No | — | — | — | — |
+| `profile_ids` | `list[int] \| None` | `profile_ids` | No | Yes | `None` | max_length=500 | — | — |
+| `agent_ids` | `list[int \| None] \| None` | `agent_ids` | No | Yes | `None` | max_length=500 | — | — |
 
 ## Methods
 
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_team](../modules/schemas_team.md) | 0 | `text` |
+| [schemas_team](../modules/schemas_team.md) | 0 | `agent_ids`, `profile_ids`, `text` |
 
 ### Structure
 

@@ -15,6 +15,8 @@ Starts the real HTTP application against an explicitly designated temporary SQLi
 | `app.main` | `app` |
 | `app.models.identity` | `Principal`, `IdentitySubject`, `ProjectMembership`, `PrincipalProfileLink`, `WorkspaceMembership` |
 | `app.models.iteration` | `Iteration` |
+| `app.models.operating_teams` | `OperatingTeam`, `OperatingTeamMember` |
+| `app.models.project` | `Project` |
 | `app.models.task` | `Task`, `Task` |
 | `app.services.upgrade_service` | `run_alembic_upgrade` |
 | `asyncio` | `asyncio` |
@@ -41,43 +43,57 @@ flowchart LR
     n2["backend/app/main.py"]
     n3["backend/app/models/identity.py"]
     n4["backend/app/models/iteration.py"]
-    n5["backend/app/models/task.py"]
-    n6["backend/app/services/upgrade_service.py"]
-    n7["backend/tests/support/database.py"]
-    n8["backend/tests/support/delivery.py"]
-    n9["scripts/ci/serve_disposable_api.py"]
+    n5["backend/app/models/operating_teams.py"]
+    n6["backend/app/models/project.py"]
+    n7["backend/app/models/task.py"]
+    n8["backend/app/services/upgrade_service.py"]
+    n9["backend/tests/support/database.py"]
+    n10["backend/tests/support/delivery.py"]
+    n11["scripts/ci/serve_disposable_api.py"]
     n1 --> n0
-    n1 --> n6
+    n1 --> n8
     n2 --> n0
     n2 --> n1
     n3 --> n1
     n4 --> n1
-    n4 --> n5
+    n4 --> n6
+    n4 --> n7
     n5 --> n1
-    n5 --> n4
-    n6 --> n0
     n6 --> n1
-    n8 --> n4
-    n8 --> n5
-    n9 --> n0
-    n9 --> n1
-    n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
-    n9 --> n6
-    n9 --> n7
-    n9 --> n8
+    n6 --> n4
+    n6 --> n5
+    n6 --> n7
+    n7 --> n1
+    n7 --> n4
+    n7 --> n6
+    n8 --> n0
+    n8 --> n1
+    n10 --> n4
+    n10 --> n6
+    n10 --> n7
+    n11 --> n0
+    n11 --> n1
+    n11 --> n2
+    n11 --> n3
+    n11 --> n4
+    n11 --> n5
+    n11 --> n6
+    n11 --> n7
+    n11 --> n8
+    n11 --> n9
+    n11 --> n10
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_main.md"
     click n3 "../modules/models_identity.md"
     click n4 "../modules/models_iteration.md"
-    click n5 "../modules/models_task.md"
-    click n6 "../modules/upgrade_service.md"
-    click n7 "../modules/support_database.md"
-    click n8 "../modules/delivery.md"
-    click n9 "../modules/serve_disposable_api.md"
+    click n5 "../modules/models_operating_teams.md"
+    click n6 "../modules/models_project.md"
+    click n7 "../modules/models_task.md"
+    click n8 "../modules/upgrade_service.md"
+    click n9 "../modules/support_database.md"
+    click n10 "../modules/delivery.md"
+    click n11 "../modules/serve_disposable_api.md"
 ```
 
 ### Internal neighbors
@@ -89,6 +105,8 @@ flowchart LR
 | Outbound | [app_main](../modules/app_main.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |
 | Outbound | [models_iteration](../modules/models_iteration.md) |
+| Outbound | [models_operating_teams](../modules/models_operating_teams.md) |
+| Outbound | [models_project](../modules/models_project.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [upgrade_service](../modules/upgrade_service.md) |
 | Outbound | [support_database](../modules/support_database.md) |

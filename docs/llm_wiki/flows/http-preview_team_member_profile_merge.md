@@ -2,7 +2,7 @@
 
 **Entry point:** `preview_team_member_profile_merge` (`http`)
 **Source:** [routers_team](../modules/routers_team.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [not_found](../modules/not_found.md), [profile_merge_service](../modules/profile_merge_service.md), [routers_team](../modules/routers_team.md), and 1 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [not_found](../modules/not_found.md), [profile_merge_service](../modules/profile_merge_service.md), [routers_team](../modules/routers_team.md), and 2 more
 
 **Complete modules touched:**
 
@@ -11,6 +11,7 @@
 - [profile_merge_service](../modules/profile_merge_service.md)
 - [routers_team](../modules/routers_team.md)
 - [schemas_team](../modules/schemas_team.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 
 ## Call sequence
 
@@ -27,28 +28,28 @@ sequenceDiagram
     participant p5 as ProfileMergeService._profiles
     participant p6 as ProfileMergeService._facts
     participant p7 as refuse_merged_profile
-    participant p8 as TeamMemberProfileMergePreview
-    participant p9 as ProfileMergeRefused
-    participant p10 as internal_authority
-    participant p11 as AuthorityError
-    participant p12 as _calendar_key
-    participant p13 as preview_digest
-    participant p14 as MergeFacts
-    participant p15 as HTTPException
-    participant p16 as self.db.info.get
-    participant p17 as str
-    participant p18 as isinstance
-    participant p19 as sorted (backend/app/services/prof…ileMergeService._profiles)
-    participant p20 as list
-    participant p21 as select(…).where(…).order_by (backend/app/services/prof…ileMergeService._profiles)
-    participant p22 as (…).all (backend/app/services/prof…leMergeService._facts, 13)
-    participant p23 as select(…).where (backend/app/services/prof…ileMergeService._profiles)
-    participant p24 as db.scalars
-    participant p25 as select (backend/app/services/prof…ileMergeService._profiles)
-    participant p26 as select(…).where(…).order_by (backend/app/services/prof…ileMergeService._facts, 8)
-    participant p27 as TeamMemberProfile.id.in_
-    participant p28 as select(…).where (backend/app/services/prof…ileMergeService._facts, 9)
-    participant p29 as query.with_for_update
+    participant p8 as profile_referenced
+    participant p9 as TeamMemberProfileMergePreview
+    participant p10 as ProfileMergeRefused
+    participant p11 as internal_authority
+    participant p12 as AuthorityError
+    participant p13 as _calendar_key
+    participant p14 as preview_digest
+    participant p15 as MergeFacts
+    participant p16 as HTTPException
+    participant p17 as self.db.info.get
+    participant p18 as str
+    participant p19 as isinstance
+    participant p20 as sorted (backend/app/services/prof…ileMergeService._profiles)
+    participant p21 as list
+    participant p22 as select(…).where(…).order_by (backend/app/services/prof…ileMergeService._profiles)
+    participant p23 as (…).all (backend/app/services/prof…leMergeService._facts, 13)
+    participant p24 as select(…).where (backend/app/services/prof…ileMergeService._profiles)
+    participant p25 as db.scalars
+    participant p26 as select (backend/app/services/prof…ileMergeService._profiles)
+    participant p27 as select(…).where(…).order_by (backend/app/services/prof…ileMergeService._facts, 8)
+    participant p28 as TeamMemberProfile.id.in_
+    participant p29 as select(…).where (backend/app/services/prof…ileMergeService._facts, 9)
     p0->>p1: ProfileMergeService.preview
     p0->>p2: ProfileMergeService
     p0->>p3: is_plain_lookup_error
@@ -56,48 +57,48 @@ sequenceDiagram
     p1->>p5: ProfileMergeService._profiles
     p1->>p6: ProfileMergeService._facts
     p5->>p7: refuse_merged_profile
-    p1->>p8: TeamMemberProfileMergePreview
-    p5->>p9: ProfileMergeRefused
-    p6->>p10: internal_authority
-    p4->>p11: AuthorityError
-    p6->>p12: _calendar_key
-    p6->>p13: preview_digest
-    p6->>p14: MergeFacts
-    p0-->>p15: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))
-    p4-->>p16: self.db.info.get('authority')
-    p0-->>p17: str(error)
-    p3-->>p18: isinstance(exc, LookupError)
-    p3-->>p18: isinstance(exc, NotFoundError)
-    p5-->>p19: sorted (backend/app/services/prof…ileMergeService._profiles)({...})
-    p6-->>p20: list(...)
-    p5-->>p21: select(…).where(…).order_by (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile.id)
-    p6-->>p22: (…).all (backend/app/services/prof…leMergeService._facts, 13)
-    p5-->>p23: select(…).where (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile.id.in_(...))
-    p6-->>p24: db.scalars(...)
-    p5-->>p25: select (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile)
-    p6-->>p26: select(…).where(…).order_by (backend/app/services/prof…ileMergeService._facts, 8)(TeamMember.id)
-    p5-->>p27: TeamMemberProfile.id.in_(ids)
-    p6-->>p28: select(…).where (backend/app/services/prof…ileMergeService._facts, 9)(TeamMember.profile_id.in_(...))
-    p5-->>p29: query.with_for_update
+    p6->>p8: profile_referenced
+    p1->>p9: TeamMemberProfileMergePreview
+    p5->>p10: ProfileMergeRefused
+    p6->>p11: internal_authority
+    p4->>p12: AuthorityError
+    p6->>p13: _calendar_key
+    p6->>p14: preview_digest
+    p6->>p15: MergeFacts
+    p0-->>p16: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(...))
+    p4-->>p17: self.db.info.get('authority')
+    p0-->>p18: str(error)
+    p3-->>p19: isinstance(exc, LookupError)
+    p3-->>p19: isinstance(exc, NotFoundError)
+    p5-->>p20: sorted (backend/app/services/prof…ileMergeService._profiles)({...})
+    p6-->>p21: list(...)
+    p5-->>p22: select(…).where(…).order_by (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile.id)
+    p6-->>p23: (…).all (backend/app/services/prof…leMergeService._facts, 13)
+    p5-->>p24: select(…).where (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile.id.in_(...))
+    p6-->>p25: db.scalars(...)
+    p5-->>p26: select (backend/app/services/prof…ileMergeService._profiles)(TeamMemberProfile)
+    p6-->>p27: select(…).where(…).order_by (backend/app/services/prof…ileMergeService._facts, 8)(TeamMember.id)
+    p5-->>p28: TeamMemberProfile.id.in_(ids)
+    p6-->>p29: select(…).where (backend/app/services/prof…ileMergeService._facts, 9)(TeamMember.profile_id.in_(...))
 ```
 
-> Call sequence diagram shows 30 of 191 interactions; 161 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 204 interactions; 174 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 62 (55 omitted); unresolved 9 of 110 (101 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 67 (60 omitted); unresolved 8 of 116 (108 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/services/profile_merge_service.py:ProfileMergeService._profiles` | 6 | - | unresolved | 4 |
 | `backend/app/services/profile_merge_service.py:ProfileMergeService._profiles` | 6 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 14 | - | unresolved | 1 |
-| `backend/app/services/profile_merge_service.py:ProfileMergeService._profiles` | 6 | - | unresolved | 3 |
 | `backend/app/services/profile_merge_service.py:ProfileMergeService._profiles` | 6 | - | external | 1 |
 | `backend/app/services/profile_merge_service.py:refuse_merged_profile` | 20 | [backend/app/services/profile_merge_service.py](../modules/profile_merge_service.md) | internal | 1 |
 | `backend/app/services/profile_merge_service.py:ProfileMergeService._facts` | 22 | - | external | 50 |
-| `backend/app/services/profile_merge_service.py:ProfileMergeService._facts` | 22 | - | unresolved | 94 |
-| `backend/app/services/profile_merge_service.py:_calendar_key` | 149 | - | external | 2 |
-> Omission summary shows 8 of 11 groups; 3 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/profile_merge_service.py:ProfileMergeService._facts` | 22 | - | unresolved | 95 |
+| `backend/app/services/operating_teams.py:profile_referenced` | 144 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
+> Omission summary shows 8 of 14 groups; 6 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -108,9 +109,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 20; effect analysis evaluated: 14, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 22; effect analysis evaluated: 16, partial: 0, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 14 source steps with known totals: observed: 50, emitted: 50, omitted: 0. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 57, emitted: 57, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -184,7 +185,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_team_member_profile_merge | ProfileMergeService.preview | 248 | `ProfileMergeService(db).preview(profile_id, source_profile_id)` |
+| preview_team_member_profile_merge | ProfileMergeService.preview | 251 | `ProfileMergeService(db).preview(profile_id, source_profile_id)` |
 | ProfileMergeService.preview | ProfileMergeService._require_operator | 142 | `self._require_operator(write=False)` |
 | ProfileMergeService._require_operator | self.db.info.get | 117 | `self.db.info.get('authority')` |
 | ProfileMergeService._require_operator | AuthorityError | 121 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |

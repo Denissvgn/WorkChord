@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [installed_wheel_postgresql_qualification](../modules/installed_wheel_postgresql_qualification.md)
-**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 30 more
+**Modules touched:** [app_authority](../modules/app_authority.md), [app_maintenance](../modules/app_maintenance.md), [calendar_service](../modules/calendar_service.md), [catalog](../modules/catalog.md), and 32 more
 
 **Complete modules touched:**
 
@@ -29,10 +29,12 @@
 - [models_label](../modules/models_label.md)
 - [models_project](../modules/models_project.md)
 - [models_saved_view](../modules/models_saved_view.md)
+- [models_system_settings](../modules/models_system_settings.md)
 - [models_task](../modules/models_task.md)
 - [models_template](../modules/models_template.md)
 - [project_identity](../modules/project_identity.md)
 - [saved_view_service](../modules/saved_view_service.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [source](../modules/source.md)
 - [system_settings_service](../modules/system_settings_service.md)
 - [template_service](../modules/template_service.md)
@@ -135,9 +137,9 @@ sequenceDiagram
     p0-->>p30: _parser().parse_args
 ```
 
-> Call sequence diagram shows 30 of 1716 interactions; 1686 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1723 interactions; 1693 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 535 (534 omitted); unresolved 1 of 674 (673 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 536 (535 omitted); unresolved 1 of 678 (677 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -151,7 +153,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `scripts/ci/installed_wheel_postgresql_qualification.py:_database_url` | 19 | - | external | 2 |
 | `scripts/ci/installed_wheel_postgresql_qualification.py:_target_identifier` | 22 | - | external | 1 |
 | `scripts/ci/installed_wheel_postgresql_qualification.py:_create_database` | 24 | - | external | 24 |
-> Omission summary shows 8 of 378 groups; 370 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 382 groups; 374 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -164,9 +166,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 508; effect analysis evaluated: 335, partial: 9, unavailable: 164. Counts include steps omitted from the displayed trace.
+Source steps: 510; effect analysis evaluated: 336, partial: 9, unavailable: 165. Counts include steps omitted from the displayed trace.
 
-Collector observations for 344 source steps with known totals: observed: 1267, emitted: 1238, omitted: 29. Unavailable totals are excluded.
+Collector observations for 345 source steps with known totals: observed: 1272, emitted: 1243, omitted: 29. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

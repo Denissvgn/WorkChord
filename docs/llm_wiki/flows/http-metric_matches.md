@@ -190,11 +190,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| metric_matches | HTTPException | 144 | `HTTPException(422, detail=[...])` |
-| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 145 | `sum(...)` |
 | metric_matches | HTTPException | 146 | `HTTPException(422, detail=[...])` |
-| metric_matches | ReleaseService | 150 | `ReleaseService(db)` |
-| metric_matches | ReleaseService.get_by_id | 151 | `releases.get_by_id(release_id)` |
+| metric_matches | sum (backend/app/routers/task_domain.py:metric_matches) | 147 | `sum(...)` |
+| metric_matches | HTTPException | 148 | `HTTPException(422, detail=[...])` |
+| metric_matches | ReleaseService | 152 | `ReleaseService(db)` |
+| metric_matches | ReleaseService.get_by_id | 153 | `releases.get_by_id(release_id)` |
 | ReleaseService.get_by_id | self.db.execute | 163 | `self.db.execute(...)` |
 | ReleaseService.get_by_id | select(…).options(…).where | 164 | `select(Release).options(*self._release_options()).where(...)` |
 | ReleaseService.get_by_id | select(…).options | 164 | `select(Release).options(...)` |
@@ -210,9 +210,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `metric_matches` | `HTTPException` | 144 |
-| external_call | `metric_matches` | `sum` | 145 |
 | external_call | `metric_matches` | `HTTPException` | 146 |
+| external_call | `metric_matches` | `sum` | 147 |
+| external_call | `metric_matches` | `HTTPException` | 148 |
 | unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 163 |
 | unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 164 |
 | unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 164 |

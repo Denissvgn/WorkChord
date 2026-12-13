@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:250`
+**Location:** `backend/app/services/agent_work_service.py:252`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -207,4 +207,4 @@ flowchart LR
 | `get_my_reviews` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 110 logical references; 98 omitted by the 12-row generated summary limit.
+> References: showing 12 of 111 logical references; 99 omitted by the 12-row generated summary limit.

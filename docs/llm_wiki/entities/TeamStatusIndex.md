@@ -1,18 +1,18 @@
 # TeamStatusIndex
 
-**Location:** `frontend/src/components/team/directoryModel.ts:53`
+**Location:** `frontend/src/components/team/directoryModel.ts:58`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
 **Target:**
 
 ```typescript
-ReadonlyMap<number, AgentTeamMemberStatus> | null
+{ entries: ReadonlyMap<number, TeamEntry>; complete: boolean } | null
 ```
 
 ## Description
 
-The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact.
+_Auto-generated from `TeamStatusIndex` in `frontend/src/components/team/directoryModel.ts`._
 
 ## Attributes
 
@@ -30,7 +30,7 @@ flowchart LR
     n0["TeamStatusIndex (frontend/src/components/team/directoryModel.ts)"]
     n1["agentStatus (frontend/src/components/team/directoryModel.ts)"]
     n2["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n3["indexTeamStatus (frontend/src/components/team/directoryModel.ts)"]
+    n3["indexTeamStatuses (frontend/src/components/team/directoryModel.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -52,4 +52,4 @@ flowchart LR
 |---|---|---|---:|
 | `agentStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
-| `indexTeamStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `indexTeamStatuses` | type_reference | [directoryModel](../modules/directoryModel.md) | — |

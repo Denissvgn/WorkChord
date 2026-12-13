@@ -136,14 +136,14 @@ flowchart LR
 | restore_snapshot | HTTPException | 222 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Snapshot restore requires confirm=true.')` |
 | restore_snapshot | IterationService | 227 | `IterationService(db)` |
 | restore_snapshot | IterationService.get_by_id | 228 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 354 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 355 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 355 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select | 355 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 357 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 358 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 363 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute | 359 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 360 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 360 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select | 360 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 362 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 363 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 368 | `result.scalar_one_or_none(data not statically known)` |
 
 ### Boundary effects
 
@@ -154,14 +154,14 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `restore_snapshot` | `HTTPException` | 222 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 354 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 355 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 355 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 355 |
-| external_call | `IterationService.get_by_id` | `select` | 355 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 357 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 358 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 363 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 359 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 360 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 360 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 360 |
+| external_call | `IterationService.get_by_id` | `select` | 360 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 362 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 363 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 368 |
 | step_limit | `restore_snapshot` | `first 12 steps` | 0 |
 
 ## Behavior

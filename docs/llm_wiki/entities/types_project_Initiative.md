@@ -13,6 +13,8 @@ _Auto-generated from `Initiative` in `frontend/src/types/project.ts`._
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `team_id` | `number \| null` | No | — | — |
+| `team_revision` | `string` | No | — | — |
 | `id` | `number` | Yes | — | — |
 | `name` | `string` | Yes | — | — |
 | `description` | `string \| null` | No | — | — |
@@ -63,7 +65,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_project](../modules/types_project.md) | 0 | `created_at`, `description`, `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `updated_at` |
+| [types_project](../modules/types_project.md) | 0 | `created_at`, `description`, `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `team_id`, `team_revision` |
 
 ### References
 

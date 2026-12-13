@@ -1,6 +1,6 @@
 # SupplierCapacityWeight
 
-**Location:** `backend/app/schemas/supplier_quota.py:426`
+**Location:** `backend/app/schemas/supplier_quota.py:471`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

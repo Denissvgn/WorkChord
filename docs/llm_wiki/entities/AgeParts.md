@@ -1,6 +1,6 @@
 # AgeParts
 
-**Location:** `frontend/src/components/team/quotaAdminModel.ts:90`
+**Location:** `frontend/src/components/team/quotaAdminModel.ts:92`
 **Kind:** Interface
 **Bases:** —
 **Module:** [quotaAdminModel](../modules/quotaAdminModel.md)

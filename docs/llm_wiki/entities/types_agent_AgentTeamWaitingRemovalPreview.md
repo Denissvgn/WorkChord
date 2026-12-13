@@ -1,6 +1,6 @@
 # AgentTeamWaitingRemovalPreview
 
-**Location:** `frontend/src/types/agent.ts:935`
+**Location:** `frontend/src/types/agent.ts:1009`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

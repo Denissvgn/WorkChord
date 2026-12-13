@@ -69,6 +69,8 @@ flowchart LR
 | `_measured_run` | *(async)* `(factory, clock, actor_id, task_id, start, hours, before, after)` | — | A run measured on its own: a measurement at its start and one at its end. |
 | `test_median_of_odd_and_even_samples` | `()` | — | — |
 | `test_subscription_weight_is_learned_and_capacity_follows_the_worked_example` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_quota_samples_are_scoped_to_the_runtime_at_begin` | *(async)* `(delivery_store, clock)` | — | — |
+| `test_catalog_edit_keeps_past_charges_and_resets_learning` | *(async)* `(delivery_store, clock, operator_key)` | — | — |
 | `test_a_person_weight_wins_until_cleared` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_missing_account_weight_or_local_model_reads_unknown_or_learning` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_api_weight_from_settled_reports_and_worked_example_b` | *(async)* `(delivery_store, clock)` | — | — |

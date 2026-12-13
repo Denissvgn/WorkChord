@@ -1,6 +1,6 @@
 # ProjectHealth
 
-**Location:** `backend/app/models/project.py:32`
+**Location:** `backend/app/models/project.py:37`
 **Kind:** Enum
 **Bases:** `str`, `Enum`
 **Module:** [models_project](../modules/models_project.md)

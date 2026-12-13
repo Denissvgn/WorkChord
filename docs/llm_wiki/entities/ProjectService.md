@@ -1,6 +1,6 @@
 # ProjectService
 
-**Location:** `backend/app/services/project_service.py:56`
+**Location:** `backend/app/services/project_service.py:58`
 **Kind:** Class
 **Bases:** —
 **Module:** [project_service](../modules/project_service.md)
@@ -34,9 +34,9 @@ Service for project CRUD, linked task retrieval, and summary metrics.
 | `list_initiatives` | *(async)* `() -> Sequence[Initiative]` | — | List initiatives ordered for portfolio planning. |
 | `get_initiative_by_id` | *(async)* `(initiative_id: int) -> Optional[Initiative]` | — | Get initiative by ID. |
 | `count_initiative_projects` | *(async)* `(initiative_id: int) -> int` | — | Count projects assigned to an initiative. |
-| `create_initiative` | *(async)* `(data: InitiativeCreate) -> Initiative` | — | Create an initiative. |
-| `update_initiative` | *(async)* `(initiative_id: int, data: InitiativeUpdate) -> Optional[Initiative]` | — | Apply a partial initiative update. |
-| `delete_initiative` | *(async)* `(initiative_id: int) -> bool` | — | Delete an initiative, leaving assigned projects intact. |
+| `create_initiative` | *(async)* `(data: InitiativeCreate) -> Initiative` | `@atomic_command` | Create an initiative. |
+| `update_initiative` | *(async)* `(initiative_id: int, data: InitiativeUpdate) -> Optional[Initiative]` | `@atomic_command` | Apply a partial initiative update. |
+| `delete_initiative` | *(async)* `(initiative_id: int) -> bool` | `@atomic_command` | Delete an initiative, leaving assigned projects intact. |
 | `list_projects` | *(async)* `() -> Sequence[Project]` | — | List projects ordered for planning views. |
 | `project_page` | *(async)* `(*, limit = 100, after_id = 0, upper_id = None)` | — | — |
 | `list_portfolio_summaries` | *(async)* `() -> list[ProjectPortfolioSummary]` | — | Return compact project signals with one aggregate query for the portfolio. |
@@ -44,7 +44,7 @@ Service for project CRUD, linked task retrieval, and summary metrics.
 | `_portfolio_summaries` | *(async)* `(projects)` | — | — |
 | `get_by_id` | *(async)* `(project_id: int) -> Optional[Project]` | — | Get project by ID. |
 | `_project_exists` | *(async)* `(project_id: int) -> bool` | — | Return whether a project exists without loading relationships. |
-| `create` | *(async)* `(data: ProjectCreate, *, commit: bool = True) -> Project` | — | Create a project, optionally leaving commit ownership to the caller. |
+| `create` | *(async)* `(data: ProjectCreate, *, commit: bool = True) -> Project` | `@atomic_command` | Create a project, optionally leaving commit ownership to the caller. |
 | `update` | *(async)* `(project_id: int, data: ProjectUpdate, *, commit: bool = True) -> Optional[Project]` | `@schedule_input_command('project')` | Apply a partial project update, optionally deferring the commit. |
 | `create_project_update` | *(async)* `(project_id: int, data: ProjectUpdateEntryCreate, created_by_session_id: Optional[int], *, created_by_actor_id: Optional[int] = None, evidence_json: Optional[dict] = None, correlation_id: Optional[str] = None, idempotency_key: Optional[str] = None, commit: bool = True) -> Optional[ProjectUpdateEntry]` | — | Create an append-only project update and apply its health to the project. |
 | `list_project_updates` | *(async)* `(project_id: int) -> Optional[Sequence[ProjectUpdateEntry]]` | — | List append-only project updates in newest-first order. |
@@ -142,4 +142,4 @@ flowchart LR
 | `create_project_update` | type_reference | [projects](../modules/projects.md) | — |
 | `delete_initiative` | type_reference | [projects](../modules/projects.md) | — |
 
-> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.
+> References: showing 12 of 53 logical references; 41 omitted by the 12-row generated summary limit.

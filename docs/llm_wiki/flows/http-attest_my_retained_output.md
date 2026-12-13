@@ -2,7 +2,7 @@
 
 **Entry point:** `attest_my_retained_output` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 26 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 27 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [github_links](../modules/github_links.md)
 - [identity_service](../modules/identity_service.md)
+- [model_identity](../modules/model_identity.md)
 - [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
@@ -106,9 +107,9 @@ sequenceDiagram
     p1-->>p30: data.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 826 interactions; 796 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 829 interactions; 799 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 241 (240 omitted); unresolved 1 of 415 (414 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 242 (241 omitted); unresolved 1 of 415 (414 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 9 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 18 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 19 | - | external | 2 |
-> Omission summary shows 8 of 175 groups; 167 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 179 groups; 171 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 171; effect analysis evaluated: 123, partial: 5, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 173; effect analysis evaluated: 125, partial: 5, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 128 source steps with known totals: observed: 672, emitted: 649, omitted: 23. Unavailable totals are excluded.
+Collector observations for 130 source steps with known totals: observed: 678, emitted: 655, omitted: 23. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,13 +215,13 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | attest_my_retained_output | attest_retained_output | 1563 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
-| attest_retained_output | require_scope | 294 | `require_scope(actor, 'work:execute')` |
+| attest_retained_output | require_scope | 295 | `require_scope(actor, 'work:execute')` |
 | require_scope | actor_has_scope | 215 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 154 | `actor_scopes(actor)` |
 | actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 146 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 149 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 216 | `AgentPermissionError(...)` |
-| attest_retained_output | validate_idempotency_key | 295 | `validate_idempotency_key(idempotency_key, required=True)` |
+| attest_retained_output | validate_idempotency_key | 296 | `validate_idempotency_key(idempotency_key, required=True)` |
 | validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 225 | `ValueError('Idempotency-Key is required')` |
 | validate_idempotency_key | value.strip | 229 | `value.strip(data not statically known)` |
 | validate_idempotency_key | len (backend/app/services/agen…:validate_idempotency_key) | 230 | `len(value)` |

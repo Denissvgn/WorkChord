@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_work_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 32 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 35 more
 
 **Complete modules touched:**
 
@@ -29,10 +29,12 @@
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -40,6 +42,7 @@
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 ## Call sequence
@@ -112,9 +115,9 @@ sequenceDiagram
     p2-->>p30: decision.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 869 interactions; 839 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 895 interactions; 865 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 218 (217 omitted); unresolved 1 of 370 (369 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 220 (219 omitted); unresolved 1 of 378 (377 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -128,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 244 groups; 236 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 254 groups; 246 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -141,9 +144,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 282; effect analysis evaluated: 207, partial: 9, unavailable: 66. Counts include steps omitted from the displayed trace.
+Source steps: 298; effect analysis evaluated: 218, partial: 9, unavailable: 71. Counts include steps omitted from the displayed trace.
 
-Collector observations for 216 source steps with known totals: observed: 1249, emitted: 1175, omitted: 74. Unavailable totals are excluded.
+Collector observations for 227 source steps with known totals: observed: 1337, emitted: 1260, omitted: 77. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -219,9 +222,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_work_resource | _json_resource | 3202 | `_json_resource((...), ...)` |
-| _json_resource | _tool_call | 484 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
+| agent_work_resource | _json_resource | 3267 | `_json_resource((...), ...)` |
+| _json_resource | _tool_call | 485 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

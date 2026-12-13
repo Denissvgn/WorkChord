@@ -1,6 +1,6 @@
 # ModelCardFieldError
 
-**Location:** `backend/app/schemas/model_card.py:335`
+**Location:** `backend/app/schemas/model_card.py:351`
 **Kind:** Pydantic model
 **Bases:** `_CardModel`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

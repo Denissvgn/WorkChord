@@ -1,7 +1,7 @@
 # AgentTeamConnectApplyRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:993`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:995`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamConnectPlanRequest`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -30,7 +30,7 @@ flowchart LR
     n2["apply_agent_team_connection (backend/app/routers/agent.py)"]
     n3["AgentTeamSetupService.apply_connection (backend/app/services/agent_team_setup_service.py)"]
     n4["test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor (backend/tests/test_agent_team_removal.py)"]
-    n5["backend/tests/test_agent_team_setup.py"]
+    n5["test_connect_existing_directory_identity_and_never_provision_from_a_roster (backend/tests/test_agent_team_setup.py)"]
     n6["test_additional_pm_dispatch_is_scoped_and_assignment_provenance_survives_transfer (backend/tests/test_pm_harnesses_and_ownership.py)"]
     n0 --> n1
     n2 --> n0
@@ -66,5 +66,5 @@ flowchart LR
 | `apply_agent_team_connection` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentTeamSetupService.apply_connection` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor` | call | [test_agent_team_removal](../modules/test_agent_team_removal.md) | 1 |
-| `test_agent_team_setup` | import | [test_agent_team_setup](../modules/test_agent_team_setup.md) | — |
+| `test_connect_existing_directory_identity_and_never_provision_from_a_roster` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_additional_pm_dispatch_is_scoped_and_assignment_provenance_survives_transfer` | call | [test_pm_harnesses_and_ownership](../modules/test_pm_harnesses_and_ownership.md) | 1 |

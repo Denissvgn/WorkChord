@@ -228,23 +228,23 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_pm_role | _skill_bundle_prompt | 3320 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
-| _skill_bundle_prompt | _agent_context | 490 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 316 | `_current_agent_key(data not statically known)` |
-| _current_agent_key | _http_agent_key.get | 214 | `_http_agent_key.get(data not statically known)` |
-| _current_agent_key | os.getenv | 214 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 318 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 319 | `_open_db_session(data not statically known)` |
-| _open_db_session | _session_factory | 195 | `_session_factory(data not statically known)` |
-| _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 196 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 320 | `command_transaction(db, mode=...)` |
+| workchord_pm_role | _skill_bundle_prompt | 3385 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
+| _skill_bundle_prompt | _agent_context | 491 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 317 | `_current_agent_key(data not statically known)` |
+| _current_agent_key | _http_agent_key.get | 215 | `_http_agent_key.get(data not statically known)` |
+| _current_agent_key | os.getenv | 215 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _agent_context | MCPAuthError | 319 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 320 | `_open_db_session(data not statically known)` |
+| _open_db_session | _session_factory | 196 | `_session_factory(data not statically known)` |
+| _open_db_session | hasattr (backend/app/mcp_server.py:_open_db_session) | 197 | `hasattr(session_context, '__aenter__')` |
+| _agent_context | command_transaction | 321 | `command_transaction(db, mode=...)` |
 | command_transaction | current_command | 117 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.getenv` | `_current_agent_key` | 214 |
+| environment_read | `os.getenv` | `_current_agent_key` | 215 |
 | mutation | `db.info.pop` | `command_transaction` | 145 |
 | mutation | `db.info.pop` | `command_transaction` | 164 |
 | mutation | `db.info.pop` | `command_transaction` | 165 |
@@ -256,8 +256,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_open_db_session` | `_session_factory` | 195 |
-| external_call | `_open_db_session` | `hasattr` | 196 |
+| unresolved_call | `_open_db_session` | `_session_factory` | 196 |
+| external_call | `_open_db_session` | `hasattr` | 197 |
 | step_limit | `workchord_pm_role` | `first 12 steps` | 0 |
 | truncated_flow | `workchord_pm_role` | `depth limit` | 0 |
 

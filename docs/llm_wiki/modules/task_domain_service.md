@@ -34,6 +34,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `DeliveryMergePending`, `merge_hold` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
+| `app.services.operating_teams` | `resolve_project_team`, `clear_planned_choice` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.snapshot_service` | `SnapshotService` |
@@ -70,7 +71,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (29) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -78,13 +79,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 57 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 211 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 215 | — | — |
 
 ## Functions
 

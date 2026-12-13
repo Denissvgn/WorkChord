@@ -2,7 +2,7 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 33 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 36 more
 
 **Complete modules touched:**
 
@@ -29,11 +29,13 @@
 - [not_found](../modules/not_found.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [query_limits](../modules/query_limits.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [runtime_peer](../modules/runtime_peer.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [supplier_limit_service](../modules/supplier_limit_service.md)
 - [task_approval_service](../modules/task_approval_service.md)
@@ -41,6 +43,7 @@
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_service](../modules/task_service.md)
 - [task_timeline_service](../modules/task_timeline_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 **Related modules:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [schemas_agent](../modules/schemas_agent.md)
@@ -115,9 +118,9 @@ sequenceDiagram
     p1-->>p30: <dynamic>
 ```
 
-> Call sequence diagram shows 30 of 1160 interactions; 1130 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1186 interactions; 1156 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 291 (290 omitted); unresolved 1 of 556 (555 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 293 (292 omitted); unresolved 1 of 564 (563 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +134,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 17 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 2 |
-> Omission summary shows 8 of 291 groups; 283 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 301 groups; 293 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -144,9 +147,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 314; effect analysis evaluated: 236, partial: 8, unavailable: 70. Counts include steps omitted from the displayed trace.
+Source steps: 330; effect analysis evaluated: 247, partial: 8, unavailable: 75. Counts include steps omitted from the displayed trace.
 
-Collector observations for 244 source steps with known totals: observed: 1512, emitted: 1427, omitted: 85. Unavailable totals are excluded.
+Collector observations for 255 source steps with known totals: observed: 1603, emitted: 1512, omitted: 91. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

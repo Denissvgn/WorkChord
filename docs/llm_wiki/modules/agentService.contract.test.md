@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/services/agentService.contract.test.ts`._
 |--------|---------|-----------|------------------|
 | `../test/apiContract` | `ContractCall` | Specifier | compiler-dependent |
 | `../test/apiContract` | `callFromAxiosArgs`, `contractViolations`, `expectContractCall`, `loadContract` | — | compiler-dependent |
-| `../types/agent` | `AgentCommandMetadata`, `AgentTeamMaster`, `AgentTeamPlan` | Declaration | erased |
+| `../types/agent` | `AgentCommandMetadata`, `AgentTeamMaster`, `AgentTeamPlan`, `ModelCardImportReport` | Declaration | erased |
 | `./agentService` | `agentService` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/services/agentService.contract.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api`, `contract`, `digest`, `manifest`, `plan`, `connection`, `metadata`, `cases` |
-| Module calls | `api = hoisted`, `mock`, `contract = loadContract`, `beforeEach`, `digest = repeat`, `describe`, `describe` |
+| Module calls | `api = hoisted`, `mock`, `contract = loadContract`, `beforeEach`, `digest = repeat`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

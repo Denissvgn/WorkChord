@@ -1,6 +1,6 @@
 # RoutingTermsRefusedError
 
-**Location:** `backend/app/services/agent_routing_policy.py:492`
+**Location:** `backend/app/services/agent_routing_policy.py:494`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [agent_routing_policy](../modules/agent_routing_policy.md)

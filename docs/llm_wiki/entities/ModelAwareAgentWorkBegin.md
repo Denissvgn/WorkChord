@@ -1,6 +1,6 @@
 # ModelAwareAgentWorkBegin
 
-**Location:** `backend/app/schemas/agent.py:1174`
+**Location:** `backend/app/schemas/agent.py:1176`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -110,7 +110,7 @@ flowchart LR
 | `begin_my_agent_work` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentWorkService.begin` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `test_agent_model_catalog_api` | import | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | — |
-| `test_model_aware_assignment_and_begin_enforce_observed_model` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 2 |
+| `test_model_aware_assignment_and_begin_enforce_observed_model` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 3 |
 | `test_wave6_scenario_07_material_model_mismatch_blocks_begin_atomically` | call | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | 1 |
 | `test_wave6_scenario_12_matching_self_report_is_unattested_and_mismatch_inert` | call | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | 2 |
 | `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |

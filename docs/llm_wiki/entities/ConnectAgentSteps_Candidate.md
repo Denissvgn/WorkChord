@@ -7,7 +7,7 @@
 **Target:**
 
 ```typescript
-ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean }
+ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }
 ```
 
 ## Description

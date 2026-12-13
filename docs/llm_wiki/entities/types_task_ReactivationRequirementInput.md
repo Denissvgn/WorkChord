@@ -1,6 +1,6 @@
 # ReactivationRequirementInput
 
-**Location:** `frontend/src/types/task.ts:644`
+**Location:** `frontend/src/types/task.ts:701`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

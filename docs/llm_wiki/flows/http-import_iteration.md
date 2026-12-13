@@ -2,7 +2,7 @@
 
 **Entry point:** `import_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [app_authority](../modules/app_authority.md), and 33 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [app_authority](../modules/app_authority.md), and 35 more
 
 **Complete modules touched:**
 
@@ -33,7 +33,9 @@
 - [profile_merge_service](../modules/profile_merge_service.md)
 - [schemas_common](../modules/schemas_common.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
+- [schemas_operating_teams](../modules/schemas_operating_teams.md)
 - [schemas_team](../modules/schemas_team.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [sql_semantics](../modules/sql_semantics.md)
 - [task_brief_service](../modules/task_brief_service.md)
@@ -58,27 +60,27 @@ sequenceDiagram
     participant p5 as IterationService.get_by_id
     participant p6 as write_iteration_import
     participant p7 as import_scope_revisions
-    participant p8 as target_sha256
+    participant p8 as _reviewed_target
     participant p9 as run_import_with_changes
     participant p10 as changes_sha256
     participant p11 as affected_iteration_ids
-    participant p12 as _sha256
+    participant p12 as target_sha256
     participant p13 as write_new_iteration_import
     participant p14 as capture_import_state
-    participant p15 as diff_import_state
-    participant p16 as command_transaction
-    participant p17 as planning_input_reservation
-    participant p18 as get_settings
-    participant p19 as require_operator
-    participant p20 as require_project
-    participant p21 as _process_import
-    participant p22 as prospective_member_profiles
-    participant p23 as _sort_key
-    participant p24 as require_workspace_admin_authority
-    participant p25 as inspect_allocation_history
-    participant p26 as lock_planning
-    participant p27 as transfer_iteration_ids
-    participant p28 as process_reactivation_checks
+    participant p15 as _referenced_project_ids
+    participant p16 as diff_import_state
+    participant p17 as _sha256
+    participant p18 as command_transaction
+    participant p19 as planning_input_reservation
+    participant p20 as get_settings
+    participant p21 as require_operator
+    participant p22 as require_project
+    participant p23 as _process_import
+    participant p24 as prospective_member_profiles
+    participant p25 as _sort_key
+    participant p26 as require_workspace_admin_authority
+    participant p27 as inspect_allocation_history
+    participant p28 as lock_planning
     participant p29 as HTTPException (backend/app/routers/export.py:import_iteration)
     participant p30 as file.read
     p0->>p1: _validate_import_data
@@ -88,34 +90,34 @@ sequenceDiagram
     p0->>p5: IterationService.get_by_id
     p0->>p6: write_iteration_import
     p2->>p7: import_scope_revisions
-    p2->>p8: target_sha256
+    p2->>p8: _reviewed_target
     p2->>p9: run_import_with_changes
     p2->>p10: changes_sha256
     p7->>p11: affected_iteration_ids
-    p8->>p12: _sha256
+    p8->>p12: target_sha256
     p9->>p13: write_new_iteration_import
     p9->>p14: capture_import_state
-    p9->>p15: diff_import_state
-    p13->>p16: command_transaction
-    p13->>p17: planning_input_reservation
-    p11->>p18: get_settings
-    p11->>p19: require_operator
-    p11->>p20: require_project
-    p13->>p21: _process_import
-    p11->>p22: prospective_member_profiles
-    p15->>p23: _sort_key
-    p19->>p24: require_workspace_admin_authority
-    p17->>p25: inspect_allocation_history
-    p17->>p26: lock_planning
-    p17->>p27: transfer_iteration_ids
-    p16->>p28: process_reactivation_checks
+    p8->>p15: _referenced_project_ids
+    p9->>p16: diff_import_state
+    p12->>p17: _sha256
+    p13->>p18: command_transaction
+    p13->>p19: planning_input_reservation
+    p11->>p20: get_settings
+    p11->>p21: require_operator
+    p11->>p22: require_project
+    p13->>p23: _process_import
+    p11->>p24: prospective_member_profiles
+    p16->>p25: _sort_key
+    p21->>p26: require_workspace_admin_authority
+    p19->>p27: inspect_allocation_history
+    p19->>p28: lock_planning
     p0-->>p29: HTTPException (backend/app/routers/export.py:import_iteration)(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 887 interactions; 857 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 957 interactions; 927 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 272 (271 omitted); unresolved 1 of 414 (413 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 294 (293 omitted); unresolved 1 of 447 (446 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -129,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_data` | 23 | - | external | 15 |
 | `backend/app/routers/export.py:_validate_import_data` | 23 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 27 | - | unresolved | 4 |
-> Omission summary shows 8 of 191 groups; 183 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 206 groups; 198 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -142,9 +144,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 202; effect analysis evaluated: 130, partial: 8, unavailable: 64. Counts include steps omitted from the displayed trace.
+Source steps: 217; effect analysis evaluated: 143, partial: 8, unavailable: 66. Counts include steps omitted from the displayed trace.
 
-Collector observations for 138 source steps with known totals: observed: 734, emitted: 701, omitted: 33. Unavailable totals are excluded.
+Collector observations for 151 source steps with known totals: observed: 804, emitted: 771, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -216,7 +218,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_iteration | _read_json_upload | 514 | `_read_json_upload(file)` |
+| import_iteration | _read_json_upload | 521 | `_read_json_upload(file)` |
 | _read_json_upload | file.read | 39 | `file.read(...)` |
 | _read_json_upload | len (backend/app/routers/export.py:_read_json_upload) | 40 | `len(content)` |
 | _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 41 | `HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail='Import file is too large')` |
@@ -226,7 +228,7 @@ flowchart LR
 | _read_json_upload | str (backend/app/routers/export.py:_read_json_upload) | 50 | `str(e)` |
 | _read_json_upload | isinstance (backend/app/routers/export.py:_read_json_upload) | 52 | `isinstance(data, dict)` |
 | _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 53 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Import file must contain a JSON object')` |
-| import_iteration | IterationService | 516 | `IterationService(db)` |
+| import_iteration | IterationService | 523 | `IterationService(db)` |
 
 ### Boundary effects
 

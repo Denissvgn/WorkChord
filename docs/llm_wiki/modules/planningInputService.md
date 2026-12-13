@@ -50,7 +50,7 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [ObservedPlanningInput](../entities/ObservedPlanningInput.md) | Interface | 4 | — | — |
 | [PlanningInputKind](../entities/PlanningInputKind.md) | Type alias | 3 | `'calendar' \| 'project' \| 'iteration' \| 'profile' \| 'member' \| 'vacation'` | — |
-| [MemberPlanningIntent](../entities/planningInputService_MemberPlanningIntent.md) | Type alias | 12 | `{ profile_id?: number \| null; name?: string; email?: string \| null; text?: string; csv_text?: string }` | — |
+| [MemberPlanningIntent](../entities/planningInputService_MemberPlanningIntent.md) | Type alias | 12 | `{ profile_id?: number \| null; name?: string; email?: string \| null; text?: string; csv_text?: string; profile_ids?: number[]; agent_ids?: (number \| null)[] }` | — |
 | [ObservedRevisions](../entities/ObservedRevisions.md) | Type alias | 13 | `Record<number, number>` | — |
 
 ## Functions

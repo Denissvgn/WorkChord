@@ -32,6 +32,7 @@ no new work or links afterwards.
 | `app.models.team_member` | `TeamMember`, `TeamMemberCapacityAdjustment`, `TeamMemberProfile`, `TeamMemberProfileSkill`, `Vacation` |
 | `app.schemas.team` | `TeamMemberProfileMerge`, `TeamMemberProfileMergePreview` |
 | `app.services.execution_planning_window` | `LIVE_ASSIGNMENT_STATES` |
+| `app.services.operating_teams` | `profile_referenced` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.supplier_quota_service` | `lock_actors` |
 | `app.services.task_service` | `TaskService` |
@@ -62,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (10) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -70,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

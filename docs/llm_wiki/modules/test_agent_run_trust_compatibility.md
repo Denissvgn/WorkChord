@@ -11,14 +11,13 @@ Compatibility coverage for persisted and projected run-model trust evidence.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.models.agent` | `AgentActor`, `AgentRun` |
+| `app.models.agent` | `AgentRun` |
 | `app.routers.agent` | `_run_detail_response`, `_run_response` |
 | `app.schemas.agent` | `AgentRunCreate` |
 | `app.services.agent_service` | `AgentService` |
 | `datetime` | `UTC`, `datetime` |
 | `json` | `json` |
 | `pytest` | `pytest` |
-| `typing` | `Any` |
 
 ## Local dependency map
 
@@ -65,5 +64,5 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `test_legacy_run_start_classifies_reported_model_evidence` | *(async)* `(monkeypatch: pytest.MonkeyPatch, reported_model: str \| None, expected_trust_state: str) -> None` | `@pytest.mark.asyncio`, `@pytest.mark.parametrize(('reported_model', 'expected_trust_state'), [(None, 'unreported'), ('   ', 'unreported'), ('legacy-runtime-alias', 'unverifiable')])` | — |
+| `test_legacy_run_start_classifies_reported_model_evidence` | *(async)* `(db_session, actor_factory, reported_model: str \| None, expected_trust_state: str) -> None` | `@pytest.mark.asyncio`, `@pytest.mark.parametrize(('reported_model', 'expected_trust_state'), [(None, 'unreported'), ('   ', 'unreported'), ('legacy-runtime-alias', 'unverifiable')])` | — |
 | `test_rest_run_projections_preserve_binding_and_model_trust_evidence` | `() -> None` | `@pytest.mark.contract` | — |

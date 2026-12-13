@@ -115,16 +115,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| link_supplier_actor | SupplierQuotaService(…).link_actor | 177 | `SupplierQuotaService(db).link_actor(account_id, actor_id, ...)` |
-| link_supplier_actor | SupplierQuotaService | 177 | `SupplierQuotaService(db)` |
-| link_supplier_actor | SupplierActorLink | 177 | `SupplierActorLink(data not statically known)` |
-| link_supplier_actor | _refuse | 179 | `_refuse(exc)` |
-| _refuse | isinstance | 48 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 49 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 49 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 50 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 51 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 52 | `str(exc)` |
+| link_supplier_actor | SupplierQuotaService(…).link_actor | 194 | `SupplierQuotaService(db).link_actor(account_id, actor_id, ...)` |
+| link_supplier_actor | SupplierQuotaService | 194 | `SupplierQuotaService(db)` |
+| link_supplier_actor | SupplierActorLink | 194 | `SupplierActorLink(data not statically known)` |
+| link_supplier_actor | _refuse | 196 | `_refuse(exc)` |
+| _refuse | isinstance | 51 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 52 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 52 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 53 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 54 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 55 | `str(exc)` |
 
 ### Boundary effects
 
@@ -134,12 +134,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `link_supplier_actor` | `SupplierQuotaService(db).link_actor` | 177 |
-| external_call | `_refuse` | `isinstance` | 48 |
-| external_call | `_refuse` | `HTTPException` | 49 |
-| unresolved_call | `_refuse` | `exc.detail` | 49 |
-| external_call | `_refuse` | `isinstance` | 50 |
-| external_call | `_refuse` | `HTTPException` | 51 |
+| unresolved_call | `link_supplier_actor` | `SupplierQuotaService(db).link_actor` | 194 |
+| external_call | `_refuse` | `isinstance` | 51 |
+| external_call | `_refuse` | `HTTPException` | 52 |
+| unresolved_call | `_refuse` | `exc.detail` | 52 |
+| external_call | `_refuse` | `isinstance` | 53 |
+| external_call | `_refuse` | `HTTPException` | 54 |
 
 ## Behavior
 

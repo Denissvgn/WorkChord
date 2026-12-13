@@ -1,6 +1,6 @@
 # AllocationCheck
 
-**Location:** `frontend/src/components/team/quotaAdminModel.ts:53`
+**Location:** `frontend/src/components/team/quotaAdminModel.ts:55`
 **Kind:** Interface
 **Bases:** —
 **Module:** [quotaAdminModel](../modules/quotaAdminModel.md)

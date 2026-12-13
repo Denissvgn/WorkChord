@@ -1,6 +1,6 @@
 # _Window
 
-**Location:** `backend/app/services/quota_planning.py:211`
+**Location:** `backend/app/services/quota_planning.py:213`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)

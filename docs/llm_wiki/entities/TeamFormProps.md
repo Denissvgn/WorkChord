@@ -1,6 +1,6 @@
 # TeamFormProps
 
-**Location:** `frontend/src/components/capacity/TeamForm.tsx:24`
+**Location:** `frontend/src/components/capacity/TeamForm.tsx:26`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamForm](../modules/TeamForm.md)
@@ -14,6 +14,7 @@ _Auto-generated from `TeamFormProps` in `frontend/src/components/capacity/TeamFo
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `iterationId` | `number` | Yes | — | — |
+| `projectId` | `number \| null` | No | — | — |
 | `initialData` | `TeamMember` | No | — | — |
 | `initialProfile` | `TeamMemberProfile` | No | — | — |
 | `onSuccess` | `() => void` | Yes | — | — |
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TeamForm](../modules/TeamForm.md) | 0 | `initialData`, `initialProfile`, `iterationId`, `onCancel`, `onStateChange`, `onSuccess` |
+| [TeamForm](../modules/TeamForm.md) | 0 | `initialData`, `initialProfile`, `iterationId`, `onCancel`, `onStateChange`, `onSuccess`, `projectId` |
 
 ### References
 

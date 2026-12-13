@@ -1,6 +1,6 @@
 # MCPAuthError
 
-**Location:** `backend/app/mcp_server.py:59`
+**Location:** `backend/app/mcp_server.py:60`
 **Kind:** Class
 **Bases:** `PermissionError`
 **Module:** [mcp_server](../modules/mcp_server.md)

@@ -1,6 +1,6 @@
 # _Domain
 
-**Location:** `backend/app/schemas/model_card.py:42`
+**Location:** `backend/app/schemas/model_card.py:43`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

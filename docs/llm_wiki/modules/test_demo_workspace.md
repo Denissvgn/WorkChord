@@ -30,6 +30,7 @@ The demo workspace: a seed with every admin state, and a published credential th
 | `app.services.agent_team_credentials` | `FilesystemAgentTeamCredentialSink` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.identity_service` | `digest` |
+| `app.services.operating_teams` | `initialize_team_policy` |
 | `app.utils.time` | `utc_now` |
 | `app.utils.url_policy` | `normalize_provider_api_url` |
 | `datetime` | `datetime`, `timezone`, `timedelta` |
@@ -71,7 +72,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (20) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -79,7 +80,7 @@ flowchart LR
 |---|---:|---:|
 | python | 6 | 2 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

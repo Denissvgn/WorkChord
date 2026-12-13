@@ -1,0 +1,89 @@
+# OperatingTeam
+
+**Location:** `backend/app/models/operating_teams.py:11`
+**Kind:** Class
+**Bases:** `Base`
+**Module:** [models_operating_teams](../modules/models_operating_teams.md)
+
+## Description
+
+_Auto-generated from `OperatingTeam` in `backend/app/models/operating_teams.py`._
+
+## Attributes
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `id` | `Mapped[int]` | `mapped_column(primary_key=True)` | — |
+| `name` | `Mapped[str]` | `mapped_column(String(255))` | — |
+| `version` | `Mapped[int]` | `mapped_column(server_default='1')` | — |
+| `archived` | `Mapped[bool]` | `mapped_column(server_default=false())` | — |
+
+## Methods
+
+*No declared methods.*
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["OperatingTeam (backend/app/models/operating_teams.py)"]
+    n1["Base (backend/app/database.py)"]
+    n2["_seed_operating_team (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/models/__init__.py"]
+    n4["backend/app/models/project.py"]
+    n5["list_teams (backend/app/services/operating_teams.py)"]
+    n6["OperatingTeamService.save (backend/app/services/operating_teams.py)"]
+    n7["backend/app/services/team_transition.py"]
+    n8["prepare (backend/tests/test_task_model_choice.py)"]
+    n9["test_connected_pm_can_review_over_http_and_save_once_via_mcp (backend/tests/test_task_model_choice.py)"]
+    n10["scripts/ci/serve_disposable_api.py"]
+    n0 --> n1
+    n2 --> n0
+    n3 --> n0
+    n4 --> n0
+    n5 --> n0
+    n6 --> n0
+    n7 --> n0
+    n8 --> n0
+    n9 --> n0
+    n10 --> n0
+    click n0 "../modules/models_operating_teams.md"
+    click n1 "../modules/app_database.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/models_project.md"
+    click n5 "../modules/services_operating_teams.md"
+    click n6 "../modules/services_operating_teams.md"
+    click n7 "../modules/team_transition.md"
+    click n8 "../modules/test_task_model_choice.md"
+    click n9 "../modules/test_task_model_choice.md"
+    click n10 "../modules/serve_disposable_api.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [models_operating_teams](../modules/models_operating_teams.md) | 0 | `archived`, `id`, `name`, `version` |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Base | `Base` | [app_database](../modules/app_database.md) |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `_seed_operating_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
+| `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `project` | import | [models_project](../modules/models_project.md) | — |
+| `list_teams` | type_reference | [services_operating_teams](../modules/services_operating_teams.md) | — |
+| `OperatingTeamService.save` | call | [services_operating_teams](../modules/services_operating_teams.md) | 1 |
+| `OperatingTeamService.save` | type_reference | [services_operating_teams](../modules/services_operating_teams.md) | — |
+| `team_transition` | import | [team_transition](../modules/team_transition.md) | — |
+| `prepare` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
+| `test_connected_pm_can_review_over_http_and_save_once_via_mcp` | call | [test_task_model_choice](../modules/test_task_model_choice.md) | 1 |
+| `serve_disposable_api` | import | [serve_disposable_api](../modules/serve_disposable_api.md) | — |

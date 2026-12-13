@@ -98,34 +98,34 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| time_feature | request.headers.get | 78 | `request.headers.get('X-Fixture-Key')` |
-| time_feature | os.environ.get | 78 | `os.environ.get('WORKCHORD_FIXTURE_WORKFLOWS')` |
-| time_feature | HTTPException | 79 | `HTTPException(404)` |
-| time_feature | request.json | 80 | `request.json(data not statically known)` |
-| time_feature | isinstance | 81 | `isinstance(body, dict)` |
-| time_feature | type | 81 | `type(body.get(...))` |
-| time_feature | body.get | 81 | `body.get('enabled')` |
-| time_feature | HTTPException | 82 | `HTTPException(422)` |
-| time_feature | get_settings.cache_clear | 85 | `get_settings.cache_clear(data not statically known)` |
+| time_feature | request.headers.get | 90 | `request.headers.get('X-Fixture-Key')` |
+| time_feature | os.environ.get | 90 | `os.environ.get('WORKCHORD_FIXTURE_WORKFLOWS')` |
+| time_feature | HTTPException | 91 | `HTTPException(404)` |
+| time_feature | request.json | 92 | `request.json(data not statically known)` |
+| time_feature | isinstance | 93 | `isinstance(body, dict)` |
+| time_feature | type | 93 | `type(body.get(...))` |
+| time_feature | body.get | 93 | `body.get('enabled')` |
+| time_feature | HTTPException | 94 | `HTTPException(422)` |
+| time_feature | get_settings.cache_clear | 97 | `get_settings.cache_clear(data not statically known)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.environ.get` | `time_feature` | 78 |
-| environment_write | `os.environ[...]` | `time_feature` | 84 |
+| environment_read | `os.environ.get` | `time_feature` | 90 |
+| environment_write | `os.environ[...]` | `time_feature` | 96 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `time_feature` | `HTTPException` | 79 |
-| unresolved_call | `time_feature` | `request.json` | 80 |
-| external_call | `time_feature` | `isinstance` | 81 |
-| external_call | `time_feature` | `type` | 81 |
-| unresolved_call | `time_feature` | `body.get` | 81 |
-| unresolved_call | `time_feature` | `HTTPException` | 82 |
-| unresolved_call | `time_feature` | `get_settings.cache_clear` | 85 |
+| unresolved_call | `time_feature` | `HTTPException` | 91 |
+| unresolved_call | `time_feature` | `request.json` | 92 |
+| external_call | `time_feature` | `isinstance` | 93 |
+| external_call | `time_feature` | `type` | 93 |
+| unresolved_call | `time_feature` | `body.get` | 93 |
+| unresolved_call | `time_feature` | `HTTPException` | 94 |
+| unresolved_call | `time_feature` | `get_settings.cache_clear` | 97 |
 
 ## Behavior
 

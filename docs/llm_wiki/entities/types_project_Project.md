@@ -1,6 +1,6 @@
 # Project
 
-**Location:** `frontend/src/types/project.ts:56`
+**Location:** `frontend/src/types/project.ts:62`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)
@@ -13,6 +13,10 @@ _Auto-generated from `Project` in `frontend/src/types/project.ts`._
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `team_override_id` | `number \| null` | No | — | — |
+| `effective_team_id` | `number \| null` | No | — | — |
+| `effective_team_source` | `'initiative' \| 'override' \| 'unresolved'` | No | — | — |
+| `team_revision` | `string` | No | — | — |
 | `id` | `number` | Yes | — | — |
 | `name` | `string` | Yes | — | — |
 | `description` | `string \| null` | No | — | — |
@@ -84,7 +88,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_project](../modules/types_project.md) | 0 | `completed_at`, `created_at`, `description`, `health`, `id`, `initiative`, `initiative_id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id` |
+| [types_project](../modules/types_project.md) | 0 | `completed_at`, `created_at`, `description`, `effective_team_id`, `effective_team_source`, `health`, `id`, `initiative`, `initiative_id`, `name`, `owner`, `owner_id` |
 
 ### References
 

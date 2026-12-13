@@ -1,6 +1,6 @@
 # TaskService
 
-**Location:** `backend/app/services/task_service.py:72`
+**Location:** `backend/app/services/task_service.py:73`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_service](../modules/task_service.md)
@@ -94,11 +94,11 @@ flowchart LR
     n5["convert_triage_to_backlog (backend/app/mcp_agent_tools.py)"]
     n6["convert_triage_to_task (backend/app/mcp_agent_tools.py)"]
     n7["create_project_backlog_task (backend/app/mcp_agent_tools.py)"]
-    n8["list_project_tasks (backend/app/mcp_agent_tools.py)"]
-    n9["write_task_brief (backend/app/mcp_agent_tools.py)"]
-    n10["_import_task (backend/app/routers/export.py)"]
-    n11["_import_task_record (backend/app/routers/export.py)"]
-    n12["_process_import (backend/app/routers/export.py)"]
+    n8["get_agent_pipeline_page (backend/app/mcp_agent_tools.py)"]
+    n9["list_project_tasks (backend/app/mcp_agent_tools.py)"]
+    n10["write_task_brief (backend/app/mcp_agent_tools.py)"]
+    n11["_import_task (backend/app/routers/export.py)"]
+    n12["_import_task_record (backend/app/routers/export.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -121,7 +121,7 @@ flowchart LR
     click n7 "../modules/mcp_agent_tools.md"
     click n8 "../modules/mcp_agent_tools.md"
     click n9 "../modules/mcp_agent_tools.md"
-    click n10 "../modules/export.md"
+    click n10 "../modules/mcp_agent_tools.md"
     click n11 "../modules/export.md"
     click n12 "../modules/export.md"
 ```
@@ -143,10 +143,10 @@ flowchart LR
 | `convert_triage_to_backlog` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_triage_to_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_project_backlog_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 2 |
+| `get_agent_pipeline_page` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_project_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `write_task_brief` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `_import_task` | type_reference | [export](../modules/export.md) | — |
 | `_import_task_record` | type_reference | [export](../modules/export.md) | — |
-| `_process_import` | call | [export](../modules/export.md) | 1 |
 
-> References: showing 12 of 205 logical references; 193 omitted by the 12-row generated summary limit.
+> References: showing 12 of 206 logical references; 194 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # AgentTeamRuntimeIdentityStatus
 
-**Location:** `frontend/src/types/agent.ts:1113`
+**Location:** `frontend/src/types/agent.ts:1188`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

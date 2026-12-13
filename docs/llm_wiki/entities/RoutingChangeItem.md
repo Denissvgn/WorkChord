@@ -1,6 +1,6 @@
 # RoutingChangeItem
 
-**Location:** `frontend/src/utils/routingCheck.ts:60`
+**Location:** `frontend/src/utils/routingCheck.ts:64`
 **Kind:** Interface
 **Bases:** —
 **Module:** [routingCheck](../modules/routingCheck.md)

@@ -108,15 +108,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_supplier_window | SupplierQuotaService(…).update_window | 148 | `SupplierQuotaService(db).update_window(account_id, window_key, data)` |
-| update_supplier_window | SupplierQuotaService | 148 | `SupplierQuotaService(db)` |
-| update_supplier_window | _refuse | 150 | `_refuse(exc)` |
-| _refuse | isinstance | 48 | `isinstance(exc, SupplierQuotaError)` |
-| _refuse | HTTPException | 49 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _refuse | exc.detail | 49 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 50 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 51 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 52 | `str(exc)` |
+| update_supplier_window | SupplierQuotaService(…).update_window | 165 | `SupplierQuotaService(db).update_window(account_id, window_key, data)` |
+| update_supplier_window | SupplierQuotaService | 165 | `SupplierQuotaService(db)` |
+| update_supplier_window | _refuse | 167 | `_refuse(exc)` |
+| _refuse | isinstance | 51 | `isinstance(exc, SupplierQuotaError)` |
+| _refuse | HTTPException | 52 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _refuse | exc.detail | 52 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 53 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 54 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 55 | `str(exc)` |
 
 ### Boundary effects
 
@@ -126,12 +126,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_supplier_window` | `SupplierQuotaService(db).update_window` | 148 |
-| external_call | `_refuse` | `isinstance` | 48 |
-| external_call | `_refuse` | `HTTPException` | 49 |
-| unresolved_call | `_refuse` | `exc.detail` | 49 |
-| external_call | `_refuse` | `isinstance` | 50 |
-| external_call | `_refuse` | `HTTPException` | 51 |
+| unresolved_call | `update_supplier_window` | `SupplierQuotaService(db).update_window` | 165 |
+| external_call | `_refuse` | `isinstance` | 51 |
+| external_call | `_refuse` | `HTTPException` | 52 |
+| unresolved_call | `_refuse` | `exc.detail` | 52 |
+| external_call | `_refuse` | `isinstance` | 53 |
+| external_call | `_refuse` | `HTTPException` | 54 |
 
 ## Behavior
 

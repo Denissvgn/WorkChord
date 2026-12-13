@@ -21,7 +21,7 @@ Rank iteration team members for task and triage assignment.
 | `recommend_for_triage` | *(async)* `(triage_item_id: int, iteration_id: Optional[int] = None) -> Optional[list[AssigneeRecommendationResponse]]` | — | Return ranked assignee recommendations for a triage item. |
 | `recommend_for_task` | *(async)* `(task_id: int) -> Optional[list[AssigneeRecommendationResponse]]` | — | Return ranked assignee recommendations for a task. |
 | `_latest_classification` | *(async)* `(triage_item_id: int) -> Optional[TriageClassificationSuggestion]` | — | Load the latest stored triage classification suggestion. |
-| `_rank` | *(async)* `(iteration_id: int, context: RecommendationContext) -> list[AssigneeRecommendationResponse]` | — | Rank all team members in an iteration against normalized context. |
+| `_rank` | *(async)* `(iteration_id: int, context: RecommendationContext, project_id: int \| None = None) -> list[AssigneeRecommendationResponse]` | — | Rank all team members in an iteration against normalized context. |
 | `_score_candidate` | *(async)* `(member: TeamMember, context: RecommendationContext) -> AssigneeRecommendationResponse` | — | Score one candidate and build a readable rationale. |
 | `_skill_matches` | `(skill: TeamMemberProfileSkill, context_text: str) -> bool` | — | Return true when a skill record overlaps the work context. |
 | `_context_text` | `(context: RecommendationContext) -> str` | — | Build lowercase searchable text for a work item. |

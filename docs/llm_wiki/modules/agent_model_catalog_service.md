@@ -14,11 +14,13 @@ Operator-owned model catalog, binding administration, and audit receipts.
 | `app.commands` | `commit_or_flush` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
+| `app.models.supplier_quota` | `SupplierModelSetting` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_routing` | `AgentModelCardReference`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
 | `app.schemas.supplier_quota` | `SupplierCapacity` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `is_operator_principal`, `require_scope`, `validate_idempotency_key` |
+| `app.services.quota_coverage` | `require_coverage`, `require_coverage` |
 | `app.services.routing_qualification_key_service` | `require_known_qualification_keys` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `SupplierCapacityService` |
 | `collections.abc` | `Awaitable`, `Callable` |
@@ -51,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (15) |
-| Outbound | `backend` (10) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -59,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

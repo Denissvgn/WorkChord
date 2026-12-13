@@ -18,16 +18,18 @@ Contract and service coverage for portable agent-team setup.
 | `app.database` | `get_db` |
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun`, `TaskEvent`, `TaskEvent`, `AgentTeamTopologyMember`, `AgentTeamTopologyMember`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun`, `TaskEvent`, `TaskEvent`, `AgentTeamTopologyMember`, `AgentTeamTopologyMember`, `TaskEvent`, `AgentModelBinding` |
 | `app.models.identity` | `Principal`, `Principal`, `WorkspaceMembership`, `CommandAudit`, `CommandAudit` |
 | `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.routers.agent` | `get_agent_team_setup_service` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamConnectApplyRequest`, `AgentTeamConnectPlanRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRename`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS`, `ROLE_SCOPE_PRESETS` |
+| `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
 | `app.services.agent_routing_policy` | `evaluate_model_envelope` |
 | `app.services.agent_service` | `AgentService`, `hash_api_key`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes`, `actor_scopes` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `_digest` |
 | `app.services.identity_service` | `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane`, `initialize_control_plane` |
+| `app.services.operating_teams` | `initialize_team_policy` |
 | `app.utils.time` | `utc_now` |
 | `copy` | `deepcopy` |
 | `httpx` | `httpx` |
@@ -60,7 +62,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (11) |
-| Outbound | `backend` (20) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -68,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -140,3 +142,4 @@ flowchart LR
 | `test_a_pm_members_work_execute_is_reported_never_offered_for_keeping_and_dropped` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_a_confirmed_keep_of_a_pm_members_work_execute_is_refused` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_an_unchanged_pm_member_holding_work_execute_is_reported_and_recovered_by_revoke` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_connect_existing_directory_identity_and_never_provision_from_a_roster` | *(async)* `(db_session)` | `@both_databases`, `@pytest.mark.asyncio` | — |

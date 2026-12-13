@@ -1,6 +1,6 @@
 # Project
 
-**Location:** `backend/app/models/project.py:103`
+**Location:** `backend/app/models/project.py:118`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_project](../modules/models_project.md)
@@ -30,6 +30,8 @@ Outcome-oriented planning container above tasks and iterations. SQLite allocates
 | `owner_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('team_members.id', ondelete='SET NULL'), nullable=True, index=True)` | — |
 | `owner_profile_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('team_member_profiles.id', ondelete='SET NULL'), nullable=True, index=True)` | — |
 | `initiative_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('initiatives.id', ondelete='SET NULL'), nullable=True, index=True)` | — |
+| `team_override_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('operating_teams.id', ondelete='RESTRICT'), index=True)` | — |
+| `team_version` | `Mapped[int]` | `mapped_column(server_default='1')` | — |
 | `owner` | `Mapped[Optional['TeamMember']]` | `relationship('TeamMember', back_populates='owned_projects')` | — |
 | `owner_profile` | `Mapped[Optional['TeamMemberProfile']]` | `relationship('TeamMemberProfile', back_populates='owned_projects')` | — |
 | `initiative` | `Mapped[Optional['Initiative']]` | `relationship('Initiative', back_populates='projects')` | — |
@@ -42,7 +44,10 @@ Outcome-oriented planning container above tasks and iterations. SQLite allocates
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `effective_team_source` | `() -> str` | `@property` | — |
+| `team_revision` | `() -> str` | `@property` | — |
 
 ## Relationships
 
@@ -96,7 +101,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_project](../modules/models_project.md) | 0 | `completed_at`, `created_at`, `description`, `health`, `id`, `initiative`, `initiative_id`, `iterations`, `milestones`, `name`, `owner`, `owner_id` |
+| [models_project](../modules/models_project.md) | 2 | `completed_at`, `created_at`, `description`, `health`, `id`, `initiative`, `initiative_id`, `iterations`, `milestones`, `name`, `owner`, `owner_id` |
 
 ### Structure
 
@@ -121,4 +126,4 @@ flowchart LR
 | `triage` | import | [models_triage](../modules/models_triage.md) | — |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
 
-> References: showing 12 of 157 logical references; 145 omitted by the 12-row generated summary limit.
+> References: showing 12 of 163 logical references; 151 omitted by the 12-row generated summary limit.

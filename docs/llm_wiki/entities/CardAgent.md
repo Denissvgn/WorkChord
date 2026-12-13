@@ -1,6 +1,6 @@
 # CardAgent
 
-**Location:** `frontend/src/components/team/modelCardsModel.ts:58`
+**Location:** `frontend/src/components/team/modelCardsModel.ts:67`
 **Kind:** Interface
 **Bases:** —
 **Module:** [modelCardsModel](../modules/modelCardsModel.md)

@@ -13,6 +13,9 @@ _Auto-generated from `MemberPlanningIntent` in `backend/app/schemas/planning_inp
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `profile_ids` | `list[PositiveInt] \| None` | `profile_ids` | No | Yes | `None` | max_length=500 | — | — |
+| `agent_ids` | `list[PositiveInt \| None] \| None` | `agent_ids` | No | Yes | `None` | max_length=500 | — | — |
+| `agent_id` | `PositiveInt \| None` | `agent_id` | No | Yes | `None` | — | — | — |
 | `profile_id` | `PositiveInt \| None` | `profile_id` | No | Yes | `None` | — | — | — |
 | `name` | `str` | `name` | No | No | `''` | max_length=255 | — | — |
 | `email` | `str \| None` | `email` | No | Yes | `None` | max_length=255 | — | — |
@@ -41,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [planning_inputs](../modules/planning_inputs.md) | 0 | `csv_text`, `email`, `name`, `profile_id`, `text` |
+| [planning_inputs](../modules/planning_inputs.md) | 0 | `agent_id`, `agent_ids`, `csv_text`, `email`, `name`, `profile_id`, `profile_ids`, `text` |
 
 ### Structure
 

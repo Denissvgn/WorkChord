@@ -26,7 +26,6 @@ Delivery identity follows the current authenticated submission.
 | `app.schemas.task_brief` | `BriefCriterion`, `TaskBrief` |
 | `app.schemas.task_domain` | `TaskActionRequest`, `TaskActionRequest` |
 | `app.schemas.task_routing` | `RoutingRung`, `TaskRouting` |
-| `app.services.agent_service` | `AgentService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
@@ -67,7 +66,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (33) |
+| Outbound | `backend` (32) |
 
 ### External packages
 
@@ -75,7 +74,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

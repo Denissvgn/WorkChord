@@ -1,6 +1,6 @@
 # AgentTeamConnectRequest
 
-**Location:** `frontend/src/types/agent.ts:919`
+**Location:** `frontend/src/types/agent.ts:992`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -13,6 +13,7 @@ _Auto-generated from `AgentTeamConnectRequest` in `frontend/src/types/agent.ts`.
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `existing_actor_id` | `number` | No | — | — |
 | `topology_key` | `string` | Yes | — | — |
 | `expected_topology_revision` | `number` | Yes | — | — |
 | `member` | `AgentTeamMemberSpec` | Yes | — | — |
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `additional_pm`, `expected_topology_revision`, `member`, `team_display_name`, `topology_key` |
+| [types_agent](../modules/types_agent.md) | 0 | `additional_pm`, `existing_actor_id`, `expected_topology_revision`, `member`, `team_display_name`, `topology_key` |
 
 ### References
 

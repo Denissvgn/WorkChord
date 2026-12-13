@@ -70,7 +70,7 @@ flowchart LR
     n10["TaskBulkOperationService._changes_for_update (backend/app/services/task_bulk_operation_service.py)"]
     n11["TaskBulkOperationService._validate_update (backend/app/services/task_bulk_operation_service.py)"]
     n12["TaskImportService.bulk_update_tasks_from_text (backend/app/services/task_import_service.py)"]
-    n13["TaskService.update (backend/app/services/task_service.py)"]
+    n13["TaskModelChoiceService.save (backend/app/services/task_model_choice.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -96,7 +96,7 @@ flowchart LR
     click n10 "../modules/task_bulk_operation_service.md"
     click n11 "../modules/task_bulk_operation_service.md"
     click n12 "../modules/task_import_service.md"
-    click n13 "../modules/task_service.md"
+    click n13 "../modules/services_task_model_choice.md"
 ```
 
 ### Summary
@@ -127,6 +127,6 @@ flowchart LR
 | `TaskBulkOperationService._changes_for_update` | type_reference | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | — |
 | `TaskBulkOperationService._validate_update` | type_reference | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | — |
 | `TaskImportService.bulk_update_tasks_from_text` | call | [task_import_service](../modules/task_import_service.md) | 1 |
-| `TaskService.update` | type_reference | [task_service](../modules/task_service.md) | — |
+| `TaskModelChoiceService.save` | call | [services_task_model_choice](../modules/services_task_model_choice.md) | 1 |
 
-> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

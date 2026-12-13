@@ -1,7 +1,7 @@
 # AgentTeamRemovalConfirmation
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1047`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1049`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,9 +11,9 @@ _Auto-generated from `AgentTeamRemovalConfirmation` in `backend/app/schemas/agen
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `revision` | `str` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `revision` | `str` | `revision` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
 
 ## Methods
 

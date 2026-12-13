@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/services/supplierQuotaService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../types/supplierQuota` | `SupplierAccount`, `SupplierAccountCreate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierLedgerPage`, `SupplierObservationCreate` | Declaration | erased |
+| `../types/supplierQuota` | `AgentQuotaCoverage`, `AgentQuotaSource`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierLedgerPage`, `SupplierObservationCreate` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 
 ## Module Signals
@@ -40,7 +40,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (11) |
+| Inbound | `frontend` (13) |
 | Outbound | `frontend` (2) |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

@@ -1,6 +1,6 @@
 # MemberWorkload
 
-**Location:** `frontend/src/types/team.ts:207`
+**Location:** `frontend/src/types/team.ts:208`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_team](../modules/types_team.md)

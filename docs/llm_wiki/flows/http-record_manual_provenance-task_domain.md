@@ -2,7 +2,7 @@
 
 **Entry point:** `record_manual_provenance` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), and 8 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), and 9 more
 
 **Complete modules touched:**
 
@@ -14,6 +14,7 @@
 - [github_links](../modules/github_links.md)
 - [github_status_service](../modules/github_status_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
+- [model_identity](../modules/model_identity.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [system_settings_service](../modules/system_settings_service.md)
@@ -89,7 +90,7 @@ sequenceDiagram
     p1-->>p30: self.db.scalar (backend/app/services/manu…lProvenanceService.record)(...)
 ```
 
-> Call sequence diagram shows 30 of 377 interactions; 347 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 378 interactions; 348 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 1 of 95 (94 omitted); unresolved 1 of 165 (164 omitted). These counts cover the captured static trace.
 
@@ -105,7 +106,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/manual_provenance_service.py:require_provenance_recorder` | 21 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/services/manual_provenance_service.py:ManualProvenanceService.record` | 16 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/utils/github_links.py:parse_github_url` | 29 | - | unresolved | 10 |
-> Omission summary shows 8 of 80 groups; 72 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 81 groups; 73 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -118,9 +119,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 118; effect analysis evaluated: 71, partial: 1, unavailable: 46. Counts include steps omitted from the displayed trace.
+Source steps: 119; effect analysis evaluated: 72, partial: 1, unavailable: 46. Counts include steps omitted from the displayed trace.
 
-Collector observations for 72 source steps with known totals: observed: 471, emitted: 466, omitted: 5. Unavailable totals are excluded.
+Collector observations for 73 source steps with known totals: observed: 474, emitted: 469, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -191,17 +192,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_manual_provenance | domain_result | 454 | `domain_result(...)` |
-| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| record_manual_provenance | domain_result | 472 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 79 | `str(exc)` |
-| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 75 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 78 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 78 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 81 | `HTTPException(422, detail=[...])` |
 | domain_result | str | 81 | `str(exc)` |
+| domain_result | HTTPException | 83 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 83 | `str(exc)` |
 
 ### Boundary effects
 
@@ -211,14 +212,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 71 |
-| unresolved_call | `domain_result` | `exc.detail` | 71 |
 | external_call | `domain_result` | `HTTPException` | 73 |
 | unresolved_call | `domain_result` | `exc.detail` | 73 |
-| external_call | `domain_result` | `HTTPException` | 76 |
-| unresolved_call | `domain_result` | `exc.detail` | 76 |
-| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 75 |
+| unresolved_call | `domain_result` | `exc.detail` | 75 |
+| external_call | `domain_result` | `HTTPException` | 78 |
+| unresolved_call | `domain_result` | `exc.detail` | 78 |
 | external_call | `domain_result` | `HTTPException` | 81 |
+| external_call | `domain_result` | `HTTPException` | 83 |
 | step_limit | `record_manual_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `record_manual_provenance` | `depth limit` | 0 |
 

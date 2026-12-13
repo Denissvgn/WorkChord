@@ -1,6 +1,6 @@
 # ProjectUpdate
 
-**Location:** `backend/app/schemas/project.py:134`
+**Location:** `backend/app/schemas/project.py:141`
 **Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_project](../modules/schemas_project.md)
@@ -13,6 +13,8 @@ Schema for updating a project.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `team_override_id` | `int \| None` | `team_override_id` | No | Yes | `None` | gt=0 | — | — |
+| `expected_team_revision` | `str \| None` | `expected_team_revision` | No | Yes | `None` | — | — | — |
 | `timezone` | `WorkingZone \| None` | `timezone` | No | Yes | `None` | — | — | — |
 | `require_different_review_publisher` | `bool \| None` | `require_different_review_publisher` | No | Yes | `None` | — | — | — |
 | `routing_conflict_mode` | `Literal['refuse', 'warn'] \| None` | `routing_conflict_mode` | No | Yes | `None` | — | — | — |
@@ -84,7 +86,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_project](../modules/schemas_project.md) | 0 | `completed_at`, `description`, `health`, `initiative_id`, `name`, `owner_id`, `owner_profile_id`, `require_different_review_publisher`, `routing_conflict_mode`, `sort_order`, `start_date`, `status` |
+| [schemas_project](../modules/schemas_project.md) | 0 | `completed_at`, `description`, `expected_team_revision`, `health`, `initiative_id`, `name`, `owner_id`, `owner_profile_id`, `require_different_review_publisher`, `routing_conflict_mode`, `sort_order`, `start_date` |
 
 ### Structure
 
@@ -108,3 +110,5 @@ flowchart LR
 | `ProjectService.get_latest_project_update` | type_reference | [project_service](../modules/project_service.md) | — |
 | `ProjectService.list_project_updates` | type_reference | [project_service](../modules/project_service.md) | — |
 | `ProjectService.update` | type_reference | [project_service](../modules/project_service.md) | — |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

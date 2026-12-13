@@ -1,6 +1,6 @@
 # ProjectMilestoneSummary
 
-**Location:** `frontend/src/types/project.ts:167`
+**Location:** `frontend/src/types/project.ts:180`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)
