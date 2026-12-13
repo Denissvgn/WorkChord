@@ -7,8 +7,8 @@ from this catalogue, so the three never drift apart. A code with no entry here g
 
 A code has one default step. A code that is raised for different causes also has named
 variants, and the raise site that knows its cause picks the variant, so a step is never
-offered where it would be refused. Each ``kind`` names exactly one sentence: the task page
-translates the sentence by its kind.
+offered where it would be refused. Each ``kind`` names one audience, instruction and set of
+actions. The task page translates the instruction by its kind.
 """
 
 from __future__ import annotations
@@ -43,6 +43,8 @@ _OWNER_ACCEPT_COMMANDS = {"rest": "POST /api/tasks/{task_id}/owner-acceptance"}
 _ASSIGN_VERIFIER_COMMANDS = {"rest": "POST /api/agent/assignments", "mcp": "agent_create_assignment"}
 _REVIEW_QUEUE_COMMANDS = {"rest": "GET /api/agent/me/reviews", "mcp": "agent_get_my_reviews"}
 _TEAM_STATUS_COMMANDS = {"rest": "GET /api/agent/team-setup/status", "mcp": "agent_get_team_setup_status"}
+_PROJECT_ROLE_ROUTE = "PUT /api/auth/project-members/{project_id}/{principal_id}"
+_WORKSPACE_ROLE_ROUTE = "PUT /api/auth/workspace-members/{principal_id}"
 
 
 def _step(kind: str, authority: str, message: str, commands: dict[str, str] | None = None, ui_action: str | None = None):
@@ -246,7 +248,7 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "grant_agent_workspace_role", AUTHORITY_WORKSPACE_OWNER,
         "A workspace owner, or the admin key, gives this agent's principal (the principal_id in the refusal) the operator"
         " workspace role. Then repeat the request with the same agent key.",
-        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+        {"rest": _WORKSPACE_ROLE_ROUTE}),
     "model_aware_routing_preview_unavailable": _step(
         "ready_routing_topology", AUTHORITY_TEAM_MANAGER,
         "Model-aware routing is waiting for its team. Read the team setup status, ready the actors this refusal lists in"
@@ -338,7 +340,7 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "ask_for_project_role", AUTHORITY_OWNER_OPERATOR,
         "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
         " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
-        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+        {"rest": _PROJECT_ROLE_ROUTE}),
     # POST /api/agent/runs stays published for admin callers; every other agent uses the atomic begin.
     "legacy_run_start_disabled": _step(
         "use_atomic_begin", AUTHORITY_EXECUTOR,
@@ -350,12 +352,12 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "ask_owner_for_own_project_role", AUTHORITY_OWNER_OPERATOR,
         "An agent never changes its own project role. Ask a workspace owner or operator, or a person with the admin key, to"
         " grant or revoke the role of this agent's principal with a written reason.",
-        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+        {"rest": _PROJECT_ROLE_ROUTE}),
     "project_role_above_own": _step(
         "ask_owner_for_project_role_change", AUTHORITY_OWNER_OPERATOR,
         "This role change reaches beyond the agent's own role on the project: a manager agent changes every role, any other"
         " agent only its own role. Ask a workspace owner or operator, or a person with the admin key, to make the change.",
-        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+        {"rest": _PROJECT_ROLE_ROUTE}),
 }
 
 # Steps a raise site picks when it knows the cause, by name. ``record_provenance`` is chosen only where the refusal already
@@ -391,19 +393,19 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "ask_for_workspace_role", AUTHORITY_WORKSPACE_OWNER,
         "Ask a workspace owner to give you a workspace role (the principal_id in the refusal names you); a project role"
         " alone does not admit you. Then repeat the request.",
-        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+        {"rest": _WORKSPACE_ROLE_ROUTE}),
     # Work reads, such as the agent assignments, admit a project role as well as a workspace role.
     "ask_for_project_or_workspace_role": _step(
         "ask_for_project_or_workspace_role", AUTHORITY_WORKSPACE_OWNER,
-        "Ask a workspace owner, or the manager of the project whose work you need, to give you a role on that project or a"
-        " workspace role (the principal_id in the refusal names you). Then repeat the request.",
-        {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}),
+        "Ask a workspace owner or the manager of the project whose work you need for a role in that project. You can also"
+        " ask a workspace owner for a workspace role. The principal_id in the refusal identifies you. Then repeat the request.",
+        {"rest": _PROJECT_ROLE_ROUTE, "workspace_rest": _WORKSPACE_ROLE_ROUTE}),
     "ask_for_workspace_admin": _step(
         "ask_for_workspace_admin", AUTHORITY_WORKSPACE_OWNER,
         "Ask a workspace owner to give you the owner or operator workspace role (the principal_id in the refusal names"
         " you); on a trusted-local workspace, confirm admin access with a local admin code under Settings, Access, Admin"
         " access. Then repeat the request.",
-        {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+        {"rest": _WORKSPACE_ROLE_ROUTE}),
     # An agent without a usage-report scope cannot record its harness quota; the REST route and the MCP tool refuse alike.
     "report_quota_scope": _step(
         "grant_quota_report_scope", AUTHORITY_OPERATOR,
@@ -416,6 +418,27 @@ VARIANTS: dict[str, dict[str, Any]] = {
         "Model-aware routing is switched off for this deployment. The deployment operator sets MODEL_AWARE_ROUTING_MODE to"
         " shadow or enforced and restarts the backend; previews work in either mode."),
 }
+
+
+def _index_kinds(defaults: dict[str, dict[str, Any]], variants: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Index definitions by public kind and report both catalogue locations on a conflict."""
+    kinds: dict[str, dict[str, Any]] = {}
+    locations: dict[str, str] = {}
+    for catalogue_name, entries in (("NEXT_STEPS", defaults), ("VARIANTS", variants)):
+        for key, step in entries.items():
+            kind = step["kind"]
+            location = f"{catalogue_name}[{key!r}]"
+            if kind not in kinds:
+                kinds[kind] = step
+                locations[kind] = location
+            elif kinds[kind] != step:
+                changed = ", ".join(field for field in step if step[field] != kinds[kind].get(field))
+                raise ValueError(f"Refusal next-step kind {kind!r} has conflicting definitions at "
+                                 f"{locations[kind]} and {location} ({changed}).")
+    return kinds
+
+
+KINDS = _index_kinds(NEXT_STEPS, VARIANTS)
 
 # Strings that look like refusal codes in the source but are not refusals.
 NOT_REFUSAL_CODES = frozenset({

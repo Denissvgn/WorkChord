@@ -4,15 +4,18 @@ import ast
 import json
 from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from app import refusal_next_steps as catalogue
-from app.authority import AuthorityError
+from app.authority import Authority, AuthorityError
 from app.commands import PlanningConflict
 from app.main import app
 from app.mcp_server import _structured_tool_error, mcp
+from app.project_access import project_access_notice
 from app.refusal_next_steps import NEXT_STEPS, NOT_REFUSAL_CODES, next_step_for
+from app.routers.agent import get_assignment_reader, get_topology_reader
 from app.services.agent_routing_rollout import AgentRoutingRolloutService
 from app.services.agent_routing_service import AgentRoutingConflictError, AgentRoutingService
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError
@@ -206,23 +209,69 @@ async def mcp_tool_names():
 
 async def test_every_next_step_is_a_sentence_with_commands_that_exist():
     routes, tools = route_templates(), await mcp_tool_names()
-    for code, step in {**NEXT_STEPS, **{f"variant:{name}": step for name, step in catalogue.VARIANTS.items()}}.items():
-        assert set(step) == {"kind", "authority", "message", "commands", "ui_action"}, code
-        assert step["kind"] and step["authority"], code
-        assert step["message"].endswith(".") and len(step["message"].split()) >= 8, code
-        assert step["ui_action"] in {None, catalogue.UI_ACTION_RECORD_PROVENANCE, catalogue.UI_ACTION_ACCEPT_AS_OWNER}, code
+    for kind, step in catalogue.KINDS.items():
+        assert set(step) == {"kind", "authority", "message", "commands", "ui_action"}, kind
+        assert kind and step["authority"], kind
+        assert step["message"].endswith(".") and len(step["message"].split()) >= 8, kind
+        assert step["ui_action"] in {None, catalogue.UI_ACTION_RECORD_PROVENANCE, catalogue.UI_ACTION_ACCEPT_AS_OWNER}, kind
         for channel, command in step["commands"].items():
             if channel == "mcp":
-                assert command in tools, (code, command)
+                assert command in tools, (kind, command)
             else:
-                verb, _, path = command.partition(" ")
-                assert f"{verb} {path.split(' ')[0]}" in routes, (code, command)
+                assert channel in {"rest", "agent_rest", "workspace_rest"}, (kind, channel)
+                assert command in routes, (kind, command)
 
 
-def test_a_kind_names_exactly_one_sentence_so_the_page_can_translate_it_by_kind():
-    sentences = {}
-    for step in [*NEXT_STEPS.values(), *catalogue.VARIANTS.values()]:
-        assert sentences.setdefault(step["kind"], step["message"]) == step["message"], step["kind"]
+@pytest.mark.parametrize(("field", "incompatible"), [
+    ("authority", "workspace_owner"),
+    ("message", "Ask for a workspace role."),
+    ("commands", {"rest": "PUT /api/auth/workspace-members/{principal_id}"}),
+    ("ui_action", "accept_as_owner"),
+])
+def test_a_conflicting_kind_reports_both_definition_locations(field, incompatible):
+    original = NEXT_STEPS["no_project_membership"]
+    conflicting = {**original, field: incompatible}
+    with pytest.raises(ValueError) as error:
+        catalogue._index_kinds({"project_notice": original}, {"role_variant": conflicting})
+    detail = str(error.value)
+    assert f"{original['kind']!r} has conflicting definitions" in detail
+    assert "NEXT_STEPS['project_notice']" in detail
+    assert "VARIANTS['role_variant']" in detail
+    assert f"({field})" in detail
+
+
+PROJECT_ROLE_ROUTE = "PUT /api/auth/project-members/{project_id}/{principal_id}"
+WORKSPACE_ROLE_ROUTE = "PUT /api/auth/workspace-members/{principal_id}"
+
+
+def test_agent_without_project_membership_gets_the_project_role_remedy():
+    notice = project_access_notice(Authority(17, "agent"))
+    step = notice["next_step"]
+    assert (step["kind"], step["authority"]) == ("ask_for_project_role", "workspace_owner_or_operator")
+    assert "the agent's principal a project role with a written reason" in step["message"]
+    assert step["commands"] == {"rest": PROJECT_ROLE_ROUTE}
+    mcp_error = json.loads(_structured_tool_error(AuthorityError(), access_notice=notice))
+    assert mcp_error["access_notice"]["next_step"] == step
+
+
+@pytest.mark.parametrize(("reader", "kind", "commands", "instruction"), [
+    (get_topology_reader, "ask_for_workspace_role", {"rest": WORKSPACE_ROLE_ROUTE},
+     "Ask a workspace owner to give you a workspace role"),
+    (get_assignment_reader, "ask_for_project_or_workspace_role",
+     {"rest": PROJECT_ROLE_ROUTE, "workspace_rest": WORKSPACE_ROLE_ROUTE},
+     "for a role in that project. You can also ask a workspace owner for a workspace role."),
+])
+async def test_person_without_read_access_gets_the_remedy_for_that_read(reader, kind, commands, instruction):
+    service = SimpleNamespace(db=SimpleNamespace(info={"authority": Authority(17, "human")}))
+    with pytest.raises(AuthorityError) as refused:
+        await reader(service, None)
+    assert refused.value.status == 403
+    detail = refused.value.detail()
+    assert detail["code"] == "workspace_role_required"
+    step = detail["next_step"]
+    assert (step["kind"], step["authority"]) == (kind, "workspace_owner")
+    assert instruction in step["message"]
+    assert step["commands"] == commands
 
 
 def test_the_provenance_record_is_offered_only_where_the_refusal_names_that_remedy():
@@ -236,7 +285,6 @@ def test_the_provenance_record_is_offered_only_where_the_refusal_names_that_reme
 
 
 async def test_a_disabled_deployment_switch_is_the_deployment_operators_step_not_team_readiness():
-    from types import SimpleNamespace
     off = AgentRoutingRolloutService(settings_override=SimpleNamespace(model_aware_routing_mode="off"))
     with pytest.raises(AgentRoutingConflictError) as refused:
         await AgentRoutingService(None, rollout_service=off)._require_preview_rollout(None)
@@ -300,10 +348,9 @@ def test_identity_migration_refusal_names_the_repairs_only_step():
     assert "./scripts/upgrade_database.sh --repairs-only" in step["message"]
 
 
-def test_the_shared_kind_list_matches_the_kinds_the_catalogue_returns():
-    """The interface tests read config/refusal-next-step-kinds.json, so it must hold exactly the catalogue's kinds."""
-    listed = json.loads((Path(__file__).resolve().parents[2] / "config" / "refusal-next-step-kinds.json").read_text(encoding="utf-8"))["kinds"]
-    served = sorted({step["kind"] for step in [*NEXT_STEPS.values(), *catalogue.VARIANTS.values()]})
-    assert listed == served, (
-        f"config/refusal-next-step-kinds.json and the catalogue differ; missing from the file: {sorted(set(served) - set(listed))},"
-        f" not served any more: {sorted(set(listed) - set(served))}")
+def test_the_shared_kind_contract_matches_the_catalogue():
+    path = Path(__file__).resolve().parents[2] / "config" / "refusal-next-step-kinds.json"
+    listed = json.loads(path.read_text(encoding="utf-8"))["kinds"]
+    expected = {kind: {"authority": step["authority"], "message": step["message"]}
+                for kind, step in catalogue.KINDS.items()}
+    assert listed == expected
