@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { teamService } from '../../services/teamService';
@@ -36,6 +37,8 @@ interface TaskFiltersBarProps {
     iterationId: number;
     filters: TaskFilters;
     onFiltersChange: (filters: TaskFilters) => void;
+    /** A slot outside the controls when the parent can hide them. Omit to show feedback inline. */
+    optionFeedbackHost?: HTMLElement | null;
     agentFilter?: { value: string; options: string[]; onChange: (value: string) => void };
     hideProject?: boolean;
     showAll?: boolean;
@@ -58,7 +61,7 @@ const numberFilter = (value: string) => (value === '' ? null : Number(value));
  * The task filters in the shared FilterBar: five quick filters in the row, every other condition under
  * More filters, and one removable chip for every active condition, including each label.
  */
-export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFilter, hideProject, showAll, onClear }: TaskFiltersBarProps) => {
+export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, optionFeedbackHost, agentFilter, hideProject, showAll, onClear }: TaskFiltersBarProps) => {
     const { t } = useTranslation();
 
     const teamQuery = useQuery({
@@ -84,8 +87,7 @@ export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFil
     const teamMembers = teamQuery.data;
     const projects = projectsQuery.data;
     const labelGroups = useMemo(() => labelsQuery.data ?? [], [labelsQuery.data]);
-    const optionQueries = [teamQuery, projectsQuery, labelsQuery, milestonesQuery];
-    const optionError = optionQueries.find(query => query.isError)?.error;
+    const failedOptionQueries = [teamQuery, projectsQuery, labelsQuery, milestonesQuery].filter(query => query.isError);
 
     // Not memoised: the names follow the language, which a memo keyed on the groups would not see change.
     const labels = labelGroups.flatMap(group => group.labels.map(label => ({
@@ -298,17 +300,23 @@ export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFil
         }
     };
 
+    const optionFeedback = failedOptionQueries.length > 0 && (
+        <QueryErrorState
+            className={optionFeedbackHost === undefined ? 'mt-2' : undefined}
+            title={t('tasks.filterOptions')}
+            message={t(failedOptionQueries.some(query => query.data === undefined)
+                ? 'tasks.filterOptionsLoadFailed'
+                : 'tasks.filterOptionsRefreshFailed')}
+            retryLabel={t('tasks.retryFilterOptions')}
+            isRetrying={failedOptionQueries.some(query => query.isFetching)}
+            onRetry={() => failedOptionQueries.forEach(query => void query.refetch({ cancelRefetch: false }))}
+        />
+    );
+
     return (
         <>
             <FilterBar filters={visibleFilters} quickLimit={QUICK_FILTERS} showAll={showAll} onChange={changeFilter} onClear={onClear ?? (() => onFiltersChange(defaultFilters))} />
-            {optionError && (
-                <QueryErrorState
-                    className="mt-2"
-                    error={optionError}
-                    fallback={t('queryFeedback.optionLoadFailed')}
-                    onRetry={() => optionQueries.forEach(query => void query.refetch())}
-                />
-            )}
+            {optionFeedbackHost ? createPortal(optionFeedback, optionFeedbackHost) : optionFeedbackHost === undefined && optionFeedback}
         </>
     );
 };

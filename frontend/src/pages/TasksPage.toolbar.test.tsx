@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compile, optimize } from '@tailwindcss/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import { renderWithProviders } from '../test/renderWithProviders';
 import { expectPageChrome } from '../test/pageChrome';
 import { changeAppLanguage } from '../i18n/i18n';
+import type { LabelGroup } from '../types/label';
 import type { SavedView } from '../types/savedView';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
@@ -16,6 +17,9 @@ const workScopeMock = vi.hoisted(() => ({ iteration: 1 as number | 'backlog', se
 const iterationServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), getById: vi.fn() }));
 const taskServiceMock = vi.hoisted(() => ({ getByIteration: vi.fn(), getById: vi.fn() }));
 const savedViewServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() }));
+const labelServiceMock = vi.hoisted(() => ({
+    getGroups: vi.fn<(params?: { include_inactive?: boolean }) => Promise<LabelGroup[]>>().mockResolvedValue([]),
+}));
 
 vi.mock('../features/scope/useWorkScope', () => ({
     useWorkScope: () => workScopeMock,
@@ -25,7 +29,7 @@ vi.mock('../services/iterationService', () => ({ iterationService: iterationServ
 vi.mock('../services/taskService', () => ({ taskService: taskServiceMock }));
 vi.mock('../services/savedViewService', () => ({ savedViewService: savedViewServiceMock }));
 vi.mock('../services/sessionService', () => ({ sessionService: { getWhoAmI: vi.fn().mockResolvedValue({ id: 3, principal_id: null }) } }));
-vi.mock('../services/labelService', () => ({ labelService: { getGroups: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../services/labelService', () => ({ labelService: labelServiceMock }));
 vi.mock('../services/projectService', () => ({ projectService: { getAll: vi.fn().mockResolvedValue([]), getRoadmapMilestones: vi.fn().mockResolvedValue({ items: [], next_cursor: null }) } }));
 vi.mock('../services/teamService', () => ({ teamService: { getByIteration: vi.fn().mockResolvedValue([{ id: 7, name: 'Ana' }]) } }));
 vi.mock('../components/tasks/TaskAgentReadinessBadge', () => ({ TaskAgentReadinessBadge: () => null }));
@@ -101,20 +105,34 @@ const LocationProbe = () => <output data-testid="location-search">{useLocation()
 const taskTitles = () => screen.queryAllByRole('button', { name: /^(Write launch notes|Fix login bug|Ship release build)$/ })
     .map(button => button.textContent);
 
-const setPhoneWidth = () => {
-    vi.stubGlobal('matchMedia', (media: string) => ({
-        media,
-        matches: media === '(max-width: 639px)',
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-    }));
+const mockViewport = (initialWidth = 390) => {
+    let width = initialWidth;
+    const phoneEvents = new EventTarget();
+    vi.stubGlobal('matchMedia', (media: string) => {
+        const isPhoneQuery = media === '(max-width: 639px)';
+        const events = isPhoneQuery ? phoneEvents : new EventTarget();
+        return {
+            media,
+            get matches() { return isPhoneQuery && width < 640; },
+            addEventListener: events.addEventListener.bind(events),
+            removeEventListener: events.removeEventListener.bind(events),
+        };
+    });
+    return (nextWidth: number) => act(() => {
+        const changed = (nextWidth < 640) !== (width < 640);
+        width = nextWidth;
+        if (changed) phoneEvents.dispatchEvent(new Event('change'));
+    });
 };
+
+const unavailable = Object.assign(new Error('Service unavailable'), { response: { status: 503 } });
 
 describe('Tasks header and toolbar', () => {
     beforeEach(() => {
         workScopeMock.iteration = 1;
         iterationServiceMock.getAll.mockResolvedValue([{ id: 1, name: 'Iteration one', start_date: '2026-11-01', end_date: '2026-11-30' }]);
         taskServiceMock.getByIteration.mockResolvedValue(TASKS);
+        labelServiceMock.getGroups.mockReset().mockResolvedValue([]);
         savedViewServiceMock.getAll.mockResolvedValue([anaPlannedView]);
         savedViewServiceMock.create.mockReset();
         savedViewServiceMock.update.mockReset();
@@ -195,7 +213,7 @@ describe('Tasks header and toolbar', () => {
     });
 
     it('starts with the phone toolbar collapsed and keeps search and view options reachable by keyboard', async () => {
-        setPhoneWidth();
+        mockViewport();
         const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
         expect(await screen.findByRole('button', { name: 'Write launch notes' })).toBeVisible();
         const toolbar = within(screen.getByTestId('page-toolbar'));
@@ -235,8 +253,143 @@ describe('Tasks header and toolbar', () => {
         expect(moreActions).toHaveFocus();
     });
 
+    it.each([
+        [390, 'searchbox', 'Search this list'],
+        [320, 'combobox', 'Status'],
+    ] as const)('moves desktop focus to Filters at %ipx when the %s disappears', async (width, role, name) => {
+        const resize = mockViewport(1280);
+        renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        await screen.findByRole('button', { name: 'Write launch notes' });
+        const toolbar = within(screen.getByTestId('page-toolbar'));
+        expect(document.body).toHaveFocus();
+        toolbar.getByRole(role, { name }).focus();
+
+        resize(width);
+
+        const filters = toolbar.getByRole('button', { name: 'Filters' });
+        expect(filters).toHaveFocus();
+        expect(filters).toHaveAttribute('aria-expanded', 'false');
+        expect(toolbar.queryByRole(role, { name })).not.toBeInTheDocument();
+    });
+
+    it('restores desktop focus for the phone filter button and fields and resets the disclosure on return', async () => {
+        const resize = mockViewport();
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        const toolbar = within(await screen.findByTestId('page-toolbar'));
+        const filterToggle = () => toolbar.getByRole('button', { name: 'Filters' });
+
+        filterToggle().focus();
+        resize(1280);
+        expect(toolbar.getByRole('combobox', { name: 'Assignee' })).toHaveFocus();
+
+        resize(320);
+        await user.click(filterToggle());
+        toolbar.getByRole('combobox', { name: 'Status' }).focus();
+        resize(1280);
+        expect(toolbar.getByRole('combobox', { name: 'Status' })).toHaveFocus();
+
+        resize(390);
+        expect(filterToggle()).toHaveAttribute('aria-expanded', 'false');
+        await user.click(filterToggle());
+        toolbar.getByRole('combobox', { name: 'Priority' }).focus();
+        resize(1280);
+        expect(toolbar.getByRole('button', { name: 'More filters' })).toHaveFocus();
+    });
+
+    it('keeps focus on surviving toolbar controls when the viewport changes', async () => {
+        const resize = mockViewport();
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        const toolbar = within(await screen.findByTestId('page-toolbar'));
+        const layout = toolbar.getByRole('button', { name: 'List' });
+        const searchToggle = () => toolbar.getByRole('button', { name: 'Search this list' });
+
+        searchToggle().focus();
+        resize(1280);
+        expect(toolbar.getByRole('searchbox', { name: 'Search this list' })).toHaveFocus();
+        resize(390);
+
+        await user.click(searchToggle());
+        const search = toolbar.getByRole('searchbox', { name: 'Search this list' });
+        expect(search).toHaveFocus();
+        resize(1280);
+        expect(search).toHaveFocus();
+
+        layout.focus();
+        resize(320);
+        expect(layout).toHaveFocus();
+        expect(searchToggle()).toHaveAttribute('aria-expanded', 'false');
+        resize(1280);
+        expect(layout).toHaveFocus();
+    });
+
+    it('announces a filter option failure and offers a keyboard retry with Filters closed', async () => {
+        mockViewport(320);
+        labelServiceMock.getGroups.mockImplementation(async params => {
+            if (params?.include_inactive) return [];
+            throw unavailable;
+        });
+        taskServiceMock.getByIteration.mockResolvedValue([TASKS[0], task(3, 'Ship release build', { tags: ['backend'] })]);
+        const { user, queryClient } = renderWithProviders(<TasksPage />, {
+            initialEntries: ['/tasks?status=planned&label=backend'],
+        });
+        const filters = await screen.findByRole('button', { name: 'Filters (2 active)' });
+        const retry = await screen.findByRole('button', { name: 'Retry filter options' });
+        expect(retry.closest('[role="alert"]')).toHaveTextContent('Some filter options could not be loaded.');
+        expect(retry).toBeVisible();
+        expect(filters).toHaveAttribute('aria-expanded', 'false');
+        const primaryLabelRequests = () => labelServiceMock.getGroups.mock.calls.filter(([params]) => params === undefined);
+        expect(primaryLabelRequests()).toHaveLength(1);
+
+        filters.focus();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'List' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'View options' })).toHaveFocus();
+        await user.tab();
+        expect(retry).toHaveFocus();
+        labelServiceMock.getGroups.mockResolvedValue([]);
+        await user.keyboard('{Enter}');
+
+        expect(await screen.findByRole('button', { name: 'Ship release build' })).toBeVisible();
+        expect(taskTitles()).toEqual(['Ship release build']);
+        expect(primaryLabelRequests()).toHaveLength(2);
+        expect(screen.queryByRole('button', { name: 'Retry filter options' })).not.toBeInTheDocument();
+        expect(filters).toHaveAccessibleName('Filters (2 active)');
+        expect(filters).toHaveAttribute('aria-expanded', 'false');
+
+        taskServiceMock.getByIteration.mockRejectedValueOnce(unavailable);
+        await act(async () => { await queryClient.refetchQueries({ queryKey: ['tasks', 1], exact: true }); });
+        const stale = await screen.findByText('Refresh failed. Showing the last loaded data.');
+        expect(stale.closest('[role="status"]')).toContainElement(screen.getByRole('button', { name: 'Refresh' }));
+        expect(taskTitles()).toEqual(['Ship release build']);
+    });
+
+    it('announces a filter option refresh failure in Russian and keeps the loaded options', async () => {
+        mockViewport();
+        await changeAppLanguage('ru');
+        const timestamps = { created_at: '2026-01-01', updated_at: '2026-01-01' };
+        labelServiceMock.getGroups.mockResolvedValue([{
+            id: 1, key: 'work-area', name: 'Area', color: '#000000', is_active: true, sort_order: 0, ...timestamps,
+            labels: [{ id: 1, group_id: 1, slug: 'backend', name: 'Backend', color: '#000000', is_active: true, sort_order: 0, ...timestamps }],
+        }]);
+        const { user, queryClient } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks?status=planned'] });
+        await screen.findByRole('button', { name: 'Write launch notes' });
+        const filters = screen.getByRole('button', { name: 'Фильтры (активных: 1)' });
+
+        labelServiceMock.getGroups.mockRejectedValueOnce(unavailable);
+        await act(async () => { await queryClient.refetchQueries({ queryKey: ['label-groups'], exact: true }); });
+
+        const retry = await screen.findByRole('button', { name: 'Повторить загрузку параметров фильтров' });
+        expect(retry.closest('[role="alert"]')).toHaveTextContent('Не удалось обновить некоторые параметры фильтров. Ранее загруженные параметры по-прежнему доступны.');
+        expect(filters).toHaveAttribute('aria-expanded', 'false');
+        await user.click(filters);
+        expect(within(screen.getByRole('combobox', { name: 'Метка' })).getByRole('option', { name: 'Backend · Area' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Повторить загрузку параметров фильтров' })).toHaveLength(1);
+        expect(filters).toHaveAccessibleName('Фильтры (активных: 1)');
+    });
+
     it('opens the phone filters command, restores focus on Escape and keeps the filters across layout and reload', async () => {
-        setPhoneWidth();
+        mockViewport();
         const first = renderWithProviders(<><TasksPage /><LocationProbe /></>, { initialEntries: ['/tasks?view=12&panel=filters'] });
         const toolbar = within(await screen.findByTestId('page-toolbar'));
         const assignee = await toolbar.findByRole('combobox', { name: 'Assignee' });
@@ -282,7 +435,7 @@ describe('Tasks header and toolbar', () => {
     });
 
     it('keeps the Russian phone controls usable in dark theme with read-only access', async () => {
-        setPhoneWidth();
+        mockViewport();
         await changeAppLanguage('ru');
         const { user } = renderWithProviders(<div className="wc" data-theme="dark"><TasksPage /></div>, {
             initialEntries: ['/tasks'],

@@ -23,7 +23,7 @@ import { PipelineTaskEvidence } from '../components/tasks/PipelineTaskEvidence';
 import { AtRiskTaskReasons } from '../components/tasks/AtRiskTaskReasons';
 import { usePipelineBoard } from '../components/tasks/usePipelineBoard';
 import { BacklogPanel } from '../components/tasks/BacklogPanel';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -105,12 +105,6 @@ const VIEW_PARAM = 'view';
 const SEARCH_PARAM = 'q';
 const PHONE_QUERY = '(max-width: 639px)';
 
-const subscribeToPhoneWidth = (onChange: () => void) => {
-    const query = window.matchMedia?.(PHONE_QUERY);
-    query?.addEventListener('change', onChange);
-    return () => query?.removeEventListener('change', onChange);
-};
-
 const isPhoneWidth = () => window.matchMedia?.(PHONE_QUERY).matches ?? false;
 
 const viewModeFromParam = (value: string | null): ViewMode => (
@@ -167,7 +161,6 @@ const TasksPage = () => {
     // The task opened by the URL, and whether it may still move the scope to its iteration.
     const taskScopeMoveRef = useRef<{ taskId: number; pending: boolean } | null>(null);
     const overviewReturnActionRef = useRef<HTMLAnchorElement>(null);
-    const phoneWidth = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => false);
     const [mobilePanel, setMobilePanel] = useState<MobilePanel | null>(null);
     const searchPanelId = useId();
     const filterPanelId = useId();
@@ -176,6 +169,25 @@ const TasksPage = () => {
     const searchToggleRef = useRef<HTMLButtonElement>(null);
     const filterToggleRef = useRef<HTMLButtonElement>(null);
     const filterPanelRef = useRef<HTMLDivElement>(null);
+    const toolbarResizeFocus = useRef<{ element: Element; search: boolean; filterLabel: string | null } | null>(null);
+    const subscribeToPhoneWidth = useCallback((onChange: () => void) => {
+        const query = window.matchMedia?.(PHONE_QUERY);
+        if (!query) return () => undefined;
+        const handleChange = () => {
+            // Read focus before React swaps the toolbar controls or hides the focused panel.
+            const element = document.activeElement;
+            const search = element === searchToggleRef.current || element === searchInputRef.current;
+            toolbarResizeFocus.current = element && (search || element === filterToggleRef.current || filterPanelRef.current?.contains(element))
+                ? { element, search, filterLabel: element.matches('select, input') ? element.getAttribute('aria-label') : null }
+                : null;
+            if (!query.matches) setMobilePanel(null);
+            onChange();
+        };
+        query.addEventListener('change', handleChange);
+        return () => query.removeEventListener('change', handleChange);
+    }, []);
+    const phoneWidth = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => false);
+    const [filterOptionsFeedbackHost, setFilterOptionsFeedbackHost] = useState<HTMLDivElement | null>(null);
     const [toolbarSelectionHost, setSelectionBarHost] = useState<HTMLElement | null>(null);
     const [fullscreenSelectionHost, setFullscreenSelectionHost] = useState<HTMLElement | null>(null);
     const requestedTaskId = positiveTaskId(searchParams.get(OVERVIEW_TASK_PARAM));
@@ -404,6 +416,29 @@ const TasksPage = () => {
         if (rawPlanningIssue === null || requestedPlanningIssue !== null) return;
         setTaskContextParam(PLANNING_TASK_ISSUE_PARAM, null);
     }, [rawPlanningIssue, requestedPlanningIssue, setTaskContextParam]);
+
+    useLayoutEffect(() => {
+        const previous = toolbarResizeFocus.current;
+        toolbarResizeFocus.current = null;
+        if (!previous) return;
+        const active = document.activeElement;
+        if (active && active !== document.body && (active !== previous.element || !active.closest('[hidden]'))) return;
+
+        if (phoneWidth) {
+            filterToggleRef.current?.focus();
+            return;
+        }
+        if (previous.search) {
+            searchInputRef.current?.focus();
+            return;
+        }
+        const panel = filterPanelRef.current;
+        if (!panel) return;
+        const fields = Array.from(panel.querySelectorAll<HTMLElement>('select, input'));
+        const equivalent = fields.find(field => field.getAttribute('aria-label') === previous.filterLabel);
+        const more = previous.filterLabel ? panel.querySelector<HTMLElement>('.wc-filter-more > button') : null;
+        (equivalent ?? more ?? fields[0])?.focus();
+    }, [phoneWidth]);
 
     useEffect(() => {
         if (phoneWidth && mobilePanel === 'search') searchInputRef.current?.focus();
@@ -763,6 +798,7 @@ const TasksPage = () => {
                                         iterationId={selectedIterationId}
                                         filters={filters}
                                         onFiltersChange={changeFilters}
+                                        optionFeedbackHost={filterOptionsFeedbackHost}
                                         showAll={phoneWidth}
                                         agentFilter={viewMode === 'pipeline' ? { value: agentFilter, options: pipelineQuery.agents, onChange: value => setTaskContextParam('agent', value || null) } : undefined}
                                         hideProject={viewMode === 'pipeline'}
@@ -784,6 +820,7 @@ const TasksPage = () => {
                             />
                         ) : undefined}
                     />
+                    <div className="contents" ref={setFilterOptionsFeedbackHost} />
                     {viewMode === 'pipeline' && reader.workViews && !adminView.on && !hasAgentKey && <AdminLockedSurface surface="evidence" compact className="px-4 py-2" />}
                     {requestedSavedViewId && savedViewsLoading && (
                         <p role="status" className="tasks-view-notice">{t('tasks.loadingSavedView')}</p>
