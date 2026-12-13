@@ -191,7 +191,7 @@ class SupplierCapacityService:
         if run.task_id is not None:
             from app.services.retained_work import recovery_hours
             carried = (await recovery_hours(self.db, [run.task_id])).get(run.task_id) if run.assignment_id else None
-            if carried and carried[0] == run.assignment_id and carried[1] is not None:
+            if carried and carried[0] == run.assignment_id:
                 effort = carried[1]
             else:
                 effort = await self.db.scalar(select(Task.effort_hours).where(Task.id == run.task_id))

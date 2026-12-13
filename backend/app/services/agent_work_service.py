@@ -3120,6 +3120,10 @@ class AgentWorkService:
         await self.db.flush()
         from app.services.supplier_run_service import SupplierRunService
         await SupplierRunService(self.db).on_run_started(run)
+        # Project the flushed claim into the preloaded graph without mutating actor membership.
+        from sqlalchemy.orm.attributes import set_committed_value
+        set_committed_value(task, "claimed_agent", actor)
+        task.__dict__["_agent_working"] = True
         response = AgentWorkBeginResponse(
             assignment=self._execution_assignment_view(
                 assignment, run,
@@ -3480,6 +3484,7 @@ class AgentWorkService:
         task.claimed_by = None
         task.claim_expires_at = None
         task.claim_id = None
+        task.__dict__["_agent_working"] = False
         assignment.task_version = task.version
         actor.queue_revision += 1
         evidence = data.evidence
@@ -4850,6 +4855,7 @@ class AgentWorkService:
             "cancelled_assignment_ids": cancelled_assignment_ids,
             "cancelled_run_ids": [run.id for run in stale_runs],
         }
+        task.__dict__["_agent_working"] = True
         response = AgentRecoveryRequeueResponse(
             task=self.task_service.task_to_response(task),
             assignment=self.assignment_response(recovery_assignment),
@@ -5061,6 +5067,7 @@ class AgentWorkService:
         task.claim_expires_at = None
         task.claim_id = None
         await self.db.flush()
+        task.__dict__["_agent_working"] = False
         task.__dict__["_retained_work"] = carried
         response = AgentRecoveryReleaseResponse(
             task=self.task_service.task_to_response(task),

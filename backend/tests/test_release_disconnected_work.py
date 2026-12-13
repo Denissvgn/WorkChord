@@ -680,6 +680,8 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
 
         active = await context()
         assert active["started"] and not active["start_ready"] and not active["blocker_codes"]
+        assert claim["task"]["claimed_by"] == active["task"]["claimed_by"]
+        assert claim["task"]["claimed_by"]["id"] == worker.id and claim["task"]["agent_working"]
         data = dict(assignment_id=assigned["id"], run_id=claim["run"]["id"], claim_id=claim["claim_id"],
                     claim_generation=claim["claim_generation"], expected_task_version=claim["task"]["version"])
         renewed = await call(*renew, key, payload=data, receipt="ordinary-renewal")
@@ -747,6 +749,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
                                pm_key, task_id=base.task.id, receipt="recover-reviewed",
                                payload={**tuple_of(pending), "actor_id": worker.id, "reason": "Deliver existing output"})
         assert recovered["task"]["retained_work"] is None
+        assert recovered["task"]["agent_working"] and not recovered["task"]["claimed_by"]
         # A queued handoff can be released without its new owner ever starting.
         released_again = await call("agent_release_recovery", f"/api/agent/recovery/{base.task.id}/release",
             pm_key, task_id=base.task.id, receipt="release-unstarted", payload={
@@ -756,6 +759,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
                 "reason": "Wait for a new worker window",
             })
         assert released_again["task"]["retained_work"] == pending["task"]["retained_work"]
+        assert released_again["task"]["agent_working"] is False
         again, = (await call(*recovery, pm_key))["items"]
         assert again["task"]["retained_work"] == pending["task"]["retained_work"]
         recovered = await call("agent_requeue_recovery", f"/api/agent/recovery/{base.task.id}/requeue",
@@ -772,6 +776,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         }, receipt="begin-recovered")
         assert fresh["run"]["id"] != claim["run"]["id"] and fresh["claim_generation"] > claim["claim_generation"]
         assert (await context())["started"]
+        assert fresh["task"]["claimed_by"]["id"] == worker.id and fresh["task"]["agent_working"]
         async with db_session_factory() as audit:
             from decimal import Decimal
             from types import SimpleNamespace
@@ -807,7 +812,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", key,
                                payload=submission, receipt="submit-recovery")
         assert submitted["task"]["status"] == "resolved" and not submitted["task"]["claimed_by"]
-        assert submitted["task"]["retained_work"] is None
+        assert submitted["task"]["retained_work"] is None and submitted["task"]["agent_working"] is False
         verifier = team.manifest.verifiers[0]
         verification = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload={
             "actor_id": team.actors[verifier.actor_key].id, "task_id": base.task.id, "purpose": "verification",

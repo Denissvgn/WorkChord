@@ -139,7 +139,8 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         <UndispatchableAgentRows rows={undispatchable} />
         <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
         {quotaReview && <QuotaReviewPanel key={`${quotaReview.digest}-${quotaReview.allowed_task_id}`}
-            review={quotaReview} tasks={reviewTasks} iterationId={iteration.id}
+            review={quotaReview} tasks={reviewTasks.filter(task => task.assignee && quotaRows.has(task.assignee.id))}
+            iterationId={iteration.id}
             canDecide={mayEditTargets && Boolean(identity?.admin) && !identity?.agent_admin_session} />}
         {importingVacations && <VacationCsvImport iterationId={iteration.id} onSuccess={() => { setImportingVacations(false); void refreshCapacity(client); }} />}
         <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table" readOnlyReason={readOnly.reason}
