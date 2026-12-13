@@ -144,6 +144,8 @@ const TasksPage = () => {
     const isBacklogView = isBacklog || legacyBacklogRequested;
     const [isCreating, setIsCreating] = useState(false);
     const newTaskButtonRef = useRef<HTMLButtonElement>(null);
+    const savedViewTriggerRef = useRef<HTMLButtonElement>(null);
+    const saveViewActionRef = useRef<HTMLButtonElement>(null);
     const [createTitle, setCreateTitle] = useState('');
     const [isImporting, setIsImporting] = useState(false);
     const [isTextEditorOpen, setIsTextEditorOpen] = useState(false);
@@ -180,6 +182,7 @@ const TasksPage = () => {
             toolbarResizeFocus.current = element && (search || element === filterToggleRef.current || filterPanelRef.current?.contains(element))
                 ? { element, search, filterLabel: element.matches('select, input') ? element.getAttribute('aria-label') : null }
                 : null;
+            if (query.matches && element && element === saveViewActionRef.current) savedViewTriggerRef.current?.focus();
             if (!query.matches) setMobilePanel(null);
             onChange();
         };
@@ -577,22 +580,20 @@ const TasksPage = () => {
     const createRefusedNote = createRefused && <p role="status" className="tasks-view-state">{readOnly.reason}</p>;
     const header = (title: ReactNode, ready: boolean) => {
         const { modified, canMutateSelected, selectedView, statusMessage, statusIsError } = savedViewManager;
-        const secondaryAction = ready && modified
-            ? (canMutateSelected
-                ? (
-                    <DisabledControl reason={readOnly.reason}>
-                        {props => <Button {...props} variant="secondary" onClick={() => void savedViewManager.saveChanges()} isLoading={savedViewManager.isSaving}>
-                            {t('teamwork.saveChanges')}
-                        </Button>}
-                    </DisabledControl>
-                )
-                : (
-                    <DisabledControl reason={readOnly.reason}>
-                        {props => <Button {...props} variant="secondary" onClick={savedViewManager.openSaveAs}>
-                            {t('teamwork.saveAs')}
-                        </Button>}
-                    </DisabledControl>
-                ))
+        const secondaryAction = ready && modified && !phoneWidth
+            ? (
+                <DisabledControl reason={readOnly.reason}>
+                    {props => <Button
+                        {...props}
+                        ref={saveViewActionRef}
+                        variant="secondary"
+                        onClick={canMutateSelected ? () => void savedViewManager.saveChanges() : savedViewManager.openSaveAs}
+                        isLoading={canMutateSelected && savedViewManager.isSaving}
+                    >
+                        {t(canMutateSelected ? 'teamwork.saveChanges' : 'teamwork.saveAs')}
+                    </Button>}
+                </DisabledControl>
+            )
             : undefined;
         // A failed save is shown on its own line, so the Modified view notice never hides it.
         const modifiedNotice = ready && modified && (
@@ -732,7 +733,7 @@ const TasksPage = () => {
                     returnActionRef={overviewReturnActionRef}
                 />
                 <div className="tasks-workbench-header-wrap shrink-0">
-                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} readOnlyReason={readOnly.reason} />, true)}
+                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} readOnlyReason={readOnly.reason} triggerRef={savedViewTriggerRef} />, true)}
                 </div>
 
                 <div className="tasks-toolbar-wrap shrink-0">

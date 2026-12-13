@@ -1,6 +1,6 @@
 import i18n from '../../i18n/i18n';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react';
 import { Check, ChevronDown, Copy, RotateCcw, Save, Trash2 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../common/Button';
@@ -24,14 +24,14 @@ type PickerItem =
  * The page title of Tasks: the name of the view shown, opening a menu with every saved view and
  * the actions on the current one. Put it in PageHeader's `title`.
  */
-export const SavedViewPicker = ({ manager, label, readOnlyReason }: {
+export const SavedViewPicker = ({ manager, label, readOnlyReason, triggerRef }: {
     manager: SavedViewManager;
     label: string;
     /** Why this session may save, copy or delete no view (a read-only session); choosing a view stays open. */
     readOnlyReason?: string | null;
+    triggerRef: RefObject<HTMLButtonElement | null>;
 }) => {
     const [open, setOpen] = useState(false);
-    const triggerRef = useRef<HTMLButtonElement>(null);
     const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const menuId = useId();
     const reasonId = useId();
@@ -53,7 +53,7 @@ export const SavedViewPicker = ({ manager, label, readOnlyReason }: {
         window.addEventListener('keydown', handleKeyDown);
         (itemRefs.current.find(item => item?.getAttribute('aria-checked') === 'true') ?? itemRefs.current.find(Boolean))?.focus();
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [open]);
+    }, [open, triggerRef]);
 
     const items: PickerItem[] = [
         { kind: 'view', key: 'all', label: t('tasks.allTasks'), checked: !selectedView, onSelect: () => manager.chooseView(null) },

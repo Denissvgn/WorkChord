@@ -296,6 +296,38 @@ describe('Tasks header and toolbar', () => {
         expect(toolbar.getByRole('button', { name: 'More filters' })).toHaveFocus();
     });
 
+    it.each([320, 390])('dismisses desktop More filters across a resize through %ipx', async width => {
+        const resize = mockViewport(1280);
+        const { user, container } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
+        await screen.findByRole('button', { name: 'Write launch notes' });
+        await user.click(screen.getByRole('button', { name: 'More filters' }));
+        const dialog = screen.getByRole('dialog', { name: 'More filters' });
+        const priority = within(dialog).getByRole('combobox', { name: 'Priority' });
+        await user.selectOptions(priority, '3');
+        await waitFor(() => expect(taskTitles()).toEqual(['Ship release build']));
+        priority.focus();
+
+        resize(width);
+
+        const filters = screen.getByRole('button', { name: 'Filters (1 active)' });
+        expect(filters).toHaveFocus();
+        expect(filters).toHaveAttribute('aria-expanded', 'false');
+        expect(dialog).not.toBeInTheDocument();
+        const taskButton = screen.getByRole('button', { name: 'Ship release build' });
+        taskButton.focus();
+
+        resize(1280);
+
+        expect(taskButton).toHaveFocus();
+        expect(taskTitles()).toEqual(['Ship release build']);
+        expect(screen.queryByRole('dialog', { name: 'More filters' })).not.toBeInTheDocument();
+        expect(container.querySelector('.wc-filter-more-backdrop')).toBeNull();
+        const moreFilters = screen.getByRole('button', { name: 'More filters' });
+        expect(moreFilters).toHaveAttribute('aria-expanded', 'false');
+        await user.click(moreFilters);
+        expect(within(screen.getByRole('dialog', { name: 'More filters' })).getByRole('combobox', { name: 'Priority' })).toHaveValue('3');
+    });
+
     it('keeps focus on surviving toolbar controls when the viewport changes', async () => {
         const resize = mockViewport();
         const { user } = renderWithProviders(<TasksPage />, { initialEntries: ['/tasks'] });
@@ -484,6 +516,39 @@ describe('Tasks header and toolbar', () => {
         expect(savedViewServiceMock.update).toHaveBeenCalledWith(12, expect.objectContaining({
             filters_json: expect.objectContaining({ assigneeId: 7, status: null }),
         }));
+    });
+
+    it.each([
+        { width: 320, view: 'All tasks', action: 'Save as…', path: '/tasks?status=planned' },
+        { width: 390, view: 'Ana planned', action: 'Save changes', path: '/tasks?view=12' },
+    ])('moves focus from $action to the saved-view picker at $width px', async ({ width, view, action, path }) => {
+        const resize = mockViewport(1280);
+        const { user } = renderWithProviders(<TasksPage />, { initialEntries: [path] });
+        if (action === 'Save changes') {
+            await user.click(await screen.findByRole('button', { name: 'Remove filter Status: Planned' }));
+        }
+        const save = await screen.findByRole('button', { name: action });
+        const picker = screen.getByRole('button', { name: view });
+        save.focus();
+        expect(save).toHaveFocus();
+
+        resize(width);
+
+        expect(save).not.toBeInTheDocument();
+        expect(picker).toHaveFocus();
+        await user.tab();
+        const newTask = screen.getByRole('button', { name: 'New task' });
+        expect(newTask).toHaveFocus();
+
+        resize(1280);
+        expect(screen.getByRole('button', { name: action })).toBeVisible();
+        resize(width);
+        expect(newTask).toHaveFocus();
+
+        picker.focus();
+        await user.keyboard('{Enter}');
+        const menu = screen.getByRole('menu', { name: 'Saved views' });
+        expect(within(menu).getByRole('menuitem', { name: action })).not.toHaveAttribute('aria-disabled');
     });
 
     it('keeps a saved view emptied of every condition after a reload and in a shared link', async () => {

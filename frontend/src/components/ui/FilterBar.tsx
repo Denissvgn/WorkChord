@@ -84,6 +84,9 @@ export const FilterBar = ({ filters, onChange, onClear, quickLimit = QUICK_FILTE
     const moreButtonRef = useRef<HTMLButtonElement>(null);
     const panelId = useId();
 
+    // Switching to inline filters dismisses the popover before the quick layout can return.
+    if (showAll && moreOpen) setMoreOpen(false);
+
     const controls = filters.filter(filter => !filter.chipOnly);
     const quickCount = showAll ? controls.length : Math.min(Math.max(quickLimit, 0), QUICK_FILTER_LIMIT);
     const quickFilters = controls.slice(0, quickCount);

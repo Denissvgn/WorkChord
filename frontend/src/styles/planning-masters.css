@@ -1444,7 +1444,7 @@
   }
   .wc .tasks-workbench-header-wrap .wc-page-primary { width: auto; margin-inline-start: 0; }
   .wc .tasks-workbench-header-wrap .wc-page-primary > * { width: auto; }
-  .wc .tasks-workbench-header-wrap :is(.wc-page-sub, .wc-page-secondary, .tasks-primary-action > svg) { display: none; }
+  .wc .tasks-workbench-header-wrap :is(.wc-page-sub, .tasks-primary-action > svg) { display: none; }
   .wc .tasks-workbench-header-wrap .tasks-primary-action { min-height: 44px; min-width: 44px; padding-inline: 8px; }
   .wc .tasks-workbench-header-wrap .wc-page-overflow .btn { min-height: 44px; min-width: 44px; }
   .wc .tasks-workbench-header-wrap .tasks-view-picker { max-width: 100%; }
