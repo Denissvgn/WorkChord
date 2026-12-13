@@ -18,6 +18,7 @@ from typing import Any
 
 # Who may use the next step. A person without the authority is told whom to ask.
 AUTHORITY_OWNER_OPERATOR = "workspace_owner_or_operator"
+AUTHORITY_PROJECT_GRANT = "workspace_owner_operator_or_project_manager"
 # Grants or ends a workspace admin role: a signed-in owner or the admin key.
 AUTHORITY_WORKSPACE_OWNER = "workspace_owner"
 AUTHORITY_PROVENANCE_RECORDER = "owner_operator_project_manager_or_pm_agent"
@@ -337,7 +338,7 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
     # An agent on a managed workspace whose principal holds no project role (app.project_access). The notice names the
     # principal; the server never grants a role by itself.
     "no_project_membership": _step(
-        "ask_for_project_role", AUTHORITY_OWNER_OPERATOR,
+        "ask_for_project_role", AUTHORITY_PROJECT_GRANT,
         "Ask a workspace owner or operator, or the manager of the project this agent works in, to give the agent's principal"
         " a project role with a written reason; the server never grants one by itself. Then repeat the request.",
         {"rest": _PROJECT_ROLE_ROUTE}),
@@ -396,8 +397,8 @@ VARIANTS: dict[str, dict[str, Any]] = {
         {"rest": _WORKSPACE_ROLE_ROUTE}),
     # Work reads, such as the agent assignments, admit a project role as well as a workspace role.
     "ask_for_project_or_workspace_role": _step(
-        "ask_for_project_or_workspace_role", AUTHORITY_WORKSPACE_OWNER,
-        "Ask a workspace owner or the manager of the project whose work you need for a role in that project. You can also"
+        "ask_for_project_or_workspace_role", AUTHORITY_PROJECT_GRANT,
+        "Ask a workspace owner or operator, or the manager of the project whose work you need for a role in that project. You can also"
         " ask a workspace owner for a workspace role. The principal_id in the refusal identifies you. Then repeat the request.",
         {"rest": _PROJECT_ROLE_ROUTE, "workspace_rest": _WORKSPACE_ROLE_ROUTE}),
     "ask_for_workspace_admin": _step(

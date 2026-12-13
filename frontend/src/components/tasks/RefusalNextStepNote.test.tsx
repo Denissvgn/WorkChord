@@ -23,8 +23,8 @@ const SENTENCES: Record<string, { en: RegExp; ru: RegExp }> = {
         ru: /Попросите владельца рабочего пространства выдать вам роль в рабочем пространстве .* одной роли в проекте недостаточно/,
     },
     ask_for_project_or_workspace_role: {
-        en: /Ask a workspace owner or the manager of the project .* for a role in that project\. You can also ask a workspace owner for a workspace role/,
-        ru: /Попросите владельца рабочего пространства или менеджера нужного проекта выдать вам роль в этом проекте\. Вы также можете попросить владельца рабочего пространства выдать вам роль в рабочем пространстве/,
+        en: /Ask a workspace owner or operator, or the manager of the project .* for a role in that project\. You can also ask a workspace owner for a workspace role/,
+        ru: /Попросите владельца или оператора рабочего пространства либо менеджера нужного проекта выдать вам роль в этом проекте\. Вы также можете попросить владельца рабочего пространства выдать вам роль в рабочем пространстве/,
     },
 };
 

@@ -199,6 +199,37 @@ def test_the_walk_reads_every_form_a_refusal_is_written_in():
     assert not unrelated, "code outside the review and verification code is not collected"
 
 
+def _check_catalogue_keys(source: str):
+    """Catch repeated keys before dict construction discards an earlier definition."""
+    for node in ast.parse(source).body:
+        if not isinstance(node, (ast.AnnAssign, ast.Assign)) or not isinstance(node.value, ast.Dict):
+            continue
+        target = node.target if isinstance(node, ast.AnnAssign) else node.targets[0]
+        if not isinstance(target, ast.Name) or target.id not in {"NEXT_STEPS", "VARIANTS"}:
+            continue
+        seen = {}
+        for key, value in zip(node.value.keys, node.value.values, strict=True):
+            assert isinstance(key, ast.Constant) and isinstance(key.value, str), "Use literal refusal keys"
+            kind = ast.unparse(value.args[0]) if isinstance(value, ast.Call) and value.args else ast.unparse(value)
+            location = f"{target.id}[{key.value!r}] at line {key.lineno} (kind {kind})"
+            if key.value in seen:
+                raise ValueError(f"Duplicate refusal definitions at {seen[key.value]} and {location}")
+            seen[key.value] = location
+
+
+def test_catalogue_definitions_cannot_be_shadowed():
+    _check_catalogue_keys(CATALOGUE.read_text(encoding="utf-8"))
+    example = """VARIANTS = {
+    'role': _step('ask_for_project_role', 'owner', 'Ask an owner.'),
+    'role': _step('ask_for_project_role', 'manager', 'Ask a manager.'),
+}"""
+    with pytest.raises(ValueError) as error:
+        _check_catalogue_keys(example)
+    assert "ask_for_project_role" in str(error.value)
+    for line in (2, 3):
+        assert f"VARIANTS['role'] at line {line}" in str(error.value)
+
+
 def route_templates():
     return {f"{method.upper()} {path}" for path, item in app.openapi()["paths"].items() for method in item}
 
@@ -247,7 +278,7 @@ WORKSPACE_ROLE_ROUTE = "PUT /api/auth/workspace-members/{principal_id}"
 def test_agent_without_project_membership_gets_the_project_role_remedy():
     notice = project_access_notice(Authority(17, "agent"))
     step = notice["next_step"]
-    assert (step["kind"], step["authority"]) == ("ask_for_project_role", "workspace_owner_or_operator")
+    assert (step["kind"], step["authority"]) == ("ask_for_project_role", "workspace_owner_operator_or_project_manager")
     assert "the agent's principal a project role with a written reason" in step["message"]
     assert step["commands"] == {"rest": PROJECT_ROLE_ROUTE}
     mcp_error = json.loads(_structured_tool_error(AuthorityError(), access_notice=notice))
@@ -269,7 +300,8 @@ async def test_person_without_read_access_gets_the_remedy_for_that_read(reader, 
     detail = refused.value.detail()
     assert detail["code"] == "workspace_role_required"
     step = detail["next_step"]
-    assert (step["kind"], step["authority"]) == (kind, "workspace_owner")
+    authority = "workspace_owner" if reader is get_topology_reader else "workspace_owner_operator_or_project_manager"
+    assert (step["kind"], step["authority"]) == (kind, authority)
     assert instruction in step["message"]
     assert step["commands"] == commands
 
