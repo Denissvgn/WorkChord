@@ -196,6 +196,43 @@ async def test_a_pm_agent_in_another_project_cannot_reopen(managed_store, stale_
     await assert_tree_still_closed(factory, versions, review_id)
 
 
+async def test_reopen_rolls_back_when_an_active_sibling_already_drives_the_parent(managed_store, stale_reopen_tree):
+    factory, scenario, _, principal_ids = managed_store
+    await add_agent(factory, scopes=["planning:read", "planning:write"], role="manager", project_id=scenario.projects[0])
+    versions, review_id = stale_reopen_tree
+    leaf_id, parent_id, _ = versions
+    async with factory() as db:
+        leaf = await db.get(Task, leaf_id)
+        sibling = Task(title="Active sibling", project_id=leaf.project_id, iteration_id=leaf.iteration_id,
+                       parent_id=parent_id, priority=leaf.priority, status="active")
+        db.add(sibling)
+        await db.commit()
+        sibling_id, sibling_version = sibling.id, sibling.version
+        accepted_at = leaf.accepted_at
+        parent = await db.get(Task, parent_id)
+        assert parent.status == "closed"
+        assert TaskStatusService.derive_parent_status([leaf.status, sibling.status]) == "active"
+
+    correlation = "reopen-with-active-sibling"
+    async with client(**{"X-Agent-API-Key": KEY, "X-Correlation-ID": correlation}) as pm:
+        refused = await pm.post(f"/api/tasks/{leaf_id}/commands", json=reopen_body(versions[leaf_id]))
+        assert refused.status_code == 403, refused.text
+        assert refused.json()["detail"]["code"] == "permission_denied"
+
+    await assert_tree_still_closed(factory, versions, review_id)
+    async with factory() as db:
+        leaf = await db.get(Task, leaf_id)
+        assert (leaf.accepted_at, leaf.accepted_by_principal_id) == (accepted_at, principal_ids[0])
+        review = await db.get(TaskReviewRecord, review_id)
+        assert (review.task_id, review.principal_id, review.verdict, review.task_version) == (
+            leaf_id, principal_ids[0], "accept", versions[leaf_id] - 1,
+        )
+        sibling = await db.get(Task, sibling_id)
+        assert (sibling.parent_id, sibling.status, sibling.version) == (parent_id, "active", sibling_version)
+        assert await db.scalar(select(CommandAudit.id).where(CommandAudit.correlation_id == correlation)) is None
+        assert await db.scalar(select(TaskEvent.id).where(TaskEvent.correlation_id == correlation)) is None
+
+
 @pytest.mark.parametrize("supplied_child", [None, "unrelated_child", "reopened_leaf"])
 async def test_an_unrelated_rollup_is_refused_and_rolls_back_the_reopen(managed_store, stale_reopen_tree, monkeypatch, supplied_child):
     factory, scenario, _, _ = managed_store
