@@ -6,7 +6,7 @@ from sqlalchemy import or_, select
 
 from app.utils.not_found import NotFoundError
 from app.authority import AuthorityError, internal_authority, require_project
-from app.commands import atomic_command, lock_iterations
+from app.commands import atomic_command, current_command, lock_iterations
 from app.config import get_settings
 from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
 from app.models.iteration import Iteration
@@ -406,10 +406,6 @@ class TaskDomainService:
                     await self.tasks.record_task_event(task.id, "task_reopen", payload)
                     await self.db.flush()
                     return await self.tasks.get_by_id(task.id)
-                command_state = self.db.info.get("command")
-                if command_state is not None:
-                    # The projection above allowed reopen, which needs manage on the task's project.
-                    command_state.reopened_tasks.add(task.id)
                 task.status = "active" if old_status in {"active", "resolved", "closed"} else "planned"
                 task.execution_mode = "manual" if getattr(self.db.info.get("authority"), "kind", "local") in {"human", "local"} else "scheduled"
                 clear_acceptance(task)
@@ -417,9 +413,16 @@ class TaskDomainService:
                 task.resolved_at = task.actual_end_date = None
                 from app.models.task_status_log import TaskStatusLog
                 if task.status != old_status:
+                    command_state = current_command(self.db)
+                    if command_state is not None:
+                        # The projection above allowed reopen, which needs manage on the task's project.
+                        command_state.reopened_tasks[task.id] = old_status
                     self.db.add(TaskStatusLog(task_id=task.id, from_status=old_status, to_status=task.status, reason=data.reason, triggered_by="user"))
                 if task.parent_id:
-                    await self.tasks.status_service.reconcile_parent_chain(task.parent_id, commit=False)
+                    await self.tasks.status_service.reconcile_parent_chain(
+                        task.parent_id, visited={task.id}, commit=False,
+                        reopened_task_id=task.id if task.status != old_status else None,
+                    )
         payload = {"reason": data.reason, "version": task.version}
         if data.action == "hold_for_merge":
             payload.update(hold_payload)

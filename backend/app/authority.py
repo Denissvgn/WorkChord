@@ -674,7 +674,8 @@ def authorize_domain_writes(session, _flush_context, _instances):
                     if not authority.operator or not authority.review_override or not authority.reason:
                         raise AuthorityError("independent_review_required", "Use another reviewer or an explicit accountable operator override.")
             command = session.info.get("command")
-            if (history.has_changes() and not rollup and command is not None and obj.id in command.reopened_tasks
+            if (history.has_changes() and not rollup and command is not None
+                    and command.reopened_tasks.get(obj.id) in history.deleted
                     and obj.status in {"active", "planned"}):
                 # Reopening returns closed or canceled work to work: the reopen command checked manage for exactly
                 # this task, so its status change needs manage, not execute. No other command or task is covered.
@@ -684,8 +685,14 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 # Postponing and reactivating are planning decisions, authorized as manage
                 # whether the work returns to planned or to resolved.
                 action = "manage"
-            if rollup and not authority.allows(project_id, action):
-                action = "execute" if authority.allows(project_id, "execute") else "review"
+            if rollup:
+                previous_status = history.deleted[0] if history.deleted else None
+                transition = (project_id, obj.id, previous_status, obj.status)
+                if command is not None and transition in command.reopen_rollups:
+                    command.reopen_rollups.remove(transition)
+                    action = "manage"
+                elif not authority.allows(project_id, action):
+                    action = "execute" if authority.allows(project_id, "execute") else "review"
         if not owned_personal and not authority.allows(project_id, action):
             raise AuthorityError()
         global_tables = {"system_settings", "principals", "identity_subjects", "workspace_memberships", "workspace_authority_state",
