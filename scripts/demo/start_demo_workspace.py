@@ -17,6 +17,7 @@ demo stops on its own, the data is kept and its path is printed.
 """
 
 import argparse
+from contextlib import ExitStack
 from datetime import datetime
 import errno
 import http.client
@@ -176,19 +177,34 @@ def run(command: list[str], environment: dict, cwd: Path, **extra: object) -> No
     subprocess.run(command, cwd=cwd, env=environment, check=True, **extra)
 
 
-def check_port_available(service: str, port: int) -> None:
-    """Check both loopback families without connecting to an existing listener."""
-    for family, host in ((socket.AF_INET, DEMO_HOST), (socket.AF_INET6, "::1")):
-        try:
-            with socket.socket(family, socket.SOCK_STREAM) as probe:
+def reserve_ports(ports: dict[str, int], reservations: ExitStack) -> dict[str, socket.socket]:
+    """Hold both loopback families and give the children the IPv4 sockets to listen on."""
+    listeners = {}
+    for service, port in ports.items():
+        for family, host in ((socket.AF_INET, DEMO_HOST), (socket.AF_INET6, "::1")):
+            try:
+                listener = reservations.enter_context(socket.socket(family, socket.SOCK_STREAM))
                 # A reusable bind can coexist with a wildcard listener on some systems.
-                probe.bind((host, port))
-        except OSError as error:
-            if family == socket.AF_INET6 and error.errno in (
-                errno.EAFNOSUPPORT, errno.EPROTONOSUPPORT, errno.EADDRNOTAVAIL, errno.ENETUNREACH,
-            ):
-                continue  # IPv6 loopback is unavailable on this host.
-            raise SystemExit(f"The {service} port {port} is unavailable on {host}: {error.strerror}.") from None
+                listener.bind((host, port))
+            except OSError as error:
+                if family == socket.AF_INET6 and error.errno in (
+                    errno.EAFNOSUPPORT, errno.EPROTONOSUPPORT, errno.EADDRNOTAVAIL, errno.ENETUNREACH,
+                ):
+                    continue  # IPv6 loopback is unavailable on this host.
+                raise SystemExit(f"The {service} port {port} is unavailable on {host}: {error.strerror}.") from None
+            if family == socket.AF_INET:
+                listeners[service] = listener
+    return listeners
+
+
+def serve_backend(fd: int, launch_id: str) -> None:
+    """Run Uvicorn on the socket reserved by the launcher."""
+    import uvicorn
+
+    with socket.socket(fileno=fd) as listener:
+        listener.set_inheritable(False)
+        config = uvicorn.Config("app.main:app", workers=1, log_level="warning", headers=[(LAUNCH_HEADER, launch_id)])
+        uvicorn.Server(config).run(sockets=[listener])
 
 
 # How long a dead child waits for a stop request that may still be on its way: Ctrl-C reaches the whole process
@@ -225,16 +241,17 @@ def require_running(service: str, port: int, process: subprocess.Popen) -> None:
         raise SystemExit(f"The {service} stopped during startup on port {port}; see its output above.")
 
 
-def probe_ready(service: str, port: int, path: str, launch_id: str) -> bool:
-    """Make one direct request and reject a response that identifies another listener."""
-    connection = http.client.HTTPConnection(DEMO_HOST, port, timeout=2)
+def probe_ready(service: str, listener: socket.socket, path: str, launch_id: str) -> bool:
+    """Probe the held socket's address and validate the child's HTTP response."""
+    host, port = listener.getsockname()
+    connection = http.client.HTTPConnection(host, port, timeout=2)
     try:
         connection.request("GET", path)
         with connection.getresponse() as response:
             ready = response.status == 200
             response_id = response.getheader(LAUNCH_HEADER)
             if response_id != launch_id and (ready or response_id is not None):
-                raise SystemExit(f"Another server answered the {service} readiness probe on port {port}.")
+                raise SystemExit(f"The {service} readiness response on port {port} did not identify this demo.")
             return ready
     except (OSError, http.client.HTTPException):
         return False
@@ -242,14 +259,15 @@ def probe_ready(service: str, port: int, path: str, launch_id: str) -> bool:
         connection.close()
 
 
-def wait_ready(service: str, port: int, path: str, process: subprocess.Popen, launch_id: str,
+def wait_ready(service: str, listener: socket.socket, path: str, process: subprocess.Popen, launch_id: str,
                stop: StopRequest, seconds: float = 60) -> None:
     """Wait for a successful response carrying the ID configured only on this child."""
+    port = listener.getsockname()[1]
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         stop.check_startup()
         require_running(service, port, process)
-        if probe_ready(service, port, path, launch_id):
+        if probe_ready(service, listener, path, launch_id):
             stop.check_startup()
             require_running(service, port, process)
             return
@@ -268,7 +286,6 @@ def monitor(children: list[subprocess.Popen], stop: StopRequest) -> int:
 
 
 def main() -> int:
-    reexec_in_backend_environment(sys.argv[1:])
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--backend-port", type=int, default=8001)
     parser.add_argument("--frontend-port", type=int, default=5173)
@@ -284,8 +301,16 @@ def main() -> int:
     for service, port in ports.items():
         if not 1 <= port <= 65535:
             parser.error(f"--{service}-port must be between 1 and 65535")
-        check_port_available(service, port)
+    if os.name != "posix":
+        parser.error("The demo launcher requires POSIX socket inheritance.")
+    reexec_in_backend_environment(sys.argv[1:])
 
+    with ExitStack() as reservations:
+        return launch_demo(args, ports, reservations)
+
+
+def launch_demo(args: argparse.Namespace, ports: dict[str, int], reservations: ExitStack) -> int:
+    listeners = reserve_ports(ports, reservations)
     frontend = ROOT / "frontend"
     if not args.no_frontend and not (frontend / "node_modules").is_dir():
         raise SystemExit("Run `npm ci --prefix frontend` first, or pass --no-frontend.")
@@ -310,10 +335,12 @@ def main() -> int:
     children: dict[str, subprocess.Popen] = {}
 
     def require_ready_listeners() -> None:
-        for service, port in ports.items():
+        # Check the backend after the frontend, whose page may take time to render.
+        for service in reversed(ports):
+            port = ports[service]
             stop.check_startup()
             require_running(service, port, children[service])
-            if not probe_ready(service, port, readiness_paths[service], launch_ids[service]):
+            if not probe_ready(service, listeners[service], readiness_paths[service], launch_ids[service]):
                 raise SystemExit(f"The {service} is no longer ready on port {port}.")
         stop.check_startup()
         for service, child in children.items():
@@ -340,28 +367,28 @@ def main() -> int:
         stop.check_startup()
         run([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, cwd, stdout=subprocess.DEVNULL)
         stop.check_startup()
+        backend_fd = listeners["backend"].fileno()
         children["backend"] = subprocess.Popen(
-            [sys.executable, "-m", "uvicorn", "app.main:app", "--host", DEMO_HOST, "--port", str(args.backend_port),
-             "--workers", "1", "--log-level", "warning", "--header", f"{LAUNCH_HEADER}:{launch_ids['backend']}"],
-            cwd=cwd, env=environment,
+            [sys.executable, str(Path(__file__).resolve()), "--serve-backend", str(backend_fd), launch_ids["backend"]],
+            cwd=cwd, env=environment, pass_fds=(backend_fd,),
         )
-        wait_ready("backend", args.backend_port, readiness_paths["backend"], children["backend"],
+        wait_ready("backend", listeners["backend"], readiness_paths["backend"], children["backend"],
                    launch_ids["backend"], stop)
         address = f"http://{DEMO_HOST}:{args.backend_port}"
         if not args.no_frontend:
             stop.check_startup()
+            frontend_fd = listeners["frontend"].fileno()
             children["frontend"] = subprocess.Popen(
                 ["node", str(frontend / "scripts/start-demo-server.mjs"), DEMO_HOST, str(args.frontend_port),
-                 LAUNCH_HEADER, launch_ids["frontend"], str(data_dir / "vite-cache")],
-                cwd=frontend, env=environment,
+                 LAUNCH_HEADER, launch_ids["frontend"], str(data_dir / "vite-cache"), str(frontend_fd)],
+                cwd=frontend, env=environment, pass_fds=(frontend_fd,),
             )
-            wait_ready("frontend", args.frontend_port, readiness_paths["frontend"], children["frontend"],
+            wait_ready("frontend", listeners["frontend"], readiness_paths["frontend"], children["frontend"],
                        launch_ids["frontend"], stop)
             address = f"http://{DEMO_HOST}:{args.frontend_port}"
         require_ready_listeners()
         code, expires = issue_local_admin_code(environment, cwd)
         require_ready_listeners()
-        announced = True
         print(f"\nWorkChord demo workspace: {address}", flush=True)
         print(f"Data directory: {data_dir}", flush=True)
         print(admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd), flush=True)
@@ -369,6 +396,9 @@ def main() -> int:
               f"{DEMO_ADMIN_API_KEY}", flush=True)
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.",
               flush=True)
+        # A failed flush leaves startup incomplete and the default data directory disposable.
+        announced = True
+        reservations.close()
         status = monitor(list(children.values()), stop)
         stopped = status == 0
         return status
@@ -398,4 +428,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if len(sys.argv) == 4 and sys.argv[1] == "--serve-backend":
+        serve_backend(int(sys.argv[2]), sys.argv[3])
+    else:
+        raise SystemExit(main())

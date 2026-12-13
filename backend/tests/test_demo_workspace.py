@@ -1,6 +1,8 @@
 """The demo workspace: a seed with every admin state, and a published credential that only a demo server honours."""
 
 import importlib.util
+import os
+import socket
 from pathlib import Path
 
 import httpx
@@ -370,19 +372,17 @@ async def test_the_start_command_issues_codes_that_confirm_a_demo_browser(monkey
 
 
 def free_port() -> int:
-    import socket
-
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         return probe.getsockname()[1]
 
 
 @pytest.mark.allow_network
+@pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
 @pytest.mark.parametrize("service", ["backend", "frontend"])
 @pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0", "::1"])
 def test_the_demo_checks_both_loopback_families_before_setup(monkeypatch, tmp_path, capsys, service, host):
     import errno
-    import socket
 
     module = start_command_module()
     monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
@@ -443,24 +443,31 @@ def demo_http_servers():
     from threading import Thread
 
     with ExitStack() as cleanup:
-        def start(port, response_headers, status=200):
+        def start(response_headers, status=200, *, listener_fd=None):
             class Handler(BaseHTTPRequestHandler):
                 def do_GET(self):
                     self.send_response(status)
                     for name, value in response_headers().items():
                         self.send_header(name, value)
+                    self.send_header("Content-Length", "0")
                     self.end_headers()
-                    self.wfile.write(b'{"status": "ready"}')
 
                 def log_message(self, *_):
                     pass
 
-            server = cleanup.enter_context(HTTPServer(("127.0.0.1", port), Handler))
+            server = cleanup.enter_context(HTTPServer(
+                ("127.0.0.1", 0), Handler, bind_and_activate=listener_fd is None,
+            ))
+            if listener_fd is not None:
+                server.socket.close()
+                server.socket = socket.fromfd(listener_fd, socket.AF_INET, socket.SOCK_STREAM)
+                server.server_address = server.socket.getsockname()
+                server.server_activate()
             thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
             thread.start()
             cleanup.callback(thread.join)
             cleanup.callback(server.shutdown)
-            return server.server_port
+            return server
 
         yield start
 
@@ -471,37 +478,44 @@ def test_readiness_does_not_follow_a_redirect(demo_http_servers):
 
     module = start_command_module()
     headers = {module.LAUNCH_HEADER: "expected-launch"}
-    target_port = demo_http_servers(0, lambda: headers)
-    redirect_port = demo_http_servers(
-        0, lambda: {**headers, "Location": f"http://127.0.0.1:{target_port}/health/ready"}, status=302,
+    target = demo_http_servers(lambda: headers)
+    redirect = demo_http_servers(
+        lambda: {**headers, "Location": f"http://127.0.0.1:{target.server_port}/health/ready"}, status=302,
     )
     process = Mock()
     process.poll.return_value = None
 
     with pytest.raises(SystemExit, match="The backend did not become ready"):
-        module.wait_ready("backend", redirect_port, "/health/ready", process, "expected-launch",
+        module.wait_ready("backend", redirect.socket, "/health/ready", process, "expected-launch",
                           module.StopRequest(), seconds=0.25)
 
 
 @pytest.mark.allow_network
-@pytest.mark.parametrize(("collision", "backend_only", "boundary", "retain"), [
-    ("backend", True, "startup", False),
-    ("frontend", False, "startup", False),
-    ("frontend", False, "startup", True),
-    ("backend", False, "before-code", False),
-    ("frontend", False, "before-code", False),
-    ("backend", True, "before-code", True),
-    ("backend", False, "after-code", False),
-    ("frontend", False, "after-code", True),
-    ("backend", True, "after-code", False),
-])
-def test_a_late_listener_never_publishes_the_demo(
-    monkeypatch, tmp_path, capsys, demo_http_servers, collision, backend_only, boundary, retain,
-):
+@pytest.mark.skipif(os.name != "posix", reason="The demo launcher passes listener descriptors on POSIX")
+def test_reserved_listener_requires_ready_child_identity(demo_http_servers):
+    module = start_command_module()
+    path = "/health/ready"
+    launch_id = "expected-launch"
+    with socket.socket() as listener:
+        listener.bind((module.DEMO_HOST, 0))
+        address = listener.getsockname()
+        assert not module.probe_ready("backend", listener, path, launch_id)
+        assert_replacement_cannot_bind(address[1])
+
+        demo_http_servers(lambda: {module.LAUNCH_HEADER: launch_id}, listener_fd=listener.fileno())
+        with pytest.raises(SystemExit, match="did not identify this demo"):
+            module.probe_ready("backend", listener, path, "other-launch")
+        assert module.probe_ready("backend", listener, path, launch_id)
+
+
+@pytest.fixture
+def fake_demo_launch(monkeypatch, tmp_path, demo_http_servers):
     from datetime import datetime, timezone
-    from http.client import HTTPConnection
+    from types import SimpleNamespace
     from unittest.mock import Mock
 
+    if os.name != "posix":
+        pytest.skip("The demo launcher passes listener descriptors on POSIX")
     module = start_command_module()
     monkeypatch.setattr(module, "reexec_in_backend_environment", lambda _: None)
     monkeypatch.setattr(module.signal, "signal", lambda *args: None)
@@ -514,12 +528,15 @@ def test_a_late_listener_never_publishes_the_demo(
     backend_port, frontend_port = free_port(), free_port()
     while frontend_port == backend_port:
         frontend_port = free_port()
-    args = ["demo", "--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
-    if backend_only:
-        args.append("--no-frontend")
-    if retain:
-        args.extend(["--data-dir", str(data_dir)])
-    monkeypatch.setattr(module.sys, "argv", args)
+    ports = {"backend": backend_port, "frontend": frontend_port}
+
+    def configure(*, backend_only=False, retain=False):
+        args = ["demo", "--backend-port", str(backend_port), "--frontend-port", str(frontend_port)]
+        if backend_only:
+            args.append("--no-frontend")
+        if retain:
+            args.extend(["--data-dir", str(data_dir)])
+        monkeypatch.setattr(module.sys, "argv", args)
 
     def make_temp_dir(**kwargs):
         data_dir.mkdir()
@@ -534,71 +551,244 @@ def test_a_late_listener_never_publishes_the_demo(
     monkeypatch.setattr(module, "monitor", Mock(side_effect=AssertionError("started monitoring a failed launch")))
     monkeypatch.setattr(module.StopRequest, "wait", Mock(side_effect=AssertionError("retried a readiness probe")))
     children = {}
-    probe_counts = {}
-    foreign_id = None if collision == "backend" and boundary == "startup" else "foreign-launch"
-    failed_probe = {"startup": 1, "before-code": 2, "after-code": 3}[boundary]
+    servers = {}
+    listeners = {}
+    reserve_ports = module.reserve_ports
+
+    def reserve(required_ports, reservations):
+        listeners.update(reserve_ports(required_ports, reservations))
+        return listeners
+
+    monkeypatch.setattr(module, "reserve_ports", reserve)
+    headers = Mock(side_effect=lambda service, launch_id: {module.LAUNCH_HEADER: launch_id})
+
+    def close_server(service):
+        servers[service].shutdown()
+        servers[service].server_close()
 
     def launch(command, **kwargs):
         child = Mock()
         child.poll.return_value = None
         if command[0] == "node":
-            service, port, launch_id = "frontend", int(command[3]), command[5]
+            service, fd, launch_id = "frontend", int(command[-1]), command[5]
             assert command[2] == module.DEMO_HOST
+            assert int(command[3]) == frontend_port
             assert kwargs["env"]["VITE_API_URL"] == f"http://{module.DEMO_HOST}:{backend_port}"
         else:
-            service = "backend"
-            port = int(command[command.index("--port") + 1])
-            assert command[command.index("--host") + 1] == module.DEMO_HOST
-            launch_id = command[command.index("--header") + 1].split(":", 1)[1]
-        probe_counts[service] = 0
-
-        def response_headers():
-            probe_counts[service] += 1
-            # The child still looks alive when a competing listener answers.
-            replaced = service == collision and probe_counts[service] >= failed_probe
-            response_id = foreign_id if replaced else launch_id
-            return {module.LAUNCH_HEADER: response_id} if response_id else {}
-
-        demo_http_servers(port, response_headers)
+            assert command[2] == "--serve-backend"
+            service, fd, launch_id = "backend", int(command[3]), command[4]
+        assert kwargs["pass_fds"] == (fd,)
+        assert listeners[service].fileno() == fd
+        server = demo_http_servers(lambda: headers(service, launch_id), listener_fd=fd)
+        assert server.server_address == (module.DEMO_HOST, ports[service])
+        servers[service] = server
+        child.terminate.side_effect = lambda: close_server(service)
         children[service] = child
         return child
 
     monkeypatch.setattr(module.subprocess, "Popen", launch)
-    with pytest.raises(SystemExit, match=f"Another server answered the {collision} readiness probe") as failure:
-        module.main()
-    assert "http://" not in str(failure.value)
-    output = capsys.readouterr()
-    assert "http://" not in output.out + output.err
-    assert "Local admin code" not in output.out + output.err
-    assert fake_code not in output.out + output.err
-    if boundary == "after-code":
-        issue_code.assert_called_once()
-    else:
-        issue_code.assert_not_called()
-    assert seed_commands.call_count == 4
-    assert set(children) == ({"backend"} if backend_only else {"backend", "frontend"})
-    assert probe_counts[collision] == failed_probe
-    for child in children.values():
+    return SimpleNamespace(
+        module=module, configure=configure, ports=ports, listeners=listeners, children=children,
+        seed_commands=seed_commands, issue_code=issue_code, fake_code=fake_code, headers=headers,
+        close_server=close_server, data_dir=data_dir, unrelated=unrelated,
+    )
+
+
+def assert_demo_cleanup(demo, *, backend_only=False, retain=False):
+    assert set(demo.children) == ({"backend"} if backend_only else {"backend", "frontend"})
+    for child in demo.children.values():
         child.terminate.assert_called_once_with()
         child.wait.assert_called_once_with(timeout=10)
-    assert data_dir.exists() is retain
+    assert all(listener.fileno() == -1 for listener in demo.listeners.values())
+    assert demo.data_dir.exists() is retain
     if retain:
-        assert list((data_dir / "credentials").iterdir()) == []
-    assert (unrelated / "keep").is_file()
+        assert list((demo.data_dir / "credentials").iterdir()) == []
+    assert (demo.unrelated / "keep").is_file()
 
-    port = backend_port if collision == "backend" else frontend_port
-    connection = HTTPConnection("127.0.0.1", port, timeout=2)
-    try:
-        connection.request("GET", "/")
-        with connection.getresponse() as response:
-            assert response.status == 200 and response.getheader(module.LAUNCH_HEADER) == foreign_id
-    finally:
-        connection.close()
+
+def assert_no_announcement(demo, capsys):
+    captured = capsys.readouterr()
+    output = captured.out + captured.err
+    assert "http://" not in output
+    assert "Local admin code" not in output
+    assert demo.fake_code not in output
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize(("service", "backend_only", "boundary", "retain"), [
+    ("backend", True, "startup", False),
+    ("frontend", False, "startup", False),
+    ("frontend", False, "startup", True),
+    ("backend", False, "before-code", False),
+    ("frontend", False, "before-code", False),
+    ("backend", True, "before-code", True),
+    ("backend", False, "after-code", False),
+    ("frontend", False, "after-code", True),
+    ("backend", True, "after-code", False),
+])
+def test_an_unexpected_readiness_identity_never_publishes_the_demo(
+    fake_demo_launch, capsys, service, backend_only, boundary, retain,
+):
+    demo = fake_demo_launch
+    demo.configure(backend_only=backend_only, retain=retain)
+    failed_probe = {"startup": 1, "before-code": 2, "after-code": 3}[boundary]
+    probe_count = 0
+
+    def response_headers(responding_service, launch_id):
+        nonlocal probe_count
+        if responding_service == service:
+            probe_count += 1
+            if probe_count == failed_probe:
+                return {} if service == "backend" and boundary == "startup" else {
+                    demo.module.LAUNCH_HEADER: "foreign-launch",
+                }
+        return {demo.module.LAUNCH_HEADER: launch_id}
+
+    demo.headers.side_effect = response_headers
+    with pytest.raises(SystemExit, match=rf"The {service} readiness response .* did not identify this demo") as failure:
+        demo.module.main()
+    assert "http://" not in str(failure.value)
+    assert_no_announcement(demo, capsys)
+    if boundary == "after-code":
+        demo.issue_code.assert_called_once()
+    else:
+        demo.issue_code.assert_not_called()
+    assert demo.seed_commands.call_count == 4
+    assert probe_count == failed_probe
+    assert_demo_cleanup(demo, backend_only=backend_only, retain=retain)
+
+
+def assert_replacement_cannot_bind(port):
+    import errno
+
+    with socket.socket() as replacement:
+        replacement.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        with pytest.raises(OSError) as exc:
+            replacement.bind(("127.0.0.1", port))
+        assert exc.value.errno == errno.EADDRINUSE
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize("backend_only", [False, True])
+def test_required_ports_are_reserved_during_seeding(fake_demo_launch, capsys, backend_only):
+    demo = fake_demo_launch
+    demo.configure(backend_only=backend_only)
+    required = ["backend"] if backend_only else ["backend", "frontend"]
+    attempted = []
+
+    def seed(command, **kwargs):
+        if command[-1] == "seed":
+            assert not demo.children
+            for service in required:
+                assert_replacement_cannot_bind(demo.ports[service])
+                attempted.append(service)
+
+    def monitor(children, stop):
+        assert all(listener.fileno() == -1 for listener in demo.listeners.values())
+        return 0
+
+    demo.seed_commands.side_effect = seed
+    demo.module.monitor.side_effect = monitor
+    with socket.socket() as unused_frontend:
+        if backend_only:
+            unused_frontend.bind((demo.module.DEMO_HOST, demo.ports["frontend"]))
+            unused_frontend.listen()
+        assert demo.module.main() == 0
+    assert attempted == required
+    demo.issue_code.assert_called_once()
+    address_port = demo.ports["backend" if backend_only else "frontend"]
+    assert f"WorkChord demo workspace: http://{demo.module.DEMO_HOST}:{address_port}\n" in capsys.readouterr().out
+    assert_demo_cleanup(demo, backend_only=backend_only)
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize("backend_only", [False, True])
+@pytest.mark.parametrize("after_code", [False, True])
+def test_a_live_backend_that_releases_its_listener_cannot_be_replaced(
+    fake_demo_launch, capsys, monkeypatch, backend_only, after_code,
+):
+    demo = fake_demo_launch
+    demo.configure(backend_only=backend_only)
+    checks = 0
+    release_at = 3 if after_code else 2
+    released = False
+
+    def release_backend():
+        nonlocal released
+        demo.close_server("backend")
+        assert demo.children["backend"].poll() is None
+        assert_replacement_cannot_bind(demo.ports["backend"])
+        released = True
+
+    if backend_only:
+        probe_ready = demo.module.probe_ready
+
+        def probe(*args):
+            nonlocal checks
+            checks += 1
+            if checks == release_at:
+                release_backend()
+            return probe_ready(*args)
+
+        monkeypatch.setattr(demo.module, "probe_ready", probe)
+    else:
+        def response_headers(service, launch_id):
+            nonlocal checks
+            if service == "frontend":
+                checks += 1
+                if checks == release_at:
+                    release_backend()
+            return {demo.module.LAUNCH_HEADER: launch_id}
+
+        demo.headers.side_effect = response_headers
+
+    with pytest.raises(SystemExit, match="The backend is no longer ready"):
+        demo.module.main()
+    assert released
+    assert_no_announcement(demo, capsys)
+    assert demo.issue_code.call_count == int(after_code)
+    assert_demo_cleanup(demo, backend_only=backend_only)
+
+
+@pytest.mark.allow_network
+@pytest.mark.parametrize("retain", [False, True])
+@pytest.mark.parametrize("failed_flush", [1, 5])
+def test_a_failed_announcement_flush_cleans_the_demo(fake_demo_launch, monkeypatch, retain, failed_flush):
+    demo = fake_demo_launch
+    demo.configure(retain=retain)
+
+    def verify_reservations():
+        for port in demo.ports.values():
+            assert_replacement_cannot_bind(port)
+        assert all(listener.fileno() >= 0 for listener in demo.listeners.values())
+
+    def issue_code(*args):
+        verify_reservations()
+        return demo.issue_code.return_value
+
+    demo.issue_code.side_effect = issue_code
+
+    class BrokenOutput:
+        flushes = 0
+
+        def write(self, text):
+            return len(text)
+
+        def flush(self):
+            self.flushes += 1
+            verify_reservations()
+            if self.flushes == failed_flush:
+                raise BrokenPipeError("closed announcement pipe")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(demo.module.sys, "stdout", BrokenOutput())
+        with pytest.raises(BrokenPipeError, match="closed announcement pipe"):
+            demo.module.main()
+    demo.issue_code.assert_called_once()
+    assert_demo_cleanup(demo, retain=retain)
 
 
 def process_is_alive(pid: int) -> bool:
-    import os
-
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -609,7 +799,6 @@ def process_is_alive(pid: int) -> bool:
 @pytest.fixture
 def running_demo(tmp_path):
     """The start command running for real without the frontend, with the ids of what it started."""
-    import os
     import shutil
     import signal
     import subprocess
@@ -617,6 +806,8 @@ def running_demo(tmp_path):
     import threading
     import time
 
+    if os.name != "posix":
+        pytest.skip("The demo launcher passes listener descriptors on POSIX")
     process = subprocess.Popen(
         [sys.executable, str(ROOT / "scripts/demo/start_demo_workspace.py"), "--no-frontend",
          "--backend-port", str(free_port())],
@@ -677,7 +868,6 @@ def test_the_running_demo_has_an_empty_owner_only_credential_folder(running_demo
 
 
 def test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup(running_demo):
-    import os
     import signal
 
     process, data_dir, children = running_demo
@@ -688,7 +878,6 @@ def test_ctrl_c_stops_the_demo_workspace_with_status_zero_after_cleanup(running_
 
 
 def test_a_demo_process_that_dies_on_its_own_keeps_the_data_and_exits_with_status_one(running_demo):
-    import os
     import signal
 
     process, data_dir, children = running_demo
