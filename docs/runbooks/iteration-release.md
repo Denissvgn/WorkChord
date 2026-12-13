@@ -23,7 +23,7 @@ The runner marks the WorkChord release shipped only after the stage named by `sh
 
 Write the plan once. The journal binds its digest, and every decision names that digest.
 
-For this repository, the release coordinator [confirms wiki freshness](../local-development.md#confirm-the-wiki-on-main) against the latest merged source before starting the cut on `main`. If the writer handoff is pending or the check fails, wait for the merge coordinator to complete the handoff and repeat the confirmation. Repeat the check if `main` advances before the cut.
+For this repository, the release coordinator [confirms wiki freshness](../local-development.md#confirm-the-wiki-on-main) against the latest merged source before starting the cut on `main` and records the full SHA checked. If the writer handoff is pending or the check fails, wait for the merge coordinator to complete the handoff and repeat the confirmation. Repeat the check if `main` advances before the cut. Refresh work stays in the [per-merge writer handoff](../local-development.md#refresh-after-a-main-merge).
 
 ```json
 {
@@ -65,10 +65,13 @@ For this repository, the release coordinator [confirms wiki freshness](../local-
 
 Pass one or more decisions with `--decision`. The runner records each one in the journal and then continues.
 
+Before supplying the `tag` decision for WorkChord, the release coordinator compares the selected release SHA with the SHA recorded by the final freshness confirmation. When they match, the recorded confirmation suffices. If they differ, including when a `docs` receipt selects a post-cut commit, hold `tag` until the coordinator records completed writer coverage for the latest source merge at the selected SHA and a passing read-only freshness check from a clean checkout of that exact SHA. When `docs` is configured, supply its decision first so its receipt is available for this comparison.
+
 ```sh
 workchord-iteration release --journal "$journal" --plan "$plan"
 workchord-iteration release --journal "$journal" --decision cut.json
-workchord-iteration release --journal "$journal" --decision docs.json --decision tag.json
+workchord-iteration release --journal "$journal" --decision docs.json
+workchord-iteration release --journal "$journal" --decision tag.json
 workchord-iteration release-status --journal "$journal"
 ```
 
