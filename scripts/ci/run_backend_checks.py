@@ -1,7 +1,6 @@
 """Run local checks against the candidate using the frozen backend environment."""
 
 import argparse
-from collections import Counter
 import os
 from pathlib import Path
 import shutil
@@ -9,7 +8,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from xml.etree import ElementTree
 
 from select_backend_tests import select
 
@@ -49,9 +47,6 @@ def selected_paths(root, base_ref, head):
     reasons = selection["reasons"]
     print(f"Backend selection from {base}: {mode} ({', '.join(reasons)})", flush=True)
     if mode == "full":
-        failures = ("git ", "selector error:", "checkout is at ", "cannot parse ", "missing base", "empty change")
-        if any(reason.startswith(failures) for reason in reasons):
-            raise CheckError("Backend selection failed. Fix the issue reported by the selector and retry.")
         return ["tests"]
     paths = selection["tests"]
     if not paths:
@@ -91,24 +86,43 @@ def exit_status(returncode):
     return returncode if returncode >= 0 else 128 - returncode
 
 
-def run_pytest(python, backend, env, paths, options, report):
+def run_pytest(python, backend, env, paths, options):
     status = exit_status(subprocess.run(
-        [python, "-m", "pytest", *options, f"--junitxml={report}", "--", *paths],
+        [python, __file__, "--run-pytest-session", *options, "--", *paths],
         cwd=backend, env=env,
     ).returncode)
-    counts = Counter()
-    try:
-        for case in ElementTree.parse(report).iter("testcase"):
-            outcome = next((tag for tag in ("failure", "error", "skipped") if case.find(tag) is not None), "passed")
-            counts[outcome] += 1
-    except (OSError, ElementTree.ParseError):
-        print("pytest produced no readable results. See the pytest output above.", file=sys.stderr)
-        return status or 5
-    print(f"pytest results: {counts['passed']} passed, {counts['failure']} failed, "
-          f"{counts['skipped']} skipped, {counts['error']} errors", flush=True)
-    if status == 5 or (status == 0 and not counts):
+    if status == 5:
         print("No backend tests ran.", file=sys.stderr)
-        return 5
+    return status
+
+
+def run_pytest_session(args):
+    try:
+        import pytest
+    except ImportError as exc:
+        print(f"Could not import pytest in the isolated backend environment: {exc}", file=sys.stderr)
+        return 1
+
+    class Report:
+        terminal = None
+        collected = None
+
+        def pytest_sessionfinish(self, session):
+            self.terminal = session.config.pluginmanager.get_plugin("terminalreporter")
+            self.collected = session.testscollected
+
+    report = Report()
+    status = pytest.main(args, plugins=[report])
+    if report.terminal is not None:
+        # Terminal stats record passing calls and teardown errors independently.
+        stats = report.terminal.stats
+        passed, failed, skipped, errors = (len(stats.get(key, ())) for key in ("passed", "failed", "skipped", "error"))
+        error_label = "error" if errors == 1 else "errors"
+        print(f"pytest results: {passed} passed, {failed} failed, {skipped} skipped, {errors} {error_label}", flush=True)
+    elif report.collected is not None:
+        print("pytest terminal counts are unavailable. Enable the terminal reporter for counts.", file=sys.stderr)
+    if status == pytest.ExitCode.OK and report.collected == 0:
+        return pytest.ExitCode.NO_TESTS_COLLECTED
     return status
 
 
@@ -178,12 +192,14 @@ def run_checks(root, args, options):
             return exit_status(subprocess.run(
                 [python, __file__, "--discover-ci-helpers"], cwd=root, env=env,
             ).returncode)
-        return run_pytest(python, backend, env, paths, options, scratch / "pytest.xml")
+        return run_pytest(python, backend, env, paths, options)
 
 
 def main(argv):
     if argv == ["--discover-ci-helpers"]:
         return run_helpers()
+    if argv[:1] == ["--run-pytest-session"]:
+        return run_pytest_session(argv[1:])
     args, options = parse_args(argv)
     try:
         return run_checks(ROOT, args, options)

@@ -1,8 +1,10 @@
 """Exercise the local backend runner without installing dependencies."""
 
 import contextlib
+import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -65,12 +67,14 @@ class ToolingCheckout(unittest.TestCase):
 class TestSelection(unittest.TestCase):
     def test_full_and_empty_selections_are_distinct(self):
         with contextlib.redirect_stdout(io.StringIO()), \
-             mock.patch.object(checks, "git", side_effect=["base", "merge-base", "change\0"] * 3), \
+             mock.patch.object(checks, "git", side_effect=["base", "merge-base", "change\0"] * 4), \
              mock.patch.object(checks, "select", side_effect=[
                  {"mode": "full", "reasons": ["shared ground changed"], "tests": []},
+                 {"mode": "full", "reasons": ["cannot parse backend/app/model.py: SyntaxError"], "tests": []},
                  {"mode": "selected", "reasons": [], "tests": ["backend/tests/path with spaces.py"]},
                  {"mode": "selected", "reasons": [], "tests": []},
              ]):
+            self.assertEqual(checks.selected_paths(checks.ROOT, "main", "head"), ["tests"])
             self.assertEqual(checks.selected_paths(checks.ROOT, "main", "head"), ["tests"])
             self.assertEqual(checks.selected_paths(checks.ROOT, "main", "head"), ["tests/path with spaces.py"])
             with self.assertRaisesRegex(checks.CheckError, "No backend tests selected") as error:
@@ -122,28 +126,46 @@ class TestExecution(unittest.TestCase):
         self.assertIn(f"Candidate checkout: {checks.ROOT}", output.getvalue())
         self.assertIn("Candidate HEAD: head (clean)", output.getvalue())
 
-    def test_pytest_preserves_paths_exit_status_and_result_counts(self):
-        with tempfile.TemporaryDirectory() as directory:
-            report = Path(directory) / "results.xml"
-            report.write_text("<testsuite><testcase/><testcase><failure/></testcase>"
-                              "<testcase><skipped/></testcase></testsuite>")
-            paths = ["tests/path with spaces.py"]
-            options = ["-k", "one or two"]
-            output = io.StringIO()
-            with mock.patch.object(checks.subprocess, "run", return_value=mock.Mock(returncode=1)) as run, \
-                 contextlib.redirect_stdout(output):
-                status = checks.run_pytest("test-python", checks.ROOT, {}, paths, options, report)
-            self.assertEqual(status, 1)
-            self.assertIn("1 passed, 1 failed, 1 skipped, 0 errors", output.getvalue())
-            run.assert_called_once_with(["test-python", "-m", "pytest", *options, f"--junitxml={report}", "--", *paths],
-                                        cwd=checks.ROOT, env={})
+    def test_pytest_forwards_argument_boundaries_and_no_tests_status(self):
+        paths = ["tests/path with spaces.py"]
+        options = ["-k", "one or two"]
+        error = io.StringIO()
+        with mock.patch.object(checks.subprocess, "run", return_value=mock.Mock(returncode=5)) as run, \
+             contextlib.redirect_stderr(error):
+            status = checks.run_pytest("test-python", checks.ROOT, {}, paths, options)
+        self.assertEqual(status, 5)
+        self.assertIn("No backend tests ran", error.getvalue())
+        run.assert_called_once_with(
+            ["test-python", checks.__file__, "--run-pytest-session", *options, "--", *paths],
+            cwd=checks.ROOT, env={},
+        )
 
-            report.write_text("<testsuite/>")
-            error = io.StringIO()
-            with mock.patch.object(checks.subprocess, "run", return_value=mock.Mock(returncode=0)), \
-                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
-                self.assertEqual(checks.run_pytest("test-python", checks.ROOT, {}, paths, [], report), 5)
-            self.assertIn("No backend tests ran", error.getvalue())
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "pytest is required in the backend environment")
+    def test_pytest_terminal_counts_include_pass_and_teardown_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "test outcomes.py"
+            path.write_text(
+                "import pytest\n\n"
+                "@pytest.fixture\n"
+                "def resource():\n    yield\n    raise RuntimeError('teardown error')\n\n"
+                "def test_teardown(resource):\n    pass\n\n"
+                "def test_pass():\n    pass\n\n"
+                "def test_fail():\n    assert False\n\n"
+                "@pytest.mark.skip(reason='fixture')\ndef test_skip():\n    pass\n"
+            )
+            env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="", PYTEST_PLUGINS="")
+            for expression, status, counts in (
+                ("teardown", 1, "1 passed, 0 failed, 0 skipped, 1 error"),
+                ("pass or fail or skip", 1, "1 passed, 1 failed, 1 skipped, 0 errors"),
+                ("matches_nothing", 5, "0 passed, 0 failed, 0 skipped, 0 errors"),
+            ):
+                with self.subTest(expression=expression):
+                    result = subprocess.run(
+                        [sys.executable, checks.__file__, "--run-pytest-session", "-q", "-k", expression, "--", path.name],
+                        cwd=directory, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                    self.assertIn(f"pytest results: {counts}", result.stdout)
 
     def test_empty_helper_discovery_fails(self):
         output = io.StringIO()

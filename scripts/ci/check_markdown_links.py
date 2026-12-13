@@ -6,8 +6,9 @@ skipped) in the Markdown files changed between ``BASE_SHA`` and ``HEAD_SHA``.
 Generated wiki pages under ``docs/llm_wiki/`` are left to the wiki tooling.
 Use ``--base`` and ``--head`` (refs or commits, diffed from their merge base) to check
 a committed branch locally. Without a base input, use the merge base of
-``origin/main`` and the requested head. Positional paths check exactly those
-files. Unknown options, unresolvable refs and missing paths exit non-zero.
+``origin/main`` and the requested head. Diff mode reads the requested head's
+tree. Positional paths check local files relative to the caller. Unknown
+options, unresolvable refs and missing paths exit non-zero.
 """
 
 from __future__ import annotations
@@ -15,46 +16,66 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import sys
-
-from classify_change_scope import changed_paths
 
 LINK_PATTERN = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKIPPED_PREFIXES = ("http://", "https://", "mailto:", "#", "tel:")
 WIKI_PREFIX = "docs/llm_wiki/"
 
 
-def broken_links(root: Path, relative_paths: list[str]) -> list[str]:
+def _git(root: Path, *args: str) -> bytes:
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True, timeout=30).stdout
+
+
+def _git_paths(root: Path, *args: str) -> list[str]:
+    return [os.fsdecode(name) for name in _git(root, *args).split(b"\0") if name]
+
+
+def broken_links(root: Path, paths: list[str], head: str | None = None) -> list[str]:
     problems: list[str] = []
-    for relative in relative_paths:
-        if not relative.endswith(".md") or relative.startswith(WIKI_PREFIX):
-            continue
+    entries = None
+    if head is not None and paths:
+        entries = set(_git_paths(root, "ls-tree", "-rtz", "--full-tree", "--name-only", head))
+        entries.add(".")
+    for relative in paths:
         source = root / relative
-        if not source.is_file():
-            continue  # deleted in this change
-        for target in LINK_PATTERN.findall(source.read_text(encoding="utf-8")):
+        try:
+            content = (source.read_text(encoding="utf-8") if head is None
+                       else _git(root, "cat-file", "blob", f"{head}:{relative}").decode("utf-8"))
+        except (OSError, UnicodeError, subprocess.SubprocessError) as exc:
+            location = f" at {head}" if head is not None else ""
+            problems.append(f"{relative}: could not read Markdown{location}. Check that the file is available "
+                            f"and UTF-8 encoded. {exc}")
+            continue
+        for target in LINK_PATTERN.findall(content):
             if target.startswith(SKIPPED_PREFIXES) or "://" in target:
                 continue
             path_part = target.split("#", 1)[0]
             if not path_part:
                 continue
-            resolved = (root / path_part.lstrip("/")) if path_part.startswith("/") else (source.parent / path_part)
-            if not resolved.exists():
+            if entries is None:
+                resolved = root / path_part.lstrip("/") if path_part.startswith("/") else source.parent / path_part
+                exists = resolved.exists()
+            else:
+                resolved = (path_part.lstrip("/") if path_part.startswith("/")
+                            else posixpath.join(posixpath.dirname(relative), path_part))
+                exists = posixpath.normpath(resolved) in entries
+            if not exists:
                 problems.append(f"{relative}: link target does not exist: {target}")
     return problems
 
 
 def _git_revision(root: Path, *args: str) -> str | None:
     try:
-        result = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=30)
+        return os.fsdecode(_git(root, *args).removesuffix(b"\n")) or None
+    except subprocess.CalledProcessError:
+        return None
     except (OSError, subprocess.SubprocessError) as exc:
         print(f"Could not run git {args[0]}: {exc}", file=sys.stderr)
         return None
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip() or None
 
 
 def _commit(root: Path, ref: str) -> str | None:
@@ -74,6 +95,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     root = Path.cwd()
+    head = None
     if args.paths:
         if args.base is not None or args.head is not None:
             print("Pass either paths or --base/--head, not both", file=sys.stderr)
@@ -85,6 +107,11 @@ def main(argv: list[str]) -> int:
             return 1
         paths = args.paths
     else:
+        top_level = _git_revision(root, "rev-parse", "--show-toplevel")
+        if not top_level:
+            print("Cannot find the repository root. Run from a checkout or pass explicit paths.", file=sys.stderr)
+            return 1
+        root = Path(top_level)
         base_ref = args.base if args.base is not None else os.environ.get("BASE_SHA")
         head_ref = args.head if args.head is not None else (os.environ.get("HEAD_SHA") or "HEAD")
         head = _commit(root, head_ref)
@@ -104,16 +131,24 @@ def main(argv: list[str]) -> int:
             if not base:
                 print(f"Cannot resolve base {base_ref!r} to a commit; fetch it or pass a valid --base", file=sys.stderr)
                 return 1
-        paths = changed_paths(base, head)
-        if paths is None:
+        try:
+            paths = _git_paths(root, "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z",
+                               f"{base}...{head}", "--")
+        except (OSError, subprocess.SubprocessError):
             print("Could not determine the changed files. Fetch the shared history or pass explicit paths.",
                   file=sys.stderr)
             return 1
-    problems = broken_links(root, paths)
+    checked = [p for p in paths if p.endswith(".md") and not p.startswith(WIKI_PREFIX)]
+    try:
+        problems = broken_links(root, checked, head)
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"Could not read the repository tree at {head}. Check that the requested revision is available. {exc}",
+              file=sys.stderr)
+        return 1
     for problem in problems:
         print(problem, file=sys.stderr)
-    checked = [p for p in paths if p.endswith(".md") and not p.startswith(WIKI_PREFIX)]
-    print(f"Checked links in {len(checked)} changed Markdown file(s); {len(problems)} broken")
+    summary = f"Checked links in {len(checked)} changed Markdown file(s)"
+    print(f"{summary}; {len(problems)} broken or unreadable" if problems else f"{summary}; 0 broken")
     return 1 if problems else 0
 
 

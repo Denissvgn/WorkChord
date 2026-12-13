@@ -44,13 +44,6 @@ class BrokenLinks(unittest.TestCase):
             ["docs/guide.md: link target does not exist: runbooks/missing.md"],
         )
 
-    def test_wiki_pages_deleted_files_and_non_markdown_are_skipped(self):
-        wiki = self._write("docs/llm_wiki/entities/A.md", "[gone](missing.md)\n")
-        self.assertEqual(
-            links.broken_links(self.root, [wiki, "docs/deleted.md", "docs/data.json"]),
-            [],
-        )
-
 
 class CommittedBranch(unittest.TestCase):
     """The link check diffs a committed branch against its base, from a real git repository."""
@@ -83,7 +76,7 @@ class CommittedBranch(unittest.TestCase):
     def _commit(self, relative, text, message):
         path = self.repo / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        path.write_bytes(text.encode("utf-8") if isinstance(text, str) else text)
         self._git("add", relative)
         self._git("commit", "-q", "-m", message)
 
@@ -122,10 +115,15 @@ class CommittedBranch(unittest.TestCase):
         self._git("update-ref", "refs/remotes/origin/main", "main")
         self._git("checkout", "-q", "feature")
 
-        code, out, err = self._run([])
-        self.assertEqual(code, 1)
-        self.assertIn("docs/guide with spaces.md: link target does not exist: missing.md", err)
-        self.assertIn("Checked links in 1 changed Markdown file(s); 1 broken", out)
+        backend = self.repo / "backend"
+        backend.mkdir()
+        for caller in (self.repo, backend):
+            with self.subTest(caller=caller):
+                os.chdir(caller)
+                code, out, err = self._run([])
+                self.assertEqual(code, 1)
+                self.assertIn("docs/guide with spaces.md: link target does not exist: missing.md", err)
+                self.assertIn("Checked links in 1 changed Markdown file(s); 1 broken", out)
 
     def test_missing_upstream_reports_how_to_supply_a_base(self):
         code, out, err = self._run([])
@@ -159,13 +157,54 @@ class CommittedBranch(unittest.TestCase):
         self.assertIn("Checked links in 0 changed Markdown file(s); 0 broken", out)
 
     def test_paths_with_spaces_ignore_environment_and_git_history(self):
-        self._commit("docs/local guide.md", "[gone](missing.md)\n", "Add local guide")
+        self._commit("backend/local guide.md", "[gone](missing.md)\n", "Add local guide")
+        os.chdir(self.repo / "backend")
         with mock.patch.dict(os.environ, {"BASE_SHA": "invalid", "HEAD_SHA": "invalid"}), \
              mock.patch.object(links, "_git_revision") as git:
-            code, _, err = self._run(["docs/local guide.md"])
+            code, _, err = self._run(["local guide.md"])
         git.assert_not_called()
         self.assertEqual(code, 1)
-        self.assertIn("docs/local guide.md: link target does not exist: missing.md", err)
+        self.assertIn("local guide.md: link target does not exist: missing.md", err)
+
+    def test_requested_head_content_is_used_after_the_guide_is_fixed(self):
+        self._commit("docs/guide.md", "[gone](missing.md)\n", "Add broken guide")
+        self._commit("docs/guide.md", "[readme](../README.md)\n", "Fix guide")
+        code, _, err = self._run(["--base", "main", "--head", "HEAD^"])
+        self.assertEqual(code, 1)
+        self.assertIn("docs/guide.md: link target does not exist: missing.md", err)
+
+    def test_pull_request_head_checks_targets_from_its_own_tree(self):
+        self._commit("docs/guide.md", "[upstream](/upstream.md) [readme](../README.md) [dir](/docs/)\n", "Add guide")
+        pull_request_head = self._git("rev-parse", "HEAD").stdout.strip()
+        self._git("checkout", "-q", "main")
+        self._commit("upstream.md", "# Upstream\n", "Add upstream target")
+        self._git("rm", "README.md")
+        self._git("commit", "-qm", "Remove README upstream")
+        self._git("checkout", "-q", "feature")
+        self._git("merge", "-qm", "Merge upstream", "main")
+
+        with mock.patch.dict(os.environ, {"BASE_SHA": "main", "HEAD_SHA": pull_request_head}):
+            code, _, err = self._run([])
+        self.assertEqual(code, 1)
+        self.assertEqual(err, "docs/guide.md: link target does not exist: /upstream.md\n")
+
+    def test_unreadable_selected_document_fails(self):
+        self._commit("docs/guide.md", b"\xff", "Add invalid Markdown")
+        code, _, err = self._run(["--base", "main"])
+        self.assertEqual(code, 1)
+        self.assertIn("docs/guide.md: could not read Markdown", err)
+        self.assertIn("UTF-8 encoded", err)
+
+    def test_diff_ignores_deleted_documents_wiki_and_non_markdown(self):
+        self._commit("docs/deleted.md", "[gone](missing.md)\n", "Add guide")
+        base = self._git("rev-parse", "HEAD").stdout.strip()
+        self._git("rm", "docs/deleted.md")
+        self._commit("docs/llm_wiki/entities/A.md", "[gone](missing.md)\n", "Delete guide and add a wiki page")
+        self._commit("docs/data.json", "{}\n", "Add data")
+        code, out, err = self._run(["--base", base])
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertIn("Checked links in 0 changed Markdown file(s); 0 broken", out)
 
     def test_missing_positional_path_exits_nonzero(self):
         code, _, err = self._run(["docs/absent.md"])
