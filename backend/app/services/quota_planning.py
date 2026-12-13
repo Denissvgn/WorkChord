@@ -309,12 +309,20 @@ class QuotaPlanner:
             return []
         with internal_authority(self.db):
             included = await included_work_ids(self.db, set(iteration_ids))
-            return list((await self.db.execute(
+            from types import SimpleNamespace
+            from app.services.retained_work import planning_hours
+
+            rows = list((await self.db.execute(
                 select(Task.id, Task.title, Task.assignee_id, Task.iteration_id, Task.effort_hours, Task.start_date,
+                       Task.status, Task.claimed_by, Task.claim_id, Task.canceled_at, Task.version,
                        Task.planned_actor_id, Task.planned_binding_id, Task.planned_binding_revision,
                        Task.project_id, Task.planned_team_revision)
                 .where(Task.assignee_id.in_(ids), Task.id.in_(included), Task.status.notin_(CLOSED_STATUSES))
                 .order_by(Task.id))).all())
+            # Replace only the forecast input, never a task or baseline estimate.
+            remaining = await planning_hours(self.db, rows)
+            return [SimpleNamespace(**{**row._mapping, "effort_hours": remaining[row.id]})
+                    if row.id in remaining else row for row in rows]
 
     async def _work_bases(self, work, members, defaults) -> dict[int, QuotaBasis]:
         """Resolve selected pairs in batches. A stale selection never falls back to its sibling."""
@@ -701,6 +709,8 @@ class QuotaPlanner:
                                         "planned_units": _number(units) if money else None})
                 if not at_risk:
                     continue
+                observation = self.capacity.quota._state_view(
+                    account, window_row, self.capacity._states[window_row.id], self.now, True)
                 issue = {
                     "profile_id": None, "code": DRIFT, "account_id": account.id, "account_key": account.key,
                     "account_name": account.name, "catalog_key": None, "quota_unit": account.quota_unit,
@@ -709,6 +719,9 @@ class QuotaPlanner:
                     "planned_units": _number(cumulative) if money else None,
                     "available_units": _number(current.capacity) if money else None,
                     "tasks_at_risk": at_risk,
+                    "observed_at": observation["observed_at"].isoformat() if observation["observed_at"] else None,
+                    "observation_revision": observation["revision"],
+                    "observation_stale": observation["stale"] or observation["reset_pending"],
                 }
                 issues.append(self._worded(issue))
         return issues

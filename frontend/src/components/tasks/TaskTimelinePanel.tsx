@@ -46,6 +46,8 @@ const itemLabels: Record<string, string> = {
     release_shipped: 'surfaces.taskTimeline.events.releaseShipped',
     'agent.progress': 'surfaces.taskTimeline.events.agentProgress',
     'agent.checkpoint': 'surfaces.taskTimeline.events.agentCheckpoint',
+    'agent.recovery_released': 'surfaces.taskTimeline.events.agentReleased',
+    'agent.retained_estimate': 'surfaces.taskTimeline.events.retainedEstimate',
     'agent.blocker': 'surfaces.taskTimeline.events.agentBlocker',
 };
 

@@ -152,6 +152,8 @@ async def test_pm_releases_stale_execution_when_no_team_actor_is_ready(
     release = "agent_release_recovery", f"/api/agent/recovery/{task.id}/release"
     async with recovery_api(transport, db_session_factory, monkeypatch) as call:
         item, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+        assert item["task"]["assignee"]["id"] == base.member.id
+        assert item["task"]["claimed_by"]["id"] == worker.id
         payload = {**tuple_of(item), "reason": "Worker runtime disconnected"}
         assert payload["expected_live_assignment_ids"] == [assignment.id]
         assert payload["expected_running_run_ids"] == [run.id]
@@ -162,6 +164,9 @@ async def test_pm_releases_stale_execution_when_no_team_actor_is_ready(
         await call(*release, other.sink.keys[other.manifest.controller.actor_key], task_id=task.id, payload=payload,
                    receipt="release-outside", error="agent_team_actor_outside_topology")
         released = await call(*release, pm_key, task_id=task.id, payload=payload, receipt="release-stale")
+        assert released["task"]["claimed_by"] is None
+        assert released["task"]["claim_expires_at"] is None
+        assert released["task"]["assignee"]["id"] == base.member.id
         assert released["cancelled_assignment_ids"] == [assignment.id]
         assert released["cancelled_run_ids"] == [run.id]
         assert released["released_claim_actor_id"] == worker.id and released["released_actor_ids"] == [worker.id]
@@ -618,3 +623,197 @@ async def test_drain_refuses_live_verification_as_release_does(
         assert (await db.get(AgentTaskAssignment, live_review.id)).state == "accepted"
         assert (await db.get(AgentTaskAssignment, waiting_review.id)).state == "queued"
     assert await queue_revision(db_session_factory, verifier.id) == revision
+
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@DATABASES
+@pytest.mark.parametrize("managed", [False, True])
+async def test_retained_checkpoint_stops_work_before_lease_expiry(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport, managed,
+):
+    if managed:
+        monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+        monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
+        get_settings.cache_clear()
+        await initialize_control_plane(db_session)
+        await db_session.commit()
+    team = await provision_ready_topology(db_session)
+    member = team.manifest.workers[0]
+    worker = team.actors[member.actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=member.actor_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory,
+                              title="Retain unfinished work")
+    if managed:
+        from app.models.identity import ProjectMembership
+        from app.models.iteration import Iteration
+        from app.models.project import Project
+        from app.services.identity_service import IdentityService
+        project = Project(name="Shared project")
+        db_session.add(project)
+        await db_session.flush()
+        iteration = await db_session.get(Iteration, base.task.iteration_id)
+        iteration.project_id = base.task.project_id = project.id
+        roles = {"pm": "manager", "worker": "executor", "verifier": "reviewer"}
+        for actor in team.actors.values():
+            identity = await IdentityService(db_session).actor_context(actor)
+            db_session.add(ProjectMembership(principal_id=identity.principal_id, project_id=project.id,
+                                             role=roles[actor.role]))
+        await db_session.commit()
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    key = team.sink.keys[member.actor_key]
+    work = "agent_get_my_work", "/api/agent/me/work"
+    recovery = "agent_list_recovery_tasks", "/api/agent/recovery"
+    renew = "agent_renew_my_work", "/api/agent/me/work/renew"
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        assigned = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload={
+            "actor_id": worker.id, "task_id": base.task.id, "expected_task_version": base.task.version,
+        }, receipt="assign-work")
+        decision = await call(*work, key)
+        claim = await call("agent_begin_my_work", "/api/agent/me/work/begin", key, payload={
+            "assignment_id": assigned["id"], "queue_revision": decision["queue_revision"],
+            "model": f"runtime-{member.default_model_binding_key}",
+        }, receipt="start-work")
+        async def context():
+            return await call("agent_get_complete_task_context", f"/api/agent/tasks/{base.task.id}/context", key,
+                              task_id=base.task.id)
+
+        active = await context()
+        assert active["started"] and not active["start_ready"] and not active["blocker_codes"]
+        data = dict(assignment_id=assigned["id"], run_id=claim["run"]["id"], claim_id=claim["claim_id"],
+                    claim_generation=claim["claim_generation"], expected_task_version=claim["task"]["version"])
+        renewed = await call(*renew, key, payload=data, receipt="ordinary-renewal")
+        assert (await call(*work, key))["state"] == "resume"
+        assert not (await call(*recovery, pm_key))["items"]
+        data.update(expected_task_version=renewed["task"]["version"], interruption_checkpoint={
+            "observed_model": f"runtime-{member.default_model_binding_key}", "output_state": "retained"})
+        sealed = await call(*renew, key, payload=data, receipt="retain-output")
+        assert sealed == await call(*renew, key, payload=data, receipt="retain-output")
+        fence = {k: v for k, v in data.items() if k != "interruption_checkpoint"}
+        fence["expected_task_version"] = sealed["task"]["version"]
+        await call(*renew, key, payload=fence, receipt="late-renewal", error="already sealed")
+        await call("agent_submit_my_work", "/api/agent/me/work/submit", key, payload={
+            **fence, "summary": "Attempt to submit after sealing", "evidence": {"tests": "passed"},
+            "observed_model": f"runtime-{member.default_model_binding_key}",
+        }, receipt="late-submit", error="execution_output_conflict")
+        decision = await call(*work, key)
+        assert decision["state"] == "attention_required"
+        assert decision["recovery_codes"] == ["execution_interrupted"]
+        stopped = await context()
+        assert not stopped["started"] and not stopped["start_ready"]
+        assert "execution_interrupted" in stopped["blocker_codes"]
+        item, = (await call(*recovery, pm_key))["items"]
+        assert item["claim_present"] and "execution_interrupted" in item["recovery_codes"]
+        assert item["running_run_ids"] == [claim["run"]["id"]]
+        released = await call("agent_release_recovery", f"/api/agent/recovery/{base.task.id}/release",
+                              pm_key, task_id=base.task.id, payload={**tuple_of(item), "reason": "Output retained"},
+                              receipt="release-retained")
+        assert released["task"]["claimed_by"] is None and released["task"]["status"] == "active"
+        assert released["task"]["assignee"]["id"] == base.member.id
+        assert (await call(*work, key))["state"] == "no_work"
+        pending, = (await call(*recovery, pm_key))["items"]
+        assert pending["task"]["assignee"]["id"] == base.member.id
+        assert pending["task"]["claimed_by"] is None
+        assert pending["recovery_codes"] == ["retained_output_pending_delivery"]
+        assert pending["task"]["retained_work"]["run_id"] == claim["run"]["id"]
+        assert pending["task"]["retained_work"]["remaining_hours"] is None
+        assert pending["task"]["retained_work"]["kind"] == "unclassified"
+        estimate = "agent_estimate_retained_work", f"/api/agent/recovery/{base.task.id}/estimate"
+        review = dict(expected_task_version=pending["task"]["version"], run_id=claim["run"]["id"],
+                      kind="local_commit", evidence_revision="d" * 40, remaining_hours=1.25)
+        await call(*estimate, pm_key, task_id=base.task.id, payload={**review, "run_id": review["run_id"] + 1},
+                   receipt="wrong-run", error="Refresh recovery")
+        receipt = await call(*estimate, pm_key, task_id=base.task.id, payload=review, receipt="estimate")
+        assert receipt == await call(*estimate, pm_key, task_id=base.task.id, payload=review, receipt="estimate")
+        pending, = (await call(*recovery, pm_key))["items"]
+        assert pending["task"]["version"] == receipt["task_version"] == review["expected_task_version"] + 1
+        assert pending["task"]["retained_work"]["remaining_hours"] == 1.25
+        assert pending["task"]["effort_hours"] == released["task"]["effort_hours"]
+        assert pending["task"]["start_date"] == released["task"]["start_date"]
+        assert not pending["claim_present"] and not pending["live_assignments"]
+        async with db_session_factory() as audit:
+            from app.services.task_service import TaskService
+            from app.services.retained_work import planning_hours
+            service = TaskService(audit)
+            task = await service.get_by_id(base.task.id)
+            assert service.task_to_response(task).retained_work.remaining_hours == 1.25
+            assert (await planning_hours(audit, [task]))[task.id] == 1.25
+        recovered = await call("agent_requeue_recovery", f"/api/agent/recovery/{base.task.id}/requeue",
+                               pm_key, task_id=base.task.id, receipt="recover-reviewed",
+                               payload={**tuple_of(pending), "actor_id": worker.id, "reason": "Deliver existing output"})
+        assert recovered["task"]["retained_work"] is None
+        async with db_session_factory() as audit:
+            from app.services.retained_work import recovery_hours
+            assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], 1.25)
+        decision = await call(*work, key)
+        assert decision["state"] == "start_assigned"
+        fresh = await call("agent_begin_my_work", "/api/agent/me/work/begin", key, payload={
+            "assignment_id": recovered["assignment"]["id"], "queue_revision": decision["queue_revision"],
+            "model": f"runtime-{member.default_model_binding_key}",
+        }, receipt="begin-recovered")
+        assert fresh["run"]["id"] != claim["run"]["id"] and fresh["claim_generation"] > claim["claim_generation"]
+        assert (await context())["started"]
+        async with db_session_factory() as audit:
+            from decimal import Decimal
+            from types import SimpleNamespace
+            from unittest.mock import AsyncMock
+            from app.services.supplier_capacity_service import SupplierCapacityService
+            from app.services.quota_planning import QuotaPlanner
+
+            rows = await QuotaPlanner(audit)._open_work([base.member.id], [base.task.iteration_id])
+            assert {row.id: row.effort_hours for row in rows}[base.task.id] == Decimal("1.25")
+            capacity = SupplierCapacityService(audit)
+            monkeypatch.setattr(capacity, "weight", AsyncMock(return_value=Decimal("2")))
+            account = SimpleNamespace(id=1, kind="subscription", default_run_percent=1)
+            charge, basis = await capacity.expected_charge(account, await audit.get(AgentRun, fresh["run"]["id"]), 1)
+            assert charge == Decimal("2.50") and Decimal(basis["planned_hours"]) == Decimal("1.25")
+
+        from app.services.github_status_service import GitHubStatusService
+        from tests.support.merge import record_verified_merge
+
+        url, revision = "https://github.com/example/project/", review["evidence_revision"]
+        def response(request):
+            commits = [{"sha": revision, "commit": {"author": {"email": "worker@example.test"}, "message": "Deliver"}}]
+            return httpx.Response(200, json=commits if request.url.path.endswith("/commits")
+                                  else {"head": {"sha": revision}, "commits": 1})
+        async def github(cls, session):
+            return GitHubStatusService(session, transport=httpx.MockTransport(response))
+        monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(github))
+        submission = dict(assignment_id=recovered["assignment"]["id"], run_id=fresh["run"]["id"],
+                          claim_id=fresh["claim_id"], claim_generation=fresh["claim_generation"],
+                          expected_task_version=fresh["task"]["version"],
+                          observed_model=f"runtime-{member.default_model_binding_key}", summary="Retained output verified",
+                          evidence={"tests": "passed"}, commit_url=url+"commit/"+revision, pr_url=url+"pull/1",
+                          commit_urls=[url+"commit/"+revision])
+        submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", key,
+                               payload=submission, receipt="submit-recovery")
+        assert submitted["task"]["status"] == "resolved" and not submitted["task"]["claimed_by"]
+        assert submitted["task"]["retained_work"] is None
+        verifier = team.manifest.verifiers[0]
+        verification = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload={
+            "actor_id": team.actors[verifier.actor_key].id, "task_id": base.task.id, "purpose": "verification",
+            "expected_task_version": submitted["task"]["version"],
+        }, receipt="verify-recovery")
+        queued, = (await call("agent_get_my_reviews", "/api/agent/me/reviews",
+                              team.sink.keys[verifier.actor_key]))["items"]
+        assert queued["assignment"]["id"] == verification["id"]
+        async with db_session_factory() as audit:
+            from app.services.review_provenance import compatibility_submission_candidate, worker_submission_receipt
+
+            current = await audit.get(Task, base.task.id)
+            run = await audit.get(AgentRun, fresh["run"]["id"])
+            record, packet = await worker_submission_receipt(audit, current, run)
+            candidate = await compatibility_submission_candidate(audit, current, record, packet)
+            assert candidate["commit_url"] == submission["commit_url"]
+            await record_verified_merge(audit, base.task.id)
+            await audit.commit()
+        verdict = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict",
+                             team.sink.keys[verifier.actor_key], receipt="review-retained", payload={
+            "assignment_id": verification["id"], "expected_task_version": submitted["task"]["version"],
+            "observed_model": f"runtime-{verifier.default_model_binding_key}",
+            "reviewed_candidate_digest": candidate["digest"],
+            "evidence": {"tests": "independent check passed", "criteria": "All requirements verified"},
+            "verdict": "pass",
+        })
+        assert verdict["task"]["status"] == "closed"
+        assert not (await call(*recovery, pm_key))["items"]

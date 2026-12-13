@@ -22,6 +22,7 @@ from app.schemas.agent import (
     AgentHarnessSession,
     AgentMergeClose,
     AgentRecoveryRelease,
+    AgentRetainedEstimate,
     AgentWorkSubmit,
     ModelAwareAgentTaskAssignmentCreate,
     ModelAwareAgentTaskAssignmentUpdate,
@@ -379,10 +380,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.26.8"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.8"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.6"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.6"
+    assert build_agent_skills.CATALOG_VERSION == "1.26.9"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.24.9"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.23.7"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.11.7"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -470,7 +471,7 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-reviewer", "1.8.5") in releases
     assert "1.23.5" in catalogs
     assert ("workchord-pm", "1.21.6") in releases
-    assert "1.23.6" in catalogs
+    assert "1.23.7" in catalogs
     assert ("workchord-pm", "1.21.7") in releases
     assert ("workchord-worker", "1.20.4") in releases
     assert ("workchord-reviewer", "1.8.6") in releases
@@ -544,7 +545,7 @@ def test_generated_usage_contract_matches_the_registered_schema() -> None:
 
 REVIEW_AND_RELEASE_BODY_MODELS = {
     model.__name__: model
-    for model in (AgentMergeClose, AgentHarnessSession, AgentRecoveryRelease, AgentActorDrain)
+    for model in (AgentMergeClose, AgentHarnessSession, AgentRecoveryRelease, AgentRetainedEstimate, AgentActorDrain)
 }
 REVIEW_AND_RELEASE_OPERATIONS = (
     "merge-approval",
@@ -552,6 +553,7 @@ REVIEW_AND_RELEASE_OPERATIONS = (
     "review-harness-session",
     "run-harness-session",
     "recovery-release",
+    "recovery-estimate",
     "actor-drain",
 )
 

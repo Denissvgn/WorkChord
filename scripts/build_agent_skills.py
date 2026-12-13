@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.8"
+CATALOG_VERSION = "1.26.9"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -885,6 +885,21 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             ),
         ),
         _assigned_work_operation(
+            "recovery-estimate",
+            "PM",
+            "POST",
+            "/api/agent/recovery/{task_id}/estimate",
+            "agent_estimate_retained_work",
+            "Review remaining delivery effort against an exact released run.",
+            body_model="AgentRetainedEstimate",
+            body_required=("expected_task_version", "run_id", "kind", "evidence_revision", "remaining_hours"),
+            path_required=("task_id",),
+            header_required=("Idempotency-Key", "X-Agent-Rationale", "X-Correlation-ID"),
+            tool_required=("task_id", "payload", "idempotency_key", "rationale", "correlation_id"),
+            required_feature="retained-work-estimates-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
             "recovery-release",
             "PM",
             "POST",
@@ -1001,7 +1016,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.8",
+        "version": "1.24.9",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1042,7 +1057,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.6",
+        "version": "1.23.7",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1070,7 +1085,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.6",
+        "version": "1.11.7",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,

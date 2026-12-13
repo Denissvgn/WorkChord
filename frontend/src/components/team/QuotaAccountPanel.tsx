@@ -74,6 +74,7 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
                 <span data-testid={`quota-window-age-${item.key}`}>
                     {age ? t('quotaAdmin.window.observed', { age: t(`quotaAdmin.age.${age.unit}`, { count: age.count }) }) : t('quotaAdmin.window.neverObserved')}
                 </span>
+                {state.observed_at && <time dateTime={state.observed_at}> · {formatDateTime(state.observed_at, i18n.language)}</time>}
             </p>
         </li>
     );

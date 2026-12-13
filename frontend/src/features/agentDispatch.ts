@@ -4,10 +4,11 @@ import type { Task, TaskStatus } from '../types/task';
  * Where an agent's work on a task stands, as one line under the agent's name. `unknown` is the
  * neutral line while the reads that say whether the agent is connected are loading or failed.
  */
-export type AgentDispatchState = 'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'unknown';
+export type AgentDispatchState = 'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'retained' | 'unknown';
 
 export interface AgentDispatchFacts {
     status: TaskStatus;
+    retained?: boolean;
     /** A live execution assignment, queued or begun, holds the task (`Task.agent_working`); null or undefined when not loaded. */
     liveAssignment?: boolean | null;
     /** An agent began a run and holds the task's claim (`Task.claimed_by`). */
@@ -23,22 +24,24 @@ export interface AgentDispatchFacts {
  * agent with nothing bound has no agent connected. When either fact is not known yet, the state
  * is `unknown`, so the line never claims what the data does not show. Null for a closed task.
  */
-export const agentDispatchState = ({ status, liveAssignment, runBegun, agentConnected }: AgentDispatchFacts): AgentDispatchState | null => {
+export const agentDispatchState = ({ status, liveAssignment, runBegun, agentConnected, retained }: AgentDispatchFacts): AgentDispatchState | null => {
     if (status === 'closed') return null;
     if (status === 'resolved') return 'waitingForReview';
     if (runBegun) return 'working';
     if (liveAssignment) return 'queued';
+    if (status === 'active' && retained) return 'retained';
     if (liveAssignment !== false || agentConnected === undefined) return 'unknown';
     return agentConnected ? 'notSentYet' : 'noAgentConnected';
 };
 
 /** The dispatch facts a loaded task carries; whether the agent is connected comes from the team read. */
 export const taskAgentDispatchState = (
-    task: Pick<Task, 'status' | 'agent_working' | 'claimed_by'>,
+    task: Pick<Task, 'status' | 'agent_working' | 'claimed_by' | 'retained_work'>,
     agentConnected: boolean | undefined,
 ): AgentDispatchState | null => agentDispatchState({
     status: task.status,
     liveAssignment: task.agent_working,
+    retained: Boolean(task.retained_work),
     runBegun: Boolean(task.claimed_by),
     agentConnected,
 });
@@ -51,4 +54,5 @@ export const AGENT_DISPATCH_LABEL_KEY: Record<AgentDispatchState, string> = {
     working: 'agentDispatch.working',
     waitingForReview: 'agentDispatch.waitingForReview',
     unknown: 'agentDispatch.unknown',
+    retained: 'agentDispatch.retained',
 };

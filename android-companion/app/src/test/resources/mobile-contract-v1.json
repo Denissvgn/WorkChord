@@ -2678,6 +2678,16 @@
               "title": "Planned Hours",
               "type": "number"
             },
+            "quota_review": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotaReview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "quota_utilization": {
               "items": {
                 "$ref": "#/components/schemas/QuotaUtilization"
@@ -4752,6 +4762,62 @@
           "title": "QualificationKeyCatalogReference",
           "type": "object"
         },
+        "QuotaReview": {
+          "description": "A weekly drift decision only applies to this exact plan and observation.",
+          "properties": {
+            "allowed_task_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Allowed Task Id"
+            },
+            "allowed_task_version": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Allowed Task Version"
+            },
+            "at_risk_task_ids": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "At Risk Task Ids",
+              "type": "array"
+            },
+            "digest": {
+              "title": "Digest",
+              "type": "string"
+            },
+            "expires_at": {
+              "format": "date-time",
+              "title": "Expires At",
+              "type": "string"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "digest",
+            "at_risk_task_ids",
+            "observed_at",
+            "expires_at"
+          ],
+          "title": "QuotaReview",
+          "type": "object"
+        },
         "QuotaUtilization": {
           "description": "One supplier model's planned utilization in an iteration whose agent rows plan by quota.\n\n``target_percent`` is the iteration's share of the account's projected quota for the model (100 when no\ntarget is set); ``utilization_percent`` is how much of that share the scheduler fills. Available hours are\nprojected units × target × utilization ÷ weight. Planning readers see hours and percentages only: units of\nAPI (money) accounts and the weight are null for them.",
           "properties": {
@@ -5218,6 +5284,52 @@
             "hours"
           ],
           "title": "ReleasedHoursRow",
+          "type": "object"
+        },
+        "RetainedWork": {
+          "description": "A released attempt with output awaiting a new, authorized delivery.",
+          "properties": {
+            "evidence_revision": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence Revision"
+            },
+            "kind": {
+              "default": "unclassified",
+              "enum": [
+                "unclassified",
+                "draft",
+                "local_commit"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "remaining_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Remaining Hours"
+            },
+            "run_id": {
+              "title": "Run Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "run_id"
+          ],
+          "title": "RetainedWork",
           "type": "object"
         },
         "RootBlocker": {
@@ -7205,6 +7317,34 @@
               ],
               "title": "Message Key",
               "type": "string"
+            },
+            "observation_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observation Revision"
+            },
+            "observation_stale": {
+              "default": true,
+              "title": "Observation Stale",
+              "type": "boolean"
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed At"
             },
             "params": {
               "additionalProperties": true,
@@ -9468,6 +9608,16 @@
                 }
               ],
               "title": "Resolved At"
+            },
+            "retained_work": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RetainedWork"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "routing_check": {
               "anyOf": [
@@ -17793,6 +17943,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -17920,6 +18071,7 @@
           "project_id": 9,
           "request_count": 0,
           "resolved_at": null,
+          "retained_work": null,
           "routing_check": null,
           "sort_order": 0,
           "source": null,
@@ -18109,6 +18261,7 @@
         "project_id": 9,
         "request_count": 0,
         "resolved_at": null,
+        "retained_work": null,
         "routing_check": null,
         "sort_order": 0,
         "source": null,
@@ -18193,6 +18346,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -18349,6 +18503,7 @@
           "project_id": 9,
           "request_count": 0,
           "resolved_at": null,
+          "retained_work": null,
           "routing_check": null,
           "sort_order": 0,
           "source": null,
@@ -18412,6 +18567,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -18561,6 +18717,7 @@
         "project_id": 9,
         "request_count": 0,
         "resolved_at": null,
+        "retained_work": null,
         "routing_check": null,
         "sort_order": 0,
         "source": null,

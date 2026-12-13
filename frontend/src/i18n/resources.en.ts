@@ -1471,7 +1471,22 @@ export const englishResources = {
                 addFailed: 'Could not add capacity. Your task has not been saved. Retry to check the iteration before adding again.',
                 capacityAdded: 'Capacity is in the iteration. The task assignment still needs to be saved if saving failed.',
             },
+            quotaReview: {
+                title: 'Review weekly quota risk',
+                hint: 'Usage recorded {{at}}. Capacity and Review flag the same risk. An operator can allow one unaffected task while the plan and reading hold. All other checks still apply.',
+                allowed: 'Task #{{id}} may proceed under this forecast until {{until}} at the latest.',
+                task: 'Unaffected task', choose: 'Choose a task', reason: 'Reason for this decision',
+                hold: 'Withdraw permission', allow: 'Allow this task', failed: 'Refresh the plan and check the latest usage.',
+            },
             agentDispatch: {
+                retained: 'Retained work awaiting delivery',
+                output: {
+                    local_commit: 'Local commit from run #{{run}}',
+                    draft: 'Draft from run #{{run}}',
+                    unclassified: 'Run #{{run}} ended with saved output.',
+                },
+                remaining: '{{hours}} h left. The PM can assign recovery for delivery and independent review.',
+                needsEstimate: 'The PM needs to check the saved work and estimate what remains.',
                 noAgentConnected: 'No agent connected',
                 notSentYet: 'Not sent to the agent yet',
                 queued: 'Queued',
@@ -5703,7 +5718,7 @@ export const englishResources = {
                         closedAcceptanceRecorded: "Acceptance recorded for closed work",
                         ownerApprovalRecorded: "Owner approval recorded",
                         startedOnAcceptedPrerequisites: "Started on prerequisites accepted and awaiting merge",
-                        agentProgress: "Progress", agentCheckpoint: "Checkpoint", agentBlocker: "Blocker reported",
+                        agentProgress: "Progress", agentCheckpoint: "Checkpoint", agentReleased: "Execution released", retainedEstimate: "Remaining work reviewed", agentBlocker: "Blocker reported",
                     },
                 },
                 templateLabels: {

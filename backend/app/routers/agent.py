@@ -42,6 +42,8 @@ from app.schemas.agent import (
     AgentMergeCloseResponse,
     AgentReviewQueueResponse,
     AgentRecoveryListResponse,
+    AgentRetainedEstimate,
+    AgentRetainedEstimateReceipt,
     AgentRecoveryRelease,
     AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
@@ -1802,6 +1804,34 @@ async def requeue_agent_recovery_task(
     """Reconcile stale execution ownership and dispatch ordered recovery work."""
     try:
         return await service.requeue_recovery(
+            actor,
+            task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/recovery/{task_id}/estimate",
+    response_model=AgentRetainedEstimateReceipt,
+    dependencies=[Depends(require_agent_scopes("recovery:write", on_refusal=_refuse_structured))],
+)
+async def estimate_agent_retained_work_task(
+    task_id: int,
+    data: AgentRetainedEstimate,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Review remaining delivery effort against an exact released run."""
+    try:
+        return await service.estimate_retained_work(
             actor,
             task_id,
             data,

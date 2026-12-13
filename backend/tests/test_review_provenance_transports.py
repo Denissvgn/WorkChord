@@ -98,6 +98,12 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
             claim = await call("agent_renew_my_work", "/api/agent/me/work/renew", worker_key,
                 payload={**fence(claim), "interruption_checkpoint": {"output_state": "no_output", "observed_model": f"runtime-{member.default_model_binding_key}"}},
                 receipt="sealed-renew")
+            decision = await call(*work, worker_key)
+            assert decision["state"] == "attention_required"
+            assert "execution_interrupted" in decision["recovery_codes"]
+            pending, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+            assert pending["running_run_ids"] == [claim["run"]["id"]]
+            assert "execution_interrupted" in pending["recovery_codes"]
         else:
             async with db_session_factory() as clock:
                 interrupted = await clock.get(Task, task.id)

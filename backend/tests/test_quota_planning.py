@@ -829,3 +829,72 @@ async def test_exact_choice_accounts_once_across_shared_rows_and_nondefault_mode
         assert _by_model(pending)["sonnet"]["planned_hours"] == 30
         assert _by_model(pending)["opus"]["planned_hours"] == 5
         assert row.id not in pending.member_ids
+
+
+async def test_weekly_drift_disposition_is_one_task_and_one_observation(factory, monkeypatch):
+    from app.authority import AuthorityError
+    from app.schemas.iteration import QuotaReviewDecision
+    from app.services import quota_review
+
+    monkeypatch.setattr(quota_review, "utc_now", lambda: NOW)
+    async with factory() as db:
+        account = await _account(db, used="90")
+        iteration = _iteration("Drift review", date(2026, 12, 7), date(2026, 12, 18), _calendar())
+        profile, _ = await _agent(db, "opus", MODELS["opus"][0], account, "2.0")
+        row = _row(iteration, profile, "Opus agent")
+        first = _work(row, "First", 2, start_date=date(2026, 12, 7), end_date=date(2026, 12, 7))
+        second = _work(row, "Second", 4, start_date=date(2026, 12, 8), end_date=date(2026, 12, 8))
+        from tests.test_agent_definition_gaps import BRIEF
+        for task in (first, second):
+            task.brief = BRIEF
+            task.tags = json.dumps(["agent", "cap:code"])
+            task.effort_days = task.effort_hours / 8
+        db.add_all([row, first, second])
+        await db.commit()
+        iid = iteration.id
+        db.info["authority"] = Authority(principal_id=None, kind="human", local=True, local_admin=True)
+        async def read():
+            return await IterationService(db).get_planning_readiness_summary(iid)
+        summary = await read()
+        assert summary.checkpoints_done == 4, summary.checkpoints
+        review = summary.quota_review
+        assert review and review.at_risk_task_ids == [second.id] and review.allowed_task_id is None
+        command = QuotaReviewDecision(task_id=first.id, task_version=first.version,
+                                      digest=review.digest, decision="allow", reason="Protect the later window")
+        at_risk = command.model_copy(update={"task_id": second.id, "task_version": second.version})
+        service = quota_review.QuotaReviewService(db)
+        with pytest.raises(PlanningConflict):
+            await service.record(iid, at_risk)
+        db.info["authority"] = Authority(principal_id=None, kind="agent", actor_role="pm", local=True)
+        with pytest.raises(AuthorityError):
+            await service.record(iid, command)
+        db.info["authority"] = Authority(principal_id=None, kind="human", local=True, local_admin=True)
+        await service.record(iid, command)
+        current = await read()
+        assert current.checkpoints_done == 4 and current.quota_review.allowed_task_id == command.task_id
+        assert current.quota_review.allowed_task_version == command.task_version
+        assert quota_review.review_snapshot(current, NOW + timedelta(hours=25)) is None
+        assert quota_review.review_snapshot(current.model_copy(update={"risk_count": 2}), NOW) is None
+        with pytest.raises(PlanningConflict):
+            await service.record(iid, command)
+        hold = command.model_copy(update={"decision": "hold", "digest": current.quota_review.digest})
+        withdrawn = await service.record(iid, hold)
+        assert (await read()).quota_review.allowed_task_id is None
+        assert withdrawn.digest != command.digest
+        await service.record(iid, command.model_copy(update={"digest": withdrawn.digest}))
+        before = (await read()).quota_review
+        assert before.allowed_task_id == command.task_id
+        second = await db.get(Task, at_risk.task_id)
+        second.version += 1
+        await db.commit()
+        changed_scope = (await read()).quota_review
+        assert changed_scope.allowed_task_id is None and changed_scope.digest != before.digest
+        await service.record(iid, command.model_copy(update={"digest": changed_scope.digest}))
+        before = (await read()).quota_review
+        assert before.allowed_task_id == command.task_id
+        db.info.pop("authority")
+        state = await db.scalar(select(SupplierQuotaWindowState))
+        state.revision += 1
+        await db.commit()
+        changed = (await read()).quota_review
+        assert changed and changed.digest != before.digest and changed.allowed_task_id is None

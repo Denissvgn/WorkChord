@@ -272,6 +272,16 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     ))}
                 </nav>
             </header>
+            {task.status === 'active' && task.retained_work && !task.claimed_by && !task.agent_working && (
+                <aside className="space-y-1 rounded-md border border-border bg-surface-subtle p-3 text-sm">
+                    <strong>{t('agentDispatch.retained')}</strong>
+                    <p>{t(`agentDispatch.output.${task.retained_work.kind}`, { run: task.retained_work.run_id })}
+                        {task.retained_work.evidence_revision && <code className="ml-1">{task.retained_work.evidence_revision.slice(0, 12)}</code>}
+                    </p>
+                    <p>{task.retained_work.remaining_hours == null ? t('agentDispatch.needsEstimate')
+                        : t('agentDispatch.remaining', { hours: task.retained_work.remaining_hours })}</p>
+                </aside>
+            )}
 
             {part === 'brief' && !editingBrief && (
                 <section aria-label={t('taskView.partBrief')} className="flex flex-col gap-5">

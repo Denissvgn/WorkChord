@@ -189,7 +189,12 @@ class SupplierCapacityService:
         weight = await self.weight(account.id, catalog_entry_id)
         effort = None
         if run.task_id is not None:
-            effort = await self.db.scalar(select(Task.effort_hours).where(Task.id == run.task_id))
+            from app.services.retained_work import recovery_hours
+            carried = (await recovery_hours(self.db, [run.task_id])).get(run.task_id) if run.assignment_id else None
+            if carried and carried[0] == run.assignment_id:
+                effort = carried[1]
+            else:
+                effort = await self.db.scalar(select(Task.effort_hours).where(Task.id == run.task_id))
         if weight is None or effort is None or effort <= 0:
             reason = "weight_learning" if weight is None else "remaining_effort_unknown"
             return _amount(default), {"expected_basis": "account_default", "expected_reason": reason}
