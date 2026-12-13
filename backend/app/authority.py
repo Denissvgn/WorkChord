@@ -254,11 +254,40 @@ WORKSPACE_READ_TABLES = frozenset({"operating_teams", "operating_team_members", 
 SHARED_READ_TABLES = frozenset({"agent_model_catalog_entries"})
 
 
-def _scope_conditions(authority):
+def _pm_team_read_scope(authority, tables):
+    """Peers on the caller's live team with a role in a project the PM manages."""
+    if authority.kind != "agent" or authority.actor_role != "pm" or authority.actor_id is None:
+        return None
+    managed = tuple(pid for pid in authority.projects if authority.allows(pid, "manage"))
+    if not managed:
+        return None
+
+    members = tables["agent_team_topology_members"]
+    controller = members.alias("controller")
+    peer = members.alias("peer")
+    topology = tables["agent_team_topologies"]
+    principals = tables["principals"]
+    roles = tables["project_memberships"]
+    actors = tables["agent_actors"]
+    peers = (select(peer.c.actor_id)
+             .select_from(controller.join(topology, topology.c.id == controller.c.topology_id)
+                          .join(peer, peer.c.topology_id == topology.c.id)
+                          .join(principals, principals.c.agent_actor_id == peer.c.actor_id)
+                          .join(roles, roles.c.principal_id == principals.c.id))
+             .where(controller.c.actor_id == authority.actor_id, controller.c.role == "pm",
+                    controller.c.lifecycle_state != "disabled", topology.c.state != "disabled",
+                    peer.c.lifecycle_state != "disabled", principals.c.enabled.is_(True),
+                    roles.c.project_id.in_(managed)).correlate(None))
+    profiles = select(actors.c.profile_id).where(actors.c.id.in_(peers)).correlate(None)
+    return peers, profiles
+
+
+def _scope_conditions(authority, *, reading=False):
     from app.database import Base
     tables = Base.metadata.tables
     projects = tuple(pid for pid in authority.projects if authority.allows(pid, "read"))
     workspace_read = authority.workspace_role is not None
+    team = _pm_team_read_scope(authority, tables) if reading and not workspace_read else None
     iterations = tables["iterations"]
     task = tables["tasks"]
     project_condition = iterations.c.project_id.in_(projects)
@@ -340,6 +369,15 @@ def _scope_conditions(authority):
             condition = c.principal_id == authority.principal_id
         elif "actor_id" in c and not workspace_read:
             condition = c.actor_id == authority.actor_id
+        # Extend only roster evidence. Keep other actor records and all writes self-scoped.
+        if team is not None:
+            peers, profiles = team
+            if name in {"agent_team_topology_members", "agent_model_bindings"}:
+                condition = or_(condition, c.actor_id.in_(peers))
+            elif name == "team_member_profiles":
+                condition = or_(condition, c.id.in_(profiles))
+            elif name == "team_member_profile_skills":
+                condition = or_(condition, c.profile_id.in_(profiles))
         if condition is not None:
             conditions[mapper.class_] = condition
     return conditions
@@ -374,7 +412,7 @@ def scope_orm_operation(state):
         if authority.kind == "agent" and (state.is_update or state.is_delete):
             _check_bulk_write(state, authority)
         return
-    conditions = _scope_conditions(authority)
+    conditions = _scope_conditions(authority, reading=state.is_select)
     if state.is_select:
         state.statement = state.statement.options(*[with_loader_criteria(model, predicate, include_aliases=True)
                                                     for model, predicate in conditions.items()])
