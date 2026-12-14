@@ -34,6 +34,7 @@ from app.schemas.agent import (
     AgentPipelinePageQuery,
     AgentProjectUpdateCreate,
     AgentActorDrain,
+    AgentRetainedEstimate,
     AgentRecoveryRelease,
     AgentRecoveryRequeue,
     AgentReviewVerdict,
@@ -68,6 +69,7 @@ from app.schemas.agent_routing import (
     AgentModelCatalogDisable,
     AgentModelCatalogUpdate,
     AgentRoutingPreviewCreate,
+    ReviewerFeasibilityRequest,
     TaskRoutingAssessmentCommand,
 )
 from app.schemas.agent_skill_bundle import (
@@ -2014,6 +2016,13 @@ async def create_task_routing_assessment(
     return receipt.model_dump(mode="json")
 
 
+async def get_reviewer_feasibility(db: AsyncSession, actor: AgentActor, task_id: int, **fields) -> dict[str, Any]:
+    """Read the same scoped, non-authorizing reviewer check as REST."""
+    result = await AgentRoutingService(db).reviewer_feasibility(
+        task_id, actor, ReviewerFeasibilityRequest.model_validate(fields))
+    return result.model_dump(mode="json")
+
+
 async def preview_task_routing(
     db: AsyncSession,
     actor: AgentActor,
@@ -2513,6 +2522,28 @@ async def requeue_agent_recovery(
         actor,
         task_id,
         AgentRecoveryRequeue(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
+async def estimate_agent_retained_work(
+    db: AsyncSession,
+    actor: AgentActor,
+    task_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """Review remaining delivery effort against an exact released run."""
+    result = await AgentWorkService(db).estimate_retained_work(
+        actor,
+        task_id,
+        AgentRetainedEstimate(**payload),
         idempotency_key=idempotency_key,
         rationale=rationale,
         correlation_id=correlation_id,

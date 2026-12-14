@@ -1,6 +1,6 @@
 # AgentTaskAssignmentResponse
 
-**Location:** `backend/app/schemas/agent.py:834`
+**Location:** `backend/app/schemas/agent.py:836`
 **Kind:** Pydantic model
 **Bases:** `_DeclaredHarnessSessions`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

@@ -63,7 +63,6 @@ from app.models.supplier_quota import (
     IterationModelTarget,
     SupplierAccount,
     SupplierCostAllocation,
-    SupplierModelSetting,
     SupplierQuotaWindow,
 )
 from app.models.task import Task
@@ -75,6 +74,7 @@ from app.services.language_service import (
     supplier_quota_issue_params,
     supplier_quota_issue_text,
 )
+from app.services.supplier_capacity_service import planning_weights
 from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
@@ -131,12 +131,16 @@ class QuotaBasis:
     catalog_entry_id: int
     catalog_key: str
     weight: Decimal | None
+    configured_model_alias: str | None = None
+    effort: str | None = None
 
 
 @dataclass
 class QuotaPlan:
     """The quota view of one iteration: which rows plan by quota, per-model utilization and the issues."""
 
+    # Internal rate input for a stable forecast digest across differently masked reads.
+    review_weights: dict[tuple[int, int], Decimal] = field(default_factory=dict, repr=False)
     bases: dict[int, QuotaBasis] = field(default_factory=dict)
     member_ids: set[int] = field(default_factory=set)
     utilization: list[dict[str, Any]] = field(default_factory=list)
@@ -177,9 +181,7 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
             .order_by(AgentModelBinding.actor_id, AgentModelBinding.is_default.desc(), AgentModelBinding.id))).all()
         for actor_id, entry in rows:
             defaults.setdefault(actor_id, entry)
-        weights = {(setting.account_id, setting.catalog_entry_id): setting.weight_per_hour
-                   for setting in (await db.scalars(select(SupplierModelSetting).where(
-                       SupplierModelSetting.account_id.in_(active)))).all()} if active else {}
+        weights = await planning_weights(db, active)
     bases = {}
     for profile_id in agents:
         if len(judged[profile_id].actor_ids) != 1:
@@ -190,11 +192,12 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
                 continue
             if not entry.enabled or entry.local_first or actor.supplier_account_opt_out:
                 continue
-            weight = weights.get((actor.supplier_account_id, entry.id))
-            if weight is None or weight <= 0:
+            key = actor.supplier_account_id, entry.id
+            if key not in weights:
                 continue
+            weight = weights[key]
             bases[profile_id] = QuotaBasis(profile_id, actor.id, actor.supplier_account_id, entry.id, entry.key,
-                                           weight)
+                                           weight, entry.configured_model_alias, entry.effort)
             break
     return bases
 
@@ -307,12 +310,22 @@ class QuotaPlanner:
             return []
         with internal_authority(self.db):
             included = await included_work_ids(self.db, set(iteration_ids))
-            return list((await self.db.execute(
+            from types import SimpleNamespace
+            from app.services.retained_work import planning_hours
+
+            rows = list((await self.db.execute(
                 select(Task.id, Task.title, Task.assignee_id, Task.iteration_id, Task.effort_hours, Task.start_date,
+                       Task.status, Task.claimed_by, Task.claim_id, Task.canceled_at, Task.version,
                        Task.planned_actor_id, Task.planned_binding_id, Task.planned_binding_revision,
                        Task.project_id, Task.planned_team_revision)
                 .where(Task.assignee_id.in_(ids), Task.id.in_(included), Task.status.notin_(CLOSED_STATUSES))
                 .order_by(Task.id))).all())
+            # Replace only the forecast input, never a task or baseline estimate.
+            remaining = await planning_hours(self.db, rows)
+            # Until reviewed, charge the original effort and report the uncertainty.
+            return [SimpleNamespace(**{**row._mapping, "effort_hours": remaining[row.id] or row.effort_hours},
+                                    unreviewed=remaining[row.id] is None)
+                    if row.id in remaining else row for row in rows]
 
     async def _work_bases(self, work, members, defaults) -> dict[int, QuotaBasis]:
         """Resolve selected pairs in batches. A stale selection never falls back to its sibling."""
@@ -332,9 +345,7 @@ class QuotaPlanner:
         actors = await coverage_by_actor(self.db, {row.planned_actor_id for row in selected})
         accounts = {item.account.id for item in actors.values() if item.account}
         with internal_authority(self.db):
-            weights = {(setting.account_id, setting.catalog_entry_id): setting.weight_per_hour
-                       for setting in await self.db.scalars(select(SupplierModelSetting).where(
-                           SupplierModelSetting.account_id.in_(accounts)))}
+            weights = await planning_weights(self.db, accounts)
             teams = {key: await resolve_project_team(self.db, key)
                      for key in {row.project_id for row in selected if row.project_id}}
         for row in selected:
@@ -353,7 +364,8 @@ class QuotaPlanner:
             if binding.revision != row.planned_binding_revision:
                 continue
             weight = weights.get((source.account_id, entry.id))
-            result[row.id] = QuotaBasis(profile, actor.actor.id, source.account_id, entry.id, entry.key, weight)
+            result[row.id] = QuotaBasis(profile, actor.actor.id, source.account_id, entry.id, entry.key, weight,
+                                        entry.configured_model_alias, entry.effort)
         return result
 
     @staticmethod
@@ -471,6 +483,7 @@ class QuotaPlanner:
                 "account_id": account.id, "account_key": account.key, "account_name": account.name,
                 "account_kind": account.kind, "quota_unit": account.quota_unit,
                 "currency": account.currency, "catalog_entry_id": entry_id, "catalog_key": basis.catalog_key,
+                "configured_model_alias": basis.configured_model_alias, "effort": basis.effort,
                 "team_member_ids": sorted(member.id for member in rows),
                 "status": "available", "reason": None,
                 "target_percent": _amount(share), "target_source": "iteration" if target is not None else "default",
@@ -481,7 +494,8 @@ class QuotaPlanner:
                 "available_units": None, "available_hours": None,
                 "planned_hours": planned_hours, "planned_units": _amount(planned_hours * weight) if weight else None,
                 "planned_percent": None,
-                "unknown_effort_task_count": sum(row.effort_hours is None for row in tasks),
+                "unknown_effort_task_count": sum(row.effort_hours is None or getattr(row, "unreviewed", False)
+                                                 for row in tasks),
                 "pace_hours": await self._pace_hours(rows, first, iteration.capacity_end_date),
                 "limited_by": None,
             }
@@ -493,6 +507,7 @@ class QuotaPlanner:
                 plan.issues.append(self._issue(UNKNOWN, item, access, reason=reason))
                 plan.utilization.append(self._mask(item, access))
                 continue
+            plan.review_weights[pair] = weight
             binding = min(windows, key=lambda window: window.projected)
             for window in windows:
                 account_windows[account_id][window.key] = window
@@ -692,10 +707,13 @@ class QuotaPlanner:
                     cumulative += units
                     if cumulative > current.capacity + EPSILON:
                         at_risk.append({"task_id": row.id, "title": row.title, "catalog_key": basis.catalog_key,
+                                        "configured_model_alias": basis.configured_model_alias, "effort": basis.effort,
                                         "start_date": row.start_date.isoformat(),
                                         "planned_units": _number(units) if money else None})
                 if not at_risk:
                     continue
+                observation = self.capacity.quota._state_view(
+                    account, window_row, self.capacity._states[window_row.id], self.now, True)
                 issue = {
                     "profile_id": None, "code": DRIFT, "account_id": account.id, "account_key": account.key,
                     "account_name": account.name, "catalog_key": None, "quota_unit": account.quota_unit,
@@ -704,6 +722,9 @@ class QuotaPlanner:
                     "planned_units": _number(cumulative) if money else None,
                     "available_units": _number(current.capacity) if money else None,
                     "tasks_at_risk": at_risk,
+                    "observed_at": observation["observed_at"].isoformat() if observation["observed_at"] else None,
+                    "observation_revision": observation["revision"],
+                    "observation_stale": observation["stale"] or observation["reset_pending"],
                 }
                 issues.append(self._worded(issue))
         return issues

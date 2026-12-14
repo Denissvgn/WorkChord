@@ -1,7 +1,7 @@
 # TeamMemberProfileMerge
 
-**Location:** `backend/app/schemas/team.py:409`
-**Kind:** Class
+**Location:** `backend/app/schemas/team.py:411`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

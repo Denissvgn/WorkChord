@@ -32,6 +32,9 @@ const keyGatedReads: [string, () => Promise<unknown>, string][] = [
     ['qualification key', () => agentService.getQualificationKey('long-context'), '/agent/routing-qualification-keys/long-context'],
     ['model bindings', () => agentService.getModelBindings({ includeDisabled: true }), '/agent/model-bindings'],
     ['model binding', () => agentService.getModelBinding(4), '/agent/model-bindings/4'],
+    ['reviewer feasibility', () => agentService.getReviewerFeasibility(7, {
+        expected_task_version: 2, executor_actor_id: 3, executor_binding_id: 4, reviewer_profile_id: 5, reviewer_binding_id: 6,
+    }), '/agent/tasks/7/reviewer-feasibility'],
     ['routing assessment', () => agentService.getTaskRoutingAssessment(7), '/agent/planning/tasks/7/routing-assessment'],
     ['routing assessment history', () => agentService.getTaskRoutingAssessmentHistory(7), '/agent/planning/tasks/7/routing-assessments'],
     ['assignments', () => agentService.listAssignments({ taskId: 7 }), '/agent/assignments'],

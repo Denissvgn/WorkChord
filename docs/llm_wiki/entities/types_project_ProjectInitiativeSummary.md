@@ -1,6 +1,6 @@
 # ProjectInitiativeSummary
 
-**Location:** `frontend/src/types/project.ts:45`
+**Location:** `frontend/src/types/project.ts:50`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)
@@ -13,6 +13,7 @@ _Auto-generated from `ProjectInitiativeSummary` in `frontend/src/types/project.t
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `team_id` | `number \| null` | No | — | — |
 | `id` | `number` | Yes | — | — |
 | `name` | `string` | Yes | — | — |
 | `owner_id` | `number \| null` | Yes | — | — |
@@ -35,4 +36,4 @@ _Auto-generated from `ProjectInitiativeSummary` in `frontend/src/types/project.t
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_project](../modules/types_project.md) | 0 | `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date` |
+| [types_project](../modules/types_project.md) | 0 | `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `team_id` |

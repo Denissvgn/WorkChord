@@ -218,10 +218,10 @@ flowchart LR
 | _close_as_review | ', '.join (backend/app/routers/tasks.py:_close_as_review) | 937 | `', '.join(missing)` |
 | _close_as_review | HTTPException (backend/app/routers/tasks.py:_close_as_review) | 938 | `HTTPException(status_code=422, detail=[...])` |
 | _close_as_review | TaskBriefService.review | 940 | `TaskBriefService(db).review(task_id, TaskReviewWrite(...))` |
-| TaskBriefService.review | TaskBriefService.review_or_hold | 597 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
-| TaskBriefService.review_or_hold | TaskBriefService._locked | 633 | `self._locked(task_id, data.expected_version)` |
-| TaskBriefService._locked | self.tasks._lock_task_scope | 434 | `self.tasks._lock_task_scope(task_id)` |
-| TaskBriefService._locked | self.tasks.get_by_id | 435 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.review | TaskBriefService.review_or_hold | 600 | `self.review_or_hold(task_id, data, hold_on_merge=False)` |
+| TaskBriefService.review_or_hold | TaskBriefService._locked | 636 | `self._locked(task_id, data.expected_version)` |
+| TaskBriefService._locked | self.tasks._lock_task_scope | 437 | `self.tasks._lock_task_scope(task_id)` |
+| TaskBriefService._locked | self.tasks.get_by_id | 438 | `self.tasks.get_by_id(task_id)` |
 
 ### Boundary effects
 
@@ -236,8 +236,8 @@ flowchart LR
 | external_call | `_close_as_review` | `getattr` | 934 |
 | unresolved_call | `_close_as_review` | `', '.join` | 937 |
 | external_call | `_close_as_review` | `HTTPException` | 938 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 434 |
-| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 435 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks._lock_task_scope` | 437 |
+| unresolved_call | `TaskBriefService._locked` | `self.tasks.get_by_id` | 438 |
 | step_limit | `change_task_status` | `first 12 steps` | 0 |
 | truncated_flow | `change_task_status` | `depth limit` | 0 |
 

@@ -1,6 +1,6 @@
 # User
 
-**Location:** `frontend/src/features/firstRun/GetStartedFlow.test.tsx:262`
+**Location:** `frontend/src/features/firstRun/GetStartedFlow.test.tsx:282`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [GetStartedFlow.test](../modules/GetStartedFlow.test.md)

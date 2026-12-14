@@ -1,6 +1,6 @@
 # ModelCardCreate
 
-**Location:** `backend/app/schemas/model_card.py:225`
+**Location:** `backend/app/schemas/model_card.py:226`
 **Kind:** Pydantic model
 **Bases:** `_CardFields`
 **Module:** [schemas_model_card](../modules/schemas_model_card.md)

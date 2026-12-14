@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import select
 
+from app.services.model_identity import matches_runtime_model
 from app.authority import internal_authority
 from app.commands import command_transaction
 from app.models.agent import (
@@ -190,7 +191,7 @@ async def _retained_witness(db, task, actor, assignments, run, data, *, lock):
         or terminal.get("source") != "server_interruption"
         or terminal.get("publisher_key")
         or terminal.get("output_state") != "unknown"
-        or data.observed_model not in {initial.get("catalog_key"), initial.get("configured_model_alias")}
+        or not matches_runtime_model(data.observed_model, initial.get("configured_model_alias"))
     ):
         _unverified("interrupted_owner")
     recovery_id = await source_receipt_id(

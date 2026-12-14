@@ -1,6 +1,6 @@
 # ConnectIssueReason
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:393`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:398`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)

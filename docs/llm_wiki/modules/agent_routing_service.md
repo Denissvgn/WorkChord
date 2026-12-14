@@ -42,12 +42,16 @@ Routing previews are bounded using the complete validated response, including it
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.capacity_adjustments` | `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService` |
+| `app.services.operating_teams` | `resolve_project_team` |
+| `app.services.quota_coverage` | `coverage_by_actor` |
 | `app.services.review_evidence` | `assignment_observation`, `requirements_for`, `resolve` |
 | `app.services.review_provenance` | `different_publisher_required`, `execution_profile_history`, `historical_profile`, `review_history` |
 | `app.services.routing_calibration_contract_service` | `approved_calibration_contract_count` |
 | `app.services.routing_qualification_key_service` | `require_known_qualification_keys`, `active_qualification_keys` |
+| `app.services.supplier_limit_service` | `SupplierLimitService` |
 | `app.services.task_brief_service` | `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
+| `app.services.team_eligibility` | `project_actors` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -83,7 +87,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (34) |
-| Outbound | `backend` (27) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -91,7 +95,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 62 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

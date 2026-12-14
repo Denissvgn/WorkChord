@@ -1,6 +1,6 @@
 # IterationModelTargetUpdate
 
-**Location:** `frontend/src/types/quota.ts:107`
+**Location:** `frontend/src/types/quota.ts:113`
 **Kind:** Interface
 **Bases:** —
 **Module:** [quota](../modules/quota.md)

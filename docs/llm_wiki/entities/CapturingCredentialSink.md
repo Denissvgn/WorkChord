@@ -37,10 +37,10 @@ flowchart LR
     n9["test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones (backend/tests/test_agent_team_setup.py)"]
     n10["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
     n11["test_connect_bootstraps_one_pm_and_then_adds_a_worker (backend/tests/test_agent_team_setup.py)"]
-    n12["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n13["test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member (backend/tests/test_agent_team_setup.py)"]
-    n14["test_starting_points_offer_a_neutral_catalog_filled_template (backend/tests/test_agent_team_setup.py)"]
-    n15["test_topologies_share_catalog_and_profile_references_not_identities (backend/tests/test_agent_team_setup.py)"]
+    n12["test_connect_existing_directory_identity_and_never_provision_from_a_roster (backend/tests/test_agent_team_setup.py)"]
+    n13["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n14["test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member (backend/tests/test_agent_team_setup.py)"]
+    n15["test_starting_points_offer_a_neutral_catalog_filled_template (backend/tests/test_agent_team_setup.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -100,9 +100,9 @@ flowchart LR
 | `test_adoption_keeps_read_extras_and_drops_unconfirmed_privileged_ones` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_confirmed_identity_replacement_disables_old_actor` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_connect_bootstraps_one_pm_and_then_adds_a_worker` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_connect_existing_directory_identity_and_never_provision_from_a_roster` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_named_teams_keep_their_handoffs_and_remove_only_the_reviewed_waiting_member` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_starting_points_offer_a_neutral_catalog_filled_template` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
-| `test_topologies_share_catalog_and_profile_references_not_identities` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.

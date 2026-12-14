@@ -23,13 +23,15 @@ each one still matches.
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.identity` | `WorkspaceAuthorityState` |
-| `app.models.iteration` | `Iteration` |
+| `app.models.iteration` | `Iteration`, `Iteration` |
+| `app.models.project` | `Project` |
 | `app.models.task` | `Task`, `TaskDependency`, `Task` |
 | `app.models.team_member` | `TeamMember`, `Vacation`, `TeamMemberProfile`, `TeamMember`, `TeamMemberProfile` |
 | `app.query_limits` | `MAX_ITERATION_TREE_TASKS` |
 | `app.routers.export` | `MAX_JSON_IMPORT_BYTES`, `_validate_import_data`, `write_iteration_import`, `write_new_iteration_import`, `skipped_delivery_dependencies`, `_optional_int` |
 | `app.services.import_planning_service` | `import_file_sha256`, `import_scope_revisions`, `import_file_sha256`, `import_scope_revisions` |
 | `app.services.iteration_service` | `IterationService` |
+| `app.services.operating_teams` | `teams_required` |
 | `asyncio` | `asyncio` |
 | `contextlib` | `contextmanager` |
 | `dataclasses` | `replace` |
@@ -60,7 +62,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (5) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -68,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -84,6 +86,7 @@ flowchart LR
 | `_canonical` | `(value) -> bytes` | — | — |
 | `_sha256` | `(value) -> str` | — | — |
 | `target_sha256` | `(iteration_id, revisions: dict) -> str` | — | Digest of the import target and the revision of every iteration it reserves. |
+| `_reviewed_target` | *(async)* `(db, iteration_id, revisions, data)` | — | Pin team membership along with the iteration revisions before applying. |
 | `changes_sha256` | `(changes: dict) -> str` | — | — |
 | `compose_review_digest` | `(file_sha: str, target_sha: str, change_sha: str) -> str` | — | — |
 | `parse_review_digest` | `(value: str) -> tuple[str, str, str]` | — | — |

@@ -12,6 +12,8 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 |--------|---------|-----------|------------------|
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `operatingTeamService` | — | compiler-dependent |
+| `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/iteration` | `Iteration`, `UndispatchableAgentRow` | Declaration | erased |
 | `../../types/quota` | `QuotaUtilization`, `SupplierQuotaIssue` | Declaration | erased |
@@ -64,7 +66,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -72,7 +74,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Line | Bases | Description |
+|-------|------|-------|-------------|
+| [CapacityCopyBlocked](../entities/CapacityCopyBlocked.md) | 31 | `Error` | — |
 
 ## Functions
 

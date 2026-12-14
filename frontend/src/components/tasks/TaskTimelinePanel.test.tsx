@@ -77,6 +77,18 @@ describe('TaskTimelinePanel', () => {
         expect(link.getAttribute('title')).toContain('Opens on the computer that observed this session.');
     });
 
+    it('describes the estimate at review time and does not render private event fields', async () => {
+        taskServiceMock.getTimelinePage.mockResolvedValue({
+            task_id: task.id, has_more: false, next_cursor: null,
+            items: [{ title: 'agent.retained_estimate', timestamp: '2026-11-02T13:40:00Z', actor_type: 'agent', actor_name: 'Planner',
+                item_type: 'event', payload: { run_id: 10, remaining_hours: 2, basis_digest: 'opaque-value' } }],
+        });
+        renderWithProviders(<TaskTimelinePanel task={task} />);
+        expect(await screen.findByText('Run #10 had 2 h remaining at the time of review.')).toBeInTheDocument();
+        expect(screen.getByText('Planner')).toBeInTheDocument();
+        expect(screen.queryByText(/opaque-value/)).not.toBeInTheDocument();
+    });
+
     it('hides cached private links when a later read fails', async () => {
         taskServiceMock.getExternalLinks.mockResolvedValue([{ id: 1, entity_type: 'task', entity_id: 42,
             provider: 'github', url: 'https://github.com/example/private/pull/1', title: 'Private source link',

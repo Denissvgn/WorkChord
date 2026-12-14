@@ -1,8 +1,8 @@
 # QuotaUtilization
 
-**Location:** `frontend/src/types/quota.ts:5`
+**Location:** `frontend/src/types/quota.ts:12`
 **Kind:** Interface
-**Bases:** —
+**Bases:** `QuotaModelIdentity`
 **Module:** [quota](../modules/quota.md)
 
 ## Description
@@ -20,7 +20,6 @@ One supplier model's planned utilization in an iteration whose agent rows plan b
 | `quota_unit` | `'percent' \| 'cost'` | Yes | — | — |
 | `currency` | `string \| null` | No | — | — |
 | `catalog_entry_id` | `number` | Yes | — | — |
-| `catalog_key` | `string` | Yes | — | — |
 | `team_member_ids` | `number[]` | Yes | — | — |
 | `status` | `'available' \| 'unknown'` | Yes | — | — |
 | `reason` | `string \| null` | No | — | — |
@@ -52,19 +51,20 @@ One supplier model's planned utilization in an iteration whose agent rows plan b
 ```mermaid
 flowchart LR
     n0["QuotaUtilization (frontend/src/types/quota.ts)"]
-    n1["CapacitySection (frontend/src/components/capacity/CapacitySection.tsx)"]
-    n2["CapacityTable (frontend/src/components/capacity/CapacityTable.tsx)"]
-    n3["frontend/src/components/capacity/QuotaCapacity.test.tsx"]
-    n4["accountShare (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n5["currentEffect (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n6["effectAtTarget (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n7["quotaByMember (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n8["quotaKey (frontend/src/components/capacity/quotaPlanning.ts)"]
-    n9["QuotaTargetEditor (frontend/src/components/capacity/QuotaTargetEditor.tsx)"]
-    n10["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
-    n11["frontend/src/components/capacity/TeamList.tsx"]
-    n12["frontend/src/types/iteration.ts"]
-    n1 --> n0
+    n1["QuotaModelIdentity (frontend/src/types/quota.ts)"]
+    n2["CapacitySection (frontend/src/components/capacity/CapacitySection.tsx)"]
+    n3["CapacityTable (frontend/src/components/capacity/CapacityTable.tsx)"]
+    n4["frontend/src/components/capacity/QuotaCapacity.test.tsx"]
+    n5["accountShare (frontend/src/components/capacity/quotaPlanning.ts)"]
+    n6["currentEffect (frontend/src/components/capacity/quotaPlanning.ts)"]
+    n7["effectAtTarget (frontend/src/components/capacity/quotaPlanning.ts)"]
+    n8["quotaByMember (frontend/src/components/capacity/quotaPlanning.ts)"]
+    n9["quotaKey (frontend/src/components/capacity/quotaPlanning.ts)"]
+    n10["QuotaTargetEditor (frontend/src/components/capacity/QuotaTargetEditor.tsx)"]
+    n11["QuotaUtilizationPanel (frontend/src/components/capacity/QuotaUtilizationPanel.tsx)"]
+    n12["frontend/src/components/capacity/TeamList.tsx"]
+    n13["frontend/src/types/iteration.ts"]
+    n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
@@ -76,26 +76,34 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/quota.md"
-    click n1 "../modules/CapacitySection.md"
-    click n2 "../modules/CapacityTable.md"
-    click n3 "../modules/QuotaCapacity.test.md"
-    click n4 "../modules/quotaPlanning.md"
+    click n1 "../modules/quota.md"
+    click n2 "../modules/CapacitySection.md"
+    click n3 "../modules/CapacityTable.md"
+    click n4 "../modules/QuotaCapacity.test.md"
     click n5 "../modules/quotaPlanning.md"
     click n6 "../modules/quotaPlanning.md"
     click n7 "../modules/quotaPlanning.md"
     click n8 "../modules/quotaPlanning.md"
-    click n9 "../modules/QuotaTargetEditor.md"
-    click n10 "../modules/QuotaUtilizationPanel.md"
-    click n11 "../modules/TeamList.md"
-    click n12 "../modules/types_iteration.md"
+    click n9 "../modules/quotaPlanning.md"
+    click n10 "../modules/QuotaTargetEditor.md"
+    click n11 "../modules/QuotaUtilizationPanel.md"
+    click n12 "../modules/TeamList.md"
+    click n13 "../modules/types_iteration.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota](../modules/quota.md) | 0 | `account_id`, `account_key`, `account_kind`, `account_name`, `allotment_units`, `available_hours`, `available_units`, `binding_window`, `capacity_hours`, `catalog_entry_id`, `catalog_key`, `currency` |
+| [quota](../modules/quota.md) | 0 | `account_id`, `account_key`, `account_kind`, `account_name`, `allotment_units`, `available_hours`, `available_units`, `binding_window`, `capacity_hours`, `catalog_entry_id`, `currency`, `limited_by` |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Base | `QuotaModelIdentity` | [quota](../modules/quota.md) |
 
 ### References
 

@@ -170,7 +170,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_iteration_import | _read_json_upload | 319 | `_read_json_upload(file)` |
+| preview_iteration_import | _read_json_upload | 321 | `_read_json_upload(file)` |
 | _read_json_upload | file.read | 39 | `file.read(...)` |
 | _read_json_upload | len (backend/app/routers/export.py:_read_json_upload) | 40 | `len(content)` |
 | _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 41 | `HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail='Import file is too large')` |
@@ -180,7 +180,7 @@ flowchart LR
 | _read_json_upload | str (backend/app/routers/export.py:_read_json_upload) | 50 | `str(e)` |
 | _read_json_upload | isinstance (backend/app/routers/export.py:_read_json_upload) | 52 | `isinstance(data, dict)` |
 | _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 53 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Import file must contain a JSON object')` |
-| preview_iteration_import | _validate_import_data | 320 | `_validate_import_data(data)` |
+| preview_iteration_import | _validate_import_data | 322 | `_validate_import_data(data)` |
 
 ### Boundary effects
 

@@ -1,6 +1,6 @@
 # InitiativeFormProps
 
-**Location:** `frontend/src/components/projects/InitiativeForm.tsx:19`
+**Location:** `frontend/src/components/projects/InitiativeForm.tsx:22`
 **Kind:** Interface
 **Bases:** —
 **Module:** [InitiativeForm](../modules/InitiativeForm.md)

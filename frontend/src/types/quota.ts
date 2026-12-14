@@ -1,8 +1,15 @@
 /** Amounts arrive as decimal strings (exact on every database); numbers are accepted too. */
 export type QuotaDecimal = string | number;
 
+/** The key stays stable when an operator changes the runtime. */
+export interface QuotaModelIdentity {
+    catalog_key: string;
+    configured_model_alias?: string | null;
+    effort?: import('./agent').ModelEffort | null;
+}
+
 /** One supplier model's planned utilization in an iteration whose agent rows plan by supplier quota. */
-export interface QuotaUtilization {
+export interface QuotaUtilization extends QuotaModelIdentity {
     account_id: number;
     account_key: string;
     account_name: string;
@@ -10,7 +17,6 @@ export interface QuotaUtilization {
     quota_unit: 'percent' | 'cost';
     currency?: string | null;
     catalog_entry_id: number;
-    catalog_key: string;
     team_member_ids: number[];
     status: 'available' | 'unknown';
     reason?: string | null;
@@ -99,8 +105,8 @@ export interface SupplierQuotaIssue {
         is_current: boolean; planned_units?: number | null;
     }>;
     hidden_iteration_count?: number;
-    tasks_at_risk?: Array<{
-        task_id: number; title: string; catalog_key: string; start_date: string; planned_units?: number | null;
+    tasks_at_risk?: Array<QuotaModelIdentity & {
+        task_id: number; title: string; start_date: string; planned_units?: number | null;
     }>;
 }
 

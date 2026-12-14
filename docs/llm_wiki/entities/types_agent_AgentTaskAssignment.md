@@ -1,6 +1,6 @@
 # AgentTaskAssignment
 
-**Location:** `frontend/src/types/agent.ts:714`
+**Location:** `frontend/src/types/agent.ts:780`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

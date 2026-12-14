@@ -731,7 +731,7 @@ async def test_date_only_reservation(
                 payload={
                     "assignment_id": assigned["id"],
                     "queue_revision": ready["queue_revision"],
-                    "model": other_member.default_model_binding_key,
+                    "model": f"runtime-{other_member.default_model_binding_key}",
                 },
                 receipt="attempt-earlier-notes",
             )
@@ -741,7 +741,7 @@ async def test_date_only_reservation(
                 earlier_key,
                 payload={
                     **fence(previous),
-                    "observed_model": other_member.default_model_binding_key,
+                    "observed_model": f"runtime-{other_member.default_model_binding_key}",
                     "output_state": "retained",
                     "status": "failed",
                     "summary": "Hand back the draft notes",
@@ -788,14 +788,14 @@ async def test_date_only_reservation(
                     "assignment_id": assigned["id"],
                     "queue_revision": queue["queue_revision"],
                     "lease_seconds": 60 if post_expiry else 3600,
-                    "model": member.default_model_binding_key,
+                    "model": f"runtime-{member.default_model_binding_key}",
                 },
                 receipt="begin-notes",
             )
         )
         retained = {
             "summary": "Delivery notes complete",
-            "observed_model": member.default_model_binding_key,
+            "observed_model": f"runtime-{member.default_model_binding_key}",
             "evidence": {"criteria": "checked instructions"},
             "artifact_links": ["https://example.test/guide"],
         }
@@ -822,7 +822,7 @@ async def test_date_only_reservation(
                 "verdict": "reject",
                 "reason": "Clarify the verification example",
                 "rework_actor_id": worker.id,
-                "observed_model": verifier.default_model_binding_key,
+                "observed_model": f"runtime-{verifier.default_model_binding_key}",
                 "reviewed_candidate_digest": verification["review_selection"]["candidate"]["digest"],
                 "evidence": {"criterion": "example needs clarification"},
             }
@@ -1000,7 +1000,7 @@ async def test_date_only_reservation(
                 mark = {
                     "run_id": running["run"]["id"],
                     "assignment_id": assigned["id"],
-                    "observed_model": member.default_model_binding_key,
+                    "observed_model": f"runtime-{member.default_model_binding_key}",
                     "model_publisher": "first-publisher",
                     "output_state": "retained",
                     "candidate": head,
@@ -1110,7 +1110,7 @@ async def test_date_only_reservation(
                         payload={
                             "assignment_id": replacement_id,
                             "queue_revision": before["queue_revision"],
-                            "model": member.default_model_binding_key,
+                            "model": f"runtime-{member.default_model_binding_key}",
                         },
                         receipt="begin-normal-recovery",
                     )
@@ -1170,7 +1170,7 @@ async def test_date_only_reservation(
                         payload={
                             "assignment_id": replacement_id,
                             "queue_revision": before["queue_revision"],
-                            "model": member.default_model_binding_key,
+                            "model": f"runtime-{member.default_model_binding_key}",
                         },
                         receipt="ordinary-begin-held",
                         error="retained_output_attestation_required",
@@ -1227,7 +1227,7 @@ async def test_date_only_reservation(
                         payload={
                             "assignment_id": separate_assignment["id"],
                             "queue_revision": left["queue_revision"],
-                            "model": member.default_model_binding_key,
+                            "model": f"runtime-{member.default_model_binding_key}",
                         },
                         receipt="start-unrelated",
                     )
@@ -1393,7 +1393,7 @@ async def test_date_only_reservation(
                     payload={
                         "assignment_id": recovery["assignment"]["id"],
                         "queue_revision": fresh["queue_revision"],
-                        "model": member.default_model_binding_key,
+                        "model": f"runtime-{member.default_model_binding_key}",
                     },
                     receipt="resume-evidence",
                 )
@@ -1576,7 +1576,7 @@ async def test_date_only_reservation(
                     "assignment_id": assigned["id"],
                     "queue_revision": queue["queue_revision"],
                     "lease_seconds": 3600,
-                    "model": member.default_model_binding_key,
+                    "model": f"runtime-{member.default_model_binding_key}",
                 },
                 receipt="begin-notes",
                 error="no longer authoritative" if lane == "refresh" else None,
@@ -1616,7 +1616,7 @@ async def test_date_only_reservation(
                 payload={
                     "assignment_id": live_id,
                     "queue_revision": work_queue["queue_revision"],
-                    "model": member.default_model_binding_key,
+                    "model": f"runtime-{member.default_model_binding_key}",
                 },
                 receipt="begin-correction",
             )
@@ -1675,7 +1675,7 @@ async def test_date_only_reservation(
                     "assignment_id": review["id"],
                     "verdict": "pass",
                     "reason": "Verified the submitted notes and each recorded contributor",
-                    "observed_model": verifier.default_model_binding_key,
+                    "observed_model": f"runtime-{verifier.default_model_binding_key}",
                     "reviewed_candidate_digest": selection["candidate"]["digest"],
                     "expected_task_version": delivered["task"]["version"],
                     "evidence": {"criteria": "complete"},

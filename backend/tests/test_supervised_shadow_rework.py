@@ -214,9 +214,9 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 "reviewer_profile_id": reviewer.profile_id, "expected_task_version": task.version}, receipt="earlier-worker")
             old_queue = await call(*work, other_key)
             earlier_run = await call(*begin, other_key, payload={"assignment_id": earlier["id"], "queue_revision": old_queue["queue_revision"],
-                "model": other_member.default_model_binding_key}, receipt="earlier-begin")
+                "model": f"runtime-{other_member.default_model_binding_key}"}, receipt="earlier-begin")
             stopped = await call("agent_fail_my_work", "/api/agent/me/work/fail", other_key, payload={**fence(earlier_run),
-                "observed_model": other_member.default_model_binding_key, "output_state": "retained", "status": "failed",
+                "observed_model": f"runtime-{other_member.default_model_binding_key}", "output_state": "retained", "status": "failed",
                 "evidence": {"retained": "the original draft"}, "summary": "The original draft needs completion"}, receipt="retain-draft")
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
                 changed = await client.patch(f"/api/agent/planning/tasks/{task.id}",
@@ -237,8 +237,8 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 "reviewer_profile_id": reviewer.profile_id, "expected_task_version": task.version}, receipt="dispatch")
         first_queue = await call(*work, worker_key)
         running = await call(*begin, worker_key, payload={"assignment_id": assigned["id"],
-            "queue_revision": first_queue["queue_revision"], "model": member.default_model_binding_key}, receipt="begin")
-        submitted = await call(*submit, worker_key, payload={**fence(running), "observed_model": member.default_model_binding_key,
+            "queue_revision": first_queue["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"}, receipt="begin")
+        submitted = await call(*submit, worker_key, payload={**fence(running), "observed_model": f"runtime-{member.default_model_binding_key}",
             "evidence": {"check": "read the revised instructions"}, "summary": "Instructions ready",
             "artifact_links": ["https://example.test/guide"]}, receipt="submit")
         review = await call(*dispatch, pm_key, payload={"actor_id": reviewer.id, "task_id": task.id, "purpose": "verification",
@@ -252,7 +252,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
         target = other if case in {"alternate_worker", "older_contributor"} else worker
         reject_request = {"assignment_id": review["id"], "expected_task_version": submitted["task"]["version"],
             "verdict": "reject", "reason": "Clarify the verification instructions", "rework_actor_id": target.id,
-            "reviewed_candidate_digest": origin["candidate"]["digest"], "observed_model": verifier.default_model_binding_key,
+            "reviewed_candidate_digest": origin["candidate"]["digest"], "observed_model": f"runtime-{verifier.default_model_binding_key}",
             "evidence": {"criterion": "instructions need clarification"}}
         if case == "two_items":
             sibling = await task_factory(iteration=await db.get(Iteration, task.iteration_id), assignee=setup.member,
@@ -265,8 +265,8 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 "reviewer_profile_id": reviewer.profile_id, "expected_task_version": sibling.version}, receipt="dispatch-other")
             first = await call(*work, worker_key)
             owner = await call(*begin, worker_key, payload={"assignment_id": extra["id"], "queue_revision": first["queue_revision"],
-                               "model": member.default_model_binding_key}, receipt="begin-other")
-            delivered = await call(*submit, worker_key, payload={**fence(owner), "observed_model": member.default_model_binding_key,
+                               "model": f"runtime-{member.default_model_binding_key}"}, receipt="begin-other")
+            delivered = await call(*submit, worker_key, payload={**fence(owner), "observed_model": f"runtime-{member.default_model_binding_key}",
                 "summary": "Second guide ready", "evidence": {"check": "read the second guide"},
                 "artifact_links": ["https://example.test/guide/two"]}, receipt="submit-other")
             verification = await call(*dispatch, pm_key, payload={"actor_id": reviewer.id, "task_id": sibling.id, "purpose": "verification",
@@ -351,7 +351,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 assert queue["state"] == "wait" and blocked["blocker_codes"] == [reason]
                 assert queue["next"] == blocked and blocked["assignment"]["id"] == rework["id"]
                 await call(*begin, worker_key, payload={"assignment_id": rework["id"],
-                           "queue_revision": queue["queue_revision"], "model": member.default_model_binding_key},
+                           "queue_revision": queue["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"},
                            receipt="begin-without-project-execution", error="permission_denied", error_status=403)
             else:
                 assert queue["state"] == "no_work" and queue["next"] is None
@@ -527,7 +527,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 case not in {"enforced_after_rejection", "project_only_enforced"})
             denial = "agent_team_actor_outside_topology" if case == "worker_membership_lost" else "routing_selection_pending"
             await call(*begin, key, payload={"assignment_id": rework["id"], "queue_revision": queue["queue_revision"],
-                       "model": member.default_model_binding_key}, receipt="unavailable-handback", error=denial)
+                       "model": f"runtime-{member.default_model_binding_key}"}, receipt="unavailable-handback", error=denial)
             async with db_session_factory() as audit:
                 count = await audit.scalar(select(func.count(AgentRun.id)).where(AgentRun.assignment_id == rework["id"]))
                 assert count == (1 if case == "previous_canceled_run" else 0)
@@ -546,7 +546,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
         handback = {"assignment_id": rework["id"], "queue_revision": queue["queue_revision"]}
         if project_only:
             await call(*begin, worker_key, payload={**handback, "queue_revision": queue["queue_revision"] - 1,
-                       "model": member.default_model_binding_key}, receipt="stale-rework-queue", error="Queue revision conflict")
+                       "model": f"runtime-{member.default_model_binding_key}"}, receipt="stale-rework-queue", error="Queue revision conflict")
         if case in {"binding_changed_before_begin", "task_changed_before_begin", "policy_changed_before_begin"}:
             async with db_session_factory() as audit:
                 if case == "binding_changed_before_begin":
@@ -557,7 +557,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 else:
                     (await audit.get(Project, project.id)).require_different_review_publisher = False
                 await audit.commit()
-            await call(*begin, worker_key, payload={**handback, "model": member.default_model_binding_key},
+            await call(*begin, worker_key, payload={**handback, "model": f"runtime-{member.default_model_binding_key}"},
                        receipt="stale-handoff", error="routing_selection_pending")
             async with db_session_factory() as audit:
                 assert not await audit.scalar(select(AgentRun.id).where(AgentRun.assignment_id == rework["id"]))
@@ -567,12 +567,12 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             assert await stored_history(db_session_factory, rework["id"], review["id"], assigned["id"]) == previous_history
             return
         await call(*begin, worker_key, payload={**handback, "model_binding_id": original_execution["binding_id"],
-                   "model_binding_revision": original_execution["binding_revision"], "resolved_model_id": member.default_model_binding_key},
+                   "model_binding_revision": original_execution["binding_revision"], "resolved_model_id": f"runtime-{member.default_model_binding_key}"},
                    receipt="enforced-command-in-shadow", error="routing_selection_pending")
         await call(*begin, worker_key, payload=handback, receipt="missing-observation", error="execution_publisher_unverifiable")
-        await call(*begin, worker_key, payload={**handback, "model": verifier.default_model_binding_key},
+        await call(*begin, worker_key, payload={**handback, "model": f"runtime-{verifier.default_model_binding_key}"},
                    receipt="wrong-model", error="execution_publisher_unverifiable")
-        next_request = {**handback, "model": member.default_model_binding_key}
+        next_request = {**handback, "model": f"runtime-{member.default_model_binding_key}"}
         resolve = agent_work_service.actor_provenance
         is_pg = db.get_bind().dialect.name == "postgresql"
         checked_writers = set()
@@ -656,7 +656,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
         if case in {"failed_recovery", "canceled_recovery"}:
             outcome = case.split("_")[0]
             stopped = await call("agent_fail_my_work", "/api/agent/me/work/fail", worker_key, payload={
-                **fence(resumed), "status": outcome, "observed_model": member.default_model_binding_key,
+                **fence(resumed), "status": outcome, "observed_model": f"runtime-{member.default_model_binding_key}",
                 "output_state": "retained", "summary": "Correction stopped", "evidence": {"condition": "fixture"}}, receipt="stop-rework")
             assert stopped["run"]["status"] == outcome and stopped["assignment"]["state"] == "cancelled"
             recovery = await call("agent_requeue_recovery", f"/api/agent/recovery/{task.id}/requeue", pm_key, task_id=task.id,
@@ -670,11 +670,11 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             assert recovery["assignment"]["routing_snapshot"]["supervised_actor_id"] == worker.id
             assert recovery["assignment"]["reviewer_profile_id"] == reviewer.profile_id
             restarted = await call(*begin, worker_key, payload={"assignment_id": recovery["assignment"]["id"],
-                "queue_revision": waiting["queue_revision"], "model": member.default_model_binding_key}, receipt="recovery-supervised")
+                "queue_revision": waiting["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"}, receipt="recovery-supervised")
             assert restarted["run"]["status"] == "running" and restarted["assignment"]["id"] == recovery["assignment"]["id"]
             assert await stored_history(db_session_factory, rework["id"], review["id"], assigned["id"]) == previous_history
             return
-        revised = await call(*submit, worker_key, payload={**fence(resumed), "observed_model": member.default_model_binding_key,
+        revised = await call(*submit, worker_key, payload={**fence(resumed), "observed_model": f"runtime-{member.default_model_binding_key}",
             "summary": "Clarified the instructions", "evidence": {"check": "verified the revised explanation"},
             "artifact_links": ["https://example.test/guide/revised"]}, receipt="submit-revision")
         if multi_reviewer:
@@ -703,7 +703,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
         second_queue = await call(*work, worker_key)
         assert second_queue["state"] == "start_assigned" and second_queue["next"]["assignment"]["id"] == rejected_again["rework_assignment"]["id"]
         second_begin = await call(*begin, worker_key, payload={"assignment_id": rejected_again["rework_assignment"]["id"],
-            "queue_revision": second_queue["queue_revision"], "model": member.default_model_binding_key}, receipt="begin-second-revision")
+            "queue_revision": second_queue["queue_revision"], "model": f"runtime-{member.default_model_binding_key}"}, receipt="begin-second-revision")
         assert second_begin["claim_generation"] > resumed["claim_generation"] and second_begin["run"]["id"] != resumed["run"]["id"]
         assert second_begin["run"]["execution_provenance"]["supervised_rework"]["rejected_run_id"] == resumed["run"]["id"]
         if checked_writers:

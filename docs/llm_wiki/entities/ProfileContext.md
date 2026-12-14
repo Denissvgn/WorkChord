@@ -1,6 +1,6 @@
 # ProfileContext
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:119`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:120`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

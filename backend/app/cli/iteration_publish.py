@@ -1051,9 +1051,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "run-hooks":
             from app.cli.iteration_hooks import run_hooks
             return run_hooks(args)
-        if args.command in ("api", "wait"):
+        if args.command in ("api", "wait", "reviewer-check"):
             from app.cli import iteration_watch
-            return getattr(iteration_watch, args.command)(args)
+            return getattr(iteration_watch, args.command.replace("-", "_"))(args)
         if args.command == "ci-contract":
             target = (args.target_repository, args.target_branch, args.remote)
             if any(target):

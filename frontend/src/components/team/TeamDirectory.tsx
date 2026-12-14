@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useState, type ReactNode, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Bot, User } from 'lucide-react';
@@ -18,9 +18,11 @@ import type { PillTone } from '../ui';
 import { AgentDeletionDialog } from './AgentDeletionDialog';
 import { TeamCleanupDialog } from './TeamCleanupDialog';
 import { TeamProfileManager } from './TeamProfileManager';
-import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
+import { refusedRead } from '../../features/agentTeamSetup/teamQueries';
+import { useDirectoryTeams } from './useDirectoryTeams';
+import './teamDirectory.css';
 import {
-    actorShortLabel, buildDirectory, connectionKey, connectionLabelKey, heldRoles, indexTeamStatus, modelKey, modelName, profileBeneath,
+    actorName, actorShortLabel, buildDirectory, connectionKey, connectionLabelKey, heldRoles, modelKey, modelName, profileBeneath, singleAgent,
     rosterActorLabel, sameForAllActors,
     type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
@@ -31,11 +33,10 @@ const PM_HOLDS_WORK_EXECUTE = 'pm_holds_work_execute';
 /** How often connection ages are recomputed and the roster and team status are read again while the page is open. */
 const CLOCK_TICK_MS = 30_000;
 const connectionTone = (connection: DirectoryConnection): PillTone => {
-    if (connection.basis === 'unknown') return 'yellow';
     if (connection.basis !== 'team') return 'gray';
     const { state } = connection.member;
     if (state === 'connected') return 'green';
-    return state === 'disabled' || state === 'not_configured' || state === 'unknown' ? 'gray' : 'yellow';
+    return ['disabled', 'not_configured', 'unknown', 'awaiting_acknowledgement', 'awaiting_observation'].includes(state) ? 'gray' : 'yellow';
 };
 
 /** The skills worth showing first: strengths by level, weaknesses last. */
@@ -50,11 +51,6 @@ const useNow = (tickMs: number) => {
         return () => clearInterval(timer);
     }, [tickMs]);
     return now;
-};
-
-const refusedStatus = (error: unknown) => {
-    const status = (error as { response?: { status?: number } } | null)?.response?.status;
-    return status === 401 || status === 403;
 };
 
 export type DrawerTarget = { mode: 'add' } | { mode: 'edit'; key: string } | null;
@@ -95,13 +91,9 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         enabled: canReadRoster,
         retry: false,
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.
-        refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
+        refetchInterval: query => (refusedRead(query.state.error) ? false : CLOCK_TICK_MS),
     });
-    // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
-    const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
-    const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
-    // Only the first read is waited for. After it failed, a read under way leaves the rows on last contact instead of putting them back to waiting.
-    const teamPending = hasAdminAccess && teamStatusQuery.isPending && teamStatusQuery.errorUpdateCount === 0;
+    const { index, pending: teamPending } = useDirectoryTeams(hasAdminAccess, !readOnlyReason, CLOCK_TICK_MS);
     // One clock for every connection age, in the rows and the drawer: it moves on each tick and with each roster read.
     const now = Math.max(tick, rosterQuery.dataUpdatedAt);
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.
@@ -113,10 +105,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const [showDisabled, setShowDisabled] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
     const [cleanupOpen, setCleanupOpen] = useState(false);
-    const directory = useMemo(
-        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
-        [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
-    );
+    const roster = canReadRoster && !refusedRead(rosterQuery.error) ? rosterQuery.data ?? [] : [];
+    const directory = buildDirectory(profilesQuery.data ?? [], roster, rosterState, now, index);
     const currentRows = directory.filter(row => row.profile || row.actors.some(({ actor }) =>
         actor.enabled || actor.lifecycle_state === 'onboarding' || actor.queued_assignments || actor.accepted_assignments || actor.running_runs));
     const rows = showDisabled ? directory : currentRows;
@@ -124,8 +114,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     // On a managed server an agent sees only the projects its principal holds a role in; the server never grants one itself.
     const withoutProjectRole = rosterState === 'loaded'
-        ? (rosterQuery.data ?? []).filter(actor => actor.project_access === false && actor.lifecycle_state !== 'disabled')
+        ? directory.flatMap(row => row.actors.filter(({ actor }) => actor.project_access === false && actor.lifecycle_state !== 'disabled'))
         : [];
+    const [accessOpen, setAccessOpen] = useState(false);
+    const accessListId = useId();
     const drawerRow = drawer?.mode === 'edit' ? directory.find(row => row.key === drawer.key || (canReadRoster && rosterQuery.isSuccess && row.actors.some(entry => `actor-${entry.actor.id}` === drawer.key))) ?? null : null;
     const pickedActor = drawer?.mode === 'edit' && drawerRow?.actors.find(entry => drawer.key === `actor-${entry.actor.id}`);
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
@@ -174,8 +166,19 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     <ul className="space-y-0.5" data-testid="configured-roles">
                         {held.map(({ role, controller, entries }) => (
                             <li key={`${role}-${controller ?? ''}`} data-controller={controller ?? undefined}>
-                                {controller ? t(`teamPage.controller.${controller}`) : t(`teamPage.roles.${role}`)}
-                                {actorCount(entries)}
+                                {controller === 'current' ? entries.map(({ actor, teamName }) => (
+                                    <div key={actor.id}>
+                                        <strong className="font-semibold text-content-primary">
+                                            {t('teamPage.controller.current')}
+                                            <span className="sr-only"> ({t('teamPage.projectManager')})</span>
+                                        </strong>
+                                        {row.actors.length > 1 && <span className="block">{rosterActorLabel(actor)}</span>}
+                                        {teamName && <span className="block text-content-secondary">{teamName}</span>}
+                                    </div>
+                                )) : <>
+                                    {controller ? t(`teamPage.controller.${controller}`) : t(`teamPage.roles.${role}`)}
+                                    {actorCount(entries)}
+                                </>}
                                 {/* A PM actor that still holds work:execute, which the role may no longer hold, and how to recover. */}
                                 {role === 'pm' && entries.filter(entry => entry.actor.warnings?.some(warning => warning.code === PM_HOLDS_WORK_EXECUTE)).map(entry => (
                                     <span key={entry.actor.id} className="block text-xs text-feedback-warning-foreground" role="status" data-testid="pm-work-execute-warning">
@@ -186,14 +189,11 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                         ))}
                     </ul>
                 )}
-                {/* The routing rule for PM agents, wherever one holds the role. */}
-                {held.some(group => group.role === 'pm') && (
-                    <p className="text-xs text-content-secondary" data-testid="pm-execution-rule">{t('teamPage.pmExecutionRule')}</p>
-                )}
                 {allowed.length > 0 && (
                     <p className="text-xs text-content-secondary" data-testid="allowed-roles">
                         <span className="sr-only">{t('teamPage.allowedLabel')}: </span>
-                        {allowed.map(role => t(`teamPage.allowedRoles.${role}`)).join(', ')}
+                        {allowed.map(role => role === 'pm' && held.some(group => group.role === 'pm')
+                            ? t('teamPage.pmSummary') : t(`teamPage.allowedRoles.${role}`)).join(', ')}
                     </p>
                 )}
             </div>
@@ -208,9 +208,12 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const connectionPill = (status: AgentStatus) => (
         <span data-connection-basis={status.connection.basis}>
             {/* A long state wraps inside its cell rather than widening the table past its frame. */}
-            <Pill tone={connectionTone(status.connection)} className="whitespace-normal!">{t(connectionLabelKey(status.connection))}</Pill>
+            <Pill tone={connectionTone(status.connection)} className="whitespace-normal!">
+                {t(status.connection.basis === 'team' && status.connection.member.state === 'awaiting_acknowledgement'
+                    ? 'teamPage.awaitingAcknowledgement' : connectionLabelKey(status.connection))}
+            </Pill>
             {status.identity && (
-                <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.identity}>
+                <span className="mt-1 block text-xs text-feedback-warning-foreground" data-identity-condition={status.identity}>
                     {t(`agentTeamSetup.connectionState.identityShort.${status.identity}`)}
                 </span>
             )}
@@ -250,35 +253,41 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             ) : (
                 <AdminLockedSurface surface="members" headingLevel={2} compact returnFocusTo="team-tab-members" />
             ))}
-            {(directory.length > currentRows.length || canReviewCleanup) && (
-                <div className="flex flex-wrap items-center justify-end gap-3">
-                    {directory.length > currentRows.length && (
-                        <label className="mr-auto flex items-center gap-2 text-sm text-content-secondary">
-                            <input type="checkbox" checked={showDisabled} onChange={event => setShowDisabled(event.target.checked)} />
-                            {t('teamPage.showDisabledAgents', { count: directory.length - currentRows.length })}
-                        </label>
-                    )}
-                    {canReviewCleanup && (
-                        <Button type="button" variant="secondary" onClick={() => setCleanupOpen(true)}>{t('teamPage.cleanup.action')}</Button>
-                    )}
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="mr-auto">
+                    <h2 className="font-semibold">{t('teamPage.workspaceMembers')}</h2>
+                    <p className="text-sm text-content-secondary">{t('teamPage.workspaceScope')}</p>
                 </div>
-            )}
+                {directory.length > currentRows.length && (
+                    <label className="mr-auto flex items-center gap-2 text-sm text-content-secondary">
+                        <input type="checkbox" checked={showDisabled} onChange={event => setShowDisabled(event.target.checked)} />
+                        {t('teamPage.showDisabledAgents', { count: directory.length - currentRows.length })}
+                    </label>
+                )}
+            </div>
             {deleteTarget && <AgentDeletionDialog key={deleteTarget.id} actor={deleteTarget} onClose={() => setDeleteTarget(null)} />}
             {cleanupOpen && <TeamCleanupDialog onClose={() => setCleanupOpen(false)} />}
             {withoutProjectRole.length > 0 && (
                 <div
-                    className="space-y-2 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground"
-                    role="status"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border bg-surface-muted px-3 py-2 text-sm"
                     data-testid="no-project-role-banner"
                 >
-                    <p className="flex items-center gap-2 font-medium">
-                        <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
-                        {t('teamPage.noProjectRole.title', { count: withoutProjectRole.length })}
+                    <p role="status" className="mr-auto flex items-center gap-2">
+                        <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-feedback-warning-foreground" />
+                        <span><strong className="font-semibold">{t('teamPage.noProjectRole.title', { count: withoutProjectRole.length })}</strong>
+                            {' '}<span className="text-content-secondary">{t('teamPage.noProjectRole.body', { count: withoutProjectRole.length })}</span></span>
                     </p>
-                    <p>{t('teamPage.noProjectRole.body')}</p>
-                    <p>{t('teamPage.noProjectRole.agents', { names: withoutProjectRole.map(actor => actor.display_name).join(', ') })}</p>
-                    <p>{t('teamPage.noProjectRole.step')}</p>
-                    <ButtonLink variant="secondary" to="/settings?tab=access">{t('teamPage.noProjectRole.openAccess')}</ButtonLink>
+                    <Button variant="plain" className="min-h-8 font-medium text-content-primary underline underline-offset-2 pointer-coarse:min-h-11"
+                        aria-expanded={accessOpen} aria-controls={accessListId} onClick={() => setAccessOpen(!accessOpen)}>
+                        {t(accessOpen ? 'teamPage.noProjectRole.hide' : 'teamPage.noProjectRole.view')}
+                    </Button>
+                    <ButtonLink size="sm" variant="secondary" to="/settings?tab=access">{t('teamPage.noProjectRole.openAccess')}</ButtonLink>
+                    <div id={accessListId} hidden={!accessOpen} className="w-full border-t border-border pt-2">
+                        <ul className="list-inside list-disc wrap-anywhere">
+                            {withoutProjectRole.map(entry => <li key={entry.actor.id}>{fullLabel(entry)}</li>)}
+                        </ul>
+                        <p className="mt-2 text-content-secondary">{t('teamPage.noProjectRole.step')}</p>
+                    </div>
                 </div>
             )}
             {rows.length === 0 ? (
@@ -289,8 +298,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     disabledReason={readOnlyReason}
                 />
             ) : (
-                <TableFrame>
-                    <table className="w-full text-left text-sm">
+                <TableFrame className="team-directory">
+                    <table className="w-full table-fixed text-left text-sm wrap-anywhere">
                         <caption className="sr-only">{t('teamPage.tabs.members')}</caption>
                         <thead className="text-xs text-content-secondary">
                             <tr className="border-b border-border">
@@ -307,16 +316,20 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                 const chips = chipSkills(row);
                                 const Icon = row.kind === 'person' ? User : Bot;
                                 const beneath = profileBeneath(row);
+                                const single = singleAgent(row);
                                 return (
-                                    <tr key={row.key} data-testid="team-row" className="border-b border-border align-top last:border-0">
-                                        <th scope="row" className="min-w-40 px-3 py-3 font-medium [overflow-wrap:break-word]">
+                                    <tr key={row.key} data-testid="team-row" data-primary={row.primaryTeam !== undefined || undefined} className="border-b border-border align-top last:border-0">
+                                        <th scope="row" className="px-3 py-3 font-medium">
                                             {/* A long name wraps inside its row, so the button grows with it instead of its fixed small height; the full name is also the button's accessible name and its hover title. */}
-                                            <Button type="button" variant="ghost" size="sm" className="h-auto max-w-full px-1! text-left whitespace-normal!"
+                                            <Button type="button" variant="plain" className="inline-flex max-w-full items-start gap-2 text-left font-semibold hover:underline pointer-coarse:min-h-11"
                                                 aria-label={t('teamPage.openProfile', { name: row.name })} title={row.name}
                                                 onClick={() => onDrawerChange({ mode: 'edit', key: row.key })}>
-                                                <Icon className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
-                                                <span className="min-w-0">{row.name}</span>
+                                                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
+                                                <span className="min-w-0">{single ? actorName(single) : row.name}</span>
                                             </Button>
+                                            {single && single.name !== actorName(single) && (
+                                                <span aria-hidden={row.name !== actorName(single)} className="block pl-6 text-xs font-normal text-content-secondary">{single.name}</span>
+                                            )}
                                             {canReviewCleanup && !row.profile && row.actors.filter(({ actor }) =>
                                                 actor.profile_id == null && !actor.enabled && actor.lifecycle_state === 'disabled'
                                             ).map(({ actor }) => (
@@ -326,26 +339,26 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                                     {t('teamPage.deletion.action')}
                                                 </Button>
                                             ))}
-                                            {beneath && <span className="block px-1 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
+                                            {beneath && <span className="block pl-6 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
                                             {row.kind === 'person' && row.actors.length > 0 && (
                                                 <span className="block px-1 text-xs font-normal text-content-secondary" data-testid="person-actor-note">{t('teamPage.personActorNote')}</span>
                                             )}
                                         </th>
-                                        <td className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
-                                        <td className="px-3 py-3">
+                                        <td data-label={t('teamPage.columns.kind')} className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
+                                        <td data-label={t('teamPage.columns.role')} className="px-3 py-3">
                                             {roleCell(row)}
                                         </td>
-                                        <td className="px-3 py-3">
+                                        <td data-label={t('teamPage.columns.capabilities')} className="px-3 py-3">
                                             {chips.length === 0 ? <span className="text-content-tertiary">{t('teamPage.noCapabilities')}</span> : (
                                                 <div className="flex flex-wrap items-center gap-1">
                                                     {chips.slice(0, MAX_CHIPS).map(skill => (
-                                                        <span key={skill.id} data-testid="capability-chip">
-                                                            <Pill tone={skill.is_weakness ? 'yellow' : 'gray'}>{skill.skill_name}</Pill>
+                                                        <span key={skill.id} className="min-w-0" data-testid="capability-chip">
+                                                            <Pill className="whitespace-normal!" tone={skill.is_weakness ? 'yellow' : 'gray'}>{skill.skill_name}</Pill>
                                                         </span>
                                                     ))}
                                                     {chips.length > MAX_CHIPS && (
                                                         <details className="text-xs text-content-secondary">
-                                                            <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                                                            <summary className="inline-flex min-h-6 pointer-coarse:min-h-11 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
                                                                 {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}{' '}
                                                                 <span className="sr-only">
                                                                     {t('teamPage.hiddenCapabilities', { names: chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ') })}
@@ -363,13 +376,13 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </td>
                                         {row.actors.length > 1 && row.rosterState !== 'loading' ? (
                                             <>
-                                                <td className="px-3 py-3">{actorsCell(row, modelKey, modelText, 'model', ' · ')}</td>
-                                                <td className="px-3 py-3">{actorsCell(row, connectionKey, connectionPill, 'connection')}</td>
+                                                <td data-label={t('teamPage.columns.model')} className="px-3 py-3">{actorsCell(row, modelKey, modelText, 'model', ' · ')}</td>
+                                                <td data-label={t('teamPage.columns.connection')} className="px-3 py-3">{actorsCell(row, connectionKey, connectionPill, 'connection')}</td>
                                             </>
                                         ) : (
                                             <>
-                                                <td className="px-3 py-3">{statusCell(row, modelText)}</td>
-                                                <td className="px-3 py-3">{statusCell(row, connectionPill)}</td>
+                                                <td data-label={t('teamPage.columns.model')} className="px-3 py-3">{statusCell(row, modelText)}</td>
+                                                <td data-label={t('teamPage.columns.connection')} className="px-3 py-3">{statusCell(row, connectionPill)}</td>
                                             </>
                                         )}
                                     </tr>
@@ -381,10 +394,19 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             )}
             {drawer?.mode === 'edit' && !drawerRow && rosterState !== 'loading' && <p role="status">{t('teamPage.recordUnavailable')}</p>}
             {lastContactShown && <p className="text-sm text-content-secondary" data-testid="last-contact-note">{t('teamPage.lastContactNote')}</p>}
+            {canReviewCleanup && (
+                <div className="flex justify-end">
+                    <Button type="button" variant="secondary" onClick={() => setCleanupOpen(true)}>{t('teamPage.cleanup.action')}</Button>
+                </div>
+            )}
             {drawer && (drawer.mode === 'add' || drawerRow) && (
                 <TeamProfileManager
                     key={drawer.mode === 'add' ? 'add' : drawer.key}
-                    row={pickedActor && drawerRow ? { ...drawerRow, actors: [pickedActor], status: pickedActor.status } : drawerRow}
+                    row={pickedActor && drawerRow ? {
+                        ...drawerRow,
+                        name: drawerRow.kind === 'person' ? drawerRow.name : rosterActorLabel(pickedActor.actor),
+                        actors: [pickedActor], status: pickedActor.status,
+                    } : drawerRow}
                     directory={rows}
                     onClose={() => onDrawerChange(null)}
                     onCreated={id => onDrawerChange({ mode: 'edit', key: `profile-${id}` })}

@@ -1,3 +1,4 @@
+import { quotaModelName } from '../team/quotaAdminModel';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -38,7 +39,7 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
     const currency = params.currency ?? quota.find(item => item.account_id === issue.account_id)?.currency;
     const amount = (value: number | null | undefined) => units(value, params, currency, locale, t);
     const supplier = params.supplier || issue.account_name || issue.account_key;
-    const model = params.model ?? '';
+    const key = params.model ?? '';
     const planned = amount(params.planned_units);
     const available = amount(params.available_units);
     // Money hidden from a planning reader: the planned share of what the window has still states the quantity.
@@ -46,7 +47,8 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
         : params.planned_percent !== null && params.planned_percent !== undefined
             ? t('capacity.quota.issue.plannedShareOfWindow', { percent: formatDecimal(params.planned_percent, locale, 1) }) : null;
     const resets = params.resets_at ? formatDate(params.resets_at, i18n.language) : '';
-    const match = quota.find(item => item.account_id === issue.account_id && item.catalog_key === model);
+    const match = quota.find(item => item.account_id === issue.account_id && item.catalog_key === key);
+    const model = match ? quotaModelName(match, t) : key;
     const base = `capacity.quota.issue.${issue.code}`;
     const accountWide = issue.message_key === 'supplier_quota_overcommitted_account';
     const title = accountWide ? t(`${base}.accountTitle`) : t(`${base}.title`);
@@ -81,7 +83,7 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
             </ul>}
             {issue.code === 'supplier_quota_drift' && <ul className="list-disc space-y-0.5 pl-5 text-sm">
                 {(issue.tasks_at_risk ?? []).map(row => <li key={row.task_id}>
-                    {t(`${base}.task`, { id: row.task_id, title: row.title, model: row.catalog_key, date: formatDate(row.start_date, i18n.language) })}
+                    {t(`${base}.task`, { id: row.task_id, title: row.title, model: quotaModelName(row, t), date: formatDate(row.start_date, i18n.language) })}
                 </li>)}
             </ul>}
             <p className="flex flex-wrap items-center gap-2 text-sm text-content-secondary">
@@ -105,14 +107,14 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
     return (
         <li className="space-y-1 py-3" data-testid="quota-model">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="font-medium">{item.catalog_key}</span>
+                <span className="font-medium" title={item.catalog_key}>{quotaModelName(item, t)}</span>
                 <span className="flex flex-wrap items-center gap-x-2 text-xs text-content-secondary">
                     <span>
                         {t('capacity.quota.target', { percent: formatDecimal(quotaNumber(item.target_percent), locale, 1) })}
                         {' · '}{t('capacity.quota.fill', { fill: formatDecimal(quotaNumber(item.utilization_percent), locale, 0) })}
                     </span>
                     {onEditTarget && <Button size="sm" variant="ghost" onClick={() => onEditTarget(quotaKey(item))}
-                        aria-label={t('capacity.quota.editTarget', { model: item.catalog_key })}>{t('capacity.quota.edit')}</Button>}
+                        aria-label={t('capacity.quota.editTarget', { model: quotaModelName(item, t) })}>{t('capacity.quota.edit')}</Button>}
                 </span>
             </div>
             {effect ? <>

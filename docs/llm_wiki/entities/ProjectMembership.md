@@ -39,8 +39,8 @@ flowchart LR
     n9["backend/app/services/identity_service.py"]
     n10["backend/app/services/manual_provenance_service.py"]
     n11["backend/app/services/task_domain_service.py"]
-    n12["backend/tests/migrations/test_project_identity.py"]
-    n13["test_review_and_delete_one_agent (backend/tests/test_agent_deletion.py)"]
+    n12["backend/app/services/team_eligibility.py"]
+    n13["backend/tests/migrations/test_project_identity.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,8 +66,8 @@ flowchart LR
     click n9 "../modules/identity_service.md"
     click n10 "../modules/manual_provenance_service.md"
     click n11 "../modules/task_domain_service.md"
-    click n12 "../modules/test_project_identity.md"
-    click n13 "../modules/test_agent_deletion.md"
+    click n12 "../modules/team_eligibility.md"
+    click n13 "../modules/test_project_identity.md"
 ```
 
 ### Summary
@@ -96,7 +96,7 @@ flowchart LR
 | `identity_service` | import | [identity_service](../modules/identity_service.md) | — |
 | `manual_provenance_service` | import | [manual_provenance_service](../modules/manual_provenance_service.md) | — |
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
+| `team_eligibility` | import | [team_eligibility](../modules/team_eligibility.md) | — |
 | `test_project_identity` | import | [test_project_identity](../modules/test_project_identity.md) | — |
-| `test_review_and_delete_one_agent` | call | [test_agent_deletion](../modules/test_agent_deletion.md) | 2 |
 
-> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.
+> References: showing 12 of 71 logical references; 59 omitted by the 12-row generated summary limit.

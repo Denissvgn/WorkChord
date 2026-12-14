@@ -24,7 +24,7 @@ _Auto-generated from `frontend/src/features/overview/overviewSignals.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ATTENTION_KINDS`, `AttentionCandidate`, `AttentionKind`, `DeliveryRisk`, `OVERVIEW_COUNT_LIST_PARAM`, `OVERVIEW_TASK_LISTS`, `OverviewCountList`, `OverviewTaskList`, `PIPELINE_STAGES`, `PipelineStage`, `backlogRoots`, `calendarDaysLeft`, `daysLeftToLatestEnd`, `deliveryRisk`, `isOpenIteration`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `overviewListFilters`, `parseOverviewCountList`, `pickAttention`, `pipelineStageHref`, `pipelineTasksInScope`, `selectWorkNow`, `taskListHref` |
+| Exports | `ATTENTION_KINDS`, `AttentionCandidate`, `AttentionKind`, `DeliveryRisk`, `OVERVIEW_COUNT_LIST_PARAM`, `OVERVIEW_TASK_LISTS`, `OverviewCountList`, `OverviewTaskList`, `PIPELINE_STAGES`, `PipelineStage`, `backlogRoots`, `calendarDaysLeft`, `daysLeftToLatestEnd`, `deliveryRisk`, `isOpenIteration`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `overviewListFilters`, `parseOverviewCountList`, `pickAttention`, `pipelineStageHref`, `selectWorkNow`, `taskListHref` |
 | Constants | `OVERVIEW_TASK_LISTS`, `PIPELINE_STAGES`, `DONE_STATUSES`, `OVERVIEW_COUNT_LIST_PARAM`, `MS_PER_DAY`, `RISK_RANK`, `ATTENTION_KINDS` |
 | Module calls | `DONE_STATUSES = Set` |
 
@@ -108,12 +108,12 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [AttentionCandidate](../entities/AttentionCandidate.md) | Interface | 228 | — | — |
+| [AttentionCandidate](../entities/AttentionCandidate.md) | Interface | 218 | — | — |
 | [OverviewTaskList](../entities/OverviewTaskList.md) | Type alias | 24 | `keyof typeof OVERVIEW_TASK_LISTS` | — |
 | [PipelineStage](../entities/PipelineStage.md) | Type alias | 56 | `typeof PIPELINE_STAGES[number]` | — |
-| [OverviewCountList](../entities/OverviewCountList.md) | Type alias | 79 | `OverviewTaskList` | A list Overview can show itself, for task counts that no single Tasks list holds: a sum |
-| [DeliveryRisk](../entities/DeliveryRisk.md) | Type alias | 186 | `'overdue' \| 'late-start' \| 'outside-limits' \| 'blocked' \| null` | — |
-| [AttentionKind](../entities/AttentionKind.md) | Type alias | 226 | `typeof ATTENTION_KINDS[number]` | — |
+| [OverviewCountList](../entities/OverviewCountList.md) | Type alias | 69 | `OverviewTaskList` | A list Overview can show itself, for task counts that no single Tasks list holds: a sum |
+| [DeliveryRisk](../entities/DeliveryRisk.md) | Type alias | 176 | `'overdue' \| 'late-start' \| 'outside-limits' \| 'blocked' \| null` | — |
+| [AttentionKind](../entities/AttentionKind.md) | Type alias | 216 | `typeof ATTENTION_KINDS[number]` | — |
 
 ## Functions
 
@@ -123,7 +123,6 @@ flowchart LR
 | `listTasks` | `(roots: Task[], list: OverviewTaskList)` | — | The tasks the Tasks list shows for this list: the leaves of the filtered tree. |
 | `taskListHref` | `(list: OverviewTaskList, extra: Record<string, string> = {})` | — | The Tasks link that shows `list`; `extra` adds parameters such as a selection mode. |
 | `pipelineStageHref` | `(stage: PipelineStage)` | — | The Tasks link that opens the pipeline view on one stage. |
-| `pipelineTasksInScope` | `<T extends Task>(tasks: T[], project: ScopeProject \| undefined, iteration: ScopeIteration \| undefined)` | — | The pipeline tasks that belong to one scope, by the rule the pipeline view applies. |
 | `parseOverviewCountList` | `(value: string \| null) -> OverviewCountList \| null` | — | — |
 | `overviewCountListHref` | `(list: OverviewCountList)` | — | The Overview link that opens one of its own lists; the scope is added by the caller. |
 | `backlogRoots` | `(references: TaskReference[]) -> Task[]` | — | Backlog work as Overview reads it. The backlog lookup returns task references, which carry |

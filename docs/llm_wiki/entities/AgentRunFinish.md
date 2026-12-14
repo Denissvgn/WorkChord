@@ -1,6 +1,6 @@
 # AgentRunFinish
 
-**Location:** `backend/app/schemas/agent.py:429`
+**Location:** `backend/app/schemas/agent.py:431`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

@@ -30,6 +30,7 @@ a routing decision.
 | `json` | `json` |
 | `pydantic` | `ValidationError` |
 | `sqlalchemy` | `select`, `update` |
+| `sqlalchemy.exc` | `IntegrityError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
 | `typing` | `Any` |
@@ -52,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (4) |
+| Inbound | `backend` (5) |
 | Outbound | `backend` (11) |
 
 ### External packages
@@ -61,11 +62,11 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ModelCardRefusedError](../entities/ModelCardRefusedError.md) | 69 | `Exception` | A request whose body is well formed but names something that does not exist. |
-| [ModelCardService](../entities/ModelCardService.md) | 85 | — | Read cards and run the audited card commands. |
+| [ModelCardRefusedError](../entities/ModelCardRefusedError.md) | 70 | `Exception` | A request whose body is well formed but names something that does not exist. |
+| [ModelCardService](../entities/ModelCardService.md) | 86 | — | Read cards and run the audited card commands. |

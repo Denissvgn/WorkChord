@@ -1,6 +1,6 @@
 # DrawerTarget
 
-**Location:** `frontend/src/components/team/TeamDirectory.tsx:60`
+**Location:** `frontend/src/components/team/TeamDirectory.tsx:56`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TeamDirectory](../modules/TeamDirectory.md)

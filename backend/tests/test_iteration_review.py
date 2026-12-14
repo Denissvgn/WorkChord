@@ -119,7 +119,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
             decision = (await api.get("/api/agent/me/work", headers=worker)).json()
             response = await api.post("/api/agent/me/work/begin", headers=command_headers(worker_key, f"begin-{assignment_id}"),
                                       json={"assignment_id": assignment_id, "queue_revision": decision["queue_revision"],
-                                            "lease_seconds": 60, "model": worker_spec.default_model_binding_key})
+                                            "lease_seconds": 60, "model": f"runtime-{worker_spec.default_model_binding_key}"})
             assert response.status_code == 200, response.text
             return response.json()
 
@@ -137,7 +137,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
                 "claim_id": begun["claim_id"], "claim_generation": begun["claim_generation"],
                 "expected_task_version": begun["task"]["version"], "commit_url": payload["commit_urls"][0],
                 "branch_url": f"https://github.com/{REPO}/tree/{branch}", "pr_url": pr_url,
-                "observed_model": worker_spec.default_model_binding_key})
+                "observed_model": f"runtime-{worker_spec.default_model_binding_key}"})
             assert response.status_code == 200, response.text
             return response.json()
 
@@ -156,7 +156,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
             rejected = await api.post("/api/agent/me/reviews/verdict", headers=command_headers(reviewer_key, "return-earlier"),
                                       json={"assignment_id": previous_review["id"], "expected_task_version": previous["task"]["version"],
                                             "verdict": "reject", "reason": "Revise the result", "rework_actor_id": worker_actor.id,
-                                            "observed_model": reviewer_spec.default_model_binding_key,
+                                            "observed_model": f"runtime-{reviewer_spec.default_model_binding_key}",
                                             "reviewed_candidate_digest": previous_review["review_selection"]["candidate"]["digest"],
                                             "evidence": {"inspection": "Earlier artifact needs revision"}})
             assert rejected.status_code == 200, rejected.text

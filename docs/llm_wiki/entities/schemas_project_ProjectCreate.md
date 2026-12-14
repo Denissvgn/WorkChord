@@ -1,6 +1,6 @@
 # ProjectCreate
 
-**Location:** `backend/app/schemas/project.py:115`
+**Location:** `backend/app/schemas/project.py:121`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)
@@ -13,6 +13,7 @@ Schema for creating a project.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `team_override_id` | `int \| None` | `team_override_id` | No | Yes | `None` | gt=0 | — | — |
 | `timezone` | `WorkingZone` | `timezone` | No | No | `'UTC'` | — | — | — |
 | `require_different_review_publisher` | `bool` | `require_different_review_publisher` | No | No | `False` | — | — | — |
 | `routing_conflict_mode` | `Literal['refuse', 'warn']` | `routing_conflict_mode` | No | No | `'refuse'` | — | — | Whether task routing that conflicts with the review policy is refused or saved with a warning. |
@@ -44,9 +45,11 @@ flowchart LR
     n5["backend/app/schemas/__init__.py"]
     n6["AgentPlanningService.create_project (backend/app/services/agent_planning_service.py)"]
     n7["ProjectService.create (backend/app/services/project_service.py)"]
-    n8["test_project_zone_drives_actual_manual_day_and_metric_day (backend/tests/test_project_working_timezone.py)"]
-    n9["test_deleted_project_time_is_not_visible_to_replacement_manager (backend/tests/test_time_reports.py)"]
-    n10["test_retained_titles_notes_and_corrections_never_attach_to_replacement_scope (backend/tests/test_time_reports.py)"]
+    n8["test_scope_and_imports (backend/tests/test_operating_teams.py)"]
+    n9["test_shared_profile_never_grants_sibling_membership (backend/tests/test_operating_teams.py)"]
+    n10["test_project_zone_drives_actual_manual_day_and_metric_day (backend/tests/test_project_working_timezone.py)"]
+    n11["test_deleted_project_time_is_not_visible_to_replacement_manager (backend/tests/test_time_reports.py)"]
+    n12["test_retained_titles_notes_and_corrections_never_attach_to_replacement_scope (backend/tests/test_time_reports.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,6 +60,8 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/schemas_project.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent_planning.md"
@@ -64,9 +69,11 @@ flowchart LR
     click n5 "../modules/schemas___init__.md"
     click n6 "../modules/agent_planning_service.md"
     click n7 "../modules/project_service.md"
-    click n8 "../modules/test_project_working_timezone.md"
-    click n9 "../modules/test_time_reports.md"
-    click n10 "../modules/test_time_reports.md"
+    click n8 "../modules/test_operating_teams.md"
+    click n9 "../modules/test_operating_teams.md"
+    click n10 "../modules/test_project_working_timezone.md"
+    click n11 "../modules/test_time_reports.md"
+    click n12 "../modules/test_time_reports.md"
 ```
 
 ### Summary
@@ -91,6 +98,8 @@ flowchart LR
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
 | `AgentPlanningService.create_project` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `ProjectService.create` | type_reference | [project_service](../modules/project_service.md) | — |
+| `test_scope_and_imports` | call | [test_operating_teams](../modules/test_operating_teams.md) | 3 |
+| `test_shared_profile_never_grants_sibling_membership` | call | [test_operating_teams](../modules/test_operating_teams.md) | 1 |
 | `test_project_zone_drives_actual_manual_day_and_metric_day` | call | [test_project_working_timezone](../modules/test_project_working_timezone.md) | 1 |
 | `test_deleted_project_time_is_not_visible_to_replacement_manager` | call | [test_time_reports](../modules/test_time_reports.md) | 2 |
 | `test_retained_titles_notes_and_corrections_never_attach_to_replacement_scope` | call | [test_time_reports](../modules/test_time_reports.md) | 2 |

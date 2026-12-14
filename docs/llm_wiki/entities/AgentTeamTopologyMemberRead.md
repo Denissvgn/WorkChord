@@ -1,7 +1,7 @@
 # AgentTeamTopologyMemberRead
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1447`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1449`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 

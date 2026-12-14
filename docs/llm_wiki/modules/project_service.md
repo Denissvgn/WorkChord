@@ -22,8 +22,8 @@ Creating a project with independent-publisher review enabled requires a workspac
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `require_operator`, `require_operator`, `require_operator`, `require_project`, `internal_authority` |
-| `app.commands` | `atomic_command`, `lock_planning`, `commit_or_flush`, `schedule_input_command`, `PlanningConflict` |
+| `app.authority` | `internal_authority`, `require_operator`, `require_operator`, `require_operator`, `require_project`, `internal_authority` |
+| `app.commands` | `PlanningConflict`, `atomic_command`, `lock_planning`, `commit_or_flush`, `schedule_input_command`, `PlanningConflict` |
 | `app.models.agent` | `AgentRun`, `AgentTaskAssignment` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.iteration` | `Iteration` |
@@ -36,6 +36,7 @@ Creating a project with independent-publisher review enabled requires a workspac
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
 | `app.services.bounded_scope_reads` | `scope_page` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService`, `DeliveryDependencyService` |
+| `app.services.operating_teams` | `require_scope`, `teams_required` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.request_source_service` | `RequestSourceService` |
@@ -71,9 +72,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
+| Inbound | `backend` (17) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (23) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -81,10 +82,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ProjectService](../entities/ProjectService.md) | 56 | — | Service for project CRUD, linked task retrieval, and summary metrics. |
+| [ProjectService](../entities/ProjectService.md) | 58 | — | Service for project CRUD, linked task retrieval, and summary metrics. |

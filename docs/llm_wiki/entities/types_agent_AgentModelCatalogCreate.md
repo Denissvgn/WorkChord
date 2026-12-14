@@ -1,6 +1,6 @@
 # AgentModelCatalogCreate
 
-**Location:** `frontend/src/types/agent.ts:293`
+**Location:** `frontend/src/types/agent.ts:359`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

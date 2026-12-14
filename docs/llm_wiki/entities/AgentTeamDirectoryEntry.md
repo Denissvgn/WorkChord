@@ -1,7 +1,7 @@
 # AgentTeamDirectoryEntry
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1012`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1014`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupTarget`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,10 +11,10 @@ _Auto-generated from `AgentTeamDirectoryEntry` in `backend/app/schemas/agent_tea
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `display_name` | `str` | *required* | — |
-| `name_revision` | `int` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `display_name` | `str` | `display_name` | Yes | No | — | — | — | — |
+| `name_revision` | `int` | `name_revision` | Yes | No | — | — | — | — |
 
 ## Methods
 

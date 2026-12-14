@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_preview_task_routing` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing](../modules/agent_routing.md), [agent_routing_observability](../modules/agent_routing_observability.md), and 39 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing](../modules/agent_routing.md), [agent_routing_observability](../modules/agent_routing_observability.md), and 44 more
 
 **Complete modules touched:**
 
@@ -29,6 +29,7 @@
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
+- [model_identity](../modules/model_identity.md)
 - [models_agent](../modules/models_agent.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
@@ -37,16 +38,20 @@
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
 - [query_limits](../modules/query_limits.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routing_calibration_contract_service](../modules/routing_calibration_contract_service.md)
 - [routing_qualification_key_service](../modules/routing_qualification_key_service.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_review_evidence](../modules/services_review_evidence.md)
+- [supplier_limit_service](../modules/supplier_limit_service.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_service](../modules/task_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 ## Call sequence
@@ -119,9 +124,9 @@ sequenceDiagram
     p2-->>p30: AgentRoutingPreviewCreate.model_validate(payload)
 ```
 
-> Call sequence diagram shows 30 of 1456 interactions; 1426 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1600 interactions; 1570 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 480 (479 omitted); unresolved 1 of 594 (593 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 519 (518 omitted); unresolved 1 of 668 (667 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +140,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 369 groups; 361 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 404 groups; 396 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +153,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 383; effect analysis evaluated: 275, partial: 16, unavailable: 92. Counts include steps omitted from the displayed trace.
+Source steps: 414; effect analysis evaluated: 300, partial: 16, unavailable: 98. Counts include steps omitted from the displayed trace.
 
-Collector observations for 291 source steps with known totals: observed: 1688, emitted: 1532, omitted: 156. Unavailable totals are excluded.
+Collector observations for 316 source steps with known totals: observed: 1820, emitted: 1655, omitted: 165. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -225,8 +230,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_preview_task_routing | _tool_call | 759 | `_tool_call(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
-| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
+| agent_preview_task_routing | _tool_call | 812 | `_tool_call(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
+| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -620,7 +620,38 @@ export interface TaskRoutingAssessmentMutationReceipt {
     audit_event_ids: number[];
 }
 
+export interface ReviewerFeasibilityRequest {
+    expected_task_version: number;
+    executor_actor_id: number;
+    executor_binding_id: number;
+    reviewer_profile_id: number;
+    reviewer_binding_id: number;
+    assessment_id?: number;
+}
+
+export interface ReviewerFeasibility {
+    status: 'eligible' | 'blocked' | 'insufficient';
+    task_id: number;
+    task_version: number;
+    assessment_id: number | null;
+    executor_actor_id: number;
+    executor_binding_id: number;
+    reviewer_profile_id: number;
+    reviewer_actor_id: number | null;
+    reviewer_binding_id: number;
+    required_skill_levels: Record<string, number>;
+    observed_skill_levels: Record<string, number>;
+    blocker_codes: string[];
+    responsible_role: 'pm' | 'operator' | 'reviewer';
+    next_step: string;
+    next_step_code: 'verify' | 'assessment' | 'skills' | 'independence' | 'runtime' | 'refresh';
+    revisions: Record<string, string>;
+    different_publisher_required: boolean;
+}
+
 export interface AgentRoutingPreviewCreate {
+    focus_actor_id?: number;
+    focus_model_binding_id?: number;
     purpose: AgentAssignmentPurpose;
     assessment_id: number;
     expected_task_version: number;
@@ -862,6 +893,13 @@ export interface AgentRunEvent {
 }
 
 export interface AgentRun {
+    execution_provenance?: {
+        source?: string;
+        configured_model_alias?: string | null;
+        catalog_revision?: number | null;
+        terminal_model?: { reported_model?: string | null } | null;
+        interruption_checkpoint?: { reported_model?: string | null } | null;
+    } | null;
     id: number;
     task_id?: number | null;
     actor_id: number;

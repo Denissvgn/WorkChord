@@ -12,49 +12,43 @@ Reads the team status and, when the team can be changed, the topology, under the
 |--------|---------|-----------|------------------|
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `./connectAgent` | `waitingMembers` | — | compiler-dependent |
-| `./teamQueries` | `teamStartingPointsKey`, `teamStatusKey` | — | compiler-dependent |
+| `./teamQueries` | `teamStartingPointsKey`, `teamStatusOptions` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `refusedRead`, `useWaitingAgents` |
+| Exports | `useWaitingAgents` |
 
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/team/TeamDirectory.tsx"]
-    n1["frontend/src/components/team/TeamProfileManager.tsx"]
-    n2["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n3["frontend/src/features/agentTeamSetup/teamQueries.ts"]
-    n4["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
-    n5["frontend/src/services/agentService.ts"]
-    n0 --> n1
+    n0["frontend/src/components/team/TeamProfileManager.tsx"]
+    n1["frontend/src/features/agentTeamSetup/connectAgent.ts"]
+    n2["frontend/src/features/agentTeamSetup/teamQueries.ts"]
+    n3["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
+    n4["frontend/src/services/agentService.ts"]
+    n0 --> n2
+    n0 --> n3
     n0 --> n4
-    n0 --> n5
-    n1 --> n3
-    n1 --> n4
-    n1 --> n5
-    n3 --> n5
-    n4 --> n2
-    n4 --> n3
-    n4 --> n5
-    click n0 "../modules/TeamDirectory.md"
-    click n1 "../modules/TeamProfileManager.md"
-    click n2 "../modules/connectAgent.md"
-    click n3 "../modules/teamQueries.md"
-    click n4 "../modules/useWaitingAgents.md"
-    click n5 "../modules/agentService.md"
+    n2 --> n4
+    n3 --> n1
+    n3 --> n2
+    n3 --> n4
+    click n0 "../modules/TeamProfileManager.md"
+    click n1 "../modules/connectAgent.md"
+    click n2 "../modules/teamQueries.md"
+    click n3 "../modules/useWaitingAgents.md"
+    click n4 "../modules/agentService.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [TeamDirectory](../modules/TeamDirectory.md) |
 | Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Outbound | [connectAgent](../modules/connectAgent.md) |
 | Outbound | [teamQueries](../modules/teamQueries.md) |
@@ -70,5 +64,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `refusedRead` | `(error: unknown)` | — | A read refused for its credential (401 or 403), which reading again will not change. |
-| `useWaitingAgents` | `(enabled: boolean, { refetchInterval, topologyKey }: { refetchInterval?: number; topologyKey?: string } = {})` | — | The team status and topology the Connect steps read, under the same query keys, so a drawer and the |
+| `useWaitingAgents` | `(enabled: boolean, { topologyKey }: { topologyKey?: string } = {})` | — | The drawer shares status with Members and fetches the manifest only for setup. |

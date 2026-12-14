@@ -98,6 +98,18 @@ describe('QuotaAdministration', () => {
     });
     afterEach(() => vi.useRealTimers());
 
+    it('identifies current models while keeping the catalog key available for inspection', async () => {
+        service.coverage.mockResolvedValue([{ actor_id: 22, name: 'Worker', role: 'worker', enabled: true,
+            account_id: 1, mode: 'subscription', bindings: [
+                { binding_id: 5, catalog_key: 'old.model', configured_model_alias: 'current-model@high', mode: 'subscription' },
+                { binding_id: 6, catalog_key: 'legacy-only', mode: 'subscription' },
+            ] }]);
+        renderWithProviders(<QuotaAdministration actorId={22} />, { identity: confirmedLocalIdentity() });
+        expect(await screen.findByText('current-model@high')).toHaveAttribute('title', 'old.model');
+        expect(screen.queryByText('old.model')).toBeNull();
+        expect(screen.getByText('legacy-only')).toBeVisible();
+    });
+
     it('repairs local coverage with the reviewed revision and refreshes the result', async () => {
         const missing = { actor_id: 22, name: 'Local worker', role: 'worker', enabled: false, account_id: null,
             free_local: false, revision: 'reviewed-22', reason: 'quota_local_approval_required', mode: null, bindings: [], local_runs: 0, local_seconds: 0 };
@@ -140,6 +152,20 @@ describe('QuotaAdministration', () => {
         expect(within(account).getByText('Measured by the agent')).toBeInTheDocument();
         expect(within(account).getByText(/auto|automatically/)).toBeInTheDocument();
         expect(await within(account).findByTestId('quota-weight-value-anthropic.claude-opus-5-5.high')).toHaveTextContent(/4\.5/);
+    });
+
+    it('reconciles usage and open estimates in the total and its accessible explanation', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, used: '12', estimated: '4', reserved: '0',
+            used_percent: '16', remaining: '84', remaining_percent: '84' };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }] })]);
+        renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        const bar = within(account).getByRole('progressbar');
+        const summary = 'Used 12% · Estimated 4% · Reserved 0% · Available 84%';
+        expect(bar).toHaveAttribute('aria-valuenow', '16');
+        expect(bar).toHaveAttribute('aria-valuetext', summary);
+        expect(within(account).getByText(summary)).toBeVisible();
     });
 
     it('marks stale readings, session-limited agents and holds with the reset time', async () => {
@@ -331,6 +357,25 @@ describe('QuotaAdministration', () => {
         const calls = service.list.mock.calls.length;
         await user.click(screen.getByRole('button', { name: 'Save name' }));
         await waitFor(() => expect(service.list.mock.calls.length).toBeGreaterThan(calls));
+    });
+
+    it.each([
+        ['en', 'The meter is too coarse', 'Unchanged readings 3'],
+        ['ru', 'Точности счётчика недостаточно', 'Замеров без изменения показаний 3'],
+    ])('explains an uncertain rate without hiding a manual weight in %s', async (language, message, flat) => {
+        await changeAppLanguage(language);
+        const data = capacity();
+        data.models[0].weight = {
+            weight_per_hour: '4.5', source: 'person', person_weight: '4.5', sample_count: 7, samples_required: 3,
+            subscription_learning: { confidence: 'coarse', active_hours: '4', censored_count: 3, lower_per_hour: '0', upper_per_hour: '2.75' },
+        };
+        service.capacity.mockResolvedValue(data);
+        renderQuotas();
+        const row = await within(await screen.findByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        expect(row).toHaveTextContent(message);
+        expect(row).toHaveTextContent(flat);
+        expect(row).toHaveTextContent(/2[.,]75/);
+        expect(row).toHaveTextContent(/4[.,]5/);
     });
 
     it('sets and clears a person weight', async () => {

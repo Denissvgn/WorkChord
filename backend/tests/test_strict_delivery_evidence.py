@@ -491,11 +491,11 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
                          "reviewer_profile_id": reviewer.profile_id}, receipt=f"dispatch-{index}")
             queue = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
             begun = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key,
-                payload={"assignment_id": assignment["id"], "queue_revision": queue["queue_revision"], "model": worker_model},
+                payload={"assignment_id": assignment["id"], "queue_revision": queue["queue_revision"], "model": f"runtime-{worker_model}"},
                 receipt=f"begin-{index}")
             commit_url = f"{REPO}/commit/{head}"
             submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key,
-                payload={**fence(begun), "observed_model": worker_model, "summary": "Ready for review",
+                payload={**fence(begun), "observed_model": f"runtime-{worker_model}", "summary": "Ready for review",
                     "evidence": {"check": "passed"}, "commit_url": commit_url, "pr_url": pr_url,
                     "commit_urls": [commit_url], "artifact_links": [pr_url],
                     "criterion_progress": [{"criterion_id": "behavior", "criterion_revision": 1,
@@ -506,7 +506,7 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
                 receipt=f"review-{index}")
             accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                 payload={"assignment_id": review["id"], "verdict": "pass", "expected_task_version": submitted["task"]["version"],
-                    "observed_model": reviewer_model, "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
+                    "observed_model": f"runtime-{reviewer_model}", "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
                     "evidence": {"check": "Inspected candidate"}}, receipt=f"accept-{index}")
             # The pass waits for the pull request to merge; the reviewer closes it after the merge is observed.
             assert accepted["task"]["status"] == "resolved" and accepted["merge_approval"]
@@ -535,7 +535,7 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
                      "reviewer_profile_id": reviewer.profile_id}, receipt="dispatch-dependent")
         queue = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
         begun = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key,
-            payload={"assignment_id": assignment["id"], "queue_revision": queue["queue_revision"], "model": worker_model},
+            payload={"assignment_id": assignment["id"], "queue_revision": queue["queue_revision"], "model": f"runtime-{worker_model}"},
             receipt="begin-dependent")
         assert begun["task"]["id"] == dependent_id
 

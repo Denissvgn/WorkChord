@@ -13,6 +13,7 @@ Project model.
 | `app.database` | `Base` |
 | `app.models.agent` | `AgentActor` |
 | `app.models.iteration` | `Iteration` |
+| `app.models.operating_teams` | `OperatingTeam` |
 | `app.models.release` | `Release` |
 | `app.models.request_source` | `RequestSourceLink` |
 | `app.models.task` | `Task` |
@@ -21,8 +22,9 @@ Project model.
 | `app.utils.time` | `UTCDateTime`, `utc_now` |
 | `datetime` | `date`, `datetime` |
 | `enum` | `Enum` |
-| `sqlalchemy` | `Boolean`, `CheckConstraint`, `Date`, `ForeignKey`, `Index`, `Integer`, `JSON`, `String`, `Text`, `event`, `false` |
-| `sqlalchemy.orm` | `Mapped`, `mapped_column`, `relationship` |
+| `hashlib` | `sha256` |
+| `sqlalchemy` | `func`, `select`, `Boolean`, `CheckConstraint`, `Date`, `ForeignKey`, `Index`, `Integer`, `JSON`, `String`, `Text`, `event`, `false` |
+| `sqlalchemy.orm` | `column_property`, `Mapped`, `mapped_column`, `relationship` |
 | `typing` | `TYPE_CHECKING`, `Optional` |
 
 ## Local dependency map
@@ -45,9 +47,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (116) |
-| Inbound | `scripts` (1) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (121) |
+| Inbound | `scripts` (2) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -55,19 +57,19 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 119 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 126 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ProjectStatus](../entities/models_project_ProjectStatus.md) | Enum | 22 | `str`, `Enum` | Project lifecycle status. |
-| [ProjectHealth](../entities/models_project_ProjectHealth.md) | Enum | 32 | `str`, `Enum` | Project delivery health. |
-| [ProjectMilestoneStatus](../entities/models_project_ProjectMilestoneStatus.md) | Enum | 40 | `str`, `Enum` | Explicit lifecycle status for a project milestone. |
-| [Initiative](../entities/models_project_Initiative.md) | Class | 48 | `Base` | Strategic goal that groups related projects on the roadmap. |
-| [Project](../entities/models_project_Project.md) | Class | 103 | `Base` | Outcome-oriented planning container above tasks and iterations. |
-| [ProjectUpdateEntry](../entities/models_project_ProjectUpdateEntry.md) | Class | 197 | `Base` | Append-only structured status update for a project. |
-| [ProjectMilestone](../entities/models_project_ProjectMilestone.md) | Class | 254 | `Base` | Manually ordered milestone for a single project roadmap. |
+| [ProjectStatus](../entities/models_project_ProjectStatus.md) | Enum | 27 | `str`, `Enum` | Project lifecycle status. |
+| [ProjectHealth](../entities/models_project_ProjectHealth.md) | Enum | 37 | `str`, `Enum` | Project delivery health. |
+| [ProjectMilestoneStatus](../entities/models_project_ProjectMilestoneStatus.md) | Enum | 45 | `str`, `Enum` | Explicit lifecycle status for a project milestone. |
+| [Initiative](../entities/models_project_Initiative.md) | Class | 53 | `Base` | Strategic goal that groups related projects on the roadmap. |
+| [Project](../entities/models_project_Project.md) | Class | 118 | `Base` | Outcome-oriented planning container above tasks and iterations. |
+| [ProjectUpdateEntry](../entities/models_project_ProjectUpdateEntry.md) | Class | 243 | `Base` | Append-only structured status update for a project. |
+| [ProjectMilestone](../entities/models_project_ProjectMilestone.md) | Class | 300 | `Base` | Manually ordered milestone for a single project roadmap. |
 
 ## Functions
 

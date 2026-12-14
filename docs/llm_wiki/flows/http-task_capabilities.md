@@ -118,7 +118,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_capabilities | domain_capabilities | 180 | `domain_capabilities(db)` |
+| task_capabilities | domain_capabilities | 182 | `domain_capabilities(db)` |
 | domain_capabilities | internal_authority | 58 | `internal_authority(db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
 | domain_capabilities | db.scalar | 59 | `db.scalar(...)` |

@@ -84,9 +84,9 @@ sequenceDiagram
     p2-->>p30: getattr(request.state, 'authority', None)
 ```
 
-> Call sequence diagram shows 30 of 202 interactions; 172 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 204 interactions; 174 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 2 of 41 (39 omitted); unresolved 1 of 111 (110 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 41 (39 omitted); unresolved 1 of 113 (112 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -195,15 +195,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_supplier_runs | SupplierRunService.list_runs | 270 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
-| SupplierRunService.list_runs | AuthorityError | 662 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
-| SupplierRunService.list_runs | internal_authority | 664 | `internal_authority(self.db)` |
+| list_supplier_runs | SupplierRunService.list_runs | 287 | `SupplierRunService(db).list_runs(account_id, access=_access(...), before_id=before_id, limit=limit, flag=flag)` |
+| SupplierRunService.list_runs | AuthorityError | 676 | `AuthorityError('run_charges_read_not_permitted', 'Run charges are visible to operators and PM agents.')` |
+| SupplierRunService.list_runs | internal_authority | 678 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 172 | `db.info.get('authority_internal', False)` |
-| SupplierRunService.list_runs | self.quota._account | 665 | `self.quota._account(account_id)` |
-| SupplierRunService.list_runs | SupplierRunService.sweep | 666 | `self.sweep(account_id)` |
-| SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 641 | `self.db.flush(data not statically known)` |
-| SupplierRunService.sweep | internal_authority | 642 | `internal_authority(self.db)` |
-| SupplierRunService.sweep | lock_supplier_account | 643 | `lock_supplier_account(self.db, account_id)` |
+| SupplierRunService.list_runs | self.quota._account | 679 | `self.quota._account(account_id)` |
+| SupplierRunService.list_runs | SupplierRunService.sweep | 680 | `self.sweep(account_id)` |
+| SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 655 | `self.db.flush(data not statically known)` |
+| SupplierRunService.sweep | internal_authority | 656 | `internal_authority(self.db)` |
+| SupplierRunService.sweep | lock_supplier_account | 657 | `lock_supplier_account(self.db, account_id)` |
 | lock_supplier_account | db.flush | 144 | `db.flush(data not statically known)` |
 | lock_supplier_account | db.scalar | 146 | `db.scalar(...)` |
 
@@ -211,15 +211,15 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `items.append` | `SupplierRunService.list_runs` | 693 |
+| mutation | `items.append` | `SupplierRunService.list_runs` | 707 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 172 |
-| unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 665 |
-| unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 641 |
+| unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 679 |
+| unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 655 |
 | unresolved_call | `lock_supplier_account` | `db.flush` | 144 |
 | unresolved_call | `lock_supplier_account` | `db.scalar` | 146 |
 | step_limit | `list_supplier_runs` | `first 12 steps` | 0 |

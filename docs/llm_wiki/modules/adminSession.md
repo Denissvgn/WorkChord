@@ -29,50 +29,54 @@ flowchart LR
     n0["frontend/src/components/layout/identityBanners.test.tsx"]
     n1["frontend/src/components/layout/shellViewport.test.tsx"]
     n2["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n3["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n4["frontend/src/features/identity/identityService.ts"]
-    n5["frontend/src/pages/destinationEmptyStates.test.tsx"]
-    n6["frontend/src/pages/TeamPage.test.tsx"]
-    n7["frontend/src/pages/TeamPage.transport.test.tsx"]
-    n8["frontend/src/test/adminSession.ts"]
-    n9["frontend/src/test/identityFixtures.ts"]
-    n10["frontend/src/test/renderWithProviders.tsx"]
-    n0 --> n8
-    n0 --> n10
-    n1 --> n8
-    n1 --> n10
-    n2 --> n4
-    n2 --> n8
+    n3["frontend/src/components/team/TaskModelPicker.test.tsx"]
+    n4["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n5["frontend/src/features/identity/identityService.ts"]
+    n6["frontend/src/pages/destinationEmptyStates.test.tsx"]
+    n7["frontend/src/pages/TeamPage.test.tsx"]
+    n8["frontend/src/pages/TeamPage.transport.test.tsx"]
+    n9["frontend/src/test/adminSession.ts"]
+    n10["frontend/src/test/identityFixtures.ts"]
+    n11["frontend/src/test/renderWithProviders.tsx"]
+    n0 --> n9
+    n0 --> n11
+    n1 --> n9
+    n1 --> n11
+    n2 --> n5
     n2 --> n9
     n2 --> n10
-    n3 --> n8
+    n2 --> n11
     n3 --> n9
-    n3 --> n10
-    n5 --> n4
-    n5 --> n8
-    n5 --> n10
-    n6 --> n4
-    n6 --> n8
+    n3 --> n11
+    n4 --> n9
+    n4 --> n10
+    n4 --> n11
+    n6 --> n5
     n6 --> n9
-    n6 --> n10
-    n7 --> n8
+    n6 --> n11
+    n7 --> n5
+    n7 --> n9
     n7 --> n10
-    n8 --> n4
+    n7 --> n11
     n8 --> n9
-    n9 --> n4
-    n10 --> n4
-    n10 --> n8
+    n8 --> n11
+    n9 --> n5
+    n9 --> n10
+    n10 --> n5
+    n11 --> n5
+    n11 --> n9
     click n0 "../modules/identityBanners.test.md"
     click n1 "../modules/shellViewport.test.md"
     click n2 "../modules/AgentModelAdministration.test.md"
-    click n3 "../modules/TeamProfileManager.test.md"
-    click n4 "../modules/identityService.md"
-    click n5 "../modules/destinationEmptyStates.test.md"
-    click n6 "../modules/TeamPage.test.md"
-    click n7 "../modules/TeamPage.transport.test.md"
-    click n8 "../modules/adminSession.md"
-    click n9 "../modules/identityFixtures.md"
-    click n10 "../modules/renderWithProviders.md"
+    click n3 "../modules/TaskModelPicker.test.md"
+    click n4 "../modules/TeamProfileManager.test.md"
+    click n5 "../modules/identityService.md"
+    click n6 "../modules/destinationEmptyStates.test.md"
+    click n7 "../modules/TeamPage.test.md"
+    click n8 "../modules/TeamPage.transport.test.md"
+    click n9 "../modules/adminSession.md"
+    click n10 "../modules/identityFixtures.md"
+    click n11 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -82,6 +86,7 @@ flowchart LR
 | Inbound | [identityBanners.test](../modules/identityBanners.test.md) |
 | Inbound | [shellViewport.test](../modules/shellViewport.test.md) |
 | Inbound | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) |
+| Inbound | [TaskModelPicker.test](../modules/TaskModelPicker.test.md) |
 | Inbound | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) |
 | Inbound | [destinationEmptyStates.test](../modules/destinationEmptyStates.test.md) |
 | Inbound | [TeamPage.test](../modules/TeamPage.test.md) |

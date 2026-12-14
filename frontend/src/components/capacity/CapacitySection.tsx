@@ -22,6 +22,9 @@ import { useIdentity } from '../../features/identity/identityContext';
 import { useReadOnly } from '../../features/identity/useReadOnly';
 import { TeamConnect } from '../team/TeamConnect';
 import { UndispatchableAgentRows } from './UndispatchableAgentRows';
+import { QuotaReviewPanel } from './QuotaReviewPanel';
+import type { QuotaReview } from '../../types/iteration';
+import type { Task } from '../../types/task';
 import { QuotaUtilizationPanel } from './QuotaUtilizationPanel';
 import { quotaByMember } from './quotaPlanning';
 import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
@@ -30,13 +33,15 @@ const CONNECT_PARAM = 'connect';
 
 class CapacityCopyBlocked extends Error {}
 
-export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], canManage = true }: {
+export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], quotaReview, reviewTasks = [], canManage = true }: {
     iteration: Iteration; iterations: Iteration[]; members: TeamMember[]; primary: boolean;
     /** Agent rows with open work that no agent can be dispatched for, from planning readiness. */
     undispatchable?: UndispatchableAgentRow[];
     /** Agent rows that plan by supplier quota, and the quota findings, from planning readiness. */
     quota?: QuotaUtilization[];
     quotaIssues?: SupplierQuotaIssue[];
+    quotaReview?: QuotaReview | null;
+    reviewTasks?: Task[];
     /** Whether the reader may manage the iteration (set its model targets); readers see the targets only. */
     canManage?: boolean;
 }) => {
@@ -94,7 +99,8 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         onSettled: () => refreshCapacity(client),
     });
     // The profile this session works as can add itself in one step, as a person with full availability.
-    const me = useIdentity()?.identity?.profile ?? null;
+    const identity = useIdentity()?.identity;
+    const me = identity?.profile ?? null;
     const meOnIteration = me !== null && members.some(member => member.profile_id === me.id);
     // The shortcut uses the same server-side eligibility checks as other capacity writes.
 
@@ -132,6 +138,10 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
         <UndispatchableAgentRows rows={undispatchable} />
         <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />
+        {quotaReview && <QuotaReviewPanel key={`${quotaReview.digest}-${quotaReview.allowed_task_id}`}
+            review={quotaReview} tasks={reviewTasks.filter(task => task.assignee && quotaRows.has(task.assignee.id))}
+            iterationId={iteration.id}
+            canDecide={mayEditTargets && Boolean(identity?.admin) && !identity?.agent_admin_session} />}
         {importingVacations && <VacationCsvImport iterationId={iteration.id} onSuccess={() => { setImportingVacations(false); void refreshCapacity(client); }} />}
         <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table" readOnlyReason={readOnly.reason}
             quota={quotaRows} editingTarget={editingTarget} onEditTarget={mayEditTargets ? setEditingTarget : undefined} />

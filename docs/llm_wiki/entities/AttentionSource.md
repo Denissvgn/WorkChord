@@ -1,6 +1,6 @@
 # AttentionSource
 
-**Location:** `frontend/src/pages/OverviewPage.tsx:89`
+**Location:** `frontend/src/pages/OverviewPage.tsx:88`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [OverviewPage](../modules/OverviewPage.md)

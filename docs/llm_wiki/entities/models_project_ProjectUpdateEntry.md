@@ -1,6 +1,6 @@
 # ProjectUpdateEntry
 
-**Location:** `backend/app/models/project.py:197`
+**Location:** `backend/app/models/project.py:243`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_project](../modules/models_project.md)

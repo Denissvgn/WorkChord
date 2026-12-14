@@ -111,3 +111,4 @@ flowchart LR
 | `test_planning_readers_get_the_planned_share_of_the_window_in_both_languages` | `()` | — | — |
 | `test_a_month_window_is_worded_in_each_language_and_the_raw_key_stays_in_the_params` | `(issue)` | `@pytest.mark.parametrize('issue', [{'code': 'supplier_quota_overcommitted', **_MONTH_WINDOW}, {'code': 'supplier_quota_shared_overcommit', **_MONTH_WINDOW, 'iterations': [{'name': 'API'}, {'name': 'Other'}]}, {'code': 'supplier_quota_drift', **_MONTH_WINDOW, 'tasks_at_risk': [{'task_id': 7}]}])` | — |
 | `test_an_unknown_quota_window_key_is_shown_as_the_key_itself` | `()` | — | — |
+| `test_exact_choice_accounts_once_across_shared_rows_and_nondefault_models` | *(async)* `(factory)` | — | — |

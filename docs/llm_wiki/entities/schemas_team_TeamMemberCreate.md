@@ -1,7 +1,7 @@
 # TeamMemberCreate
 
 **Location:** `backend/app/schemas/team.py:137`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 
@@ -16,6 +16,7 @@ Schema for creating a team member.
 | `name` | `str` | `name` | Yes | No | — | max_length=255; min_length=1 | — | — |
 | `position` | `str` | `position` | Yes | No | — | max_length=255; min_length=1 | — | — |
 | `email` | `Optional[str]` | `email` | No | Yes | `None` | max_length=255 | — | — |
+| `agent_id` | `int \| None` | `agent_id` | No | Yes | `None` | gt=0; strict=True | — | — |
 | `profile_id` | `Optional[int]` | `profile_id` | No | Yes | `None` | — | — | — |
 | `availability_percent` | `float` | `availability_percent` | No | No | `100.0` | ge=0; le=100 | — | — |
 | `professionalism_coefficient` | `float` | `professionalism_coefficient` | No | No | `1.0` | ge=0.5; le=5.0 | — | — |
@@ -77,7 +78,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_team](../modules/schemas_team.md) | 0 | `availability_percent`, `email`, `name`, `operational_utilization`, `position`, `professionalism_coefficient`, `profile_id` |
+| [schemas_team](../modules/schemas_team.md) | 0 | `agent_id`, `availability_percent`, `email`, `name`, `operational_utilization`, `position`, `professionalism_coefficient`, `profile_id` |
 
 ### Structure
 
@@ -102,4 +103,4 @@ flowchart LR
 | `test_operator_rest_restore_reconciles_exact_allocation_membership` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
 | `test_snapshot_refuses_reused_profile_lifetime` | call | [test_allocation_recovery](../modules/test_allocation_recovery.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

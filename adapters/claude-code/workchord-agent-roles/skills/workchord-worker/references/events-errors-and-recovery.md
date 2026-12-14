@@ -94,8 +94,10 @@ reporting paths:
 
 Read your subscription harness usage display (Claude Code `/usage`, Codex `/status`) right
 after begin (within 10 minutes of the start) and again right after submit or
-fail (within 30 minutes of the end). The pair gives the run's measured share and
-the model's weight; without the second measurement the run is flagged
+fail (within 30 minutes of the end). The pair can yield a measured share and a model weight
+only for an eligible, isolated run. Short or overlapping runs can settle with
+an estimate. Inspect the estimate flag and sample reason before attributing
+usage to a model. Without the second measurement the run is flagged
 `unmeasured`. Send each measurement with `agent_report_supplier_quota` or
 `POST /api/agent/supplier-quota/measurements`:
 

@@ -1,7 +1,7 @@
 # AgentTeamRolePackage
 
 **Location:** `backend/app/schemas/agent_team_setup.py:923`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSkillPackage`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,9 +11,9 @@ _Auto-generated from `AgentTeamRolePackage` in `backend/app/schemas/agent_team_s
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `role` | `Literal['pm', 'worker', 'verifier']` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `role` | `Literal['pm', 'worker', 'verifier']` | `role` | Yes | No | — | — | — | — |
 
 ## Methods
 

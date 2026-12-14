@@ -102,6 +102,13 @@
       "fallback": "Close with the verdict after the PM or runner reports the verified merge. Never send a pass for a pull request that is not verified as merged."
     },
     {
+      "id": "reviewer-feasibility", "roles": ["pm"],
+      "rest": {"method": "GET", "path": "/api/agent/tasks/{task_id}/reviewer-feasibility"}, "mcp": "agent_get_reviewer_feasibility",
+      "scope_any": ["planning:read"], "advertised_by": "agent_capabilities",
+      "requires": ["reviewer-feasibility-v1"], "when_missing": "fallback",
+      "fallback": "Hold new assignments and recovery starts. Ask the operator to restore reviewer feasibility checks."
+    },
+    {
       "id": "assignment-create", "roles": ["pm"],
       "rest": {"method": "POST", "path": "/api/agent/assignments"}, "mcp": "agent_create_assignment",
       "scope_any": ["assignments:write"], "advertised_by": "agent_capabilities",
@@ -121,6 +128,13 @@
       "scope_any": ["recovery:write"], "advertised_by": "agent_capabilities",
       "requires": ["typed-rework-recovery"], "when_missing": "stop",
       "fallback": "Leave the task as it is and report the missing feature to the operator."
+    },
+    {
+      "id": "recovery-estimate", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/recovery/{task_id}/estimate"}, "mcp": "agent_estimate_retained_work",
+      "scope_any": ["recovery:write"], "scope_all": ["planning:write"], "advertised_by": "server_features",
+      "requires": ["retained-work-estimates-v1"], "when_missing": "fallback",
+      "fallback": "Keep the original estimate. Report the retained work and remaining effort for human review."
     },
     {
       "id": "recovery-release", "roles": ["pm"],

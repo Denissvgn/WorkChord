@@ -1,6 +1,6 @@
 # SupplierCapacity
 
-**Location:** `backend/app/schemas/supplier_quota.py:438`
+**Location:** `backend/app/schemas/supplier_quota.py:483`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -27,6 +27,8 @@ there is no account or no measured quota; a missing input never reads as zero.
 | `account_revision` | `Optional[int]` | `account_revision` | No | Yes | `None` | — | — | — |
 | `catalog_entry_id` | `Optional[int]` | `catalog_entry_id` | No | Yes | `None` | — | — | — |
 | `catalog_key` | `Optional[str]` | `catalog_key` | No | Yes | `None` | — | — | — |
+| `configured_model_alias` | `str \| None` | `configured_model_alias` | No | Yes | `None` | — | — | — |
+| `effort` | `str \| None` | `effort` | No | Yes | `None` | — | — | — |
 | `actor_id` | `Optional[int]` | `actor_id` | No | Yes | `None` | — | — | — |
 | `share` | `Optional[Literal['pool', 'allocation']]` | `share` | No | Yes | `None` | — | — | — |
 | `windows` | `list[SupplierCapacityWindow]` | `windows` | No | No | factory: `list` | — | — | — |

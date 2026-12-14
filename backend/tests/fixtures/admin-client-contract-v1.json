@@ -2065,6 +2065,16 @@
             ],
             "title": "Resolved At"
           },
+          "retained_work": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetainedWork"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "rework_handoff": {
             "anyOf": [
               {
@@ -2376,6 +2386,108 @@
           }
         },
         "title": "AgentQuotaSource",
+        "type": "object"
+      },
+      "AgentRetainedEstimate": {
+        "additionalProperties": false,
+        "description": "Reviewed effort through delivery, separate from the original estimate.",
+        "properties": {
+          "evidence_revision": {
+            "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "expected_task_version": {
+            "minimum": 1.0,
+            "title": "Expected Task Version",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "draft",
+              "local_commit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "remaining_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Remaining Hours",
+            "type": "number"
+          },
+          "run_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_task_version",
+          "run_id",
+          "kind",
+          "evidence_revision",
+          "remaining_hours"
+        ],
+        "title": "AgentRetainedEstimate",
+        "type": "object"
+      },
+      "AgentRetainedEstimateReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_revision": {
+            "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+            "title": "Evidence Revision",
+            "type": "string"
+          },
+          "expected_task_version": {
+            "minimum": 1.0,
+            "title": "Expected Task Version",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "draft",
+              "local_commit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "remaining_hours": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Remaining Hours",
+            "type": "number"
+          },
+          "reviewed_by": {
+            "title": "Reviewed By",
+            "type": "integer"
+          },
+          "run_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_version": {
+            "title": "Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_task_version",
+          "run_id",
+          "kind",
+          "evidence_revision",
+          "remaining_hours",
+          "task_id",
+          "task_version",
+          "reviewed_by"
+        ],
+        "title": "AgentRetainedEstimateReceipt",
         "type": "object"
       },
       "AgentReworkHandoff": {
@@ -4793,6 +4905,28 @@
           "catalog_key": {
             "title": "Catalog Key",
             "type": "string"
+          },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "local_first": {
             "title": "Local First",
@@ -7720,6 +7854,105 @@
         "title": "ProjectAccessNotice",
         "type": "object"
       },
+      "QuotaReview": {
+        "description": "A weekly drift decision only applies to this exact plan and observation.",
+        "properties": {
+          "allowed_task_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Task Id"
+          },
+          "allowed_task_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Task Version"
+          },
+          "at_risk_task_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "At Risk Task Ids",
+            "type": "array"
+          },
+          "digest": {
+            "title": "Digest",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "digest",
+          "at_risk_task_ids",
+          "observed_at",
+          "expires_at"
+        ],
+        "title": "QuotaReview",
+        "type": "object"
+      },
+      "QuotaReviewDecision": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "allow",
+              "hold"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason",
+            "type": "string"
+          },
+          "task_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "digest",
+          "task_id",
+          "task_version",
+          "decision",
+          "reason"
+        ],
+        "title": "QuotaReviewDecision",
+        "type": "object"
+      },
       "QuotaUtilization": {
         "description": "One supplier model's planned utilization in an iteration whose agent rows plan by quota.\n\n``target_percent`` is the iteration's share of the account's projected quota for the model (100 when no\ntarget is set); ``utilization_percent`` is how much of that share the scheduler fills. Available hours are\nprojected units × target × utilization ÷ weight. Planning readers see hours and percentages only: units of\nAPI (money) accounts and the weight are null for them.",
         "properties": {
@@ -7810,6 +8043,17 @@
             "title": "Catalog Key",
             "type": "string"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "currency": {
             "anyOf": [
               {
@@ -7820,6 +8064,17 @@
               }
             ],
             "title": "Currency"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "limited_by": {
             "anyOf": [
@@ -8037,6 +8292,250 @@
           "message"
         ],
         "title": "RefusalNextStep",
+        "type": "object"
+      },
+      "RetainedWork": {
+        "description": "A released attempt with output awaiting a new, authorized delivery.",
+        "properties": {
+          "estimate_state": {
+            "default": "never_reviewed",
+            "enum": [
+              "current",
+              "review_required",
+              "never_reviewed"
+            ],
+            "title": "Estimate State",
+            "type": "string"
+          },
+          "evidence_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Revision"
+          },
+          "kind": {
+            "default": "unclassified",
+            "enum": [
+              "unclassified",
+              "draft",
+              "local_commit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "previous_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Hours"
+          },
+          "remaining_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining Hours"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "basis_changed",
+                  "missing_evidence"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "RetainedWork",
+        "type": "object"
+      },
+      "ReviewerFeasibility": {
+        "additionalProperties": false,
+        "description": "Visible facts for the requested reviewer. No preview token or candidate approval.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "blocker_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "different_publisher_required": {
+            "title": "Different Publisher Required",
+            "type": "boolean"
+          },
+          "executor_actor_id": {
+            "title": "Executor Actor Id",
+            "type": "integer"
+          },
+          "executor_binding_id": {
+            "title": "Executor Binding Id",
+            "type": "integer"
+          },
+          "next_step": {
+            "title": "Next Step",
+            "type": "string"
+          },
+          "next_step_code": {
+            "enum": [
+              "verify",
+              "assessment",
+              "skills",
+              "independence",
+              "runtime",
+              "refresh"
+            ],
+            "title": "Next Step Code",
+            "type": "string"
+          },
+          "observed_skill_levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Observed Skill Levels",
+            "type": "object"
+          },
+          "required_skill_levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Required Skill Levels",
+            "type": "object"
+          },
+          "responsible_role": {
+            "enum": [
+              "pm",
+              "operator",
+              "reviewer"
+            ],
+            "title": "Responsible Role",
+            "type": "string"
+          },
+          "reviewer_actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Actor Id"
+          },
+          "reviewer_binding_id": {
+            "title": "Reviewer Binding Id",
+            "type": "integer"
+          },
+          "reviewer_profile_id": {
+            "title": "Reviewer Profile Id",
+            "type": "integer"
+          },
+          "revisions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Revisions",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "eligible",
+              "blocked",
+              "insufficient"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_version": {
+            "title": "Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "task_id",
+          "task_version",
+          "assessment_id",
+          "executor_actor_id",
+          "executor_binding_id",
+          "reviewer_profile_id",
+          "reviewer_actor_id",
+          "reviewer_binding_id",
+          "required_skill_levels",
+          "observed_skill_levels",
+          "blocker_codes",
+          "responsible_role",
+          "next_step_code",
+          "next_step",
+          "revisions",
+          "different_publisher_required"
+        ],
+        "title": "ReviewerFeasibility",
         "type": "object"
       },
       "RoutingCheck": {
@@ -8416,6 +8915,62 @@
           "assignee_id"
         ],
         "title": "SetTaskModel",
+        "type": "object"
+      },
+      "SubscriptionLearning": {
+        "properties": {
+          "active_hours": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Active Hours",
+            "type": "string"
+          },
+          "censored_count": {
+            "title": "Censored Count",
+            "type": "integer"
+          },
+          "confidence": {
+            "enum": [
+              "insufficient",
+              "coarse",
+              "variable",
+              "sufficient"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "lower_per_hour": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower Per Hour"
+          },
+          "upper_per_hour": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper Per Hour"
+          }
+        },
+        "required": [
+          "confidence",
+          "active_hours",
+          "censored_count",
+          "lower_per_hour",
+          "upper_per_hour"
+        ],
+        "title": "SubscriptionLearning",
         "type": "object"
       },
       "SupplierAccountCreate": {
@@ -9410,6 +9965,17 @@
             ],
             "title": "Catalog Key"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "currency": {
             "anyOf": [
               {
@@ -9420,6 +9986,17 @@
               }
             ],
             "title": "Currency"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "limited_by": {
             "anyOf": [
@@ -9598,6 +10175,16 @@
               }
             ],
             "title": "Source"
+          },
+          "subscription_learning": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionLearning"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "suggested_weight_per_hour": {
             "anyOf": [
@@ -10676,6 +11263,129 @@
         "title": "SupplierResolution",
         "type": "object"
       },
+      "SupplierRunAttribution": {
+        "additionalProperties": false,
+        "description": "Supervisor activity across two weekly observations. No session identifiers or prompts.",
+        "properties": {
+          "active_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,16}0*$)\\d{0,9}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Active Seconds"
+          },
+          "actor_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Actor Id",
+            "type": "integer"
+          },
+          "after_entry_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "After Entry Id",
+            "type": "integer"
+          },
+          "before_entry_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Before Entry Id",
+            "type": "integer"
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Coverage",
+            "type": "string"
+          },
+          "observed_model": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Model"
+          },
+          "other_sessions": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Other Sessions",
+            "type": "integer"
+          },
+          "planner_sessions": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Planner Sessions",
+            "type": "integer"
+          },
+          "resolution_percent": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,3}|(?=[\\d.]{1,10}0*$)\\d{0,3}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "default": "1",
+            "title": "Resolution Percent"
+          },
+          "reviewer_sessions": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Reviewer Sessions",
+            "type": "integer"
+          },
+          "waiting_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,9}|(?=[\\d.]{1,16}0*$)\\d{0,9}\\.\\d{0,6}0*$)",
+                "type": "string"
+              }
+            ],
+            "title": "Waiting Seconds"
+          },
+          "worker_sessions": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Worker Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "before_entry_id",
+          "after_entry_id",
+          "actor_id",
+          "observed_model",
+          "coverage",
+          "worker_sessions",
+          "planner_sessions",
+          "reviewer_sessions",
+          "other_sessions",
+          "active_seconds",
+          "waiting_seconds"
+        ],
+        "title": "SupplierRunAttribution",
+        "type": "object"
+      },
       "SupplierRunChargeResponse": {
         "description": "What one run charged to its account: open while its estimate counts, provisional or settled after.",
         "properties": {
@@ -10729,6 +11439,17 @@
             ],
             "title": "Catalog Key"
           },
+          "configured_model_alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configured Model Alias"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -10738,6 +11459,17 @@
             "additionalProperties": true,
             "title": "Details",
             "type": "object"
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
           },
           "estimate": {
             "title": "Estimate",
@@ -10967,6 +11699,54 @@
           "limit"
         ],
         "title": "SupplierRunPage",
+        "type": "object"
+      },
+      "SupplierTrainingReceipt": {
+        "properties": {
+          "active_hours": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Active Hours",
+            "type": "string"
+          },
+          "delta": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Delta",
+            "type": "string"
+          },
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "resolution_percent": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Resolution Percent",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "eligible",
+          "reason",
+          "active_hours",
+          "delta",
+          "resolution_percent"
+        ],
+        "title": "SupplierTrainingReceipt",
         "type": "object"
       },
       "SupplierWeightSampleResponse": {
@@ -12346,6 +13126,16 @@
               }
             ],
             "title": "Resolved At"
+          },
+          "retained_work": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetainedWork"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "routing_check": {
             "anyOf": [
@@ -15556,6 +16346,102 @@
         ]
       }
     },
+    "/api/agent/recovery/{task_id}/estimate": {
+      "post": {
+        "description": "Review remaining delivery effort against an exact released run.",
+        "operationId": "estimate_agent_retained_work_task_api_agent_recovery__task_id__estimate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-Rationale",
+            "required": true,
+            "schema": {
+              "title": "X-Agent-Rationale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Correlation-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Correlation-Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Agent-API-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Agent-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRetainedEstimate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRetainedEstimateReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Estimate Agent Retained Work Task",
+        "tags": [
+          "Agent"
+        ]
+      }
+    },
     "/api/agent/supplier-quota/measurements": {
       "post": {
         "description": "Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.\n\nThe saved assignment of the authenticated agent selects the account.\nAn unassigned agent gets a reason and guidance without changing any account.\nA session limit is informational only and is cleared by the next\nmeasurement that does not report one.",
@@ -15613,6 +16499,116 @@
         "summary": "Record Supplier Quota Measurement",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/agent/tasks/{task_id}/reviewer-feasibility": {
+      "get": {
+        "description": "Check a proposed reviewer before execution or recovery. Never authorizes dispatch or review.",
+        "operationId": "get_reviewer_feasibility_api_agent_tasks__task_id__reviewer_feasibility_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_task_version",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Expected Task Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "executor_actor_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Executor Actor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "executor_binding_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Executor Binding Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewer_profile_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Reviewer Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewer_binding_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Reviewer Binding Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assessment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewerFeasibility"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reviewer Feasibility",
+        "tags": [
+          "Agent"
         ]
       }
     },
@@ -16914,6 +17910,59 @@
         ]
       }
     },
+    "/api/iterations/{iteration_id}/quota-review": {
+      "post": {
+        "description": "A human operator can allow or hold one unaffected task under weekly drift.",
+        "operationId": "record_quota_review_api_iterations__iteration_id__quota_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuotaReviewDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Quota Review",
+        "tags": [
+          "Iterations"
+        ]
+      }
+    },
     "/api/operating-teams": {
       "get": {
         "operationId": "teams_api_operating_teams_get",
@@ -18104,6 +19153,68 @@
           }
         },
         "summary": "List Supplier Runs",
+        "tags": [
+          "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/supplier-accounts/{account_id}/runs/{run_id}/attribution": {
+      "put": {
+        "description": "Attach a trusted supervisor's session totals to a settled subscription run, once.",
+        "operationId": "record_supplier_run_attribution_api_supplier_accounts__account_id__runs__run_id__attribution_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierRunAttribution"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierTrainingReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Supplier Run Attribution",
         "tags": [
           "Supplier Accounts"
         ]

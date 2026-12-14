@@ -13,11 +13,12 @@ _Auto-generated from `frontend/src/components/projects/ProjectForm.tsx`._
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../../i18n/seedDisplay` | `templateDisplay` | — | compiler-dependent |
+| `../../services/operatingTeamService` | `refreshTeamScope` | — | compiler-dependent |
 | `../../services/planningInputService` | `ObservedRevisions` | Declaration | erased |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../services/templateService` | `templateService` | — | compiler-dependent |
-| `../../types/project` | `Project`, `ProjectCreate`, `ProjectHealth`, `ProjectStatus` | Declaration | erased |
+| `../../types/project` | `Project`, `ProjectCreate`, `ProjectHealth`, `ProjectStatus`, `ProjectUpdate` | Declaration | erased |
 | `../../types/template` | `WorkTemplate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
 | `../../utils/teamMemberLabels` | `formatTeamMemberProfileLabel` | — | compiler-dependent |
@@ -30,6 +31,8 @@ _Auto-generated from `frontend/src/components/projects/ProjectForm.tsx`._
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../planning/PlanningInputBoundary` | `PlanningInputBoundary` | — | compiler-dependent |
 | `../tasks/useDraftDismissal` | `useActiveMount` | — | compiler-dependent |
+| `./OperatingTeamField` | `OperatingTeamField` | — | compiler-dependent |
+| `./useOperatingTeamChoices` | `useOperatingTeamChoices` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Save` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
@@ -64,8 +67,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (3) |
-| Outbound | `frontend` (19) |
+| Inbound | `frontend` (4) |
+| Outbound | `frontend` (22) |
 
 ### External packages
 
@@ -73,13 +76,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ProjectFormProps](../entities/ProjectFormProps.md) | Interface | 30 | — | — |
+| [ProjectFormProps](../entities/ProjectFormProps.md) | Interface | 33 | — | — |
 
 ## Functions
 

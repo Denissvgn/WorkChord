@@ -34,6 +34,17 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
     const usedPercent = toNumber(state.used_percent) ?? 0;
     const used = toNumber(state.used);
     const remaining = toNumber(state.remaining);
+    const estimated = toNumber(state.estimated);
+    const reserved = toNumber(state.reserved);
+    const breakdown = used !== null && remaining !== null && estimated !== null && reserved !== null
+        && (estimated > 0 || reserved > 0)
+        ? t('quotaAdmin.window.breakdown', {
+            used: money(used), estimated: money(estimated), reserved: money(reserved), remaining: money(remaining),
+        }) : null;
+    const percentOnly = used === null || remaining === null;
+    const summary = breakdown ?? (percentOnly
+        ? t('quotaAdmin.window.usedRemainingPercent', { used: Math.round(usedPercent * 10) / 10, remaining: Math.round((toNumber(state.remaining_percent) ?? 0) * 10) / 10 })
+        : t('quotaAdmin.window.usedRemainingAmount', { used: money(used), remaining: money(remaining) }));
     const age = state.age_seconds == null ? null : ageParts(state.age_seconds);
     return (
         <li className="space-y-1 rounded-md border border-border p-2 text-sm" data-testid={`quota-window-${item.key}`}>
@@ -45,7 +56,8 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
             </div>
             <div
                 role="progressbar"
-                aria-label={t('quotaAdmin.window.usedBar', { window: item.key })}
+                aria-label={t(breakdown || percentOnly ? 'quotaAdmin.window.allocatedBar' : 'quotaAdmin.window.usedBar', { window: item.key })}
+                aria-valuetext={summary}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.min(100, Math.round(usedPercent))}
@@ -54,9 +66,7 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
                 <div className="h-full bg-action" style={{ width: `${Math.min(100, usedPercent)}%` }} />
             </div>
             <p data-testid={`quota-window-remaining-${item.key}`}>
-                {used !== null && remaining !== null
-                    ? t('quotaAdmin.window.usedRemainingAmount', { used: money(used), remaining: money(remaining) })
-                    : t('quotaAdmin.window.usedRemainingPercent', { used: Math.round(usedPercent * 10) / 10, remaining: Math.round((toNumber(state.remaining_percent) ?? 0) * 10) / 10 })}
+                {summary}
             </p>
             <p className="text-content-secondary">
                 {t('quotaAdmin.window.resets', { at: formatDateTime(state.resets_at, i18n.language) })}
@@ -64,6 +74,7 @@ const WindowRow = ({ account, item }: { account: SupplierAccount; item: Supplier
                 <span data-testid={`quota-window-age-${item.key}`}>
                     {age ? t('quotaAdmin.window.observed', { age: t(`quotaAdmin.age.${age.unit}`, { count: age.count }) }) : t('quotaAdmin.window.neverObserved')}
                 </span>
+                {state.observed_at && <time dateTime={state.observed_at}> · {formatDateTime(state.observed_at, i18n.language)}</time>}
             </p>
         </li>
     );

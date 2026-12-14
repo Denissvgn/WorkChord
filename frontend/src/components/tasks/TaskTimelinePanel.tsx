@@ -46,11 +46,16 @@ const itemLabels: Record<string, string> = {
     release_shipped: 'surfaces.taskTimeline.events.releaseShipped',
     'agent.progress': 'surfaces.taskTimeline.events.agentProgress',
     'agent.checkpoint': 'surfaces.taskTimeline.events.agentCheckpoint',
+    'agent.recovery_released': 'surfaces.taskTimeline.events.agentReleased',
+    'agent.retained_estimate': 'surfaces.taskTimeline.events.retainedEstimate',
     'agent.blocker': 'surfaces.taskTimeline.events.agentBlocker',
 };
 
 // The first readable sentence an agent event carries, in the order agents are told to write them.
 const eventText = (payload: Record<string, unknown>, eventType?: string): string | null => {
+    if (eventType === 'agent.retained_estimate' && typeof payload.remaining_hours === 'number' && typeof payload.run_id === 'number') {
+        return t('agentDispatch.estimateEvent', { hours: payload.remaining_hours, run: payload.run_id });
+    }
     // An owner override's or a recorded acceptance's reason is its explanation; other events' reasons are not shown here.
     const fields = eventType === 'owner_acceptance_override' || eventType === 'closed_acceptance_recorded' ? ['reason'] : ['summary', 'blocker', 'message', 'completed', 'next_step'];
     for (const field of fields) {
@@ -457,6 +462,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                             ? item.payload.artifact_label
                             : t('common.artifact');
                         const title = itemLabels[item.title] ? t(itemLabels[item.title]) : item.title;
+                        const summary = eventText(item.payload, item.title);
 
                         return (
                             <div key={`${item.item_type}-${item.timestamp}-${index}`} className="flex gap-3">
@@ -478,9 +484,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                                         {item.payload?.local_profile_id != null && <span> · {t('identity.localNotVerified')}</span>}
                                         {item.trace_id && <span> - {item.trace_id}</span>}
                                     </div>
-                                    {eventText(item.payload, item.title) && (
-                                        <p className="text-xs text-content-primary mt-1">{eventText(item.payload, item.title)}</p>
-                                    )}
+                                    {summary && <p className="text-xs text-content-primary mt-1">{summary}</p>}
                                     {artifactLinks.length > 0 && (
                                         <div className="flex flex-wrap gap-1 mt-2">
                                             {artifactLinks.map((link) => (

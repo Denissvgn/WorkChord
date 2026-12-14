@@ -20,13 +20,14 @@ Model cards: the catalog of what each model is good at, costs and how fast it is
 | `app.models.identity` | `CommandAudit`, `Principal`, `WorkspaceAuthorityState` |
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.services.agent_service` | `hash_api_key` |
+| `app.services.model_card_service` | `ModelCardService` |
 | `copy` | `copy` |
 | `fastapi` | `FastAPI` |
 | `gc` | `gc` |
 | `httpx` | `httpx` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select` |
-| `sqlalchemy.ext.asyncio` | `AsyncSession` |
+| `sqlalchemy.ext.asyncio` | `AsyncSession`, `async_sessionmaker` |
 | `tests.support.both_databases` | `both_databases`, `both_databases_session_factory` |
 | `typing` | `Any` |
 
@@ -35,86 +36,29 @@ Model cards: the catalog of what each model is good at, costs and how fast it is
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/authority.py"]
-    n1["backend/app/commands.py"]
-    n2["backend/app/config.py"]
-    n3["backend/app/database.py"]
-    n4["backend/app/main.py"]
-    n5["backend/app/models/agent.py"]
-    n6["backend/app/models/identity.py"]
-    n7["backend/app/models/model_card.py"]
-    n8["backend/app/services/agent_service.py"]
-    n9["backend/tests/support/both_databases.py"]
-    n10["backend/tests/test_model_cards.py"]
-    n11["backend/tests/test_model_cards_rules.py"]
-    n0 --> n2
-    n0 --> n3
-    n0 --> n5
-    n0 --> n6
+    n0["backend"]
+    n1["backend/tests/test_model_cards.py"]
+    n0 --> n1
     n1 --> n0
-    n3 --> n1
-    n3 --> n2
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n5 --> n3
-    n6 --> n3
-    n7 --> n3
-    n7 --> n5
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n5
-    n8 --> n6
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n3
-    n10 --> n4
-    n10 --> n5
-    n10 --> n6
-    n10 --> n7
-    n10 --> n8
-    n10 --> n9
-    n11 --> n3
-    n11 --> n4
-    n11 --> n10
-    click n0 "../modules/app_authority.md"
-    click n1 "../modules/commands.md"
-    click n2 "../modules/config.md"
-    click n3 "../modules/app_database.md"
-    click n4 "../modules/app_main.md"
-    click n5 "../modules/models_agent.md"
-    click n6 "../modules/models_identity.md"
-    click n7 "../modules/models_model_card.md"
-    click n8 "../modules/agent_service.md"
-    click n9 "../modules/both_databases.md"
-    click n10 "../modules/test_model_cards.md"
-    click n11 "../modules/test_model_cards_rules.md"
+    click n1 "../modules/test_model_cards.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_model_cards_rules](../modules/test_model_cards_rules.md) |
-| Outbound | [app_authority](../modules/app_authority.md) |
-| Outbound | [commands](../modules/commands.md) |
-| Outbound | [config](../modules/config.md) |
-| Outbound | [app_database](../modules/app_database.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [models_agent](../modules/models_agent.md) |
-| Outbound | [models_identity](../modules/models_identity.md) |
-| Outbound | [models_model_card](../modules/models_model_card.md) |
-| Outbound | [agent_service](../modules/agent_service.md) |
-| Outbound | [both_databases](../modules/both_databases.md) |
+| Inbound | `backend` (1) |
+| Outbound | `backend` (11) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 4 | 1 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -134,6 +78,8 @@ flowchart LR
 | `test_list_filters_by_provider_domain_modality_price_and_catalog_key` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_cards_link_to_catalog_keys_that_exist_and_appear_on_the_catalog_read` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_import_dry_run_reports_without_writing_and_a_real_import_applies_the_same_outcome` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
+| `test_import_create_only_refuses_a_key_claimed_since_preview` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
+| `test_concurrent_insert_only_refuses_the_contested_import_item` | *(async)* `(db_session: AsyncSession, db_session_factory: async_sessionmaker[AsyncSession], monkeypatch: pytest.MonkeyPatch) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `test_prices_are_exact_decimals` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_at_most_one_active_card_describes_a_catalog_entry` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_undated_benchmarks_price_ends_and_domain_titles_save_and_read_back` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |

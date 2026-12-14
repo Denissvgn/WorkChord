@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/team/IdentityChangeRemedy.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../features/agentTeamSetup/teamQueries` | `teamStatusKey`, `useTeamTargets` | — | compiler-dependent |
+| `../../features/agentTeamSetup/teamQueries` | `teamStatusOptions`, `useTeamTargets` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/stepUp` | `stepUpRequestFrom` | — | compiler-dependent |

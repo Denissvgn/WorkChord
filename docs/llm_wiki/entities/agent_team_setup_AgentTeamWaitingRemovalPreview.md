@@ -1,7 +1,7 @@
 # AgentTeamWaitingRemovalPreview
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1051`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1053`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -11,11 +11,11 @@ _Auto-generated from `AgentTeamWaitingRemovalPreview` in `backend/app/schemas/ag
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `revision` | `str` | *required* | — |
-| `agent` | `AgentTeamRemovalAgent` | *required* | — |
-| `blocker` | `Literal['connected', 'primary_pm', 'project_owner', 'held_work', 'minimum_workers'] \| None` | `None` | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `revision` | `str` | `revision` | Yes | No | — | pattern=unknown (SHA256_PATTERN) | — | — |
+| `agent` | `AgentTeamRemovalAgent` | `agent` | Yes | No | — | — | — | — |
+| `blocker` | `Literal['connected', 'primary_pm', 'project_owner', 'held_work', 'minimum_workers'] \| None` | `blocker` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

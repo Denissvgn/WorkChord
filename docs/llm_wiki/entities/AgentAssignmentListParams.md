@@ -1,6 +1,6 @@
 # AgentAssignmentListParams
 
-**Location:** `frontend/src/types/agent.ts:772`
+**Location:** `frontend/src/types/agent.ts:838`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

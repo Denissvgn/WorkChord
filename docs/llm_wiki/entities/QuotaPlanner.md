@@ -1,6 +1,6 @@
 # QuotaPlanner
 
-**Location:** `backend/app/services/quota_planning.py:218`
+**Location:** `backend/app/services/quota_planning.py:220`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)
@@ -22,17 +22,18 @@ _Auto-generated from `QuotaPlanner` in `backend/app/services/quota_planning.py`.
 | `_windows` | `(account: SupplierAccount, catalog_key: str, start: datetime, end: datetime) -> tuple[list[_Window], Optional[str]]` | — | — |
 | `_allocation_units` | *(async)* `(account: SupplierAccount, actor_ids: set[int], start: datetime, end: datetime) -> Decimal` | — | What the API agents' allocations give over the span: what is left now, then each month's amount. |
 | `_open_work` | *(async)* `(member_ids: Iterable[int], iteration_ids: Iterable[int]) -> list[Any]` | — | — |
+| `_work_bases` | *(async)* `(work, members, defaults) -> dict[int, QuotaBasis]` | — | Resolve selected pairs in batches. A stale selection never falls back to its sibling. |
 | `_span` | `(iteration: Iteration, today: date) -> tuple[date, datetime, datetime]` | `@staticmethod` | — |
 | `_working_dates` | `(iteration: Iteration, first: date) -> list[date]` | `@staticmethod` | — |
 | `_pace_hours` | *(async)* `(members: list[TeamMember], first: date, last: date) -> Decimal` | — | What the rows can lay out at their pace from ``first`` to ``last``, as the scheduler lays them out. |
 | `plan` | *(async)* `(iteration: Iteration, members: list[TeamMember]) -> QuotaPlan` | — | — |
-| `_shared` | *(async)* `(iteration: Iteration, bases: dict[int, QuotaBasis], own_members: list[TeamMember], account_windows: dict[int, dict[str, _Window]], own_work: list[Any], access: str, today: date) -> list[dict[str, Any]]` | — | Each window instance's planned consumption over every open iteration sharing the account. |
+| `_shared` | *(async)* `(iteration: Iteration, bases: dict[int, QuotaBasis], task_bases: dict[int, QuotaBasis], account_windows: dict[int, dict[str, _Window]], own_work: list[Any], access: str, today: date) -> list[dict[str, Any]]` | — | Each window instance's planned consumption over every open iteration sharing the account. |
 | `_money` | `(item: dict[str, Any], access: str) -> bool` | `@staticmethod` | Planning readers see percentages and hours, never money. |
 | `_mask` | `(item: dict[str, Any], access: str) -> dict[str, Any]` | — | — |
 | `_worded` | `(issue: dict[str, Any]) -> dict[str, Any]` | — | Add the message key, its values and the text in the reader's language to a finding. |
 | `_issue` | `(code: str, item: dict[str, Any], access: str, **extra: Any) -> dict[str, Any]` | — | — |
 | `_shared_issue` | `(iteration, account, window_key, instance, by_iteration, iterations, total, access, authority) -> dict[str, Any]` | — | — |
-| `_drift` | `(bases: dict[int, QuotaBasis], members: list[TeamMember], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]` | — | Work dated inside each window's current instance, in planned order, against what the window has left. |
+| `_drift` | `(task_bases: dict[int, QuotaBasis], account_windows: dict[int, dict[str, _Window]], work: list[Any], access: str) -> list[dict[str, Any]]` | — | Work dated inside each window's current instance, in planned order, against what the window has left. |
 
 ## Relationships
 
@@ -53,7 +54,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [quota_planning](../modules/quota_planning.md) | 16 | — |
+| [quota_planning](../modules/quota_planning.md) | 17 | — |
 
 ### References
 

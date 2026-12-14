@@ -1,6 +1,6 @@
 # ProjectSummary
 
-**Location:** `frontend/src/types/project.ts:199`
+**Location:** `frontend/src/types/project.ts:212`
 **Kind:** Interface
 **Bases:** `WorkMetrics`
 **Module:** [types_project](../modules/types_project.md)

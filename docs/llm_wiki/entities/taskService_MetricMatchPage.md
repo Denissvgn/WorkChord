@@ -1,6 +1,6 @@
 # MetricMatchPage
 
-**Location:** `frontend/src/services/taskService.ts:298`
+**Location:** `frontend/src/services/taskService.ts:318`
 **Kind:** Interface
 **Bases:** —
 **Module:** [taskService](../modules/taskService.md)

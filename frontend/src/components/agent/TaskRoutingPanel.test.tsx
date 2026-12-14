@@ -22,6 +22,7 @@ import { TaskRoutingPanel } from './TaskRoutingPanel';
 const agentServiceMock = vi.hoisted(() => ({
     getCapabilities: vi.fn(),
     getTaskRoutingAssessment: vi.fn(),
+    getReviewerFeasibility: vi.fn(),
     getProfileSkillCatalog: vi.fn(),
     getActorRoster: vi.fn(),
     createTaskRoutingAssessment: vi.fn(),
@@ -299,6 +300,144 @@ describe('TaskRoutingPanel routing gates', () => {
         agentServiceMock.createAssignment.mockResolvedValue({});
         agentServiceMock.updateAssignment.mockResolvedValue({});
         agentServiceMock.listAssignments.mockResolvedValue([]);
+    });
+
+    describe('reviewer feasibility', () => {
+        const eligible = {
+            status: 'eligible', task_id: 42, task_version: 7, assessment_id: 91,
+            executor_actor_id: 11, executor_binding_id: 31, reviewer_profile_id: 202,
+            reviewer_actor_id: 22, reviewer_binding_id: 32, blocker_codes: [],
+            required_skill_levels: { 'backend-python': 3 }, observed_skill_levels: { 'backend-python': 3 },
+            responsible_role: 'reviewer', next_step_code: 'verify', next_step: 'Verify the submitted artifact.',
+            different_publisher_required: false, revisions: { task: '7', reviewer_profile: 'a' },
+        };
+        const proposal = {
+            expected_task_version: 7, assessment_id: 91, executor_actor_id: 11,
+            executor_binding_id: 31, reviewer_profile_id: 202, reviewer_binding_id: 32,
+        };
+        const choose = async (user: ReturnType<typeof renderPanel>['user']) => {
+            await user.selectOptions(await screen.findByRole('combobox', { name: 'Proposed worker and model' }), '31');
+            await user.selectOptions(screen.getByRole('combobox', { name: 'Proposed reviewer and model' }), '32');
+        };
+
+        beforeEach(() => {
+            agentServiceMock.getCapabilities.mockResolvedValue({
+                ...capabilities, features: [...capabilities.features, 'reviewer-feasibility-v1'],
+                scopes: [...capabilities.scopes, 'planning:read'],
+            });
+            agentServiceMock.getTaskRoutingAssessment.mockResolvedValue({
+                ...currentAssessmentState, assessment: { ...currentAssessment, review_mode: 'independent' },
+            });
+            agentServiceMock.getActorRoster.mockResolvedValue([...dispatchableRoster, {
+                ...dispatchableRoster[0], role: 'verifier', id: 22, profile_id: 202, display_name: 'Verifier',
+                profile: { ...dispatchableRoster[0].profile, id: 202, assignment_modes: ['verification'] },
+                eligible_model_bindings: [{ ...modelBinding, id: 32, actor_id: 22 }],
+            }]);
+            agentServiceMock.getProfileSkillCatalog.mockResolvedValue([
+                { skill_key: 'backend-python', skill_name: 'Python Backend' },
+                { skill_key: 'mcp-agent-api', skill_name: 'MCP Agent API' },
+            ]);
+            agentServiceMock.getReviewerFeasibility.mockReset().mockResolvedValue(eligible);
+            agentServiceMock.previewTaskRouting.mockResolvedValue(previewFixture({ reviewer_profile_id: 202 }));
+        });
+
+        it('shows missing skills before recovery without creating a preview or assignment', async () => {
+            agentServiceMock.getReviewerFeasibility.mockResolvedValue({
+                ...eligible, status: 'blocked', responsible_role: 'operator', next_step_code: 'skills',
+                required_skill_levels: { 'backend-python': 3, 'mcp-agent-api': 3 },
+                observed_skill_levels: { 'backend-python': 2, 'mcp-agent-api': 0 },
+                blocker_codes: ['required_skill_missing'],
+            });
+            const { user } = renderWithProviders(<TaskRoutingPanel task={{
+                ...taskFixture, status: 'active', agent_working: false, retained_work: { run_id: 14, kind: 'draft' },
+            }} />);
+            await choose(user);
+            expect(await screen.findByText('Review blocked')).toBeVisible();
+            expect(agentServiceMock.getReviewerFeasibility).toHaveBeenCalledWith(42, proposal, expect.anything());
+            expect(screen.getByText('Python Backend · required level 3 · recorded 2')).toBeVisible();
+            expect(screen.getByText('MCP Agent API · required level 3 · recorded missing')).toBeVisible();
+            expect(screen.getByText(/Workspace operator · Check qualifications/)).toBeVisible();
+            expect(screen.getByText(/recheck the selected pair immediately before recovery/)).toBeVisible();
+            expect(agentServiceMock.previewTaskRouting).not.toHaveBeenCalled();
+            expect(agentServiceMock.createAssignment).not.toHaveBeenCalled();
+            expect(agentServiceMock.updateAssignment).not.toHaveBeenCalled();
+        });
+
+        it('holds independent work when the server does not advertise the check', async () => {
+            agentServiceMock.getCapabilities.mockResolvedValue(capabilities);
+            renderPanel();
+            expect(await screen.findByText(/Reviewer checks are unavailable/)).toBeVisible();
+            expect(screen.getByRole('button', { name: i18n.t('taskRouting.generatePreview') })).toBeDisabled();
+            expect(agentServiceMock.getReviewerFeasibility).not.toHaveBeenCalled();
+        });
+
+        it('keeps the check read-only while the assessment is missing', async () => {
+            agentServiceMock.getTaskRoutingAssessment.mockResolvedValue({
+                ...currentAssessmentState, assessment: null, state: 'none',
+            });
+            agentServiceMock.getReviewerFeasibility.mockResolvedValue({
+                ...eligible, status: 'insufficient', responsible_role: 'pm', next_step_code: 'assessment',
+                assessment_id: null, blocker_codes: ['assessment_missing'],
+            });
+            const { user } = renderPanel();
+            await choose(user);
+            expect(await screen.findByText('More information needed')).toBeVisible();
+            expect(screen.getByRole('button', { name: i18n.t('taskRouting.generatePreview') })).toBeDisabled();
+            expect(agentServiceMock.createTaskRoutingAssessment).not.toHaveBeenCalled();
+        });
+
+        it('discards a cached positive result when the PM loses access', async () => {
+            const { user } = renderPanel();
+            await choose(user);
+            expect(await screen.findByText('Eligible for the proposed work')).toBeVisible();
+            agentServiceMock.getReviewerFeasibility.mockRejectedValue({
+                response: { status: 403, data: { detail: 'Reviewer check denied.' } },
+            });
+            await user.click(screen.getByRole('button', { name: 'Check again' }));
+            await waitFor(() => expect(screen.queryByText('Eligible for the proposed work')).not.toBeInTheDocument());
+            expect(screen.getByRole('button', { name: i18n.t('taskRouting.generatePreview') })).toBeDisabled();
+            expect(agentServiceMock.previewTaskRouting).not.toHaveBeenCalled();
+        });
+
+        it('refuses to preview a worker when the reviewer acknowledgement has gone stale', async () => {
+            const { user } = renderPanel();
+            await choose(user);
+            expect(await screen.findByText('Eligible for the proposed work')).toBeVisible();
+            agentServiceMock.getReviewerFeasibility.mockResolvedValue({
+                ...eligible, status: 'blocked', responsible_role: 'operator', next_step_code: 'runtime',
+                blocker_codes: ['runtime_acknowledgement_stale'],
+            });
+            await user.click(screen.getByRole('button', { name: i18n.t('taskRouting.generatePreview') }));
+            expect(await screen.findByText('Review blocked')).toBeVisible();
+            expect(screen.getByText(/Check agent registration/)).toBeVisible();
+            expect(agentServiceMock.previewTaskRouting).not.toHaveBeenCalled();
+            expect(agentServiceMock.createAssignment).not.toHaveBeenCalled();
+        });
+
+        it.each([false, true])('rechecks revisions immediately before assignment, changed=%s', async changed => {
+            const { user } = renderPanel();
+            await choose(user);
+            expect(await screen.findByText('Eligible for the proposed work')).toBeVisible();
+            await generatePreview(user);
+            expect(agentServiceMock.previewTaskRouting).toHaveBeenCalledWith(42, expect.objectContaining({
+                purpose: 'execution', focus_actor_id: 11, focus_model_binding_id: 31, reviewer_profile_id: 202,
+            }));
+            await user.click(await screen.findByRole('radio'));
+            await user.type(screen.getByRole('textbox', { name: i18n.t('taskRouting.dispatchReason') }), 'Checked.');
+            await user.click(screen.getByRole('checkbox', { name: i18n.t('taskRouting.confirmSelection') }));
+            if (changed) agentServiceMock.getReviewerFeasibility.mockResolvedValue({
+                ...eligible, revisions: { ...eligible.revisions, reviewer_profile: 'b' },
+            });
+            await user.click(screen.getByRole('button', { name: i18n.t('taskRouting.dispatch') }));
+            await waitFor(() => expect(agentServiceMock.getReviewerFeasibility.mock.calls.length).toBeGreaterThanOrEqual(3));
+            if (changed) {
+                await waitFor(() => expect(screen.queryByRole('radio')).not.toBeInTheDocument());
+                expect(agentServiceMock.createAssignment).not.toHaveBeenCalled();
+            } else {
+                await waitFor(() => expect(agentServiceMock.createAssignment).toHaveBeenCalledWith(
+                    expect.objectContaining({ actor_id: 11, reviewer_profile_id: 202, model_binding_id: 31 }), expect.anything()));
+            }
+        });
     });
 
     it('names each minimum reasoning tier with its band', async () => {

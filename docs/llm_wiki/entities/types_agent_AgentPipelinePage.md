@@ -1,6 +1,6 @@
 # AgentPipelinePage
 
-**Location:** `frontend/src/types/agent.ts:862`
+**Location:** `frontend/src/types/agent.ts:935`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

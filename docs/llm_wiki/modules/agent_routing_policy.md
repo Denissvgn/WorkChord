@@ -60,14 +60,14 @@ flowchart LR
 | [AssessmentReasonCode](../entities/agent_routing_policy_AssessmentReasonCode.md) | Enum | 176 | `StrEnum` | Governed reasons that may raise the derived band or review floor. |
 | [AssignmentIntent](../entities/AssignmentIntent.md) | Enum | 193 | `StrEnum` | Normalized assignment intents derived from purpose and queue class. |
 | [RoutingBlockerCode](../entities/agent_routing_policy_RoutingBlockerCode.md) | Enum | 202 | `StrEnum` | Stable hard blockers shared by preview and assignment enforcement. |
-| [RoutingTermsRefusedError](../entities/RoutingTermsRefusedError.md) | Class | 492 | `ValueError` | Routing terms that pass request validation but name something the server refuses. |
-| [UnknownRoutingKeyError](../entities/UnknownRoutingKeyError.md) | Class | 499 | `RoutingTermsRefusedError` | A key is neither a built-in routing skill key nor a declared qualification key. |
-| [ReasonCodeRule](../entities/ReasonCodeRule.md) | Class | 535 | — | Minimum band/review requirements attached to one governed reason. |
-| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 650 | — | Secret-free profile evidence used by compatibility decisions. |
-| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 662 | — | Separated authority/compatibility evidence for one candidate. |
-| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 735 | — | Deterministic required-skill evidence for one profile. |
-| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 750 | — | Deterministic binding/catalog capability evidence for one candidate. |
-| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1341 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
+| [RoutingTermsRefusedError](../entities/RoutingTermsRefusedError.md) | Class | 494 | `ValueError` | Routing terms that pass request validation but name something the server refuses. |
+| [UnknownRoutingKeyError](../entities/UnknownRoutingKeyError.md) | Class | 501 | `RoutingTermsRefusedError` | A key is neither a built-in routing skill key nor a declared qualification key. |
+| [ReasonCodeRule](../entities/ReasonCodeRule.md) | Class | 537 | — | Minimum band/review requirements attached to one governed reason. |
+| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 652 | — | Secret-free profile evidence used by compatibility decisions. |
+| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 664 | — | Separated authority/compatibility evidence for one candidate. |
+| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 737 | — | Deterministic required-skill evidence for one profile. |
+| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 752 | — | Deterministic binding/catalog capability evidence for one candidate. |
+| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1343 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
 
 ## Functions
 

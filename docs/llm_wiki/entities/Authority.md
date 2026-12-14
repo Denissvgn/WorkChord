@@ -111,4 +111,4 @@ flowchart LR
 | `as_authority` | call | [support_authority](../modules/support_authority.md) | 1 |
 | `as_authority` | type_reference | [support_authority](../modules/support_authority.md) | — |
 
-> References: showing 12 of 132 logical references; 120 omitted by the 12-row generated summary limit.
+> References: showing 12 of 134 logical references; 122 omitted by the 12-row generated summary limit.

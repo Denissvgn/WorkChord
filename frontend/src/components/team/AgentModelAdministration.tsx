@@ -259,6 +259,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange, bindingId, cat
         void queryClient.invalidateQueries({ queryKey: ['agent-model-catalog'] });
         void queryClient.invalidateQueries({ queryKey: ['agent-model-bindings'] });
         void queryClient.invalidateQueries({ queryKey: ['routing-preview'] });
+        void queryClient.invalidateQueries({ queryKey: ['supplier-accounts', 'coverage'] });
+        void queryClient.invalidateQueries({ queryKey: ['supplier-capacity'] });
+        void queryClient.invalidateQueries({ queryKey: ['capacity'] });
     };
 
     const mutationError = (

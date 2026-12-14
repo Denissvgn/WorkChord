@@ -64,6 +64,32 @@ If the begin response is lost, retry with the same handoff ID and profiles. The 
 
 If consumption returns a hold, inspect the lane and its recorded run ID. The original worker reconciles a stale fence or withheld launch. Refresh the owning scope after reconciliation. Dispatch can release the slot when it confirms a begin refusal, a terminal run or the terminal assignment of an unresolved attempt, and the host reports the original slot free.
 
+## Check the proposed reviewer before issuing work
+
+For a planned task or released recovery, the supervisor uses the project
+PM configured in `routing_reader.secret_ref`. The selection read uses the
+current task version, assessment and exact proposal. Supply the actual
+identifiers from the task and the project roster.
+
+```sh
+workchord-iteration reviewer-check --instance-profile "$INSTANCE" \
+  --task-id "$TASK" --expected-task-version "$VERSION" --assessment-id "$ASSESSMENT" \
+  --executor-actor-id "$WORKER" --executor-binding-id "$WORKER_BINDING" \
+  --reviewer-profile-id "$REVIEWER_PROFILE" --reviewer-binding-id "$REVIEWER_BINDING"
+```
+
+Record the returned `fingerprint` at selection. Run the same command with
+`--confirm "$FINGERPRINT"` immediately before the assignment or recovery
+requeue. On a nonzero exit, stop before issuing work. Show the blocker codes,
+responsible role and next step. Refresh the assessment separately when it is
+missing or stale. A changed proposal requires a new selection. The check is
+read-only and has no authority to alter credentials, permissions or skills.
+
+The command compares a snapshot of the server's checks. Keep the usual
+task-version, quota, schedule, assignment and begin requirements in place.
+After submission, run the formal verification preview and independent review
+on the actual candidate, including all contributors and publisher restrictions.
+
 ## Requiring merged prerequisites
 
 When the iteration sets `require_merged_prerequisites`, dispatch uses the server's prerequisite decision for every ordinary and delivery prerequisite. A task starts only when each code prerequisite is independently accepted and its submitted pull request is verified as merged by the provider into the iteration repository and this checkout's base branch. Dispatch then reads the current base head and confirms that it contains every merge commit. The reservation records that head and the merges as its source, so the worker starts from the target branch itself.

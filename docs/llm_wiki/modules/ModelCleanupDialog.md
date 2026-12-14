@@ -72,7 +72,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Preview](../entities/Preview.md) | Type alias | 8 | `ModelCleanupPreview \| BindingCleanupPreview` | — |
+| [Preview](../entities/ModelCleanupDialog_Preview.md) | Type alias | 8 | `ModelCleanupPreview \| BindingCleanupPreview` | — |
 
 ## Functions
 

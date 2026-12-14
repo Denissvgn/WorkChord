@@ -1,6 +1,6 @@
 # AgentModelBinding
 
-**Location:** `frontend/src/types/agent.ts:333`
+**Location:** `frontend/src/types/agent.ts:399`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

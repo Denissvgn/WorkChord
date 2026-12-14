@@ -38,6 +38,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.identity` | `Principal` |
 | `app.models.iteration` | `Iteration` |
+| `app.models.operating_teams` | `OperatingTeamMember` |
 | `app.models.project` | `Project`, `ProjectUpdateEntry` |
 | `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
 | `app.models.task_brief` | `TaskReviewRecord` |
@@ -67,17 +68,21 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.maintenance_window_service` | `require_start_admission` |
+| `app.services.model_identity` | `matches_runtime_model` |
+| `app.services.operating_teams` | `resolve_project_team` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.project_service` | `ProjectService` |
+| `app.services.quota_coverage` | `require_coverage` |
 | `app.services.retained_planning_output` | `REQUIRED`, `REQUIRED`, `recovery_attestation_hint`, `REQUIRED`, `recovery_attestation_hint` |
 | `app.services.review_evidence` | `check_supervised_selection`, `check_supervised_selection` |
-| `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `latest_submitted_run`, `observe_review_candidate`, `require_recorded_candidate_head`, `verify_verdict`, `worker_submission_receipt`, `latest_submitted_run`, `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
+| `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `latest_submitted_run`, `observe_review_candidate`, `require_recorded_candidate_head`, `verify_verdict`, `worker_submission_receipt`, `actor_provenance`, `latest_submitted_run`, `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.scheduler_service` | `SchedulerService` |
-| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
+| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_approval_service` | `unmet_approval_gates` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_definition_blockers`, `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
+| `app.services.team_eligibility` | `require_task_actor`, `project_actors` |
 | `app.services.triage_service` | `TriageService` |
 | `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags`, `working_today`, `effective_work_flags`, `effective_work_flags`, `effective_work_flags` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
@@ -113,8 +118,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (47) |
-| Outbound | `backend` (52) |
+| Inbound | `backend` (48) |
+| Outbound | `backend` (57) |
 
 ### External packages
 
@@ -122,14 +127,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 95 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 190 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 250 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 192 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 252 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

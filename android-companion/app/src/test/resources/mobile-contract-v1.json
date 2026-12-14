@@ -2678,6 +2678,16 @@
               "title": "Planned Hours",
               "type": "number"
             },
+            "quota_review": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotaReview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "quota_utilization": {
               "items": {
                 "$ref": "#/components/schemas/QuotaUtilization"
@@ -4752,6 +4762,62 @@
           "title": "QualificationKeyCatalogReference",
           "type": "object"
         },
+        "QuotaReview": {
+          "description": "A weekly drift decision only applies to this exact plan and observation.",
+          "properties": {
+            "allowed_task_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Allowed Task Id"
+            },
+            "allowed_task_version": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Allowed Task Version"
+            },
+            "at_risk_task_ids": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "At Risk Task Ids",
+              "type": "array"
+            },
+            "digest": {
+              "title": "Digest",
+              "type": "string"
+            },
+            "expires_at": {
+              "format": "date-time",
+              "title": "Expires At",
+              "type": "string"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "digest",
+            "at_risk_task_ids",
+            "observed_at",
+            "expires_at"
+          ],
+          "title": "QuotaReview",
+          "type": "object"
+        },
         "QuotaUtilization": {
           "description": "One supplier model's planned utilization in an iteration whose agent rows plan by quota.\n\n``target_percent`` is the iteration's share of the account's projected quota for the model (100 when no\ntarget is set); ``utilization_percent`` is how much of that share the scheduler fills. Available hours are\nprojected units × target × utilization ÷ weight. Planning readers see hours and percentages only: units of\nAPI (money) accounts and the weight are null for them.",
           "properties": {
@@ -4842,6 +4908,17 @@
               "title": "Catalog Key",
               "type": "string"
             },
+            "configured_model_alias": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Configured Model Alias"
+            },
             "currency": {
               "anyOf": [
                 {
@@ -4852,6 +4929,17 @@
                 }
               ],
               "title": "Currency"
+            },
+            "effort": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Effort"
             },
             "limited_by": {
               "anyOf": [
@@ -5196,6 +5284,111 @@
             "hours"
           ],
           "title": "ReleasedHoursRow",
+          "type": "object"
+        },
+        "RetainedWork": {
+          "description": "A released attempt with output awaiting a new, authorized delivery.",
+          "properties": {
+            "estimate_state": {
+              "default": "never_reviewed",
+              "enum": [
+                "current",
+                "review_required",
+                "never_reviewed"
+              ],
+              "title": "Estimate State",
+              "type": "string"
+            },
+            "evidence_revision": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence Revision"
+            },
+            "kind": {
+              "default": "unclassified",
+              "enum": [
+                "unclassified",
+                "draft",
+                "local_commit"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "previous_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Previous Hours"
+            },
+            "remaining_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Remaining Hours"
+            },
+            "review_reason": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "basis_changed",
+                    "missing_evidence"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Reason"
+            },
+            "reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed At"
+            },
+            "reviewed_by": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed By"
+            },
+            "run_id": {
+              "title": "Run Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "run_id"
+          ],
+          "title": "RetainedWork",
           "type": "object"
         },
         "RootBlocker": {
@@ -6546,6 +6739,62 @@
           "title": "RoutingRung",
           "type": "object"
         },
+        "SubscriptionLearning": {
+          "properties": {
+            "active_hours": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Active Hours",
+              "type": "string"
+            },
+            "censored_count": {
+              "title": "Censored Count",
+              "type": "integer"
+            },
+            "confidence": {
+              "enum": [
+                "insufficient",
+                "coarse",
+                "variable",
+                "sufficient"
+              ],
+              "title": "Confidence",
+              "type": "string"
+            },
+            "lower_per_hour": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lower Per Hour"
+            },
+            "upper_per_hour": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upper Per Hour"
+            }
+          },
+          "required": [
+            "confidence",
+            "active_hours",
+            "censored_count",
+            "lower_per_hour",
+            "upper_per_hour"
+          ],
+          "title": "SubscriptionLearning",
+          "type": "object"
+        },
         "SupplierCapacity": {
           "description": "What a model, or an agent bound to it, can still take from its supplier account, with every input used.\n\n``status`` is ``available`` when both the remaining quota and a weight are\nknown, ``learning`` while the model has no weight yet, and ``unknown`` when\nthere is no account or no measured quota; a missing input never reads as zero.",
           "properties": {
@@ -6689,6 +6938,17 @@
               ],
               "title": "Catalog Key"
             },
+            "configured_model_alias": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Configured Model Alias"
+            },
             "currency": {
               "anyOf": [
                 {
@@ -6699,6 +6959,17 @@
                 }
               ],
               "title": "Currency"
+            },
+            "effort": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Effort"
             },
             "limited_by": {
               "anyOf": [
@@ -6847,6 +7118,16 @@
                 }
               ],
               "title": "Source"
+            },
+            "subscription_learning": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SubscriptionLearning"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "suggested_weight_per_hour": {
               "anyOf": [
@@ -7162,6 +7443,34 @@
               "title": "Message Key",
               "type": "string"
             },
+            "observation_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observation Revision"
+            },
+            "observation_stale": {
+              "default": true,
+              "title": "Observation Stale",
+              "type": "boolean"
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed At"
+            },
             "params": {
               "additionalProperties": true,
               "title": "Params",
@@ -7353,6 +7662,28 @@
             "catalog_key": {
               "title": "Catalog Key",
               "type": "string"
+            },
+            "configured_model_alias": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Configured Model Alias"
+            },
+            "effort": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Effort"
             },
             "planned_units": {
               "anyOf": [
@@ -9402,6 +9733,16 @@
                 }
               ],
               "title": "Resolved At"
+            },
+            "retained_work": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RetainedWork"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "routing_check": {
               "anyOf": [
@@ -17727,6 +18068,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -17854,6 +18196,7 @@
           "project_id": 9,
           "request_count": 0,
           "resolved_at": null,
+          "retained_work": null,
           "routing_check": null,
           "sort_order": 0,
           "source": null,
@@ -18043,6 +18386,7 @@
         "project_id": 9,
         "request_count": 0,
         "resolved_at": null,
+        "retained_work": null,
         "routing_check": null,
         "sort_order": 0,
         "source": null,
@@ -18127,6 +18471,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -18283,6 +18628,7 @@
           "project_id": 9,
           "request_count": 0,
           "resolved_at": null,
+          "retained_work": null,
           "routing_check": null,
           "sort_order": 0,
           "source": null,
@@ -18346,6 +18692,7 @@
       "project_id": 9,
       "request_count": 0,
       "resolved_at": null,
+      "retained_work": null,
       "routing_check": null,
       "sort_order": 0,
       "source": null,
@@ -18495,6 +18842,7 @@
         "project_id": 9,
         "request_count": 0,
         "resolved_at": null,
+        "retained_work": null,
         "routing_check": null,
         "sort_order": 0,
         "source": null,

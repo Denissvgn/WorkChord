@@ -24,8 +24,8 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.capability.test
 
 | Signal | Values |
 |--------|--------|
-| Constants | `tasks`, `agents`, `routing`, `task` |
-| Module calls | `tasks = hoisted`, `agents = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe` |
+| Constants | `tasks`, `scope`, `agents`, `routing`, `task` |
+| Module calls | `tasks = hoisted`, `scope = hoisted`, `mock`, `mock`, `agents = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe` |
 
 ## Local dependency map
 

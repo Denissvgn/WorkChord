@@ -1,7 +1,7 @@
 # TaskService_update
 
 **Entry point:** `task_service.TaskService.update`
-**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [models_task](../modules/models_task.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [services_operating_teams](../modules/services_operating_teams.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_domain_service](../modules/task_domain_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
 
 > Update an existing task.
 
@@ -12,22 +12,24 @@
 2. `execution_planning_window.current_window`
 3. `execution_planning_window.execution_context`
 4. `snapshot_service.SnapshotService`
-5. `task_domain_service.require_owner`
-6. `task_domain_service.normalize_effort`
-7. `task_brief_service.render_brief`
-8. `task_brief_service.TaskBriefService.apply_brief`
-9. `task_brief_service.TaskBriefService`
-10. `task_routing_service.enforce_routing`
-11. `models_task.TaskDependency`
-12. `execution_planning_window.is_planning_only_change`
-13. `execution_planning_window.live_assignments`
-14. `execution_planning_window.current_window`
-15. `execution_planning_window.execution_context`
-16. `task_brief_service.clear_execution_evidence`
-17. `task_brief_service.clear_acceptance`
-18. `execution_planning_window.fence_planning_only_edit`
-19. `outbound_webhook_service.emit_outbound_webhook_event`
-20. `commands.commit_or_flush`
+5. `services_operating_teams.require_assignee`
+6. `services_operating_teams.clear_planned_choice`
+7. `task_domain_service.require_owner`
+8. `task_domain_service.normalize_effort`
+9. `task_brief_service.render_brief`
+10. `task_brief_service.TaskBriefService.apply_brief`
+11. `task_brief_service.TaskBriefService`
+12. `task_routing_service.enforce_routing`
+13. `models_task.TaskDependency`
+14. `execution_planning_window.is_planning_only_change`
+15. `execution_planning_window.live_assignments`
+16. `execution_planning_window.current_window`
+17. `execution_planning_window.execution_context`
+18. `task_brief_service.clear_execution_evidence`
+19. `task_brief_service.clear_acceptance`
+20. `execution_planning_window.fence_planning_only_edit`
+21. `outbound_webhook_service.emit_outbound_webhook_event`
+22. `commands.commit_or_flush`
 
 ## Touches
 
@@ -36,6 +38,7 @@
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [models_task](../modules/models_task.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_domain_service](../modules/task_domain_service.md)

@@ -25,6 +25,7 @@ An iteration observation returns a complete list of its additional calendar IDs 
 | `app.models.project` | `Project`, `Project` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile`, `Vacation`, `TeamMember`, `TeamMemberProfile`, `Vacation`, `TeamMemberCapacityAdjustment`, `TeamMemberProfileSkill` |
+| `app.services.operating_teams` | `require_capacity_profile` |
 | `app.services.team_service` | `TeamService` |
 | `app.utils.import_parser` | `parse_team_members_text` |
 | `csv` | `csv` |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (12) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

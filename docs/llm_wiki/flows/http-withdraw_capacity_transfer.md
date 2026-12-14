@@ -67,8 +67,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| withdraw_capacity_transfer | CapacityTransferService(…).withdraw | 518 | `CapacityTransferService(db).withdraw(group_token, data)` |
-| withdraw_capacity_transfer | CapacityTransferService | 518 | `CapacityTransferService(db)` |
+| withdraw_capacity_transfer | CapacityTransferService(…).withdraw | 521 | `CapacityTransferService(db).withdraw(group_token, data)` |
+| withdraw_capacity_transfer | CapacityTransferService | 521 | `CapacityTransferService(db)` |
 
 ### Boundary effects
 
@@ -78,7 +78,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `withdraw_capacity_transfer` | `CapacityTransferService(db).withdraw` | 518 |
+| unresolved_call | `withdraw_capacity_transfer` | `CapacityTransferService(db).withdraw` | 521 |
 
 ## Behavior
 

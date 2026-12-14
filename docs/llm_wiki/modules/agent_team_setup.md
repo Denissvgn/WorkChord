@@ -67,51 +67,51 @@ flowchart LR
 | [AgentTeamReconciliationClass](../entities/agent_team_setup_AgentTeamReconciliationClass.md) | Enum | 143 | `StrEnum` | — |
 | [AgentTeamMemberLifecycle](../entities/AgentTeamMemberLifecycle.md) | Enum | 153 | `StrEnum` | — |
 | [AgentTeamActionStatus](../entities/AgentTeamActionStatus.md) | Enum | 163 | `StrEnum` | — |
-| [AgentTeamSetupModel](../entities/AgentTeamSetupModel.md) | Class | 200 | `StrictContractModel` | Strict base with JSON-schema metadata shared by setup contracts. |
-| [AgentTeamSkillPackage](../entities/agent_team_setup_AgentTeamSkillPackage.md) | Class | 213 | `AgentTeamSetupModel` | Exact immutable role-package identity expected by one runtime. |
-| [AgentTeamMemberSpec](../entities/agent_team_setup_AgentTeamMemberSpec.md) | Class | 221 | `AgentTeamSetupModel` | Portable desired state for one logical actor/runtime membership. |
-| [AgentTeamReadinessPolicy](../entities/AgentTeamReadinessPolicy.md) | Class | 374 | `AgentTeamSetupModel` | Backend-owned minimum topology needed before runtime readiness. |
-| [AgentTeamMaster](../entities/agent_team_setup_AgentTeamMaster.md) | Class | 386 | `AgentTeamSetupModel` | Canonical portable desired-state document for one agent team. |
-| [AgentTeamCurrentMember](../entities/AgentTeamCurrentMember.md) | Class | 593 | `AgentTeamSetupModel` | Redacted authoritative member projection used by reconciliation. |
-| [AgentTeamCurrentSnapshot](../entities/AgentTeamCurrentSnapshot.md) | Class | 606 | `AgentTeamSetupModel` | Current topology state with installation-local IDs kept separate. |
-| [AgentTeamPlanAction](../entities/agent_team_setup_AgentTeamPlanAction.md) | Class | 618 | `AgentTeamSetupModel` | One stable, redacted reconciliation decision. |
-| [AgentTeamPlanWarning](../entities/agent_team_setup_AgentTeamPlanWarning.md) | Class | 658 | `AgentTeamSetupModel` | A condition the plan leaves in place without being blocked by it. |
-| [AgentTeamReconciliationPlan](../entities/agent_team_setup_AgentTeamReconciliationPlan.md) | Class | 676 | `AgentTeamSetupModel` | Digest-bound dry-run output applied only by exact action ID. |
-| [AgentTeamManifestRequest](../entities/AgentTeamManifestRequest.md) | Class | 919 | `AgentTeamSetupModel` | — |
-| [AgentTeamRolePackage](../entities/AgentTeamRolePackage.md) | Class | 923 | `AgentTeamSkillPackage` | — |
-| [AgentTeamArchiveCleanup](../entities/AgentTeamArchiveCleanup.md) | Class | 927 | `AgentTeamSetupModel` | — |
-| [AgentTeamStartingPoints](../entities/agent_team_setup_AgentTeamStartingPoints.md) | Class | 934 | `AgentTeamSetupModel` | — |
-| [AgentTeamValidateResponse](../entities/AgentTeamValidateResponse.md) | Class | 945 | `AgentTeamSetupModel` | — |
-| [AgentTeamPlanRequest](../entities/AgentTeamPlanRequest.md) | Class | 956 | `AgentTeamSetupModel` | — |
-| [AgentTeamConnectPlanRequest](../entities/AgentTeamConnectPlanRequest.md) | Class | 970 | `AgentTeamSetupModel` | Review one connection against the saved topology. |
-| [AgentTeamConnectApplyRequest](../entities/AgentTeamConnectApplyRequest.md) | Class | 993 | `AgentTeamConnectPlanRequest` | Confirm the one action returned by Connect. |
-| [AgentTeamSetupTarget](../entities/agent_team_setup_AgentTeamSetupTarget.md) | Class | 1000 | `AgentTeamSetupModel` | — |
-| [AgentTeamDirectoryEntry](../entities/AgentTeamDirectoryEntry.md) | Class | 1012 | `AgentTeamSetupTarget` | — |
-| [AgentTeamDirectoryMember](../entities/AgentTeamDirectoryMember.md) | Class | 1017 | `AgentTeamSetupModel` | — |
-| [AgentTeamDirectoryTeam](../entities/AgentTeamDirectoryTeam.md) | Class | 1022 | `AgentTeamDirectoryEntry` | — |
-| [AgentTeamRename](../entities/AgentTeamRename.md) | Class | 1026 | `AgentTeamSetupModel` | — |
-| [AgentTeamRemovalAgent](../entities/AgentTeamRemovalAgent.md) | Class | 1033 | `AgentTeamSetupModel` | — |
-| [AgentTeamRemovalPreview](../entities/agent_team_setup_AgentTeamRemovalPreview.md) | Class | 1039 | `AgentTeamSetupTarget` | — |
-| [AgentTeamRemovalConfirmation](../entities/AgentTeamRemovalConfirmation.md) | Class | 1047 | `AgentTeamSetupModel` | — |
-| [AgentTeamWaitingRemovalPreview](../entities/agent_team_setup_AgentTeamWaitingRemovalPreview.md) | Class | 1051 | `AgentTeamSetupModel` | — |
-| [AgentTeamApplyRequest](../entities/AgentTeamApplyRequest.md) | Class | 1057 | `AgentTeamSetupModel` | — |
-| [AgentTeamActionReceipt](../entities/agent_team_setup_AgentTeamActionReceipt.md) | Class | 1087 | `AgentTeamSetupModel` | — |
-| [AgentTeamApplyResponse](../entities/agent_team_setup_AgentTeamApplyResponse.md) | Class | 1101 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeAcknowledgement](../entities/AgentTeamRuntimeAcknowledgement.md) | Class | 1126 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeAcknowledgementResponse](../entities/AgentTeamRuntimeAcknowledgementResponse.md) | Class | 1190 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeHandoff](../entities/agent_team_setup_AgentTeamRuntimeHandoff.md) | Class | 1207 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeIdentityStatus](../entities/agent_team_setup_AgentTeamRuntimeIdentityStatus.md) | Class | 1240 | `AgentTeamSetupModel` | Which runtime instance acknowledged a member's handoff, and any change or refusal of it. |
-| [AgentTeamRuntimeIdentityChangeAcknowledgement](../entities/AgentTeamRuntimeIdentityChangeAcknowledgement.md) | Class | 1263 | `AgentTeamSetupModel` | An operator's acknowledgement that a member's runtime identity changed, which settles the change. |
-| [AgentTeamRuntimeIdentityChangeReceipt](../entities/agent_team_setup_AgentTeamRuntimeIdentityChangeReceipt.md) | Class | 1278 | `AgentTeamSetupModel` | — |
-| [AgentTeamMemberStatus](../entities/agent_team_setup_AgentTeamMemberStatus.md) | Class | 1291 | `AgentTeamSetupModel` | — |
-| [AgentTeamSetupStep](../entities/agent_team_setup_AgentTeamSetupStep.md) | Class | 1338 | `AgentTeamSetupModel` | — |
-| [AgentTeamStatusResponse](../entities/AgentTeamStatusResponse.md) | Class | 1353 | `AgentTeamSetupModel` | — |
-| [AgentTeamSetupReportCounts](../entities/AgentTeamSetupReportCounts.md) | Class | 1392 | `AgentTeamSetupModel` | Bounded lifecycle and current-work counts without member internals. |
-| [AgentTeamSetupReportEvidence](../entities/AgentTeamSetupReportEvidence.md) | Class | 1429 | `AgentTeamSetupModel` | Durable reconciliation evidence summarized without action payloads. |
-| [AgentTeamTopologyMemberRead](../entities/AgentTeamTopologyMemberRead.md) | Class | 1447 | `AgentTeamSetupModel` | Which actor a team member is and which runtime reference runs it. |
-| [AgentTeamTopologyResponse](../entities/AgentTeamTopologyResponse.md) | Class | 1469 | `AgentTeamSetupModel` | The team as a reader sees it: members, roles, model bindings and runtime references. |
-| [AgentTeamDispatchAvailability](../entities/AgentTeamDispatchAvailability.md) | Class | 1493 | `AgentTeamSetupModel` | Explicitly withhold availability claims without task-bound evidence. |
-| [AgentTeamSetupReport](../entities/AgentTeamSetupReport.md) | Class | 1523 | `AgentTeamSetupModel` | Portable redacted topology report derived only from current server state. |
+| [AgentTeamSetupModel](../entities/AgentTeamSetupModel.md) | Pydantic model | 200 | `StrictContractModel` | Strict base with JSON-schema metadata shared by setup contracts. |
+| [AgentTeamSkillPackage](../entities/agent_team_setup_AgentTeamSkillPackage.md) | Pydantic model | 213 | `AgentTeamSetupModel` | Exact immutable role-package identity expected by one runtime. |
+| [AgentTeamMemberSpec](../entities/agent_team_setup_AgentTeamMemberSpec.md) | Pydantic model | 221 | `AgentTeamSetupModel` | Portable desired state for one logical actor/runtime membership. |
+| [AgentTeamReadinessPolicy](../entities/AgentTeamReadinessPolicy.md) | Pydantic model | 374 | `AgentTeamSetupModel` | Backend-owned minimum topology needed before runtime readiness. |
+| [AgentTeamMaster](../entities/agent_team_setup_AgentTeamMaster.md) | Pydantic model | 386 | `AgentTeamSetupModel` | Canonical portable desired-state document for one agent team. |
+| [AgentTeamCurrentMember](../entities/AgentTeamCurrentMember.md) | Pydantic model | 593 | `AgentTeamSetupModel` | Redacted authoritative member projection used by reconciliation. |
+| [AgentTeamCurrentSnapshot](../entities/AgentTeamCurrentSnapshot.md) | Pydantic model | 606 | `AgentTeamSetupModel` | Current topology state with installation-local IDs kept separate. |
+| [AgentTeamPlanAction](../entities/agent_team_setup_AgentTeamPlanAction.md) | Pydantic model | 618 | `AgentTeamSetupModel` | One stable, redacted reconciliation decision. |
+| [AgentTeamPlanWarning](../entities/agent_team_setup_AgentTeamPlanWarning.md) | Pydantic model | 658 | `AgentTeamSetupModel` | A condition the plan leaves in place without being blocked by it. |
+| [AgentTeamReconciliationPlan](../entities/agent_team_setup_AgentTeamReconciliationPlan.md) | Pydantic model | 676 | `AgentTeamSetupModel` | Digest-bound dry-run output applied only by exact action ID. |
+| [AgentTeamManifestRequest](../entities/AgentTeamManifestRequest.md) | Pydantic model | 919 | `AgentTeamSetupModel` | — |
+| [AgentTeamRolePackage](../entities/AgentTeamRolePackage.md) | Pydantic model | 923 | `AgentTeamSkillPackage` | — |
+| [AgentTeamArchiveCleanup](../entities/AgentTeamArchiveCleanup.md) | Pydantic model | 927 | `AgentTeamSetupModel` | — |
+| [AgentTeamStartingPoints](../entities/agent_team_setup_AgentTeamStartingPoints.md) | Pydantic model | 934 | `AgentTeamSetupModel` | — |
+| [AgentTeamValidateResponse](../entities/AgentTeamValidateResponse.md) | Pydantic model | 946 | `AgentTeamSetupModel` | — |
+| [AgentTeamPlanRequest](../entities/AgentTeamPlanRequest.md) | Pydantic model | 957 | `AgentTeamSetupModel` | — |
+| [AgentTeamConnectPlanRequest](../entities/AgentTeamConnectPlanRequest.md) | Pydantic model | 971 | `AgentTeamSetupModel` | Review one connection against the saved topology. |
+| [AgentTeamConnectApplyRequest](../entities/AgentTeamConnectApplyRequest.md) | Pydantic model | 995 | `AgentTeamConnectPlanRequest` | Confirm the one action returned by Connect. |
+| [AgentTeamSetupTarget](../entities/agent_team_setup_AgentTeamSetupTarget.md) | Pydantic model | 1002 | `AgentTeamSetupModel` | — |
+| [AgentTeamDirectoryEntry](../entities/AgentTeamDirectoryEntry.md) | Pydantic model | 1014 | `AgentTeamSetupTarget` | — |
+| [AgentTeamDirectoryMember](../entities/AgentTeamDirectoryMember.md) | Pydantic model | 1019 | `AgentTeamSetupModel` | — |
+| [AgentTeamDirectoryTeam](../entities/AgentTeamDirectoryTeam.md) | Pydantic model | 1024 | `AgentTeamDirectoryEntry` | — |
+| [AgentTeamRename](../entities/AgentTeamRename.md) | Pydantic model | 1028 | `AgentTeamSetupModel` | — |
+| [AgentTeamRemovalAgent](../entities/AgentTeamRemovalAgent.md) | Pydantic model | 1035 | `AgentTeamSetupModel` | — |
+| [AgentTeamRemovalPreview](../entities/agent_team_setup_AgentTeamRemovalPreview.md) | Pydantic model | 1041 | `AgentTeamSetupTarget` | — |
+| [AgentTeamRemovalConfirmation](../entities/AgentTeamRemovalConfirmation.md) | Pydantic model | 1049 | `AgentTeamSetupModel` | — |
+| [AgentTeamWaitingRemovalPreview](../entities/agent_team_setup_AgentTeamWaitingRemovalPreview.md) | Pydantic model | 1053 | `AgentTeamSetupModel` | — |
+| [AgentTeamApplyRequest](../entities/AgentTeamApplyRequest.md) | Pydantic model | 1059 | `AgentTeamSetupModel` | — |
+| [AgentTeamActionReceipt](../entities/agent_team_setup_AgentTeamActionReceipt.md) | Pydantic model | 1089 | `AgentTeamSetupModel` | — |
+| [AgentTeamApplyResponse](../entities/agent_team_setup_AgentTeamApplyResponse.md) | Pydantic model | 1103 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeAcknowledgement](../entities/AgentTeamRuntimeAcknowledgement.md) | Pydantic model | 1128 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeAcknowledgementResponse](../entities/AgentTeamRuntimeAcknowledgementResponse.md) | Pydantic model | 1192 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeHandoff](../entities/agent_team_setup_AgentTeamRuntimeHandoff.md) | Pydantic model | 1209 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeIdentityStatus](../entities/agent_team_setup_AgentTeamRuntimeIdentityStatus.md) | Pydantic model | 1242 | `AgentTeamSetupModel` | Which runtime instance acknowledged a member's handoff, and any change or refusal of it. |
+| [AgentTeamRuntimeIdentityChangeAcknowledgement](../entities/AgentTeamRuntimeIdentityChangeAcknowledgement.md) | Pydantic model | 1265 | `AgentTeamSetupModel` | An operator's acknowledgement that a member's runtime identity changed, which settles the change. |
+| [AgentTeamRuntimeIdentityChangeReceipt](../entities/agent_team_setup_AgentTeamRuntimeIdentityChangeReceipt.md) | Pydantic model | 1280 | `AgentTeamSetupModel` | — |
+| [AgentTeamMemberStatus](../entities/agent_team_setup_AgentTeamMemberStatus.md) | Pydantic model | 1293 | `AgentTeamSetupModel` | — |
+| [AgentTeamSetupStep](../entities/agent_team_setup_AgentTeamSetupStep.md) | Pydantic model | 1340 | `AgentTeamSetupModel` | — |
+| [AgentTeamStatusResponse](../entities/AgentTeamStatusResponse.md) | Pydantic model | 1355 | `AgentTeamSetupModel` | — |
+| [AgentTeamSetupReportCounts](../entities/AgentTeamSetupReportCounts.md) | Pydantic model | 1394 | `AgentTeamSetupModel` | Bounded lifecycle and current-work counts without member internals. |
+| [AgentTeamSetupReportEvidence](../entities/AgentTeamSetupReportEvidence.md) | Pydantic model | 1431 | `AgentTeamSetupModel` | Durable reconciliation evidence summarized without action payloads. |
+| [AgentTeamTopologyMemberRead](../entities/AgentTeamTopologyMemberRead.md) | Pydantic model | 1449 | `AgentTeamSetupModel` | Which actor a team member is and which runtime reference runs it. |
+| [AgentTeamTopologyResponse](../entities/AgentTeamTopologyResponse.md) | Pydantic model | 1471 | `AgentTeamSetupModel` | The team as a reader sees it: members, roles, model bindings and runtime references. |
+| [AgentTeamDispatchAvailability](../entities/AgentTeamDispatchAvailability.md) | Pydantic model | 1495 | `AgentTeamSetupModel` | Explicitly withhold availability claims without task-bound evidence. |
+| [AgentTeamSetupReport](../entities/AgentTeamSetupReport.md) | Pydantic model | 1525 | `AgentTeamSetupModel` | Portable redacted topology report derived only from current server state. |
 
 ## Functions
 

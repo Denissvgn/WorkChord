@@ -28,14 +28,18 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.services.agent_routing_policy` | `EXECUTION_REFUSED_ROLE`, `EXECUTION_SCOPE` |
 | `app.services.agent_run_read_service` | `run_harness_sessions` |
 | `app.services.maintenance_window_service` | `require_start_admission`, `require_start_admission` |
+| `app.services.operating_teams` | `teams_required` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.pipeline_read_service` | `PipelineReadService` |
 | `app.services.pm_harness_service` | `authenticate_pm_harness`, `is_pm_harness_credential` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
-| `app.services.supplier_limit_service` | `SupplierLimitService` |
+| `app.services.quota_coverage` | `QuotaCoverageService`, `require_coverage` |
+| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService` |
+| `app.services.supplier_quota_service` | `SupplierQuotaError` |
 | `app.services.supplier_run_service` | `SupplierRunService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
+| `app.services.team_eligibility` | `require_task_actor`, `require_task_actor` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime`, `timedelta` |
@@ -66,8 +70,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (104) |
-| Outbound | `backend` (26) |
+| Inbound | `backend` (105) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -75,7 +79,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 128 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 132 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

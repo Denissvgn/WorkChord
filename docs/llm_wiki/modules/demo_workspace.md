@@ -29,19 +29,26 @@ members cannot be driven, only looked at.
 | `app.models.calendar` | `Calendar` |
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.iteration` | `Iteration` |
-| `app.models.project` | `Project` |
+| `app.models.operating_teams` | `OperatingTeam`, `OperatingTeamMember` |
+| `app.models.project` | `Project`, `Initiative` |
 | `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `TeamMemberProfileSkill` |
 | `app.models.triage` | `TriageItem` |
+| `app.schemas.agent` | `AgentActorCreate` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
-| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamRuntimeAcknowledgement` |
+| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamRuntimeAcknowledgement`, `ROLE_SCOPE_PRESETS` |
+| `app.schemas.supplier_quota` | `SupplierAccountCreate` |
 | `app.schemas.task_brief` | `TaskBrief` |
 | `app.services` | `merge_approval_service` |
+| `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
+| `app.services.agent_service` | `AgentService` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.identity_service` | `IdentityService`, `initialize_control_plane` |
+| `app.services.operating_teams` | `TEAM_POLICY_KEY` |
+| `app.services.supplier_quota_service` | `SupplierQuotaService` |
 | `app.services.task_brief_service` | `render_brief` |
 | `app.utils.github_links` | `parse_github_url` |
 | `app.utils.time` | `utc_now` |
@@ -75,7 +82,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (23) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -83,13 +90,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DemoSink](../entities/DemoSink.md) | 111 | — | Keeps each member's key in memory only, so the seed can acknowledge runtimes and then forgets them. |
+| [DemoSink](../entities/DemoSink.md) | 112 | — | Keeps each member's key in memory only, so the seed can acknowledge runtimes and then forgets them. |
 
 ## Functions
 
@@ -105,6 +112,7 @@ flowchart LR
 | `_seed_planning` | *(async)* `(db: AsyncSession) -> None` | — | — |
 | `_seed_delivery` | *(async)* `(db: AsyncSession) -> None` | — | Make the resolved task a delivery that was independently approved while its pull request is still open. |
 | `_seed_triage` | *(async)* `(db: AsyncSession) -> None` | — | Two open items that need details: one with no project, one with no priority and no label. |
+| `_seed_operating_team` | *(async)* `(db: AsyncSession) -> None` | — | — |
 | `_record_marker` | *(async)* `(db: AsyncSession) -> None` | — | — |
 | `seed_demo_workspace` | *(async)* `(db: AsyncSession) -> None` | — | Seed the demo workspace, or refuse. The marker goes in first, so a half-seeded database is never mistaken for a real one. |
 | `_main` | *(async)* `(argv: list[str]) -> int` | — | — |

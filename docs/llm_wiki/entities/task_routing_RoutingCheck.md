@@ -90,7 +90,7 @@ flowchart LR
 | `check_proposed_task_routing` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `check_task_routing` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task` | import | [schemas_task](../modules/schemas_task.md) | — |
-| `check_routing` | call | [task_routing_service](../modules/task_routing_service.md) | 2 |
+| `check_routing` | call | [task_routing_service](../modules/task_routing_service.md) | 3 |
 | `check_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `enforce_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `routing_check_for` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |

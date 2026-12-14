@@ -41,9 +41,10 @@ under the account lock and inside the caller's transaction.
 | `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState`, `SupplierRunCharge`, `SupplierWeightSample` |
 | `app.services.execution_usage_service` | `run_identity`, `estimate_cost`, `run_identity`, `run_identity` |
+| `app.services.quota_coverage` | `require_coverage` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `SupplierCapacityService`, `SupplierCapacityService` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService` |
-| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `SUBSCRIPTION_WINDOW`, `ZERO`, `SupplierQuotaService`, `_amount`, `_json`, `lock_actors`, `lock_supplier_account` |
+| `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `SUBSCRIPTION_WINDOW`, `ZERO`, `SupplierQuotaService`, `_amount`, `_json`, `lock_supplier_account` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass`, `field` |
 | `datetime` | `date`, `datetime`, `timedelta` |
@@ -70,8 +71,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (9) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -79,14 +80,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Conversion](../entities/Conversion.md) | 80 | — | — |
-| [SupplierRunService](../entities/SupplierRunService.md) | 165 | — | — |
+| [Conversion](../entities/Conversion.md) | 79 | — | — |
+| [SupplierRunService](../entities/SupplierRunService.md) | 164 | — | — |
 
 ## Functions
 

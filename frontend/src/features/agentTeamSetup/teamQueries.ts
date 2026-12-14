@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { agentService } from '../../services/agentService';
 import type { AgentTeamSetupTarget } from '../../types/agent';
 
@@ -10,13 +10,28 @@ export const teamStartingPointsKey = (teamKey?: string) => teamKey
     ? ['agent-team-setup', 'starting-points', teamKey] as const
     : ['agent-team-setup', 'starting-points'] as const;
 
-export function useTeamTargets(enabled: boolean) {
+export function refusedRead(error: unknown) {
+    const code = (error as { response?: { status?: number } } | null)?.response?.status;
+    return code === 401 || code === 403;
+}
+
+export const teamStatusOptions = (key?: string, interval?: number) => queryOptions({
+    queryKey: teamStatusKey(key),
+    queryFn: () => key ? agentService.getAgentTeamStatus(key) : agentService.getAgentTeamStatus(),
+    retry: false,
+    retryOnMount: false,
+    staleTime: 30_000,
+    refetchInterval: query => refusedRead(query.state.error) ? false : interval ?? false,
+});
+
+export function useTeamTargets(enabled: boolean, refetchInterval?: number) {
     // feedback-policy: query loading,error,retry,empty - the wizard and directory own target selection and creation.
     return useQuery({
         queryKey: TEAM_TARGETS_KEY,
         queryFn: () => agentService.getAgentTeamSetupTargets(),
         enabled,
         retry: false,
+        refetchInterval: query => refusedRead(query.state.error) ? false : refetchInterval ?? false,
     });
 }
 

@@ -136,7 +136,7 @@
     }
   ],
   "representative_master": {
-    "expected_digest": "800542d00ecb21943ebcf759726c5aa1a88f659a9370bdc77c9d7395f9ff8929",
+    "expected_digest": "19d0f59044068110fd8fdf1ceea9044f2b2d80f6a13f88203275d80093940fe4",
     "path": "config/examples/agent-team-master.json"
   },
   "schema_version": "model-aware-routing-closeout-v1",
