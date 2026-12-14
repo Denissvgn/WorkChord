@@ -1481,6 +1481,14 @@ export const englishResources = {
             },
             agentDispatch: {
                 retained: 'Retained work awaiting delivery',
+                estimateCurrent: 'Saved · estimate current',
+                estimateStale: 'Saved · review estimate',
+                estimateMissing: 'Saved · no estimate yet',
+                previous: 'Previous estimate of {{hours}} h is excluded from planning.',
+                basisChanged: 'The work or its evidence changed. The PM needs to check this run and record a new estimate.',
+                missingEvidence: 'The earlier estimate lacks evidence. The PM needs to verify the saved work and estimate it again.',
+                reviewed: 'Reviewed by PM #{{actor}} on {{date}}',
+                estimateEvent: 'Run #{{run}} had {{hours}} h remaining at the time of review.',
                 output: {
                     local_commit: 'Local commit from run #{{run}}',
                     draft: 'Draft from run #{{run}}',

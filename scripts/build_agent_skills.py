@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.11"
+CATALOG_VERSION = "1.26.13"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -131,6 +131,7 @@ def _assigned_work_operation(
     body_required: Iterable[str] = (),
     body_optional: Iterable[str] = (),
     path_required: Iterable[str] = (),
+    query_required: Iterable[str] = (),
     query_optional: Iterable[str] = (),
     header_required: Iterable[str] = (),
     header_optional: Iterable[str] = (),
@@ -155,7 +156,7 @@ def _assigned_work_operation(
             "path": path,
             "body": body,
             "path_parameters": _contract_parameters(path_required),
-            "query_parameters": _contract_parameters(optional=query_optional),
+            "query_parameters": _contract_parameters(query_required, query_optional),
             "header_parameters": _contract_parameters(
                 header_required, header_optional
             ),
@@ -315,6 +316,22 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
                 "correlation_id",
             ),
             required_feature=MODEL_AWARE_ROUTING_FEATURE,
+        ),
+        _assigned_work_operation(
+            "reviewer-feasibility",
+            "PM",
+            "GET",
+            "/api/agent/tasks/{task_id}/reviewer-feasibility",
+            "agent_get_reviewer_feasibility",
+            "Read reviewer eligibility before selection and again before assignment or recovery.",
+            path_required=("task_id",),
+            query_required=("expected_task_version", "executor_actor_id", "executor_binding_id",
+                            "reviewer_profile_id", "reviewer_binding_id"),
+            query_optional=("assessment_id",),
+            tool_required=("task_id", "expected_task_version", "executor_actor_id", "executor_binding_id",
+                           "reviewer_profile_id", "reviewer_binding_id"),
+            tool_optional=("assessment_id",),
+            required_feature="reviewer-feasibility-v1",
         ),
         _assigned_work_operation(
             "routing-preview",
@@ -1016,7 +1033,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.11",
+        "version": "1.24.13",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1057,7 +1074,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.9",
+        "version": "1.23.11",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1085,7 +1102,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.9",
+        "version": "1.11.11",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,

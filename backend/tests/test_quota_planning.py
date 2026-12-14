@@ -307,6 +307,26 @@ async def test_drift_names_the_tasks_at_risk_when_less_is_left_than_planned(fact
         assert "supplier_quota_drift" in team.reason_codes
 
 
+async def test_old_subscription_median_cannot_silently_clear_a_planning_warning(factory):
+    async with factory() as db:
+        account = await _account(db)
+        iteration = _iteration("Legacy samples", date(2026, 12, 7), date(2026, 12, 18), _calendar())
+        profile, entry = await _agent(db, "opus", MODELS["opus"][0], account, None)
+        row = _row(iteration, profile, "Worker")
+        stale = SupplierModelSetting(account_id=account.id, catalog_entry_id=entry.id, revision=1,
+                                     weight_source="measured", weight_per_hour=Decimal("0.981633"),
+                                     measured_weight=Decimal("0.981633"), sample_count=7)
+        db.add_all([row, _work(row, "Retained", 8), stale])
+        await db.commit()
+        issues, plan = await _issues(db, iteration.id)
+        assert [(item["code"], item["reason"]) for item in issues] == [("supplier_quota_unknown", "weight_learning")]
+        assert plan.utilization[0]["planned_units"] is None and not plan.review_weights
+        assert stale.weight_per_hour == Decimal("0.981633") and stale.sample_count == 7
+        summary = await IterationService(db).get_planning_readiness_summary(iteration.id)
+        assert summary.quota_review is None and summary.checkpoints_done < 6
+        assert "supplier_quota_unknown" in next(c for c in summary.checkpoints if c.id == "team").reason_codes
+
+
 async def test_unknown_quota_is_reported_without_refusing_the_plan(factory):
     async with factory() as db:
         account = await _account(db, used=None)

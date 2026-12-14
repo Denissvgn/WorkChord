@@ -895,13 +895,18 @@ async def review_history(db, task, assignments, *, strict, include_carried=True)
     return history
 
 
-async def _attempt_history(db, task, assignments, *, strict):
-    """Run history plus every manual provenance record; a current record supplies the candidate without runs."""
+async def _bounded_attempts(db, task, assignments):
     executions = {item.id: item for item in assignments if item.purpose == "execution"}
     query = select(AgentRun).where(AgentRun.task_id == task.id).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1)
     runs = (await db.scalars(query)).all()
     if len(runs) > MAX_BOUNDED_LIST_ITEMS:
         raise CollectionLimitExceededError("task execution provenance", MAX_BOUNDED_LIST_ITEMS)
+    return executions, runs
+
+
+async def _attempt_history(db, task, assignments, *, strict):
+    """Run history plus every manual provenance record; a current record supplies the candidate without runs."""
+    executions, runs = await _bounded_attempts(db, task, assignments)
     if not strict:
         return await _run_history(db, task, assignments, executions, runs, strict=False)
     rows, human, current = await _recorded_contributions(db, task)
@@ -916,7 +921,40 @@ async def _attempt_history(db, task, assignments, *, strict):
     return _add_recorded(await _run_history(db, task, assignments, executions, runs, strict=True), rows, human)
 
 
-async def _run_history(db, task, assignments, executions, runs, *, strict):
+async def prospective_review_history(db, task, assignments):
+    """Known authors of retained and reworked output before a submission exists.
+
+    Do not ask a provider for a candidate, mint approval evidence, or assume the
+    proposed worker will be the only author. Terminal identity can differ from
+    the one captured at begin. Bound failures remain unknown contributors.
+    """
+    from app.services.task_replacement_service import carried_contributors
+
+    executions, runs = await _bounded_attempts(db, task, assignments)
+    history = await _run_history(db, task, assignments, executions, runs, strict=True, contributors_only=True)
+    represented = {row["run_id"] for row in history.contributors}
+    for run in runs:
+        if run.id not in represented:
+            continue
+        assignment = executions.get(run.assignment_id)
+        begun = _begin_profile(run)
+        if begun is None and assignment and assignment.actor_id == run.actor_id:
+            begun = historical_profile(assignment)
+        for row in _run_profile_rows(run.assignment_id, run, begun):
+            if row["source"] != "run_begin":
+                history.contributors.append({**row, "publisher_key": (run.execution_provenance or {}).get("publisher_key")})
+    carried = await carried_contributors(db, task)
+    history.contributors.extend(carried)
+    if carried:
+        publishers = {row["run_id"]: row.get("publisher_key") for row in carried}
+        for row in await carried_profile_history(db, task.id):
+            if row["source"] != "run_begin":
+                history.contributors.append({**row, "publisher_key": publishers.get(row["run_id"])})
+    rows, human, _ = await _recorded_contributions(db, task)
+    return _add_recorded(history, rows, human)
+
+
+async def _run_history(db, task, assignments, executions, runs, *, strict, contributors_only=False):
     from app.services.retained_planning_output import retained_attestations
     attestations = await retained_attestations(db, task.id, runs) if strict else {}
     contributors = []
@@ -967,7 +1005,7 @@ async def _run_history(db, task, assignments, executions, runs, *, strict):
         if assignment.state == "fulfilled" and assignment.id not in represented:
             contributors.append({"run_id": None, "actor_id": assignment.actor_id,
                                  "profile_id": historical_profile(assignment), "publisher_key": None})
-    if not strict:
+    if not strict or contributors_only:
         return ReviewHistory(contributors, None)
 
     submitted = [run for run in runs if run.status == "succeeded" and run.assignment_id in executions

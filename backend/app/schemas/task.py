@@ -7,7 +7,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_validator
 
 from app.schemas.external_link import ExternalLinkResponse
 from app.schemas.merge_approval import AgentMergeApprovalReceipt
@@ -232,6 +232,18 @@ class RetainedWork(BaseModel):
     kind: Literal["unclassified", "draft", "local_commit"] = "unclassified"
     evidence_revision: str | None = None
     remaining_hours: float | None = None
+    estimate_state: Literal["current", "review_required", "never_reviewed"] = "never_reviewed"
+    reviewed_at: datetime | None = None
+    reviewed_by: int | None = None
+    previous_hours: float | None = None
+    review_reason: Literal["basis_changed", "missing_evidence"] | None = None
+    _context: str | None = PrivateAttr(default=None)
+    _task_id: int | None = PrivateAttr(default=None)
+    _project_id: int | None = PrivateAttr(default=None)
+    _release_id: int | None = PrivateAttr(default=None)
+    _executor: int | None = PrivateAttr(default=None)
+    _binding: int | None = PrivateAttr(default=None)
+    _member: int | None = PrivateAttr(default=None)
 
 
 class TaskResponse(TaskMetricSignals):

@@ -1,4 +1,40 @@
 export const teamworkEnglish = {
+    "reviewerCheck": {
+        "title": "Can this reviewer check the work?",
+        "intro": "Choose the worker and reviewer models before starting or recovering work. The submitted result will still need formal review.",
+        "worker": "Proposed worker and model",
+        "reviewer": "Proposed reviewer and model",
+        "choose": "Choose an agent and model",
+        "empty": "The roster lacks a worker or reviewer with a model. Ask the operator to check registration and access.",
+        "unavailable": "Reviewer checks are unavailable. Keep new work on hold until the server supports them.",
+        "permission": "Use the project PM credential with planning read access to check the reviewer.",
+        "checking": "Checking the proposed reviewer…",
+        "retry": "Check again",
+        "failed": "Could not check the reviewer. Refresh the assessment and roster before trying again.",
+        "different": "Select the checked worker and model or update the proposal and generate a new preview.",
+        "changed": "Reviewer eligibility changed. Check the proposal and generate a new execution preview.",
+        "eligible": "Eligible for the proposed work",
+        "blocked": "Review blocked",
+        "insufficient": "More information needed",
+        "exclusive": "A different model publisher is required.",
+        "skill": "{{name}} · required level {{required}} · recorded {{observed}}",
+        "missing": "missing",
+        "owner": {
+            "operator": "Workspace operator",
+            "pm": "Project PM",
+            "reviewer": "Reviewer"
+        },
+        "action": {
+            "verify": "Run formal verification after the worker submits the result.",
+            "assessment": "Review the current assessment and fill in missing planning inputs.",
+            "skills": "Check qualifications or choose an independent reviewer who meets the requirements.",
+            "independence": "Check past contributors and choose an independent profile and publisher.",
+            "runtime": "Check agent registration, model binding and the latest runtime acknowledgement.",
+            "refresh": "Refresh the roster, schedule, capacity and proposed bindings before selection."
+        },
+        "recovery": "The PM must recheck the selected pair immediately before recovery. This check creates no assignment.",
+        "explain": "Reasons"
+    },
     "retainedWindow": "Showing a retained window. Current head discovery continues; work outside this window may have changed.",
     "headRefreshFailed": "Head discovery failed. This retained window may be stale or incomplete.",
     "latestWindow": "Show latest window",

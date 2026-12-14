@@ -654,6 +654,13 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         await db_session.flush()
         iteration = await db_session.get(Iteration, base.task.iteration_id)
         iteration.project_id = base.task.project_id = project.id
+        # Starting work anchors the task to the project date. Use a day inside the fixture calendar.
+        from app.services import work_metrics
+
+        work_day = base.task.start_date
+        monkeypatch.setattr(work_metrics, "working_today", lambda *args, **kwargs: work_day)
+        reviewer = team.actors[team.manifest.verifiers[0].actor_key]
+        await team_member_factory(iteration=iteration, profile=reviewer.profile)
         roles = {"pm": "manager", "worker": "executor", "verifier": "reviewer"}
         for actor in team.actors.values():
             identity = await IdentityService(db_session).actor_context(actor)
@@ -720,6 +727,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert pending["task"]["retained_work"]["run_id"] == claim["run"]["id"]
         assert pending["task"]["retained_work"]["remaining_hours"] is None
         assert pending["task"]["retained_work"]["kind"] == "unclassified"
+        assert pending["task"]["retained_work"]["estimate_state"] == "never_reviewed"
         async with db_session_factory() as audit:
             from app.services.quota_planning import QuotaPlanner
 
@@ -734,7 +742,11 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert receipt == await call(*estimate, pm_key, task_id=base.task.id, payload=review, receipt="estimate")
         pending, = (await call(*recovery, pm_key))["items"]
         assert pending["task"]["version"] == receipt["task_version"] == review["expected_task_version"] + 1
-        assert pending["task"]["retained_work"]["remaining_hours"] == 1.25
+        output = pending["task"]["retained_work"]
+        assert output["estimate_state"] == "current" and output["remaining_hours"] == 1.25
+        assert output["reviewed_by"] == receipt["reviewed_by"] and output["reviewed_at"]
+        assert output.get("previous_hours") is None and output.get("review_reason") is None
+        assert "estimate_basis" not in output and "_context" not in output
         assert pending["task"]["effort_hours"] == released["task"]["effort_hours"]
         assert pending["task"]["start_date"] == released["task"]["start_date"]
         assert not pending["claim_present"] and not pending["live_assignments"]
@@ -745,6 +757,10 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
             task = await service.get_by_id(base.task.id)
             assert service.task_to_response(task).retained_work.remaining_hours == 1.25
             assert (await planning_hours(audit, [task]))[task.id] == 1.25
+        if managed:
+            from tests.test_reviewer_feasibility import formal_preview, review_before_recovery
+
+            pending = await review_before_recovery(db_session, call, team, base, worker, pm_key, pending, qualify=True)
         recovered = await call("agent_requeue_recovery", f"/api/agent/recovery/{base.task.id}/requeue",
                                pm_key, task_id=base.task.id, receipt="recover-reviewed",
                                payload={**tuple_of(pending), "actor_id": worker.id, "reason": "Deliver existing output"})
@@ -762,12 +778,20 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert released_again["task"]["agent_working"] is False
         again, = (await call(*recovery, pm_key))["items"]
         assert again["task"]["retained_work"] == pending["task"]["retained_work"]
+        if managed:
+            again = await review_before_recovery(db_session, call, team, base, worker, pm_key, again, qualify=False)
         recovered = await call("agent_requeue_recovery", f"/api/agent/recovery/{base.task.id}/requeue",
                                pm_key, task_id=base.task.id, receipt="retry-reviewed",
                                payload={**tuple_of(again), "actor_id": worker.id, "reason": "Retry original handoff"})
         async with db_session_factory() as audit:
             from app.services.retained_work import recovery_hours
             assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], 1.25)
+            # A queued receipt cannot freeze a stale assessment of the brief.
+            changed = await audit.get(Task, base.task.id)
+            changed.brief_revision += 1
+            await audit.flush()
+            assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], None)
+            await audit.rollback()
         decision = await call(*work, key)
         assert decision["state"] == "start_assigned"
         fresh = await call("agent_begin_my_work", "/api/agent/me/work/begin", key, payload={
@@ -814,6 +838,8 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert submitted["task"]["status"] == "resolved" and not submitted["task"]["claimed_by"]
         assert submitted["task"]["retained_work"] is None and submitted["task"]["agent_working"] is False
         verifier = team.manifest.verifiers[0]
+        if managed:
+            await formal_preview(db_session, team, base)
         verification = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload={
             "actor_id": team.actors[verifier.actor_key].id, "task_id": base.task.id, "purpose": "verification",
             "expected_task_version": submitted["task"]["version"],

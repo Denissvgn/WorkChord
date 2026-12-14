@@ -100,6 +100,8 @@ from app.schemas.pm import (
 from app.schemas.agent_skill_bundle import SkillBundleCatalogResponse
 from app.schemas.agent_routing import (
     AgentRoutingPreviewCreate,
+    ReviewerFeasibility,
+    ReviewerFeasibilityRequest,
     AgentRoutingPreviewResponse,
 )
 from app.schemas.agent_team_setup import (
@@ -1249,6 +1251,28 @@ async def update_agent_actor(
         if await service.db.get(AgentActor, actor_id) is None:
             raise NotFoundError("Agent actor not found")
         return await service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.get(
+    "/agent/tasks/{task_id}/reviewer-feasibility",
+    response_model=ReviewerFeasibility,
+    dependencies=[Depends(require_agent_scopes("planning:read", on_refusal=_refuse_structured))],
+)
+async def get_reviewer_feasibility(
+    task_id: int,
+    data: Annotated[ReviewerFeasibilityRequest, Query()],
+    service: Annotated[AgentRoutingService, Depends(get_agent_routing_service)],
+):
+    """Check a proposed reviewer before execution or recovery. Never authorizes dispatch or review."""
+    # The request key was authenticated without touching presence. Do not refresh it for this read.
+    authority = service.db.info.get("authority")
+    if not authority or authority.kind != "agent" or not service.db.info.get("agent_request_key"):
+        raise HTTPException(status_code=401, detail="A PM agent credential is required")
+    actor = await service.db.get(AgentActor, authority.actor_id)
+    try:
+        return await service.reviewer_feasibility(task_id, actor, data)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 

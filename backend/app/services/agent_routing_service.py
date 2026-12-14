@@ -1057,6 +1057,8 @@ class AgentRoutingService:
     async def _preview_context(
         self,
         task: Task,
+        *,
+        candidate_ids: set[int] | None = None,
     ) -> tuple[
         Iteration,
         list[TeamMember],
@@ -1092,9 +1094,11 @@ class AgentRoutingService:
                 _MAX_ROUTING_INPUT_ROWS,
             )
 
+        actor_query = select(AgentActor)
+        if candidate_ids is not None:
+            actor_query = actor_query.where(AgentActor.id.in_(candidate_ids))
         actor_result = await self.db.execute(
-            select(AgentActor)
-            .options(
+            actor_query.options(
                 selectinload(AgentActor.profile).selectinload(
                     TeamMemberProfile.skills
                 ),
@@ -1567,6 +1571,127 @@ class AgentRoutingService:
             ],
         }
 
+    @staticmethod
+    def _candidate_checks(*, purpose, actor, profile, member, reviewer_profile_id, execution_actor_ids,
+                          execution_profile_ids, history, assessment, topology_boundary, member_capacity,
+                          accepted, running):
+        """Shared candidate rules. Task state and artifact selection belong to the calling operation."""
+        authority = evaluate_actor_authorization(
+            intent=purpose,
+            enabled=actor.enabled,
+            role=actor.role,
+            scopes=actor_scopes(actor),
+        )
+        compatibility = evaluate_assignment_compatibility(
+            intent=purpose,
+            actor_id=actor.id,
+            actor_profile=profile,
+            capacity_owner_id=member.id if member else None,
+            capacity_owner_profile_id=(
+                member.profile_id if member else None
+            ),
+            reviewer_profile_id=reviewer_profile_id,
+            execution_actor_ids=execution_actor_ids,
+            execution_profile_ids=execution_profile_ids,
+            manual_executor_profile_ids=history.manual_execution["profile_ids"] if history and history.manual_execution else None,
+            review_mode=assessment.review_mode,
+            required_specialist_skill_levels=assessment.required_skill_levels,
+        )
+        skill = evaluate_required_skills(
+            required_skill_levels=assessment.required_skill_levels,
+            actual_skill_levels=(
+                profile.skill_levels if profile is not None else {}
+            ),
+            weakness_keys=(
+                profile.weakness_keys if profile is not None else ()
+            ),
+        )
+        actor_blockers = [
+            *authority.hard_blocker_codes,
+            *compatibility.hard_blocker_codes,
+            *skill.hard_blocker_codes,
+        ]
+        if history is not None and not history.permits_profile(actor.profile_id):
+            actor_blockers.append(RoutingBlockerCode.REVIEWER_PROFILE_MISMATCH.value)
+        if (
+            topology_boundary is not None
+            and actor.id
+            not in topology_boundary.runtime_ready_actor_ids
+        ):
+            actor_blockers.append(
+                RoutingBlockerCode.ACTOR_TOPOLOGY_INCOMPATIBLE.value
+            )
+        if (
+            actor.work_policy != "assigned_only"
+            or actor.max_parallel_work != 1
+        ):
+            actor_blockers.append(
+                RoutingBlockerCode.ACTOR_POLICY_INCOMPATIBLE.value
+            )
+        if member_capacity is None:
+            actor_blockers.append(
+                RoutingBlockerCode.CAPACITY_OWNER_MISSING.value
+            )
+        else:
+            if member_capacity["available_capacity_days"] <= 0:
+                actor_blockers.append(
+                    RoutingBlockerCode.CAPACITY_UNAVAILABLE.value
+                )
+            workload_ratio = member_capacity["workload_ratio"]
+            if workload_ratio is None or workload_ratio > 1.05:
+                actor_blockers.append(
+                    RoutingBlockerCode.WORKLOAD_LIMIT_EXCEEDED.value
+                )
+            if member_capacity["vacation_conflict"]:
+                actor_blockers.append(
+                    RoutingBlockerCode.VACATION_CONFLICT.value
+                )
+        if accepted or running:
+            actor_blockers.append(
+                RoutingBlockerCode.CURRENT_WORK_CONFLICT.value
+            )
+        return skill, actor_blockers
+
+    @staticmethod
+    def _binding_checks(assessment, binding, review_evidence=None):
+        from app.services.review_evidence import requirements_for
+
+        actor_id = binding.actor_id
+        catalog = binding.model_catalog
+        return evaluate_model_envelope(
+            requirements_for(assessment.required_model, review_evidence, actor_id, binding.id),
+            binding_present=True,
+            binding_enabled=binding.enabled,
+            binding_revision_current=True,
+            catalog_present=catalog is not None,
+            catalog_enabled=(
+                catalog.enabled if catalog is not None else False
+            ),
+            actual_reasoning_tier=(
+                catalog.reasoning_tier if catalog is not None else None
+            ),
+            actual_context_tier=(
+                catalog.context_tier if catalog is not None else None
+            ),
+            actual_modality_tags=(
+                catalog.modality_tags if catalog is not None else ()
+            ),
+            actual_tool_tags=binding.tool_tags or (),
+            actual_data_policy_tags=binding.data_policy_tags or (),
+            actual_effort=catalog.effort if catalog is not None else None,
+            actual_qualification_keys=(
+                catalog.qualification_keys or ()
+                if catalog is not None
+                else ()
+            ),
+        )
+
+    async def reviewer_feasibility(self, task_id, actor, data):
+        """Read a proposed reviewer without generating a preview or appending routing events."""
+        from app.services.reviewer_feasibility import check_reviewer
+
+        return await check_reviewer(self, task_id, actor, data)
+
     async def _build_preview(
         self,
         *,
@@ -1670,7 +1795,7 @@ class AgentRoutingService:
             members=members,
         )
         strict_review = data.purpose == "verification" and await different_publisher_required(self.db, task.project_id)
-        from app.services.review_evidence import assignment_observation, requirements_for, resolve
+        from app.services.review_evidence import assignment_observation, resolve
         review_evidence = None
         review_ownership = {}
         if data.review_evidence_id is not None and not strict_review:
@@ -1812,81 +1937,14 @@ class AgentRoutingService:
                     else None
                 )
             )
-            authority = evaluate_actor_authorization(
-                intent=data.purpose,
-                enabled=actor.enabled,
-                role=actor.role,
-                scopes=actor_scopes(actor),
+            skill, actor_blockers = self._candidate_checks(
+                purpose=data.purpose, actor=actor, profile=profile, member=member,
+                reviewer_profile_id=reviewer_profile_id, execution_actor_ids=execution_actor_ids,
+                execution_profile_ids=execution_profile_ids, history=history, assessment=assessment,
+                topology_boundary=topology_boundary, member_capacity=member_capacity, accepted=accepted,
+                running=running,
             )
-            compatibility = evaluate_assignment_compatibility(
-                intent=data.purpose,
-                actor_id=actor.id,
-                actor_profile=profile,
-                capacity_owner_id=member.id if member else None,
-                capacity_owner_profile_id=(
-                    member.profile_id if member else None
-                ),
-                reviewer_profile_id=reviewer_profile_id,
-                execution_actor_ids=execution_actor_ids,
-                execution_profile_ids=execution_profile_ids,
-                manual_executor_profile_ids=history.manual_execution["profile_ids"] if history and history.manual_execution else None,
-                review_mode=assessment.review_mode,
-                required_specialist_skill_levels=assessment.required_skill_levels,
-            )
-            skill = evaluate_required_skills(
-                required_skill_levels=assessment.required_skill_levels,
-                actual_skill_levels=(
-                    profile.skill_levels if profile is not None else {}
-                ),
-                weakness_keys=(
-                    profile.weakness_keys if profile is not None else ()
-                ),
-            )
-            actor_blockers = [
-                *global_blockers,
-                *authority.hard_blocker_codes,
-                *compatibility.hard_blocker_codes,
-                *skill.hard_blocker_codes,
-            ]
-            if history is not None and not history.permits_profile(actor.profile_id):
-                actor_blockers.append(RoutingBlockerCode.REVIEWER_PROFILE_MISMATCH.value)
-            if (
-                topology_boundary is not None
-                and actor.id
-                not in topology_boundary.runtime_ready_actor_ids
-            ):
-                actor_blockers.append(
-                    RoutingBlockerCode.ACTOR_TOPOLOGY_INCOMPATIBLE.value
-                )
-            if (
-                actor.work_policy != "assigned_only"
-                or actor.max_parallel_work != 1
-            ):
-                actor_blockers.append(
-                    RoutingBlockerCode.ACTOR_POLICY_INCOMPATIBLE.value
-                )
-            if member_capacity is None:
-                actor_blockers.append(
-                    RoutingBlockerCode.CAPACITY_OWNER_MISSING.value
-                )
-            else:
-                if member_capacity["available_capacity_days"] <= 0:
-                    actor_blockers.append(
-                        RoutingBlockerCode.CAPACITY_UNAVAILABLE.value
-                    )
-                workload_ratio = member_capacity["workload_ratio"]
-                if workload_ratio is None or workload_ratio > 1.05:
-                    actor_blockers.append(
-                        RoutingBlockerCode.WORKLOAD_LIMIT_EXCEEDED.value
-                    )
-                if member_capacity["vacation_conflict"]:
-                    actor_blockers.append(
-                        RoutingBlockerCode.VACATION_CONFLICT.value
-                    )
-            if accepted or running:
-                actor_blockers.append(
-                    RoutingBlockerCode.CURRENT_WORK_CONFLICT.value
-                )
+            actor_blockers.extend(global_blockers)
 
             bindings = sorted(actor.model_bindings, key=lambda item: item.id)
             if not bindings:
@@ -1974,33 +2032,7 @@ class AgentRoutingService:
                         _MAX_ROUTING_INPUT_ROWS,
                     )
                 catalog = binding.model_catalog
-                model = evaluate_model_envelope(
-                    requirements_for(assessment.required_model, review_evidence, actor.id, binding.id),
-                    binding_present=True,
-                    binding_enabled=binding.enabled,
-                    binding_revision_current=True,
-                    catalog_present=catalog is not None,
-                    catalog_enabled=(
-                        catalog.enabled if catalog is not None else False
-                    ),
-                    actual_reasoning_tier=(
-                        catalog.reasoning_tier if catalog is not None else None
-                    ),
-                    actual_context_tier=(
-                        catalog.context_tier if catalog is not None else None
-                    ),
-                    actual_modality_tags=(
-                        catalog.modality_tags if catalog is not None else ()
-                    ),
-                    actual_tool_tags=binding.tool_tags or (),
-                    actual_data_policy_tags=binding.data_policy_tags or (),
-                    actual_effort=catalog.effort if catalog is not None else None,
-                    actual_qualification_keys=(
-                        catalog.qualification_keys or ()
-                        if catalog is not None
-                        else ()
-                    ),
-                )
+                model = self._binding_checks(assessment, binding, review_evidence)
                 publisher_blockers = history.publisher_blockers(catalog.publisher_key if catalog else None) if strict_review else []
                 blockers = sorted(set((*actor_blockers, *model.hard_blocker_codes, *publisher_blockers)))
                 if review_evidence is not None and (actor.id, binding.id) != (

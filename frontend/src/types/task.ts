@@ -223,6 +223,11 @@ export interface Task {
         kind: 'local_commit' | 'draft' | 'unclassified';
         evidence_revision?: string | null;
         remaining_hours?: number | null;
+        estimate_state?: 'current' | 'review_required' | 'never_reviewed';
+        reviewed_by?: number | null;
+        reviewed_at?: string | null;
+        previous_hours?: number | null;
+        review_reason?: 'basis_changed' | 'missing_evidence' | null;
     } | null;
     claim_expires_at?: string | null;
     updated_at?: string | null;

@@ -61,6 +61,7 @@ Server features: GET /api/auth/me: the server's `features`. It needs no credenti
 | `review-verdict` | `verifier` | `POST /api/agent/me/reviews/verdict` | `agent_submit_review_verdict` | `verification:write` | `verification-v1` | capability response | **Stop.** Never record a verdict without the typed review operation. Return findings as a report. |
 | `merge-approval` | `verifier` | `GET /api/agent/me/reviews/{assignment_id}/merge-approval` | `agent_get_merge_approval` | `verification:read` or `verification:write` | `merge-approval-receipt-v1` | capability response | Keep the assessment with the reviewer. Send one verdict only after the PM or runner reports that WorkChord recorded the verified merge. |
 | `merge-close` | `verifier` | `POST /api/agent/me/reviews/merge-close` | `agent_close_review_after_merge` | `verification:write` | `merge-approval-receipt-v1` | capability response | Close with the verdict after the PM or runner reports the verified merge. Never send a pass for a pull request that is not verified as merged. |
+| `reviewer-feasibility` | `pm` | `GET /api/agent/tasks/{task_id}/reviewer-feasibility` | `agent_get_reviewer_feasibility` | `planning:read` | `reviewer-feasibility-v1` | capability response | Hold new assignments and recovery starts. Ask the operator to restore reviewer feasibility checks. |
 | `assignment-create` | `pm` | `POST /api/agent/assignments` | `agent_create_assignment` | `assignments:write` | `actor-task-assignments` | capability response | **Stop.** Do not hand work over by comment or label. Report the missing feature to the operator. |
 | `recovery-list` | `pm` | `GET /api/agent/recovery` | `agent_list_recovery_tasks` | `recovery:read` | `typed-rework-recovery` | capability response | **Stop.** Do not infer stale ownership from a task list. Report the missing feature to the operator. |
 | `recovery-requeue` | `pm` | `POST /api/agent/recovery/{task_id}/requeue` | `agent_requeue_recovery` | `recovery:write` | `typed-rework-recovery` | capability response | **Stop.** Leave the task as it is and report the missing feature to the operator. |
@@ -88,6 +89,13 @@ comment, a label or a message. Never take a step owned by another role, even whe
 your scopes would allow it.
 
 ## Hand Over One Candidate
+
+- **PM to worker.** For planned or released retained work read
+  `reviewer-feasibility` at selection and immediately before the assignment
+  or requeue. Hold if the reviewer is blocked, the result is incomplete,
+  or the task, assessment, policy, bindings or revisions have changed.
+  Keep all quota and execution guards. Check the actual contributors and
+  submitted revision with a new verification preview after submission.
 
 - **Worker to reviewer.** `submit` records the evidence, the delivery trace
   (`pr_url`, `branch_url`, `commit_urls`, plus a `delivery_trace` object inside

@@ -149,7 +149,8 @@ class MCPAgentKeyMiddleware:
                     if not any(name.lower() == b"x-agent-api-key" for name, _ in headers):
                         headers.append((b"x-agent-api-key", agent_key.encode()))
                 normalized["headers"] = headers
-                identity = await resolve_http_identity(Request(normalized), db)
+                # The tool handles any needed provisioning. Authentication alone must be a read.
+                identity = await resolve_http_identity(Request(normalized), db, observe=False)
                 if identity is None or identity.kind != "agent":
                     raise MCPAuthError("MCP requires one unambiguous agent identity")
         except (MCPAuthError, AuthorityError) as exc:
@@ -312,7 +313,7 @@ def _require_scope_requirement(actor: AgentActor, required: ScopeRequirement) ->
 
 
 @asynccontextmanager
-async def _agent_context(required_scope: ScopeRequirement = None, *, preview=False) -> AsyncIterator[tuple[Any, AgentActor]]:
+async def _agent_context(required_scope: ScopeRequirement = None, *, preview=False, observe=True) -> AsyncIterator[tuple[Any, AgentActor]]:
     """Open an authenticated MCP agent DB context."""
     api_key = _current_agent_key()
     if not api_key:
@@ -325,12 +326,13 @@ async def _agent_context(required_scope: ScopeRequirement = None, *, preview=Fal
             from app.services.pm_harness_service import observe_pm_harness
             from app.services.pm_ownership_service import begin_pm_command
 
-            authority = await IdentityService(db).actor_context(actor, source="mcp")
+            authority = await IdentityService(db).actor_context(actor, source="mcp", provision=observe)
             if not preview and scope_requirement_is_mutating(required_scope):
                 authority = await begin_pm_command(db, authority, api_key)
                 _require_scope_requirement(actor, required_scope)
             db.info["authority"] = authority
-            await observe_pm_harness(db)
+            if observe:
+                await observe_pm_harness(db)
             yield db, actor
 
 
@@ -445,12 +447,12 @@ async def _admin_read_call(routes: tuple[str, ...], func: Callable[[Any, AgentAc
         raise ToolError("MCP tool failed") from exc
 
 
-async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview=False) -> Any:
+async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview=False, observe=True) -> Any:
     """Run a service-backed MCP tool and return MCP-safe errors."""
     access_notice = None
     try:
         enforce_mcp_access(required_scope)
-        async with _agent_context(required_scope, preview=preview) as (db, actor):
+        async with _agent_context(required_scope, preview=preview, observe=observe) as (db, actor):
             access_notice = db_project_access_notice(db)
             return await func(db, actor)
     except ToolError:
@@ -801,6 +803,31 @@ def create_mcp_server() -> FastMCP:
                 rationale=rationale,
                 correlation_id=correlation_id,
             ),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_reviewer_feasibility(
+        task_id: int,
+        expected_task_version: int,
+        executor_actor_id: int,
+        executor_binding_id: int,
+        reviewer_profile_id: int,
+        reviewer_binding_id: int,
+        assessment_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Check one reviewer's feasibility before execution or recovery without assigning work."""
+        return await _tool_call(
+            "planning:read",
+            lambda db, actor: mcp_agent_tools.get_reviewer_feasibility(
+                db, actor, task_id,
+                expected_task_version=expected_task_version,
+                executor_actor_id=executor_actor_id,
+                executor_binding_id=executor_binding_id,
+                reviewer_profile_id=reviewer_profile_id,
+                reviewer_binding_id=reviewer_binding_id,
+                assessment_id=assessment_id,
+            ),
+            observe=False,
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)

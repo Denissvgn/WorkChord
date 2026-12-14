@@ -102,6 +102,13 @@
       "fallback": "Close with the verdict after the PM or runner reports the verified merge. Never send a pass for a pull request that is not verified as merged."
     },
     {
+      "id": "reviewer-feasibility", "roles": ["pm"],
+      "rest": {"method": "GET", "path": "/api/agent/tasks/{task_id}/reviewer-feasibility"}, "mcp": "agent_get_reviewer_feasibility",
+      "scope_any": ["planning:read"], "advertised_by": "agent_capabilities",
+      "requires": ["reviewer-feasibility-v1"], "when_missing": "fallback",
+      "fallback": "Hold new assignments and recovery starts. Ask the operator to restore reviewer feasibility checks."
+    },
+    {
       "id": "assignment-create", "roles": ["pm"],
       "rest": {"method": "POST", "path": "/api/agent/assignments"}, "mcp": "agent_create_assignment",
       "scope_any": ["assignments:write"], "advertised_by": "agent_capabilities",

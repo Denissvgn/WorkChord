@@ -48,6 +48,7 @@ CLIENT_PATHS = (
 )
 # Routes outside the v1 contract, grouped by area. A new area adds its own group of paths here.
 ADMIN_PATHS = (
+    "/api/agent/tasks/{task_id}/reviewer-feasibility",
     "/api/agent/recovery/{task_id}/estimate", "/api/iterations/{iteration_id}/quota-review",
     "/api/tasks/routing/unassigned", "/api/tasks/{task_id}/model-choice",
     "/api/actor-directory", "/api/operating-teams", "/api/operating-teams/{team_id}",
@@ -62,6 +63,7 @@ ADMIN_PATHS = (
     "/api/supplier-accounts/{account_id}/actors/{actor_id}", "/api/supplier-accounts/{account_id}/allocations",
     "/api/supplier-accounts/{account_id}/allocations/{actor_id}", "/api/supplier-accounts/{account_id}/merge",
     "/api/supplier-accounts/{account_id}/ledger", "/api/supplier-accounts/{account_id}/runs",
+    "/api/supplier-accounts/{account_id}/runs/{run_id}/attribution",
     "/api/supplier-accounts/{account_id}/models/{catalog_key}", "/api/supplier-capacity",
     "/api/agent/supplier-quota/measurements",
     # Iteration targets per supplier model.

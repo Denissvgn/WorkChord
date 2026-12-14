@@ -381,6 +381,41 @@ class SupplierResolution(BaseModel):
     session_limited_until: Optional[datetime] = None
 
 
+class SupplierRunAttribution(BaseModel):
+    """Supervisor activity across two weekly observations. No session identifiers or prompts."""
+
+    model_config = ConfigDict(extra="forbid")
+    before_entry_id: int = Field(gt=0)
+    after_entry_id: int = Field(gt=0)
+    actor_id: int = Field(gt=0)
+    observed_model: str | None = Field(max_length=255)
+    coverage: Literal["complete", "partial", "unknown"]
+    worker_sessions: int = Field(ge=0, le=100000)
+    planner_sessions: int = Field(ge=0, le=100000)
+    reviewer_sessions: int = Field(ge=0, le=100000)
+    other_sessions: int = Field(ge=0, le=100000)
+    active_seconds: Amount
+    waiting_seconds: Amount
+    resolution_percent: Percent = Field(gt=0, default=Decimal("1"))
+
+
+class SupplierTrainingReceipt(BaseModel):
+    run_id: int
+    eligible: bool
+    reason: str | None
+    active_hours: Decimal
+    delta: Decimal
+    resolution_percent: Decimal
+
+
+class SubscriptionLearning(BaseModel):
+    confidence: Literal["insufficient", "coarse", "variable", "sufficient"]
+    active_hours: Decimal
+    censored_count: int
+    lower_per_hour: Decimal | None
+    upper_per_hour: Decimal | None
+
+
 class SupplierRunMeasurement(BaseModel):
     ledger_entry_id: int
     observed_at: datetime
@@ -478,6 +513,7 @@ class SupplierCapacityWeight(BaseModel):
     sample_count: int
     samples_required: int
     revision: Optional[int]
+    subscription_learning: SubscriptionLearning | None = None
 
 
 class SupplierCapacity(BaseModel):

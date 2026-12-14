@@ -5289,6 +5289,16 @@
         "RetainedWork": {
           "description": "A released attempt with output awaiting a new, authorized delivery.",
           "properties": {
+            "estimate_state": {
+              "default": "never_reviewed",
+              "enum": [
+                "current",
+                "review_required",
+                "never_reviewed"
+              ],
+              "title": "Estimate State",
+              "type": "string"
+            },
             "evidence_revision": {
               "anyOf": [
                 {
@@ -5310,6 +5320,17 @@
               "title": "Kind",
               "type": "string"
             },
+            "previous_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Previous Hours"
+            },
             "remaining_hours": {
               "anyOf": [
                 {
@@ -5320,6 +5341,44 @@
                 }
               ],
               "title": "Remaining Hours"
+            },
+            "review_reason": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "basis_changed",
+                    "missing_evidence"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review Reason"
+            },
+            "reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed At"
+            },
+            "reviewed_by": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed By"
             },
             "run_id": {
               "title": "Run Id",
@@ -6680,6 +6739,62 @@
           "title": "RoutingRung",
           "type": "object"
         },
+        "SubscriptionLearning": {
+          "properties": {
+            "active_hours": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Active Hours",
+              "type": "string"
+            },
+            "censored_count": {
+              "title": "Censored Count",
+              "type": "integer"
+            },
+            "confidence": {
+              "enum": [
+                "insufficient",
+                "coarse",
+                "variable",
+                "sufficient"
+              ],
+              "title": "Confidence",
+              "type": "string"
+            },
+            "lower_per_hour": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lower Per Hour"
+            },
+            "upper_per_hour": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Upper Per Hour"
+            }
+          },
+          "required": [
+            "confidence",
+            "active_hours",
+            "censored_count",
+            "lower_per_hour",
+            "upper_per_hour"
+          ],
+          "title": "SubscriptionLearning",
+          "type": "object"
+        },
         "SupplierCapacity": {
           "description": "What a model, or an agent bound to it, can still take from its supplier account, with every input used.\n\n``status`` is ``available`` when both the remaining quota and a weight are\nknown, ``learning`` while the model has no weight yet, and ``unknown`` when\nthere is no account or no measured quota; a missing input never reads as zero.",
           "properties": {
@@ -7003,6 +7118,16 @@
                 }
               ],
               "title": "Source"
+            },
+            "subscription_learning": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SubscriptionLearning"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "suggested_weight_per_hour": {
               "anyOf": [

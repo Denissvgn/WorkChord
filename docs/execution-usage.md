@@ -82,24 +82,85 @@ and clears the flag. Partial coverage books the larger of the converted amount
 and the expected charge and flags the run `partial`. Simulated reports are
 never charged.
 
-Subscription accounts are measured by the agent instead of priced from reports:
-a run counts the same weight-based estimate (else the account's default run
-percent) as estimated until a quota measurement taken after it ends replaces
-the estimate. The run is linked to the
-measurements before and after it, and a run measured without other runs of
-the account in between records a weight sample (weekly percent per hour). A
-run with no measurement within 30 minutes of its end is flagged `unmeasured`.
+For a subscription, WorkChord reserves the run's estimate against the weekly
+window. The next measurement after the run ends replaces that reservation.
+The whole account reading remains authoritative, even if several people or
+agents were using the subscription. A run with no measurement within
+30 minutes of its end is flagged `unmeasured`.
+
+### Reviewing subscription activity
+
+The agent sends its normal readings before and after the run. A trusted
+supervisor with workspace admin access can then report how the account was
+used between those readings. Keep admin credentials outside agent sessions.
+Use `GET /api/supplier-accounts/{account_id}/runs` to find the settled run
+and the two ledger entry IDs. The charge can have `basis=measured` and
+`estimate=true` together. The account was measured but the worker's share
+is still an estimate.
+
+Send the complete activity record once to
+`PUT /api/supplier-accounts/{account_id}/runs/{run_id}/attribution`.
+Use the following shape for a half-hour interval with five minutes of waiting.
+
+```json
+{
+  "before_entry_id": 41,
+  "after_entry_id": 43,
+  "actor_id": 7,
+  "observed_model": "worker-model",
+  "coverage": "complete",
+  "worker_sessions": 1,
+  "planner_sessions": 0,
+  "reviewer_sessions": 0,
+  "other_sessions": 0,
+  "active_seconds": 1500,
+  "waiting_seconds": 300,
+  "resolution_percent": 1
+}
+```
+
+Derive the counts and active time from the supervisor's record across the
+subscription. Use the actual observed model alias and the smallest increment
+shown by the meter, in percentage points. A whole-percent display has a step
+of 1. Count all non-worker sessions, even when they have no run charge.
+Exclude idle time from active seconds. If coverage is incomplete, report
+`partial` or `unknown` and leave unobserved time unassigned. Omit prompts,
+credentials and session identifiers. Exact retries return the saved receipt.
+A conflicting report or a different observation pair is refused.
+
+A completed run needs matching model and session evidence, exclusive use,
+at least six active minutes and a fully accounted interval within one
+weekly window. A canceled or mixed run, a reset or conflicting activity
+prevents attribution. The receipt gives the reason. The operator report
+records a zero-amount audit entry and cannot debit the account a second time.
+Previously recorded samples remain in the history. Those without reviewed
+activity cannot determine a new planning rate.
 
 ## Model capacity
 
-Each catalog model has a consumption weight per supplier account: quota units
-per hour of planned work (percent of the weekly window, or money for API
-accounts). It is learned from recorded usage, as the median of the model's last
-10 samples once 3 exist: subscription runs measured on their own, and API runs
-settled from a usage report (booked cost per run hour). An operator can enter a
-weight with `PUT /api/supplier-accounts/{id}/models/{catalog_key}`
-(`person_weight`, `default_target_utilization_percent`; null clears); it wins
-until cleared, and the learned weight stays visible as the suggestion.
+A model's consumption weight is the number of quota units per active hour.
+For API accounts WorkChord uses the median cost per run hour from up to
+ten settled reports once three are available.
+
+For subscriptions, WorkChord divides the total change in the last ten
+eligible intervals by their combined active hours. A flat meter contributes
+time and uncertainty. It provides no evidence of exact zero use. Each pair
+adds one display step to the possible error in the total change. The lower
+bound stops at zero. These bounds describe display resolution only.
+
+A suggestion requires at least three reviewed intervals and one active hour.
+The total resolution error must be at most 25% of observed consumption.
+Dropping any single interval must change the rate by at most 25%. The
+`weight.subscription_learning` fields show active hours, flat readings,
+the rate bounds and whether the evidence is insufficient, coarse, variable
+or sufficient. Rates and their bounds are hidden from restricted readers.
+
+When evidence is insufficient, capacity shows `learning`. The next run uses
+the account default estimate. A plan that lost its measured rate reports
+unknown quota. Actual exhaustion still blocks dispatch. An operator can
+supply `person_weight` through
+`PUT /api/supplier-accounts/{id}/models/{catalog_key}`. It takes precedence
+over any suggestion until cleared with `null`.
 
 `GET /api/supplier-capacity` (filters `account_id`, `catalog_key`, `actor_id`)
 returns, per model and per agent, the windows that apply to the model, the

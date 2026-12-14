@@ -9,8 +9,7 @@ estimate (the model's weight × the task's remaining effort, at most 8 hours,
 else the account's ``default_run_percent``) on every window that applies
 to its model from its start until a measurement taken after it ends replaces
 the estimate. The run is linked to the measurements before and after it, and a
-run measured in isolation writes one weight sample: the weekly percent it used
-per hour. A run with no measurement within 30 minutes of its end is flagged
+run with independently reviewed activity can inform the rate. A run with no measurement within 30 minutes of its end is flagged
 ``unmeasured`` and keeps its estimate until the next measurement.
 
 API accounts are billed by cost. A run carries its expected charge (the
@@ -37,7 +36,8 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import DBAPIError
 
 from app.authority import AuthorityError, internal_authority
-from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentRun
+from app.commands import atomic_command
+from app.models.agent import AgentActor, AgentHarnessSession, AgentModelBinding, AgentModelCatalogEntry, AgentRun
 from app.models.supplier_quota import (
     SupplierAccount,
     SupplierQuotaLedgerEntry,
@@ -46,16 +46,19 @@ from app.models.supplier_quota import (
     SupplierRunCharge,
     SupplierWeightSample,
 )
+from app.schemas.supplier_quota import SupplierRunAttribution
 from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
     PERCENT,
     SUBSCRIPTION_WINDOW,
     ZERO,
+    SupplierQuotaError,
     SupplierQuotaService,
     _amount,
     _json,
     lock_supplier_account,
+    require_admin,
 )
 from app.utils.time import as_utc, utc_now
 
@@ -573,59 +576,147 @@ class SupplierRunService:
             if on_time:
                 charge.measured_after_entry_id = entry.id
                 charge.basis, charge.state, charge.flag = "measured", "settled", "none"
-                sample = await self._weight_sample(account, charge, entry)
-                charge.booked_total = sample if sample is not None else charge.expected_amount
-                charge.estimate = sample is None
+                before = await self.db.get(SupplierQuotaLedgerEntry, charge.measured_before_entry_id) \
+                    if charge.measured_before_entry_id else None
+                reason = await self._measurement_exclusion(charge, before, entry)
+                # The account already reflects the meter. Keep attribution separate from settlement.
+                charge.details = {**(charge.details or {}), "weight_sample": None,
+                                  "weight_sample_skipped": reason or "attribution_required"}
+                charge.booked_total, charge.estimate = charge.expected_amount, True
             else:
                 charge.basis, charge.state, charge.estimate = "provisional", "settled", True
                 charge.booked_total = charge.expected_amount
                 charge.flag = "unmeasured"
 
-    async def _weight_sample(self, account: SupplierAccount, charge: SupplierRunCharge,
-                             after: SupplierQuotaLedgerEntry) -> Optional[Decimal]:
-        """Write the run's weight sample (Δ weekly percent ÷ run hours) when it was measured on its own.
-
-        Returns the run's measured share, or None with the reason kept on the charge.
-        """
-        reason = None
-        before = await self.db.get(SupplierQuotaLedgerEntry, charge.measured_before_entry_id) \
-            if charge.measured_before_entry_id else None
-        hours = Decimal((charge.run_ended_at - as_utc(charge.run_started_at)).total_seconds()) / Decimal(3600)
+    async def _measurement_exclusion(self, charge: SupplierRunCharge, before, after) -> str | None:
+        """A usable pair is necessary, never sufficient, for attributing account consumption."""
         if before is None:
-            reason = "no_measurement_before"
-        elif _observed_at(before) < as_utc(charge.run_started_at) - REPORT_WAIT:
-            reason = "measurement_before_stale"
-        elif before.window_state_id != after.window_state_id:
-            reason = "window_reset_between"
-        elif charge.catalog_entry_id is None:
-            reason = "catalog_entry_unknown"
-        elif hours < MIN_SAMPLE_HOURS:
-            reason = "run_too_short"
-        elif after.used_after < before.used_after:
-            reason = "usage_decreased"
-        else:
-            # Another run of the account between the two measurements shares the difference.
-            start, end = _observed_at(before), _observed_at(after)
-            overlapping = await self.db.scalar(select(func.count()).select_from(SupplierRunCharge).where(
-                SupplierRunCharge.account_id == account.id, SupplierRunCharge.id != charge.id,
+            return "no_measurement_before"
+        start, end = _observed_at(before), _observed_at(after)
+        if start < as_utc(charge.run_started_at) - REPORT_WAIT:
+            return "measurement_before_stale"
+        if before.window_state_id != after.window_state_id or not before.window_state_id:
+            return "window_reset_between"
+        if charge.catalog_entry_id is None:
+            return "catalog_entry_unknown"
+        if (as_utc(charge.run_ended_at) - as_utc(charge.run_started_at)).total_seconds() < MIN_SAMPLE_HOURS * 3600:
+            return "run_too_short"
+        if start >= end or before.used_after is None or after.used_after is None:
+            return "measurement_interval_invalid"
+        if after.used_after < before.used_after:
+            return "usage_decreased"
+        if await self.db.scalar(select(SupplierRunCharge.id).where(
+                SupplierRunCharge.account_id == charge.account_id, SupplierRunCharge.id != charge.id,
                 SupplierRunCharge.run_started_at < end,
-                or_(SupplierRunCharge.run_ended_at.is_(None), SupplierRunCharge.run_ended_at > start)))
-            if overlapping:
-                reason = "overlapping_runs"
-        if reason is not None:
-            charge.details = {**(charge.details or {}), "weight_sample": None, "weight_sample_skipped": reason}
-            return None
-        used = _amount(after.used_after - before.used_after)
-        run_hours = _amount(hours)
-        sample = _amount(used / hours)
-        self.db.add(SupplierWeightSample(
-            account_id=account.id, catalog_entry_id=charge.catalog_entry_id, run_charge_id=charge.id,
-            run_id=charge.run_id, window_key=SUBSCRIPTION_WINDOW, used_before=before.used_after,
-            used_after=after.used_after, run_hours=run_hours, sample=sample))
-        charge.details = {**(charge.details or {}), "weight_sample": format(sample, "f")}
-        from app.services.supplier_capacity_service import SupplierCapacityService
-        await SupplierCapacityService(self.db, self.quota).refresh_weight(account, charge.catalog_entry_id)
-        return used
+                or_(SupplierRunCharge.run_ended_at.is_(None), SupplierRunCharge.run_ended_at > start)).limit(1)):
+            return "overlapping_runs"
+        if before.actor_id != charge.actor_id or after.actor_id != charge.actor_id:
+            return "different_observer"
+        if await self.db.scalar(select(SupplierQuotaLedgerEntry.id).where(
+                SupplierQuotaLedgerEntry.account_id == charge.account_id,
+                SupplierQuotaLedgerEntry.window_state_id == after.window_state_id,
+                SupplierQuotaLedgerEntry.id.between(before.id + 1, after.id - 1),
+                SupplierQuotaLedgerEntry.kind.in_(("observation", "correction")),
+                or_(SupplierQuotaLedgerEntry.actor_id.is_(None),
+                    SupplierQuotaLedgerEntry.actor_id != charge.actor_id)).limit(1)):
+            return "other_account_activity"
+        return None
+
+    async def _session_exclusion(self, charge, run, before, after, data: SupplierRunAttribution) -> str | None:
+        if data.planner_sessions or data.reviewer_sessions or data.other_sessions:
+            return "mixed_sessions"
+        if run.status != "succeeded":
+            return "incomplete_run"
+        if data.coverage != "complete" or not data.worker_sessions or not run.harness_kind or not run.harness_session_id:
+            return "missing_session_coverage"
+        if (run.model_trust_state != "matched" or not data.observed_model
+                or data.observed_model != run.configured_model_alias
+                or data.observed_model != charge.details.get("configured_model_alias")):
+            return "model_unverified"
+        sessions = await self.db.scalar(select(func.count()).select_from(AgentHarnessSession).where(
+            AgentHarnessSession.run_id == run.id))
+        if data.worker_sessions != 1 + sessions:
+            return "session_count_mismatch"
+        start, end = _observed_at(before), _observed_at(after)
+        # A reviewer may have declared an assignment session without starting a charged execution.
+        other = await self.db.scalar(select(AgentHarnessSession.id)
+            .join(AgentActor, AgentActor.id == AgentHarnessSession.actor_id)
+            .where(AgentActor.supplier_account_id == charge.account_id,
+                   AgentHarnessSession.created_at >= start, AgentHarnessSession.created_at < end,
+                   or_(AgentHarnessSession.run_id.is_(None), AgentHarnessSession.run_id != run.id)).limit(1))
+        if other is not None:
+            return "other_account_activity"
+        seconds = Decimal(str((end - start).total_seconds()))
+        overlap = min(end, as_utc(run.ended_at)) - max(start, as_utc(run.started_at))
+        if (abs(seconds - data.active_seconds - data.waiting_seconds) > 1
+                or data.active_seconds > Decimal(str(overlap.total_seconds())) + 1):
+            return "unaccounted_time"
+        if data.active_seconds < MIN_SAMPLE_HOURS * 3600:
+            return "insufficient_active_time"
+        return None
+
+    @atomic_command
+    async def record_attribution(self, account_id: int, run_id: int, data: SupplierRunAttribution):
+        """A trusted host reports the complete interval separately from the worker's own meter report."""
+        require_admin(self.quota._authority)
+        account = await lock_supplier_account(self.db, account_id)
+        with internal_authority(self.db):
+            charge = await self.db.scalar(select(SupplierRunCharge).where(
+                SupplierRunCharge.account_id == account.id, SupplierRunCharge.run_id == run_id))
+            if account.kind != "subscription" or not charge:
+                raise LookupError("Subscription run not found")
+            if (charge.state != "settled" or charge.basis != "measured" or charge.actor_id != data.actor_id
+                    or charge.measured_before_entry_id != data.before_entry_id
+                    or charge.measured_after_entry_id != data.after_entry_id):
+                raise SupplierQuotaError("supplier_interval_changed", "Check the settled run and its meter pair.", 409)
+            evidence = _json(data.model_dump())
+            previous = charge.details.get("session_evidence")
+            if previous is not None:
+                if previous == evidence:
+                    return charge.details["subscription_training"]
+                raise SupplierQuotaError("supplier_attribution_conflict", "This run already has an activity report.", 409)
+            run = await self.db.get(AgentRun, run_id)
+            before = await self.db.get(SupplierQuotaLedgerEntry, data.before_entry_id)
+            after = await self.db.get(SupplierQuotaLedgerEntry, data.after_entry_id)
+            if (not run or run.actor_id != charge.actor_id or not run.ended_at or not before or not after
+                    or before.used_after is None or after.used_after is None
+                    or any(row.account_id != account.id or row.kind != "observation" for row in (before, after))):
+                raise SupplierQuotaError("supplier_interval_changed", "Check the run and its observations.", 409)
+            reason = await self._measurement_exclusion(charge, before, after)
+            if not reason and account.harness and account.harness != run.harness_kind:
+                reason = "harness_unverified" if run.harness_kind else "missing_session_coverage"
+            if not reason:
+                reason = await self._session_exclusion(charge, run, before, after, data)
+            hours = _amount(data.active_seconds / 3600)
+            delta = _amount(after.used_after - before.used_after)
+            receipt = _json(dict(run_id=run_id, eligible=reason is None, reason=reason,
+                                 active_hours=hours, delta=delta, resolution_percent=data.resolution_percent))
+            details = {**charge.details, "session_evidence": evidence, "subscription_training": receipt,
+                       "weight_sample_skipped": reason}
+            if not reason:
+                # A flat display still contributes exposure and uncertainty, never an exact zero rate.
+                if delta > 0:
+                    sample = _amount(delta / hours)
+                    details["weight_sample"] = format(sample, "f")
+                    historical = await self.db.scalar(select(SupplierWeightSample.id).where(
+                        SupplierWeightSample.run_charge_id == charge.id))
+                    if historical is None:
+                        self.db.add(SupplierWeightSample(
+                            account_id=account.id, catalog_entry_id=charge.catalog_entry_id, run_charge_id=charge.id,
+                            run_id=run_id, window_key=SUBSCRIPTION_WINDOW, used_before=before.used_after,
+                            used_after=after.used_after, run_hours=hours, sample=sample))
+                        charge.booked_total, charge.estimate = delta, False
+                else:
+                    details["weight_sample_skipped"] = "below_resolution"
+            charge.details = details
+            charge.revision += 1
+            self.quota._entry(account, "configuration", run_id=run_id, reason="Review subscription run activity",
+                              details={"action": "run_attribution", "evidence": evidence, "training": receipt})
+            await self.db.flush()
+            if not reason:
+                from app.services.supplier_capacity_service import SupplierCapacityService
+                await SupplierCapacityService(self.db, self.quota).refresh_weight(account, charge.catalog_entry_id)
+            return receipt
 
     # ------------------------------------------------------------------ lazy sweep
     async def _sweep(self, account: SupplierAccount, now: datetime) -> int:
@@ -704,6 +795,9 @@ class SupplierRunService:
         items = []
         for charge, catalog_key in rows[:limit]:
             sample = samples.get(charge.id)
+            details = charge.details or {}
+            if sample and not details.get("subscription_training"):
+                details = {**details, "weight_sample_skipped": "historical_attribution_missing"}
             items.append({
                 "id": charge.id, "account_id": charge.account_id, "run_id": charge.run_id,
                 "run_identity": charge.run_identity, "actor_id": charge.actor_id, "catalog_key": catalog_key,
@@ -719,7 +813,7 @@ class SupplierRunService:
                 "weight_sample": None if sample is None else {
                     "window_key": sample.window_key, "used_before": sample.used_before,
                     "used_after": sample.used_after, "run_hours": sample.run_hours, "sample": sample.sample},
-                "details": charge.details or {}, "revision": charge.revision,
+                "details": details, "revision": charge.revision,
                 "created_at": charge.created_at, "updated_at": charge.updated_at,
             })
         has_more = len(rows) > limit

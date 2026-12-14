@@ -27,7 +27,9 @@ from app.schemas.supplier_quota import (
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
     SupplierResolution,
+    SupplierRunAttribution,
     SupplierRunPage,
+    SupplierTrainingReceipt,
     SupplierWindowUpdate,
 )
 from app.services.supplier_capacity_service import SupplierCapacityService
@@ -286,6 +288,16 @@ async def list_supplier_runs(
     try:
         return await SupplierRunService(db).list_runs(account_id, access=_access(request), before_id=before_id,
                                                       limit=limit, flag=flag)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.put("/supplier-accounts/{account_id}/runs/{run_id}/attribution",
+            response_model=SupplierTrainingReceipt, dependencies=[Admin])
+async def record_supplier_run_attribution(account_id: int, run_id: int, data: SupplierRunAttribution, db: Database):
+    """Attach a trusted supervisor's session totals to a settled subscription run, once."""
+    try:
+        return await SupplierRunService(db).record_attribution(account_id, run_id, data)
     except Exception as exc:
         _refuse(exc)
 

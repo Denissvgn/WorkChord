@@ -18,6 +18,8 @@ def routes():
 
 
 EVIDENCE = {
+    "reviewer-feasibility-v1": lambda: ("GET", "/api/agent/tasks/{task_id}/reviewer-feasibility") in routes()
+    and "agent_get_reviewer_feasibility" in {tool.name for tool in asyncio.run(mcp.list_tools())},
     "operating-teams-v1": lambda: {
         ("GET", "/api/actor-directory"), ("GET", "/api/operating-teams"),
         ("POST", "/api/operating-teams"), ("PATCH", "/api/operating-teams/{team_id}"),

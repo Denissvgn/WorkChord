@@ -199,6 +199,13 @@ A coordinator whose subagents hold no agent keys records, for every task, the im
 
 Never simulate a missing assignment, queue, fence, review, or atomic transaction in prose. Stop and request the missing server or human action.
 
+Before selecting a worker for a planned task or recovering retained work,
+check [reviewer feasibility](references/assignment-scheduling-and-delivery-control.md#check-reviewer-feasibility).
+Repeat it with the same inputs immediately before assignment or requeue.
+A missing check, a changed decision or an ineligible reviewer stops the handoff.
+Leave existing claims and submitted work intact. Formal verification still
+requires a new preview and assignment after submission.
+
 Model-aware routing is additive inside assigned-work v1. Read the explicit
 `model_aware_routing` capability status; feature presence alone does not select
 an operating mode. Effective `shadow` permits catalog, assessment, and preview

@@ -149,6 +149,13 @@ export interface SupplierCapacityWeight {
     suggested_weight_per_hour?: QuotaDecimal | null;
     sample_count: number;
     samples_required: number;
+    subscription_learning?: {
+        confidence: 'insufficient' | 'coarse' | 'variable' | 'sufficient';
+        active_hours: QuotaDecimal;
+        censored_count: number;
+        lower_per_hour?: QuotaDecimal | null;
+        upper_per_hour?: QuotaDecimal | null;
+    } | null;
     revision?: number | null;
 }
 
