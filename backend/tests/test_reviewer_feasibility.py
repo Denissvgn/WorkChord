@@ -351,6 +351,56 @@ async def test_project_visibility_weakness_binding_and_stale_assessment(
     assert stale["status"] == "insufficient" and stale["blocker_codes"] == ["assessment_stale"]
 
 
+@DATABASES
+async def test_bound_team_quota_revision_is_stable_and_tracks_coverage(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    from app.models.operating_teams import OperatingTeam, OperatingTeamMember
+    from tests.test_quota_planning import _account
+
+    db = db_session
+    team, base, worker, reviewer, fields = await setup(
+        db, team_member_factory, task_factory, monkeypatch, managed=True)
+    key = team.sink.keys[team.manifest.controller.actor_key]
+    account = await _account(db)
+    roster = OperatingTeam(name="Delivery")
+    db.add(roster)
+    await db.flush()
+    project = await db.get(Project, base.task.project_id)
+    project.team_override_id = roster.id
+    for actor in team.actors.values():
+        db.add(OperatingTeamMember(team_id=roster.id, agent_id=actor.id))
+        actor.supplier_account_id = account.id
+    for skill in REQUIRED:
+        db.add(TeamMemberProfileSkill(profile_id=reviewer.profile_id, skill_key=skill, skill_name=skill, level=3))
+    await db.commit()
+    await acknowledge_all(team.service, team.manifest, team.sink.keys)
+    fields["assessment_id"] = (await assess(db, base, REQUIRED)).id
+
+    async def parity():
+        with no_writes(db):
+            args = (db_session_factory, monkeypatch, base.task, key, fields)
+            answer = await read("rest", *args)
+            assert answer == await read("mcp", *args)
+        return answer
+
+    initial = await parity()
+    assert initial["status"] == "eligible", initial
+    assert len(initial["revisions"]["quota"]) == 64
+    for actor in (worker, reviewer):
+        actor.quota_revision += 1
+        await db.commit()
+        changed = await parity()
+        assert changed["status"] == "eligible", changed
+        assert changed["revisions"]["quota"] != initial["revisions"]["quota"]
+        initial = changed
+    reviewer.supplier_account_opt_out = True
+    reviewer.supplier_account_id = None
+    await db.commit()
+    blocked = await parity()
+    assert blocked["status"] == "blocked" and "quota_unavailable" in blocked["blocker_codes"]
+
+
 async def review_before_recovery(db, call, team, base, worker, pm_key, pending, *, qualify):
     """Use a real project PM read, including the runner's second-read fence."""
     from urllib.parse import urlencode
