@@ -157,7 +157,7 @@ async def check_reviewer(service: AgentRoutingService, task_id: int, actor: Agen
         capacity = await service._capacity_inputs(task=task, iteration=iteration, members=members)
         if team.required or team.team_id is not None:
             coverage = await coverage_by_actor(db, selected)
-            revisions["quota"] = digest(sorted((key, item.revision) for key, item in coverage.items()))
+            revisions["quota"] = digest([[key, item.revision] for key, item in sorted(coverage.items())])
             quota = await SupplierLimitService(db).binding_blockers(coverage)
             if reviewer_binding.id in quota or worker_binding.id in quota:
                 blockers.append("quota_unavailable")
