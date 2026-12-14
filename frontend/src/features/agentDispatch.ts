@@ -4,11 +4,12 @@ import type { Task, TaskStatus } from '../types/task';
  * Where an agent's work on a task stands, as one line under the agent's name. `unknown` is the
  * neutral line while the reads that say whether the agent is connected are loading or failed.
  */
-export type AgentDispatchState = 'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'retained' | 'unknown';
+export type AgentDispatchState = 'noAgentConnected' | 'notSentYet' | 'queued' | 'working' | 'waitingForReview' | 'retained' | 'estimateCurrent' | 'estimateStale' | 'estimateMissing' | 'unknown';
 
 export interface AgentDispatchFacts {
     status: TaskStatus;
     retained?: boolean;
+    estimateState?: NonNullable<Task['retained_work']>['estimate_state'];
     /** A live execution assignment, queued or begun, holds the task (`Task.agent_working`); null or undefined when not loaded. */
     liveAssignment?: boolean | null;
     /** An agent began a run and holds the task's claim (`Task.claimed_by`). */
@@ -24,12 +25,17 @@ export interface AgentDispatchFacts {
  * agent with nothing bound has no agent connected. When either fact is not known yet, the state
  * is `unknown`, so the line never claims what the data does not show. Null for a closed task.
  */
-export const agentDispatchState = ({ status, liveAssignment, runBegun, agentConnected, retained }: AgentDispatchFacts): AgentDispatchState | null => {
+export const agentDispatchState = ({ status, liveAssignment, runBegun, agentConnected, retained, estimateState }: AgentDispatchFacts): AgentDispatchState | null => {
     if (status === 'closed') return null;
     if (status === 'resolved') return 'waitingForReview';
     if (runBegun) return 'working';
     if (liveAssignment) return 'queued';
-    if (status === 'active' && retained) return 'retained';
+    if (status === 'active' && retained) {
+        if (estimateState === 'review_required') return 'estimateStale';
+        if (estimateState === 'current') return 'estimateCurrent';
+        if (estimateState === 'never_reviewed') return 'estimateMissing';
+        return 'retained';
+    }
     if (liveAssignment !== false || agentConnected === undefined) return 'unknown';
     return agentConnected ? 'notSentYet' : 'noAgentConnected';
 };
@@ -42,6 +48,7 @@ export const taskAgentDispatchState = (
     status: task.status,
     liveAssignment: task.agent_working,
     retained: Boolean(task.retained_work),
+    estimateState: task.retained_work?.estimate_state,
     runBegun: Boolean(task.claimed_by),
     agentConnected,
 });
@@ -55,4 +62,7 @@ export const AGENT_DISPATCH_LABEL_KEY: Record<AgentDispatchState, string> = {
     waitingForReview: 'agentDispatch.waitingForReview',
     unknown: 'agentDispatch.unknown',
     retained: 'agentDispatch.retained',
+    estimateCurrent: 'agentDispatch.estimateCurrent',
+    estimateStale: 'agentDispatch.estimateStale',
+    estimateMissing: 'agentDispatch.estimateMissing',
 };

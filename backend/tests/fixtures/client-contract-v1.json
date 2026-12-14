@@ -5288,6 +5288,16 @@
       "RetainedWork": {
         "description": "A released attempt with output awaiting a new, authorized delivery.",
         "properties": {
+          "estimate_state": {
+            "default": "never_reviewed",
+            "enum": [
+              "current",
+              "review_required",
+              "never_reviewed"
+            ],
+            "title": "Estimate State",
+            "type": "string"
+          },
           "evidence_revision": {
             "anyOf": [
               {
@@ -5309,6 +5319,17 @@
             "title": "Kind",
             "type": "string"
           },
+          "previous_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Hours"
+          },
           "remaining_hours": {
             "anyOf": [
               {
@@ -5319,6 +5340,44 @@
               }
             ],
             "title": "Remaining Hours"
+          },
+          "review_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "basis_changed",
+                  "missing_evidence"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Reason"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
           },
           "run_id": {
             "title": "Run Id",

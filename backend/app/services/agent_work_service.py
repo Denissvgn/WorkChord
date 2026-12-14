@@ -4870,7 +4870,8 @@ class AgentWorkService:
                 "actor_id": target.id,
                 "task_version": task.version,
                 "reason": data.reason,
-                "retained_work": retained.model_dump() if retained else None,
+                "retained_work": retained.model_dump(mode="json") if retained else None,
+                "retained_release_id": retained._release_id if retained else None,
                 "routing_selection_pending": not supervised,
                 "returned_for_evidence": data.return_for_evidence,
                 "routing_lineage_digest": hashlib.sha256(
@@ -4937,7 +4938,8 @@ class AgentWorkService:
             **data.model_dump(), task_id=task_id, task_version=task.version, reviewed_by=principal.id)
         response = receipt.model_dump(mode="json")
         await self.task_service.record_task_event(
-            task_id, retained_work.ESTIMATE, {**response, "rationale": command.rationale},
+            task_id, retained_work.ESTIMATE, {**response, "rationale": command.rationale,
+                **await retained_work.estimate_basis(self.db, task_id, retained, data)},
             actor_type="agent", actor_id=principal.id, correlation_id=command.correlation_id,
             idempotency_key=command.idempotency_key)
         await self._record_idempotency(principal, "recovery.estimate", "task", task_id,
@@ -5083,7 +5085,8 @@ class AgentWorkService:
                 "task_id": task.id,
                 "cancelled_assignment_ids": response.cancelled_assignment_ids,
                 "cancelled_run_ids": response.cancelled_run_ids,
-                "retained_work": carried.model_dump() if carried else None,
+                "retained_work": carried.model_dump(mode="json") if carried else None,
+                "retained_release_id": carried._release_id if carried else None,
                 "released_claim_actor_id": released_claim_actor_id,
                 "released_actor_ids": released_actor_ids,
                 "task_version": task.version,

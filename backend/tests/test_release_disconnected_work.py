@@ -720,6 +720,7 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert pending["task"]["retained_work"]["run_id"] == claim["run"]["id"]
         assert pending["task"]["retained_work"]["remaining_hours"] is None
         assert pending["task"]["retained_work"]["kind"] == "unclassified"
+        assert pending["task"]["retained_work"]["estimate_state"] == "never_reviewed"
         async with db_session_factory() as audit:
             from app.services.quota_planning import QuotaPlanner
 
@@ -734,7 +735,11 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         assert receipt == await call(*estimate, pm_key, task_id=base.task.id, payload=review, receipt="estimate")
         pending, = (await call(*recovery, pm_key))["items"]
         assert pending["task"]["version"] == receipt["task_version"] == review["expected_task_version"] + 1
-        assert pending["task"]["retained_work"]["remaining_hours"] == 1.25
+        output = pending["task"]["retained_work"]
+        assert output["estimate_state"] == "current" and output["remaining_hours"] == 1.25
+        assert output["reviewed_by"] == receipt["reviewed_by"] and output["reviewed_at"]
+        assert output.get("previous_hours") is None and output.get("review_reason") is None
+        assert "estimate_basis" not in output and "_context" not in output
         assert pending["task"]["effort_hours"] == released["task"]["effort_hours"]
         assert pending["task"]["start_date"] == released["task"]["start_date"]
         assert not pending["claim_present"] and not pending["live_assignments"]
@@ -768,6 +773,12 @@ async def test_retained_checkpoint_stops_work_before_lease_expiry(
         async with db_session_factory() as audit:
             from app.services.retained_work import recovery_hours
             assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], 1.25)
+            # A queued receipt cannot freeze a stale assessment of the brief.
+            changed = await audit.get(Task, base.task.id)
+            changed.brief_revision += 1
+            await audit.flush()
+            assert (await recovery_hours(audit, [base.task.id]))[base.task.id] == (recovered["assignment"]["id"], None)
+            await audit.rollback()
         decision = await call(*work, key)
         assert decision["state"] == "start_assigned"
         fresh = await call("agent_begin_my_work", "/api/agent/me/work/begin", key, payload={
