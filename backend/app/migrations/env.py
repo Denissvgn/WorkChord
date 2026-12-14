@@ -1,6 +1,6 @@
 """Alembic environment configuration."""
 import logging
-from logging.config import fileConfig
+from contextlib import contextmanager
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -17,10 +17,6 @@ config.set_main_option(
     "sqlalchemy.url",
     alembic_safe_url(database_configuration.sync_url),
 )
-
-# Preserve the caller's root handlers when Alembic runs in-process.
-if config.config_file_name is not None and not logging.getLogger().handlers:
-    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
@@ -87,7 +83,40 @@ def run_migrations_online() -> None:
         migrate_connection(connection)
 
 
-if context.is_offline_mode():
-    run_migrations_offline()
-else:
-    run_migrations_online()
+@contextmanager
+def migration_console():
+    """Provide console progress when the migration logger has no handler."""
+    logger = logging.getLogger("alembic.runtime.migration")
+    # Alembic installs a NullHandler even when the caller has no logging setup.
+    current = logger
+    while current is not None:
+        if not current.propagate or any(
+            not isinstance(handler, logging.NullHandler) for handler in current.handlers
+        ):
+            yield
+            return
+        current = current.parent
+
+    if config.config_file_name is None:
+        yield
+        return
+
+    handler = logging.StreamHandler()
+    handler.setLevel(logging.INFO)
+    handler.setFormatter(logging.Formatter("%(levelname)-5.5s [%(name)s] %(message)s"))
+    previous_level = logger.level
+    try:
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        yield
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(previous_level)
+        handler.close()
+
+
+with migration_console():
+    if context.is_offline_mode():
+        run_migrations_offline()
+    else:
+        run_migrations_online()
