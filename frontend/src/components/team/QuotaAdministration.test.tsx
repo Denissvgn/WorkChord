@@ -359,6 +359,25 @@ describe('QuotaAdministration', () => {
         await waitFor(() => expect(service.list.mock.calls.length).toBeGreaterThan(calls));
     });
 
+    it.each([
+        ['en', 'The meter is too coarse', 'Unchanged readings 3'],
+        ['ru', 'Точности счётчика недостаточно', 'Замеров без изменения показаний 3'],
+    ])('explains an uncertain rate without hiding a manual weight in %s', async (language, message, flat) => {
+        await changeAppLanguage(language);
+        const data = capacity();
+        data.models[0].weight = {
+            weight_per_hour: '4.5', source: 'person', person_weight: '4.5', sample_count: 7, samples_required: 3,
+            subscription_learning: { confidence: 'coarse', active_hours: '4', censored_count: 3, lower_per_hour: '0', upper_per_hour: '2.75' },
+        };
+        service.capacity.mockResolvedValue(data);
+        renderQuotas();
+        const row = await within(await screen.findByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        expect(row).toHaveTextContent(message);
+        expect(row).toHaveTextContent(flat);
+        expect(row).toHaveTextContent(/2[.,]75/);
+        expect(row).toHaveTextContent(/4[.,]5/);
+    });
+
     it('sets and clears a person weight', async () => {
         service.setModelWeight.mockResolvedValue(capacity().models[0]);
         const { user } = renderQuotas();

@@ -30,8 +30,16 @@ from app.schemas.supplier_quota import (
     SupplierAllocationSet,
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
+    SupplierRunAttribution,
 )
-from app.services import agent_service, execution_usage_service, supplier_quota_service, supplier_run_service
+from app.services import (
+    agent_service,
+    execution_usage_service,
+    supplier_capacity_service,
+    supplier_limit_service,
+    supplier_quota_service,
+    supplier_run_service,
+)
 from app.services.agent_service import AgentService
 from app.services.execution_usage_service import ExecutionUsageService
 from app.services.supplier_quota_service import SupplierQuotaService
@@ -40,7 +48,7 @@ from app.services.supplier_run_service import SupplierRunService, card_estimate,
 from app.services.upgrade_service import alembic_config
 from app.utils.time import as_utc
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_supplier_quota import PM, _measurement, _store, _subscription_account
+from tests.test_supplier_quota import OPERATOR, PM, _client, _measurement, _store, _subscription_account, operator_key  # noqa: F401
 
 NOW = datetime.fromisoformat("2026-12-07T09:00:00+00:00")
 SCOPES = '["runs:write","tasks:read","tasks:write"]'
@@ -49,7 +57,8 @@ SCOPES = '["runs:write","tasks:read","tasks:write"]'
 @pytest.fixture
 def clock(monkeypatch, frozen_clock):
     frozen_clock.current = NOW
-    for module in (agent_service, supplier_quota_service, supplier_run_service, execution_usage_service):
+    for module in (agent_service, supplier_quota_service, supplier_run_service, execution_usage_service,
+                   supplier_capacity_service, supplier_limit_service):
         monkeypatch.setattr(module, "utc_now", frozen_clock.now)
 
     def move(**delta):
@@ -91,6 +100,35 @@ async def _measure(factory, actor_id, used, observed):
         actor = await db.get(AgentActor, actor_id)
         return await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(
             **_measurement(used, observed=observed)))
+
+
+async def _matched_session(factory, run_id):
+    """Supply the identity and primary worker session normally captured by a model-bound begin."""
+    async with factory() as db:
+        run = await db.get(AgentRun, run_id)
+        run.model_trust_state = "matched"
+        run.model_match_basis = "configured_alias"
+        run.configured_model_alias = "claude-opus-5-5"
+        run.harness_kind = "claude-code"
+        run.harness_session_id = f"session-{run_id}"
+        await db.commit()
+
+
+async def _activity(factory, run_id, **changes):
+    charge = await _charge(factory, run_id)
+    values = dict(before_entry_id=charge.measured_before_entry_id, after_entry_id=charge.measured_after_entry_id,
+                  actor_id=charge.actor_id, observed_model="claude-opus-5-5", coverage="complete",
+                  worker_sessions=1, planner_sessions=0, reviewer_sessions=0, other_sessions=0,
+                  active_seconds=int((as_utc(charge.run_ended_at) - as_utc(charge.run_started_at)).total_seconds()),
+                  waiting_seconds=0)
+    return SupplierRunAttribution(**{**values, **changes})
+
+
+async def _attribute(factory, run_id, **changes):
+    charge = await _charge(factory, run_id)
+    activity = await _activity(factory, run_id, **changes)
+    async with factory() as db:
+        return await SupplierRunService(db).record_attribution(charge.account_id, run_id, activity)
 
 
 async def _weekly(factory, account_id):
@@ -148,6 +186,198 @@ async def _month(factory, account_id):
             supplier_quota_service.SupplierQuotaWindow.account_id == account_id))
 
 
+async def _observed_attempt(factory, scenario, clock, *, status="succeeded", matched=True, after=23):
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    account = await _subscription_account(factory, [worker])
+    await _measure(factory, worker, 22, NOW)
+    run_id = await _start(factory, worker, scenario.tasks["planned"], NOW)
+    if matched:
+        await _matched_session(factory, run_id)
+    clock(hours=1)
+    await _end(factory, run_id, clock.now(), status)
+    await _measure(factory, worker, after, clock.now())
+    return account, run_id
+
+
+@pytest.mark.parametrize(("status", "matched", "evidence", "reason"), [
+    ("succeeded", True, {"worker_sessions": 6, "planner_sessions": 3, "reviewer_sessions": 4}, "mixed_sessions"),
+    ("succeeded", True, {"reviewer_sessions": 1}, "mixed_sessions"),
+    ("succeeded", True, {"other_sessions": 1}, "mixed_sessions"),
+    ("canceled", True, {"active_seconds": 900, "waiting_seconds": 2700}, "incomplete_run"),
+    ("succeeded", False, {}, "missing_session_coverage"),
+    ("succeeded", True, {"coverage": "partial"}, "missing_session_coverage"),
+    ("succeeded", True, {"worker_sessions": 2}, "session_count_mismatch"),
+    ("succeeded", True, {"observed_model": "different"}, "model_unverified"),
+    ("succeeded", True, {"active_seconds": 600}, "unaccounted_time"),
+    ("succeeded", True, {"active_seconds": 180, "waiting_seconds": 3420}, "insufficient_active_time"),
+])
+async def test_an_unattributable_reading_still_settles_the_account(delivery_store, clock, status, matched,
+                                                                   evidence, reason):
+    factory, scenario, _ = delivery_store
+    account, run_id = await _observed_attempt(factory, scenario, clock, status=status, matched=matched)
+    report = await _attribute(factory, run_id, **evidence)
+    assert not report["eligible"] and report["reason"] == reason
+    assert await _attribute(factory, run_id, **evidence) == report
+    charge = await _charge(factory, run_id)
+    assert charge.estimate and not charge.estimate_open and charge.state == "settled"
+    assert charge.details["session_evidence"]["worker_sessions"] == evidence.get("worker_sessions", 1)
+    assert charge.details["weight_sample_skipped"] == reason
+    async with factory() as db:
+        assert not await db.scalar(select(SupplierWeightSample.id))
+    assert sum(entry.amount for entry in await _entries(factory, account)) == 23
+    state = await _weekly(factory, account)
+    assert Decimal(state["used"]) == 23 and Decimal(state["estimated"]) == 0
+
+
+async def test_attribution_requires_admin_and_a_matching_pair_and_is_idempotent(delivery_store, clock, operator_key):
+    factory, scenario, _ = delivery_store
+    account, run_id = await _observed_attempt(factory, scenario, clock, after=26)
+    activity = await _activity(factory, run_id, active_seconds=1800, waiting_seconds=1800)
+    body = activity.model_dump(mode="json")
+    endpoint = f"/api/supplier-accounts/{account}/runs/{run_id}/attribution"
+    async with _client() as client:
+        for headers in [PM, {"X-Agent-API-Key": scenario.actor_keys[0]}]:
+            assert (await client.put(endpoint, json=body, headers=headers)).status_code == 403
+        assert (await client.put(endpoint, json={**body, "resolution_percent": 0}, headers=OPERATOR)).status_code == 422
+        wrong = {**body, "before_entry_id": body["after_entry_id"]}
+        assert (await client.put(endpoint, json=wrong, headers=OPERATOR)).status_code == 409
+        first = await client.put(endpoint, json=body, headers=OPERATOR)
+        assert first.status_code == 200, first.text
+        assert first.json()["eligible"] and Decimal(first.json()["active_hours"]) == Decimal("0.5")
+        assert (await client.put(endpoint, json=body, headers=OPERATOR)).json() == first.json()
+        changed = {**body, "reviewer_sessions": 1}
+        assert (await client.put(endpoint, json=changed, headers=OPERATOR)).status_code == 409
+    assert len([e for e in await _entries(factory, account) if e.details.get("action") == "run_attribution"]) == 1
+    async with factory() as db:
+        sample, = (await db.scalars(select(SupplierWeightSample))).all()
+        assert sample.run_hours == Decimal("0.5") and sample.sample == 8
+    assert sum(entry.amount for entry in await _entries(factory, account)) == 26
+
+
+async def test_a_review_session_without_a_run_conflicts_with_an_isolated_claim(delivery_store, clock):
+    from app.models.agent import AgentHarnessSession, AgentTaskAssignment
+
+    factory, scenario, _ = delivery_store
+    account, run_id = await _observed_attempt(factory, scenario, clock)
+    async with factory() as db:
+        reviewer = scenario.actors[1]
+        (await db.get(AgentActor, reviewer)).supplier_account_id = account
+        review = AgentTaskAssignment(task_id=scenario.tasks["planned"], actor_id=reviewer, task_version=1,
+                                     purpose="verification", state="fulfilled")
+        db.add(review)
+        await db.flush()
+        db.add(AgentHarnessSession(task_id=review.task_id, assignment_id=review.id, actor_id=reviewer, position=1,
+                                   harness_kind="claude-code", harness_session_id="other-review",
+                                   created_at=NOW + timedelta(minutes=10)))
+        await db.commit()
+    assert (await _attribute(factory, run_id))["reason"] == "other_account_activity"
+    assert Decimal((await _weekly(factory, account))["used"]) == 23
+
+
+async def test_flat_display_gives_an_interval_and_no_zero_weight_sample(delivery_store, clock):
+    from app.services.supplier_capacity_service import SupplierCapacityService
+
+    factory, scenario, _ = delivery_store
+    account, run_id = await _observed_attempt(factory, scenario, clock, after=22)
+    assert (await _attribute(factory, run_id))["eligible"]
+    async with factory() as db:
+        assert not await db.scalar(select(SupplierWeightSample.id))
+        model = (await SupplierCapacityService(db).read(account_id=account))["models"][0]
+    assert model["status"] == "learning" and model["available_hours"] is None
+    learning = model["weight"]["subscription_learning"]
+    assert learning["censored_count"] == 1 and learning["lower_per_hour"] == 0 < learning["upper_per_hour"]
+
+
+async def test_whole_percentage_history_does_not_determine_a_rate_or_waive_exhaustion(delivery_store, clock):
+    from app.services.supplier_capacity_service import SupplierCapacityService
+
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    account = await _subscription_account(factory, [worker])
+    # Recorded durations in hours and the display immediately before and after each run.
+    spans = [("0.108199", 15, 15), ("0.173143", 16, 16), ("0.884806", 16, 18),
+             ("0.345469", 19, 19), ("0.477639", 19, 20), ("2.037421", 20, 22), ("0.888968", 22, 23)]
+    for count, (duration, before, after) in enumerate(spans, 1):
+        clock(minutes=1)
+        await _measure(factory, worker, before, clock.now())
+        run = await _start(factory, worker, scenario.tasks["planned"], clock.now())
+        await _matched_session(factory, run)
+        clock(hours=float(duration))
+        await _end(factory, run, clock.now())
+        await _measure(factory, worker, after, clock.now())
+        assert (await _attribute(factory, run))["eligible"]
+        if count >= 6:
+            async with factory() as db:
+                model, = (await SupplierCapacityService(db).read(account_id=account))["models"]
+                assert model["status"] == "learning" and model["available_hours"] is None
+                assert model["available_units"] == 100 - after
+                assert model["weight"]["sample_count"] == count
+                assert model["weight"]["suggested_weight_per_hour"] is None
+                evidence = model["weight"]["subscription_learning"]
+                assert evidence["confidence"] == "coarse" and evidence["censored_count"] == 3
+                assert evidence["lower_per_hour"] == 0 < evidence["upper_per_hour"]
+    clock(minutes=1)
+    await _measure(factory, worker, 100, clock.now())
+    async with factory() as db:
+        model, = (await SupplierCapacityService(db).read(account_id=account))["models"]
+        assert model["available_units"] == 0
+        assert (await SupplierQuotaService(db).get_account(account))["dispatch_holds"]
+
+
+async def test_legacy_sample_and_cached_median_are_audit_only_without_a_review(delivery_store, clock):
+    from app.models.supplier_quota import SupplierModelSetting
+    from app.services.supplier_capacity_service import SupplierCapacityService
+
+    factory, scenario, _ = delivery_store
+    account, run_id = await _observed_attempt(factory, scenario, clock)
+    charge = await _charge(factory, run_id)
+    entry = charge.catalog_entry_id
+    async with factory() as db:
+        db.add(SupplierWeightSample(account_id=account, catalog_entry_id=entry, run_charge_id=charge.id,
+                                    run_id=run_id, window_key="weekly", used_before=22, used_after=23,
+                                    run_hours=1, sample=1))
+        db.add(SupplierModelSetting(account_id=account, catalog_entry_id=entry, revision=1, sample_count=7,
+                                    measured_weight=Decimal("0.981633"), weight_per_hour=Decimal("0.981633"),
+                                    weight_source="measured"))
+        await db.commit()
+    async with factory() as db:
+        service = SupplierCapacityService(db)
+        model, = (await service.read(account_id=account))["models"]
+        assert model["status"] == "learning"
+        assert model["weight"]["sample_count"] == 0 and model["weight"]["weight_per_hour"] is None
+        assert await service.weight(account, entry) is None
+        row, = (await SupplierRunService(db).list_runs(account))["items"]
+        assert row["weight_sample"]["sample"] == 1
+        assert row["details"]["weight_sample_skipped"] == "historical_attribution_missing"
+    assert Decimal((await _weekly(factory, account))["used"]) == 23
+    clock(minutes=1)
+    current = await _start(factory, scenario.actors[0], scenario.tasks["planned"], clock.now())
+    assert (await _charge(factory, current)).details["expected_reason"] == "weight_learning"
+
+
+async def test_reset_between_observations_cannot_yield_a_rate(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    actor = scenario.actors[0]
+    account = await _subscription_account(factory, [actor])
+    await _measure(factory, actor, 22, NOW)
+    run_id = await _start(factory, actor, scenario.tasks["planned"], NOW)
+    await _matched_session(factory, run_id)
+    clock(hours=1)
+    await _end(factory, run_id, clock.now())
+    async with factory() as db:
+        reading = _measurement(3, observed=clock.now(), resets=NOW + timedelta(days=12))
+        await SupplierQuotaService(db).record_measurement(
+            await db.get(AgentActor, actor), SupplierQuotaMeasurement(**reading))
+    assert (await _attribute(factory, run_id))["reason"] == "window_reset_between"
+    assert Decimal((await _weekly(factory, account))["used"]) == 3
+
+
 async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight_sample(delivery_store, clock):
     factory, scenario, _ = delivery_store
     await _store(factory, scenario)
@@ -180,7 +410,8 @@ async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight
     before_id = charge.measured_before_entry_id
     assert before_id is not None
 
-    # The agent measures after the run: the measurement replaces the estimate and is the source.
+    await _matched_session(factory, run_id)
+    # The account settles before the independently checked session receives credit.
     ended_at = started_at + timedelta(hours=3)
     await _end(factory, run_id, ended_at)
     clock.set(ended_at)
@@ -190,6 +421,9 @@ async def test_a_subscription_run_is_estimated_then_measured_and_writes_a_weight
     charge = await _charge(factory, run_id)
     assert (charge.state, charge.basis, charge.flag, charge.estimate_open) == ("settled", "measured", "none", False)
     assert charge.measured_before_entry_id == before_id and charge.measured_after_entry_id is not None
+    assert charge.estimate and charge.details["weight_sample_skipped"] == "attribution_required"
+    assert (await _attribute(factory, run_id, waiting_seconds=60))["eligible"]
+    charge = await _charge(factory, run_id)
     assert charge.booked_total == Decimal("6.000000") and charge.estimate is False
     async with factory() as db:
         sample = await db.scalar(select(SupplierWeightSample))
@@ -278,13 +512,15 @@ async def test_a_measurement_during_a_run_keeps_the_run_estimated(delivery_store
         total = await db.scalar(select(func.sum(SupplierQuotaLedgerEntry.amount)).where(
             SupplierQuotaLedgerEntry.account_id == account_id))
     assert Decimal(str(total)) == Decimal("35")
-    # The measurements around the run give its weight sample: (38 - 30) over its 2 h 02 min.
+    # The account reading is real, but another actor measured during this worker's run.
     clock(hours=1)
     await _end(factory, run_id, NOW + timedelta(hours=2))
     await _measure(factory, worker, "38", NOW + timedelta(hours=2))
     charge = await _charge(factory, run_id)
-    assert (charge.basis, charge.booked_total, charge.details["weight_sample"]) == (
-        "measured", Decimal("8.000000"), "3.934426")
+    assert (charge.basis, charge.estimate, charge.details["weight_sample"]) == ("measured", True, None)
+    assert charge.details["weight_sample_skipped"] == "other_account_activity"
+    assert (await _attribute(factory, run_id))["reason"] == "other_account_activity"
+    assert Decimal((await _weekly(factory, account_id))["used"]) == 38
 
 
 async def test_an_api_usage_report_changes_the_quota_exactly_once(delivery_store, clock):

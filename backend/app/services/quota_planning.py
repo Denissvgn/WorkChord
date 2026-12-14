@@ -63,7 +63,6 @@ from app.models.supplier_quota import (
     IterationModelTarget,
     SupplierAccount,
     SupplierCostAllocation,
-    SupplierModelSetting,
     SupplierQuotaWindow,
 )
 from app.models.task import Task
@@ -75,6 +74,7 @@ from app.services.language_service import (
     supplier_quota_issue_params,
     supplier_quota_issue_text,
 )
+from app.services.supplier_capacity_service import planning_weights
 from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
@@ -181,9 +181,7 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
             .order_by(AgentModelBinding.actor_id, AgentModelBinding.is_default.desc(), AgentModelBinding.id))).all()
         for actor_id, entry in rows:
             defaults.setdefault(actor_id, entry)
-        weights = {(setting.account_id, setting.catalog_entry_id): setting.weight_per_hour
-                   for setting in (await db.scalars(select(SupplierModelSetting).where(
-                       SupplierModelSetting.account_id.in_(active)))).all()} if active else {}
+        weights = await planning_weights(db, active)
     bases = {}
     for profile_id in agents:
         if len(judged[profile_id].actor_ids) != 1:
@@ -194,9 +192,10 @@ async def resolve_quota_profiles(db, profile_ids: Iterable[int], *, team=None) -
                 continue
             if not entry.enabled or entry.local_first or actor.supplier_account_opt_out:
                 continue
-            weight = weights.get((actor.supplier_account_id, entry.id))
-            if weight is None or weight <= 0:
+            key = actor.supplier_account_id, entry.id
+            if key not in weights:
                 continue
+            weight = weights[key]
             bases[profile_id] = QuotaBasis(profile_id, actor.id, actor.supplier_account_id, entry.id, entry.key,
                                            weight, entry.configured_model_alias, entry.effort)
             break
@@ -346,9 +345,7 @@ class QuotaPlanner:
         actors = await coverage_by_actor(self.db, {row.planned_actor_id for row in selected})
         accounts = {item.account.id for item in actors.values() if item.account}
         with internal_authority(self.db):
-            weights = {(setting.account_id, setting.catalog_entry_id): setting.weight_per_hour
-                       for setting in await self.db.scalars(select(SupplierModelSetting).where(
-                           SupplierModelSetting.account_id.in_(accounts)))}
+            weights = await planning_weights(self.db, accounts)
             teams = {key: await resolve_project_team(self.db, key)
                      for key in {row.project_id for row in selected if row.project_id}}
         for row in selected:

@@ -62,6 +62,7 @@ ADMIN_PATHS = (
     "/api/supplier-accounts/{account_id}/actors/{actor_id}", "/api/supplier-accounts/{account_id}/allocations",
     "/api/supplier-accounts/{account_id}/allocations/{actor_id}", "/api/supplier-accounts/{account_id}/merge",
     "/api/supplier-accounts/{account_id}/ledger", "/api/supplier-accounts/{account_id}/runs",
+    "/api/supplier-accounts/{account_id}/runs/{run_id}/attribution",
     "/api/supplier-accounts/{account_id}/models/{catalog_key}", "/api/supplier-capacity",
     "/api/agent/supplier-quota/measurements",
     # Iteration targets per supplier model.
