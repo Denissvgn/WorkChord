@@ -53,6 +53,8 @@ import {
 import { useToast } from '../feedback/toast';
 import { AssignedAgentsSummary } from './AssignedAgentsSummary';
 import { RoutingCandidateComparison } from './RoutingCandidateComparison';
+import { ReviewerFeasibilityPanel } from './ReviewerFeasibilityPanel';
+import { useReviewerFeasibility } from './useReviewerFeasibility';
 import { REASONING_TIERS, reasoningTierLabel } from '../team/directoryModel';
 
 import { Select } from '../../components/common/Select';
@@ -283,7 +285,7 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
         refetchInterval: 30_000,
     });
 
-    const clearPreview = () => {
+    const clearPreview = (): void => {
         previewMutation.reset();
         setSelectedCandidate(null);
         setSelectionConfirmed(false);
@@ -328,23 +330,38 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
         onError: error => handleConflict(error, t('taskRouting.assessmentSaveFailed')),
     });
 
+    const roster = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const reviewerCheck = useReviewerFeasibility({
+        task,
+        execution: hasAgentKey && previewAllowed && purpose === 'execution',
+        capabilities: capabilitiesQuery.data,
+        roster,
+        assessment: assessmentQuery.data?.state === 'current' ? assessmentQuery.data.assessment : null,
+        onChange: clearPreview,
+    });
+
     // feedback-policy: mutation pending,toast
     const previewMutation = useMutation({
-        mutationFn: () => {
+        mutationFn: async () => {
             const assessmentState = assessmentQuery.data;
             const assessment = assessmentState?.assessment;
             if (!assessmentState || !assessment) {
                 throw new Error(t('taskRouting.staleAssessmentEvidence'));
             }
             const parsedReviewerId = Number(reviewerProfileId);
+            const { request, ready, proof } = reviewerCheck;
+            if (!ready || !await reviewerCheck.revalidate(proof)) {
+                invalidateRoutingEvidence();
+                throw new Error(t('teamwork.reviewerCheck.changed'));
+            }
             return agentService.previewTaskRouting(task.id, {
                 purpose,
                 assessment_id: assessment.id,
                 expected_task_version: assessmentState.current_task_version,
-                reviewer_profile_id: purpose === 'verification' && parsedReviewerId > 0
-                    ? parsedReviewerId
-                    : null,
-            });
+                reviewer_profile_id: request?.reviewer_profile_id ?? (purpose === 'verification' && parsedReviewerId > 0
+                    ? parsedReviewerId : null),
+                ...(request && { focus_actor_id: request.executor_actor_id, focus_model_binding_id: request.executor_binding_id }),
+            }).then(preview => ({ ...preview, checkedRevisions: proof }));
         },
         onSuccess: () => {
             setSelectedCandidate(null);
@@ -358,10 +375,23 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
 
     // feedback-policy: mutation pending,toast
     const assignmentMutation = useMutation({
-        mutationFn: (candidate: AgentRoutingCandidate) => {
+        mutationFn: async (candidate: AgentRoutingCandidate) => {
             const preview = previewMutation.data;
             const assessment = assessmentQuery.data?.assessment;
             if (!preview || !assessment) throw new Error(t('taskRouting.previewStale'));
+            if (reviewerCheck.required || preview.checkedRevisions) {
+                try {
+                    const verified = await reviewerCheck.revalidate(preview.checkedRevisions, candidate);
+                    if (!verified || !reviewerCheck.request || preview.reviewer_profile_id !== reviewerCheck.request.reviewer_profile_id
+                        || Date.parse(preview.expires_at) <= Date.now()) {
+                        throw new Error(t('teamwork.reviewerCheck.changed'));
+                    }
+                } catch (error) {
+                    clearPreview();
+                    invalidateRoutingEvidence();
+                    throw error;
+                }
+            }
             const metadata = createAgentCommandMetadata(dispatchReason);
             if (task.status === 'active' && preview.purpose === 'execution') {
                 const pendingSelections = (pendingAssignmentsQuery.data ?? [])
@@ -466,7 +496,6 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
         && assessment?.task_version === assessmentState.current_task_version;
     const preview = previewMutation.data;
     const previewExpired = Boolean(preview && Date.parse(preview.expires_at) <= clock);
-    const roster = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
     const pendingSelectionAssignments = useMemo(
         () => (pendingAssignmentsQuery.data ?? []).filter(isPendingExecutionSelection),
         [pendingAssignmentsQuery.data],
@@ -514,6 +543,8 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
         || !assessmentCurrent
         || preview.assessment_id !== assessment?.id
         || preview.current_task_version !== assessmentState?.current_task_version
+        || preview.checkedRevisions !== reviewerCheck.proof
+        || !reviewerCheck.ready
         || rosterOrBindingStale
     ));
 
@@ -706,10 +737,11 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
         && reviewValid
         && recoveryAssignmentReady
         && reviewerIdValid
+        && reviewerCheck.ready
         && !previewMutation.isPending;
     const canSubmitAssignment = enforcedDispatchAllowed
         && canDispatch
-        && Boolean(selectedCandidate)
+        && Boolean(selectedCandidate && reviewerCheck.matches(selectedCandidate))
         && Boolean(preview)
         && !previewEvidenceStale
         && reviewValid
@@ -1034,12 +1066,14 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
                         </div>
                     )}
                 </div>
+                <ReviewerFeasibilityPanel check={reviewerCheck} skills={skillCatalog} busy={previewMutation.isPending || assignmentMutation.isPending} />
                 {needsPendingAssignmentEvidence && !canReadTeamAssignments && (
                     <div className="rounded-md border border-feedback-danger-border bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">
                         {t('taskRouting.recoveryAssignmentReadRequired')}
                     </div>
                 )}
                 {activeExecutionRecovery
+                    && !reviewerCheck.released
                     && canReadTeamAssignments
                     && pendingSelectionAssignments.length !== 1 && (
                     <div className="rounded-md border border-feedback-danger-border bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">
@@ -1144,6 +1178,9 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
                 <section className="space-y-3 border-t border-border pt-4" aria-labelledby={`routing-dispatch-${task.id}`}>
                     <h4 id={`routing-dispatch-${task.id}`} className="text-sm font-semibold text-content-primary">{t('taskRouting.selectionHeading')}</h4>
                     {!selectedCandidate && <p className="text-sm text-content-secondary">{t('taskRouting.noDefaultSelection')}</p>}
+                    {selectedCandidate && !previewEvidenceStale && !reviewerCheck.matches(selectedCandidate) && (
+                        <p role="alert" className="text-sm text-feedback-warning-foreground">{t('teamwork.reviewerCheck.different')}</p>
+                    )}
                     <label className="field">
                         <span className="field-lbl">
                             {t('taskRouting.dispatchReason')}

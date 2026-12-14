@@ -60,6 +60,13 @@ your scopes would allow it.
 
 ## Hand Over One Candidate
 
+- **PM to worker.** For planned or released retained work read
+  `reviewer-feasibility` at selection and immediately before the assignment
+  or requeue. Hold if the reviewer is blocked, the result is incomplete,
+  or the task, assessment, policy, bindings or revisions have changed.
+  Keep all quota and execution guards. Check the actual contributors and
+  submitted revision with a new verification preview after submission.
+
 - **Worker to reviewer.** `submit` records the evidence, the delivery trace
   (`pr_url`, `branch_url`, `commit_urls`, plus a `delivery_trace` object inside
   `evidence`) and the observed model. With `work-delivery-links-v1` advertised,

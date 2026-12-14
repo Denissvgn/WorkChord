@@ -1014,6 +1014,39 @@ class TaskRoutingAssessmentMutationReceipt(RoutingContractModel):
         return self
 
 
+class ReviewerFeasibilityRequest(RoutingContractModel):
+    """Proposed delivery identities, never a dispatch request."""
+
+    expected_task_version: int = Field(ge=1)
+    executor_actor_id: int = Field(ge=1)
+    executor_binding_id: int = Field(ge=1)
+    reviewer_profile_id: int = Field(ge=1)
+    reviewer_binding_id: int = Field(ge=1)
+    assessment_id: int | None = Field(default=None, ge=1)
+
+
+class ReviewerFeasibility(RoutingContractModel):
+    """Visible facts for the requested reviewer. No preview token or candidate approval."""
+
+    status: Literal["eligible", "blocked", "insufficient"]
+    task_id: int
+    task_version: int
+    assessment_id: int | None
+    executor_actor_id: int
+    executor_binding_id: int
+    reviewer_profile_id: int
+    reviewer_actor_id: int | None
+    reviewer_binding_id: int
+    required_skill_levels: dict[str, int]
+    observed_skill_levels: dict[str, int]
+    blocker_codes: list[str]
+    responsible_role: Literal["pm", "operator", "reviewer"]
+    next_step_code: Literal["verify", "assessment", "skills", "independence", "runtime", "refresh"]
+    next_step: str
+    revisions: dict[str, str]
+    different_publisher_required: bool
+
+
 class AgentRoutingPreviewCreate(RoutingContractModel):
     """Non-dispatching exact-actor preview bound to current task state."""
 

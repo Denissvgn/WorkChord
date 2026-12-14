@@ -69,6 +69,7 @@ from app.schemas.agent_routing import (
     AgentModelCatalogDisable,
     AgentModelCatalogUpdate,
     AgentRoutingPreviewCreate,
+    ReviewerFeasibilityRequest,
     TaskRoutingAssessmentCommand,
 )
 from app.schemas.agent_skill_bundle import (
@@ -2013,6 +2014,13 @@ async def create_task_routing_assessment(
         ),
     )
     return receipt.model_dump(mode="json")
+
+
+async def get_reviewer_feasibility(db: AsyncSession, actor: AgentActor, task_id: int, **fields) -> dict[str, Any]:
+    """Read the same scoped, non-authorizing reviewer check as REST."""
+    result = await AgentRoutingService(db).reviewer_feasibility(
+        task_id, actor, ReviewerFeasibilityRequest.model_validate(fields))
+    return result.model_dump(mode="json")
 
 
 async def preview_task_routing(

@@ -34,6 +34,39 @@ The top team-member/capacity recommendation is never an exact actor or model
 selection. It may inform `Task.assignee_id`, but exact dispatch requires the
 separate roster, assessment, routing-preview, and assignment contracts below.
 
+## Check Reviewer Feasibility
+
+For planned work and released recovery, check independent review before
+selecting a delivery candidate. Check again immediately before the execution
+assignment or recovery requeue. Require `reviewer-feasibility-v1` from
+`GET /api/agent/capabilities` and PM `planning:read` on the bound project. Without the
+feature or a permitted read, hold new starts and tell the operator.
+
+1. Read the current task, project-visible roster and current routing assessment.
+   If no current assessment exists, return to planning. Author an assessment
+   separately under the applicable write policy. Never lower its requirements
+   to fit the roster.
+2. Use `GET /api/agent/tasks/{task_id}/reviewer-feasibility` or MCP
+   `agent_get_reviewer_feasibility` with `expected_task_version`,
+   `executor_actor_id`, `executor_binding_id`, `reviewer_profile_id`,
+   `reviewer_binding_id` and the current `assessment_id`. When the ID is
+   omitted the server looks for the current assessment. The read creates
+   no assessment, preview token, assignment, reservation or claim.
+3. Accept only `eligible` with the exact identities and no blockers. Keep
+   the task version, assessment, policy and returned `revisions`. Report
+   `blocked` or `insufficient` with the required and observed levels,
+   `blocker_codes`, `responsible_role` and `next_step`. A stale acknowledgement
+   needs the runtime owner. A missing skill needs the operator to verify the
+   qualification or the PM to select another qualified candidate. Never grant
+   skills, roles or project access from this flow.
+4. Re-read the same proposal after checking the plan, quotas and assignment
+   context. Any change to the identities, assessment, policy or revisions
+   requires fresh selection. Keep the existing execution routing preview,
+   approval and claim checks. The feasibility result grants no dispatch right.
+5. On submission re-read the exact delivery, contributors and publisher policy.
+   Require a fresh formal verification preview and an independent assignment.
+   A later contributor or changed publisher can disqualify an earlier candidate.
+
 ## Route Exact Actor and Model Bindings
 
 Use this loop only when the live capability response advertises

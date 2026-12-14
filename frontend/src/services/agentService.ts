@@ -47,6 +47,8 @@ import type {
     RoutingQualificationKeyDetail,
     RoutingQualificationKeyRegistry,
     RoutingQualificationKeyRevise,
+    ReviewerFeasibility,
+    ReviewerFeasibilityRequest,
     TaskRoutingAssessmentCommand,
     TaskRoutingAssessmentHistory,
     TaskRoutingAssessmentMutationReceipt,
@@ -488,6 +490,14 @@ export const agentService = {
             `/agent/model-bindings/${bindingId}/disable`,
             data,
             { headers: commandHeaders(metadata) },
+        );
+        return response.data;
+    },
+
+    async getReviewerFeasibility(taskId: number, params: ReviewerFeasibilityRequest, signal?: AbortSignal): Promise<ReviewerFeasibility> {
+        const response = await api.get<ReviewerFeasibility>(
+            `/agent/tasks/${taskId}/reviewer-feasibility`,
+            { params, signal, ...keyGatedRead },
         );
         return response.data;
     },

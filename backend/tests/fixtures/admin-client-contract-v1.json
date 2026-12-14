@@ -8399,6 +8399,145 @@
         "title": "RetainedWork",
         "type": "object"
       },
+      "ReviewerFeasibility": {
+        "additionalProperties": false,
+        "description": "Visible facts for the requested reviewer. No preview token or candidate approval.",
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "blocker_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocker Codes",
+            "type": "array"
+          },
+          "different_publisher_required": {
+            "title": "Different Publisher Required",
+            "type": "boolean"
+          },
+          "executor_actor_id": {
+            "title": "Executor Actor Id",
+            "type": "integer"
+          },
+          "executor_binding_id": {
+            "title": "Executor Binding Id",
+            "type": "integer"
+          },
+          "next_step": {
+            "title": "Next Step",
+            "type": "string"
+          },
+          "next_step_code": {
+            "enum": [
+              "verify",
+              "assessment",
+              "skills",
+              "independence",
+              "runtime",
+              "refresh"
+            ],
+            "title": "Next Step Code",
+            "type": "string"
+          },
+          "observed_skill_levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Observed Skill Levels",
+            "type": "object"
+          },
+          "required_skill_levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Required Skill Levels",
+            "type": "object"
+          },
+          "responsible_role": {
+            "enum": [
+              "pm",
+              "operator",
+              "reviewer"
+            ],
+            "title": "Responsible Role",
+            "type": "string"
+          },
+          "reviewer_actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Actor Id"
+          },
+          "reviewer_binding_id": {
+            "title": "Reviewer Binding Id",
+            "type": "integer"
+          },
+          "reviewer_profile_id": {
+            "title": "Reviewer Profile Id",
+            "type": "integer"
+          },
+          "revisions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Revisions",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "eligible",
+              "blocked",
+              "insufficient"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_version": {
+            "title": "Task Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "task_id",
+          "task_version",
+          "assessment_id",
+          "executor_actor_id",
+          "executor_binding_id",
+          "reviewer_profile_id",
+          "reviewer_actor_id",
+          "reviewer_binding_id",
+          "required_skill_levels",
+          "observed_skill_levels",
+          "blocker_codes",
+          "responsible_role",
+          "next_step_code",
+          "next_step",
+          "revisions",
+          "different_publisher_required"
+        ],
+        "title": "ReviewerFeasibility",
+        "type": "object"
+      },
       "RoutingCheck": {
         "description": "Routing consistency of one task for one assignee, with a consistent replacement.",
         "properties": {
@@ -16360,6 +16499,116 @@
         "summary": "Record Supplier Quota Measurement",
         "tags": [
           "Supplier Accounts"
+        ]
+      }
+    },
+    "/api/agent/tasks/{task_id}/reviewer-feasibility": {
+      "get": {
+        "description": "Check a proposed reviewer before execution or recovery. Never authorizes dispatch or review.",
+        "operationId": "get_reviewer_feasibility_api_agent_tasks__task_id__reviewer_feasibility_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "title": "Task Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_task_version",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Expected Task Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "executor_actor_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Executor Actor Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "executor_binding_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Executor Binding Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewer_profile_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Reviewer Profile Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewer_binding_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Reviewer Binding Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "assessment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewerFeasibility"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reviewer Feasibility",
+        "tags": [
+          "Agent"
         ]
       }
     },

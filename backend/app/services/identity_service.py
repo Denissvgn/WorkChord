@@ -217,9 +217,14 @@ class IdentityService:
             scopes=frozenset(json.loads(actor.scopes)) if actor else frozenset(),
             elevated_until=session.elevated_until if session else None)
 
-    async def actor_context(self, actor, *, source="rest"):
+    async def actor_context(self, actor, *, source="rest", provision=True):
         with internal_authority(self.db):
             principal = await self.db.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
+            if principal is None and not provision:
+                # The same empty grants as a newly provisioned actor, without creating a principal.
+                return Authority(None, "agent", actor_id=actor.id, actor_role=actor.role, source=source,
+                                 profile_id=actor.profile_id, scopes=frozenset(json.loads(actor.scopes)),
+                                 local=get_settings().workchord_auth_mode == "trusted_local")
             if principal is None:
                 require_identity_writes()
                 principal = Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id)

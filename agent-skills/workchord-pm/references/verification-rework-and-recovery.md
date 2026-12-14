@@ -27,6 +27,16 @@ Use this reference to route resolved work to an independent reviewer, follow its
 
 ## Route Work to Review
 
+A preliminary `reviewer-feasibility` read cannot approve a submitted revision.
+Always verify the current candidate and its actual contributors. Before
+requeueing a released attempt, repeat the [reviewer check](assignment-scheduling-and-delivery-control.md#check-reviewer-feasibility)
+with the exact executor and verifier bindings. Use only a `current` retained
+estimate. For `review_required`, inspect `review_reason`, the prior hours,
+reviewer and timestamp. For `never_reviewed`, gather evidence first. Refresh
+the exact retained revision and current task version, then use
+`agent_estimate_retained_work` with an audited PM decision. Historical hours
+cannot authorize a retry or override a planning warning.
+
 When the server advertises `scoped-review-evidence-v1`, a workspace operator can attest a source packet for the exact submitted commit, reviewer and model binding. For checked Git and test evidence, the operator also records each named offline test and its result digest. Keep `host-shell` in the worker requirements. For a source-only review, explicitly set `required_model.allow_source_only_review=true` in the immutable assessment. Give its ID to the independent operator as `expected_assessment_id`. Obtain the current routing assessment and the operator's receipt, then pass its `event_id` as `review_evidence_id` on the verification preview and assignment. Use the same explicit `review_binding_id` in supervised mode or the same preview-selected binding in enforced mode. A positive preview is required. Follow the ordinary capacity, model and publisher checks. If the packet expires or ownership changes, request a fresh receipt.
 
 For an existing review, include `review_assignment_id` with `review_evidence_id` on the preview immediately before a SHA-pinned merge. Match the returned `review_evidence.assignment_id`, `assignment_state`, candidate and packet digests against the held review. This readback validates the existing owner before ranking capacity for new dispatches.

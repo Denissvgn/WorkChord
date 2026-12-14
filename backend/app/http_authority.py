@@ -304,7 +304,7 @@ def local_request_integrity(request, session):
     return request_integrity_reason(request, session, own_origin=True)
 
 
-async def resolve_http_identity(request, db):
+async def resolve_http_identity(request, db, *, observe=True):
     settings = get_settings()
     contexts = []
     identity = IdentityService(db)
@@ -334,7 +334,7 @@ async def resolve_http_identity(request, db):
                     raise AuthorityError("identity_migration_required", "Apply the identity migration before bootstrap provisioning.", 503)
                 contexts.append(Authority(principal.id, "system", workspace_role="operator", source="agent_bootstrap"))
             else:
-                contexts.append(await identity.actor_context(actor))
+                contexts.append(await identity.actor_context(actor, provision=observe))
                 db.info["agent_request_key"] = agent_key
         if admin_key:
             if not admin_api_key_is_valid(admin_key):
@@ -446,7 +446,11 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         return
     if relative in AUTH_PUBLIC_PATHS or public_capability(relative, request.method):
         return
-    authority = await resolve_http_identity(request, db)
+    # A feasibility read must not provision an identity or make an idle PM appear ready.
+    preflight = request.method == "GET" and relative.startswith("/agent/tasks/") and relative.endswith("/reviewer-feasibility")
+    if preflight and request.headers.get("X-Admin-API-Key"):
+        raise AuthorityError("authentication_required", "Use a PM agent credential for this read.", 401)
+    authority = await resolve_http_identity(request, db, observe=not preflight)
     if authority is None:
         raise AuthorityError("authentication_required", "Sign in to continue.", 401)
     if is_agent_admin_session(authority) and not agent_session_may_send(request.method, relative):
@@ -489,7 +493,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     if (authority.actor_role == "pm" and not authority.read_only and request.method not in {"GET", "HEAD"}
             and not (harness_exchange or team_setup) and (mode is None or mode.mode == "apply")):
         authority = await begin_pm_command(db, authority, db.info.get("agent_request_key"))
-    if not (harness_exchange or onboarding):
+    if not (harness_exchange or onboarding or preflight):
         await observe_pm_harness(db)
     request.state.authority = authority
     db.info["authority"] = authority

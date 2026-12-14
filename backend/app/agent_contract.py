@@ -25,6 +25,7 @@ MERGE_APPROVAL_RECEIPT_FEATURE = "merge-approval-receipt-v1"
 AGENT_CONTRACT_FEATURES: tuple[str, ...] = (
     "agent-capabilities-v1",
     "actor-roster-v1",
+    "reviewer-feasibility-v1",
     AGENT_TEAM_MASTER_FEATURE,
     AGENT_TEAM_MULTI_PM_FEATURE,
     PM_HARNESS_FEATURE,

@@ -28,6 +28,14 @@ AGENT_HEADER, ADMIN_HEADER = "X-Agent-API-Key", "X-Admin-API-Key"
 
 
 def add_arguments(commands) -> None:
+    from app.cli.reviewer_preflight import IDENTITIES
+    reviewer = commands.add_parser("reviewer-check", help="Check review feasibility before selection and handoff")
+    reviewer.add_argument("--instance-profile", type=Path, required=True)
+    for name in ("task_id", *IDENTITIES):
+        reviewer.add_argument("--" + name.replace("_", "-"), type=int, required=True)
+    reviewer.add_argument("--assessment-id", type=int)
+    reviewer.add_argument("--confirm", help="Require the same fingerprint as at selection")
+
     api = commands.add_parser("api", help="Read one WorkChord resource and print a compact selection")
     _add_reader_arguments(api, required=True)
     api.add_argument("path", help="Resource path below /api, for example /iterations/2/tasks")
@@ -88,6 +96,35 @@ def _text(value: Any) -> str:
 
 def _emit(value: Any) -> None:
     print(json.dumps(value, separators=(",", ":"), ensure_ascii=False, sort_keys=True))
+
+
+def reviewer_check(args, *, http_get=_get_json):
+    """Use only the configured project PM reader, never the dispatch administrator."""
+    from app.cli.reviewer_preflight import FEATURE, IDENTITIES, check_reviewer
+
+    instance = _read(args.instance_profile.resolve())
+    pm = instance.get("routing_reader") or {}
+    origin = instance.get("base_url")
+    ref = pm.get("secret_ref")
+    if not ref or not origin or pm.get("base_url", origin) != origin:
+        raise Hold("pm_reader_unavailable")
+    name = instance.get("secret_refs", {}).get(ref)
+    key = os.environ.get(name or "")
+    if not key or ref == (instance.get("dispatch") or {}).get("reader_secret_ref"):
+        raise Hold("pm_reader_unavailable")
+    try:
+        capabilities = http_get(origin, "/agent/capabilities", key, header=AGENT_HEADER)
+        if (not isinstance(capabilities, dict) or FEATURE not in (capabilities.get("features") or [])
+                or not isinstance(capabilities.get("actor"), dict) or capabilities["actor"].get("role") != "pm"
+                or "planning:read" not in (capabilities.get("scopes") or []) or capabilities.get("access_notice")):
+            raise Hold("reviewer_feasibility_unavailable")
+        result = check_reviewer(lambda path: http_get(origin, path, key, header=AGENT_HEADER),
+                                args.task_id, **{k: getattr(args, k) for k in IDENTITIES},
+                                assessment_id=args.assessment_id, confirm=args.confirm)
+    except ProfileError as exc:
+        raise Hold("reviewer_feasibility_unavailable") from exc
+    _emit(result)
+    return 0 if result["status"] == "eligible" else 2
 
 
 def api(args, *, http_get=_get_json) -> int:
