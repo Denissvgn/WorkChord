@@ -978,7 +978,7 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch
+    from app.cli import iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch, subscription_sources
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -987,6 +987,7 @@ def build_parser() -> argparse.ArgumentParser:
     iteration_supervisor.add_arguments(commands)
     iteration_watch.add_arguments(commands)
     iteration_limits.add_arguments(commands)
+    subscription_sources.add_arguments(commands)
     for name in ("publish", "resume"):
         command = commands.add_parser(name, help="Prepare or reconcile one exact candidate")
         _add_publication_arguments(command, required=name == "publish")
@@ -1047,6 +1048,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
 
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "quota-capture":
+            from app.cli.subscription_sources import capture
+            return capture(args)
         if args.command == "quota-check":
             from app.cli.iteration_limits import quota_check
             return quota_check(args)

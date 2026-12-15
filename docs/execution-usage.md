@@ -58,6 +58,59 @@ to assign an account. Take a new reading after assignment. A reading whose
 `observed_at` predates the assignment gets
 `supplier_measurement_before_assignment`.
 
+### Read subscription limits from the connected runtime
+
+WorkChord observes quota. Only the provider, the user or a separate authorized
+user workflow controls resets. The recorded time is a prompt to read again.
+A projected balance after that time does not establish available capacity.
+
+Use one private capture file per instance, actor, subscription login and
+model scope. An event must come from the runtime signed into that login.
+Stop the feed and check the assignment before changing logins. Keep credentials
+and full status events out of files and command arguments.
+
+- **Codex** can read the [local app server](https://learn.chatgpt.com/docs/app-server)
+  through `account/rateLimits/read`. Run the check in the linked login's
+  environment. A profile with extra limits can supply a portable event instead.
+- **Claude Code** can send its existing [status line input](https://code.claude.com/docs/en/statusline)
+  to `quota-capture` with `--harness claude-code`. Only the seven-day meter and
+  an exhausted five-hour window are used. Missing subscription data stops the check.
+- **Antigravity** can supply a structured [usage report](https://antigravity.google/docs/cli/commands/usage/)
+  from its own flow. Use `--harness antigravity` and map the applicable group
+  with `--window gemini-weekly=weekly`, for example. Use a separate binding for
+  a group with an independent allocation. Never combine unrelated percentages
+  or infer the reset of one group from another.
+- **Other subscriptions** can pipe the existing WorkChord measurement format
+  with `--portable` and the registered harness name. Include the original
+  `observed_at`, real weekly windows with `key`, `used_percent` and `resets_at`,
+  and `session_limited_until` only for an actual session stop. Map each
+  additional source key to an existing applicable window with `--window`.
+
+For example, the following commands consume a live Claude Code status event on
+standard input and compare the latest reading with WorkChord. For native
+events the trusted runtime supplies the original timestamp, including the
+time zone, as `EVENT_TIME`. Keep that timestamp on redelivery. Never use the
+time of a retry. The reference
+names resolve to agent credentials in the instance profile.
+
+```sh
+workchord-iteration quota-capture --instance-profile "$INSTANCE" --actor-id "$ACTOR" --account-id "$ACCOUNT" \
+  --harness claude-code --observed-at "$EVENT_TIME" --readings "$PRIVATE/claude-status.json"
+workchord-iteration quota-check --instance-profile "$INSTANCE" \
+  --actor-id "$ACTOR" --account-id "$ACCOUNT" --secret-ref worker --reader-ref pm \
+  --readings "$PRIVATE/claude-status.json" --state "$PRIVATE/claude-journal.json"
+```
+
+The check makes no remote writes by default. Add `--report` to record a
+verified observation in WorkChord. Use `--boundary --report` for fresh
+start and end readings. The capture keeps two normalized observations.
+A changed reset needs two distinct, agreeing readings no more than ten minutes old.
+Repeated display events without fresh meter evidence do not confirm a reset.
+Wait for the next genuine event if data is missing or stale. After a
+change, check the plan, assignment and reviewer again before dispatch.
+
+### API billing accounts
+
 Each accepted usage report for an API run updates the month window of the
 account that reserved the run. Moving an agent changes which account covers
 new runs. Earlier charges and their corrections stay on the original account.

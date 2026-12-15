@@ -1,4 +1,4 @@
-"""Reconcile Codex subscription measurements before a new decision or after an attempt.
+"""Reconcile subscription measurements before a new decision or after an attempt.
 
 The host binds a single actor to its own harness and serializes by supplier account.
 These checks never authorize a dispatch, a paid API allocation or a claim renewal.
@@ -69,11 +69,12 @@ def read_codex() -> dict:
 @dataclass(frozen=True)
 class Sample:
     observed: datetime
-    windows: dict[str, tuple[int, datetime]]
+    windows: dict[str, tuple[int | str, datetime]]
     short_stop: datetime | None
+    harness: str = "codex"
 
     def payload(self) -> dict:
-        data = {"harness": "codex", "observed_at": self.observed.isoformat(), "windows": [
+        data = {"harness": self.harness, "observed_at": self.observed.isoformat(), "windows": [
             {"key": key, "used_percent": used, "resets_at": end.isoformat()}
             for key, (used, end) in sorted(self.windows.items())
         ]}
@@ -127,6 +128,8 @@ def _account(view: dict, actor: int, account: int) -> dict:
             or view.get("account_kind") != "subscription" or view.get("quota_unit") != "percent"):
         raise Hold("Supplier or actor changed")
     result = {w["key"]: w for w in view["windows"]}
+    if not result and view.get("reason") == "window_not_applicable":
+        raise Hold("Check window applicability for the chosen model")
     if not result or len(result) != len(view["windows"]) or any(Decimal(w["limit"]) != 100 for w in result.values()):
         raise Hold("Check supplier window definitions")
     return result
@@ -141,7 +144,7 @@ def _check_order(rows: dict, reading: Sample) -> bool:
         previous = instant(row["resets_at"]) if row.get("resets_at") else None
         if row.get("reset_pending") or previous != end:
             boundary = True
-        if row.get("used") is not None and used < Decimal(row["used"]) and not row.get("reset_pending"):
+        if row.get("used") is not None and Decimal(used) < Decimal(row["used"]) and not row.get("reset_pending"):
             if not previous or (reading.observed < previous and end < previous + timedelta(days=1)):
                 raise Hold("Usage decreased without a verified rollover")
     return boundary
@@ -151,7 +154,7 @@ def _matches(rows: dict, reading: Sample) -> bool:
     return all(
         rows[k].get("source") == "measured" and not rows[k]["stale"] and not rows[k]["reset_pending"]
         and rows[k].get("observed_at") and rows[k].get("used") is not None
-        and Decimal(rows[k]["used"]) == used and instant(rows[k]["resets_at"]) == end
+        and Decimal(rows[k]["used"]) == Decimal(used) and instant(rows[k]["resets_at"]) == end
         for k, (used, end) in reading.windows.items()
     )
 
@@ -168,22 +171,31 @@ class SubscriptionGate:
     read: Callable[[], dict] = read_codex
     clock: Callable[[], datetime] = now_utc
     ledger: Callable[[], list[dict]] | None = None
+    harness: str = "codex"
+    readings: Path | None = None
+    instance: str = ""
 
     def check(self, *, report: bool, boundary: bool = False, buckets: dict[str, str] | None = None) -> dict:
         """A changed input invalidates prior decisions even after successful reconciliation."""
         from app.cli.iteration_publish import _journal_lock
 
         with _journal_lock(self.state.parent / f"supplier-{self.account}"):
-            return self._check(report, boundary, buckets or {"codex": "weekly"})
+            return self._check(report, boundary, buckets)
 
     def _check(self, report, boundary, buckets):
-        binding = {"actor": self.actor, "account": self.account}
+        binding = {"actor": self.actor, "account": self.account, "harness": self.harness, "instance": self.instance}
+        if self.readings is None and self.harness != "codex":
+            raise Hold("Waiting for a fresh subscription status event")
+        if self.readings is not None and self.state.resolve() == self.readings.resolve():
+            raise Hold("Use separate observation and recovery journals")
         saved = load_json(self.state) if self.state.exists() else {}
         if saved and saved.get("binding") != binding:
             raise Hold("Different quota journal owner")
         if saved.get("wake_at") and not boundary and instant(saved["wake_at"]) > self.clock():
             raise Hold(f"Supplier paused until {saved['wake_at']}")
         info = self.resolve()
+        if info.get("harness", self.harness) != self.harness:
+            raise Hold("Subscription harness changed")
         if info.get("actor_id") != self.actor or info.get("account_id") != self.account or info.get("status") != "set":
             raise Hold("Supplier binding unavailable")
         until = info.get("session_limited_until")
@@ -192,10 +204,14 @@ class SubscriptionGate:
             raise Hold(f"Session paused until {instant(until).isoformat()}")
         current = self.capacity()
         rows = _account(current, self.actor, self.account)
-        if set(rows) != set(buckets.values()) or len(rows) != len(buckets):
+        if self.readings is None:
+            buckets = buckets or {"codex": "weekly"}
+        if buckets is not None and (set(rows) != set(buckets.values()) or len(rows) != len(buckets)):
             raise Hold("Check coverage of supplier limits")
         pending = saved.get("pending")
         if pending:
+            if pending.get("harness") != self.harness or {w["key"] for w in pending["windows"]} != set(rows):
+                raise Hold("Pending subscription profile changed")
             if any(k not in {"windows", "observed_at", "session_limited_until", "harness"} for k in pending):
                 raise Hold("Invalid pending quota report")
             # The last POST may have landed. Never invent a replacement time for a retry.
@@ -222,15 +238,30 @@ class SubscriptionGate:
             write_json_atomic(self.state, {"binding": binding})
             raise Hold("Measurement reconciled. Refresh the work decision")
 
-        reading = sample(self.read(), self.clock(), buckets)
+        if self.readings is not None:
+            from app.cli.subscription_sources import captured_reader
+            reading, confirmed = captured_reader(self.readings, self.actor, self.account, self.harness, instance=self.instance, clock=self.clock)
+            if set(rows) != set(reading.windows):
+                raise Hold("Check model-specific subscription coverage")
+        else:
+            reading = sample(self.read(), self.clock(), buckets)
+            confirmed = False
+        if saved.get("wake_at") and reading.observed < instant(saved["wake_at"]) <= self.clock():
+            raise Hold("Waiting for a reading after the session limit")
         rollover = _check_order(rows, reading)
-        if rollover:
+        if rollover and self.readings is not None and not confirmed:
+            raise Hold("Confirm the new window with a second fresh status event")
+        if rollover and self.readings is None:
             again = sample(self.read(), self.clock(), buckets)
             if (reading.short_stop != again.short_stop or any(
                     end != again.windows[k][1] or used > again.windows[k][0]
                     for k, (used, end) in reading.windows.items())):
                 raise Hold("Inconsistent reset evidence")
             reading = again
+        if self.readings and boundary and any(row.get("observed_at") and
+                                              instant(row["observed_at"]) >= reading.observed
+                                              for row in rows.values()):
+            raise Hold("Waiting for a new attempt boundary measurement")
         changed = boundary or rollover or bool(reading.short_stop) or not _matches(rows, reading)
         if changed:
             if not report:
@@ -248,7 +279,7 @@ class SubscriptionGate:
             if not _matches(rows, reading) or not all(
                     instant(row["observed_at"]) == reading.observed for row in rows.values()):
                 raise Hold("Measurement changed before readback")
-        deadlines = [end for used, end in reading.windows.values() if used == 100]
+        deadlines = [end for used, end in reading.windows.values() if Decimal(used) == 100]
         if reading.short_stop:
             deadlines.append(reading.short_stop)
         if active_stop:
@@ -272,7 +303,7 @@ class SubscriptionGate:
                 and entry.get("window_key") == window["key"] and entry.get("kind") == "observation"
                 and not details.get("superseded") and details.get("observed_at")
                 and instant(details["observed_at"]) == observed
-                and Decimal(details["used_percent"]) == window["used_percent"]
+                and Decimal(details["used_percent"]) == Decimal(window["used_percent"])
                 and instant(details["resets_at"]) == instant(window["resets_at"]))
 
     def _send(self, payload):
@@ -332,13 +363,14 @@ class RunCheckpoint:
 
 
 def add_arguments(commands) -> None:
-    command = commands.add_parser("quota-check", help="Compare the bound Codex account with WorkChord")
+    command = commands.add_parser("quota-check", help="Check the linked subscription from read-only observations")
     command.add_argument("--instance-profile", required=True, type=Path)
     command.add_argument("--actor-id", required=True, type=int)
     command.add_argument("--account-id", required=True, type=int)
     command.add_argument("--secret-ref", required=True, help="Reporting agent credential reference")
     command.add_argument("--reader-ref", required=True, help="PM credential reference for the capacity read")
     command.add_argument("--state", required=True, type=Path, help="Private observation journal for this actor")
+    command.add_argument("--readings", type=Path, help="Local quota-capture file for this profile")
     command.add_argument("--report", action="store_true", help="Reconcile a verified change through the agent API")
     command.add_argument("--boundary", action="store_true", help="Send a start or end measurement even if unchanged")
 
@@ -369,6 +401,12 @@ def quota_check(args) -> int:
                 or pm.get("/agent/capabilities")["actor"]["role"] != "pm"):
             raise Hold("Check actor identity and planning reader")
 
+        account = pm.get(f"/supplier-accounts/{args.account_id}")
+        if (account.get("id") != args.account_id or account.get("kind") != "subscription"
+                or account.get("state") != "active" or not account.get("harness")):
+            raise Hold("A linked subscription with a known harness is required")
+        harness = account["harness"]
+
         def measure(payload):
             response = agent_client.post(agent.origin + "/agent/supplier-quota/measurements", json=payload)
             response.raise_for_status()
@@ -378,9 +416,16 @@ def quota_check(args) -> int:
             row, = pm.get(f"/supplier-capacity?actor_id={args.actor_id}")["agents"]
             return row
 
-        gate = SubscriptionGate(args.actor_id, args.account_id, args.state, capacity,
-                                lambda: pm.get(f"/supplier-accounts/resolve?actor_id={args.actor_id}"), measure,
-                                ledger=lambda: pm.get(f"/supplier-accounts/{args.account_id}/ledger?limit=100")["items"])
+        def resolve():
+            current = pm.get(f"/supplier-accounts/{args.account_id}")
+            if current.get("state") != "active" or current.get("kind") != "subscription":
+                raise Hold("Inactive subscription")
+            return {**pm.get(f"/supplier-accounts/resolve?actor_id={args.actor_id}"),
+                    "harness": current["harness"]}
+
+        gate = SubscriptionGate(args.actor_id, args.account_id, args.state, capacity, resolve, measure,
+                                ledger=lambda: pm.get(f"/supplier-accounts/{args.account_id}/ledger?limit=100")["items"],
+                                harness=harness, readings=args.readings, instance=origin.rstrip("/"))
         result = gate.check(report=args.report, boundary=args.boundary)
         print(json.dumps(result, sort_keys=True))
     return 0
