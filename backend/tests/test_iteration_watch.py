@@ -255,3 +255,52 @@ def test_wait_refuses_an_incomplete_request(tmp_path, argv):
     args = cli.build_parser().parse_args(["wait", "--state", str(tmp_path / "wait.json"), *argv])
     with pytest.raises(Hold):
         iteration_watch.wait(args, run=subprocess.run)
+
+
+def test_throttle_persists_only_for_the_affected_service(profile, tmp_path, capsys):
+    from app.cli.iteration_throttle import ReadThrottle
+
+    path = tmp_path / "watch.json"
+    args = ["--state", str(path), "--instance-profile", str(profile), "--task", "1",
+            "--pr", "7", "--repository", "example/project", "--interval", "1", "--timeout", "2"]
+    get = _serve(ReadThrottle(120))
+    provider = _pull_requests([_check("IN_PROGRESS")], [_check("COMPLETED", "SUCCESS")])
+    result, _ = _wait(args, capsys, http_get=get, run=provider, wall=lambda: 100)
+    assert result["changed"] and result["paused"]["workchord"]["recheck_at"] == 120
+    assert len(get.calls) == 1
+    _wait(args, capsys, http_get=get, run=provider, wall=lambda: 119)
+    assert len(get.calls) == 1 and KEY not in path.read_text()
+    result, _ = _wait(args, capsys, http_get=_serve(_task(1)), run=provider, wall=lambda: 120)
+    assert "paused" not in result and "pauses" not in json.loads(path.read_text())
+
+
+def test_github_rate_limit_survives_restart_and_caps_failed_probes(tmp_path, capsys):
+    calls = []
+
+    def refused(argv, **kwargs):
+        calls.append(True)
+        raise subprocess.CalledProcessError(1, argv, stderr="HTTP 403 secondary rate limit")
+
+    argv = ["--state", str(tmp_path / "github.json"), "--pr", "7", "--repository", "example/project"]
+    for i, t in enumerate([20, 80, 200, 440]):
+        result, _ = _wait(argv, capsys, run=refused, wall=lambda: t)
+        assert result["paused"]["github"]["needs_review"] == (i == 3)
+    _wait(argv, capsys, run=refused, wall=lambda: 2000)
+    assert len(calls) == 4
+
+
+def test_healthy_sibling_does_not_reset_retry_budget(profile, tmp_path, capsys):
+    from app.cli.iteration_throttle import ReadThrottle
+    attempts = []
+
+    def request(origin, path, key, *, header):
+        if path == "/tasks/2":
+            attempts.append(True)
+            raise ReadThrottle()
+        return _task(1)
+
+    argv = ["--state", str(tmp_path / "pair.json"), "--instance-profile", str(profile),
+            "--task", "1", "--task", "2", "--timeout", "1"]
+    for t in (10, 70, 190, 430, 2000):
+        result, _ = _wait(argv, capsys, http_get=request, wall=lambda: t)
+    assert result["paused"]["workchord"]["needs_review"] and len(attempts) == 4

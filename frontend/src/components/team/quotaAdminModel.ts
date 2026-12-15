@@ -47,7 +47,7 @@ export const formatQuotaAmount = (
             return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)} ${currency}`;
         }
     }
-    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)}%`;
+    return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)}%`;
 };
 
 const CENT = 1e-6;

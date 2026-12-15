@@ -109,6 +109,7 @@ class AgentActor(Base):
     supplier_account_assigned_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     # Informational: the harness reported a session limit until this time. Nothing schedules from it.
     session_limited_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+    session_limit_observed_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 
     @hybrid_property
     def directory_archived(self) -> bool:

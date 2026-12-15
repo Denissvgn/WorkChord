@@ -978,7 +978,7 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_dispatch, iteration_release, iteration_supervisor, iteration_watch
+    from app.cli import iteration_dispatch, iteration_limits, iteration_release, iteration_supervisor, iteration_watch
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -986,6 +986,7 @@ def build_parser() -> argparse.ArgumentParser:
     iteration_release.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
     iteration_watch.add_arguments(commands)
+    iteration_limits.add_arguments(commands)
     for name in ("publish", "resume"):
         command = commands.add_parser(name, help="Prepare or reconcile one exact candidate")
         _add_publication_arguments(command, required=name == "publish")
@@ -1042,9 +1043,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
     from app.cli import iteration_supervisor
+    from app.cli.iteration_throttle import ReadThrottle
 
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "quota-check":
+            from app.cli.iteration_limits import quota_check
+            return quota_check(args)
         if args.command == "dispatch":
             from app.cli.iteration_dispatch import dispatch
             return dispatch(args)
@@ -1120,6 +1125,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
                     or args.authorize_merge or args.merge_authorization):
                 raise Hold("Supply all original publication inputs for a legacy journal, or only the supervisor journal")
         return publish(args)
+    except ReadThrottle:
+        print("HOLD: Rate limited. Wait for the service before retrying.", file=sys.stderr)
+        return 2
     except (httpx.HTTPError, OSError, sqlite3.Error, subprocess.SubprocessError):
         print("HOLD: I/O failed; check access and resume the same journal to reconcile", file=sys.stderr)
         return 2

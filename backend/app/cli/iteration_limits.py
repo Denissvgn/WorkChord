@@ -1,0 +1,384 @@
+"""Reconcile Codex subscription measurements before a new decision or after an attempt.
+
+The host binds a single actor to its own harness and serializes by supplier account.
+These checks never authorize a dispatch, a paid API allocation or a claim renewal.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+import json
+import os
+from pathlib import Path
+import subprocess
+from threading import Timer
+from typing import Callable
+
+from app.cli.iteration_ci import Hold, load_json, write_json_atomic
+
+
+def now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def instant(value: str) -> datetime:
+    stamp = datetime.fromisoformat(value)
+    if stamp.tzinfo is None:
+        raise Hold("Quota time zone missing")
+    return stamp.astimezone(timezone.utc)
+
+
+def read_codex() -> dict:
+    """One bounded, read-only exchange. Do not pass WorkChord secrets to the harness."""
+    messages = [
+        {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "workchord", "version": "1"}}},
+        {"method": "initialized"},
+        {"id": 2, "method": "account/rateLimits/read", "params": None},
+    ]
+    allowed = {"PATH", "HOME", "USER", "TMPDIR", "LANG", "CODEX_HOME", "XDG_CONFIG_HOME"}
+    with subprocess.Popen(
+        ["codex", "app-server", "--listen", "stdio://"],
+        env={k: v for k, v in os.environ.items() if k in allowed},
+        text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    ) as process:
+        timeout = Timer(30, process.kill)
+        timeout.start()
+        try:
+            for message in messages:
+                print(json.dumps(message), file=process.stdin, flush=True)
+                if "id" not in message:
+                    continue
+                for line in process.stdout:
+                    packet = json.loads(line)
+                    if packet.get("id") != message["id"]:
+                        continue
+                    if not isinstance(packet.get("result"), dict):
+                        raise Hold("Codex refused the rate-limit read")
+                    if message["id"] == 2:
+                        return packet["result"]
+                    break
+                else:
+                    raise Hold("No Codex rate-limit observation")
+        finally:
+            timeout.cancel()
+            process.kill()
+    raise Hold("No Codex rate-limit observation")
+
+
+@dataclass(frozen=True)
+class Sample:
+    observed: datetime
+    windows: dict[str, tuple[int, datetime]]
+    short_stop: datetime | None
+
+    def payload(self) -> dict:
+        data = {"harness": "codex", "observed_at": self.observed.isoformat(), "windows": [
+            {"key": key, "used_percent": used, "resets_at": end.isoformat()}
+            for key, (used, end) in sorted(self.windows.items())
+        ]}
+        if self.short_stop:
+            data["session_limited_until"] = self.short_stop.isoformat()
+        return data
+
+
+def sample(snapshot: dict, observed: datetime, buckets: dict[str, str]) -> Sample:
+    """Match provider identifiers to explicit window keys, never by list position."""
+    default = snapshot["rateLimits"]
+    indexed = dict(snapshot.get("rateLimitsByLimitId") or {})
+    key = default.get("limitId") or "codex"
+    if key in indexed and any(indexed[key].get(k) != default.get(k) for k in ("primary", "secondary")):
+        raise Hold("Conflicting default and named quota readings")
+    indexed[key] = default
+    windows = {}
+    stopped = []
+    for name, meter in indexed.items():
+        if (meter.get("limitId") or name) != name or name not in buckets:
+            raise Hold("Unmapped supplier bucket")
+        exhausted = False
+        for field in ("primary", "secondary"):
+            value = meter.get(field)
+            if value is None:
+                continue
+            minutes, used, stamp = (value.get(k) for k in ("windowDurationMins", "usedPercent", "resetsAt"))
+            if (type(minutes) is not int or not 0 < minutes <= 10080 or type(stamp) is not int
+                    or type(used) is not int or not 0 <= used <= 100):
+                raise Hold("Malformed quota reading")
+            end = datetime.fromtimestamp(stamp, timezone.utc)
+            if not observed < end <= observed + timedelta(minutes=minutes, seconds=60):
+                raise Hold("Stale or inconsistent reset time")
+            exhausted |= used == 100
+            if minutes == 10080:
+                if buckets[name] in windows:
+                    raise Hold("Duplicate weekly window")
+                windows[buckets[name]] = (used, end)
+            elif used == 100:
+                # A session stop belongs to this actor and cannot replenish a weekly window.
+                stopped.append(end)
+        if meter.get("rateLimitReachedType") and not exhausted:
+            raise Hold("Supplier refused work without a matching exhausted window")
+    if set(windows) != set(buckets.values()) or "weekly" not in windows:
+        raise Hold("Incomplete weekly coverage")
+    return Sample(observed, windows, max(stopped, default=None))
+
+
+def _account(view: dict, actor: int, account: int) -> dict:
+    if (view.get("account_id") != account or view.get("actor_id") != actor
+            or view.get("account_kind") != "subscription" or view.get("quota_unit") != "percent"):
+        raise Hold("Supplier or actor changed")
+    result = {w["key"]: w for w in view["windows"]}
+    if not result or len(result) != len(view["windows"]) or any(Decimal(w["limit"]) != 100 for w in result.values()):
+        raise Hold("Check supplier window definitions")
+    return result
+
+
+def _check_order(rows: dict, reading: Sample) -> bool:
+    boundary = False
+    for name, (used, end) in reading.windows.items():
+        row = rows[name]
+        if row.get("observed_at") and instant(row["observed_at"]) > reading.observed:
+            raise Hold("Newer supplier observation")
+        previous = instant(row["resets_at"]) if row.get("resets_at") else None
+        if row.get("reset_pending") or previous != end:
+            boundary = True
+        if row.get("used") is not None and used < Decimal(row["used"]) and not row.get("reset_pending"):
+            if not previous or (reading.observed < previous and end < previous + timedelta(days=1)):
+                raise Hold("Usage decreased without a verified rollover")
+    return boundary
+
+
+def _matches(rows: dict, reading: Sample) -> bool:
+    return all(
+        rows[k].get("source") == "measured" and not rows[k]["stale"] and not rows[k]["reset_pending"]
+        and rows[k].get("observed_at") and rows[k].get("used") is not None
+        and Decimal(rows[k]["used"]) == used and instant(rows[k]["resets_at"]) == end
+        for k, (used, end) in reading.windows.items()
+    )
+
+
+@dataclass
+class SubscriptionGate:
+    """Callbacks use the authenticated actor. Keep one protected journal per actor and account."""
+    actor: int
+    account: int
+    state: Path
+    capacity: Callable[[], dict]
+    resolve: Callable[[], dict]
+    measure: Callable[[dict], dict]
+    read: Callable[[], dict] = read_codex
+    clock: Callable[[], datetime] = now_utc
+    ledger: Callable[[], list[dict]] | None = None
+
+    def check(self, *, report: bool, boundary: bool = False, buckets: dict[str, str] | None = None) -> dict:
+        """A changed input invalidates prior decisions even after successful reconciliation."""
+        from app.cli.iteration_publish import _journal_lock
+
+        with _journal_lock(self.state.parent / f"supplier-{self.account}"):
+            return self._check(report, boundary, buckets or {"codex": "weekly"})
+
+    def _check(self, report, boundary, buckets):
+        binding = {"actor": self.actor, "account": self.account}
+        saved = load_json(self.state) if self.state.exists() else {}
+        if saved and saved.get("binding") != binding:
+            raise Hold("Different quota journal owner")
+        if saved.get("wake_at") and not boundary and instant(saved["wake_at"]) > self.clock():
+            raise Hold(f"Supplier paused until {saved['wake_at']}")
+        info = self.resolve()
+        if info.get("actor_id") != self.actor or info.get("account_id") != self.account or info.get("status") != "set":
+            raise Hold("Supplier binding unavailable")
+        until = info.get("session_limited_until")
+        active_stop = instant(until) if until and instant(until) > self.clock() else None
+        if active_stop and not boundary and not saved.get("pending"):
+            raise Hold(f"Session paused until {instant(until).isoformat()}")
+        current = self.capacity()
+        rows = _account(current, self.actor, self.account)
+        if set(rows) != set(buckets.values()) or len(rows) != len(buckets):
+            raise Hold("Check coverage of supplier limits")
+        pending = saved.get("pending")
+        if pending:
+            if any(k not in {"windows", "observed_at", "session_limited_until", "harness"} for k in pending):
+                raise Hold("Invalid pending quota report")
+            # The last POST may have landed. Never invent a replacement time for a retry.
+            observed = instant(pending["observed_at"])
+            stamps = [instant(row["observed_at"]) for row in rows.values() if row.get("observed_at")]
+            if not report:
+                raise Hold("Reconcile pending supplier measurement")
+            if (not stamps or max(stamps) < observed) and not active_stop:
+                if any(instant(w["resets_at"]) <= self.clock() for w in pending["windows"]):
+                    raise Hold("Pending measurement expired before confirmation")
+                self._send(pending)
+                rows = _account(self.capacity(), self.actor, self.account)
+            entries = self.ledger() if self.ledger else []
+            for window in pending["windows"]:
+                if not any(self._confirmed(entry, observed, window) for entry in entries):
+                    raise Hold("Unconfirmed actor measurement. Reconcile the supplier ledger")
+            session = pending.get("session_limited_until")
+            if session and instant(session) > self.clock():
+                hold = self.resolve().get("session_limited_until")
+                if not hold or instant(hold) < instant(session):
+                    raise Hold("Unconfirmed session hold")
+            write_json_atomic(self.state, {"binding": binding})
+            raise Hold("Measurement reconciled. Refresh the work decision")
+
+        reading = sample(self.read(), self.clock(), buckets)
+        rollover = _check_order(rows, reading)
+        if rollover:
+            again = sample(self.read(), self.clock(), buckets)
+            if (reading.short_stop != again.short_stop or any(
+                    end != again.windows[k][1] or used > again.windows[k][0]
+                    for k, (used, end) in reading.windows.items())):
+                raise Hold("Inconsistent reset evidence")
+            reading = again
+        changed = boundary or rollover or bool(reading.short_stop) or not _matches(rows, reading)
+        if changed:
+            if not report:
+                raise Hold("Refresh usage before dispatch")
+            if self.resolve() != info or _account(self.capacity(), self.actor, self.account) != rows:
+                raise Hold("Concurrent supplier change")
+            payload = reading.payload()
+            if active_stop:
+                # A boundary report must not erase a short limit that still applies.
+                payload["session_limited_until"] = max(active_stop, reading.short_stop or active_stop).isoformat()
+            write_json_atomic(self.state, {"binding": binding, "pending": payload})
+            self._send(payload)
+            current = self.capacity()
+            rows = _account(current, self.actor, self.account)
+            if not _matches(rows, reading) or not all(
+                    instant(row["observed_at"]) == reading.observed for row in rows.values()):
+                raise Hold("Measurement changed before readback")
+        deadlines = [end for used, end in reading.windows.values() if used == 100]
+        if reading.short_stop:
+            deadlines.append(reading.short_stop)
+        if active_stop:
+            deadlines.append(active_stop)
+        result = {"binding": binding, "observed_at": reading.observed.isoformat(),
+                  "refresh_decision": changed, "rollover": rollover,
+                  "wake_at": max(deadlines).isoformat() if deadlines else None}
+        if report:
+            write_json_atomic(self.state, result)
+        if deadlines:
+            raise Hold(f"Supplier limit reached. Recheck at {result['wake_at']}")
+        for row in rows.values():
+            remaining = Decimal(row["limit"]) - sum(Decimal(row[k]) for k in ("used", "estimated", "reserved"))
+            if remaining <= 0 or remaining != Decimal(row["remaining"]):
+                raise Hold("No verified headroom")
+        return {**result, "windows": rows}
+
+    def _confirmed(self, entry, observed, window):
+        details = entry.get("details") or {}
+        return (entry.get("actor_id") == self.actor and entry.get("account_id") == self.account
+                and entry.get("window_key") == window["key"] and entry.get("kind") == "observation"
+                and not details.get("superseded") and details.get("observed_at")
+                and instant(details["observed_at"]) == observed
+                and Decimal(details["used_percent"]) == window["used_percent"]
+                and instant(details["resets_at"]) == instant(window["resets_at"]))
+
+    def _send(self, payload):
+        receipt = self.measure(payload)
+        if receipt.get("actor_id") != self.actor or not receipt.get("quota_recorded"):
+            raise Hold("Measurement refused")
+
+
+@dataclass(frozen=True)
+class RunCheckpoint:
+    """Reference existing protected execution evidence without copying its credentials."""
+    actor: int
+    task: int
+    assignment: int
+    run: int
+    generation: int
+    version: int
+    brief_revision: int
+    head: str
+
+    def save(self, path: Path, gate: SubscriptionGate, *, operation: str) -> None:
+        if operation not in {"work", "verify", "publish", "submit"} or self.actor != gate.actor:
+            raise Hold("Check interrupted operation and actor")
+        data = {"execution": asdict(self), "account": gate.account, "operation": operation}
+        if path.exists() and load_json(path) != data:
+            raise Hold("An earlier checkpoint requires reconciliation")
+        write_json_atomic(path, data)
+
+    def resume(self, path: Path, gate: SubscriptionGate, decision: Callable[[], dict]) -> str:
+        """Return the next readback step. A wake or elapsed lease never authorizes a write."""
+        saved = load_json(path)
+        if (saved.get("execution") != asdict(self) or gate.actor != self.actor
+                or saved.get("account") != gate.account):
+            raise Hold("Reconcile the saved execution and candidate")
+        # A successful submit consumes the claim. Inspect exact delivery receipts first,
+        # including after a lost reply. Never issue the external operation from this step.
+        if saved["operation"] in {"publish", "submit"}:
+            return "reconcile_delivery"
+        if saved["operation"] not in {"work", "verify"}:
+            raise Hold("Unknown checkpoint operation")
+        queue = decision()
+        item = queue.get("current") or {}
+        task, assignment, run, claim = (item.get(k) or {} for k in ("task", "assignment", "run", "claim"))
+        if (queue.get("state") != "resume" or item.get("blocker_codes")
+                or (queue.get("actor") or {}).get("id") != self.actor
+                or task.get("id") != self.task or task.get("version") != self.version
+                or task.get("brief_revision") != self.brief_revision or task.get("status") != "active"
+                or assignment.get("id") != self.assignment or assignment.get("actor_id") != self.actor
+                or assignment.get("state") != "accepted" or run.get("id") != self.run
+                or run.get("actor_id") != self.actor or run.get("assignment_id") != self.assignment
+                or run.get("task_id") != self.task or run.get("status") != "running"
+                or claim.get("claim_generation") != self.generation
+                or instant(claim["claim_expires_at"]) <= max(gate.clock(), instant(queue["server_time"]))):
+            raise Hold("PM recovery required for the saved assignment")
+        gate.check(report=True)
+        return "resume_work"
+
+
+def add_arguments(commands) -> None:
+    command = commands.add_parser("quota-check", help="Compare the bound Codex account with WorkChord")
+    command.add_argument("--instance-profile", required=True, type=Path)
+    command.add_argument("--actor-id", required=True, type=int)
+    command.add_argument("--account-id", required=True, type=int)
+    command.add_argument("--secret-ref", required=True, help="Reporting agent credential reference")
+    command.add_argument("--reader-ref", required=True, help="PM credential reference for the capacity read")
+    command.add_argument("--state", required=True, type=Path, help="Private observation journal for this actor")
+    command.add_argument("--report", action="store_true", help="Reconcile a verified change through the agent API")
+    command.add_argument("--boundary", action="store_true", help="Send a start or end measurement even if unchanged")
+
+
+def quota_check(args) -> int:
+    import httpx
+
+    from app.cli.iteration_profiles import _read, _service_origin
+    from app.cli.iteration_publish import WorkChordClient
+
+    profile = _read(args.instance_profile.resolve())
+    origin = profile["base_url"]
+    if not _service_origin(origin) or min(args.actor_id, args.account_id) <= 0 or args.boundary and not args.report:
+        raise Hold("Check the instance origin, actor, account and reporting mode")
+
+    def secret(ref):
+        if ref == (profile.get("dispatch") or {}).get("reader_secret_ref"):
+            raise Hold("Only agent references can be used for quota checks")
+        value = os.environ.get(profile["secret_refs"][ref])
+        if not value:
+            raise Hold("Agent credentials unavailable")
+        return value
+
+    with httpx.Client(timeout=20) as agent_client, httpx.Client(timeout=20) as reader_client:
+        agent = WorkChordClient(origin, secret(args.secret_ref), client=agent_client)
+        pm = WorkChordClient(origin, secret(args.reader_ref), client=reader_client)
+        if (agent.get("/agent/capabilities")["actor"]["id"] != args.actor_id
+                or pm.get("/agent/capabilities")["actor"]["role"] != "pm"):
+            raise Hold("Check actor identity and planning reader")
+
+        def measure(payload):
+            response = agent_client.post(agent.origin + "/agent/supplier-quota/measurements", json=payload)
+            response.raise_for_status()
+            return response.json()
+
+        def capacity():
+            row, = pm.get(f"/supplier-capacity?actor_id={args.actor_id}")["agents"]
+            return row
+
+        gate = SubscriptionGate(args.actor_id, args.account_id, args.state, capacity,
+                                lambda: pm.get(f"/supplier-accounts/resolve?actor_id={args.actor_id}"), measure,
+                                ledger=lambda: pm.get(f"/supplier-accounts/{args.account_id}/ledger?limit=100")["items"])
+        result = gate.check(report=args.report, boundary=args.boundary)
+        print(json.dumps(result, sort_keys=True))
+    return 0

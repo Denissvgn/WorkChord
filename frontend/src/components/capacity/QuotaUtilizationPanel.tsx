@@ -1,3 +1,4 @@
+import { PlanQuotaWindows } from './PlanQuotaWindows';
 import { quotaModelName } from '../team/quotaAdminModel';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -161,6 +162,7 @@ export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
                     {t('capacity.quota.accountShare', { share: formatDecimal(share.plannedSharePercent, locale, 1) })}
                     {share.warnsPlanned && <>{' · '}{t('capacity.quota.accountShareWarning', { supplier: name, share: formatDecimal(share.plannedSharePercent, locale, 1), limit: PLANNED_SHARE_WARNING_PERCENT })}</>}
                 </p>
+                <PlanQuotaWindows id={accountId} name={name} />
                 <ul className="divide-y divide-border">
                     {quota.filter(item => item.account_id === accountId).map(item =>
                         <ModelLine key={quotaKey(item)} item={item} onEditTarget={onEditTarget} t={t} locale={locale} />)}
