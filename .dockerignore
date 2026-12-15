@@ -17,6 +17,8 @@ venv
 **/build
 **/*.egg-info
 /adapters
+# Commercial modules have a separate build context.
+/ee
 **/.pytest_cache
 **/coverage
 **/htmlcov
