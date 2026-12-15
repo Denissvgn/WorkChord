@@ -304,3 +304,22 @@ def test_healthy_sibling_does_not_reset_retry_budget(profile, tmp_path, capsys):
     for t in (10, 70, 190, 430, 2000):
         result, _ = _wait(argv, capsys, http_get=request, wall=lambda: t)
     assert result["paused"]["workchord"]["needs_review"] and len(attempts) == 4
+
+
+def test_alternating_failures_leave_the_previous_watch_budget_intact(profile, tmp_path, capsys):
+    from app.cli.iteration_throttle import ReadThrottle
+    requests = []
+
+    def request(origin, path, key, *, header):
+        if path == "/tasks/1" and t % 2:
+            raise ReadThrottle()
+        if path == "/tasks/2":
+            requests.append(t)
+            raise ReadThrottle()
+        return _task(1)
+
+    argv = ["--state", str(tmp_path / "both.json"), "--instance-profile", str(profile),
+            "--task", "1", "--task", "2", "--timeout", "1"]
+    for t in range(10):
+        result, _ = _wait(argv, capsys, http_get=request, wall=lambda: t * 1000)
+    assert result["paused"]["workchord"]["needs_review"] and requests == [0, 2, 4, 6]

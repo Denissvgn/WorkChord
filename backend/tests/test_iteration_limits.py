@@ -206,3 +206,31 @@ def test_boundary_updates_shared_quota_without_clearing_session_stop(server):
         server.gate().check(report=True, boundary=True)
     assert server.writes[0]["windows"][0]["used_percent"] == 100
     assert server.writes[0]["session_limited_until"] == stop
+
+
+def test_lost_boundary_report_while_session_limited_uses_original_payload(server):
+    stop = (NOW + timedelta(hours=1)).isoformat()
+    server.binding["session_limited_until"] = stop
+    server.snap = snapshot(100)
+    gate = server.gate()
+    gate.measure = lambda p: (_ for _ in ()).throw(TimeoutError())
+    with pytest.raises(TimeoutError):
+        gate.check(report=True, boundary=True)
+    original = json.loads(server.path.read_text())["pending"]
+    server.now += timedelta(minutes=1)
+    with pytest.raises(Hold, match="Refresh the work decision"):
+        server.gate().check(report=True, boundary=True)
+    assert server.writes == [original]
+    assert server.binding["session_limited_until"] == stop
+    assert server.data["windows"][0]["used"] == "100"
+
+
+def test_replay_cannot_shorten_a_newer_session_limit(server):
+    gate = server.gate()
+    gate.measure = lambda p: (_ for _ in ()).throw(TimeoutError())
+    with pytest.raises(TimeoutError):
+        gate.check(report=True, boundary=True)
+    server.binding["session_limited_until"] = (NOW + DAY).isoformat()
+    with pytest.raises(Hold, match="actor measurement"):
+        server.gate().check(report=True, boundary=True)
+    assert not server.writes

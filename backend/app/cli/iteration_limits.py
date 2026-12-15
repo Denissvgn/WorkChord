@@ -203,7 +203,9 @@ class SubscriptionGate:
             stamps = [instant(row["observed_at"]) for row in rows.values() if row.get("observed_at")]
             if not report:
                 raise Hold("Reconcile pending supplier measurement")
-            if (not stamps or max(stamps) < observed) and not active_stop:
+            captured_stop = pending.get("session_limited_until")
+            preserves_stop = not active_stop or (captured_stop and instant(captured_stop) >= active_stop)
+            if (not stamps or max(stamps) < observed) and preserves_stop:
                 if any(instant(w["resets_at"]) <= self.clock() for w in pending["windows"]):
                     raise Hold("Pending measurement expired before confirmation")
                 self._send(pending)

@@ -294,12 +294,21 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
                 continue
             try:
                 current[name] = sample()
-                if previous.get("watch") == name:
-                    pauses.pop(service, None)
+                counts = dict(previous.get("counts", {}))
+                if counts.pop(name, None) is not None:
+                    if counts:
+                        pauses[service] = {**previous, "attempts": max(counts.values()), "counts": counts}
+                    else:
+                        pauses.pop(service, None)
             except ReadThrottle as exc:
                 if service is None:
                     raise
-                pauses[service] = {**cooldown(previous, exc, wall()), "watch": name}
+                # A service cooldown gates all siblings, but only a successful read of the
+                # same resource resets that resource's retry budget.
+                counts = dict(previous.get("counts", {}))
+                retry = cooldown({"attempts": counts.get(name, 0)}, exc, wall())
+                counts[name] = retry["attempts"]
+                pauses[service] = {**retry, "counts": counts, "attempts": max(counts.values())}
                 unavailable.append(name)
             except (ProfileError, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError):
                 unavailable.append(name)  # Keep the baseline; an unreadable watch is not a change.
