@@ -1,7 +1,7 @@
 # Third-party notices
 
-WorkChord is distributed under the MIT License. Third-party packages and base
-images retain their own copyright and license terms.
+The WorkChord core is distributed under the MIT License. Third-party packages
+and base images retain their own copyright and license terms.
 
 The dependency inventories for this source tree are:
 

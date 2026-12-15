@@ -48,4 +48,6 @@ The web app supports English and Russian. The Android companion gives people acc
 
 ## License
 
-WorkChord is available under the MIT license. [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Sponsor WorkChord](https://github.com/sponsors/Denissvgn)
+WorkChord uses an open-core model. The self-hosted application, Android companion, and agent tooling are part of the MIT-licensed core. Enterprise modules belong in `ee/` under separate commercial terms. The Docker Compose setup above builds the core.
+
+[Core license](LICENSE) · [Enterprise directory](ee/) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Sponsor WorkChord](https://github.com/sponsors/Denissvgn)
