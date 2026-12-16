@@ -185,6 +185,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const progressFor = (criterionId: string) => task.progress?.criteria.find(item => item.criterion_id === criterionId);
     const criteria = task.brief?.acceptance_criteria ?? [];
     const doneCount = criteria.filter(criterion => progressFor(criterion.id)?.state === 'completed').length;
+    const closedAccepted = isClosedAccepted(task);
     // A connected agent that has not been sent the task gets it through dispatch, not a manual start,
     // in the header and in Work & review alike. The link opens the pipeline's dispatch panel; in the
     // pipeline that panel is already above.
@@ -204,11 +205,12 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
             toast.error(t('taskView.linkCopyFailed'));
         }
     };
-    const partLabel = (value: TaskViewPart) => (
-        value === 'brief' ? t('taskView.partBrief')
-            : value === 'work' ? (criteria.length > 0 ? t('taskView.partWorkCount', { done: doneCount, total: criteria.length }) : t('taskView.partWork'))
-                : t('taskView.partActivity')
-    );
+    const partLabel = (value: TaskViewPart) => {
+        if (value === 'brief') return t('taskView.partBrief');
+        if (value === 'activity') return t('taskView.partActivity');
+        if (closedAccepted) return t('taskView.partWorkAccepted');
+        return criteria.length > 0 ? t('taskView.partWorkCount', { done: doneCount, total: criteria.length }) : t('taskView.partWork');
+    };
 
     return (
         <div className="task-read-view flex flex-col gap-5">
@@ -328,7 +330,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                                     <h3 className="text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('taskView.acceptanceCriteria')}</h3>
                                     {criteria.length > 0 && <Button type="button" className="text-sm font-medium text-action hover:underline" onClick={() => setPart('work')} variant="secondary">{t('taskView.seeEvidence')}</Button>}
                                 </div>
-                                {isClosedAccepted(task) ? <AcceptedCriteria task={task} criteria={criteria} /> : <ol className="flex flex-col gap-2">
+                                {closedAccepted ? <AcceptedCriteria task={task} criteria={criteria} /> : <ol className="flex flex-col gap-2">
                                     {criteria.map(criterion => {
                                         const state = progressFor(criterion.id)?.state ?? 'pending';
                                         return (

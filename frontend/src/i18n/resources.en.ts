@@ -977,6 +977,7 @@ export const englishResources = {
                 partBrief: 'Brief',
                 partWork: 'Work & review',
                 partWorkCount: 'Work & review · {{done}} of {{total}} criteria',
+                partWorkAccepted: 'Work & review · Accepted',
                 partActivity: 'Activity',
                 parts: 'Task parts',
                 owner: 'Owner',
