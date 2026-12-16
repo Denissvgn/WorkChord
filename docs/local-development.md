@@ -182,7 +182,7 @@ a clean linked worktree records `clean`, a wiki committed with a `dirty` record
 is corrected by its next sync, and locks stay in the worktree's own Git
 directory. Those fixes have not been verified in this repository. The
 full-reconstruction profile below has been qualified from a normal checkout
-only, so keep the release refresh there. The workaround for an older writer is
+only, so keep the writer refresh there. The workaround for an older writer is
 the same normal checkout.
 
 Before a writing run, confirm the checkout with the preflight:
@@ -265,8 +265,8 @@ include:
 
 #### One writer for the generated wiki
 
-The team policy gives the generated wiki one writer. Only `main` and
-`llm-wiki/refresh` may run a writing `sync`:
+The team policy names `main` as trunk and `llm-wiki/refresh` as its sole writer
+branch. WorkChord delivers generated refreshes by pull request from that branch.
 
 - Feature branches do not sync or commit generated wiki files.
   `sync --dry-run` still works on every branch. Pages under
@@ -279,26 +279,78 @@ The team policy gives the generated wiki one writer. Only `main` and
   .venv/bin/llm-wiki knowledge git-check --wiki-dir docs/llm_wiki --base origin/main
   ```
 
-- Refresh the wiki after each merge to `main`, from a single normal checkout
-  with the canonical `origin`. A refresh covers everything merged since the
-  last one, so refreshing after every merge usually keeps it under llm-wiki's
-  safety limit:
+#### Refresh after a main merge
 
-  ```bash
-  git switch -C llm-wiki/refresh origin/main
-  .venv/bin/llm-wiki sync --prune-storage --verify --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
-  ```
+1. After each source merge to `main`, the merge coordinator hands its full
+   landed SHA to the wiki writer. Identify each landing on the first-parent
+   history of `main` and compare it with its first parent (`git diff
+   --name-status <landing-sha>^1 <landing-sha>`). A landing confined to generated
+   wiki files is wiki-only. Check its recorded source coverage without starting
+   another refresh. Every other landing, including edits to wiki guides, counts
+   as a source merge.
+2. The writer uses a clean normal checkout with the canonical WorkChord
+   `origin`, a prepared extractor helper, and one refresh in progress at a
+   time. Fetch `main`, record its full SHA and the latest source merge SHA if
+   they differ, and start from that exact main tip. With the writer branch name
+   available, run:
 
-  The tool refuses a sync that affects more than 50 source files (it counts new,
-  changed, removed and moved files) and reports the file counts. llm-wiki 6.4.0
-  has no option to change this limit.
-  Do not add `--force` yourself: show the owner the reported file counts and run
-  a forced sync only after the owner approves it, each time.
+   ```bash
+   git fetch origin
+   main_sha=$(git rev-parse --verify origin/main)
+   git switch --no-track -c llm-wiki/refresh "$main_sha"
+   git status -sb
+   git for-each-ref --format='%(refname:short) %(upstream:short)' refs/heads/llm-wiki/refresh
+   ```
 
-  Review the written pages, then stage the wiki directory, run
-  `knowledge git-check --staged`, and deliver it as its own pull request.
-  Until it merges, the wiki on `main` describes an earlier commit.
-- Check the refresh branch with `lint` and `ci-check` plus `--require-fresh`.
+   Verify the new branch has no upstream. If an earlier handoff is pending,
+   reconcile it before reusing the branch name. Run the
+   [checkout preflight](#run-the-writer-from-a-normal-checkout) before syncing.
+3. Preview the incremental refresh and keep its output with the handoff
+   evidence. Record the reported counts for new, changed, metadata-only and
+   removed source files, along with other affected paths, infrastructure,
+   warnings and any guard totals the preview reports.
+
+   ```bash
+   .venv/bin/llm-wiki sync --dry-run --prune-storage --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
+   ```
+
+   Stop if the preview flags a need for `--force`, even on exit zero, or if
+   sync refuses on size. The source guard trips above 50 affected source files
+   or, for manifests with at least 10 sources, above 30%. Send the owner the
+   source SHA, the reported counts and any refusal text. Use `--force` only
+   after the owner reviews the counts and separately approves the exact
+   checkout, wiki, helper and source inputs. If any of these change, preview
+   again and get fresh approval before forcing.
+4. Confirm the previewed source SHA is still current before proceeding. If
+   the preview reports no changes, run the read-only freshness check below
+   on `main` and record the passing result against that source SHA as a
+   completed handoff. When the preview reports changes and the run is cleared
+   to proceed, run the preview command with `--dry-run` replaced by `--verify`.
+   Review the generated changes and require `knowledge git-check` to report
+   `git-eligible` before staging the wiki changes. Run
+   `knowledge git-check --wiki-dir docs/llm_wiki --staged`,
+   `lint --strict --require-fresh`, and `ci-check --require-fresh` for the same
+   wiki before delivering a separate wiki pull request. Include the full source
+   merge SHA and the separate refresh commit SHA in the pull request. Record the
+   landed refresh SHA in the handoff once it merges.
+5. Before merging the refresh, compare its source SHA against the latest
+   source merge on `main` again. If another source merge landed, repeat the
+   handoff from the new main tip. Check any intervening wiki-only changes
+   against the refresh before merging. After it lands, confirm freshness on
+   `main`.
+
+#### Confirm the wiki on main
+
+From a clean checkout of the current `origin/main`, require the source SHA in
+the completed writer handoff to match the latest source merge SHA. If the
+handoff produced a refresh commit, confirm its landed SHA is in `main`'s
+history with `git merge-base --is-ancestor <landed-refresh-sha> <main-sha>`.
+A newer source merge makes the handoff pending, even when a wiki-only merge
+landed after it. Require the read-only check to pass on that same main revision:
+
+```bash
+.venv/bin/llm-wiki ci-check --require-fresh --jobs 1 --src-dir . --wiki-dir docs/llm_wiki
+```
 
 The knowledge store uses the `packed-v4-fine-deflate` format, which keeps each
 refresh small in Git. Later syncs keep it, and every reader needs llm-wiki
