@@ -2,7 +2,7 @@
 
 **Entry point:** `activate_my_pm_harness` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [models_identity](../modules/models_identity.md), and 7 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [models_identity](../modules/models_identity.md), and 10 more
 
 **Complete modules touched:**
 
@@ -14,8 +14,11 @@
 - [not_found](../modules/not_found.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_pm](../modules/schemas_pm.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
+- [supplier_quota_service](../modules/supplier_quota_service.md)
 - [time](../modules/time.md)
 
 ## Call sequence
@@ -33,27 +36,27 @@ sequenceDiagram
     participant p5 as PMHarnessService._installation
     participant p6 as PMHarnessService._contract
     participant p7 as PMHarnessService._current_key
-    participant p8 as _credential_hash
-    participant p9 as PMHarnessService._writer
-    participant p10 as PMHarnessService._writer_conflict
-    participant p11 as PMHarnessService._audit
-    participant p12 as lock_pm_team
-    participant p13 as PMHarnessService.contract_digest
-    participant p14 as PMHarnessService._session
-    participant p15 as _key_fingerprint
-    participant p16 as _digest
-    participant p17 as lock_planning
-    participant p18 as AuthorityError
-    participant p19 as utc_now
-    participant p20 as internal_authority
-    participant p21 as PMHarnessSession
-    participant p22 as is_plain_lookup_error
-    participant p23 as PMHarnessWriter
-    participant p24 as NotFoundError
-    participant p25 as CommandAudit
-    participant p26 as current_command
-    participant p27 as hash_api_key
-    participant p28 as PlanningConflict
+    participant p8 as require_coverage
+    participant p9 as _credential_hash
+    participant p10 as PMHarnessService._writer
+    participant p11 as PMHarnessService._writer_conflict
+    participant p12 as PMHarnessService._audit
+    participant p13 as lock_pm_team
+    participant p14 as PMHarnessService.contract_digest
+    participant p15 as _snapshots
+    participant p16 as PMHarnessService._session
+    participant p17 as _key_fingerprint
+    participant p18 as coverage_required
+    participant p19 as _refuse
+    participant p20 as teams_required
+    participant p21 as _digest
+    participant p22 as lock_actors
+    participant p23 as lock_planning
+    participant p24 as lock_supplier_account
+    participant p25 as AuthorityError
+    participant p26 as utc_now
+    participant p27 as internal_authority
+    participant p28 as PMHarnessSession
     participant p29 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p30 as self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate)
     p0->>p1: PMHarnessService.activate
@@ -63,34 +66,34 @@ sequenceDiagram
     p1->>p5: PMHarnessService._installation
     p1->>p6: PMHarnessService._contract
     p1->>p7: PMHarnessService._current_key
-    p1->>p8: _credential_hash
-    p1->>p9: PMHarnessService._writer
-    p1->>p10: PMHarnessService._writer_conflict
-    p1->>p11: PMHarnessService._audit
-    p4->>p12: lock_pm_team
-    p6->>p13: PMHarnessService.contract_digest
-    p10->>p14: PMHarnessService._session
-    p7->>p15: _key_fingerprint
-    p13->>p16: _digest
-    p12->>p17: lock_planning
-    p1->>p18: AuthorityError
-    p1->>p19: utc_now
-    p1->>p20: internal_authority
-    p1->>p21: PMHarnessSession
-    p2->>p22: is_plain_lookup_error
-    p9->>p23: PMHarnessWriter
-    p5->>p24: NotFoundError
-    p11->>p25: CommandAudit
-    p17->>p26: current_command
-    p16->>p27: hash_api_key
-    p17->>p28: PlanningConflict
+    p1->>p8: require_coverage
+    p1->>p9: _credential_hash
+    p1->>p10: PMHarnessService._writer
+    p1->>p11: PMHarnessService._writer_conflict
+    p1->>p12: PMHarnessService._audit
+    p4->>p13: lock_pm_team
+    p6->>p14: PMHarnessService.contract_digest
+    p8->>p15: _snapshots
+    p11->>p16: PMHarnessService._session
+    p7->>p17: _key_fingerprint
+    p8->>p18: coverage_required
+    p8->>p19: _refuse
+    p18->>p20: teams_required
+    p14->>p21: _digest
+    p15->>p22: lock_actors
+    p13->>p23: lock_planning
+    p15->>p24: lock_supplier_account
+    p1->>p25: AuthorityError
+    p1->>p26: utc_now
+    p1->>p27: internal_authority
+    p1->>p28: PMHarnessSession
     p2-->>p29: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p1-->>p30: self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate)('pm_harness_credential')
 ```
 
-> Call sequence diagram shows 30 of 143 interactions; 113 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 242 interactions; 212 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 46 (45 omitted); unresolved 1 of 52 (51 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 69 (68 omitted); unresolved 1 of 115 (114 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -98,13 +101,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/pm_ownership_service.py:lock_pm_team` | 6 | - | unresolved | 7 |
 | `backend/app/services/pm_ownership_service.py:lock_pm_team` | 6 | - | external | 3 |
+| `backend/app/commands.py:lock_planning` | 11 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:lock_planning` | 11 | - | external | 2 |
 | `backend/app/commands.py:lock_planning` | 11 | [backend/app/authority.py](../modules/app_authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 17 | - | unresolved | 1 |
-| `backend/app/commands.py:lock_planning` | 11 | - | unresolved | 8 |
-> Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 62 groups; 54 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -115,9 +118,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 46; effect analysis evaluated: 31, partial: 1, unavailable: 14. Counts include steps omitted from the displayed trace.
+Source steps: 59; effect analysis evaluated: 42, partial: 1, unavailable: 16. Counts include steps omitted from the displayed trace.
 
-Collector observations for 32 source steps with known totals: observed: 139, emitted: 132, omitted: 7. Unavailable totals are excluded.
+Collector observations for 43 source steps with known totals: observed: 184, emitted: 177, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -126,7 +129,7 @@ Collector observations for 32 source steps with known totals: observed: 139, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `activate_my_pm_harness` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `PMHarnessService.activate` | `available` | `evaluated` | `available` | `15` | `15` | `0` |
+| `PMHarnessService.activate` | `available` | `evaluated` | `available` | `16` | `16` | `0` |
 | `self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `PMHarnessService._member` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
@@ -181,7 +184,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `activate_my_pm_harness` | `installation_id: InstallationId`, `data: PMHarnessActivation`, `actor: Annotated[AgentActor, Depends(get_agent_actor)]`, `db: AgentRequestDB` | - | - | `...` |
-| `PMHarnessService.activate` | `actor_id`, `installation_id`, `data` | `SESSION_PREFIX`, `self.db`, `PMHarnessSession`, `SESSION_LIFETIME`, `PMHarnessSession`, `SESSION_LIFETIME` | `actor.pm_write_generation`, `member.lifecycle_state`, `installation.last_seen_at` | `self._writer(...)`, `self._writer(...)` |
+| `PMHarnessService.activate` | `actor_id`, `installation_id`, `data` | `self.db`, `SESSION_PREFIX`, `self.db`, `PMHarnessSession`, `SESSION_LIFETIME`, `PMHarnessSession`, `SESSION_LIFETIME` | `actor.pm_write_generation`, `member.lifecycle_state`, `installation.last_seen_at` | `self._writer(...)`, `self._writer(...)` |
 | `self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate)` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `PMHarnessService._member` | `actor_id`, `locked`, `require_runtime` | `self.db`, `self.db`, `AgentTeamTopologyMember`, `AgentTeamTopology` | - | `(...)` |
@@ -198,10 +201,10 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | activate_my_pm_harness | PMHarnessService.activate | 374 | `PMHarnessService(db).activate(actor.id, installation_id, data)` |
-| PMHarnessService.activate | self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate) | 257 | `self.db.info.get('pm_harness_credential')` |
-| PMHarnessService.activate | AuthorityError | 259 | `AuthorityError('pm_harness_installation_required', "Use this installation's credential to take control.")` |
-| PMHarnessService.activate | PMHarnessService._member | 260 | `self._member(actor_id, locked=True)` |
-| PMHarnessService._member | lock_pm_team | 128 | `lock_pm_team(self.db, actor_id=actor_id)` |
+| PMHarnessService.activate | self.db.info.get (backend/app/services/pm_h…PMHarnessService.activate) | 260 | `self.db.info.get('pm_harness_credential')` |
+| PMHarnessService.activate | AuthorityError | 262 | `AuthorityError('pm_harness_installation_required', "Use this installation's credential to take control.")` |
+| PMHarnessService.activate | PMHarnessService._member | 263 | `self._member(actor_id, locked=True)` |
+| PMHarnessService._member | lock_pm_team | 131 | `lock_pm_team(self.db, actor_id=actor_id)` |
 | lock_pm_team | select(…).where(…).scalar_subquery | 57 | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery(data not statically known)` |
 | lock_pm_team | select(…).where (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id).where(...)` |
 | lock_pm_team | select (backend/app/services/pm_o…p_service.py:lock_pm_team) | 57 | `select(AgentTeamTopologyMember.topology_id)` |
@@ -213,13 +216,13 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `self.db.add` | `PMHarnessService.activate` | 284 |
+| mutation | `self.db.add` | `PMHarnessService.activate` | 289 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `PMHarnessService.activate` | `self.db.info.get` | 257 |
+| unresolved_call | `PMHarnessService.activate` | `self.db.info.get` | 260 |
 | unresolved_call | `lock_pm_team` | `select(AgentTeamTopologyMember.topology_id).where(AgentTeamTopologyMember.actor_id == actor_id).scalar_subquery` | 57 |
 | unresolved_call | `lock_pm_team` | `select(AgentTeamTopologyMember.topology_id).where` | 57 |
 | external_call | `lock_pm_team` | `select` | 57 |

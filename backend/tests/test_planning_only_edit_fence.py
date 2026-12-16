@@ -187,7 +187,7 @@ async def test_milestone_change_keeps_issued_work(
     task, wk, rk, pk = s.task, s.wk, s.rk, s.pk
     retained = {
         "summary": "Operator notes complete",
-        "observed_model": s.member.default_model_binding_key,
+        "observed_model": f"runtime-{s.member.default_model_binding_key}",
         "evidence": {"criteria": "checked instructions"},
         "artifact_links": ["https://example.test/notes"],
     }
@@ -215,7 +215,7 @@ async def test_milestone_change_keeps_issued_work(
                 payload={
                     "assignment_id": assigned["id"],
                     "queue_revision": queue["queue_revision"],
-                    "model": s.member.default_model_binding_key,
+                    "model": f"runtime-{s.member.default_model_binding_key}",
                 },
                 receipt="begin-notes",
             )
@@ -243,7 +243,7 @@ async def test_milestone_change_keeps_issued_work(
                         "verdict": "reject",
                         "reason": "Clarify the operator example",
                         "rework_actor_id": s.worker.id,
-                        "observed_model": s.verifier.default_model_binding_key,
+                        "observed_model": f"runtime-{s.verifier.default_model_binding_key}",
                         "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
                         "evidence": {"criterion": "example needs clarification"},
                         "expected_task_version": submitted["task"]["version"],
@@ -329,7 +329,7 @@ async def test_milestone_change_keeps_issued_work(
                     "assignment_id": review["id"],
                     "verdict": "pass",
                     "reason": "Verified the submitted notes",
-                    "observed_model": s.verifier.default_model_binding_key,
+                    "observed_model": f"runtime-{s.verifier.default_model_binding_key}",
                     "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
                     "evidence": {"criteria": "complete"},
                     "expected_task_version": after.version,
@@ -347,7 +347,7 @@ async def test_milestone_change_keeps_issued_work(
                 payload={
                     "assignment_id": live_id,
                     "queue_revision": ready["queue_revision"],
-                    "model": s.member.default_model_binding_key,
+                    "model": f"runtime-{s.member.default_model_binding_key}",
                 },
                 receipt="begin-after-milestone",
             )
@@ -405,7 +405,7 @@ async def test_execution_input_change_still_stales_running_work(
             payload={
                 "assignment_id": assigned["id"],
                 "queue_revision": queue["queue_revision"],
-                "model": s.member.default_model_binding_key,
+                "model": f"runtime-{s.member.default_model_binding_key}",
             },
             receipt="begin-notes",
         )
@@ -470,7 +470,7 @@ async def test_one_command_reseals_or_ends_the_fence(
             payload={
                 "assignment_id": assigned["id"],
                 "queue_revision": queue["queue_revision"],
-                "model": s.member.default_model_binding_key,
+                "model": f"runtime-{s.member.default_model_binding_key}",
             },
             receipt="begin-notes",
         )
@@ -528,7 +528,7 @@ async def dispatch_and_begin(call, s, *, begin=True):
         payload={
             "assignment_id": assigned["id"],
             "queue_revision": queue["queue_revision"],
-            "model": s.member.default_model_binding_key,
+            "model": f"runtime-{s.member.default_model_binding_key}",
         },
         receipt="begin-notes",
     )

@@ -17,8 +17,8 @@ _Auto-generated from `frontend/src/components/team/modelCardsModel.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired`, `localIsoDate`, `taskCardDomain` |
-| Constants | `EMPTY_CARD_FILTERS`, `CAPABILITY_DOMAINS` |
+| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `domainTitle`, `filterCards`, `formatPrice`, `isPriceExpired`, `localIsoDate`, `normalizeCardDomain`, `taskCardDomain` |
+| Constants | `EMPTY_CARD_FILTERS`, `DOMAIN_ALIASES`, `CAPABILITY_DOMAINS` |
 
 ## Local dependency map
 
@@ -31,25 +31,30 @@ flowchart LR
     n1["frontend/src/components/team/modelCardsModel.ts"]
     n2["frontend/src/components/team/ModelCardsView.test.tsx"]
     n3["frontend/src/components/team/ModelCardsView.tsx"]
-    n4["frontend/src/types/agent.ts"]
-    n5["frontend/src/types/task.ts"]
+    n4["frontend/src/components/team/TaskModelPicker.tsx"]
+    n5["frontend/src/types/agent.ts"]
+    n6["frontend/src/types/task.ts"]
     n0 --> n1
     n0 --> n3
-    n0 --> n5
-    n1 --> n4
+    n0 --> n6
     n1 --> n5
+    n1 --> n6
     n2 --> n1
     n2 --> n3
-    n2 --> n4
+    n2 --> n5
     n3 --> n1
-    n3 --> n4
-    n4 --> n5
+    n3 --> n5
+    n4 --> n1
+    n4 --> n3
+    n4 --> n6
+    n5 --> n6
     click n0 "../modules/TaskReassign.md"
     click n1 "../modules/modelCardsModel.md"
     click n2 "../modules/ModelCardsView.test.md"
     click n3 "../modules/ModelCardsView.md"
-    click n4 "../modules/types_agent.md"
-    click n5 "../modules/types_task.md"
+    click n4 "../modules/TaskModelPicker.md"
+    click n5 "../modules/types_agent.md"
+    click n6 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -59,6 +64,7 @@ flowchart LR
 | Inbound | [TaskReassign](../modules/TaskReassign.md) |
 | Inbound | [ModelCardsView.test](../modules/ModelCardsView.test.md) |
 | Inbound | [ModelCardsView](../modules/ModelCardsView.md) |
+| Inbound | [TaskModelPicker](../modules/TaskModelPicker.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 
@@ -67,12 +73,13 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [ModelCardFilters](../entities/ModelCardFilters.md) | Interface | 10 | — | — |
-| [CardAgent](../entities/CardAgent.md) | Interface | 58 | — | — |
+| [CardAgent](../entities/CardAgent.md) | Interface | 67 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `normalizeCardDomain` | `(value: string) -> string` | — | — |
 | `filterCards` | `(cards: ModelCard[], filters: ModelCardFilters) -> ModelCard[]` | — | A card with no price states none, so a price limit leaves it out rather than treating it as free. |
 | `distinctCardValues` | `(cards: ModelCard[], pick: (card: ModelCard) => string[])` | — | — |
 | `domainTitle` | `(cards: ModelCard[], domain: string) -> string` | — | The readable name a card gives a domain key, else the key itself. |

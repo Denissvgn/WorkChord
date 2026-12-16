@@ -1,6 +1,6 @@
 # TaskViewPart
 
-**Location:** `frontend/src/components/tasks/TaskReadView.tsx:37`
+**Location:** `frontend/src/components/tasks/TaskReadView.tsx:38`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TaskReadView](../modules/TaskReadView.md)

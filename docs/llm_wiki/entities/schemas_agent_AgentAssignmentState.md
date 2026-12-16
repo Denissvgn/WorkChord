@@ -1,6 +1,6 @@
 # AgentAssignmentState
 
-**Location:** `backend/app/schemas/agent.py:680`
+**Location:** `backend/app/schemas/agent.py:682`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_agent](../modules/schemas_agent.md)

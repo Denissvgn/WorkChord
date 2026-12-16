@@ -29,6 +29,7 @@ closes the old one.
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierWindowUpdate` |
 | `app.services.agent_service` | `actor_has_scope` |
+| `app.services.quota_coverage` | `guard_account_removal`, `guard_account_removal` |
 | `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService`, `SupplierRunService`, `SupplierRunService`, `SupplierRunService` |
 | `app.utils.time` | `as_utc`, `utc_now` |
@@ -57,8 +58,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (15) |
-| Outbound | `backend` (11) |
+| Inbound | `backend` (20) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -66,14 +67,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [SupplierQuotaError](../entities/SupplierQuotaError.md) | 70 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 212 | — | — |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 216 | — | — |
 
 ## Functions
 

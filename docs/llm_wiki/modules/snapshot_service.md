@@ -38,6 +38,7 @@ Snapshot restoration compares the database’s physical allocation foreign keys 
 | `app.services.capacity_adjustments` | `active_adjustment_rows`, `restore_adjustments` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.iteration_service` | `IterationService` |
+| `app.services.operating_teams` | `clear_planned_choice`, `require_assignee`, `require_capacity_profile` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_domain_service` | `require_owner` |
 | `app.services.task_postponement_service` | `require_restore_compatible`, `require_unreferenced` |
@@ -74,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (24) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -82,7 +83,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -88,11 +88,11 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 96 | `ConnectActorSelection` | — |
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 37 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 56 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 88 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 94 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [ConnectAgentStepsProps](../entities/ConnectAgentStepsProps.md) | Interface | 100 | `ConnectActorSelection` | — |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 37 | `ReturnType<typeof buildConnectedMember> & { plan?: AgentTeamPlan; additionalPM?: boolean; existingActorId?: number }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 60 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 92 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 98 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

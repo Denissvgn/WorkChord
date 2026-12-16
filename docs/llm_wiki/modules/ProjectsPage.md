@@ -28,6 +28,7 @@ _Auto-generated from `frontend/src/pages/ProjectsPage.tsx`._
 | `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
+| `../services/operatingTeamService` | `refreshTeamScope` | — | compiler-dependent |
 | `../services/projectService` | `projectService` | — | compiler-dependent |
 | `../services/savedViewService` | `savedViewService` | — | compiler-dependent |
 | `../types/project` | `Initiative`, `Project`, `ProjectHealth`, `ProjectPortfolioSummary`, `ProjectStatus` | Declaration | erased |
@@ -72,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (23) |
+| Outbound | `frontend` (24) |
 
 ### External packages
 
@@ -80,11 +81,11 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SortKey](../entities/ProjectsPage_SortKey.md) | Type alias | 111 | `'name' \| 'status' \| 'owner' \| 'target' \| 'tasks' \| 'effort' \| 'signals'` | — |
-| [WindowPreset](../entities/WindowPreset.md) | Type alias | 139 | `'quarter' \| 'sixMonths' \| 'year' \| 'fit'` | — |
+| [SortKey](../entities/ProjectsPage_SortKey.md) | Type alias | 112 | `'name' \| 'status' \| 'owner' \| 'target' \| 'tasks' \| 'effort' \| 'signals'` | — |
+| [WindowPreset](../entities/WindowPreset.md) | Type alias | 140 | `'quarter' \| 'sixMonths' \| 'year' \| 'fit'` | — |

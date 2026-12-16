@@ -211,7 +211,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_model_cleanup | model_cleanup | 120 | `model_cleanup(db)` |
+| preview_model_cleanup | model_cleanup | 123 | `model_cleanup(db)` |
 | model_cleanup | lock_planning | 32 | `lock_planning(db, observe_only=True)` |
 | lock_planning | current_command | 79 | `current_command(db)` |
 | current_command | getattr | 103 | `getattr(db, 'info', None)` |

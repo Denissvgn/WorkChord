@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/features/overview/overviewSignals.test.ts`._
 | `../../types/iteration` | `Iteration` | Declaration | erased |
 | `../../types/task` | `Task`, `TaskReference` | Declaration | erased |
 | `../savedViews/taskViewParams` | `filtersFromSearchParams` | — | compiler-dependent |
-| `./overviewSignals` | `backlogRoots`, `calendarDaysLeft`, `daysLeftToLatestEnd`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `parseOverviewCountList`, `pickAttention`, `pipelineTasksInScope`, `selectWorkNow`, `taskListHref` | — | compiler-dependent |
+| `./overviewSignals` | `backlogRoots`, `calendarDaysLeft`, `daysLeftToLatestEnd`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `parseOverviewCountList`, `pickAttention`, `selectWorkNow`, `taskListHref` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

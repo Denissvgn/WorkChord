@@ -17,7 +17,7 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app` | `mcp_agent_tools` |
 | `app.admin_read` | `ADMIN_READ_SCOPE`, `record_admin_read` |
 | `app.agent_key_file` | `AgentKeyFileError`, `read_agent_key_file` |
-| `app.authority` | `AGENT_TASK_READ_SCOPES`, `AGENT_TASK_WRITE_SCOPES`, `AuthorityError` |
+| `app.authority` | `AGENT_TASK_READ_SCOPES`, `AGENT_TASK_WRITE_SCOPES`, `AuthorityError`, `require_project` |
 | `app.commands` | `command_transaction`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AggregateVersionConflict`, `HierarchyScopeError` |
 | `app.config` | `get_settings` |
 | `app.database` | `async_session_maker`, `close_database`, `init_db` |
@@ -28,7 +28,8 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.project_access` | `EXPLAINED_STATUSES`, `db_project_access_notice` |
 | `app.refusal_next_steps` | `ReviewRefused` |
 | `app.routers.agent` | `admin_reader_actor` |
-| `app.schemas.agent` | `AgentRetainedOutputAttestation` |
+| `app.schemas.agent` | `AgentPipelinePage`, `AgentPipelinePageQuery`, `AgentRetainedOutputAttestation` |
+| `app.schemas.task_model_choice` | `SetTaskModel` |
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_has_scope`, `require_scope`, `actor_scopes` |
@@ -36,12 +37,14 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.services.execution_reconciliation` | `reconcile_execution_request` |
 | `app.services.identity_service` | `IdentityService` |
 | `app.services.model_card_service` | `CARD_READ_SCOPES`, `ModelCardRefusedError` |
+| `app.services.operating_teams` | `actor_directory`, `actor_directory`, `resolve_project_team` |
 | `app.services.planning_window_reconciliation` | `reconcile_window` |
 | `app.services.pm_harness_service` | `observe_pm_harness` |
 | `app.services.pm_ownership_service` | `begin_pm_command` |
 | `app.services.retained_planning_output` | `attest_retained_output` |
 | `app.services.review_evidence` | `record_review_evidence` |
 | `app.services.supplier_quota_service` | `QUOTA_REPORT_SCOPES`, `SupplierQuotaError`, `require_quota_report_scope` |
+| `app.services.task_model_choice` | `TaskModelChoiceService`, `TaskModelChoiceService` |
 | `app.services.task_service` | `TaskVersionConflictError` |
 | `app.services.triage_service` | `TriageConflictError` |
 | `app.utils.source_link_policy` | `SourceLinkRefused` |
@@ -85,7 +88,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (48) |
-| Outbound | `backend` (31) |
+| Outbound | `backend` (34) |
 
 ### External packages
 
@@ -93,17 +96,17 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 79 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 82 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MCPAuthError](../entities/MCPAuthError.md) | Class | 59 | `PermissionError` | Raised when MCP agent authentication fails. |
-| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 82 | — | Reject untrusted MCP Host/Origin values before database authentication. |
-| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 117 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
-| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 165 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
-| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 247 | `Optional[str \| tuple[str, ...]]` | — |
+| [MCPAuthError](../entities/MCPAuthError.md) | Class | 60 | `PermissionError` | Raised when MCP agent authentication fails. |
+| [MCPHostValidationMiddleware](../entities/MCPHostValidationMiddleware.md) | Class | 83 | — | Reject untrusted MCP Host/Origin values before database authentication. |
+| [MCPAgentKeyMiddleware](../entities/MCPAgentKeyMiddleware.md) | Class | 118 | — | Extract and validate MCP HTTP agent credentials before protocol handling. |
+| [MCPExactPathAlias](../entities/MCPExactPathAlias.md) | Class | 166 | — | Route exact MCP mount path requests into the Streamable HTTP root app. |
+| [ScopeRequirement](../entities/ScopeRequirement.md) | Type alias | 248 | `Optional[str \| tuple[str, ...]]` | — |
 
 ## Functions
 

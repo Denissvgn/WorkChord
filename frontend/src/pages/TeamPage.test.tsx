@@ -220,13 +220,22 @@ describe('Team page', () => {
             actor({ id: 11, name: 'member', display_name: 'Member Agent', profile_id: null, project_access: true }),
             actor({ id: 12, name: 'old', display_name: 'Old Agent', profile_id: null, enabled: false, lifecycle_state: 'disabled', project_access: false }),
         ]);
-        renderTeam();
-
+        const { user } = renderTeam('/team?project=7&iteration=2');
         const banner = await screen.findByTestId('no-project-role-banner');
-        expect(banner).toHaveTextContent('2 agents have no project role');
-        expect(banner).toHaveTextContent('Agents: Builder, Idle Agent');
-        expect(banner).toHaveTextContent('never grants a role by itself');
-        expect(banner).toHaveTextContent('PUT /api/auth/project-members/{project_id}/{principal_id}');
+        expect(screen.getByRole('heading', { name: 'Workspace members' })).toBeVisible();
+        expect(screen.getByText('This directory covers all projects and iterations.')).toBeVisible();
+        expect(banner).toHaveTextContent('2 agents have no project access');
+        expect(banner).not.toHaveTextContent('PUT /api/');
+        const toggle = within(banner).getByRole('button', { name: 'View agents', expanded: false });
+        expect(within(banner).queryByRole('list')).toBeNull();
+        toggle.focus();
+        await user.keyboard('{Enter}');
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(within(banner).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+            'Builder (builder) · Worker', 'Idle Agent (idle) · Worker',
+        ]);
+        await user.keyboard(' ');
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
         expect(within(banner).getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
     });
 
@@ -793,9 +802,96 @@ describe('Team page', () => {
     describe('with the team status readable', () => {
         beforeEach(() => {
             grantTestAdmin();
-            services.team.getProfiles.mockResolvedValue([
+            services.agent.getAgentTeamSetupTargets.mockResolvedValue([{
+                topology_key: 'team', topology_revision: 3, members: [{ actor_id: 9, actor_key: 'builder' }],
+            }]);
+            const profiles = [
                 ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+            ];
+            services.team.getProfiles.mockResolvedValue(profiles);
+            services.planning.readInitial.mockImplementation(async (_kind: string, id: number) => ({
+                resource_id: id, resource: profiles.find(item => item.id === id), expected_revisions: {}, complete: true,
+            }));
+        });
+
+        it('lists primaries by team before other members, shares reads and updates a transfer in place', async () => {
+            const lead = (id: number, name: string) => actor({ id, name, display_name: name, role: 'pm', profile_id: null });
+            services.agent.getActorRoster.mockResolvedValue([
+                lead(11, 'Additional'), lead(12, 'Zoe'), lead(13, 'Jo'),
+                actor({ display_name: 'Dev', name: 'dev-1' }),
             ]);
+            services.agent.getAgentTeamSetupTargets.mockResolvedValue([
+                { topology_key: 'b', display_name: 'Studio', members: [{ actor_id: 13 }] },
+                { topology_key: 'a', display_name: 'Studio', members: [{ actor_id: 11 }, { actor_id: 12 }, { actor_id: 9 }] },
+            ]);
+            const pm = (id: number, primary: boolean) => memberStatus({ actor_id: id, role: 'pm', primary_pm: primary });
+            let transferred = false;
+            services.agent.getAgentTeamStatus.mockImplementation(async (key: string) => ({
+                ...teamStatus(key === 'a'
+                    ? [pm(11, transferred), pm(12, !transferred), memberStatus({})] : [pm(13, true)]),
+                topology_key: key, can_mutate: true,
+            }));
+            const { queryClient } = renderTeam();
+            await waitFor(() => expect(screen.getAllByText('Primary PM')).toHaveLength(2));
+            const rows = () => screen.getAllByTestId('team-row');
+            expect(rows()[0]).toHaveTextContent('Zoe');
+            expect(rows()[0]).toHaveTextContent('Studio (a)');
+            expect(rows()[1]).toHaveTextContent('Jo');
+            expect(rows()[1]).toHaveTextContent('Studio (b)');
+            expect(rows()[2]).toHaveTextContent('Ada Lovelace');
+            expect(rowFor('Dev (dev-1)')).toHaveTextContent('Profile: Builder');
+            expect(services.agent.getAgentTeamStatus).toHaveBeenCalledTimes(2);
+            expect(services.agent.getAgentTeamStartingPoints).not.toHaveBeenCalled();
+            const opener = within(rows()[0]).getByRole('button');
+            opener.focus();
+            transferred = true;
+            await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-team-setup', 'status', 'a'] }); });
+            await waitFor(() => expect(rows()[0]).toHaveTextContent('Additional'));
+            expect(opener).toHaveFocus();
+            expect(rowFor('Zoe')).toHaveTextContent('not primary');
+            services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 403 } });
+            await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-team-setup', 'status', 'a'] }); });
+            await waitFor(() => expect(rows()[0]).toHaveTextContent('Jo'));
+            expect(rowFor('Additional')).toHaveTextContent('primary status unknown');
+            expect(screen.getAllByText('Primary PM')).toHaveLength(1);
+        });
+
+        it('removes cached access and primary claims when the roster becomes restricted', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({ role: 'pm', display_name: 'Lead', project_access: false })]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({ role: 'pm', primary_pm: true })]));
+            const { queryClient } = renderTeam();
+            expect(await screen.findByText('1 agent has no project access.')).toBeVisible();
+            expect(screen.getByText('Primary PM')).toBeVisible();
+            services.agent.getActorRoster.mockRejectedValue({ response: { status: 403 } });
+            await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-actor-roster'] }); });
+            await waitFor(() => expect(screen.queryByTestId('no-project-role-banner')).not.toBeInTheDocument());
+            expect(screen.queryByText('Primary PM')).toBeNull();
+            expect(screen.queryByText('Lead')).toBeNull();
+        });
+
+        it('keeps the team and drawer in sync after a rename and drops claims after a failed list refresh', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({ role: 'pm', display_name: 'Planner' })]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({
+                role: 'pm', primary_pm: true, package_acknowledged: false, acknowledgement_state: 'missing',
+            })]));
+            const { user, queryClient } = renderTeam();
+            const opener = await screen.findByRole('button', { name: 'Open Planner (builder)' });
+            expect(rowFor('Planner (builder)')).toHaveTextContent('Awaiting acknowledgement');
+            await user.click(opener);
+            const drawer = await screen.findByRole('dialog', { name: 'Planner (builder)' });
+            expect(within(drawer).getByText('Waiting for the runtime acknowledgement')).toBeVisible();
+            expect(services.agent.getAgentTeamStatus).toHaveBeenCalledTimes(1);
+            await user.keyboard('{Escape}');
+            await waitFor(() => expect(opener).toHaveFocus());
+            const queryKey = ['agent-team-setup', 'setup-targets'];
+            services.agent.getAgentTeamSetupTargets.mockResolvedValue([{ topology_key: 'team', display_name: 'Delivery' }]);
+            await act(async () => { await queryClient.refetchQueries({ queryKey }); });
+            await waitFor(() => expect(rowFor('Planner (builder)')).toHaveTextContent('Delivery'));
+            services.agent.getAgentTeamSetupTargets.mockRejectedValue({ response: { status: 403 } });
+            await act(async () => { await queryClient.refetchQueries({ queryKey }); });
+            await waitFor(() => expect(rowFor('Planner (builder)')).toHaveTextContent('primary status unknown'));
+            expect(screen.queryByText('Delivery')).toBeNull();
+            expect(services.agent.getAgentTeamStatus).toHaveBeenCalledTimes(1);
         });
 
         it('tells a waiting agent, a profile with no agent and an agent outside the team apart', async () => {
@@ -808,7 +904,7 @@ describe('Team page', () => {
             })]));
             renderTeam();
 
-            await waitFor(() => expect(within(rowFor('Builder')).getByText('Waiting for the runtime acknowledgement')).toBeVisible());
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Awaiting acknowledgement')).toBeVisible());
             expect(within(rowFor('Builder')).queryByText(NEVER)).not.toBeInTheDocument();
             expect(within(rowFor('Planner')).getByText('No agent linked')).toBeVisible();
             // Idle Agent is outside the topology, so its last contact is shown with its time basis.
@@ -856,15 +952,15 @@ describe('Team page', () => {
             const { user } = renderTeam();
 
             // The current PM is named by its actor, the way the role step names it; its profile stays beneath.
-            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Primary PM'));
             expect(within(rowFor('Lead (lead)')).getByText('Profile: Planner')).toBeVisible();
-            expect(within(rowFor('Lead (lead)')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            expect(within(rowFor('Lead (lead)')).getByTestId('allowed-roles')).toHaveTextContent('Plans and owns work');
             // The drawer it opens carries the same name, with the profile beneath as its subtitle.
             await user.click(screen.getByRole('button', { name: 'Open Lead (lead)' }));
             const drawer = await screen.findByRole('dialog', { name: 'Lead (lead)' });
             expect(within(drawer).getByText(/Profile: Planner/)).toBeVisible();
             expect(within(drawer).queryByRole('heading', { name: 'Planner' })).not.toBeInTheDocument();
-            expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, not the current PM');
+            expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM · not primary');
             // Allowing ownership work does not make a person the PM.
             const person = within(rowFor('Operator Person'));
             expect(person.queryByTestId('configured-roles')).not.toBeInTheDocument();
@@ -885,26 +981,28 @@ describe('Team page', () => {
             services.team.getProfiles.mockResolvedValue([
                 ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
             ]);
-            renderTeam();
+            const { user } = renderTeam();
 
-            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            const opener = await screen.findByRole('button', { name: 'Open Lead (lead)' });
             const lead = within(rowFor('Lead (lead)'));
-            expect(lead.getByTestId('pm-execution-rule')).toHaveTextContent(
-                'A PM agent plans and owns work. Routing never gives it execution, rework or recovery work, and it cannot hold the work:execute scope.');
+            expect(lead.getByText('Plans and owns work')).toBeVisible();
+            expect(lead.queryByTestId('pm-execution-rule')).toBeNull();
             const warning = lead.getByTestId('pm-work-execute-warning');
             expect(warning).toHaveAttribute('role', 'status');
             expect(warning).toHaveTextContent('Lead (lead) still holds work:execute, which a PM agent may no longer hold.');
             expect(warning).toHaveTextContent('confirm its revoke extra scopes action in Advanced setup, or update the agent without it.');
-            // Every PM row states the rule; only the PM that holds the scope is warned. No other role carries either.
+            // Only the PM holding the forbidden scope gets an inline warning.
             const spare = within(rowFor('Spare PM (spare-pm)'));
-            expect(spare.getByTestId('pm-execution-rule')).toBeVisible();
+            await user.click(opener);
+            const drawer = within(await screen.findByRole('dialog', { name: 'Lead (lead)' }));
+            expect(drawer.getByTestId('pm-execution-rule')).toHaveTextContent('Routing never gives it execution, rework or recovery work');
             expect(spare.queryByTestId('pm-work-execute-warning')).not.toBeInTheDocument();
             expect(within(rowFor('Ada Lovelace')).queryByTestId('pm-execution-rule')).not.toBeInTheDocument();
 
             await ensureLanguageResources('ru');
             await act(async () => { await i18n.changeLanguage('ru'); });
             try {
-                expect(lead.getByTestId('pm-execution-rule')).toHaveTextContent('Маршрутизация никогда не даёт ему работу на выполнение, доработку или восстановление');
+                expect(drawer.getByTestId('pm-execution-rule')).toHaveTextContent('Маршрутизация никогда не даёт ему работу на выполнение, доработку или восстановление');
                 expect(lead.getByTestId('pm-work-execute-warning')).toHaveTextContent('У «Lead (lead)» всё ещё есть область доступа work:execute');
             } finally {
                 await act(async () => { await i18n.changeLanguage('en'); });
@@ -927,7 +1025,7 @@ describe('Team page', () => {
             services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 500 } });
             renderTeam();
 
-            await waitFor(() => expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, current PM unknown'));
+            await waitFor(() => expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM · primary status unknown'));
         });
 
         it('follows the topology freshness limit the server applies, not recent contact', async () => {

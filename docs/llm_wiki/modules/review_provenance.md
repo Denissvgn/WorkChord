@@ -35,6 +35,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.manual_provenance_service` | `recorded_provenances`, `submitted_candidate`, `remedy`, `remedy` |
+| `app.services.model_identity` | `matches_runtime_model` |
 | `app.services.pm_ownership_service` | `assignment_pm_at_issue` |
 | `app.services.retained_planning_output` | `retained_attestations` |
 | `app.services.review_evidence` | `resolve` |
@@ -72,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (24) |
-| Outbound | `backend` (25) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -80,14 +81,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReworkReadCache](../entities/ReworkReadCache.md) | 64 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 721 | — | — |
+| [ReworkReadCache](../entities/ReworkReadCache.md) | 65 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
+| [ReviewHistory](../entities/ReviewHistory.md) | 722 | — | — |
 
 ## Functions
 
@@ -115,7 +116,7 @@ flowchart LR
 | `actor_provenance` | *(async)* `(db, actor, *, observed_model = None, binding_id = None, lock = False)` | — | Capture the authenticated actor's profile and exact operator-declared model at this instant. |
 | `_has_output` | `(value)` | — | — |
 | `no_output_corroborated` | *(async)* `(db, run, reported_evidence = None)` | — | A sealed worker statement cannot discard artifacts already recorded on the same run. |
-| `record_terminal_observation` | *(async)* `(db, actor, run, observed_model, *, submitting, output_state = None, commit_urls = (), evidence = None, checkpoint = False)` | — | Preserve a second contributing model on an interrupted or switched execution. |
+| `record_terminal_observation` | *(async)* `(db, actor, run, observed_model, *, submitting, output_state = None, commit_urls = (), evidence = None, checkpoint = False, require_publisher = True)` | — | Preserve a second contributing model on an interrupted or switched execution. |
 | `recover_terminal_observation` | *(async)* `(db, run)` | — | Resolve only the server-bound receipt for a worker's final sealed checkpoint on this exact fence. |
 | `mark_server_interruption` | *(async)* `(db, run)` | — | — |
 | `_submitted_review_floor` | `(provenance, assignment_id, actor_id)` | — | An absent handback is unrestricted; a contradictory handback admits no verifier. |

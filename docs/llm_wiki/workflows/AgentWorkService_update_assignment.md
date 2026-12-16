@@ -1,7 +1,7 @@
 # AgentWorkService_update_assignment
 
 **Entry point:** `agent_work_service.AgentWorkService.update_assignment`
-**Modules involved:** [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [services_review_evidence](../modules/services_review_evidence.md), [time](../modules/time.md)
+**Modules involved:** [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [review_provenance](../modules/review_provenance.md), [services_review_evidence](../modules/services_review_evidence.md), [supplier_limit_service](../modules/supplier_limit_service.md), [team_eligibility](../modules/team_eligibility.md), [time](../modules/time.md)
 
 > Reassign, reorder, or cancel queued work.
 
@@ -20,14 +20,17 @@
 10. `agent_service.AgentConflictError`
 11. `agent_service.AgentConflictError`
 12. `agent_service.AgentConflictError`
-13. `agent_routing_service.AgentRoutingConflictError`
-14. `time.utc_now`
-15. `agent_routing_service.AgentRoutingConflictError`
+13. `team_eligibility.require_task_actor`
+14. `supplier_limit_service.SupplierLimitService.require_dispatchable`
+15. `supplier_limit_service.SupplierLimitService`
 16. `agent_routing_service.AgentRoutingConflictError`
-17. `review_provenance.select_reviewer`
-18. `services_review_evidence.check_supervised_selection`
-19. `review_provenance.require_independent_profile`
-20. `commands.commit_or_flush`
+17. `time.utc_now`
+18. `agent_routing_service.AgentRoutingConflictError`
+19. `agent_routing_service.AgentRoutingConflictError`
+20. `review_provenance.select_reviewer`
+21. `services_review_evidence.check_supervised_selection`
+22. `review_provenance.require_independent_profile`
+23. `commands.commit_or_flush`
 
 ## Touches
 
@@ -38,6 +41,8 @@
 - [not_found](../modules/not_found.md)
 - [review_provenance](../modules/review_provenance.md)
 - [services_review_evidence](../modules/services_review_evidence.md)
+- [supplier_limit_service](../modules/supplier_limit_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 
 ## Behavior

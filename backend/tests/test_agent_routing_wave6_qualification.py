@@ -1815,7 +1815,6 @@ async def test_wave6_scenario_12_matching_self_report_is_unattested_and_mismatch
     )
     worker_actor_id = worker.actor.id
     worker_binding_id = worker.binding.id
-    worker_catalog_key = worker.catalog.key
     worker_configured_alias = worker.catalog.configured_model_alias
 
     with pytest.raises(AgentRoutingConflictError) as mismatch:
@@ -1858,7 +1857,7 @@ async def test_wave6_scenario_12_matching_self_report_is_unattested_and_mismatch
             queue_revision=actor.queue_revision,
             model_binding_id=binding.id,
             model_binding_revision=binding.revision,
-            resolved_model_id=worker_catalog_key,
+            resolved_model_id=worker_configured_alias,
         ),
         idempotency_key="scenario-12-matched",
     )
@@ -1867,13 +1866,13 @@ async def test_wave6_scenario_12_matching_self_report_is_unattested_and_mismatch
     assert begun.task.status == "active"
     assert begun.run.status == "running"
     assert begun.run.configured_model_alias == worker_configured_alias
-    assert begun.run.resolved_model_id == worker_catalog_key
+    assert begun.run.resolved_model_id == worker_configured_alias
     assert begun.run.model_trust_state == "matched"
-    assert begun.run.model_match_basis == "catalog_key"
+    assert begun.run.model_match_basis == "configured_alias"
     state = await _persisted_state(db_session, base.task.id)
     assert len(state.runs) == 1
     assert state.runs[0].model_trust_state == "matched"
-    assert state.runs[0].model_match_basis == "catalog_key"
+    assert state.runs[0].model_match_basis == "configured_alias"
     began_event = next(
         event for event in state.events if event.event_type == "agent.work_began"
     )

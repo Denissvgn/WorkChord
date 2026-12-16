@@ -1,6 +1,6 @@
 # _Resolver
 
-**Location:** `backend/app/services/task_routing_service.py:500`
+**Location:** `backend/app/services/task_routing_service.py:511`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_routing_service](../modules/task_routing_service.md)

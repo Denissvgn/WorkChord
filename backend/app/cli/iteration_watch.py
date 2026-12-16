@@ -18,6 +18,7 @@ from typing import Any
 
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
 from app.cli.iteration_profiles import ProfileError, _get_json, _read
+from app.cli.iteration_throttle import ReadThrottle, cooldown, github_throttle
 
 
 TASK_FIELDS = ("status", "displayed_state", "is_implemented", "is_accepted", "agent_working", "blocked_reason")
@@ -28,6 +29,14 @@ AGENT_HEADER, ADMIN_HEADER = "X-Agent-API-Key", "X-Admin-API-Key"
 
 
 def add_arguments(commands) -> None:
+    from app.cli.reviewer_preflight import IDENTITIES
+    reviewer = commands.add_parser("reviewer-check", help="Check review feasibility before selection and handoff")
+    reviewer.add_argument("--instance-profile", type=Path, required=True)
+    for name in ("task_id", *IDENTITIES):
+        reviewer.add_argument("--" + name.replace("_", "-"), type=int, required=True)
+    reviewer.add_argument("--assessment-id", type=int)
+    reviewer.add_argument("--confirm", help="Require the same fingerprint as at selection")
+
     api = commands.add_parser("api", help="Read one WorkChord resource and print a compact selection")
     _add_reader_arguments(api, required=True)
     api.add_argument("path", help="Resource path below /api, for example /iterations/2/tasks")
@@ -90,6 +99,35 @@ def _emit(value: Any) -> None:
     print(json.dumps(value, separators=(",", ":"), ensure_ascii=False, sort_keys=True))
 
 
+def reviewer_check(args, *, http_get=_get_json):
+    """Use only the configured project PM reader, never the dispatch administrator."""
+    from app.cli.reviewer_preflight import FEATURE, IDENTITIES, check_reviewer
+
+    instance = _read(args.instance_profile.resolve())
+    pm = instance.get("routing_reader") or {}
+    origin = instance.get("base_url")
+    ref = pm.get("secret_ref")
+    if not ref or not origin or pm.get("base_url", origin) != origin:
+        raise Hold("pm_reader_unavailable")
+    name = instance.get("secret_refs", {}).get(ref)
+    key = os.environ.get(name or "")
+    if not key or ref == (instance.get("dispatch") or {}).get("reader_secret_ref"):
+        raise Hold("pm_reader_unavailable")
+    try:
+        capabilities = http_get(origin, "/agent/capabilities", key, header=AGENT_HEADER)
+        if (not isinstance(capabilities, dict) or FEATURE not in (capabilities.get("features") or [])
+                or not isinstance(capabilities.get("actor"), dict) or capabilities["actor"].get("role") != "pm"
+                or "planning:read" not in (capabilities.get("scopes") or []) or capabilities.get("access_notice")):
+            raise Hold("reviewer_feasibility_unavailable")
+        result = check_reviewer(lambda path: http_get(origin, path, key, header=AGENT_HEADER),
+                                args.task_id, **{k: getattr(args, k) for k in IDENTITIES},
+                                assessment_id=args.assessment_id, confirm=args.confirm)
+    except ProfileError as exc:
+        raise Hold("reviewer_feasibility_unavailable") from exc
+    _emit(result)
+    return 0 if result["status"] == "eligible" else 2
+
+
 def api(args, *, http_get=_get_json) -> int:
     if not re.fullmatch(r"/[A-Za-z0-9_\-./?=&%,:]*", args.path) or ".." in args.path or "//" in args.path:
         raise Hold("Resource path must be a plain path below /api")
@@ -144,8 +182,14 @@ def _checks(rollup: Any) -> str:
 
 
 def _pull_request(number: int, repository: str, run, env: dict) -> dict:
-    output = run(["gh", "pr", "view", str(number), "--repo", f"github.com/{repository}", "--json", PR_FIELDS],
-                 check=True, capture_output=True, text=True, timeout=60, env=env).stdout
+    try:
+        output = run(["gh", "pr", "view", str(number), "--repo", f"github.com/{repository}", "--json", PR_FIELDS],
+                     check=True, capture_output=True, text=True, timeout=60, env=env).stdout
+    except subprocess.CalledProcessError as exc:
+        throttle = github_throttle(exc.stderr or "")
+        if throttle:
+            raise throttle from None
+        raise
     pr = json.loads(output)
     return {"state": pr["state"], "draft": pr["isDraft"], "head": pr["headRefOid"],
             "review": pr.get("reviewDecision") or None, "checks": _checks(pr.get("statusCheckRollup"))}
@@ -211,7 +255,7 @@ def _events(before: dict, after: dict) -> list[dict]:
 
 
 def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, sleep=time.sleep,
-         pid_alive=_pid_alive) -> int:
+         pid_alive=_pid_alive, wall=time.time) -> int:
     if not (args.task or args.iteration or args.pr or args.pid or args.file):
         raise Hold("Name at least one task, iteration, pull request, process or file to watch")
     if args.pr and not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository or ""):
@@ -228,31 +272,62 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
 
     # The same watch names on another instance or repository are different resources.
     identity = {"watches": sorted(watches), "instance": origin, "repository": args.repository if args.pr else None}
-    baseline = {}
+    baseline, pauses = {}, {}
     if args.state.exists():
         stored = load_json(args.state)
-        if (set(stored) != {"identity", "sample"} or not isinstance(stored["identity"], dict)
-                or not isinstance(stored["sample"], dict)):
+        if (set(stored) - {"identity", "sample", "pauses"} or not isinstance(stored.get("identity"), dict)
+                or not isinstance(stored.get("pauses", {}), dict)
+                or not isinstance(stored.get("sample"), dict)):
             raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
         if stored["identity"] == identity:
             baseline = stored["sample"]
+            pauses = stored.get("pauses", {})
+    persisted = dict(pauses)
     started, delay = clock(), args.interval
     while True:
         current, unavailable = {}, []
         for name, sample in watches.items():
+            service = "github" if name.startswith("pr:") else "workchord" if name.startswith(("task:", "iteration:")) else None
+            previous = pauses.get(service, {})
+            if previous and (previous["attempts"] > 3 or previous["until"] > wall()):
+                unavailable.append(name)
+                continue
             try:
                 current[name] = sample()
+                counts = dict(previous.get("counts", {}))
+                if counts.pop(name, None) is not None:
+                    if counts:
+                        pauses[service] = {**previous, "attempts": max(counts.values()), "counts": counts}
+                    else:
+                        pauses.pop(service, None)
+            except ReadThrottle as exc:
+                if service is None:
+                    raise
+                # A service cooldown gates all siblings, but only a successful read of the
+                # same resource resets that resource's retry budget.
+                counts = dict(previous.get("counts", {}))
+                retry = cooldown({"attempts": counts.get(name, 0)}, exc, wall())
+                counts[name] = retry["attempts"]
+                pauses[service] = {**retry, "counts": counts, "attempts": max(counts.values())}
+                unavailable.append(name)
             except (ProfileError, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError):
                 unavailable.append(name)  # Keep the baseline; an unreadable watch is not a change.
-        if not current and not baseline:
+        if not current and not baseline and not pauses:
             raise Hold("Nothing watched could be read; check the profile, credential and host access")
         events = _events(baseline, current)
-        if events or any(name not in baseline for name in current):
+        if events or pauses != persisted or any(name not in baseline for name in current):
             baseline = {**baseline, **current}
-            write_json_atomic(args.state, {"identity": identity, "sample": baseline})
+            state = {"identity": identity, "sample": baseline}
+            if pauses:
+                state["pauses"] = pauses
+            write_json_atomic(args.state, state)
+            persisted = dict(pauses)
         waited = clock() - started
-        if events or waited >= args.timeout:
+        if events or waited >= args.timeout or (not current and pauses):
             result = {"changed": bool(events), "waited_s": round(waited), "unavailable": unavailable}
+            if pauses:
+                result["paused"] = {k: {"recheck_at": v["until"], "needs_review": v["attempts"] > 3}
+                                    for k, v in pauses.items()}
             _emit({**result, "events": events} if events else {**result, "watching": sorted(watches)})
             return 0
         sleep(min(delay, args.timeout - waited))

@@ -1,6 +1,6 @@
 # TaskVersionConflictError
 
-**Location:** `backend/app/services/task_service.py:51`
+**Location:** `backend/app/services/task_service.py:52`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [task_service](../modules/task_service.md)

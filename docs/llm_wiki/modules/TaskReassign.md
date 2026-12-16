@@ -14,6 +14,8 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.tsx`._
 | `../../types/task` | `RoutingCheck`, `TaskBrief`, `TaskRoutingResolution`, `Task`, `TaskRouting` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `routingCheckFromError`, `routingNeedsResolution`, `routingShape` | — | compiler-dependent |
+| `../capacity/StaffingRoster` | `StaffingRosterStatus` | — | compiler-dependent |
+| `../capacity/useStaffingRoster` | `useStaffingRoster` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/DisabledControl` | `DisabledControl` | — | compiler-dependent |
 | `../common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
@@ -57,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -65,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -1,6 +1,6 @@
 # AgentTeamRemovalPreview
 
-**Location:** `frontend/src/types/agent.ts:941`
+**Location:** `frontend/src/types/agent.ts:1015`
 **Kind:** Interface
 **Bases:** `AgentTeamSetupTarget`
 **Module:** [types_agent](../modules/types_agent.md)

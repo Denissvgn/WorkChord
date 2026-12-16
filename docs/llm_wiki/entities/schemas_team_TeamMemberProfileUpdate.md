@@ -1,7 +1,7 @@
 # TeamMemberProfileUpdate
 
-**Location:** `backend/app/schemas/team.py:275`
-**Kind:** Class
+**Location:** `backend/app/schemas/team.py:277`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

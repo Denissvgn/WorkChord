@@ -189,6 +189,7 @@ class QuotaCoverageService:
             for binding, entry in snapshot.bindings:
                 item = snapshot.resolve(binding.id)
                 bindings.append(dict(binding_id=binding.id, catalog_key=entry.key, local_first=entry.local_first,
+                                     configured_model_alias=entry.configured_model_alias, effort=entry.effort,
                                      mode=item.mode, reason=item.reason))
             rows.append(dict(actor_id=actor.id, name=actor.name, role=actor.role, enabled=actor.enabled,
                              account_id=actor.supplier_account_id, free_local=actor.quota_free_local,

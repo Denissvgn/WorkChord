@@ -94,7 +94,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RoutingChangeItem](../entities/RoutingChangeItem.md) | Interface | 60 | — | One task of a bulk reassignment whose routing the suggestion would rewrite, or that has no suggestion. |
+| [RoutingChangeItem](../entities/RoutingChangeItem.md) | Interface | 64 | — | One task of a bulk reassignment whose routing the suggestion would rewrite, or that has no suggestion. |
 
 ## Functions
 
@@ -105,7 +105,7 @@ flowchart LR
 | `suggestedReviewerOf` | `(check: RoutingCheck) -> RoutingReviewer \| null` | — | The reviewer a check proposes: the dedicated field first, then the suggestion's own reviewer. |
 | `routingCheckFromError` | `(error: unknown) -> RoutingCheck \| null` | — | The routing check the server returns with a refused change (409 `routing_inconsistent`), or null for any other error. |
 | `resultsNeedingRouting` | `(results: TaskBulkOperationResult[])` | — | Bulk results whose reassignment needs a decision about the routing, whether refused or only warned. |
-| `rungLabel` | `(t: TFunction, rung: RoutingRung \| RoutingReviewer)` | — | A model catalog entry as people read it: its key, effort and publisher. |
+| `rungLabel` | `(t: TFunction, rung: RoutingRung \| RoutingReviewer)` | — | Show the configured runtime when the routing snapshot includes it. |
 | `routingChangeLines` | `(t: TFunction, before: TaskRouting \| null \| undefined, after: TaskRouting \| null \| undefined)` | — | What saving a suggested routing changes, one line per part that differs, for people to read before they accept it. |
 | `routingShape` | `(routing: TaskRouting \| null \| undefined)` | — | The model keys a routing names, to tell whether two routings send the work the same way. |
 | `routingChangeItems` | `(needing: TaskBulkOperationResult[], applied: TaskBulkOperationResult[]) -> RoutingChangeItem[]` | — | The tasks a "use the suggested routing" confirmation would touch: every task whose dry run with the |

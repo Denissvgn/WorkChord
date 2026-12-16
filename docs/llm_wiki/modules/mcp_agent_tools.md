@@ -23,7 +23,7 @@ the same audited command and read-model paths.
 | `app.project_access` | `db_project_access_notice`, `with_access_notice` |
 | `app.routers.gantt` | `get_gantt_data` |
 | `app.routers.task_domain` | `brief_history_page` |
-| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentHarnessSession`, `AgentHarnessSession`, `AgentMergeClose` |
+| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentPipelinePage`, `AgentPipelinePageQuery`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentHarnessSession`, `AgentHarnessSession`, `AgentMergeClose` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext`, `AgentScheduleCommand` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogUpdate`, `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleManifestResponse` |
@@ -73,6 +73,7 @@ the same audited command and read-model paths.
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.label_service` | `LabelService` |
 | `app.services.model_card_service` | `ModelCardService` |
+| `app.services.pipeline_read_service` | `PipelineReadService` |
 | `app.services.project_service` | `ProjectService` |
 | `app.services.release_deployment_service` | `ReleaseDeploymentService`, `ReleaseDeploymentConflictError`, `ReleaseDeploymentService` |
 | `app.services.release_service` | `ReleaseService` |
@@ -131,7 +132,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (30) |
-| Outbound | `backend` (82) |
+| Outbound | `backend` (83) |
 
 ### External packages
 
@@ -139,7 +140,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 112 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 113 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -272,6 +273,7 @@ flowchart LR
 | `release_agent_recovery` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: end stale ownership and leave the task active and unowned. |
 | `drain_agent_actor` | *(async)* `(db: AsyncSession, actor: AgentActor, actor_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: cancel one actor's queued assignments and release its stale runs. |
 | `get_agent_pipeline` | *(async)* `(db: AsyncSession, actor: AgentActor) -> dict[str, list[dict[str, Any]]]` | — | MCP handler: return the full PM supervision pipeline. |
+| `get_agent_pipeline_page` | *(async)* `(db: AsyncSession, query: AgentPipelinePageQuery \| None = None) -> AgentPipelinePage` | — | — |
 | `get_execution_usage` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int)` | — | — |
 | `record_execution_usage` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int, payload: dict[str, Any])` | — | — |
 | `get_execution_usage_summary` | *(async)* `(db: AsyncSession, actor: AgentActor, *, project_id = None, iteration_id = None, lookback_days = 30, budget_amount = None, budget_currency = None)` | — | — |

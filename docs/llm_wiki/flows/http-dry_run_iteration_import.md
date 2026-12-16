@@ -2,7 +2,7 @@
 
 **Entry point:** `dry_run_iteration_import` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 12 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 13 more
 
 **Complete modules touched:**
 
@@ -21,6 +21,7 @@
 - [planning_input_context](../modules/planning_input_context.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_iteration](../modules/schemas_iteration.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [team_service](../modules/team_service.md)
 
 ## Call sequence
@@ -46,19 +47,19 @@ sequenceDiagram
     participant p13 as import_scope_revisions
     participant p14 as _operator_authority
     participant p15 as _run_within_budget
-    participant p16 as target_sha256
+    participant p16 as _reviewed_target
     participant p17 as changes_sha256
     participant p18 as affected_iteration_ids
-    participant p19 as _sha256
-    participant p20 as _list_field
-    participant p21 as _referenced_project_ids
-    participant p22 as _profile_reference
-    participant p23 as require_project
-    participant p24 as _file_tasks
-    participant p25 as run_import_with_changes
-    participant p26 as _too_slow
-    participant p27 as get_settings
-    participant p28 as write_new_iteration_import
+    participant p19 as target_sha256
+    participant p20 as teams_required
+    participant p21 as _list_field
+    participant p22 as _referenced_project_ids
+    participant p23 as _profile_reference
+    participant p24 as require_project
+    participant p25 as _file_tasks
+    participant p26 as run_import_with_changes
+    participant p27 as _too_slow
+    participant p28 as _sha256
     participant p29 as HTTPException (backend/app/routers/agent…:dry_run_iteration_import)
     participant p30 as exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
     p0->>p1: require_scope
@@ -76,26 +77,26 @@ sequenceDiagram
     p8->>p13: import_scope_revisions
     p8->>p14: _operator_authority
     p8->>p15: _run_within_budget
-    p8->>p16: target_sha256
+    p8->>p16: _reviewed_target
     p8->>p17: changes_sha256
     p13->>p18: affected_iteration_ids
-    p16->>p19: _sha256
-    p10->>p20: _list_field
-    p9->>p21: _referenced_project_ids
-    p12->>p22: _profile_reference
-    p9->>p23: require_project
-    p12->>p24: _file_tasks
-    p15->>p25: run_import_with_changes
-    p15->>p26: _too_slow
-    p23->>p27: get_settings
-    p25->>p28: write_new_iteration_import
+    p16->>p19: target_sha256
+    p16->>p20: teams_required
+    p10->>p21: _list_field
+    p9->>p22: _referenced_project_ids
+    p12->>p23: _profile_reference
+    p9->>p24: require_project
+    p12->>p25: _file_tasks
+    p15->>p26: run_import_with_changes
+    p15->>p27: _too_slow
+    p19->>p28: _sha256
     p0-->>p29: HTTPException (backend/app/routers/agent…:dry_run_iteration_import)(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=exc.detail(...))
     p0-->>p30: exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
 ```
 
-> Call sequence diagram shows 30 of 585 interactions; 555 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 625 interactions; 595 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 241 (240 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 247 (246 omitted); unresolved 1 of 261 (260 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +110,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/agent_planning.py:_handle_agent_error` | 8 | [backend/app/utils/not_found.py](../modules/not_found.md) | internal | 1 |
 | `backend/app/utils/not_found.py:is_plain_lookup_error` | 24 | - | external | 2 |
 | `backend/app/routers/export.py:_read_json_upload` | 38 | - | unresolved | 2 |
-> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 129 groups; 121 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 112; effect analysis evaluated: 81, partial: 5, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 118; effect analysis evaluated: 87, partial: 5, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 427, emitted: 402, omitted: 25. Unavailable totals are excluded.
+Collector observations for 92 source steps with known totals: observed: 461, emitted: 436, omitted: 25. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

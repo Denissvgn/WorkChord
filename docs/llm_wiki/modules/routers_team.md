@@ -15,6 +15,7 @@ The member deletion endpoint accepts the complete affected iteration revision ma
 | `app.authority` | `AuthorityError` |
 | `app.database` | `get_db` |
 | `app.http_authority` | `require_workspace_admin`, `require_workspace_admin_authority` |
+| `app.routers` | `operating_teams` |
 | `app.routers.agent` | `workspace_admin_actor` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.team` | `TeamMemberCreate`, `TeamMemberUpdate`, `TeamMemberResponse`, `TeamMemberDetailResponse`, `TeamMemberOptionResponse`, `VacationCreate`, `VacationResponse`, `MemberCapacity`, `MemberWorkload`, `VacationImportRequest`, `VacationImportResponse`, `TeamImportRequest`, `TeamImportResponse`, `TeamMemberProfileCreate`, `TeamMemberProfileResponse`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileSkillResponse`, `TeamMemberProfileSkillUpdate`, `TeamMemberProfileUpdate`, `CapacityAdjustmentCommand`, `CapacityAdjustmentResponse`, `CapacityAdjustmentResult`, `CapacityTransferCommand`, `CapacityTransferRecord`, `CapacityTransferResult`, `CapacityTransferWithdrawal`, `TeamMemberProfileSeedKeyBind`, `TeamMemberProfileMerge`, `TeamMemberProfileMergePreview`, `TeamMemberProfileMergeResult`, `AgentDeletionPreview`, `BindingCleanupPreview`, `ModelCleanupPreview`, `TeamCleanupConfirmation`, `TeamCleanupPreview` |
@@ -50,7 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

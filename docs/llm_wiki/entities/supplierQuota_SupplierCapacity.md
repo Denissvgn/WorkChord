@@ -19,6 +19,8 @@ _Auto-generated from `SupplierCapacity` in `frontend/src/types/supplierQuota.ts`
 | `quota_unit` | `'percent' \| 'cost' \| null` | No | — | — |
 | `currency` | `string \| null` | No | — | — |
 | `catalog_key` | `string \| null` | No | — | — |
+| `configured_model_alias` | `string \| null` | No | — | — |
+| `effort` | `import('./agent').ModelEffort \| null` | No | — | — |
 | `available_units` | `QuotaDecimal \| null` | No | — | — |
 | `weight` | `SupplierCapacityWeight \| null` | No | — | — |
 | `available_hours` | `QuotaDecimal \| null` | No | — | — |
@@ -47,7 +49,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `available_hours`, `available_units`, `catalog_key`, `currency`, `quota_unit`, `reason`, `status`, `target_utilization_percent`, `weight` |
+| [supplierQuota](../modules/supplierQuota.md) | 0 | `account_id`, `available_hours`, `available_units`, `catalog_key`, `configured_model_alias`, `currency`, `effort`, `quota_unit`, `reason`, `status`, `target_utilization_percent`, `weight` |
 
 ### References
 

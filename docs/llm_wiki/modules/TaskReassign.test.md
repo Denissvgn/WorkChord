@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `service`, `routing`, `task`, `noRoutingCheck` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `describe` |
+| Module calls | `service = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `describe`, `describe` |
 
 ## Local dependency map
 

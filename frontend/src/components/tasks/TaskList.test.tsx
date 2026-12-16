@@ -519,6 +519,12 @@ describe('TaskList rows', () => {
             { ...task(2), assignee: agent, agent_working: true, claimed_by: { id: 3, name: 'builder', display_name: 'Builder' }, status: 'active' },
             { ...task(3), assignee: agent, agent_working: false, status: 'resolved' },
             { ...task(4), assignee: { id: 5, name: 'Ada' }, agent_working: false },
+            { ...task(5), assignee: agent, status: 'active', agent_working: false,
+                retained_work: { run_id: 12, kind: 'local_commit', remaining_hours: 2 } },
+            ...(['current', 'review_required', 'never_reviewed'] as const).map((estimate_state, index) => ({
+                ...task(6 + index), assignee: agent, status: 'active', agent_working: false,
+                retained_work: { run_id: 13 + index, kind: 'draft', estimate_state },
+            })),
         ]);
         renderWithProviders(<TaskList iterationId={1} sortKey="priority" groupByStatus={false} />);
         await screen.findByRole('button', { name: 'Task 1' });
@@ -527,6 +533,10 @@ describe('TaskList rows', () => {
         expect(lineOf('Task 2')).toBe('Agent status: Working');
         expect(lineOf('Task 3')).toBe('Agent status: Waiting for review');
         expect(lineOf('Task 4')).toBeUndefined();
+        expect(lineOf('Task 5')).toBe('Agent status: Retained work awaiting delivery');
+        expect(lineOf('Task 6')).toBe('Agent status: Saved · estimate current');
+        expect(lineOf('Task 7')).toBe('Agent status: Saved · review estimate');
+        expect(lineOf('Task 8')).toBe('Agent status: Saved · no estimate yet');
         await waitFor(() => expect(rowOf('Task 3')).toHaveTextContent('Reviewer: Review bot'));
         // The Reviewer is read from the task detail, for the submitted task only.
         expect(taskServiceMock.getDetail.mock.calls.map(([id, params]) => [id, params])).toEqual([[3, { limit: 1 }]]);

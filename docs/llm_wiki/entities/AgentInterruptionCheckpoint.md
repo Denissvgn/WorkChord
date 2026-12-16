@@ -1,6 +1,6 @@
 # AgentInterruptionCheckpoint
 
-**Location:** `backend/app/schemas/agent.py:1228`
+**Location:** `backend/app/schemas/agent.py:1230`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

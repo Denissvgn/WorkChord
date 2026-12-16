@@ -1,6 +1,6 @@
 # ProjectSummary
 
-**Location:** `backend/app/schemas/project.py:324`
+**Location:** `backend/app/schemas/project.py:337`
 **Kind:** Pydantic model
 **Bases:** `WorkMetricSummary`
 **Module:** [schemas_project](../modules/schemas_project.md)

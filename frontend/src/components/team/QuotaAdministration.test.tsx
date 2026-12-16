@@ -1,3 +1,4 @@
+import { PlanQuotaWindows } from '../capacity/PlanQuotaWindows';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -98,6 +99,18 @@ describe('QuotaAdministration', () => {
     });
     afterEach(() => vi.useRealTimers());
 
+    it('identifies current models while keeping the catalog key available for inspection', async () => {
+        service.coverage.mockResolvedValue([{ actor_id: 22, name: 'Worker', role: 'worker', enabled: true,
+            account_id: 1, mode: 'subscription', bindings: [
+                { binding_id: 5, catalog_key: 'old.model', configured_model_alias: 'current-model@high', mode: 'subscription' },
+                { binding_id: 6, catalog_key: 'legacy-only', mode: 'subscription' },
+            ] }]);
+        renderWithProviders(<QuotaAdministration actorId={22} />, { identity: confirmedLocalIdentity() });
+        expect(await screen.findByText('current-model@high')).toHaveAttribute('title', 'old.model');
+        expect(screen.queryByText('old.model')).toBeNull();
+        expect(screen.getByText('legacy-only')).toBeVisible();
+    });
+
     it('repairs local coverage with the reviewed revision and refreshes the result', async () => {
         const missing = { actor_id: 22, name: 'Local worker', role: 'worker', enabled: false, account_id: null,
             free_local: false, revision: 'reviewed-22', reason: 'quota_local_approval_required', mode: null, bindings: [], local_runs: 0, local_seconds: 0 };
@@ -131,6 +144,45 @@ describe('QuotaAdministration', () => {
         expect(service.repairCoverage).not.toHaveBeenCalled();
     });
 
+    it('does not present a projected reset as spendable quota', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, reset_pending: true, used: '0', remaining: '100', observed_at: null };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }] })]);
+        renderQuotas();
+        const row = within(await screen.findByTestId('quota-window-weekly'));
+        expect(row.getByText(/Waiting for a fresh usage reading/)).toBeInTheDocument();
+        expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(row.queryByText(/100%/)).not.toBeInTheDocument();
+    });
+
+    it('loads the matching account only on demand in Plan and distinguishes model limits', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, stale: true, resets_at: '2027-03-28T01:05:00Z' };
+        service.list.mockResolvedValue([api(), subscription({ windows: [{ ...window, state, applies_to: ['model-x'] }] })]);
+        const { user } = renderWithProviders(<PlanQuotaWindows id={1} name="Subscription" />);
+        expect(service.list).not.toHaveBeenCalled();
+        const button = screen.getByRole('button', { name: /Current usage and reset for Subscription/ });
+        await user.click(button);
+        const row = within(await screen.findByTestId('quota-window-weekly'));
+        expect(row.getByText('model-x')).toBeInTheDocument();
+        expect(row.getByText(/Refresh usage before assigning/)).toBeInTheDocument();
+        expect(row.getByText(/Resets /)).toHaveAttribute('datetime', state.resets_at);
+        expect(screen.queryByTestId('quota-window-month')).not.toBeInTheDocument();
+        await user.click(button);
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('explains a weekly stop and an estimate hold separately', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, used: '100', remaining: '0', used_percent: '100', remaining_percent: '0' };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }, {
+            ...window, key: 'other', state: { ...state, used: '80', estimated: '20' },
+        }] })]);
+        renderQuotas();
+        expect(await screen.findByText(/Wait for the reset/)).toBeInTheDocument();
+        expect(screen.getByText(/Review active estimates/)).toBeInTheDocument();
+    });
+
     it('shows each account with remaining quota, reset time, age and source', async () => {
         renderQuotas();
         const account = await screen.findByTestId('quota-account-1');
@@ -140,6 +192,20 @@ describe('QuotaAdministration', () => {
         expect(within(account).getByText('Measured by the agent')).toBeInTheDocument();
         expect(within(account).getByText(/auto|automatically/)).toBeInTheDocument();
         expect(await within(account).findByTestId('quota-weight-value-anthropic.claude-opus-5-5.high')).toHaveTextContent(/4\.5/);
+    });
+
+    it('reconciles usage and open estimates in the total and its accessible explanation', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, used: '12', estimated: '4', reserved: '0',
+            used_percent: '16', remaining: '84', remaining_percent: '84' };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }] })]);
+        renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        const bar = within(account).getByRole('progressbar');
+        const summary = 'Used 12% · Estimated 4% · Reserved 0% · Available 84%';
+        expect(bar).toHaveAttribute('aria-valuenow', '16');
+        expect(bar).toHaveAttribute('aria-valuetext', summary);
+        expect(within(account).getByText(summary)).toBeVisible();
     });
 
     it('marks stale readings, session-limited agents and holds with the reset time', async () => {
@@ -331,6 +397,25 @@ describe('QuotaAdministration', () => {
         const calls = service.list.mock.calls.length;
         await user.click(screen.getByRole('button', { name: 'Save name' }));
         await waitFor(() => expect(service.list.mock.calls.length).toBeGreaterThan(calls));
+    });
+
+    it.each([
+        ['en', 'The meter is too coarse', 'Unchanged readings 3'],
+        ['ru', 'Точности счётчика недостаточно', 'Замеров без изменения показаний 3'],
+    ])('explains an uncertain rate without hiding a manual weight in %s', async (language, message, flat) => {
+        await changeAppLanguage(language);
+        const data = capacity();
+        data.models[0].weight = {
+            weight_per_hour: '4.5', source: 'person', person_weight: '4.5', sample_count: 7, samples_required: 3,
+            subscription_learning: { confidence: 'coarse', active_hours: '4', censored_count: 3, lower_per_hour: '0', upper_per_hour: '2.75' },
+        };
+        service.capacity.mockResolvedValue(data);
+        renderQuotas();
+        const row = await within(await screen.findByTestId('quota-account-1')).findByTestId('quota-weight-anthropic.claude-opus-5-5.high');
+        expect(row).toHaveTextContent(message);
+        expect(row).toHaveTextContent(flat);
+        expect(row).toHaveTextContent(/2[.,]75/);
+        expect(row).toHaveTextContent(/4[.,]5/);
     });
 
     it('sets and clears a person weight', async () => {

@@ -39,7 +39,7 @@ def assert_notice(notice, principal_id):
     assert notice["code"] == "no_project_membership"
     assert notice["principal_id"] == principal_id
     step = notice["next_step"]
-    assert (step["kind"], step["authority"]) == ("ask_for_project_role", "workspace_owner_or_operator")
+    assert (step["kind"], step["authority"]) == ("ask_for_project_role", "workspace_owner_operator_or_project_manager")
     assert step["commands"] == {"rest": "PUT /api/auth/project-members/{project_id}/{principal_id}"}
     assert "never grants" in step["message"]
 

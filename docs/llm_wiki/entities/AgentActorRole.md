@@ -25,10 +25,23 @@ _Auto-generated from `AgentActorRole` in `frontend/src/types/agent.ts`._
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["AgentActorRole (frontend/src/types/agent.ts)"]
+    n1["frontend/src/components/team/RegisterAgentDialog.tsx"]
+    n1 --> n0
+    click n0 "../modules/types_agent.md"
+    click n1 "../modules/RegisterAgentDialog.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_agent](../modules/types_agent.md) | 0 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `RegisterAgentDialog` | import | [RegisterAgentDialog](../modules/RegisterAgentDialog.md) | — |

@@ -1,6 +1,6 @@
 # RoutingQualificationKeyRevision
 
-**Location:** `frontend/src/types/agent.ts:411`
+**Location:** `frontend/src/types/agent.ts:477`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

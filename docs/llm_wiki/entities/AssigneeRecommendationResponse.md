@@ -1,6 +1,6 @@
 # AssigneeRecommendationResponse
 
-**Location:** `backend/app/schemas/team.py:539`
+**Location:** `backend/app/schemas/team.py:543`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

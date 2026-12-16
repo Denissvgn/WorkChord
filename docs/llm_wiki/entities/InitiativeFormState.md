@@ -1,6 +1,6 @@
 # InitiativeFormState
 
-**Location:** `frontend/src/components/projects/InitiativeForm.tsx:25`
+**Location:** `frontend/src/components/projects/InitiativeForm.tsx:28`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [InitiativeForm](../modules/InitiativeForm.md)

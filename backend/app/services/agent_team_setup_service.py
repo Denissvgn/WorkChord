@@ -6455,5 +6455,16 @@ class AgentTeamSetupService:
     ) -> AgentRoutingTopologyReadiness:
         """Project authoritative setup state into the rollout readiness hook."""
 
+        # Workers and reviewers cannot browse their peers. Evaluate the policy against
+        # their actual team so a partial directory cannot switch enforcement off.
+        authority = self.db.info.get("authority")
+        if (authority is not None and authority.kind == "agent" and authority.actor_id == actor.id
+                and authority.actor_role in {"worker", "verifier"} and not authority.workspace_role
+                and authority.projects and (project_id is None or authority.allows(project_id))):
+            from app.authority import internal_authority
+
+            with internal_authority(self.db):
+                readiness, _ = await self.readiness_gate(actor, project_id=project_id)
+            return readiness
         readiness, _ = await self.readiness_gate(actor, project_id=project_id, observed_boundaries=observed_boundaries)
         return readiness

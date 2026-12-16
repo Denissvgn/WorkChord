@@ -6,12 +6,10 @@
 
 Planning agent work by supplier quota instead of days of availability.
 
-A capacity row plans by quota (a *quota row*) when its profile is an ``agent``
-profile, an agent the PM can dispatch for it (``agent_dispatchability``) draws on
-an active supplier account, and that agent's default catalog model has a
-consumption weight on the account. Every other row (people, hybrid profiles,
-agent rows without an account or weight, local models) is a *day row* and plans
-exactly as before.
+An explicit task choice addresses a single actor and binding. A profile default
+is usable for legacy work only when it identifies one eligible actor. Rows with
+local or unresolved work keep their shared calendar limit, even when some
+tasks on the same row also draw on a supplier account.
 
 For each supplier model used by the iteration's quota rows:
 
@@ -63,12 +61,14 @@ instance that contains its 12:00 UTC.
 | `app.models.supplier_quota` | `IterationModelTarget`, `SupplierAccount`, `SupplierCostAllocation`, `SupplierModelSetting`, `SupplierQuotaWindow` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
-| `app.services.agent_dispatchability` | `ANY_TEAM`, `profile_dispatchability`, `requesting_dispatch_team` |
+| `app.services.agent_dispatchability` | `ANY_TEAM`, `profile_dispatchability`, `profile_dispatchability`, `requesting_dispatch_team` |
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.capacity_adjustments` | `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.language_service` | `QUOTA_PERCENT_BASE_WEEKLY_WINDOW`, `resolve_runtime_ui_language`, `supplier_quota_issue_params`, `supplier_quota_issue_text` |
+| `app.services.operating_teams` | `resolve_project_team` |
+| `app.services.quota_coverage` | `coverage_by_actor` |
 | `app.services.supplier_capacity_service` | `SupplierCapacityService`, `_applies`, `_applies`, `_applies` |
 | `app.services.supplier_quota_service` | `API_WINDOW`, `FULL`, `PERCENT`, `WEEK`, `ZERO`, `_amount`, `month_bounds`, `read_access` |
 | `app.services.team_service` | `TeamService` |
@@ -101,7 +101,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (6) |
-| Outbound | `backend` (18) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -109,18 +109,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [QuotaBasis](../entities/QuotaBasis.md) | 127 | — | Why a profile's rows plan by quota: the agent, its account and its default model. |
+| [QuotaBasis](../entities/QuotaBasis.md) | 125 | — | The account and model of an exact actor, or an unambiguous default. |
 | [QuotaPlan](../entities/QuotaPlan.md) | 139 | — | The quota view of one iteration: which rows plan by quota, per-model utilization and the issues. |
-| [_Instance](../entities/Instance.md) | 203 | — | — |
-| [_Window](../entities/Window.md) | 211 | — | — |
-| [QuotaPlanner](../entities/QuotaPlanner.md) | 218 | — | — |
-| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 655 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
+| [_Instance](../entities/Instance.md) | 205 | — | — |
+| [_Window](../entities/Window.md) | 213 | — | — |
+| [QuotaPlanner](../entities/QuotaPlanner.md) | 220 | — | — |
+| [IterationModelTargetService](../entities/IterationModelTargetService.md) | 717 | — | Read and set an iteration's target per supplier model (its share of the account's projected quota). |
 
 ## Functions
 

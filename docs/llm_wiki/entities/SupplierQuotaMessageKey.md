@@ -1,6 +1,6 @@
 # SupplierQuotaMessageKey
 
-**Location:** `frontend/src/types/quota.ts:43`
+**Location:** `frontend/src/types/quota.ts:49`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [quota](../modules/quota.md)

@@ -1,6 +1,6 @@
 # SupplierQuotaIssue
 
-**Location:** `frontend/src/types/quota.ts:75`
+**Location:** `frontend/src/types/quota.ts:81`
 **Kind:** Interface
 **Bases:** —
 **Module:** [quota](../modules/quota.md)
@@ -34,7 +34,7 @@ A supplier quota finding as planning readiness reports it; money is null for pla
 | `instance_resets_at` | `string \| null` | No | — | — |
 | `iterations` | <pre><code>Array&#60;&#123;&#10;        iteration&#95;id&#58; number&#59; name&#58; string&#59; start&#95;date&#58; string&#59; end&#95;date&#58; string&#59;&#10;        is&#95;current&#58; boolean&#59; planned&#95;units&#63;&#58; number &#124; null&#59;&#10;    &#125;&#62;</code></pre> | No | — | — |
 | `hidden_iteration_count` | `number` | No | — | — |
-| `tasks_at_risk` | <pre><code>Array&#60;&#123;&#10;        task&#95;id&#58; number&#59; title&#58; string&#59; catalog&#95;key&#58; string&#59; start&#95;date&#58; string&#59; planned&#95;units&#63;&#58; number &#124; null&#59;&#10;    &#125;&#62;</code></pre> | No | — | — |
+| `tasks_at_risk` | <pre><code>Array&#60;QuotaModelIdentity &#38; &#123;&#10;        task&#95;id&#58; number&#59; title&#58; string&#59; start&#95;date&#58; string&#59; planned&#95;units&#63;&#58; number &#124; null&#59;&#10;    &#125;&#62;</code></pre> | No | — | — |
 
 ## Methods
 

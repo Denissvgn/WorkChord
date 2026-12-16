@@ -1,6 +1,6 @@
 # ProjectResponse
 
-**Location:** `backend/app/schemas/project.py:284`
+**Location:** `backend/app/schemas/project.py:293`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)
@@ -19,6 +19,10 @@ Schema for project response.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `team_override_id` | `int \| None` | `team_override_id` | No | Yes | `None` | — | — | — |
+| `effective_team_id` | `int \| None` | `effective_team_id` | No | Yes | `None` | — | — | — |
+| `effective_team_source` | `Literal['initiative', 'override', 'unresolved']` | `effective_team_source` | No | No | `'unresolved'` | — | — | — |
+| `team_revision` | `str \| None` | `team_revision` | No | Yes | `None` | — | — | — |
 | `timezone` | `str` | `timezone` | No | No | `'UTC'` | — | — | — |
 | `require_different_review_publisher` | `bool` | `require_different_review_publisher` | No | No | `False` | — | — | — |
 | `routing_conflict_mode` | `str` | `routing_conflict_mode` | No | No | `'refuse'` | — | — | — |
@@ -80,7 +84,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_project](../modules/schemas_project.md) | 0 | `completed_at`, `created_at`, `description`, `health`, `id`, `initiative`, `initiative_id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id` |
+| [schemas_project](../modules/schemas_project.md) | 0 | `completed_at`, `created_at`, `description`, `effective_team_id`, `effective_team_source`, `health`, `id`, `initiative`, `initiative_id`, `name`, `owner`, `owner_id` |
 
 ### Structure
 

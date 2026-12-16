@@ -1,6 +1,6 @@
 # AgentPipelineStage
 
-**Location:** `backend/app/schemas/agent.py:616`
+**Location:** `backend/app/schemas/agent.py:618`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_agent](../modules/schemas_agent.md)

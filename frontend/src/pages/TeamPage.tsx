@@ -157,7 +157,7 @@ const TeamPage = () => {
                         tabIndex={activeTab === tab ? 0 : -1}
                         to={{ search: tabParams(tab).toString() }}
                         className={clsx(
-                            'border-b-2 px-4 py-3 text-sm font-medium focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-action',
+                            'border-b-2 px-2 py-3 sm:px-4 text-sm font-medium focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-action',
                             activeTab === tab ? 'border-action text-action' : 'border-transparent text-content-secondary hover:bg-surface-muted',
                         )}
                     >
@@ -168,13 +168,13 @@ const TeamPage = () => {
             <div role="tabpanel" id={`team-panel-${activeTab}`} aria-labelledby={`team-tab-${activeTab}`} className="space-y-3">
                 {activeTab === 'members' && (
                     <>
+                        {searchParams.has('registerAgent') && !readOnly.readOnly && <RegisterAgentDialog onClose={() => setRegistering(false)} />}
+                        <TeamDirectory drawer={drawer} onDrawerChange={setDrawer} onEmptyChange={setMembersEmpty} drawerFallbackFocusRef={membersTabRef} />
                         <p className="text-sm text-content-secondary">{t('teamPage.capacityNote')}</p>
                         <details className="rounded-md border border-border p-3" onToggle={event => setDirectoryOpen(event.currentTarget.open)}>
                             <summary className="cursor-pointer text-sm font-medium">{t('operatingTeams.directory')}</summary>
                             {directoryOpen && <div className="mt-3"><ActorDirectoryBrowser onOpen={actor => setDrawer({ mode: 'edit', key: `${actor.kind === 'person' ? 'profile' : 'actor'}-${actor.id}` })} /></div>}
                         </details>
-                        {searchParams.has('registerAgent') && !readOnly.readOnly && <RegisterAgentDialog onClose={() => setRegistering(false)} />}
-                        <TeamDirectory drawer={drawer} onDrawerChange={setDrawer} onEmptyChange={setMembersEmpty} drawerFallbackFocusRef={membersTabRef} />
                     </>
                 )}
                 {activeTab === 'models' && (

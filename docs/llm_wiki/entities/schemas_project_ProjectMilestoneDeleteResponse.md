@@ -1,6 +1,6 @@
 # ProjectMilestoneDeleteResponse
 
-**Location:** `backend/app/schemas/project.py:244`
+**Location:** `backend/app/schemas/project.py:253`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)

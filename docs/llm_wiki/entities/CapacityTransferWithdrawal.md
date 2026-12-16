@@ -1,7 +1,7 @@
 # CapacityTransferWithdrawal
 
-**Location:** `backend/app/schemas/team.py:698`
-**Kind:** Class
+**Location:** `backend/app/schemas/team.py:702`
+**Kind:** Pydantic model
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_team](../modules/schemas_team.md)
 

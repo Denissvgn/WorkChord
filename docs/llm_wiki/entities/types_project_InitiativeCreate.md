@@ -1,6 +1,6 @@
 # InitiativeCreate
 
-**Location:** `frontend/src/types/project.ts:27`
+**Location:** `frontend/src/types/project.ts:29`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)
@@ -13,6 +13,7 @@ _Auto-generated from `InitiativeCreate` in `frontend/src/types/project.ts`._
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `team_id` | `number` | No | — | — |
 | `name` | `string` | Yes | — | — |
 | `description` | `string \| null` | No | — | — |
 | `owner_id` | `number \| null` | No | — | — |
@@ -43,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_project](../modules/types_project.md) | 0 | `description`, `health`, `name`, `owner_id`, `owner_profile_id`, `target_date` |
+| [types_project](../modules/types_project.md) | 0 | `description`, `health`, `name`, `owner_id`, `owner_profile_id`, `target_date`, `team_id` |
 
 ### References
 

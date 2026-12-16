@@ -45,9 +45,9 @@ flowchart LR
     n17["_owned_rows (backend/app/services/agent_deletion.py)"]
     n18["agent_deletion (backend/app/services/agent_deletion.py)"]
     n19["backend/app/services/agent_planning_service.py"]
-    n20["refuse_person_profile_link (backend/app/services/agent_service.py)"]
-    n21["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
-    n22["AgentWorkService.update_actor (backend/app/services/agent_work_service.py)"]
+    n20["AgentService.create_actor (backend/app/services/agent_service.py)"]
+    n21["refuse_person_profile_link (backend/app/services/agent_service.py)"]
+    n22["refuse_pm_work_execute (backend/app/services/agent_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -91,7 +91,7 @@ flowchart LR
     click n19 "../modules/agent_planning_service.md"
     click n20 "../modules/agent_service.md"
     click n21 "../modules/agent_service.md"
-    click n22 "../modules/agent_work_service.md"
+    click n22 "../modules/agent_service.md"
 ```
 
 ### Summary
@@ -128,8 +128,8 @@ flowchart LR
 | `_owned_rows` | call | [agent_deletion](../modules/agent_deletion.md) | 1 |
 | `agent_deletion` | call | [agent_deletion](../modules/agent_deletion.md) | 1 |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
+| `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `refuse_person_profile_link` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `refuse_pm_work_execute` | call | [agent_service](../modules/agent_service.md) | 1 |
-| `AgentWorkService.update_actor` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 125 logical references; 113 omitted by the 12-row generated summary limit.
+> References: showing 12 of 141 logical references; 129 omitted by the 12-row generated summary limit.

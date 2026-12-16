@@ -14,7 +14,7 @@
 - [mcp_server](../modules/mcp_server.md)
 - [upgrade_service](../modules/upgrade_service.md)
 
-**Related modules:** [admin_read](../modules/admin_read.md), [agent_key_file](../modules/agent_key_file.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 27 more
+**Related modules:** [admin_read](../modules/admin_read.md), [agent_key_file](../modules/agent_key_file.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), and 30 more
 
 **Complete related modules:**
 
@@ -43,7 +43,10 @@
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [routers_agent](../modules/routers_agent.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [schemas_task_model_choice](../modules/schemas_task_model_choice.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_review_evidence](../modules/services_review_evidence.md)
+- [services_task_model_choice](../modules/services_task_model_choice.md)
 - [source_link_policy](../modules/source_link_policy.md)
 - [supplier_quota_service](../modules/supplier_quota_service.md)
 - [task_service](../modules/task_service.md)
@@ -236,13 +239,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | argparse.ArgumentParser | 3428 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
-| main | parser.add_argument | 3429 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
-| main | parser.parse_args | 3435 | `parser.parse_args(argv)` |
-| main | _load_stdio_agent_key | 3439 | `_load_stdio_agent_key(data not statically known)` |
-| _load_stdio_agent_key | os.getenv | 224 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _load_stdio_agent_key | os.getenv | 226 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
-| _load_stdio_agent_key | read_agent_key_file | 229 | `read_agent_key_file(key_file)` |
+| main | argparse.ArgumentParser | 3493 | `argparse.ArgumentParser(description='Run WorkChord MCP server')` |
+| main | parser.add_argument | 3494 | `parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')` |
+| main | parser.parse_args | 3500 | `parser.parse_args(argv)` |
+| main | _load_stdio_agent_key | 3504 | `_load_stdio_agent_key(data not statically known)` |
+| _load_stdio_agent_key | os.getenv | 225 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
+| _load_stdio_agent_key | os.getenv | 227 | `os.getenv(MCP_AGENT_API_KEY_FILE_ENV)` |
+| _load_stdio_agent_key | read_agent_key_file | 230 | `read_agent_key_file(key_file)` |
 | read_agent_key_file | Path(…).expanduser | 28 | `Path(path).expanduser(data not statically known)` |
 | read_agent_key_file | Path | 28 | `Path(path)` |
 | read_agent_key_file | location.stat | 30 | `location.stat(data not statically known)` |
@@ -252,19 +255,19 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 3441 |
-| output | `print` | `main` | 3444 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 224 |
-| environment_read | `os.getenv` | `_load_stdio_agent_key` | 226 |
+| output | `print` | `main` | 3506 |
+| output | `print` | `main` | 3509 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 225 |
+| environment_read | `os.getenv` | `_load_stdio_agent_key` | 227 |
 | filesystem_read | `location.read_text` | `read_agent_key_file` | 43 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `main` | `argparse.ArgumentParser` | 3428 |
-| unresolved_call | `main` | `parser.add_argument` | 3429 |
-| unresolved_call | `main` | `parser.parse_args` | 3435 |
+| external_call | `main` | `argparse.ArgumentParser` | 3493 |
+| unresolved_call | `main` | `parser.add_argument` | 3494 |
+| unresolved_call | `main` | `parser.parse_args` | 3500 |
 | unresolved_call | `read_agent_key_file` | `Path(path).expanduser` | 28 |
 | unresolved_call | `read_agent_key_file` | `location.stat` | 30 |
 | step_limit | `main` | `first 12 steps` | 0 |

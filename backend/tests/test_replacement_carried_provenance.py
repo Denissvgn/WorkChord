@@ -79,9 +79,9 @@ async def _submit_replacement(transport, db_session_factory, monkeypatch, team, 
         decision = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
         claim = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key, payload={
             "assignment_id": assigned["id"], "queue_revision": decision["queue_revision"],
-            "model": member.default_model_binding_key}, receipt="carry-begin")
+            "model": f"runtime-{member.default_model_binding_key}"}, receipt="carry-begin")
         return await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key, payload={
-            **fence(claim), "observed_model": member.default_model_binding_key, "summary": "Rebuilt on carried work",
+            **fence(claim), "observed_model": f"runtime-{member.default_model_binding_key}", "summary": "Rebuilt on carried work",
             "evidence": {"tests": "passed"}, "commit_url": REPO + "commit/" + "a" * 40,
             "pr_url": REPO + "pull/11"}, receipt="carry-submit")
 

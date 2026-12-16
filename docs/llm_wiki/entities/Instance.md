@@ -1,6 +1,6 @@
 # _Instance
 
-**Location:** `backend/app/services/quota_planning.py:203`
+**Location:** `backend/app/services/quota_planning.py:205`
 **Kind:** Class
 **Bases:** —
 **Module:** [quota_planning](../modules/quota_planning.md)

@@ -1,6 +1,6 @@
 # AgentModelBindingDisable
 
-**Location:** `frontend/src/types/agent.ts:373`
+**Location:** `frontend/src/types/agent.ts:439`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

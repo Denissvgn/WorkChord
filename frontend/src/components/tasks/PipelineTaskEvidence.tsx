@@ -90,7 +90,16 @@ export function PipelineTaskEvidence({ task: selectedTask }: { task: Task }) {
         ? cachedRunDetail : undefined;
 
     const runStatus = safeRunStatus(runDetail?.status);
-    const modelTrustState = safeModelTrustState(runDetail?.model_trust_state);
+    const provenance = runDetail?.execution_provenance;
+    // Only the catalog alias captured by the server is safe to render.
+    // Never echo free-form identifiers from the runtime or its metadata.
+    const configured = provenance?.source === 'authenticated_work_begin'
+        && typeof provenance.configured_model_alias === 'string' ? provenance.configured_model_alias : undefined;
+    const finalReport = provenance?.terminal_model?.reported_model ?? provenance?.interruption_checkpoint?.reported_model;
+    const modelTrustState = configured && finalReport && finalReport !== configured
+        ? 'mismatch'
+        : runDetail?.model_trust_state === 'matched' && runDetail.model_match_basis === 'catalog_key'
+            ? 'legacyKey' : safeModelTrustState(runDetail?.model_trust_state);
     const modelBindingEvidence = runDetail
         && typeof runDetail.model_binding_id === 'number'
         && typeof runDetail.model_binding_revision === 'number'
@@ -200,9 +209,18 @@ export function PipelineTaskEvidence({ task: selectedTask }: { task: Task }) {
                                         </div>
                                         <div>
                                             <span className="text-content-tertiary font-semibold block">{t('agentPipeline.modelTrust')}</span>
-                                            <span className="text-content-primary font-semibold">
+                                            <span className={clsx('font-semibold', modelTrustState === 'matched'
+                                                ? 'text-content-primary' : 'text-feedback-warning-foreground')}>
                                                 {t(`agentPipeline.modelTrustStates.${modelTrustState}`)}
                                             </span>
+                                            {configured && <dl className="mt-1 text-sm">
+                                                <dt>{t('agentPipeline.configuredModel')}</dt>
+                                                <dd className="wrap-break-word">{configured}</dd>
+                                                <dt>{t('agentPipeline.finalModel')}</dt>
+                                                <dd className="wrap-break-word">{finalReport === configured ? configured
+                                                    : finalReport ? t('agentPipeline.modelTrustStates.mismatch')
+                                                        : t('agentPipeline.notReported')}</dd>
+                                            </dl>}
                                         </div>
                                         <p className="col-span-2 border-t border-border/50 pt-2 text-content-tertiary" role="note">
                                             {t('agentPipeline.sensitiveRunFieldsWithheld')}

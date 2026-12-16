@@ -1,6 +1,6 @@
 # HeldRole
 
-**Location:** `frontend/src/components/team/directoryModel.ts:256`
+**Location:** `frontend/src/components/team/directoryModel.ts:291`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

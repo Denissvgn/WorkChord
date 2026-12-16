@@ -98,10 +98,10 @@ AGENT_KEY_HEADER = "X-Agent-API-Key"
 _registered: dict[str, Authority] = {}
 
 
-async def _resolve_test_authority(request, db):
+async def _resolve_test_authority(request, db, **options):
     key = request.headers.get(TEST_AUTHORITY_HEADER)
     if key is None:
-        return await _real_resolver(request, db)
+        return await _real_resolver(request, db, **options)
     authority = _registered.get(key)
     if authority is None:
         raise LookupError(f"no test authority is registered under {TEST_AUTHORITY_HEADER}: {key}")

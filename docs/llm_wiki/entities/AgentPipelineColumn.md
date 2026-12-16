@@ -1,6 +1,6 @@
 # AgentPipelineColumn
 
-**Location:** `frontend/src/types/agent.ts:860`
+**Location:** `frontend/src/types/agent.ts:933`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

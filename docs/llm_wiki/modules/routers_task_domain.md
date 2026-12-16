@@ -28,6 +28,7 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.schemas.task_brief` | `BriefWrite`, `BriefConvert`, `ClosedAcceptanceWrite`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `TaskReviewResponse`, `CurrentTaskReviewResponse` |
 | `app.schemas.task_detail` | `TaskDetailResponse`, `TaskReferencePage`, `HumanWorkResponse` |
 | `app.schemas.task_domain` | `BacklogRestoreRequest`, `CodedRefusalResponse`, `TaskActionRequest`, `TaskActionsResponse` |
+| `app.schemas.task_model_choice` | `ModelTaskPage`, `TaskModelOptions`, `SetTaskModel`, `TaskModelSaved` |
 | `app.schemas.task_postponement` | `OwnerDecisionRequest`, `TaskPostponeRequest`, `TaskPostponementResponse`, `TaskReactivateRequest` |
 | `app.schemas.task_replacement` | `TaskReplacementCreate`, `TaskReplacementResponse`, `TaskSupersessionCreate` |
 | `app.schemas.task_routing` | `RoutingCheck`, `RoutingCheckRequest`, `RoutingConvert`, `RoutingConvertResponse` |
@@ -44,6 +45,7 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_detail_service` | `TaskDetailService` |
 | `app.services.task_domain_service` | `TaskDomainService`, `domain_capabilities` |
+| `app.services.task_model_choice` | `TaskModelChoiceService` |
 | `app.services.task_postponement_service` | `TaskPostponementService`, `TaskPostponementService`, `TaskPostponementService` |
 | `app.services.task_reactivation_service` | `ReactivationService` |
 | `app.services.task_replacement_service` | `TaskReplacementService`, `TaskReplacementService`, `TaskReplacementService` |
@@ -77,7 +79,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (10) |
-| Outbound | `backend` (41) |
+| Outbound | `backend` (43) |
 
 ### External packages
 
@@ -85,16 +87,16 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 53 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DB](../entities/routers_task_domain_DB.md) | Type alias | 29 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
-| [_ValidationErrorBody](../entities/ValidationErrorBody.md) | Type alias | 57 | `Annotated[dict[str, Any], WithJsonSchema({'$ref': '#/components/schemas/HTTPValidationError'})]` | — |
-| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 119 | `BaseModel` | — |
-| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 128 | `BaseModel` | — |
+| [DB](../entities/routers_task_domain_DB.md) | Type alias | 31 | `Annotated[AsyncSession, Depends(get_db, scope='function')]` | — |
+| [_ValidationErrorBody](../entities/ValidationErrorBody.md) | Type alias | 59 | `Annotated[dict[str, Any], WithJsonSchema({'$ref': '#/components/schemas/HTTPValidationError'})]` | — |
+| [MetricMatchItem](../entities/MetricMatchItem.md) | Pydantic model | 121 | `BaseModel` | — |
+| [MetricMatchPage](../entities/routers_task_domain_MetricMatchPage.md) | Pydantic model | 130 | `BaseModel` | — |
 
 ## Functions
 
@@ -118,6 +120,9 @@ flowchart LR
 | `task_command` | *(async)* `(task_id: int, data: TaskActionRequest, db: DB)` | `@router.post('/tasks/{task_id}/commands', response_model=TaskResponse)`, `@with_acceptance_state` | — |
 | `write_task_brief` | *(async)* `(task_id: int, data: BriefWrite, db: DB)` | `@router.put('/tasks/{task_id}/brief', response_model=TaskResponse)`, `@with_acceptance_state` | — |
 | `convert_task_brief` | *(async)* `(task_id: int, data: BriefConvert, db: DB)` | `@router.post('/tasks/{task_id}/brief/convert')` | — |
+| `tasks_needing_model` | *(async)* `(db: DB, after_id: int = Query(0, ge=0), project_id: int \| None = Query(None, ge=1))` | `@router.get('/tasks/routing/unassigned', response_model=ModelTaskPage)` | — |
+| `task_model_options` | *(async)* `(task_id: int, db: DB, after_binding_id: int = Query(0, ge=0))` | `@router.get('/tasks/{task_id}/model-choice', response_model=TaskModelOptions)` | — |
+| `choose_task_model` | *(async)* `(task_id: int, data: SetTaskModel, db: DB)` | `@router.post('/tasks/{task_id}/model-choice', response_model=TaskModelSaved)` | Fill an empty planning choice without dispatching the task. |
 | `check_task_routing` | *(async)* `(task_id: int, db: DB, assignee_id: int \| None = Query(default=None, ge=1, description='A proposed assignee row; the current assignee when omitted.'))` | `@router.get('/tasks/{task_id}/routing/check', response_model=RoutingCheck)` | Check the brief's structured routing against an assignee and the project's review policy. |
 | `check_proposed_task_routing` | *(async)* `(task_id: int, data: RoutingCheckRequest, db: DB)` | `@router.post('/tasks/{task_id}/routing/check', response_model=RoutingCheck)` | Check a proposed routing together with a proposed assignee. Nothing is written and the task version stays. |
 | `convert_task_routing` | *(async)* `(task_id: int, data: RoutingConvert, db: DB)` | `@router.post('/tasks/{task_id}/routing/convert', response_model=RoutingConvertResponse)` | Preview or apply moving routing named in the brief's text into its structured routing. |

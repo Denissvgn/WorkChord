@@ -941,3 +941,32 @@ async def test_a_signed_in_admin_confirms_supplier_limit_and_allocation_changes(
             assert step_up_refused(await admin.request(method, path, **kwargs)), (method, path)
     async with key_client() as key:
         assert (await key.put(f"{url}/allocations/{actor_id}", json={"amount": "40", "reason": "Build share"})).status_code == 200
+
+
+async def test_session_limit_ordering_is_per_actor_and_includes_session_only_reports(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _subscription_account(factory, scenario.actors[:2])
+    clock(hours=2)
+    async with factory() as db:
+        service = SupplierQuotaService(db)
+        actor = await db.get(AgentActor, scenario.actors[0])
+        other = await db.get(AgentActor, scenario.actors[1])
+
+        async def send(who, stamp, *, used=None, until=None):
+            data = _measurement(used, observed=stamp) if used is not None else {"observed_at": stamp}
+            data["session_limited_until"] = until
+            result = await service.record_measurement(who, SupplierQuotaMeasurement(**data))
+            return result["session_limited_until"]
+
+        first = NOW + timedelta(minutes=10)
+        stop = NOW + timedelta(hours=4)
+        assert await send(actor, NOW, used=22) is None
+        assert await send(actor, first, used=24, until=stop) == stop
+        assert await send(actor, NOW, used=22) == stop
+        assert await send(actor, first, used=24) == stop
+        assert await send(actor, NOW + timedelta(minutes=2)) == stop
+        # The account already has a newer meter reading. This other actor's session is independent.
+        assert await send(other, NOW + timedelta(minutes=7), used=23, until=stop) == stop
+        assert await send(actor, NOW + timedelta(hours=1)) is None
+        assert await send(actor, first, used=24, until=stop) is None

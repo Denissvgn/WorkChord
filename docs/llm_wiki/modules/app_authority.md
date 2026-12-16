@@ -62,7 +62,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (166) |
+| Inbound | `backend` (171) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (9) |
 
@@ -72,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 174 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 179 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -98,4 +98,5 @@ flowchart LR
 | `_object_project` | `(session, obj)` | — | — |
 | `authorize_domain_writes` | `(session, _flush_context, _instances)` | `@event.listens_for(Session, 'before_flush')` | — |
 | `forget_audited_objects` | `(session, transaction)` | `@event.listens_for(Session, 'after_transaction_end')` | — |
+| `discard_failed_flush_audits` | `(session, _transaction)` | `@event.listens_for(Session, 'after_soft_rollback')` | — |
 | `append_command_audit` | `(session, _flush_context)` | `@event.listens_for(Session, 'after_flush_postexec')` | — |

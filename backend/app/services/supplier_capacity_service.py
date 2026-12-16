@@ -2,14 +2,10 @@
 
 A model's consumption weight on an account is the quota units one hour of
 planned work uses (subscription: percent of the weekly window per hour; API:
-money per hour). It is learned from recorded usage: the median of the model's
-last 10 samples once at least 3 exist (``weight_source: measured``). A weight a
-person enters wins until it is cleared (``weight_source: person``); the
-measured median stays visible beside it as the suggested weight. Until a weight
-exists the model is ``learning``.
-
-Subscription samples are the weight samples written when a run is measured on
-its own. API samples are settled runs: booked cost ÷ run hours.
+money per hour). Subscription rates need enough independently reviewed active
+time and meter precision. API rates use the median of settled costs per hour.
+The last ten samples inform a suggestion. An explicit person weight wins until
+cleared and is shown alongside the suggestion.
 
 Available capacity follows the approved formula: the account's remaining units
 now (the smallest remainder of the windows that apply to the model), capped by
@@ -35,10 +31,10 @@ from app.models.supplier_quota import (
     SupplierQuotaWindow,
     SupplierQuotaWindowState,
     SupplierRunCharge,
-    SupplierWeightSample,
 )
 from app.models.task import Task
 from app.schemas.supplier_quota import SupplierModelSettingUpdate
+from app.services.subscription_learning import Estimate, SAMPLE_WINDOW, SAMPLES_REQUIRED, estimate, recent_intervals
 from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
@@ -53,8 +49,6 @@ from app.services.supplier_quota_service import (
 )
 from app.utils.time import as_utc, utc_now
 
-SAMPLES_REQUIRED = 3
-SAMPLE_WINDOW = 10
 # An expected charge never plans more than this many hours of a run.
 MAX_EXPECTED_HOURS = Decimal(8)
 # Settled API runs whose booked cost came from a report (not a provisional default) teach the weight.
@@ -85,6 +79,28 @@ def _applies(window: SupplierQuotaWindow, catalog_key: Optional[str]) -> bool:
     return not keys or catalog_key in keys
 
 
+async def planning_weights(db, account_ids, catalog_entry_id: int | None = None) -> dict[tuple[int, int], Decimal | None]:
+    """Resolve all settings in one batch, including previously learned rates now lacking evidence."""
+    if not account_ids:
+        return {}
+    query = (select(SupplierModelSetting, SupplierAccount.kind)
+             .join(SupplierAccount, SupplierAccount.id == SupplierModelSetting.account_id)
+             .where(SupplierAccount.id.in_(account_ids)))
+    if catalog_entry_id is not None:
+        query = query.where(SupplierModelSetting.catalog_entry_id == catalog_entry_id)
+    rows = (await db.execute(query)).all()
+    accounts = {row.account_id for row, kind in rows if kind == "subscription" and row.person_weight is None}
+    intervals = await recent_intervals(db, accounts, catalog_entry_id)
+    result = {}
+    for row, kind in rows:
+        key = row.account_id, row.catalog_entry_id
+        if kind == "subscription":
+            result[key] = row.person_weight or estimate(intervals.get(key, [])).rate
+        elif row.weight_per_hour is not None:
+            result[key] = row.weight_per_hour
+    return result
+
+
 class SupplierCapacityService:
     def __init__(self, db, quota: Optional[SupplierQuotaService] = None):
         self.db = db
@@ -94,6 +110,7 @@ class SupplierCapacityService:
         self._windows: dict[int, list[SupplierQuotaWindow]] = {}
         self._states: dict[int, SupplierQuotaWindowState] = {}
         self._settings: dict[tuple[int, int], SupplierModelSetting] = {}
+        self._learning: dict[tuple[int, int], Estimate] = {}
         # (account, API agent) → allocation remaining; None when the agent has no allocation.
         self._allocations: dict[tuple[int, int], Optional[Decimal]] = {}
 
@@ -103,16 +120,26 @@ class SupplierCapacityService:
             SupplierModelSetting.account_id == account_id, SupplierModelSetting.catalog_entry_id == catalog_entry_id))
 
     async def samples(self, account: SupplierAccount, catalog_entry_id: int) -> list[Decimal]:
-        """The model's last samples, newest first (at most 10)."""
+        """The latest point samples. Flat subscription intervals only contribute to exposure and bounds."""
+        entry = await self.db.get(AgentModelCatalogEntry, catalog_entry_id)
+        if entry is None:
+            return []
+        # A catalog key can outlive its runtime. Only learn from comparable
+        # charges. Pre-snapshot charges cannot identify a revised model.
+        identity = SupplierRunCharge.details
+        same_model = (
+            (identity["configured_model_alias"].as_string() == entry.configured_model_alias)
+            & (identity["provider"].as_string() == entry.provider)
+            & (identity["effort"].as_string() == entry.effort)
+        )
+        if entry.revision == 1:
+            same_model = same_model | identity["configured_model_alias"].as_string().is_(None)
         if account.kind == "subscription":
-            return [sample for sample in (await self.db.scalars(
-                select(SupplierWeightSample.sample).where(
-                    SupplierWeightSample.account_id == account.id,
-                    SupplierWeightSample.catalog_entry_id == catalog_entry_id)
-                .order_by(SupplierWeightSample.id.desc()).limit(SAMPLE_WINDOW))).all()]
+            rows = await recent_intervals(self.db, {account.id}, catalog_entry_id)
+            return [_amount(x.delta / x.hours) for x in rows.get((account.id, catalog_entry_id), []) if x.delta > 0]
         rows = (await self.db.execute(
             select(SupplierRunCharge.booked_total, SupplierRunCharge.run_started_at, SupplierRunCharge.run_ended_at)
-            .where(SupplierRunCharge.account_id == account.id, SupplierRunCharge.catalog_entry_id == catalog_entry_id,
+            .where(same_model, SupplierRunCharge.account_id == account.id, SupplierRunCharge.catalog_entry_id == catalog_entry_id,
                    SupplierRunCharge.state == "settled", SupplierRunCharge.basis.in_(API_SAMPLE_BASES),
                    SupplierRunCharge.run_ended_at.is_not(None))
             .order_by(SupplierRunCharge.id.desc()).limit(SAMPLE_WINDOW * 5))).all()
@@ -135,9 +162,14 @@ class SupplierCapacityService:
             setting.weight_per_hour, setting.weight_source = None, None
 
     async def _measure(self, account: SupplierAccount, setting: SupplierModelSetting) -> None:
-        values = await self.samples(account, setting.catalog_entry_id)
-        setting.sample_count = len(values)
-        setting.measured_weight = median(values) if len(values) >= SAMPLES_REQUIRED else None
+        if account.kind == "subscription":
+            rows = await recent_intervals(self.db, {account.id}, setting.catalog_entry_id)
+            basis = estimate(rows.get((account.id, setting.catalog_entry_id), []))
+            setting.sample_count, setting.measured_weight = basis.count, basis.rate
+        else:
+            values = await self.samples(account, setting.catalog_entry_id)
+            setting.sample_count = len(values)
+            setting.measured_weight = median(values) if len(values) >= SAMPLES_REQUIRED else None
         self._apply_weight(setting)
 
     async def refresh_weight(self, account: SupplierAccount, catalog_entry_id: Optional[int]) -> None:
@@ -164,8 +196,7 @@ class SupplierCapacityService:
     async def weight(self, account_id: int, catalog_entry_id: Optional[int]) -> Optional[Decimal]:
         if catalog_entry_id is None:
             return None
-        setting = await self._setting(account_id, catalog_entry_id)
-        return setting.weight_per_hour if setting is not None else None
+        return (await planning_weights(self.db, {account_id}, catalog_entry_id)).get((account_id, catalog_entry_id))
 
     async def expected_charge(self, account: SupplierAccount, run: AgentRun,
                               catalog_entry_id: Optional[int]) -> tuple[Decimal, dict[str, Any]]:
@@ -174,7 +205,12 @@ class SupplierCapacityService:
         weight = await self.weight(account.id, catalog_entry_id)
         effort = None
         if run.task_id is not None:
-            effort = await self.db.scalar(select(Task.effort_hours).where(Task.id == run.task_id))
+            from app.services.retained_work import recovery_hours
+            carried = (await recovery_hours(self.db, [run.task_id])).get(run.task_id) if run.assignment_id else None
+            if carried and carried[0] == run.assignment_id:
+                effort = carried[1]
+            else:
+                effort = await self.db.scalar(select(Task.effort_hours).where(Task.id == run.task_id))
         if weight is None or effort is None or effort <= 0:
             reason = "weight_learning" if weight is None else "remaining_effort_unknown"
             return _amount(default), {"expected_basis": "account_default", "expected_reason": reason}
@@ -266,6 +302,9 @@ class SupplierCapacityService:
         for setting in (await self.db.scalars(select(SupplierModelSetting).where(
                 SupplierModelSetting.account_id.in_(missing)))).all():
             self._settings[(setting.account_id, setting.catalog_entry_id)] = setting
+        subscriptions = {key for key in missing if key in self._accounts and self._accounts[key].kind == "subscription"}
+        history = await recent_intervals(self.db, subscriptions)
+        self._learning.update({pair: estimate(intervals) for pair, intervals in history.items()})
         api = {account_id for account_id in missing
                if account_id in self._accounts and self._accounts[account_id].kind == "api"}
         if api:
@@ -305,6 +344,8 @@ class SupplierCapacityService:
             "actor_id": actor.id if actor is not None else None,
             "catalog_entry_id": entry.id if entry is not None else None,
             "catalog_key": entry.key if entry is not None else None,
+            "configured_model_alias": entry.configured_model_alias if entry is not None else None,
+            "effort": entry.effort if entry is not None else None,
         }
         if account is not None:
             base.update(account_id=account.id, account_key=account.key, account_kind=account.kind,
@@ -327,6 +368,16 @@ class SupplierCapacityService:
             "samples_required": SAMPLES_REQUIRED,
             "revision": setting.revision if setting else None,
         }
+        if account.kind == "subscription":
+            # Never serve a historical median merely because it was cached before attribution checks existed.
+            basis = self._learning.get((account.id, entry.id), Estimate())
+            weight = base["weight"]
+            weight.update(sample_count=basis.count, suggested_weight_per_hour=basis.rate,
+                          subscription_learning=basis.summary())
+            if weight["person_weight"] is not None:
+                weight.update(weight_per_hour=weight["person_weight"], source="person")
+            else:
+                weight.update(weight_per_hour=basis.rate, source="measured" if basis.rate else None)
         base["target_utilization_percent"] = (
             setting.default_target_utilization_percent
             if setting is not None and setting.default_target_utilization_percent is not None
@@ -397,7 +448,7 @@ class SupplierCapacityService:
         result = dict(result)
         if result.get("weight") is not None:
             result["weight"] = {**result["weight"], "weight_per_hour": None, "person_weight": None,
-                                "suggested_weight_per_hour": None}
+                                "suggested_weight_per_hour": None, "subscription_learning": None}
         if result.get("account_kind") == "api":
             result["account_remaining_units"] = None
             if not own:

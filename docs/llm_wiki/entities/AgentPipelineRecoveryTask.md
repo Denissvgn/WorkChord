@@ -1,7 +1,7 @@
 # AgentPipelineRecoveryTask
 
-**Location:** `backend/app/schemas/agent.py:592`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent.py:594`
+**Kind:** Pydantic model
 **Bases:** `TaskResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
@@ -11,9 +11,9 @@ Recovery stage task with the outstanding rework hold, when present.
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `rework_handoff` | `AgentReworkHandoff \| None` | `None` | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `rework_handoff` | `AgentReworkHandoff \| None` | `rework_handoff` | No | Yes | `None` | — | — | — |
 
 ## Methods
 

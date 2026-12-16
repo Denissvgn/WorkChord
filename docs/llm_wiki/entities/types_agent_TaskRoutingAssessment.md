@@ -1,6 +1,6 @@
 # TaskRoutingAssessment
 
-**Location:** `frontend/src/types/agent.ts:508`
+**Location:** `frontend/src/types/agent.ts:574`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

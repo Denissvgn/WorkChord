@@ -1,6 +1,6 @@
 # DirectoryRow
 
-**Location:** `frontend/src/components/team/directoryModel.ts:73`
+**Location:** `frontend/src/components/team/directoryModel.ts:101`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
@@ -16,6 +16,7 @@ _Auto-generated from `DirectoryRow` in `frontend/src/components/team/directoryMo
 | `key` | `string` | Yes | — | — |
 | `kind` | `DirectoryKind` | Yes | — | — |
 | `name` | `string` | Yes | — | — |
+| `primaryTeam` | `string` | No | — | — |
 | `profile` | `TeamMemberProfile \| null` | Yes | — | — |
 | `actors` | `DirectoryActor[]` | Yes | — | — |
 | `allowedRoles` | `DirectoryRole[]` | Yes | — | — |
@@ -40,9 +41,10 @@ flowchart LR
     n5["profileBeneath (frontend/src/components/team/directoryModel.ts)"]
     n6["rowProfileName (frontend/src/components/team/directoryModel.ts)"]
     n7["sameForAllActors (frontend/src/components/team/directoryModel.ts)"]
-    n8["frontend/src/components/team/TeamDirectory.tsx"]
-    n9["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n10["frontend/src/components/team/TeamProfileManager.tsx"]
+    n8["singleAgent (frontend/src/components/team/directoryModel.ts)"]
+    n9["frontend/src/components/team/TeamDirectory.tsx"]
+    n10["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n11["frontend/src/components/team/TeamProfileManager.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -53,6 +55,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/directoryModel.md"
     click n1 "../modules/directoryModel.md"
     click n2 "../modules/directoryModel.md"
@@ -61,16 +64,17 @@ flowchart LR
     click n5 "../modules/directoryModel.md"
     click n6 "../modules/directoryModel.md"
     click n7 "../modules/directoryModel.md"
-    click n8 "../modules/TeamDirectory.md"
-    click n9 "../modules/TeamProfileManager.test.md"
-    click n10 "../modules/TeamProfileManager.md"
+    click n8 "../modules/directoryModel.md"
+    click n9 "../modules/TeamDirectory.md"
+    click n10 "../modules/TeamProfileManager.test.md"
+    click n11 "../modules/TeamProfileManager.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [directoryModel](../modules/directoryModel.md) | 0 | `actors`, `allowedRoles`, `key`, `kind`, `name`, `profile`, `rosterState`, `skills`, `status` |
+| [directoryModel](../modules/directoryModel.md) | 0 | `actors`, `allowedRoles`, `key`, `kind`, `name`, `primaryTeam`, `profile`, `rosterState`, `skills`, `status` |
 
 ### References
 
@@ -83,6 +87,7 @@ flowchart LR
 | `profileBeneath` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `rowProfileName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `sameForAllActors` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `singleAgent` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `TeamDirectory` | import | [TeamDirectory](../modules/TeamDirectory.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |

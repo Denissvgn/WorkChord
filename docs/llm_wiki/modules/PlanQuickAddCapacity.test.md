@@ -21,8 +21,8 @@ _Auto-generated from `frontend/src/components/capacity/PlanQuickAddCapacity.test
 
 | Signal | Values |
 |--------|--------|
-| Constants | `team`, `planning`, `iteration` |
-| Module calls | `team = hoisted`, `planning = hoisted`, `mock`, `mock`, `beforeEach`, `describe` |
+| Constants | `roster`, `team`, `planning`, `iteration` |
+| Module calls | `roster = hoisted`, `mock`, `team = hoisted`, `planning = hoisted`, `mock`, `mock`, `beforeEach`, `describe` |
 
 ## Local dependency map
 

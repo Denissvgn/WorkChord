@@ -201,7 +201,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| clean_team_directory | apply_team_cleanup | 79 | `apply_team_cleanup(db, operator, confirmation)` |
+| clean_team_directory | apply_team_cleanup | 82 | `apply_team_cleanup(db, operator, confirmation)` |
 | apply_team_cleanup | lock_planning | 51 | `lock_planning(db, observe_only=True)` |
 | lock_planning | current_command | 79 | `current_command(db)` |
 | current_command | getattr | 103 | `getattr(db, 'info', None)` |

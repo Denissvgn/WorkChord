@@ -14,6 +14,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.orm import contains_eager, selectinload
 
+from app.services.model_identity import matches_runtime_model
 from app.authority import internal_authority
 from app.models.agent import (
     AgentActor, AgentIdempotencyRecord, AgentModelBinding, AgentModelCatalogEntry, AgentRun, AgentRunEvent,
@@ -134,7 +135,7 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
             or event.get("verdict") != "reject" or event.get("assignment_id") != review.id
             or event.get("rework_assignment_id") != assignment.id or event.get("task_version") != assignment.task_version
             or event.get("review_selection") != selection or event.get("routing_lineage_digest") != digest(lineage)
-            or event.get("observed_model") not in (reviewer.get("catalog_key"), reviewer.get("configured_model_alias"))
+            or not matches_runtime_model(event.get("observed_model"), reviewer.get("configured_model_alias"))
             or event.get("reviewed_candidate_digest") not in (None, candidate.get("digest"))):
         return None
     return receipt.id, stored_review, event_id
@@ -588,7 +589,7 @@ async def actor_provenance(db, actor, *, observed_model=None, binding_id=None, l
         query = query.where(AgentModelBinding.is_default.is_(True))
     matches = []
     for binding, catalog in await db.execute(query):
-        if observed_model is None or observed_model in {catalog.key, catalog.configured_model_alias}:
+        if observed_model is None or matches_runtime_model(observed_model, catalog.configured_model_alias):
             matches.append((binding, catalog))
     receipt = {"actor_id": actor.id, "profile_id": actor.profile_id,
                "profile_revision": AgentRoutingService._profile_revision(profile),
@@ -638,10 +639,10 @@ async def no_output_corroborated(db, run, reported_evidence=None):
 
 
 async def record_terminal_observation(db, actor, run, observed_model, *, submitting, output_state=None,
-                                      commit_urls=(), evidence=None, checkpoint=False):
+                                      commit_urls=(), evidence=None, checkpoint=False, require_publisher=True):
     """Preserve a second contributing model on an interrupted or switched execution."""
     initial = run.execution_provenance or {}
-    expected = {initial.get("catalog_key"), initial.get("configured_model_alias")}
+    expected = initial.get("configured_model_alias")
     if not observed_model:
         _conflict("execution_publisher_unverifiable", "Provide the observed model on this terminal command.",
                   missing=[{"run_id": run.id, "facts": ["observed_model"]}])
@@ -651,7 +652,7 @@ async def record_terminal_observation(db, actor, run, observed_model, *, submitt
                                     binding_id=initial.get("binding_id") if submitting else None, lock=True)
     publisher = current["publisher_key"]
     identity_fields = ("profile_id", "binding_id", "binding_revision", "catalog_id", "catalog_revision", "publisher_key")
-    if submitting and (observed_model not in expected or not publisher
+    if submitting and (not matches_runtime_model(observed_model, expected) or (require_publisher and not publisher)
                        or any(current[key] != initial.get(key) for key in identity_fields)):
         _conflict("execution_publisher_unverifiable", "The model binding changed during execution. Report the interruption and retained work.")
     field = "interruption_checkpoint" if checkpoint else "terminal_model"
@@ -894,13 +895,18 @@ async def review_history(db, task, assignments, *, strict, include_carried=True)
     return history
 
 
-async def _attempt_history(db, task, assignments, *, strict):
-    """Run history plus every manual provenance record; a current record supplies the candidate without runs."""
+async def _bounded_attempts(db, task, assignments):
     executions = {item.id: item for item in assignments if item.purpose == "execution"}
     query = select(AgentRun).where(AgentRun.task_id == task.id).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1)
     runs = (await db.scalars(query)).all()
     if len(runs) > MAX_BOUNDED_LIST_ITEMS:
         raise CollectionLimitExceededError("task execution provenance", MAX_BOUNDED_LIST_ITEMS)
+    return executions, runs
+
+
+async def _attempt_history(db, task, assignments, *, strict):
+    """Run history plus every manual provenance record; a current record supplies the candidate without runs."""
+    executions, runs = await _bounded_attempts(db, task, assignments)
     if not strict:
         return await _run_history(db, task, assignments, executions, runs, strict=False)
     rows, human, current = await _recorded_contributions(db, task)
@@ -915,7 +921,40 @@ async def _attempt_history(db, task, assignments, *, strict):
     return _add_recorded(await _run_history(db, task, assignments, executions, runs, strict=True), rows, human)
 
 
-async def _run_history(db, task, assignments, executions, runs, *, strict):
+async def prospective_review_history(db, task, assignments):
+    """Known authors of retained and reworked output before a submission exists.
+
+    Do not ask a provider for a candidate, mint approval evidence, or assume the
+    proposed worker will be the only author. Terminal identity can differ from
+    the one captured at begin. Bound failures remain unknown contributors.
+    """
+    from app.services.task_replacement_service import carried_contributors
+
+    executions, runs = await _bounded_attempts(db, task, assignments)
+    history = await _run_history(db, task, assignments, executions, runs, strict=True, contributors_only=True)
+    represented = {row["run_id"] for row in history.contributors}
+    for run in runs:
+        if run.id not in represented:
+            continue
+        assignment = executions.get(run.assignment_id)
+        begun = _begin_profile(run)
+        if begun is None and assignment and assignment.actor_id == run.actor_id:
+            begun = historical_profile(assignment)
+        for row in _run_profile_rows(run.assignment_id, run, begun):
+            if row["source"] != "run_begin":
+                history.contributors.append({**row, "publisher_key": (run.execution_provenance or {}).get("publisher_key")})
+    carried = await carried_contributors(db, task)
+    history.contributors.extend(carried)
+    if carried:
+        publishers = {row["run_id"]: row.get("publisher_key") for row in carried}
+        for row in await carried_profile_history(db, task.id):
+            if row["source"] != "run_begin":
+                history.contributors.append({**row, "publisher_key": publishers.get(row["run_id"])})
+    rows, human, _ = await _recorded_contributions(db, task)
+    return _add_recorded(history, rows, human)
+
+
+async def _run_history(db, task, assignments, executions, runs, *, strict, contributors_only=False):
     from app.services.retained_planning_output import retained_attestations
     attestations = await retained_attestations(db, task.id, runs) if strict else {}
     contributors = []
@@ -966,7 +1005,7 @@ async def _run_history(db, task, assignments, executions, runs, *, strict):
         if assignment.state == "fulfilled" and assignment.id not in represented:
             contributors.append({"run_id": None, "actor_id": assignment.actor_id,
                                  "profile_id": historical_profile(assignment), "publisher_key": None})
-    if not strict:
+    if not strict or contributors_only:
         return ReviewHistory(contributors, None)
 
     submitted = [run for run in runs if run.status == "succeeded" and run.assignment_id in executions
@@ -1266,7 +1305,7 @@ async def verify_verdict(db, task, assignments, assignment, actor, data, observe
         and data.reviewed_candidate_digest != (current["candidate"] or {}).get("digest")
     )):
         _conflict("verification_candidate_stale", "Refresh the review assignment and review its exact candidate.")
-    if data.observed_model not in {current["reviewer"]["catalog_key"], current["reviewer"]["configured_model_alias"]}:
+    if not matches_runtime_model(data.observed_model, current["reviewer"]["configured_model_alias"]):
         _conflict("verification_publisher_unverifiable", "The authenticated reviewer's observed model must match its selected binding.")
     if data.verdict == "pass" and current["candidate"]["commit_url"]:
         if not observed_candidate or observed_candidate[0] != current["candidate"]["digest"]:

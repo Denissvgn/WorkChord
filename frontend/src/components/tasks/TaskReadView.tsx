@@ -19,7 +19,7 @@ import { useScopeLink } from '../../features/scope/useScopeLink';
 import { useToast } from '../feedback/toast';
 import { getApiErrorMessage, normalizeApiError } from '../../utils/apiError';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { formatDate } from '../../utils/formatDate';
+import { formatDate, formatDateTime } from '../../utils/formatDate';
 import { pillToneClassName, STATE_TONE } from '../ui/tone';
 import { isEndedState, stateOf } from '../../utils/taskState';
 import { emptyTaskBrief } from './taskEditorContract';
@@ -272,6 +272,38 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     ))}
                 </nav>
             </header>
+            {task.status === 'active' && task.retained_work && !task.claimed_by && !task.agent_working && (
+                <aside className="space-y-1 rounded-md border border-border bg-surface-subtle p-3 text-sm">
+                    <strong>{t('agentDispatch.retained')}</strong>
+                    <p>{t(`agentDispatch.output.${task.retained_work.kind}`, { run: task.retained_work.run_id })}
+                        {task.retained_work.evidence_revision && <code className="ml-1">{task.retained_work.evidence_revision.slice(0, 12)}</code>}
+                    </p>
+                    {task.retained_work.estimate_state === 'review_required' ? (
+                        <>
+                            <p className="font-medium text-feedback-warning-foreground">
+                                {t('agentDispatch.estimateStale')}
+                            </p>
+                            {task.retained_work.previous_hours != null && (
+                                <p>{t('agentDispatch.previous', { hours: task.retained_work.previous_hours })}</p>
+                            )}
+                            <p>{t(task.retained_work.review_reason === 'basis_changed'
+                                ? 'agentDispatch.basisChanged' : 'agentDispatch.missingEvidence')}</p>
+                        </>
+                    ) : task.retained_work.estimate_state === 'never_reviewed' || task.retained_work.remaining_hours == null ? (
+                        <p>{t('agentDispatch.needsEstimate')}</p>
+                    ) : (
+                        <p>{t('agentDispatch.remaining', { hours: task.retained_work.remaining_hours })}</p>
+                    )}
+                    {task.retained_work.reviewed_by != null && task.retained_work.reviewed_at && (
+                        <p className="text-xs text-content-secondary">
+                            {t('agentDispatch.reviewed', {
+                                actor: task.retained_work.reviewed_by,
+                                date: formatDateTime(task.retained_work.reviewed_at),
+                            })}
+                        </p>
+                    )}
+                </aside>
+            )}
 
             {part === 'brief' && !editingBrief && (
                 <section aria-label={t('taskView.partBrief')} className="flex flex-col gap-5">

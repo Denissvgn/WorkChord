@@ -25,9 +25,11 @@ that a brief still carries as free text.
 | `app.schemas.task_brief` | `TaskBrief`, `TaskBrief` |
 | `app.schemas.task_routing` | `RoutingCheck`, `RoutingConvertResponse`, `RoutingIssue`, `RoutingReviewer`, `RoutingRung`, `TaskRouting` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
+| `app.services.operating_teams` | `resolve_project_team` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.review_provenance` | `different_publisher_required`, `review_history` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_payload`, `evidence_brief` |
+| `app.services.team_eligibility` | `project_actors` |
 | `dataclasses` | `dataclass`, `field` |
 | `re` | `re` |
 | `sqlalchemy` | `select` |
@@ -50,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (10) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -59,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -67,8 +69,8 @@ flowchart LR
 |-------|------|-------|-------------|
 | [RoutingConsistencyConflict](../entities/RoutingConsistencyConflict.md) | 29 | `PlanningConflict` | A routing change refused under the project's policy; the detail carries a consistent routing. |
 | [AssigneeModels](../entities/AssigneeModels.md) | 44 | — | The catalog entries the assignee row's agents can run. |
-| [_Facts](../entities/Facts.md) | 167 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
-| [_Resolver](../entities/Resolver.md) | 500 | — | Match a model named in prose to exactly one enabled catalog entry by exact key or alias. |
+| [_Facts](../entities/Facts.md) | 169 | — | What a routing is checked against: the assignee, the policy and the live catalog. |
+| [_Resolver](../entities/Resolver.md) | 511 | — | Match a model named in prose to exactly one enabled catalog entry by exact key or alias. |
 
 ## Functions
 
@@ -79,8 +81,8 @@ flowchart LR
 | `catalog_entries` | *(async)* `(db, keys = None) -> dict[str, AgentModelCatalogEntry]` | — | — |
 | `_routing_keys` | `(routing: TaskRouting) -> list[str]` | — | — |
 | `resolve_routing` | *(async)* `(db, routing: TaskRouting) -> TaskRouting` | — | Fill each rung and the reviewer from its enabled catalog entry; refuse unknown references. |
-| `assignee_models` | *(async)* `(db, assignee_id) -> AssigneeModels` | — | Enabled catalog entries bound to the enabled, active agents of the assignee row's profile. |
-| `_verifier_profiles` | *(async)* `(db) -> dict[str, list[int]]` | — | Catalog key -> profiles of enabled agents that hold it and whose profile verifies. |
+| `assignee_models` | *(async)* `(db, assignee_id, actor_ids = None) -> AssigneeModels` | — | Enabled catalog entries bound to the enabled, active agents of the assignee row's profile. |
+| `_verifier_profiles` | *(async)* `(db, actor_ids = None) -> dict[str, list[int]]` | — | Catalog key -> profiles of enabled agents that hold it and whose profile verifies. |
 | `project_policy` | *(async)* `(db, project_id) -> tuple[bool, str]` | — | — |
 | `_contributor_publishers` | *(async)* `(db, task) -> tuple[set[str], bool]` | — | Publishers review provenance already counts as contributors of this task, as reviewer selection sees them. |
 | `_refreshed` | `(routing: TaskRouting, catalog) -> TaskRouting` | — | The routing with publisher, effort and alias as the catalog states them now. |

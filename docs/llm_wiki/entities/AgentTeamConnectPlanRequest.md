@@ -1,7 +1,7 @@
 # AgentTeamConnectPlanRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:970`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:971`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -23,6 +23,7 @@ Review one connection against the saved topology.
 | `topology_key` | `str` | `topology_key` | Yes | No | — | max_length=100; pattern=unknown (STABLE_KEY_PATTERN) | — | — |
 | `expected_topology_revision` | `int` | `expected_topology_revision` | Yes | No | — | ge=0 | — | — |
 | `member` | `AgentTeamMemberSpec` | `member` | Yes | No | — | — | — | — |
+| `existing_actor_id` | `int \| None` | `existing_actor_id` | No | Yes | `None` | gt=0 | — | — |
 | `additional_pm` | `bool` | `additional_pm` | No | No | `False` | — | — | — |
 | `team_display_name` | `str \| None` | `team_display_name` | No | Yes | `None` | — | — | — |
 
@@ -46,8 +47,9 @@ flowchart LR
     n5["AgentTeamSetupService._plan_connection (backend/app/services/agent_team_setup_service.py)"]
     n6["AgentTeamSetupService.plan_connection (backend/app/services/agent_team_setup_service.py)"]
     n7["test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor (backend/tests/test_agent_team_removal.py)"]
-    n8["test_connect_refuses_stored_payload_for_a_different_team (backend/tests/test_agent_team_setup.py)"]
-    n9["test_additional_pm_dispatch_is_scoped_and_assignment_provenance_survives_transfer (backend/tests/test_pm_harnesses_and_ownership.py)"]
+    n8["test_connect_existing_directory_identity_and_never_provision_from_a_roster (backend/tests/test_agent_team_setup.py)"]
+    n9["test_connect_refuses_stored_payload_for_a_different_team (backend/tests/test_agent_team_setup.py)"]
+    n10["test_additional_pm_dispatch_is_scoped_and_assignment_provenance_survives_transfer (backend/tests/test_pm_harnesses_and_ownership.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,6 +59,7 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup.md"
@@ -66,14 +69,15 @@ flowchart LR
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/test_agent_team_removal.md"
     click n8 "../modules/test_agent_team_setup.md"
-    click n9 "../modules/test_pm_harnesses_and_ownership.md"
+    click n9 "../modules/test_agent_team_setup.md"
+    click n10 "../modules/test_pm_harnesses_and_ownership.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 2 | `additional_pm`, `expected_topology_revision`, `member`, `team_display_name`, `topology_key` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 2 | `additional_pm`, `existing_actor_id`, `expected_topology_revision`, `member`, `team_display_name`, `topology_key` |
 
 ### Structure
 
@@ -91,5 +95,6 @@ flowchart LR
 | `AgentTeamSetupService._plan_connection` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.plan_connection` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `test_archived_team_members_can_be_removed_or_replaced_without_reviving_the_actor` | call | [test_agent_team_removal](../modules/test_agent_team_removal.md) | 1 |
+| `test_connect_existing_directory_identity_and_never_provision_from_a_roster` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_connect_refuses_stored_payload_for_a_different_team` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_additional_pm_dispatch_is_scoped_and_assignment_provenance_survives_transfer` | call | [test_pm_harnesses_and_ownership](../modules/test_pm_harnesses_and_ownership.md) | 1 |

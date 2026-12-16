@@ -34,7 +34,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
+| Inbound | `backend` (30) |
 | Outbound | `backend` (2) |
 
 ### External packages
@@ -43,7 +43,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -63,43 +63,43 @@ flowchart LR
 | [VacationImportRequest](../entities/VacationImportRequest.md) | 124 | `BaseModel` | CSV text for bulk importing team vacations. |
 | [VacationImportResponse](../entities/schemas_team_VacationImportResponse.md) | 129 | `BaseModel` | Summary of bulk vacation import results. |
 | [TeamMemberCreate](../entities/schemas_team_TeamMemberCreate.md) | 137 | `PlanningInputRevisions` | Schema for creating a team member. |
-| [TeamMemberUpdate](../entities/TeamMemberUpdate.md) | 148 | `PlanningInputRevisions` | Schema for updating a team member. |
-| [TeamMemberProfileSkillCreate](../entities/schemas_team_TeamMemberProfileSkillCreate.md) | 159 | `PlanningInputRevisions` | Schema for creating a profile skill or weakness. |
-| [TeamMemberProfileSkillUpdate](../entities/schemas_team_TeamMemberProfileSkillUpdate.md) | 193 | `PlanningInputRevisions` | Schema for updating a profile skill or weakness. |
-| [TeamMemberProfileSkillResponse](../entities/TeamMemberProfileSkillResponse.md) | 229 | `BaseModel` | Schema for profile skill responses. |
-| [TeamMemberProfileCreate](../entities/schemas_team_TeamMemberProfileCreate.md) | 247 | `BaseModel` | Schema for creating a reusable team-member profile. |
-| [TeamMemberProfileUpdate](../entities/schemas_team_TeamMemberProfileUpdate.md) | 275 | `PlanningInputRevisions` | Schema for updating a reusable team-member profile. |
-| [TeamMemberProfileSeedKeyBind](../entities/TeamMemberProfileSeedKeyBind.md) | 304 | `BaseModel` | Operator request that binds a stable seed key to a profile that has none. |
-| [TeamMemberProfileResponse](../entities/TeamMemberProfileResponse.md) | 315 | `BaseModel` | Schema for reusable team-member profile responses. |
-| [TeamMemberProfileMergeConflict](../entities/schemas_team_TeamMemberProfileMergeConflict.md) | 339 | `BaseModel` | One finding of a merge preview. A blocking finding must be resolved before the merge applies. |
-| [TeamMemberProfileMergeRow](../entities/TeamMemberProfileMergeRow.md) | 350 | `BaseModel` | A capacity row of the merged profile; it moves to the surviving profile with its vacations and adjustments. |
-| [TeamMemberProfileMergeActor](../entities/TeamMemberProfileMergeActor.md) | 361 | `BaseModel` | An agent actor of the merged profile; it moves with its model bindings, quota account and assignments. |
-| [TeamMemberProfileMergeTask](../entities/TeamMemberProfileMergeTask.md) | 373 | `BaseModel` | A task that refers to the merged profile: as its owner, or through a moving capacity row. |
-| [TeamMemberProfileMergePreview](../entities/schemas_team_TeamMemberProfileMergePreview.md) | 382 | `BaseModel` | Everything a merge would move, every conflict it finds, and the revisions to apply it at. |
-| [TeamMemberProfileMerge](../entities/TeamMemberProfileMerge.md) | 409 | `PlanningInputRevisions` | Operator request that merges a duplicate profile into this one, as previewed. |
-| [TeamMemberProfileMergeResult](../entities/schemas_team_TeamMemberProfileMergeResult.md) | 424 | `BaseModel` | The surviving profile after a merge, the tombstone left behind and the audit record. |
-| [TeamMemberProfileCompact](../entities/schemas_team_TeamMemberProfileCompact.md) | 432 | `BaseModel` | Compact profile data embedded in team-member responses. |
-| [TeamMemberResponse](../entities/TeamMemberResponse.md) | 455 | `BaseModel` | Schema for team member response. |
-| [TeamMemberOptionResponse](../entities/TeamMemberOptionResponse.md) | 482 | `BaseModel` | Compact team-member identity for owner and assignee selectors. |
-| [MemberCapacity](../entities/schemas_team_MemberCapacity.md) | 494 | `BaseModel` | Capacity calculation for a team member. |
-| [MemberWorkload](../entities/schemas_team_MemberWorkload.md) | 510 | `BaseModel` | Workload information for a team member. |
-| [TeamImportRequest](../entities/TeamImportRequest.md) | 528 | `PlanningInputRevisions` | Request for importing team members from text. |
-| [TeamImportResponse](../entities/TeamImportResponse.md) | 533 | `BaseModel` | Response for team import. |
-| [AssigneeRecommendationResponse](../entities/AssigneeRecommendationResponse.md) | 539 | `BaseModel` | Explainable candidate score for assigning a task or triage item. |
-| [CapacityAdjustmentItem](../entities/CapacityAdjustmentItem.md) | 553 | `BaseModel` | One dated replacement of a capacity row's availability percentage. |
-| [CapacityAdjustmentCommand](../entities/CapacityAdjustmentCommand.md) | 571 | `PlanningInputRevisions` | Record and withdraw dated adjustments on one capacity row in one command. |
-| [CapacityAdjustmentResponse](../entities/CapacityAdjustmentResponse.md) | 592 | `BaseModel` | A recorded or withdrawn dated adjustment, with who recorded it. |
-| [TeamMemberDetailResponse](../entities/TeamMemberDetailResponse.md) | 614 | `TeamMemberResponse` | A capacity row with its active dated adjustments. |
-| [EffectiveCapacityDay](../entities/EffectiveCapacityDay.md) | 622 | `BaseModel` | One date of this row and of every row sharing its person, before and after the change. |
-| [CapacityAdjustmentResult](../entities/CapacityAdjustmentResult.md) | 637 | `BaseModel` | Effective capacity for the changed dates and the adjustments the command records. |
-| [CapacityTransferSource](../entities/CapacityTransferSource.md) | 659 | `BaseModel` | A capacity row that lends part of its availability percentage. |
-| [CapacityTransferCommand](../entities/CapacityTransferCommand.md) | 666 | `PlanningInputRevisions` | Lend availability from one or more rows to a row of the same person for a bounded date range. |
-| [CapacityTransferWithdrawal](../entities/CapacityTransferWithdrawal.md) | 698 | `PlanningInputRevisions` | Return the lent capacity of every row of one transfer together. |
-| [CapacityTransferDay](../entities/CapacityTransferDay.md) | 711 | `BaseModel` | One date of one row of a transfer, before and after the command. |
-| [CapacityTransferSide](../entities/CapacityTransferSide.md) | 721 | `BaseModel` | One row of a transfer: the target that receives or a source that lends. |
-| [PersonCapacityDay](../entities/PersonCapacityDay.md) | 736 | `BaseModel` | The person's totals over every row of the same profile on one date. |
-| [CapacityTransferResult](../entities/CapacityTransferResult.md) | 747 | `BaseModel` | Effective capacity of every row of a transfer, and the adjustments the command records or withdraws. |
-| [CapacityTransferRecord](../entities/CapacityTransferRecord.md) | 773 | `BaseModel` | A recorded transfer: every row it changes and whether it is still active. |
+| [TeamMemberUpdate](../entities/TeamMemberUpdate.md) | 149 | `PlanningInputRevisions` | Schema for updating a team member. |
+| [TeamMemberProfileSkillCreate](../entities/schemas_team_TeamMemberProfileSkillCreate.md) | 161 | `PlanningInputRevisions` | Schema for creating a profile skill or weakness. |
+| [TeamMemberProfileSkillUpdate](../entities/schemas_team_TeamMemberProfileSkillUpdate.md) | 195 | `PlanningInputRevisions` | Schema for updating a profile skill or weakness. |
+| [TeamMemberProfileSkillResponse](../entities/TeamMemberProfileSkillResponse.md) | 231 | `BaseModel` | Schema for profile skill responses. |
+| [TeamMemberProfileCreate](../entities/schemas_team_TeamMemberProfileCreate.md) | 249 | `BaseModel` | Schema for creating a reusable team-member profile. |
+| [TeamMemberProfileUpdate](../entities/schemas_team_TeamMemberProfileUpdate.md) | 277 | `PlanningInputRevisions` | Schema for updating a reusable team-member profile. |
+| [TeamMemberProfileSeedKeyBind](../entities/TeamMemberProfileSeedKeyBind.md) | 306 | `BaseModel` | Operator request that binds a stable seed key to a profile that has none. |
+| [TeamMemberProfileResponse](../entities/TeamMemberProfileResponse.md) | 317 | `BaseModel` | Schema for reusable team-member profile responses. |
+| [TeamMemberProfileMergeConflict](../entities/schemas_team_TeamMemberProfileMergeConflict.md) | 341 | `BaseModel` | One finding of a merge preview. A blocking finding must be resolved before the merge applies. |
+| [TeamMemberProfileMergeRow](../entities/TeamMemberProfileMergeRow.md) | 352 | `BaseModel` | A capacity row of the merged profile; it moves to the surviving profile with its vacations and adjustments. |
+| [TeamMemberProfileMergeActor](../entities/TeamMemberProfileMergeActor.md) | 363 | `BaseModel` | An agent actor of the merged profile; it moves with its model bindings, quota account and assignments. |
+| [TeamMemberProfileMergeTask](../entities/TeamMemberProfileMergeTask.md) | 375 | `BaseModel` | A task that refers to the merged profile: as its owner, or through a moving capacity row. |
+| [TeamMemberProfileMergePreview](../entities/schemas_team_TeamMemberProfileMergePreview.md) | 384 | `BaseModel` | Everything a merge would move, every conflict it finds, and the revisions to apply it at. |
+| [TeamMemberProfileMerge](../entities/TeamMemberProfileMerge.md) | 411 | `PlanningInputRevisions` | Operator request that merges a duplicate profile into this one, as previewed. |
+| [TeamMemberProfileMergeResult](../entities/schemas_team_TeamMemberProfileMergeResult.md) | 426 | `BaseModel` | The surviving profile after a merge, the tombstone left behind and the audit record. |
+| [TeamMemberProfileCompact](../entities/schemas_team_TeamMemberProfileCompact.md) | 434 | `BaseModel` | Compact profile data embedded in team-member responses. |
+| [TeamMemberResponse](../entities/TeamMemberResponse.md) | 457 | `BaseModel` | Schema for team member response. |
+| [TeamMemberOptionResponse](../entities/TeamMemberOptionResponse.md) | 484 | `BaseModel` | Compact team-member identity for owner and assignee selectors. |
+| [MemberCapacity](../entities/schemas_team_MemberCapacity.md) | 496 | `BaseModel` | Capacity calculation for a team member. |
+| [MemberWorkload](../entities/schemas_team_MemberWorkload.md) | 512 | `BaseModel` | Workload information for a team member. |
+| [TeamImportRequest](../entities/TeamImportRequest.md) | 530 | `PlanningInputRevisions` | Request for importing team members from text. |
+| [TeamImportResponse](../entities/TeamImportResponse.md) | 537 | `BaseModel` | Response for team import. |
+| [AssigneeRecommendationResponse](../entities/AssigneeRecommendationResponse.md) | 543 | `BaseModel` | Explainable candidate score for assigning a task or triage item. |
+| [CapacityAdjustmentItem](../entities/CapacityAdjustmentItem.md) | 557 | `BaseModel` | One dated replacement of a capacity row's availability percentage. |
+| [CapacityAdjustmentCommand](../entities/CapacityAdjustmentCommand.md) | 575 | `PlanningInputRevisions` | Record and withdraw dated adjustments on one capacity row in one command. |
+| [CapacityAdjustmentResponse](../entities/CapacityAdjustmentResponse.md) | 596 | `BaseModel` | A recorded or withdrawn dated adjustment, with who recorded it. |
+| [TeamMemberDetailResponse](../entities/TeamMemberDetailResponse.md) | 618 | `TeamMemberResponse` | A capacity row with its active dated adjustments. |
+| [EffectiveCapacityDay](../entities/EffectiveCapacityDay.md) | 626 | `BaseModel` | One date of this row and of every row sharing its person, before and after the change. |
+| [CapacityAdjustmentResult](../entities/CapacityAdjustmentResult.md) | 641 | `BaseModel` | Effective capacity for the changed dates and the adjustments the command records. |
+| [CapacityTransferSource](../entities/CapacityTransferSource.md) | 663 | `BaseModel` | A capacity row that lends part of its availability percentage. |
+| [CapacityTransferCommand](../entities/CapacityTransferCommand.md) | 670 | `PlanningInputRevisions` | Lend availability from one or more rows to a row of the same person for a bounded date range. |
+| [CapacityTransferWithdrawal](../entities/CapacityTransferWithdrawal.md) | 702 | `PlanningInputRevisions` | Return the lent capacity of every row of one transfer together. |
+| [CapacityTransferDay](../entities/CapacityTransferDay.md) | 715 | `BaseModel` | One date of one row of a transfer, before and after the command. |
+| [CapacityTransferSide](../entities/CapacityTransferSide.md) | 725 | `BaseModel` | One row of a transfer: the target that receives or a source that lends. |
+| [PersonCapacityDay](../entities/PersonCapacityDay.md) | 740 | `BaseModel` | The person's totals over every row of the same profile on one date. |
+| [CapacityTransferResult](../entities/CapacityTransferResult.md) | 751 | `BaseModel` | Effective capacity of every row of a transfer, and the adjustments the command records or withdraws. |
+| [CapacityTransferRecord](../entities/CapacityTransferRecord.md) | 777 | `BaseModel` | A recorded transfer: every row it changes and whether it is still active. |
 
 ## Functions
 

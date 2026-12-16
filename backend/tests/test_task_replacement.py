@@ -192,9 +192,9 @@ async def test_clean_replacement_is_accepted_once_and_carried_work_stays_held(
         decision = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
         claim = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key, payload={
             "assignment_id": assigned["id"], "queue_revision": decision["queue_revision"],
-            "model": member.default_model_binding_key}, receipt="replacement-begin")
+            "model": f"runtime-{member.default_model_binding_key}"}, receipt="replacement-begin")
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key, payload={
-            **fence(claim), "observed_model": member.default_model_binding_key, "summary": "Rebuilt from main",
+            **fence(claim), "observed_model": f"runtime-{member.default_model_binding_key}", "summary": "Rebuilt from main",
             "evidence": {"tests": "passed"}, "commit_url": url + "commit/" + head, "pr_url": url + "pull/9"},
             receipt="replacement-submit")
         version = submitted["task"]["version"]
@@ -220,7 +220,7 @@ async def test_clean_replacement_is_accepted_once_and_carried_work_stays_held(
             await session.commit()
         accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key, payload={
             "assignment_id": review["id"], "expected_task_version": version,
-            "observed_model": verifier.default_model_binding_key,
+            "observed_model": f"runtime-{verifier.default_model_binding_key}",
             "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
             "evidence": {"tests": "passed"}, "verdict": "pass"}, receipt="accept-replacement")
         assert accepted["task"]["status"] == "closed"
@@ -463,9 +463,9 @@ async def test_carried_contributor_cannot_verify_without_the_strict_policy(
         decision = await call("agent_get_my_work", "/api/agent/me/work", worker_key)
         claim = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_key, payload={
             "assignment_id": assigned["id"], "queue_revision": decision["queue_revision"],
-            "model": member.default_model_binding_key}, receipt="carry-begin")
+            "model": f"runtime-{member.default_model_binding_key}"}, receipt="carry-begin")
         submitted = await call("agent_submit_my_work", "/api/agent/me/work/submit", worker_key, payload={
-            **fence(claim), "observed_model": member.default_model_binding_key, "summary": "Rebuilt on carried work",
+            **fence(claim), "observed_model": f"runtime-{member.default_model_binding_key}", "summary": "Rebuilt on carried work",
             "evidence": {"tests": "passed"}, "commit_url": URL + "commit/" + head, "pr_url": URL + "pull/11"},
             receipt="carry-submit")
     expected = "verification_actor_not_independent" if overlap == "same_actor" else "verification_profile_not_independent"

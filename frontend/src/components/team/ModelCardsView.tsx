@@ -30,7 +30,7 @@ import {
     type ModelCardFilters,
 } from './modelCardsModel';
 import { TeamRecordLink } from './TeamRecordLink';
-import { actorName } from './directoryModel';
+import { actorName, modelName } from './directoryModel';
 import { REPO_BLOB_URL } from '../../features/agentTeamSetup/connectAgent';
 
 /** The model and agent a person picked in the view. */
@@ -303,7 +303,9 @@ export const ModelCardsView = ({ initialDomain = '', onChoose, cardKey, showBind
                                                     <li key={agent.binding.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                                         <span className="min-w-0 wrap-break-word"><span className="font-medium">{onChoose ? name : <TeamRecordLink target={{ tab: 'members', actorId: agent.binding.actor_id }}>{name}</TeamRecordLink>}</span>{' · '}<Capacity agent={agent} /></span>
                                                         {!onChoose && <TeamRecordLink target={{ tab: 'models', bindingId: agent.binding.id }}>
-                                                            {t('teamProfiles.modelBinding')} · {agent.binding.model_catalog_key ?? agent.binding.id}
+                                                            {t('teamProfiles.modelBinding')} · {agent.binding.model_catalog
+                                                                ? modelName(agent.binding, effort => t(`modelAdministration.effort_${effort}`))
+                                                                : agent.binding.model_catalog_key ?? agent.binding.id}
                                                         </TeamRecordLink>}
                                                         {onChoose && (
                                                             <Button type="button" size="sm" variant="secondary" className="max-sm:min-h-11"

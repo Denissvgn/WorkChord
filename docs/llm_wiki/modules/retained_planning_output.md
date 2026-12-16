@@ -21,6 +21,7 @@ After an actual lease expiry and PM recovery, the original worker can identify t
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.execution_planning_window` | `authority_stamp` |
 | `app.services.execution_reconciliation` | `_json_value` |
+| `app.services.model_identity` | `matches_runtime_model` |
 | `app.services.planning_window_reconciliation` | `_planning_proof`, `source_receipt_id` |
 | `app.services.review_provenance` | `actor_provenance`, `rework_binding_identity` |
 | `app.utils.github_links` | `parse_github_url` |
@@ -52,7 +53,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (5) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

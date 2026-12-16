@@ -175,16 +175,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_task_comments | domain_result | 39 | `domain_result(...)` |
-| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 79 | `str(exc)` |
-| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 75 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 78 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 78 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 81 | `HTTPException(422, detail=[...])` |
 | domain_result | str | 81 | `str(exc)` |
+| domain_result | HTTPException | 83 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 83 | `str(exc)` |
 
 ### Boundary effects
 
@@ -194,14 +194,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 71 |
-| unresolved_call | `domain_result` | `exc.detail` | 71 |
 | external_call | `domain_result` | `HTTPException` | 73 |
 | unresolved_call | `domain_result` | `exc.detail` | 73 |
-| external_call | `domain_result` | `HTTPException` | 76 |
-| unresolved_call | `domain_result` | `exc.detail` | 76 |
-| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 75 |
+| unresolved_call | `domain_result` | `exc.detail` | 75 |
+| external_call | `domain_result` | `HTTPException` | 78 |
+| unresolved_call | `domain_result` | `exc.detail` | 78 |
 | external_call | `domain_result` | `HTTPException` | 81 |
+| external_call | `domain_result` | `HTTPException` | 83 |
 | step_limit | `list_task_comments` | `first 12 steps` | 0 |
 
 ## Behavior

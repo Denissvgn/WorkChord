@@ -43,8 +43,10 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `app.services.agent_work_service` | `AgentWorkService`, `AgentWorkService`, `AgentWorkService`, `AgentWorkService` |
 | `app.services.identity_service` | `bind_verified_system`, `bind_verified_system` |
 | `app.services.network_access` | `build_network_access` |
+| `app.services.operating_teams` | `teams_required` |
 | `app.services.pm_harness_service` | `PMHarnessService` |
 | `app.services.pm_ownership_service` | `PMOwnership`, `PMOwnershipService`, `project_ownership` |
+| `app.services.quota_coverage` | `resolve_coverage`, `require_coverage`, `require_coverage`, `require_coverage` |
 | `app.utils.not_found` | `NotFoundError` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -77,8 +79,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (31) |
-| Outbound | `backend` (26) |
+| Inbound | `backend` (34) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -86,17 +88,17 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 265 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
-| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 280 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
-| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 301 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
-| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 306 | — | Current topology/revision and active member set for exact-actor routing. |
-| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 415 | — | Reconcile one portable topology without making the UI a control plane. |
+| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 266 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
+| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 281 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
+| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 302 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
+| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 307 | — | Current topology/revision and active member set for exact-actor routing. |
+| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 416 | — | Reconcile one portable topology without making the UI a control plane. |
 
 ## Functions
 

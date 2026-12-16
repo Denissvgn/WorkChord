@@ -10,13 +10,13 @@ _Auto-generated from `frontend/src/types/supplierQuota.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `./quota` | `QuotaDecimal` | Declaration | erased |
+| `./quota` | `QuotaDecimal`, `QuotaModelIdentity` | Declaration | erased |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
+| Exports | `AgentQuotaCoverage`, `AgentQuotaMode`, `AgentQuotaSource`, `SupplierAccount`, `SupplierAccountCreate`, `SupplierAccountKind`, `SupplierActorSummary`, `SupplierAllocation`, `SupplierCapacity`, `SupplierCapacityRead`, `SupplierCapacityWeight`, `SupplierCostLimits`, `SupplierDispatchHold`, `SupplierLedgerEntry`, `SupplierLedgerPage`, `SupplierObservationCreate`, `SupplierWindow`, `SupplierWindowSource`, `SupplierWindowState` |
 
 ## Local dependency map
 
@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (11) |
+| Inbound | `frontend` (15) |
 | Outbound | `frontend` (1) |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -60,6 +60,9 @@ flowchart LR
 | [SupplierLedgerPage](../entities/supplierQuota_SupplierLedgerPage.md) | Interface | 138 | — | — |
 | [SupplierCapacityWeight](../entities/supplierQuota_SupplierCapacityWeight.md) | Interface | 145 | — | — |
 | [SupplierCapacity](../entities/supplierQuota_SupplierCapacity.md) | Interface | 155 | — | — |
-| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 168 | — | — |
+| [SupplierCapacityRead](../entities/supplierQuota_SupplierCapacityRead.md) | Interface | 170 | — | — |
+| [AgentQuotaSource](../entities/supplierQuota_AgentQuotaSource.md) | Interface | 178 | — | — |
+| [AgentQuotaCoverage](../entities/supplierQuota_AgentQuotaCoverage.md) | Interface | 183 | `AgentQuotaSource` | — |
 | [SupplierAccountKind](../entities/SupplierAccountKind.md) | Type alias | 3 | `'subscription' \| 'api'` | — |
 | [SupplierWindowSource](../entities/SupplierWindowSource.md) | Type alias | 4 | `'measured' \| 'person' \| 'estimated' \| 'window_reset'` | — |
+| [AgentQuotaMode](../entities/AgentQuotaMode.md) | Type alias | 176 | `SupplierAccountKind \| 'free_local'` | — |

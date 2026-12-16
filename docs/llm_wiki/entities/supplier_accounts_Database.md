@@ -1,6 +1,6 @@
 # Database
 
-**Location:** `backend/app/routers/supplier_accounts.py:44`
+**Location:** `backend/app/routers/supplier_accounts.py:47`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [supplier_accounts](../modules/supplier_accounts.md)
@@ -32,10 +32,10 @@ flowchart LR
     n6["list_supplier_ledger (backend/app/routers/supplier_accounts.py)"]
     n7["list_supplier_runs (backend/app/routers/supplier_accounts.py)"]
     n8["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n9["read_supplier_capacity (backend/app/routers/supplier_accounts.py)"]
-    n10["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
-    n11["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
-    n12["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
+    n9["quota_coverage (backend/app/routers/supplier_accounts.py)"]
+    n10["read_supplier_capacity (backend/app/routers/supplier_accounts.py)"]
+    n11["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
+    n12["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -81,9 +81,9 @@ flowchart LR
 | `list_supplier_ledger` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `list_supplier_runs` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `merge_supplier_accounts` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
+| `quota_coverage` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `read_supplier_capacity` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `record_supplier_correction` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `record_supplier_observation` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
-| `record_supplier_quota_measurement` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

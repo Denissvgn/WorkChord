@@ -30,6 +30,7 @@ Removing a proven unused allocation preserves unrelated task versions. The optio
 | `app.services.capacity_adjustments` | `active_adjustment_responses`, `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.capacity_transfers` | `refuse_removing_transfer_row` |
+| `app.services.operating_teams` | `profile_referenced`, `require_capacity_profile`, `teams_required` |
 | `app.services.profile_merge_service` | `refuse_merged_profile` |
 | `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids` |
 | `app.sql_semantics` | `portable_case_insensitive_equal` |
@@ -64,8 +65,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (31) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (33) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -73,10 +74,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 53 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TeamService](../entities/TeamService.md) | 47 | — | Service for team member operations. |
+| [TeamService](../entities/TeamService.md) | 48 | — | Service for team member operations. |
