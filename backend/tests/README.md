@@ -28,21 +28,22 @@ for example to run migrations.
 
 ## Before a pull request
 
-Run the test files your change can reach first, then the whole suite in
-parallel when you need it. Commands run from `backend/`; `<uv>` stands for the
-`uv run` prefix in `AGENTS.md` (`PYTHONPATH=.. UV_PROJECT_ENVIRONMENT=<scratch>/backend-venv
-../.venv/bin/uv run --frozen --all-extras --all-groups`).
-
-The selector reads your committed changes against `main` and prints JSON.
-`"mode": "full"` means a shared file (a conftest, a test helper, a model, a
-migration, a lock file and so on) changed and the whole suite applies:
+From the checkout root, run the tests selected by your committed changes
+against `origin/main`. The wrapper uses Python and uv from the primary
+checkout's `.venv` and installs the candidate in a temporary backend
+environment using its frozen lockfile and all extras and groups.
 
 ```bash
-../.venv/bin/python ../scripts/ci/select_backend_tests.py \
-  --base "$(git merge-base origin/main HEAD)" --head HEAD > /tmp/backend-selection.json
-../.venv/bin/python -c 'import json; d = json.load(open("/tmp/backend-selection.json")); print(" ".join(t.removeprefix("backend/") for t in d["tests"]) if d["mode"] == "selected" else "tests")' > /tmp/backend-tests.txt
-<uv> python -m pytest -n 4 $(cat /tmp/backend-tests.txt)
+scripts/ci/run_backend_checks.sh selected -- -n 4
+scripts/ci/run_backend_checks.sh pytest tests/test_runtime_boundaries.py -- -n 4
+scripts/ci/run_backend_checks.sh helpers
 ```
+
+Use `selected --base REF` to compare against another ref. The wrapper reports
+the selector's decision and runs the whole suite when the selector calls for
+it. An empty selection exits with an error. Explicit pytest paths are relative
+to `backend/`. Quote each path containing spaces and pass pytest options after
+`--`. The `helpers` command also requires Node.js on `PATH`.
 
 `-n 4` runs four pytest-xdist workers; leave it out to run serially. Each
 worker is a separate process with its own temporary directory, SQLite files,

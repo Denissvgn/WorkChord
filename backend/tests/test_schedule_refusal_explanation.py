@@ -33,6 +33,30 @@ async def test_schedule_refusal_lists_profile_dates_and_sharing_iterations(deliv
     assert [row["is_current"] for row in issue["iterations"]].count(True) == 1
 
 
+async def test_schedule_refuses_an_unrecognized_capacity_issue_even_with_a_rebaseline_reason(delivery_store, monkeypatch):
+    from app.services.capacity_service import CapacityService
+
+    schedule_issues = CapacityService.schedule_issues
+
+    async def issues_with_unknown_code(self, iteration, members, **kwargs):
+        await schedule_issues(self, iteration, members, **kwargs)
+        return [{"code": code, "message": "Capacity needs attention."} for code in (
+            "supplier_quota_drift", "supplier_quota_unknown", "committed_capacity_preexisting",
+            "committed_capacity_exceeded", "future_capacity_issue",
+        )]
+
+    monkeypatch.setattr(CapacityService, "schedule_issues", issues_with_unknown_code)
+    _, scenario, _ = delivery_store
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post(f"/api/iterations/{scenario.iterations[0]}/schedule",
+                                     json={"rebaseline_reason": "Customer moved the launch"})
+
+    assert response.status_code == 409, response.text
+    detail = response.json()["detail"]
+    assert detail["code"] == "future_capacity_issue"
+    assert [issue["code"] for issue in detail["capacity_issues"]] == ["future_capacity_issue"]
+
+
 async def test_missing_dates_refusal_names_the_blocker_instead_of_auto_schedule(delivery_store):
     factory, scenario, _ = delivery_store
     task_id = scenario.tasks["nested"]

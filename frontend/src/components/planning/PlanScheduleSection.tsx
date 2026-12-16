@@ -15,6 +15,7 @@ import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { GanttResponse, GanttTask, IdleGap, SchedulePreviewResponse } from '../../types/gantt';
 import { unscheduledReasonText } from '../gantt/unscheduledReason';
 import { scheduleLeaves } from '../../features/planningMasters/scheduleEvidence';
+import { blockingCapacityIssues } from '../../features/planningMasters/scheduleCapacityIssues';
 import type { Iteration } from '../../types/iteration';
 import type { Task } from '../../types/task';
 import type { TeamMember } from '../../types/team';
@@ -23,17 +24,6 @@ import { formatDecimal } from '../../utils/workNumbers';
 import { getApiCapacityIssues, getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { CapacityIssueList } from './CapacityIssueList';
 import type { CapacityIssue } from '../../types/gantt';
-
-/**
- * Capacity issue codes the server reports without refusing a schedule apply. Keep in step with
- * ADVISORY_ISSUE_CODES in backend/app/services/quota_planning.py: every other issue refuses the apply.
- */
-const ADVISORY_CAPACITY_ISSUE_CODES: ReadonlySet<string> = new Set([
-    'supplier_quota_drift', 'supplier_quota_unknown', 'committed_capacity_preexisting',
-]);
-
-/** The listed capacity issues that would make the server refuse an apply. */
-const blockingCapacityIssues = (issues: CapacityIssue[] = []) => issues.filter(issue => !ADVISORY_CAPACITY_ISSUE_CODES.has(issue.code));
 
 /** Saved commitments a schedule adds to: a rebaseline reason lets the committed tasks take their new dates. */
 const COMMITTED_OVERFLOW = 'committed_capacity_exceeded';

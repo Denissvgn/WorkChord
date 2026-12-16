@@ -4,6 +4,7 @@ import json
 import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 import httpx
 import pytest
@@ -48,6 +49,18 @@ WORKER_SCOPES = json.dumps(["tasks:read", "work:execute"])
 MODELS = {"opus": ("anthropic.claude-opus-test.high", "2.0", "60"),
           "sonnet": ("anthropic.claude-sonnet-test.high", "1.0", "30"),
           "haiku": ("anthropic.claude-haiku-test.medium", "0.1", "10")}
+
+
+def test_plan_quota_advisory_codes_match_server():
+    fixture = Path(__file__).with_name("fixtures") / "plan-quota-advisory-codes.json"
+    fixture_codes = set(json.loads(fixture.read_text(encoding="utf-8")))
+    server_codes = quota_planning.ADVISORY_ISSUE_CODES
+
+    assert server_codes == fixture_codes, (
+        f"{fixture.name} differs from the server advisory codes. "
+        f"Only on the server: {sorted(server_codes - fixture_codes)}. "
+        f"Only in the fixture: {sorted(fixture_codes - server_codes)}."
+    )
 
 
 @pytest.fixture(autouse=True)

@@ -1,10 +1,11 @@
 """Task status transitions, roll-up reconciliation, and status reporting."""
 
 from app.authority import AuthorityError
-from app.commands import atomic_command, command_transaction, commit_or_flush, lock_iterations
+from app.commands import atomic_command, command_transaction, commit_or_flush, current_command, lock_iterations
 
 import json
 from collections import deque
+from contextlib import nullcontext
 from datetime import date, timedelta
 from typing import Any, Optional, Sequence, TYPE_CHECKING
 
@@ -137,7 +138,6 @@ class TaskStatusService:
         if new_status_value in {"active", "resolved"} and not review_rework and effective_work_flags(task)["effective_is_deferred"]:
             raise PlanningConflict("task_deferred", "Remove deferral before executing work.")
         from app.authority import require_project
-        from app.commands import current_command
         command = current_command(self.db)
         evidence_return = (authority is not None and command is not None and task.status == "resolved" and
                            new_status_value == "active" and (authority.actor_id, task.id) in command.evidence_returns)
@@ -415,7 +415,6 @@ class TaskStatusService:
         and webhook, then reconciles the ancestor chain. The command records the
         task so the write is authorized as the planning decision it is.
         """
-        from app.commands import current_command
         command = current_command(self.db)
         if command is None:
             raise RuntimeError("Postponement transitions require a command transaction")
@@ -436,36 +435,63 @@ class TaskStatusService:
         *,
         visited: set[int] | None = None,
         commit: bool = True,
+        reopened_task_id: int | None = None,
     ) -> None:
-        """Reconcile each ancestor at most once through the shared transition operation."""
+        """Reconcile each ancestor, carrying reopen authority only along affected parent links."""
         visited = set(visited or set())
-        if parent_id in visited:
-            raise ValueError(f"Task parent cycle detected while reconciling task {parent_id}.")
-        visited.add(parent_id)
+        command = current_command(self.db)
+        reopened_child_id = reopened_task_id
+        previous_child_status = (command.reopened_tasks.get(reopened_task_id)
+                                 if command is not None and reopened_task_id is not None else None)
+        ancestor_id: int | None = parent_id
+        while ancestor_id is not None:
+            if ancestor_id in visited:
+                raise ValueError(f"Task parent cycle detected while reconciling task {ancestor_id}.")
+            visited.add(ancestor_id)
 
-        parent = await self.task_service.get_by_id(parent_id)
-        if parent is None:
-            return
-        children = list(parent.children)
-        target_status = self.derive_parent_status([child.status for child in children]) if children else "planned"
-        target_priority = min(child.priority for child in children) if children else parent.priority
-        structural_change = not parent.is_summary or parent.priority != target_priority or parent.effort_days != 0 or parent.effort_hours != 0 or parent.assignee_id is not None
-        self.db.info.setdefault("derived_rollups", set()).add(parent.id)
-        parent.is_summary = True
-        parent.effort_days = parent.effort_hours = 0.0
-        parent.assignee_id = None
-        parent.priority = target_priority
-        parent.accepted_at = parent.accepted_by_principal_id = parent.accepted_version = None
-        if target_status != parent.status:
-            ui_language = await resolve_runtime_ui_language(self.db)
-            await self._apply_transition(parent, target_status, reason=automatic_child_status_reason(ui_language),
-                actor_type="auto", expected_version=parent.version, automatic=True, reserve_version=True)
-        elif structural_change:
-            await self.task_service.reserve_task_version(parent, parent.version)
-            await self.task_service.record_task_event(parent.id, "summary_reconciled", {"priority": target_priority, "status": target_status}, actor_type="auto")
-        await self.db.flush()
-        if parent.parent_id is not None:
-            await self.reconcile_parent_chain(parent.parent_id, visited=visited, commit=False)
+            parent = await self.task_service.get_by_id(ancestor_id)
+            if parent is None:
+                return
+            children = list(parent.children)
+            previous_parent_status = parent.status
+            target_status = self.derive_parent_status([child.status for child in children]) if children else "planned"
+            target_priority = min(child.priority for child in children) if children else parent.priority
+            structural_change = (not parent.is_summary or parent.priority != target_priority
+                                 or parent.effort_days != 0 or parent.effort_hours != 0 or parent.assignee_id is not None)
+            reopen_transition = None
+            if (command is not None and previous_child_status is not None
+                    and target_status == TaskStatus.ACTIVE.value and target_status != previous_parent_status
+                    and any(child.id == reopened_child_id and child.parent_id == parent.id
+                            and child.project_id == parent.project_id and child.status == target_status for child in children)):
+                # Propagate only if restoring the changed child's previous status changes this rollup.
+                previous_rollup = self.derive_parent_status([
+                    previous_child_status if child.id == reopened_child_id else child.status for child in children
+                ])
+                if previous_rollup != target_status:
+                    reopen_transition = (parent.project_id, parent.id, previous_parent_status, target_status)
+                    command.reopen_rollups.add(reopen_transition)
+
+            # Keep summary normalization and the authorized status change in the same audit flush.
+            with self.db.no_autoflush if reopen_transition is not None else nullcontext():
+                self.db.info.setdefault("derived_rollups", set()).add(parent.id)
+                parent.is_summary = True
+                parent.effort_days = parent.effort_hours = 0.0
+                parent.assignee_id = None
+                parent.priority = target_priority
+                parent.accepted_at = parent.accepted_by_principal_id = parent.accepted_version = None
+                if target_status != parent.status:
+                    ui_language = await resolve_runtime_ui_language(self.db)
+                    await self._apply_transition(parent, target_status, reason=automatic_child_status_reason(ui_language),
+                        actor_type="auto", expected_version=parent.version, automatic=True, reserve_version=True)
+                elif structural_change:
+                    await self.task_service.reserve_task_version(parent, parent.version)
+                    await self.task_service.record_task_event(parent.id, "summary_reconciled", {"priority": target_priority, "status": target_status}, actor_type="auto")
+            await self.db.flush()
+            if command is not None and reopen_transition is not None:
+                command.reopen_rollups.discard(reopen_transition)
+            reopened_child_id = parent.id
+            previous_child_status = previous_parent_status if reopen_transition is not None else None
+            ancestor_id = parent.parent_id
         if commit:
             await commit_or_flush(self.db)
 

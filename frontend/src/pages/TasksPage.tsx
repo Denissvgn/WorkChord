@@ -23,7 +23,7 @@ import { PipelineTaskEvidence } from '../components/tasks/PipelineTaskEvidence';
 import { AtRiskTaskReasons } from '../components/tasks/AtRiskTaskReasons';
 import { usePipelineBoard } from '../components/tasks/usePipelineBoard';
 import { BacklogPanel } from '../components/tasks/BacklogPanel';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -32,6 +32,7 @@ import {
     AlertTriangle,
     Bot,
     FileText,
+    ListFilter,
     LayoutGrid,
     List,
     Maximize2,
@@ -99,8 +100,12 @@ import {
 import { PLANNING_RETURN_STEP_PARAM } from '../features/planningMasters/planningReturn';
 
 type ViewMode = 'list' | 'board' | 'pipeline';
+type MobilePanel = 'search' | 'filters';
 const VIEW_PARAM = 'view';
 const SEARCH_PARAM = 'q';
+const PHONE_QUERY = '(max-width: 639px)';
+
+const isPhoneWidth = () => window.matchMedia?.(PHONE_QUERY).matches ?? false;
 
 const viewModeFromParam = (value: string | null): ViewMode => (
     value === 'board' || value === 'pipeline' ? value : 'list'
@@ -139,6 +144,8 @@ const TasksPage = () => {
     const isBacklogView = isBacklog || legacyBacklogRequested;
     const [isCreating, setIsCreating] = useState(false);
     const newTaskButtonRef = useRef<HTMLButtonElement>(null);
+    const savedViewTriggerRef = useRef<HTMLButtonElement>(null);
+    const saveViewActionRef = useRef<HTMLButtonElement>(null);
     const [createTitle, setCreateTitle] = useState('');
     const [isImporting, setIsImporting] = useState(false);
     const [isTextEditorOpen, setIsTextEditorOpen] = useState(false);
@@ -156,7 +163,35 @@ const TasksPage = () => {
     // The task opened by the URL, and whether it may still move the scope to its iteration.
     const taskScopeMoveRef = useRef<{ taskId: number; pending: boolean } | null>(null);
     const overviewReturnActionRef = useRef<HTMLAnchorElement>(null);
-    const toolbarRef = useRef<HTMLDivElement>(null);
+    const [mobilePanel, setMobilePanel] = useState<MobilePanel | null>(null);
+    const searchPanelId = useId();
+    const filterPanelId = useId();
+    const searchPanelRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const searchToggleRef = useRef<HTMLButtonElement>(null);
+    const filterToggleRef = useRef<HTMLButtonElement>(null);
+    const filterPanelRef = useRef<HTMLDivElement>(null);
+    const filterActionFocus = useRef<HTMLButtonElement | null>(null);
+    const toolbarResizeFocus = useRef<{ element: Element; search: boolean; filterLabel: string | null } | null>(null);
+    const subscribeToPhoneWidth = useCallback((onChange: () => void) => {
+        const query = window.matchMedia?.(PHONE_QUERY);
+        if (!query) return () => undefined;
+        const handleChange = () => {
+            // Read focus before React swaps the toolbar controls or hides the focused panel.
+            const element = document.activeElement;
+            const search = element === searchToggleRef.current || element === searchInputRef.current;
+            toolbarResizeFocus.current = element && (search || element === filterToggleRef.current || filterPanelRef.current?.contains(element))
+                ? { element, search, filterLabel: element.matches('select, input') ? element.getAttribute('aria-label') : null }
+                : null;
+            if (query.matches && element && element === saveViewActionRef.current) savedViewTriggerRef.current?.focus();
+            if (!query.matches) setMobilePanel(null);
+            onChange();
+        };
+        query.addEventListener('change', handleChange);
+        return () => query.removeEventListener('change', handleChange);
+    }, []);
+    const phoneWidth = useSyncExternalStore(subscribeToPhoneWidth, isPhoneWidth, () => false);
+    const [filterOptionsFeedbackHost, setFilterOptionsFeedbackHost] = useState<HTMLDivElement | null>(null);
     const [toolbarSelectionHost, setSelectionBarHost] = useState<HTMLElement | null>(null);
     const [fullscreenSelectionHost, setFullscreenSelectionHost] = useState<HTMLElement | null>(null);
     const requestedTaskId = positiveTaskId(searchParams.get(OVERVIEW_TASK_PARAM));
@@ -205,6 +240,17 @@ const TasksPage = () => {
     const queryClient = useQueryClient();
     const { t } = useTranslation();
     const activeFilterCount = countActiveFilters(filters);
+    const toolbarFilterCount = activeFilterCount + Number(viewMode === 'pipeline' && agentFilter !== '');
+
+    const closeMobilePanel = useCallback((panel: MobilePanel) => {
+        setMobilePanel(null);
+        (panel === 'search' ? searchToggleRef : filterToggleRef).current?.focus();
+    }, []);
+
+    const toggleMobilePanel = (panel: MobilePanel) => {
+        if (mobilePanel === panel) closeMobilePanel(panel);
+        else setMobilePanel(panel);
+    };
 
     const updateSearchParams = useCallback((change: (next: URLSearchParams) => void) => {
         const nextSearchParams = new URLSearchParams(searchParams);
@@ -375,12 +421,67 @@ const TasksPage = () => {
         setTaskContextParam(PLANNING_TASK_ISSUE_PARAM, null);
     }, [rawPlanningIssue, requestedPlanningIssue, setTaskContextParam]);
 
-    // The Filters command (?panel=filters) moves focus to the first filter in the toolbar.
+    useLayoutEffect(() => {
+        const previous = toolbarResizeFocus.current;
+        toolbarResizeFocus.current = null;
+        if (!previous) return;
+        const active = document.activeElement;
+        if (active && active !== document.body && (active !== previous.element || !active.closest('[hidden]'))) return;
+
+        if (phoneWidth) {
+            filterToggleRef.current?.focus();
+            return;
+        }
+        if (previous.search) {
+            searchInputRef.current?.focus();
+            return;
+        }
+        const panel = filterPanelRef.current;
+        if (!panel) return;
+        const fields = Array.from(panel.querySelectorAll<HTMLElement>('select, input'));
+        const equivalent = fields.find(field => field.getAttribute('aria-label') === previous.filterLabel);
+        const more = previous.filterLabel ? panel.querySelector<HTMLElement>('.wc-filter-more > button') : null;
+        (equivalent ?? more ?? fields[0])?.focus();
+    }, [phoneWidth]);
+
+    useLayoutEffect(() => {
+        const previous = filterActionFocus.current;
+        filterActionFocus.current = null;
+        if (phoneWidth && mobilePanel === 'filters' && previous && !previous.isConnected
+            && document.activeElement === document.body) {
+            filterToggleRef.current?.focus();
+        }
+    }, [locationSearch, mobilePanel, phoneWidth]);
+
+    useEffect(() => {
+        if (phoneWidth && mobilePanel === 'search') searchInputRef.current?.focus();
+    }, [phoneWidth, mobilePanel]);
+
+    useEffect(() => {
+        if (!phoneWidth || !mobilePanel) return;
+        const panel = (mobilePanel === 'search' ? searchPanelRef : filterPanelRef).current;
+        const toggle = (mobilePanel === 'search' ? searchToggleRef : filterToggleRef).current;
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape' || event.defaultPrevented || !(event.target instanceof Node)) return;
+            if (event.target !== toggle && !panel?.contains(event.target)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            closeMobilePanel(mobilePanel);
+        };
+        document.addEventListener('keydown', handleEscape);
+        return () => document.removeEventListener('keydown', handleEscape);
+    }, [closeMobilePanel, mobilePanel, phoneWidth]);
+
+    // The Filters command opens the phone disclosure before focusing its first field.
     useEffect(() => {
         if (!filtersRequested || iterationsLoading) return;
-        toolbarRef.current?.querySelector<HTMLElement>('.wc-page-toolbar-filters select, .wc-page-toolbar-filters input')?.focus();
+        if (phoneWidth && filterPanelRef.current && mobilePanel !== 'filters') {
+            const frame = window.requestAnimationFrame(() => setMobilePanel('filters'));
+            return () => window.cancelAnimationFrame(frame);
+        }
+        filterPanelRef.current?.querySelector<HTMLElement>('select, input')?.focus();
         setTaskContextParam('panel', null);
-    }, [filtersRequested, iterationsLoading, setTaskContextParam]);
+    }, [filtersRequested, iterationsLoading, mobilePanel, phoneWidth, setTaskContextParam]);
 
     // The scope in the URL decides. A task opened by a URL that names no iteration moves the
     // scope to the task's iteration once; a link, a reload or a scope already chosen that names
@@ -489,22 +590,20 @@ const TasksPage = () => {
     const createRefusedNote = createRefused && <p role="status" className="tasks-view-state">{readOnly.reason}</p>;
     const header = (title: ReactNode, ready: boolean) => {
         const { modified, canMutateSelected, selectedView, statusMessage, statusIsError } = savedViewManager;
-        const secondaryAction = ready && modified
-            ? (canMutateSelected
-                ? (
-                    <DisabledControl reason={readOnly.reason}>
-                        {props => <Button {...props} variant="secondary" onClick={() => void savedViewManager.saveChanges()} isLoading={savedViewManager.isSaving}>
-                            {t('teamwork.saveChanges')}
-                        </Button>}
-                    </DisabledControl>
-                )
-                : (
-                    <DisabledControl reason={readOnly.reason}>
-                        {props => <Button {...props} variant="secondary" onClick={savedViewManager.openSaveAs}>
-                            {t('teamwork.saveAs')}
-                        </Button>}
-                    </DisabledControl>
-                ))
+        const secondaryAction = ready && modified && !phoneWidth
+            ? (
+                <DisabledControl reason={readOnly.reason}>
+                    {props => <Button
+                        {...props}
+                        ref={saveViewActionRef}
+                        variant="secondary"
+                        onClick={canMutateSelected ? () => void savedViewManager.saveChanges() : savedViewManager.openSaveAs}
+                        isLoading={canMutateSelected && savedViewManager.isSaving}
+                    >
+                        {t(canMutateSelected ? 'teamwork.saveChanges' : 'teamwork.saveAs')}
+                    </Button>}
+                </DisabledControl>
+            )
             : undefined;
         // A failed save is shown on its own line, so the Modified view notice never hides it.
         const modifiedNotice = ready && modified && (
@@ -582,14 +681,15 @@ const TasksPage = () => {
         );
     }
 
+    const layoutLabel = (label: string) => <span className="tasks-layout-label">{label}</span>;
     const viewSwitch = <ViewSwitch<ViewMode>
         label={t('tasks.layout')}
         value={viewMode}
         onChange={changeViewMode}
         options={[
-            { value: 'list', label: t('tasks.list'), icon: <List aria-hidden="true" className="h-4 w-4" /> },
-            { value: 'board', label: t('tasks.board'), icon: <LayoutGrid aria-hidden="true" className="h-4 w-4" /> },
-            { value: 'pipeline', label: t('tasks.pipeline'), icon: <Bot aria-hidden="true" className="h-4 w-4" /> },
+            { value: 'list', label: layoutLabel(t('tasks.list')), icon: <List aria-hidden="true" className="h-4 w-4" /> },
+            { value: 'board', label: layoutLabel(t('tasks.board')), icon: <LayoutGrid aria-hidden="true" className="h-4 w-4" /> },
+            { value: 'pipeline', label: layoutLabel(t('tasks.pipeline')), icon: <Bot aria-hidden="true" className="h-4 w-4" /> },
         ]}
     />;
 
@@ -643,41 +743,90 @@ const TasksPage = () => {
                     returnActionRef={overviewReturnActionRef}
                 />
                 <div className="tasks-workbench-header-wrap shrink-0">
-                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} readOnlyReason={readOnly.reason} />, true)}
+                    {header(<SavedViewPicker manager={savedViewManager} label={viewName} readOnlyReason={readOnly.reason} triggerRef={savedViewTriggerRef} />, true)}
                 </div>
 
-                <div ref={toolbarRef} className="tasks-toolbar-wrap shrink-0">
+                <div className="tasks-toolbar-wrap shrink-0">
                     {/* While tasks are selected the bulk bar shows here, over the toolbar, so the list does not move. */}
                     <div ref={setSelectionBarHost} className="tasks-selection-slot" />
                     <PageToolbar
                         compact
+                        className="tasks-toolbar"
                         label={t('tasks.toolbar')}
                         search={(
-                            <div className="relative">
-                                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-content-tertiary" />
-                                <Input
-                                    type="search"
-                                    aria-label={t('tasks.searchList')}
-                                    placeholder={t('tasks.searchPlaceholder')}
-                                    value={searchText}
-                                    maxLength={200}
-                                    onChange={event => changeSearch(event.target.value)}
-                                    className="pl-9"
-                                />
-                            </div>
+                            <>
+                                {phoneWidth && (
+                                    <Button
+                                        ref={searchToggleRef}
+                                        className="tasks-search-toggle"
+                                        variant="secondary"
+                                        iconOnly
+                                        aria-label={t(searchText ? 'tasks.searchActive' : 'tasks.searchList')}
+                                        aria-expanded={mobilePanel === 'search'}
+                                        aria-controls={searchPanelId}
+                                        data-active={searchText !== '' || undefined}
+                                        onClick={() => toggleMobilePanel('search')}
+                                    >
+                                        <Search aria-hidden="true" className="h-4 w-4" />
+                                    </Button>
+                                )}
+                                <div id={searchPanelId} ref={searchPanelRef} className="tasks-search-panel relative"
+                                    hidden={phoneWidth && mobilePanel !== 'search'}>
+                                    <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-content-tertiary" />
+                                    <Input
+                                        ref={searchInputRef}
+                                        type="search"
+                                        aria-label={t('tasks.searchList')}
+                                        placeholder={t('tasks.searchPlaceholder')}
+                                        value={searchText}
+                                        maxLength={200}
+                                        onChange={event => changeSearch(event.target.value)}
+                                        className="pl-9"
+                                    />
+                                </div>
+                            </>
                         )}
                         filters={(
-                            <TaskFiltersBar
-                                iterationId={selectedIterationId}
-                                filters={filters}
-                                onFiltersChange={changeFilters}
-                                agentFilter={viewMode === 'pipeline' ? { value: agentFilter, options: pipelineQuery.agents, onChange: value => setTaskContextParam('agent', value || null) } : undefined}
-                                hideProject={viewMode === 'pipeline'}
-                                onClear={viewMode === 'pipeline' ? () => updateSearchParams(next => {
-                                    writeClearedViewMarker(writeFiltersToSearchParams(next, defaultFilters), next.has(VIEW_PARAM));
-                                    next.delete('agent');
-                                }) : undefined}
-                            />
+                            <>
+                                {phoneWidth && (
+                                    <Button
+                                        ref={filterToggleRef}
+                                        className="tasks-filter-toggle"
+                                        variant="secondary"
+                                        aria-label={toolbarFilterCount > 0 ? t('tasks.filterToggleWithCount', { count: toolbarFilterCount }) : t('tasks.filterToggle')}
+                                        aria-expanded={mobilePanel === 'filters'}
+                                        aria-controls={filterPanelId}
+                                        onClick={() => toggleMobilePanel('filters')}
+                                    >
+                                        <ListFilter aria-hidden="true" className="h-4 w-4" />
+                                        <span className="tasks-filter-toggle-label">{t('tasks.filterToggle')}</span>
+                                        {toolbarFilterCount > 0 && <span className="wc-filter-count" aria-hidden="true">{toolbarFilterCount}</span>}
+                                    </Button>
+                                )}
+                                <div id={filterPanelId} ref={filterPanelRef} className="tasks-filter-panel"
+                                    hidden={phoneWidth && mobilePanel !== 'filters'}
+                                    onClickCapture={phoneWidth && mobilePanel === 'filters' ? event => {
+                                        // Clear and chip removal can unmount the focused button after the URL changes.
+                                        const focused = document.activeElement;
+                                        filterActionFocus.current = focused instanceof HTMLButtonElement && event.currentTarget.contains(focused)
+                                            ? focused
+                                            : null;
+                                    } : undefined}>
+                                    <TaskFiltersBar
+                                        iterationId={selectedIterationId}
+                                        filters={filters}
+                                        onFiltersChange={changeFilters}
+                                        optionFeedbackHost={filterOptionsFeedbackHost}
+                                        showAll={phoneWidth}
+                                        agentFilter={viewMode === 'pipeline' ? { value: agentFilter, options: pipelineQuery.agents, onChange: value => setTaskContextParam('agent', value || null) } : undefined}
+                                        hideProject={viewMode === 'pipeline'}
+                                        onClear={viewMode === 'pipeline' ? () => updateSearchParams(next => {
+                                            writeClearedViewMarker(writeFiltersToSearchParams(next, defaultFilters), next.has(VIEW_PARAM));
+                                            next.delete('agent');
+                                        }) : undefined}
+                                    />
+                                </div>
+                            </>
                         )}
                         viewSwitch={viewSwitch}
                         viewOptions={viewMode === 'list' ? (
@@ -689,6 +838,7 @@ const TasksPage = () => {
                             />
                         ) : undefined}
                     />
+                    <div className="contents" ref={setFilterOptionsFeedbackHost} />
                     {viewMode === 'pipeline' && reader.workViews && !adminView.on && !hasAgentKey && <AdminLockedSurface surface="evidence" compact className="px-4 py-2" />}
                     {requestedSavedViewId && savedViewsLoading && (
                         <p role="status" className="tasks-view-notice">{t('tasks.loadingSavedView')}</p>

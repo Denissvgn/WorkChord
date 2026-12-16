@@ -985,6 +985,11 @@ describe('schedule and review inside Plan', () => {
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
         const apply = await screen.findByRole('button', { name: 'Apply schedule' });
         expect(apply).toBeEnabled();
+        const issues = screen.getByRole('region', { name: 'Capacity needs attention' });
+        expect(issues).toHaveTextContent('Quota drift.');
+        expect(issues).toHaveTextContent('Quota unknown.');
+        expect(issues).toHaveTextContent('Sam Rivera’s saved commitments already exceed productive capacity');
+        expect(within(issues).queryByRole('textbox', { name: 'Rebaseline reason' })).not.toBeInTheDocument();
         expect(screen.queryByText(/Apply is unavailable/)).not.toBeInTheDocument();
         await user.click(apply);
         expect(services.gantt.schedule).toHaveBeenCalledWith(1, 7, 19);
@@ -1037,18 +1042,21 @@ describe('schedule and review inside Plan', () => {
         }
     });
 
-    it('keeps Apply disabled for another blocking issue when a rebaseline reason is given', async () => {
+    it.each(['supplier_quota_overcommitted', 'future_capacity_issue'])('keeps Apply disabled for %s with a valid rebaseline reason', async code => {
         const { preview } = scheduleWorkspace();
         services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result, capacity_issues: [
             commitmentIssue('committed_capacity_exceeded'),
-            { profile_id: 4, code: 'supplier_quota_overcommitted', message: 'Quota overcommitted.' },
+            { profile_id: 4, code, message: 'Additional capacity issue.' },
         ] } });
         const { user } = renderPlan();
         await user.click(await screen.findByRole('button', { name: 'Calculate schedule' }));
+        expect(await screen.findByRole('button', { name: 'Apply schedule' })).toBeDisabled();
         await user.type(await screen.findByRole('textbox', { name: 'Rebaseline reason' }), 'Customer moved the launch');
         const apply = screen.getByRole('button', { name: 'Apply schedule' });
         expect(apply).toBeDisabled();
         expect(apply).toHaveAccessibleDescription('Apply is unavailable while the calculated schedule lists capacity issues that would refuse it. Resolve them, then calculate again.');
+        await user.click(apply);
+        expect(services.gantt.schedule).not.toHaveBeenCalled();
     });
 
     it('offers the rebaseline reason after a refused apply names a saved-commitment overflow, in Russian too, and keeps it for the next apply', async () => {

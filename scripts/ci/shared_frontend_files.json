@@ -6,6 +6,7 @@
   "config/agent-team-schema-error-codes.json",
   "backend/tests/fixtures/client-contract-v1.json",
   "backend/tests/fixtures/admin-client-contract-v1.json",
+  "backend/tests/fixtures/plan-quota-advisory-codes.json",
   "backend/app/services/template_service.py",
   "backend/app/services/label_service.py",
   "backend/app/services/saved_view_service.py",
