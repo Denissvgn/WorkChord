@@ -347,6 +347,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert actor_catalog["columns"].pop("supplier_account_assigned_at")["nullable"] is True
         assert actor_catalog["columns"].pop("supplier_account_id") == {"type": {"family": "integer"}, "nullable": True}
         assert actor_catalog["columns"].pop("supplier_account_opt_out") == {"type": {"family": "boolean"}, "nullable": False}
+        assert actor_catalog["columns"].pop("session_limit_observed_at")["nullable"] is True
         assert actor_catalog["columns"].pop("session_limited_until")["nullable"] is True
         actor_catalog["foreign_keys"].remove((("supplier_account_id",), "supplier_accounts", ("id",), "SET NULL"))
         actor_catalog["indexes"].remove(("ix_agent_actors_supplier_account_id", ("supplier_account_id",), False))

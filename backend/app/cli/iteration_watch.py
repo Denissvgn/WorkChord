@@ -18,6 +18,7 @@ from typing import Any
 
 from app.cli.iteration_ci import Hold, load_json, write_json_atomic
 from app.cli.iteration_profiles import ProfileError, _get_json, _read
+from app.cli.iteration_throttle import ReadThrottle, cooldown, github_throttle
 
 
 TASK_FIELDS = ("status", "displayed_state", "is_implemented", "is_accepted", "agent_working", "blocked_reason")
@@ -181,8 +182,14 @@ def _checks(rollup: Any) -> str:
 
 
 def _pull_request(number: int, repository: str, run, env: dict) -> dict:
-    output = run(["gh", "pr", "view", str(number), "--repo", f"github.com/{repository}", "--json", PR_FIELDS],
-                 check=True, capture_output=True, text=True, timeout=60, env=env).stdout
+    try:
+        output = run(["gh", "pr", "view", str(number), "--repo", f"github.com/{repository}", "--json", PR_FIELDS],
+                     check=True, capture_output=True, text=True, timeout=60, env=env).stdout
+    except subprocess.CalledProcessError as exc:
+        throttle = github_throttle(exc.stderr or "")
+        if throttle:
+            raise throttle from None
+        raise
     pr = json.loads(output)
     return {"state": pr["state"], "draft": pr["isDraft"], "head": pr["headRefOid"],
             "review": pr.get("reviewDecision") or None, "checks": _checks(pr.get("statusCheckRollup"))}
@@ -248,7 +255,7 @@ def _events(before: dict, after: dict) -> list[dict]:
 
 
 def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, sleep=time.sleep,
-         pid_alive=_pid_alive) -> int:
+         pid_alive=_pid_alive, wall=time.time) -> int:
     if not (args.task or args.iteration or args.pr or args.pid or args.file):
         raise Hold("Name at least one task, iteration, pull request, process or file to watch")
     if args.pr and not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository or ""):
@@ -265,31 +272,62 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
 
     # The same watch names on another instance or repository are different resources.
     identity = {"watches": sorted(watches), "instance": origin, "repository": args.repository if args.pr else None}
-    baseline = {}
+    baseline, pauses = {}, {}
     if args.state.exists():
         stored = load_json(args.state)
-        if (set(stored) != {"identity", "sample"} or not isinstance(stored["identity"], dict)
-                or not isinstance(stored["sample"], dict)):
+        if (set(stored) - {"identity", "sample", "pauses"} or not isinstance(stored.get("identity"), dict)
+                or not isinstance(stored.get("pauses", {}), dict)
+                or not isinstance(stored.get("sample"), dict)):
             raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
         if stored["identity"] == identity:
             baseline = stored["sample"]
+            pauses = stored.get("pauses", {})
+    persisted = dict(pauses)
     started, delay = clock(), args.interval
     while True:
         current, unavailable = {}, []
         for name, sample in watches.items():
+            service = "github" if name.startswith("pr:") else "workchord" if name.startswith(("task:", "iteration:")) else None
+            previous = pauses.get(service, {})
+            if previous and (previous["attempts"] > 3 or previous["until"] > wall()):
+                unavailable.append(name)
+                continue
             try:
                 current[name] = sample()
+                counts = dict(previous.get("counts", {}))
+                if counts.pop(name, None) is not None:
+                    if counts:
+                        pauses[service] = {**previous, "attempts": max(counts.values()), "counts": counts}
+                    else:
+                        pauses.pop(service, None)
+            except ReadThrottle as exc:
+                if service is None:
+                    raise
+                # A service cooldown gates all siblings, but only a successful read of the
+                # same resource resets that resource's retry budget.
+                counts = dict(previous.get("counts", {}))
+                retry = cooldown({"attempts": counts.get(name, 0)}, exc, wall())
+                counts[name] = retry["attempts"]
+                pauses[service] = {**retry, "counts": counts, "attempts": max(counts.values())}
+                unavailable.append(name)
             except (ProfileError, OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError, AttributeError):
                 unavailable.append(name)  # Keep the baseline; an unreadable watch is not a change.
-        if not current and not baseline:
+        if not current and not baseline and not pauses:
             raise Hold("Nothing watched could be read; check the profile, credential and host access")
         events = _events(baseline, current)
-        if events or any(name not in baseline for name in current):
+        if events or pauses != persisted or any(name not in baseline for name in current):
             baseline = {**baseline, **current}
-            write_json_atomic(args.state, {"identity": identity, "sample": baseline})
+            state = {"identity": identity, "sample": baseline}
+            if pauses:
+                state["pauses"] = pauses
+            write_json_atomic(args.state, state)
+            persisted = dict(pauses)
         waited = clock() - started
-        if events or waited >= args.timeout:
+        if events or waited >= args.timeout or (not current and pauses):
             result = {"changed": bool(events), "waited_s": round(waited), "unavailable": unavailable}
+            if pauses:
+                result["paused"] = {k: {"recheck_at": v["until"], "needs_review": v["attempts"] > 3}
+                                    for k, v in pauses.items()}
             _emit({**result, "events": events} if events else {**result, "watching": sorted(watches)})
             return 0
         sleep(min(delay, args.timeout - waited))

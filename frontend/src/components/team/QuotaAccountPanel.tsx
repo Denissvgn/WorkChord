@@ -10,75 +10,15 @@ import { useToast } from '../feedback/toast';
 import { supplierQuotaService } from '../../services/supplierQuotaService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
-import type { SupplierAccount, SupplierWindow } from '../../types/supplierQuota';
+import type { SupplierAccount } from '../../types/supplierQuota';
 import { QuotaAccountAgents } from './QuotaAccountAgents';
 import { QuotaCostLimits } from './QuotaCostLimits';
 import { QuotaLedger } from './QuotaLedger';
 import { QuotaModelWeights } from './QuotaModelWeights';
-import { ageParts, formatQuotaAmount, parseAmount, sessionLimited, toNumber } from './quotaAdminModel';
+import { QuotaWindowRow } from './QuotaWindowRow';
+import { parseAmount, sessionLimited } from './quotaAdminModel';
 
 type Dialog = 'rename' | 'merge' | 'observe' | null;
-
-const WindowRow = ({ account, item }: { account: SupplierAccount; item: SupplierWindow }) => {
-    const { t, i18n } = useTranslation();
-    const state = item.state;
-    const money = (value: number | null) => formatQuotaAmount(value, account.quota_unit, account.currency, i18n.language);
-    if (!state) {
-        return (
-            <li className="rounded-md border border-border p-2 text-sm" data-testid={`quota-window-${item.key}`}>
-                <span className="font-medium">{item.key}</span>
-                <span className="text-content-secondary"> · {t('quotaAdmin.window.notMeasured')}</span>
-            </li>
-        );
-    }
-    const usedPercent = toNumber(state.used_percent) ?? 0;
-    const used = toNumber(state.used);
-    const remaining = toNumber(state.remaining);
-    const estimated = toNumber(state.estimated);
-    const reserved = toNumber(state.reserved);
-    const breakdown = used !== null && remaining !== null && estimated !== null && reserved !== null
-        && (estimated > 0 || reserved > 0)
-        ? t('quotaAdmin.window.breakdown', {
-            used: money(used), estimated: money(estimated), reserved: money(reserved), remaining: money(remaining),
-        }) : null;
-    const percentOnly = used === null || remaining === null;
-    const summary = breakdown ?? (percentOnly
-        ? t('quotaAdmin.window.usedRemainingPercent', { used: Math.round(usedPercent * 10) / 10, remaining: Math.round((toNumber(state.remaining_percent) ?? 0) * 10) / 10 })
-        : t('quotaAdmin.window.usedRemainingAmount', { used: money(used), remaining: money(remaining) }));
-    const age = state.age_seconds == null ? null : ageParts(state.age_seconds);
-    return (
-        <li className="space-y-1 rounded-md border border-border p-2 text-sm" data-testid={`quota-window-${item.key}`}>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-medium">{item.key}</span>
-                {state.stale && <Pill tone="yellow">{t('quotaAdmin.window.stale')}</Pill>}
-                {state.reset_pending && <Pill tone="gray">{t('quotaAdmin.window.resetPending')}</Pill>}
-                <Pill tone="gray">{t(`quotaAdmin.window.source.${state.source}`)}</Pill>
-            </div>
-            <div
-                role="progressbar"
-                aria-label={t(breakdown || percentOnly ? 'quotaAdmin.window.allocatedBar' : 'quotaAdmin.window.usedBar', { window: item.key })}
-                aria-valuetext={summary}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.min(100, Math.round(usedPercent))}
-                className="h-2 overflow-hidden rounded-full bg-surface-muted"
-            >
-                <div className="h-full bg-action" style={{ width: `${Math.min(100, usedPercent)}%` }} />
-            </div>
-            <p data-testid={`quota-window-remaining-${item.key}`}>
-                {summary}
-            </p>
-            <p className="text-content-secondary">
-                {t('quotaAdmin.window.resets', { at: formatDateTime(state.resets_at, i18n.language) })}
-                {' · '}
-                <span data-testid={`quota-window-age-${item.key}`}>
-                    {age ? t('quotaAdmin.window.observed', { age: t(`quotaAdmin.age.${age.unit}`, { count: age.count }) }) : t('quotaAdmin.window.neverObserved')}
-                </span>
-                {state.observed_at && <time dateTime={state.observed_at}> · {formatDateTime(state.observed_at, i18n.language)}</time>}
-            </p>
-        </li>
-    );
-};
 
 /** One supplier account: its windows, holds, agents, limits, model weights and ledger, with the admin commands when the person may use them. */
 export const QuotaAccountPanel = ({
@@ -177,7 +117,7 @@ export const QuotaAccountPanel = ({
                 {account.windows.length === 0 ? (
                     <p className="text-sm text-content-secondary">{t('quotaAdmin.window.none')}</p>
                 ) : (
-                    <ul className="space-y-2">{account.windows.map(item => <WindowRow key={item.key} account={account} item={item} />)}</ul>
+                    <ul className="space-y-2">{account.windows.map(item => <QuotaWindowRow key={item.key} account={account} item={item} />)}</ul>
                 )}
             </section>
 

@@ -1,3 +1,4 @@
+import { PlanQuotaWindows } from '../capacity/PlanQuotaWindows';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -141,6 +142,45 @@ describe('QuotaAdministration', () => {
         expect(await dialog.findByRole('alert')).toHaveTextContent('The quota sources changed while you were reviewing them');
         expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
         expect(service.repairCoverage).not.toHaveBeenCalled();
+    });
+
+    it('does not present a projected reset as spendable quota', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, reset_pending: true, used: '0', remaining: '100', observed_at: null };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }] })]);
+        renderQuotas();
+        const row = within(await screen.findByTestId('quota-window-weekly'));
+        expect(row.getByText(/Waiting for a fresh usage reading/)).toBeInTheDocument();
+        expect(row.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(row.queryByText(/100%/)).not.toBeInTheDocument();
+    });
+
+    it('loads the matching account only on demand in Plan and distinguishes model limits', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, stale: true, resets_at: '2027-03-28T01:05:00Z' };
+        service.list.mockResolvedValue([api(), subscription({ windows: [{ ...window, state, applies_to: ['model-x'] }] })]);
+        const { user } = renderWithProviders(<PlanQuotaWindows id={1} name="Subscription" />);
+        expect(service.list).not.toHaveBeenCalled();
+        const button = screen.getByRole('button', { name: /Current usage and reset for Subscription/ });
+        await user.click(button);
+        const row = within(await screen.findByTestId('quota-window-weekly'));
+        expect(row.getByText('model-x')).toBeInTheDocument();
+        expect(row.getByText(/Refresh usage before assigning/)).toBeInTheDocument();
+        expect(row.getByText(/Resets /)).toHaveAttribute('datetime', state.resets_at);
+        expect(screen.queryByTestId('quota-window-month')).not.toBeInTheDocument();
+        await user.click(button);
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('explains a weekly stop and an estimate hold separately', async () => {
+        const window = subscription().windows[0];
+        const state = { ...window.state!, used: '100', remaining: '0', used_percent: '100', remaining_percent: '0' };
+        service.list.mockResolvedValue([subscription({ windows: [{ ...window, state }, {
+            ...window, key: 'other', state: { ...state, used: '80', estimated: '20' },
+        }] })]);
+        renderQuotas();
+        expect(await screen.findByText(/Wait for the reset/)).toBeInTheDocument();
+        expect(screen.getByText(/Review active estimates/)).toBeInTheDocument();
     });
 
     it('shows each account with remaining quota, reset time, age and source', async () => {

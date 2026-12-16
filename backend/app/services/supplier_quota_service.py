@@ -582,8 +582,13 @@ class SupplierQuotaService:
             from app.services.supplier_run_service import SupplierRunService
             await SupplierRunService(self.db, self).after_measurement(account, actor.id, observed_at, weekly)
             recorded = True
-        if reason not in {"supplier_account_changed", "supplier_measurement_before_assignment"}:
-            await self._set_actor(actor.id, session_limited_until=data.session_limited_until)
+        # Multiple actors can share a meter. Only this actor's newer observation can change
+        # its session stop, including when a response was lost and a report is replayed.
+        last_session = actor.session_limit_observed_at
+        if (reason not in {"supplier_account_changed", "supplier_measurement_before_assignment"}
+                and (last_session is None or observed_at > as_utc(last_session))):
+            await self._set_actor(actor.id, session_limited_until=data.session_limited_until,
+                                  session_limit_observed_at=observed_at)
         view = None
         if account is not None:
             with internal_authority(self.db):
@@ -921,7 +926,7 @@ class SupplierQuotaService:
                 await self._drop_allocations(other, [actor.id], data.reason, "actor_moved")
             await self._set_actor(actor.id, supplier_account_id=account.id, supplier_account_opt_out=False,
                                   supplier_account_assignment_source="admin", supplier_account_assigned_at=utc_now(),
-                                  session_limited_until=None)
+                                  session_limited_until=None, session_limit_observed_at=None)
             self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                         details={"action": "actor_linked", "actor_id": actor.id, "previous_account_id": previous})
         elif actor.supplier_account_assignment_source != "admin":
@@ -948,7 +953,7 @@ class SupplierQuotaService:
         await guard_account_removal(self.db, actor)
         await self._set_actor(actor.id, supplier_account_id=None, supplier_account_opt_out=True,
                               supplier_account_assignment_source=None, supplier_account_assigned_at=None,
-                              session_limited_until=None)
+                              session_limited_until=None, session_limit_observed_at=None)
         self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                     details={"action": "actor_unlinked", "actor_id": actor.id})
         await self._drop_allocations(account, [actor.id], data.reason, "actor_unlinked")
@@ -988,7 +993,7 @@ class SupplierQuotaService:
         for actor_id in moved:
             await self._set_actor(actor_id, supplier_account_id=account.id, supplier_account_opt_out=False,
                                   supplier_account_assignment_source="admin", supplier_account_assigned_at=assigned_at,
-                                  session_limited_until=None)
+                                  session_limited_until=None, session_limit_observed_at=None)
         source.state = "disabled"
         self._entry(source, "configuration", reason=data.reason, details={
             "action": "merged_into", "account_id": account.id, "actor_ids": moved})
