@@ -61,8 +61,9 @@ flowchart LR
     n7["SupplierRunService._charge (backend/app/services/supplier_run_service.py)"]
     n8["SupplierRunService._ensure_charge (backend/app/services/supplier_run_service.py)"]
     n9["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n10["backend/tests/test_supplier_cost_limits.py"]
-    n11["backend/tests/test_supplier_run_charges.py"]
+    n10["backend/tests/test_quota_coverage.py"]
+    n11["backend/tests/test_supplier_cost_limits.py"]
+    n12["backend/tests/test_supplier_run_charges.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,6 +75,7 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -84,8 +86,9 @@ flowchart LR
     click n7 "../modules/supplier_run_service.md"
     click n8 "../modules/supplier_run_service.md"
     click n9 "../modules/supplier_run_service.md"
-    click n10 "../modules/test_supplier_cost_limits.md"
-    click n11 "../modules/test_supplier_run_charges.md"
+    click n10 "../modules/test_quota_coverage.md"
+    click n11 "../modules/test_supplier_cost_limits.md"
+    click n12 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -113,5 +116,6 @@ flowchart LR
 | `SupplierRunService._ensure_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `SupplierRunService._ensure_charge` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 | `SupplierRunService._weight_sample` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
+| `test_quota_coverage` | import | [test_quota_coverage](../modules/test_quota_coverage.md) | — |
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |
 | `test_supplier_run_charges` | import | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | — |

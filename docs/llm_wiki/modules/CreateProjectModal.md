@@ -13,6 +13,8 @@ _Auto-generated from `frontend/src/features/firstRun/CreateProjectModal.tsx`._
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../components/common/Input` | `Input` | — | compiler-dependent |
 | `../../components/common/Modal` | `Modal` | — | compiler-dependent |
+| `../../components/projects/OperatingTeamField` | `OperatingTeamField` | — | compiler-dependent |
+| `../../components/projects/useOperatingTeamChoices` | `useOperatingTeamChoices` | — | compiler-dependent |
 | `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../types/project` | `Project` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
@@ -39,31 +41,38 @@ flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/components/common/Input.tsx"]
     n2["frontend/src/components/common/Modal.tsx"]
-    n3["frontend/src/features/firstRun/CreateProjectModal.tsx"]
-    n4["frontend/src/features/firstRun/GetStartedPanel.tsx"]
-    n5["frontend/src/features/mutationFeedback.ts"]
-    n6["frontend/src/services/projectService.ts"]
-    n7["frontend/src/types/project.ts"]
-    n8["frontend/src/utils/apiError.ts"]
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n5
-    n3 --> n6
-    n3 --> n7
-    n3 --> n8
-    n4 --> n0
-    n4 --> n3
-    n6 --> n7
+    n3["frontend/src/components/projects/OperatingTeamField.tsx"]
+    n4["frontend/src/components/projects/useOperatingTeamChoices.ts"]
+    n5["frontend/src/features/firstRun/CreateProjectModal.tsx"]
+    n6["frontend/src/features/firstRun/GetStartedPanel.tsx"]
+    n7["frontend/src/features/mutationFeedback.ts"]
+    n8["frontend/src/services/projectService.ts"]
+    n9["frontend/src/types/project.ts"]
+    n10["frontend/src/utils/apiError.ts"]
+    n3 --> n4
+    n5 --> n0
+    n5 --> n1
+    n5 --> n2
+    n5 --> n3
+    n5 --> n4
+    n5 --> n7
+    n5 --> n8
+    n5 --> n9
+    n5 --> n10
+    n6 --> n0
+    n6 --> n5
+    n8 --> n9
     click n0 "../modules/Button.md"
     click n1 "../modules/Input.md"
     click n2 "../modules/Modal.md"
-    click n3 "../modules/CreateProjectModal.md"
-    click n4 "../modules/GetStartedPanel.md"
-    click n5 "../modules/mutationFeedback.md"
-    click n6 "../modules/projectService.md"
-    click n7 "../modules/types_project.md"
-    click n8 "../modules/apiError.md"
+    click n3 "../modules/OperatingTeamField.md"
+    click n4 "../modules/useOperatingTeamChoices.md"
+    click n5 "../modules/CreateProjectModal.md"
+    click n6 "../modules/GetStartedPanel.md"
+    click n7 "../modules/mutationFeedback.md"
+    click n8 "../modules/projectService.md"
+    click n9 "../modules/types_project.md"
+    click n10 "../modules/apiError.md"
 ```
 
 ### Internal neighbors
@@ -74,6 +83,8 @@ flowchart LR
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [Input](../modules/Input.md) |
 | Outbound | [Modal](../modules/Modal.md) |
+| Outbound | [OperatingTeamField](../modules/OperatingTeamField.md) |
+| Outbound | [useOperatingTeamChoices](../modules/useOperatingTeamChoices.md) |
 | Outbound | [mutationFeedback](../modules/mutationFeedback.md) |
 | Outbound | [projectService](../modules/projectService.md) |
 | Outbound | [types_project](../modules/types_project.md) |

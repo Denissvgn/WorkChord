@@ -66,6 +66,13 @@ export const iterationService = {
         return response.data;
     },
 
+    reviewQuota: async ({ iterationId, data }: { iterationId: number; data: {
+        task_id: number; task_version: number; digest: string; decision: 'allow' | 'hold'; reason: string;
+    } }) => {
+        const response = await api.post(`/iterations/${iterationId}/quota-review`, data);
+        return response.data;
+    },
+
     getPlanningReadiness: async (id: number) => {
         const response = await api.get<IterationPlanningReadinessSummary>(
             `/iterations/${id}/planning-readiness`,

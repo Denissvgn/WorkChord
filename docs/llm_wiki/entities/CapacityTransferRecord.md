@@ -1,6 +1,6 @@
 # CapacityTransferRecord
 
-**Location:** `backend/app/schemas/team.py:773`
+**Location:** `backend/app/schemas/team.py:777`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

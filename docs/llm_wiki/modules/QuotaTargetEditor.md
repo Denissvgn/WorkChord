@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/components/capacity/QuotaTargetEditor.tsx`._
 | `../../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
+| `../team/quotaAdminModel` | `quotaModelName` | — | compiler-dependent |
 | `./capacityMutations` | `refreshCapacity` | — | compiler-dependent |
 | `./quotaPlanning` | `accountShare`, `effectAtTarget`, `PLANNED_SHARE_WARNING_PERCENT`, `quotaNumber`, `TARGET_SUM_LIMIT_PERCENT`, `targetSumExceeds` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
@@ -42,16 +43,18 @@ flowchart LR
     n3["frontend/src/components/capacity/QuotaTargetEditor.tsx"]
     n4["frontend/src/components/common/Button.tsx"]
     n5["frontend/src/components/common/Input.tsx"]
-    n6["frontend/src/services/iterationService.ts"]
-    n7["frontend/src/types/quota.ts"]
-    n8["frontend/src/utils/apiError.ts"]
-    n9["frontend/src/utils/workNumbers.ts"]
+    n6["frontend/src/components/team/quotaAdminModel.ts"]
+    n7["frontend/src/services/iterationService.ts"]
+    n8["frontend/src/types/quota.ts"]
+    n9["frontend/src/utils/apiError.ts"]
+    n10["frontend/src/utils/workNumbers.ts"]
     n1 --> n2
     n1 --> n3
     n1 --> n4
-    n1 --> n7
-    n1 --> n9
-    n2 --> n7
+    n1 --> n6
+    n1 --> n8
+    n1 --> n10
+    n2 --> n8
     n3 --> n0
     n3 --> n2
     n3 --> n4
@@ -60,17 +63,20 @@ flowchart LR
     n3 --> n7
     n3 --> n8
     n3 --> n9
-    n6 --> n7
+    n3 --> n10
+    n6 --> n8
+    n7 --> n8
     click n0 "../modules/capacityMutations.md"
     click n1 "../modules/CapacityTable.md"
     click n2 "../modules/quotaPlanning.md"
     click n3 "../modules/QuotaTargetEditor.md"
     click n4 "../modules/Button.md"
     click n5 "../modules/Input.md"
-    click n6 "../modules/iterationService.md"
-    click n7 "../modules/quota.md"
-    click n8 "../modules/apiError.md"
-    click n9 "../modules/workNumbers.md"
+    click n6 "../modules/quotaAdminModel.md"
+    click n7 "../modules/iterationService.md"
+    click n8 "../modules/quota.md"
+    click n9 "../modules/apiError.md"
+    click n10 "../modules/workNumbers.md"
 ```
 
 ### Internal neighbors
@@ -82,6 +88,7 @@ flowchart LR
 | Outbound | [quotaPlanning](../modules/quotaPlanning.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [Input](../modules/Input.md) |
+| Outbound | [quotaAdminModel](../modules/quotaAdminModel.md) |
 | Outbound | [iterationService](../modules/iterationService.md) |
 | Outbound | [quota](../modules/quota.md) |
 | Outbound | [apiError](../modules/apiError.md) |

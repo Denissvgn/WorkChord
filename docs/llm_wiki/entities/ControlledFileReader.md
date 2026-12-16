@@ -1,6 +1,6 @@
 # ControlledFileReader
 
-**Location:** `frontend/src/components/team/ImportTeamModal.test.tsx:26`
+**Location:** `frontend/src/components/team/ImportTeamModal.test.tsx:31`
 **Kind:** Class
 **Bases:** —
 **Module:** [ImportTeamModal.test](../modules/ImportTeamModal.test.md)

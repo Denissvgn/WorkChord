@@ -41,6 +41,7 @@ Generic task events reserve the review evidence issue and revocation names for t
 | `app.services.execution_planning_window` | `current_window`, `execution_context`, `fence_planning_only_edit`, `is_planning_only_change`, `live_assignments` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.language_service` | `automatic_child_status_reason`, `incomplete_dependency_message`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.operating_teams` | `clear_planned_choice`, `require_assignee` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.planning_issues` | `LIVE_EXECUTION_ASSIGNMENT_STATES` |
 | `app.services.snapshot_service` | `SnapshotService` |
@@ -82,7 +83,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (91) |
 | Inbound | `scripts` (2) |
-| Outbound | `backend` (33) |
+| Outbound | `backend` (34) |
 
 ### External packages
 
@@ -90,11 +91,11 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 116 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 117 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskVersionConflictError](../entities/TaskVersionConflictError.md) | 51 | `RuntimeError` | Raised when an optimistic task write no longer matches the stored version. |
-| [TaskService](../entities/TaskService.md) | 72 | — | Service for task operations. |
+| [TaskVersionConflictError](../entities/TaskVersionConflictError.md) | 52 | `RuntimeError` | Raised when an optimistic task write no longer matches the stored version. |
+| [TaskService](../entities/TaskService.md) | 73 | — | Service for task operations. |

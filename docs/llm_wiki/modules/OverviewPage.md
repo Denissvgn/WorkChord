@@ -26,7 +26,7 @@ Overview combines the selected scope’s task counts, planning signals and curre
 | `../features/identity/useReadOnly` | `useReadOnly` | — | compiler-dependent |
 | `../features/overview/overviewBacklog` | `loadProjectBacklog` | — | compiler-dependent |
 | `../features/overview/overviewSignals` | `AttentionCandidate`, `AttentionKind`, `OverviewCountList`, `PipelineStage` | Specifier | compiler-dependent |
-| `../features/overview/overviewSignals` | `OVERVIEW_COUNT_LIST_PARAM`, `PIPELINE_STAGES`, `backlogRoots`, `daysLeftToLatestEnd`, `deliveryRisk`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `parseOverviewCountList`, `pickAttention`, `pipelineStageHref`, `pipelineTasksInScope`, `selectWorkNow`, `taskListHref` | — | compiler-dependent |
+| `../features/overview/overviewSignals` | `OVERVIEW_COUNT_LIST_PARAM`, `PIPELINE_STAGES`, `backlogRoots`, `daysLeftToLatestEnd`, `deliveryRisk`, `iterationsInView`, `listTasks`, `overviewCountListHref`, `parseOverviewCountList`, `pickAttention`, `pipelineStageHref`, `selectWorkNow`, `taskListHref` | — | compiler-dependent |
 | `../features/overview/overviewTaskThread` | `overviewTaskDrawerHref`, `overviewTaskReturnFocusId` | — | compiler-dependent |
 | `../features/planningMasters/planningReturn` | `isPlanningStepId` | — | compiler-dependent |
 | `../features/planningMasters/usePlanningNavigationSummary` | `planProgress`, `planningNavigationSummaryKey`, `usePlanningNavigationSummary` | — | compiler-dependent |
@@ -91,8 +91,8 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 79 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
-| [SourceState](../entities/SourceState.md) | Type alias | 87 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
-| [AttentionSource](../entities/AttentionSource.md) | Type alias | 89 | `'tasks' \| 'pipeline' \| 'plan'` | — |
-| [TaskGroup](../entities/TaskGroup.md) | Type alias | 100 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
-| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 103 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |
+| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 78 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
+| [SourceState](../entities/SourceState.md) | Type alias | 86 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
+| [AttentionSource](../entities/AttentionSource.md) | Type alias | 88 | `'tasks' \| 'pipeline' \| 'plan'` | — |
+| [TaskGroup](../entities/TaskGroup.md) | Type alias | 99 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
+| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 102 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |

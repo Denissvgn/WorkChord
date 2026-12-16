@@ -1,6 +1,6 @@
 # SupplierAllocationSet
 
-**Location:** `backend/app/schemas/supplier_quota.py:100`
+**Location:** `backend/app/schemas/supplier_quota.py:143`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)

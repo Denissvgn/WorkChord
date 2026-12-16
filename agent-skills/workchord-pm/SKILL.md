@@ -133,6 +133,20 @@ When a checkpoint cannot be completed — a missing `team:write` scope, no suita
 
 When you find a plan that someone else loaded below 6 of 6, report its state the same way before you dispatch anything from it, and complete the missing checkpoints in order.
 
+### Supervise a single task under weekly drift
+
+Read the shared meter before planning, even when dispatch is paused. With reporting authority, submit a fresh observation for the correct account and window and verify the readback. If a newer reading conflicts, reconcile it before selection. Keep the plan visibly incomplete while a risk remains.
+
+The only exception for supervised work below 6 of 6 is an explicit human operator decision in `plan-readiness.quota_review`. Capacity must warn solely about weekly drift, with Review naming that same risk and every other checkpoint done. Report the affected tasks. Ask the operator to preview rescheduling or review one unaffected task on Plan. Never grant this exception yourself.
+
+Before selecting and immediately before dispatch or recovery, require the same digest, unexpired window, allowed task ID and version. Check the latest measurement, limits, dependencies, owner decisions, model eligibility, assignment and claim state separately. Any other warning, refusal, changed input or missing field stops the exception. An allowance never marks a checkpoint done.
+
+### Recover a released candidate
+
+For `retained_output_pending_delivery`, read `task.retained_work` and preserve the original attempt. Verify the draft digest or local commit and contributor evidence. With planning and recovery write scopes, use `recovery-estimate` to record the remaining implementation, checks, review and delivery hours against that run and task version. Explain the estimate. Leave missing effort unknown. Re-read the plan after each change.
+
+Confirm publication authority before requeueing for delivery. Use the exact ownership tuple and a new assignment, run and claim. Recheck the retained candidate on the current base and submit published evidence through the worker. Assign an independent verification. A local advisory can never close the task.
+
 ## Preserve Role Boundaries
 
 - Let the PM own scope, priority, dependencies, capacity ownership, actor dispatch, queue order, schedule, reviewer selection, recovery, and reporting.
@@ -185,6 +199,13 @@ A coordinator whose subagents hold no agent keys records, for every task, the im
 
 Never simulate a missing assignment, queue, fence, review, or atomic transaction in prose. Stop and request the missing server or human action.
 
+Before selecting a worker for a planned task or recovering retained work,
+check [reviewer feasibility](references/assignment-scheduling-and-delivery-control.md#check-reviewer-feasibility).
+Repeat it with the same inputs immediately before assignment or requeue.
+A missing check, a changed decision or an ineligible reviewer stops the handoff.
+Leave existing claims and submitted work intact. Formal verification still
+requires a new preview and assignment after submission.
+
 Model-aware routing is additive inside assigned-work v1. Read the explicit
 `model_aware_routing` capability status; feature presence alone does not select
 an operating mode. Effective `shadow` permits catalog, assessment, and preview
@@ -209,6 +230,14 @@ acknowledgement change requires a fresh status read and a fresh routing preview;
 never dispatch to an actor visible only in a manifest or an older receipt.
 
 ## Handle Failures Conservatively
+
+Use catalog keys for routing references only. Compare the configured alias
+and effort at dispatch with the observed runtime alias and the captured
+binding revision at begin and submission. A historical catalog-key match
+cannot establish which version ran. A matching self-report is not independent
+verification. Reconcile a mismatch or configuration change before resuming,
+and keep unknown observations explicit. Separate measured account usage from
+per-run estimates when runs overlap or are too short for a weight sample.
 
 - Treat `401` and `403` as stop conditions; do not seek broader credentials.
 - Treat version, assignment, queue-revision, or claim `409` as a signal to refetch and re-evaluate.

@@ -100,9 +100,9 @@ sequenceDiagram
     p4-->>p30: self.db.execute (backend/app/services/proj…:ProjectService.get_by_id)(...)
 ```
 
-> Call sequence diagram shows 30 of 370 interactions; 340 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 371 interactions; 341 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 149 (148 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 150 (149 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -207,9 +207,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| project_resource | _json_resource | 3131 | `_json_resource('tasks:read', ...)` |
-| _json_resource | _tool_call | 484 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 451 | `enforce_mcp_access(required_scope)` |
+| project_resource | _json_resource | 3196 | `_json_resource('tasks:read', ...)` |
+| _json_resource | _tool_call | 485 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 452 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

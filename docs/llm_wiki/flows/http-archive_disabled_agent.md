@@ -208,7 +208,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| archive_disabled_agent | agent_deletion | 111 | `agent_deletion(db, actor_id, confirmation, operation='archive')` |
+| archive_disabled_agent | agent_deletion | 114 | `agent_deletion(db, actor_id, confirmation, operation='archive')` |
 | agent_deletion | lock_planning | 85 | `lock_planning(db, observe_only=True)` |
 | lock_planning | current_command | 79 | `current_command(db)` |
 | current_command | getattr | 103 | `getattr(db, 'info', None)` |

@@ -57,8 +57,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| dataset | request.headers.get | 90 | `request.headers.get('X-Fixture-Key')` |
-| dataset | HTTPException | 91 | `HTTPException(404)` |
+| dataset | request.headers.get | 102 | `request.headers.get('X-Fixture-Key')` |
+| dataset | HTTPException | 103 | `HTTPException(404)` |
 
 ### Boundary effects
 
@@ -68,8 +68,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `dataset` | `request.headers.get` | 90 |
-| unresolved_call | `dataset` | `HTTPException` | 91 |
+| unresolved_call | `dataset` | `request.headers.get` | 102 |
+| unresolved_call | `dataset` | `HTTPException` | 103 |
 
 ## Behavior
 

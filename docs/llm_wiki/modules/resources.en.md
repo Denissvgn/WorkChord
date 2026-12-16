@@ -14,6 +14,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | `./emptyStates` | `emptyStatesEnglish` | — | compiler-dependent |
 | `./firstRun` | `firstRunEnglish` | — | compiler-dependent |
 | `./landing.en` | `landingEnglish` | — | compiler-dependent |
+| `./operatingTeams.en` | `operatingTeamsEnglish` | — | compiler-dependent |
 | `./pagination` | `paginationEN` | — | compiler-dependent |
 | `./planSchedule` | `planScheduleEnglish` | — | compiler-dependent |
 | `./planWork` | `planWorkEnglish` | — | compiler-dependent |
@@ -48,6 +49,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (12) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (12) |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

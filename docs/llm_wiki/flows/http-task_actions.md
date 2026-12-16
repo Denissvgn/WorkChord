@@ -2,7 +2,7 @@
 
 **Entry point:** `task_actions` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 50 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 54 more
 
 **Complete modules touched:**
 
@@ -31,17 +31,20 @@
 - [language_service](../modules/language_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [merge_approval_service](../modules/merge_approval_service.md)
+- [model_identity](../modules/model_identity.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [models_identity](../modules/models_identity.md)
 - [not_found](../modules/not_found.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [pm_harness_service](../modules/pm_harness_service.md)
 - [pm_ownership_service](../modules/pm_ownership_service.md)
+- [quota_coverage](../modules/quota_coverage.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_task_domain](../modules/schemas_task_domain.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [sql_semantics](../modules/sql_semantics.md)
@@ -57,6 +60,7 @@
 - [task_review_projection](../modules/task_review_projection.md)
 - [task_root_blocker_service](../modules/task_root_blocker_service.md)
 - [task_service](../modules/task_service.md)
+- [team_eligibility](../modules/team_eligibility.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
 
@@ -130,9 +134,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 2026 interactions; 1996 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2246 interactions; 2216 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 499 (498 omitted); unresolved 1 of 1030 (1029 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 547 (546 omitted); unresolved 1 of 1132 (1131 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -146,7 +150,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 16 | [backend/app/services/task_domain_service.py](../modules/task_domain_service.md) | internal | 1 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 21 | - | external | 4 |
-> Omission summary shows 8 of 422 groups; 414 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 483 groups; 475 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -159,9 +163,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 498; effect analysis evaluated: 383, partial: 14, unavailable: 101. Counts include steps omitted from the displayed trace.
+Source steps: 568; effect analysis evaluated: 442, partial: 14, unavailable: 112. Counts include steps omitted from the displayed trace.
 
-Collector observations for 397 source steps with known totals: observed: 2370, emitted: 2267, omitted: 103. Unavailable totals are excluded.
+Collector observations for 456 source steps with known totals: observed: 2664, emitted: 2558, omitted: 106. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -232,17 +236,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_actions | domain_result | 263 | `domain_result(...)` |
-| domain_result | HTTPException | 71 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 71 | `exc.detail(data not statically known)` |
+| task_actions | domain_result | 265 | `domain_result(...)` |
 | domain_result | HTTPException | 73 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 73 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 76 | `HTTPException(422, detail=exc.detail(...))` |
-| domain_result | exc.detail | 76 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 79 | `HTTPException(422, detail=[...])` |
-| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 79 | `str(exc)` |
-| domain_result | HTTPException | 81 | `HTTPException(404, detail=str(...))` |
+| domain_result | HTTPException | 75 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 75 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 78 | `HTTPException(422, detail=exc.detail(...))` |
+| domain_result | exc.detail | 78 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 81 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 81 | `str(exc)` |
+| domain_result | HTTPException | 83 | `HTTPException(404, detail=str(...))` |
+| domain_result | str (backend/app/routers/task_domain.py:domain_result) | 83 | `str(exc)` |
 
 ### Boundary effects
 
@@ -252,14 +256,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 71 |
-| unresolved_call | `domain_result` | `exc.detail` | 71 |
 | external_call | `domain_result` | `HTTPException` | 73 |
 | unresolved_call | `domain_result` | `exc.detail` | 73 |
-| external_call | `domain_result` | `HTTPException` | 76 |
-| unresolved_call | `domain_result` | `exc.detail` | 76 |
-| external_call | `domain_result` | `HTTPException` | 79 |
+| external_call | `domain_result` | `HTTPException` | 75 |
+| unresolved_call | `domain_result` | `exc.detail` | 75 |
+| external_call | `domain_result` | `HTTPException` | 78 |
+| unresolved_call | `domain_result` | `exc.detail` | 78 |
 | external_call | `domain_result` | `HTTPException` | 81 |
+| external_call | `domain_result` | `HTTPException` | 83 |
 | step_limit | `task_actions` | `first 12 steps` | 0 |
 | truncated_flow | `task_actions` | `depth limit` | 0 |
 

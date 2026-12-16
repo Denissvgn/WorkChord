@@ -1,6 +1,6 @@
 # DemoSink
 
-**Location:** `backend/app/cli/demo_workspace.py:111`
+**Location:** `backend/app/cli/demo_workspace.py:112`
 **Kind:** Class
 **Bases:** —
 **Module:** [demo_workspace](../modules/demo_workspace.md)

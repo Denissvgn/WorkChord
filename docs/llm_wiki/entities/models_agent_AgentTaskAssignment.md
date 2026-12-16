@@ -1,6 +1,6 @@
 # AgentTaskAssignment
 
-**Location:** `backend/app/models/agent.py:971`
+**Location:** `backend/app/models/agent.py:974`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -122,4 +122,4 @@ flowchart LR
 | `AgentRoutingService._preview_context` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 168 logical references; 156 omitted by the 12-row generated summary limit.
+> References: showing 12 of 171 logical references; 159 omitted by the 12-row generated summary limit.

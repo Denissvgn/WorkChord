@@ -82,17 +82,23 @@ async def assignment_api(transport, db_session_factory, monkeypatch):
             yield send
 
 
-@pytest.mark.usefixtures("deployed_agent_skill_release")
-@pytest.mark.parametrize("transport", ["rest", "mcp"])
-@pytest.mark.parametrize("auth_mode", ["trusted_local", "managed"])
-@pytest.mark.parametrize("db_session_factory", [
+DATABASES = pytest.mark.parametrize("db_session_factory", [
     pytest.param("sqlite", marks=pytest.mark.sqlite),
     pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
 ], indirect=True)
+
+
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@pytest.mark.parametrize("auth_mode", ["trusted_local", "managed", "project_only"])
+@DATABASES
 async def test_pm_dispatch_changes_only_the_selected_team_queues(
     db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, monkeypatch,
 ):
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "shadow")
+    project_only = auth_mode == "project_only"
+    if project_only:
+        auth_mode = "managed"
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", auth_mode)
     get_settings.cache_clear()
     if auth_mode == "managed":
@@ -111,12 +117,15 @@ async def test_pm_dispatch_changes_only_the_selected_team_queues(
         iteration = await db_session.get(Iteration, base.task.iteration_id)
         iteration.project_id = base.task.project_id = project.id
         for roster in (team, other):
-            controller = roster.actors[roster.manifest.controller.actor_key]
-            authority = await IdentityService(db_session).actor_context(controller)
-            db_session.add_all([
-                WorkspaceMembership(principal_id=authority.principal_id, role="member"),
-                ProjectMembership(principal_id=authority.principal_id, project_id=project.id, role="manager"),
-            ])
+            roles = {"pm": "manager", "worker": "executor", "verifier": "reviewer"}
+            for actor in roster.actors.values():
+                if not project_only and actor.role != "pm":
+                    continue
+                authority = await IdentityService(db_session).actor_context(actor)
+                if not project_only:
+                    db_session.add(WorkspaceMembership(principal_id=authority.principal_id, role="member"))
+                db_session.add(ProjectMembership(principal_id=authority.principal_id, project_id=project.id,
+                                                 role=roles[actor.role]))
         await db_session.commit()
     pm_key = team.sink.keys[team.manifest.controller.actor_key]
     worker, replacement = team.actors[worker_key], team.actors[replacement_key]
@@ -188,3 +197,57 @@ async def test_dispatch_queue_permission_is_single_use_and_excludes_actor_admini
         target = await db.get(AgentActor, worker.id)
         assert (target.queue_revision, target.display_name, target.scopes) == (
             worker.queue_revision, worker.display_name, worker.scopes)
+
+
+@DATABASES
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_project_pm_reads_only_shared_team_evidence(db_session, db_session_factory, monkeypatch):
+    from dataclasses import replace
+    from app.models.agent import AgentModelBinding, AgentTeamTopologyMember
+    from app.models.team_member import TeamMemberProfile, TeamMemberProfileSkill
+
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "managed")
+    get_settings.cache_clear()
+    await initialize_control_plane(db_session)
+    await db_session.commit()
+    team = await provision_ready_topology(db_session)
+    other = await provision_ready_topology(db_session, two_workers=False, prefix="separate")
+    pm = team.actors[team.manifest.controller.actor_key]
+    worker, separate = (team.actors[m.actor_key] for m in team.manifest.workers)
+    outsider = other.actors[other.manifest.workers[0].actor_key]
+    project, unrelated = Project(name="Shared"), Project(name="Unrelated")
+    db_session.add_all([project, unrelated])
+    await db_session.flush()
+    identities = IdentityService(db_session)
+    for actor, target in ((pm, project), (worker, project), (separate, unrelated), (outsider, project)):
+        identity = await identities.actor_context(actor)
+        db_session.add(ProjectMembership(principal_id=identity.principal_id, project_id=target.id,
+                                         role="manager" if actor is pm else "executor"))
+    await db_session.commit()
+    pm_access = await identities.actor_context(pm)
+    worker_access = await identities.actor_context(worker)
+    skilled_profiles = set(await db_session.scalars(select(TeamMemberProfileSkill.profile_id)))
+    assert worker.profile_id in skilled_profiles
+
+    async def check_roster(access, *visible):
+        async with db_session_factory() as session:
+            session.info["authority"] = access
+            ids = {x.id for x in visible}
+            profiles = {x.profile_id for x in visible}
+            assert set(await session.scalars(select(AgentTeamTopologyMember.actor_id))) == ids
+            assert set(await session.scalars(select(AgentModelBinding.actor_id))) == ids
+            assert set(await session.scalars(select(TeamMemberProfile.id))) == profiles
+            assert set(await session.scalars(select(TeamMemberProfileSkill.profile_id))) == profiles & skilled_profiles
+            assert not access.allows(None)
+
+    await check_roster(pm_access, pm, worker)
+    await check_roster(worker_access, worker)
+    await check_roster(replace(pm_access, projects={project.id: "viewer"}), pm)
+    await check_roster(replace(pm_access, projects={}), pm)
+    await check_roster(replace(pm_access, scopes=frozenset({"team:read"})), pm)
+
+    # Removing a peer's last shared project role must also remove their roster evidence.
+    role = await db_session.get(ProjectMembership, (worker_access.principal_id, project.id))
+    await db_session.delete(role)
+    await db_session.commit()
+    await check_roster(pm_access, pm)

@@ -14,9 +14,10 @@ same rules.
    `server_version`, the contract `features` and the `lifecycle_actions`. Read
    `GET /api/auth/me` for the server `features` that the capability response does
    not carry.
-2. Use an operation only when its row below is satisfied: your role is listed, one
-   of its scopes is granted, and every feature in **Needs** is advertised where
-   **Advertised by** says. Do not infer support from a version number, a
+2. Use an operation only if its row lists your role and you hold the scopes in
+   **Scopes**. An **and** requires both scopes. An **or** accepts either one.
+   Check every feature in **Needs** against the source in **Advertised by**.
+   Do not infer support from a version number, a
    recommended skill version, or the existence of a tool name.
 3. When a row is not satisfied, follow its **Without it** column. Availability
    comes from the advertisement, never from probing: do not call an operation to
@@ -44,29 +45,31 @@ Capability response: GET /api/agent/capabilities (MCP agent_get_capabilities): t
 
 Server features: GET /api/auth/me: the server's `features`. It needs no credential.
 
-| Operation | Roles | REST | MCP | Scope (any) | Needs | Advertised by | Without it |
+| Operation | Roles | REST | MCP | Scopes | Needs | Advertised by | Without it |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `capabilities` | `pm`, `worker`, `verifier` | `GET /api/agent/capabilities` | `agent_get_capabilities` | none | none | always | **Stop.** Without a successful read there is nothing to act on. Report the status code. |
 | `server-features` | `pm`, `worker`, `verifier` | `GET /api/auth/me` | none | none | none | always | Treat every feature that only this list advertises as not advertised. |
-| `work-decision` | `worker` | `GET /api/agent/me/work` | `agent_get_my_work` | `assignments:read`, `tasks:read` | `my-work-v1` | capability response | **Stop.** Do not start work from a task list or a notification. Report the missing feature to the PM. |
+| `work-decision` | `worker` | `GET /api/agent/me/work` | `agent_get_my_work` | `assignments:read` or `tasks:read` | `my-work-v1` | capability response | **Stop.** Do not start work from a task list or a notification. Report the missing feature to the PM. |
 | `begin` | `worker` | `POST /api/agent/me/work/begin` | `agent_begin_my_work` | `work:execute` | `atomic-begin-submit`, `fenced-claims` | capability response | **Stop.** Do not claim and start work through separate calls. Report the missing feature to the PM. |
 | `renew` | `worker` | `POST /api/agent/me/work/renew` | `agent_renew_my_work` | `work:execute` | `atomic-renew-v1` | capability response | **Stop.** Do not extend the lease. Finish within it, or end the run and report the missing feature to the PM. |
 | `submit` | `worker` | `POST /api/agent/me/work/submit` | `agent_submit_my_work` | `work:execute` | `atomic-begin-submit` | capability response | **Stop.** Do not resolve the task by another route. Report the missing feature to the PM. |
 | `fail` | `worker` | `POST /api/agent/me/work/fail` | `agent_fail_my_work` | `work:execute` | `atomic-begin-submit` | capability response | **Stop.** Stop the run and report the missing feature to the PM. |
 | `run-harness-session` | `worker` | `POST /api/agent/me/runs/{run_id}/harness-sessions` | `agent_declare_run_harness_session` | `runs:write` | `run-harness-sessions-v1` | `GET /api/auth/me` | Skip it. A session identifier is recorded only from begin metadata, never from an event payload. |
-| `complete-context` | `worker`, `verifier` | `GET /api/agent/tasks/{task_id}/context` | `agent_get_complete_task_context` | `assignments:read`, `tasks:read`, `verification:read` | `complete-task-context` | capability response | **Stop.** Do not work or review from a partial task read. Report the missing feature to the PM. |
-| `review-queue` | `verifier` | `GET /api/agent/me/reviews` | `agent_get_my_reviews` | `verification:read`, `verification:write` | `verification-v1` | capability response | **Stop.** Do not pick reviews yourself. Review only a task a PM or person hands over, and return findings as a report. |
+| `complete-context` | `worker`, `verifier` | `GET /api/agent/tasks/{task_id}/context` | `agent_get_complete_task_context` | `assignments:read` or `tasks:read` or `verification:read` | `complete-task-context` | capability response | **Stop.** Do not work or review from a partial task read. Report the missing feature to the PM. |
+| `review-queue` | `verifier` | `GET /api/agent/me/reviews` | `agent_get_my_reviews` | `verification:read` or `verification:write` | `verification-v1` | capability response | **Stop.** Do not pick reviews yourself. Review only a task a PM or person hands over, and return findings as a report. |
 | `review-harness-session` | `verifier` | `POST /api/agent/me/reviews/{assignment_id}/harness-sessions` | `agent_declare_review_harness_session` | `verification:write` | `verification-harness-sessions-v1` | `GET /api/auth/me` | Skip it. The verdict does not need a declared session. |
 | `review-verdict` | `verifier` | `POST /api/agent/me/reviews/verdict` | `agent_submit_review_verdict` | `verification:write` | `verification-v1` | capability response | **Stop.** Never record a verdict without the typed review operation. Return findings as a report. |
-| `merge-approval` | `verifier` | `GET /api/agent/me/reviews/{assignment_id}/merge-approval` | `agent_get_merge_approval` | `verification:read`, `verification:write` | `merge-approval-receipt-v1` | capability response | Keep the assessment with the reviewer. Send one verdict only after the PM or runner reports that WorkChord recorded the verified merge. |
+| `merge-approval` | `verifier` | `GET /api/agent/me/reviews/{assignment_id}/merge-approval` | `agent_get_merge_approval` | `verification:read` or `verification:write` | `merge-approval-receipt-v1` | capability response | Keep the assessment with the reviewer. Send one verdict only after the PM or runner reports that WorkChord recorded the verified merge. |
 | `merge-close` | `verifier` | `POST /api/agent/me/reviews/merge-close` | `agent_close_review_after_merge` | `verification:write` | `merge-approval-receipt-v1` | capability response | Close with the verdict after the PM or runner reports the verified merge. Never send a pass for a pull request that is not verified as merged. |
+| `reviewer-feasibility` | `pm` | `GET /api/agent/tasks/{task_id}/reviewer-feasibility` | `agent_get_reviewer_feasibility` | `planning:read` | `reviewer-feasibility-v1` | capability response | Hold new assignments and recovery starts. Ask the operator to restore reviewer feasibility checks. |
 | `assignment-create` | `pm` | `POST /api/agent/assignments` | `agent_create_assignment` | `assignments:write` | `actor-task-assignments` | capability response | **Stop.** Do not hand work over by comment or label. Report the missing feature to the operator. |
 | `recovery-list` | `pm` | `GET /api/agent/recovery` | `agent_list_recovery_tasks` | `recovery:read` | `typed-rework-recovery` | capability response | **Stop.** Do not infer stale ownership from a task list. Report the missing feature to the operator. |
 | `recovery-requeue` | `pm` | `POST /api/agent/recovery/{task_id}/requeue` | `agent_requeue_recovery` | `recovery:write` | `typed-rework-recovery` | capability response | **Stop.** Leave the task as it is and report the missing feature to the operator. |
+| `recovery-estimate` | `pm` | `POST /api/agent/recovery/{task_id}/estimate` | `agent_estimate_retained_work` | `planning:write` and `recovery:write` | `retained-work-estimates-v1` | `GET /api/auth/me` | Keep the original estimate. Report the retained work and remaining effort for human review. |
 | `recovery-release` | `pm` | `POST /api/agent/recovery/{task_id}/release` | `agent_release_recovery` | `recovery:write` | `agent-work-release-v1` | `GET /api/auth/me` | Requeue the task with recovery-requeue instead, or leave it for the operator. Do not edit the run or claim. |
 | `actor-drain` | `pm` | `POST /api/agent/actors/{actor_id}/drain` | `agent_drain_actor` | `recovery:write` | `agent-work-release-v1` | `GET /api/auth/me` | Cancel each queued assignment of the actor with `agent_update_assignment` and `state` `cancelled`, and leave its stale runs and claims for the operator. Do not edit the run or claim. |
-| `github-reconciliation` | `pm` | `GET /api/tasks/{task_id}/github-reconciliation` | `agent_get_github_reconciliation` | `tasks:read`, `planning:read`, `admin` | `github-reconciliation-v1` | capability response | Ask a person to read the pull request on the task page. Do not infer a merge from the provider alone. |
-| `github-catch-up` | `pm` | `POST /api/tasks/{task_id}/github-reconciliation/catch-up` | `agent_run_github_catch_up` | `tasks:write`, `planning:write`, `admin` | `github-reconciliation-v1` | capability response | Ask a person to run Run catch-up on the task page. |
+| `github-reconciliation` | `pm` | `GET /api/tasks/{task_id}/github-reconciliation` | `agent_get_github_reconciliation` | `tasks:read` or `planning:read` or `admin` | `github-reconciliation-v1` | capability response | Ask a person to read the pull request on the task page. Do not infer a merge from the provider alone. |
+| `github-catch-up` | `pm` | `POST /api/tasks/{task_id}/github-reconciliation/catch-up` | `agent_run_github_catch_up` | `tasks:write` or `planning:write` or `admin` | `github-reconciliation-v1` | capability response | Ask a person to run Run catch-up on the task page. |
 
 ## Who Owns Each Step Of One Candidate
 
@@ -86,6 +89,13 @@ comment, a label or a message. Never take a step owned by another role, even whe
 your scopes would allow it.
 
 ## Hand Over One Candidate
+
+- **PM to worker.** For planned or released retained work read
+  `reviewer-feasibility` at selection and immediately before the assignment
+  or requeue. Hold if the reviewer is blocked, the result is incomplete,
+  or the task, assessment, policy, bindings or revisions have changed.
+  Keep all quota and execution guards. Check the actual contributors and
+  submitted revision with a new verification preview after submission.
 
 - **Worker to reviewer.** `submit` records the evidence, the delivery trace
   (`pr_url`, `branch_url`, `commit_urls`, plus a `delivery_trace` object inside

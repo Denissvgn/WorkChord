@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/components/team/QuotaModelWeights.tsx`._
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `./TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
-| `./quotaAdminModel` | `formatQuotaAmount`, `parseAmount`, `toNumber` | — | compiler-dependent |
+| `./quotaAdminModel` | `formatQuotaAmount`, `parseAmount`, `quotaModelName`, `toNumber` | — | compiler-dependent |
 | `@tanstack/react-query` | `keepPreviousData`, `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |

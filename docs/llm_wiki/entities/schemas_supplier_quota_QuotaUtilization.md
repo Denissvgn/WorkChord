@@ -1,6 +1,6 @@
 # QuotaUtilization
 
-**Location:** `backend/app/schemas/supplier_quota.py:477`
+**Location:** `backend/app/schemas/supplier_quota.py:524`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -26,6 +26,8 @@ API (money) accounts and the weight are null for them.
 | `currency` | `Optional[str]` | `currency` | No | Yes | `None` | — | — | — |
 | `catalog_entry_id` | `int` | `catalog_entry_id` | Yes | No | — | — | — | — |
 | `catalog_key` | `str` | `catalog_key` | Yes | No | — | — | — | — |
+| `configured_model_alias` | `str \| None` | `configured_model_alias` | No | Yes | `None` | — | — | — |
+| `effort` | `str \| None` | `effort` | No | Yes | `None` | — | — | — |
 | `team_member_ids` | `list[int]` | `team_member_ids` | Yes | No | — | — | — | — |
 | `status` | `Literal['available', 'unknown']` | `status` | Yes | No | — | — | — | — |
 | `reason` | `Optional[str]` | `reason` | No | Yes | `None` | — | — | — |
@@ -72,7 +74,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account_id`, `account_key`, `account_kind`, `account_name`, `allotment_units`, `available_hours`, `available_units`, `binding_window`, `capacity_hours`, `catalog_entry_id`, `catalog_key`, `currency` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `account_id`, `account_key`, `account_kind`, `account_name`, `allotment_units`, `available_hours`, `available_units`, `binding_window`, `capacity_hours`, `catalog_entry_id`, `catalog_key`, `configured_model_alias` |
 
 ### Structure
 

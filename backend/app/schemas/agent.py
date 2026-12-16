@@ -1515,6 +1515,29 @@ class AgentRecoveryRequeueResponse(BaseModel):
     cancelled_run_ids: list[int] = Field(default_factory=list)
 
 
+class AgentRetainedEstimate(BaseModel):
+    """Reviewed effort through delivery, separate from the original estimate."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_task_version: int = Field(ge=1)
+    run_id: int = Field(gt=0)
+    kind: Literal["draft", "local_commit"]
+    evidence_revision: str = Field(pattern=r"^(?:[a-f0-9]{40}|[a-f0-9]{64})$")
+    remaining_hours: float = Field(gt=0, le=10000, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def check_evidence(self):
+        if self.kind == "draft" and len(self.evidence_revision) != 64:
+            raise ValueError("A draft requires a SHA-256 digest.")
+        return self
+
+
+class AgentRetainedEstimateReceipt(AgentRetainedEstimate):
+    task_id: int
+    task_version: int
+    reviewed_by: int
+
+
 class AgentRecoveryRelease(BaseModel):
     """PM command to end stale execution ownership without giving the work to anyone."""
     model_config = ConfigDict(extra="forbid")

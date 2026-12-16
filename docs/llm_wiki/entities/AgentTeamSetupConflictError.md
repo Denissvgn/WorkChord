@@ -1,6 +1,6 @@
 # AgentTeamSetupConflictError
 
-**Location:** `backend/app/services/agent_team_setup_service.py:265`
+**Location:** `backend/app/services/agent_team_setup_service.py:266`
 **Kind:** Class
 **Bases:** `AgentConflictError`
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -89,12 +89,12 @@ flowchart LR
 | `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._acknowledge_runtime_locked` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 12 |
 | `AgentTeamSetupService._apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 4 |
-| `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 5 |
+| `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 6 |
 | `AgentTeamSetupService._apply_disable` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
-| `AgentTeamSetupService._apply_identity_replacement` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 5 |
+| `AgentTeamSetupService._apply_identity_replacement` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 6 |
 | `AgentTeamSetupService._apply_replace_recovery` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._catalog_entries` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._connection_manifest` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 6 |
 | `AgentTeamSetupService._count_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 
-> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.
+> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.

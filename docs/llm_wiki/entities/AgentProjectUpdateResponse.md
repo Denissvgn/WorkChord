@@ -1,7 +1,7 @@
 # AgentProjectUpdateResponse
 
-**Location:** `backend/app/schemas/agent.py:1580`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent.py:1582`
+**Kind:** Pydantic model
 **Bases:** `ProjectUpdateEntryResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 

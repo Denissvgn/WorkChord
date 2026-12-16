@@ -28,6 +28,7 @@ PostgreSQL runners serialize through a session advisory lock. Future nonempty Po
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.identity_service` | `initialize_control_plane` |
 | `app.services.label_service` | `LabelService` |
+| `app.services.operating_teams` | `initialize_team_policy` |
 | `app.services.saved_view_service` | `SavedViewService` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
 | `app.services.template_service` | `TemplateService` |
@@ -62,9 +63,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (58) |
+| Inbound | `backend` (60) |
 | Inbound | `scripts` (3) |
-| Outbound | `backend` (13) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -72,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 73 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 76 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

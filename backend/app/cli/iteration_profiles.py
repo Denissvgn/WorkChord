@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -148,6 +149,9 @@ def _get_json(origin: str, path: str, key: str, *, timeout: float = 8,
                 raise ProfileError("WorkChord read returned a non-JSON or unsuccessful response")
             value = json.loads(response.read(1_000_001))
     except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        if isinstance(exc, HTTPError) and (exc.code == 429 or (exc.code == 503 and exc.headers and exc.headers.get("Retry-After"))):
+            from app.cli.iteration_throttle import ReadThrottle, retry_deadline
+            raise ReadThrottle(retry_deadline(exc.headers or {}, time.time())) from None
         # Never include request, exception text, or response body: they can contain credentials.
         raise ProfileError(f"WorkChord read unavailable ({type(exc).__name__}); owner: instance operator") from None
     if not isinstance(value, (dict, list)):

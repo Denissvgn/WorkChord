@@ -71,7 +71,10 @@ async def test_supervised_execution_and_exact_independent_review(db_session, act
         expected_task_version=task.version), **command("assign-execution"))
     begun = await service.begin(worker, AgentWorkBegin(assignment_id=assignment.id, queue_revision=worker.queue_revision,
         lease_seconds=300, model=catalog.configured_model_alias), idempotency_key="begin-execution")
-    assert begun.run.model_trust_state == "unverifiable" and begun.run.model_binding_id is None
+    assert begun.run.model_trust_state == "matched" and begun.run.model_binding_id is None
+    assert begun.run.model_match_basis == "configured_alias"
+    assert begun.run.configured_model_alias == begun.run.resolved_model_id == catalog.configured_model_alias
+    assert begun.run.execution_provenance["independently_attested"] is False
     assert begun.run.execution_provenance["publisher_key"] == "model-maker-a"
     assert begun.run.execution_provenance["profile_id"] == worker_profile_id
     completion = AgentWorkSubmit(assignment_id=assignment.id, run_id=begun.run.id,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
-import { teamStatusKey, useTeamTargets } from '../../features/agentTeamSetup/teamQueries';
+import { teamStatusOptions, useTeamTargets } from '../../features/agentTeamSetup/teamQueries';
 import { agentService } from '../../services/agentService';
 import { stepUpRequestFrom } from '../../services/stepUp';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -27,14 +27,12 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     // feedback-policy: query loading,error,retry,empty - nothing is shown until the status is read; the drawer states the connection.
     // The same read as the directory and Connect.
     const status = useQuery({
-        queryKey: teamStatusKey(topologyKey),
-        queryFn: () => topologyKey ? agentService.getAgentTeamStatus(topologyKey) : agentService.getAgentTeamStatus(),
+        ...teamStatusOptions(topologyKey),
         enabled: hasAdminAccess && !targets.isPending,
-        retry: false,
     });
     const queryClient = useQueryClient();
     const [settled, setSettled] = useState(false);
-    const member = status.data?.members.find(item => item.actor_id === actorId);
+    const member = hasAdminAccess && status.isSuccess ? status.data.members.find(item => item.actor_id === actorId) : undefined;
     const identity = member?.runtime_identity;
     // feedback-policy: mutation pending,inline
     const settle = useMutation({

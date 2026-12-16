@@ -1,6 +1,6 @@
 # AgentRunEventResponse
 
-**Location:** `backend/app/schemas/agent.py:451`
+**Location:** `backend/app/schemas/agent.py:453`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

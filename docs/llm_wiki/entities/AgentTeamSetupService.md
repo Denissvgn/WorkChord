@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:415`
+**Location:** `backend/app/services/agent_team_setup_service.py:416`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -41,6 +41,7 @@ Team status for a topology (`_status_for_topology`): The stored manifest is read
 | `plan` | *(async)* `(actor: AgentActor, request: AgentTeamPlanRequest) -> AgentTeamReconciliationPlan` | — | Return the exact current redacted plan without mutating any object. |
 | `_connection_manifest` | `(request: AgentTeamConnectPlanRequest, topology: AgentTeamTopology \| None, *, server_url: str, replacement: AgentTeamTopologyMember \| None) -> tuple[AgentTeamMaster, str, AgentTeamMemberSpec \| None]` | — | Save this member without projecting or reordering the other entries. |
 | `_connection_member_details` | `(member: AgentTeamMemberSpec) -> dict[str, str]` | `@staticmethod` | — |
+| `_registered_actor` | *(async)* `(member: AgentTeamMemberSpec, *, expected_id = None, lock = False) -> AgentActor` | — | Resolve the reviewed identity without creating a profile, actor or credential. |
 | `_plan_connection` | *(async)* `(request: AgentTeamConnectPlanRequest, topology: AgentTeamTopology \| None, *, server_url: str) -> tuple[AgentTeamMaster, str, AgentTeamReconciliationPlan]` | — | — |
 | `plan_connection` | *(async)* `(actor: AgentActor, request: AgentTeamConnectPlanRequest, *, server_url: str) -> AgentTeamReconciliationPlan` | — | — |
 | `_latest_removal_event_id` | *(async)* `(topology_key: str) -> int \| None` | — | — |
@@ -161,7 +162,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 90 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 91 | — |
 
 ### References
 
@@ -180,4 +181,4 @@ flowchart LR
 | `get_agent_team_setup_report` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_setup_service` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 
-> References: showing 12 of 94 logical references; 82 omitted by the 12-row generated summary limit.
+> References: showing 12 of 98 logical references; 86 omitted by the 12-row generated summary limit.

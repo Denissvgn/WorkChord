@@ -1,6 +1,6 @@
 # InitiativeResponse
 
-**Location:** `backend/app/schemas/project.py:84`
+**Location:** `backend/app/schemas/project.py:87`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)
@@ -19,6 +19,8 @@ Schema for initiative responses.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `team_id` | `int \| None` | `team_id` | No | Yes | `None` | — | — | — |
+| `team_revision` | `str \| None` | `team_revision` | No | Yes | `None` | — | — | — |
 | `id` | `int` | `id` | Yes | No | — | — | — | — |
 | `name` | `str` | `name` | Yes | No | — | — | — | — |
 | `description` | `Optional[str]` | `description` | No | Yes | `None` | — | — | — |
@@ -65,7 +67,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_project](../modules/schemas_project.md) | 0 | `created_at`, `description`, `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `updated_at` |
+| [schemas_project](../modules/schemas_project.md) | 0 | `created_at`, `description`, `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `team_id`, `team_revision` |
 
 ### Structure
 

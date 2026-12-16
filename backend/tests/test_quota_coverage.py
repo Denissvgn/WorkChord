@@ -70,6 +70,10 @@ async def test_report_and_versioned_admin_repair(delivery_store, operator_key):
         changed = await client.put(url, headers=OPERATOR, json=body)
         assert changed.status_code == 200, changed.text
         assert [item["mode"] for item in changed.json()["bindings"]] == ["subscription", "free_local"]
+        binding = changed.json()["bindings"][0]
+        assert binding["configured_model_alias"] == "claude-opus-5-5"
+        assert binding["effort"] == "high"
+        assert binding["catalog_key"] != binding["configured_model_alias"]
         stale = await client.put(url, headers=OPERATOR, json=body)
         assert stale.status_code == 409 and stale.json()["detail"]["code"] == "quota_coverage_changed"
     async with factory() as db:

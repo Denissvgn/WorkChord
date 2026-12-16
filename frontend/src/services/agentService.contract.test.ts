@@ -119,6 +119,17 @@ describe('team-setup calls match the admin client contract', () => {
     });
 });
 
+it('checks the exact proposed reviewer through the read-only contract', async () => {
+    const params = {
+        expected_task_version: 7, assessment_id: 91, executor_actor_id: 11,
+        executor_binding_id: 31, reviewer_profile_id: 202, reviewer_binding_id: 32,
+    };
+    await agentService.getReviewerFeasibility(42, params);
+    const call = sentCall();
+    expect(call).toMatchObject({ method: 'get', url: '/agent/tasks/42/reviewer-feasibility', params });
+    expectContractCall(contract, call);
+});
+
 describe('model card calls match the admin client contract', () => {
     const cards = [
         { key: 'new-card', name: 'New card', provider: 'Example', create_only: true },

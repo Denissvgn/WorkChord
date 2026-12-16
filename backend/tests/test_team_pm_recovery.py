@@ -46,7 +46,7 @@ async def recovery_api(transport, factory, monkeypatch):
                     args.update(payload=payload, idempotency_key=receipt)
                     headers["Idempotency-Key"] = receipt
                 if tool in {"agent_requeue_recovery", "agent_create_assignment", "agent_update_assignment",
-                            "agent_submit_review_verdict", "agent_release_recovery", "agent_drain_actor",
+                            "agent_submit_review_verdict", "agent_release_recovery", "agent_estimate_retained_work", "agent_drain_actor",
                             "agent_close_review_after_merge"}:
                     rationale = "Resume interrupted work with the selected worker"
                     args.update(rationale=rationale, correlation_id=receipt)
@@ -63,6 +63,8 @@ async def recovery_api(transport, factory, monkeypatch):
                         assert result["isError"] and error in result["content"][0]["text"], result
                         return
                     assert not result["isError"], result
+                    if tool == "agent_list_actor_roster":
+                        return [json.loads(part["text"]) for part in result["content"]]
                     return json.loads(result["content"][0]["text"])
                 response = await client.request("GET" if payload is None else method, path, headers=headers, json=payload)
                 if error:
@@ -88,12 +90,15 @@ def routing_mode(monkeypatch, mode):
 @pytest.mark.usefixtures("deployed_agent_skill_release")
 @pytest.mark.parametrize("mode", ["off", "shadow"])
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
-@pytest.mark.parametrize("auth_mode", ["trusted_local", "managed"])
+@pytest.mark.parametrize("auth_mode", ["trusted_local", "managed", "project_only"])
 @DATABASES
 async def test_controller_recovers_once_and_worker_begins(
     db_session, db_session_factory, team_member_factory, task_factory, transport, auth_mode, mode, monkeypatch,
 ):
     monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", mode)
+    project_only = auth_mode == "project_only"
+    if project_only:
+        auth_mode = "managed"
     monkeypatch.setenv("WORKCHORD_AUTH_MODE", auth_mode)
     get_settings.cache_clear()
     if auth_mode == "managed":
@@ -117,12 +122,15 @@ async def test_controller_recovers_once_and_worker_begins(
         await db_session.flush()
         iteration = await db_session.get(Iteration, task.iteration_id)
         iteration.project_id = task.project_id = project.id
-        for actor, role in ((pm, "manager"), (worker, "executor"), (other_pm, "manager")):
+        roles = [(pm, "manager"), (worker, "executor"), (other_pm, "manager")]
+        if project_only:
+            roles.extend((actor, "reviewer" if actor.role == "verifier" else "executor")
+                         for actor in team.actors.values() if actor.id not in (pm.id, worker.id))
+        for actor, role in roles:
             identity = await IdentityService(db_session).actor_context(actor)
-            db_session.add_all([
-                WorkspaceMembership(principal_id=identity.principal_id, role="member"),
-                ProjectMembership(principal_id=identity.principal_id, project_id=project.id, role=role),
-            ])
+            if not project_only:
+                db_session.add(WorkspaceMembership(principal_id=identity.principal_id, role="member"))
+            db_session.add(ProjectMembership(principal_id=identity.principal_id, project_id=project.id, role=role))
     old = AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version,
                               state="cancelled", purpose="execution")
     db_session.add(old)
@@ -137,6 +145,15 @@ async def test_controller_recovers_once_and_worker_begins(
     begin = "agent_begin_my_work", "/api/agent/me/work/begin"
     blocker = "agent_append_task_event", f"/api/agent/tasks/{task.id}/events"
     async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        if project_only:
+            status = await call("agent_get_team_setup_status", "/api/agent/team-setup/status", pm_key)
+            assert status["runtime_ready"] and status["caller_binding"] == "bound"
+            assert not status["can_mutate"]
+            assert {row["handoff"]["actor_id"] for row in status["members"]} == {a.id for a in team.actors.values()}
+            assert not any(key in json.dumps(status) for key in team.sink.keys.values())
+            roster = await call("agent_list_actor_roster", "/api/agent/actors", pm_key)
+            assert {a["id"] for a in roster} == {a.id for a in team.actors.values()}
+            assert all(a["profile"] and a["eligible_model_bindings"] for a in roster)
         recovery = await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key)
         item, = recovery["items"]
         assert item["task"]["id"] == task.id and item["recovery_codes"] == [

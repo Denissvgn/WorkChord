@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/services/agentService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../types/agent` | `AgentActorRosterItem`, `AgentAssignmentListParams`, `AgentAssignmentReadItem`, `AgentCapabilities`, `AgentCommandMetadata`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingListParams`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogEntry`, `AgentModelCatalogUpdate`, `ModelCard`, `AgentModelMutationReceipt`, `AgentPipeline`, `AgentPipelinePage`, `AgentProfileSkillCatalogItem`, `AgentRoutingPreviewCreate`, `AgentRoutingPreviewResponse`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamApplyResponse`, `AgentTeamConnectRequest`, `AgentTeamMaster`, `PMHarnessAttach`, `PMHarnessHandoff`, `PMHarnessStatus`, `PMProjectOwner`, `AgentTeamPlan`, `AgentTeamRemovalPreview`, `AgentTeamSetupTarget`, `AgentTeamStartingPoints`, `AgentTeamWaitingRemovalPreview`, `AgentTeamStatus`, `AgentTeamValidation`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `RoutingQualificationKey`, `RoutingQualificationKeyDeclare`, `RoutingQualificationKeyDetail`, `RoutingQualificationKeyRegistry`, `RoutingQualificationKeyRevise`, `TaskRoutingAssessmentCommand`, `TaskRoutingAssessmentHistory`, `TaskRoutingAssessmentMutationReceipt`, `TaskRoutingAssessmentState`, `TaskTimelineResponse` | Declaration | erased |
+| `../types/agent` | `AgentActorRosterItem`, `AgentAssignmentListParams`, `AgentAssignmentReadItem`, `AgentCapabilities`, `AgentCommandMetadata`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingListParams`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogEntry`, `AgentModelCatalogUpdate`, `ModelCard`, `ModelCardImportReport`, `ModelCardImportRequest`, `ModelCardRetire`, `AgentModelMutationReceipt`, `AgentPipelinePage`, `AgentProfileSkillCatalogItem`, `AgentRoutingPreviewCreate`, `AgentRoutingPreviewResponse`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamApplyResponse`, `AgentTeamConnectRequest`, `AgentTeamMaster`, `PMHarnessAttach`, `PMHarnessHandoff`, `PMHarnessStatus`, `PMProjectOwner`, `AgentTeamPlan`, `AgentTeamRemovalPreview`, `AgentTeamSetupTarget`, `AgentTeamStartingPoints`, `AgentTeamWaitingRemovalPreview`, `AgentTeamStatus`, `AgentTeamValidation`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `RoutingQualificationKey`, `RoutingQualificationKeyDeclare`, `RoutingQualificationKeyDetail`, `RoutingQualificationKeyRegistry`, `RoutingQualificationKeyRevise`, `TaskRoutingAssessmentCommand`, `TaskRoutingAssessmentHistory`, `TaskRoutingAssessmentMutationReceipt`, `TaskRoutingAssessmentState`, `TaskTimelineResponse` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 
 ## Module Signals
@@ -40,7 +40,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (30) |
+| Inbound | `frontend` (32) |
 | Outbound | `frontend` (2) |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

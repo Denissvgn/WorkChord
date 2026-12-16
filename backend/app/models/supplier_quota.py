@@ -304,7 +304,7 @@ class SupplierModelSetting(Base):
     """How fast one catalog model (and effort) consumes an account's quota, per hour of planned work.
 
     ``weight_per_hour`` is the weight in use: the person-entered weight while
-    one is set, else the median of the model's last measured samples once there
+    one is set, else the learned rate from the model's qualified samples once there
     are enough of them, else null (the model is still learning).
     """
 
@@ -329,7 +329,7 @@ class SupplierModelSetting(Base):
     weight_per_hour: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
     weight_source: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     person_weight: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
-    # The median of the last measured samples (the suggested weight), and how many samples there were.
+    # Cached suggestion and count. Subscription reads also check current eligibility.
     measured_weight: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
     sample_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     default_target_utilization_percent: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)

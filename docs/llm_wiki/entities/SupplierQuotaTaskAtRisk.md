@@ -1,6 +1,6 @@
 # SupplierQuotaTaskAtRisk
 
-**Location:** `backend/app/schemas/supplier_quota.py:530`
+**Location:** `backend/app/schemas/supplier_quota.py:579`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -16,6 +16,8 @@ Work dated before the window resets that the window's remainder no longer covers
 | `task_id` | `int` | `task_id` | Yes | No | — | — | — | — |
 | `title` | `str` | `title` | Yes | No | — | — | — | — |
 | `catalog_key` | `str` | `catalog_key` | Yes | No | — | — | — | — |
+| `configured_model_alias` | `str \| None` | `configured_model_alias` | No | Yes | `None` | — | — | — |
+| `effort` | `str \| None` | `effort` | No | Yes | `None` | — | — | — |
 | `start_date` | `str` | `start_date` | Yes | No | — | — | — | — |
 | `planned_units` | `Optional[float]` | `planned_units` | No | Yes | `None` | — | — | — |
 
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `catalog_key`, `planned_units`, `start_date`, `task_id`, `title` |
+| [schemas_supplier_quota](../modules/schemas_supplier_quota.md) | 0 | `catalog_key`, `configured_model_alias`, `effort`, `planned_units`, `start_date`, `task_id`, `title` |
 
 ### Structure
 

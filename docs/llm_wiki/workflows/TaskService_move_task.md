@@ -1,7 +1,7 @@
 # TaskService_move_task
 
 **Entry point:** `task_service.TaskService.move_task`
-**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [snapshot_service](../modules/snapshot_service.md), [task_domain_service](../modules/task_domain_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [app_authority](../modules/app_authority.md), [commands](../modules/commands.md), [not_found](../modules/not_found.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [services_operating_teams](../modules/services_operating_teams.md), [snapshot_service](../modules/snapshot_service.md), [task_domain_service](../modules/task_domain_service.md), [task_service](../modules/task_service.md)
 
 > Move a task subtree to an iteration, applying scoped project inheritance.
 
@@ -14,8 +14,10 @@
 4. `app_authority.require_project`
 5. `snapshot_service.SnapshotService`
 6. `task_domain_service.nominal_day_hours`
-7. `outbound_webhook_service.emit_outbound_webhook_event`
-8. `commands.commit_or_flush`
+7. `services_operating_teams.require_assignee`
+8. `services_operating_teams.clear_planned_choice`
+9. `outbound_webhook_service.emit_outbound_webhook_event`
+10. `commands.commit_or_flush`
 
 ## Touches
 
@@ -23,6 +25,7 @@
 - [commands](../modules/commands.md)
 - [not_found](../modules/not_found.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
+- [services_operating_teams](../modules/services_operating_teams.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_service](../modules/task_service.md)

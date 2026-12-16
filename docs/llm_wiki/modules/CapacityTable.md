@@ -17,6 +17,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacityTable.tsx`._
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../team/TeamRecordLink` | `TeamRecordLink` | — | compiler-dependent |
+| `../team/quotaAdminModel` | `quotaModelName` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenu` | — | compiler-dependent |
 | `./QuotaTargetEditor` | `QuotaTargetEditor` | — | compiler-dependent |
 | `./quotaPlanning` | `currentEffect`, `quotaKey`, `quotaNumber` | — | compiler-dependent |
@@ -38,76 +39,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/capacity/CapacityTable.tsx"]
-    n1["frontend/src/components/capacity/quotaPlanning.ts"]
-    n2["frontend/src/components/capacity/QuotaTargetEditor.tsx"]
-    n3["frontend/src/components/capacity/TeamList.tsx"]
-    n4["frontend/src/components/common/Button.tsx"]
-    n5["frontend/src/components/feedback/QueryState.tsx"]
-    n6["frontend/src/components/team/TeamRecordLink.tsx"]
-    n7["frontend/src/components/ui/OverflowMenu.tsx"]
-    n8["frontend/src/types/quota.ts"]
-    n9["frontend/src/types/team.ts"]
-    n10["frontend/src/utils/formatDate.ts"]
-    n11["frontend/src/utils/workNumbers.ts"]
+    n0["frontend"]
+    n1["frontend/src/components/capacity/CapacityTable.tsx"]
     n0 --> n1
-    n0 --> n2
-    n0 --> n4
-    n0 --> n5
-    n0 --> n6
-    n0 --> n7
-    n0 --> n8
-    n0 --> n9
-    n0 --> n10
-    n0 --> n11
-    n1 --> n8
-    n2 --> n1
-    n2 --> n4
-    n2 --> n8
-    n2 --> n11
-    n3 --> n0
-    n3 --> n4
-    n3 --> n5
-    n3 --> n8
-    n3 --> n9
-    n3 --> n11
-    n5 --> n4
-    n7 --> n4
-    click n0 "../modules/CapacityTable.md"
-    click n1 "../modules/quotaPlanning.md"
-    click n2 "../modules/QuotaTargetEditor.md"
-    click n3 "../modules/TeamList.md"
-    click n4 "../modules/Button.md"
-    click n5 "../modules/QueryState.md"
-    click n6 "../modules/TeamRecordLink.md"
-    click n7 "../modules/OverflowMenu.md"
-    click n8 "../modules/quota.md"
-    click n9 "../modules/types_team.md"
-    click n10 "../modules/formatDate.md"
-    click n11 "../modules/workNumbers.md"
+    n1 --> n0
+    click n1 "../modules/CapacityTable.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [TeamList](../modules/TeamList.md) |
-| Outbound | [quotaPlanning](../modules/quotaPlanning.md) |
-| Outbound | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [TeamRecordLink](../modules/TeamRecordLink.md) |
-| Outbound | [OverflowMenu](../modules/OverflowMenu.md) |
-| Outbound | [quota](../modules/quota.md) |
-| Outbound | [types_team](../modules/types_team.md) |
-| Outbound | [formatDate](../modules/formatDate.md) |
-| Outbound | [workNumbers](../modules/workNumbers.md) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (11) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 4 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

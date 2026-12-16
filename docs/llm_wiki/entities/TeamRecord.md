@@ -11,6 +11,7 @@
     | { tab: 'members'; actorId: number }
     | { tab: 'models'; bindingId: number }
     | { tab: 'models'; catalogKey: string }
+    | { tab: 'models'; modelTask: number }
     | { tab: 'cards'; cardKey: string }
     | { tab: 'quotas'; accountId?: number; actorId?: number }
     | { tab: 'connect'; profileId?: number; team?: string; actor?: string; createTeam?: 1 }

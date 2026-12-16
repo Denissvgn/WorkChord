@@ -43,14 +43,14 @@ flowchart LR
     n2["AssigneePicker (frontend/src/components/tasks/AssigneePicker.tsx)"]
     n3["frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx"]
     n4["frontend/src/components/tasks/TaskForm.tsx"]
-    n5["frontend/src/components/team/directoryModel.test.ts"]
-    n6["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n7["frontend/src/components/team/ProfileMergeDialog.test.tsx"]
-    n8["ProfileSetupKey (frontend/src/components/team/ProfileSetupKey.tsx)"]
-    n9["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n10["frontend/src/components/team/TeamProfileManager.tsx"]
-    n11["frontend/src/pages/PlanPage.test.tsx"]
-    n12["frontend/src/pages/TeamPage.test.tsx"]
+    n5["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
+    n6["frontend/src/components/team/directoryModel.test.ts"]
+    n7["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
+    n8["frontend/src/components/team/ProfileMergeDialog.test.tsx"]
+    n9["ProfileSetupKey (frontend/src/components/team/ProfileSetupKey.tsx)"]
+    n10["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n11["frontend/src/components/team/TeamProfileManager.tsx"]
+    n12["frontend/src/pages/PlanPage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,14 +68,14 @@ flowchart LR
     click n2 "../modules/AssigneePicker.md"
     click n3 "../modules/KanbanBoard.md"
     click n4 "../modules/TaskForm.md"
-    click n5 "../modules/directoryModel.test.md"
-    click n6 "../modules/directoryModel.md"
-    click n7 "../modules/ProfileMergeDialog.test.md"
-    click n8 "../modules/ProfileSetupKey.md"
-    click n9 "../modules/TeamProfileManager.test.md"
-    click n10 "../modules/TeamProfileManager.md"
-    click n11 "../modules/PlanPage.test.md"
-    click n12 "../modules/TeamPage.test.md"
+    click n5 "../modules/ConnectAgentSteps.test.md"
+    click n6 "../modules/directoryModel.test.md"
+    click n7 "../modules/directoryModel.md"
+    click n8 "../modules/ProfileMergeDialog.test.md"
+    click n9 "../modules/ProfileSetupKey.md"
+    click n10 "../modules/TeamProfileManager.test.md"
+    click n11 "../modules/TeamProfileManager.md"
+    click n12 "../modules/PlanPage.test.md"
 ```
 
 ### Summary
@@ -92,6 +92,7 @@ flowchart LR
 | `AssigneePicker` | type_reference | [AssigneePicker](../modules/AssigneePicker.md) | — |
 | `KanbanBoard` | import | [KanbanBoard](../modules/KanbanBoard.md) | — |
 | `TaskForm` | import | [TaskForm](../modules/TaskForm.md) | — |
+| `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `ProfileMergeDialog.test` | import | [ProfileMergeDialog.test](../modules/ProfileMergeDialog.test.md) | — |
@@ -99,6 +100,5 @@ flowchart LR
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
 | `PlanPage.test` | import | [PlanPage.test](../modules/PlanPage.test.md) | — |
-| `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

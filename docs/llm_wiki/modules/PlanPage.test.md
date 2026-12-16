@@ -32,7 +32,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `planning`, `ITERATION`, `PLAN_ENTRY`, `FIXTURES`, `TITLES`, `IDS`, `BLOCKERS_ENTRY`, `scheduleReady` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `planning = hoisted`, `mock`, `beforeEach`, `afterEach`, `describe`, `describe`, `describe`, `scheduleReady = summary`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

@@ -1,6 +1,6 @@
 # AgentActorRosterItem
 
-**Location:** `frontend/src/types/agent.ts:462`
+**Location:** `frontend/src/types/agent.ts:528`
 **Kind:** Interface
 **Bases:** `AgentActor`
 **Module:** [types_agent](../modules/types_agent.md)
@@ -40,13 +40,13 @@ flowchart LR
     n4["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
     n5["frontend/src/components/team/AgentModelAdministration.test.tsx"]
     n6["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n7["frontend/src/components/team/directoryModel.test.ts"]
-    n8["actorName (frontend/src/components/team/directoryModel.ts)"]
-    n9["agentStatus (frontend/src/components/team/directoryModel.ts)"]
-    n10["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n11["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
-    n12["cardAgents (frontend/src/components/team/modelCardsModel.ts)"]
-    n13["frontend/src/components/team/ModelCardsView.test.tsx"]
+    n7["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
+    n8["frontend/src/components/team/directoryModel.test.ts"]
+    n9["actorName (frontend/src/components/team/directoryModel.ts)"]
+    n10["agentStatus (frontend/src/components/team/directoryModel.ts)"]
+    n11["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
+    n12["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
+    n13["cardAgents (frontend/src/components/team/modelCardsModel.ts)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -67,13 +67,13 @@ flowchart LR
     click n4 "../modules/TaskReassign.capability.test.md"
     click n5 "../modules/AgentModelAdministration.test.md"
     click n6 "../modules/AgentModelAdministration.md"
-    click n7 "../modules/directoryModel.test.md"
-    click n8 "../modules/directoryModel.md"
+    click n7 "../modules/ConnectAgentSteps.test.md"
+    click n8 "../modules/directoryModel.test.md"
     click n9 "../modules/directoryModel.md"
     click n10 "../modules/directoryModel.md"
     click n11 "../modules/directoryModel.md"
-    click n12 "../modules/modelCardsModel.md"
-    click n13 "../modules/ModelCardsView.test.md"
+    click n12 "../modules/directoryModel.md"
+    click n13 "../modules/modelCardsModel.md"
 ```
 
 ### Summary
@@ -97,12 +97,12 @@ flowchart LR
 | `TaskReassign.capability.test` | import | [TaskReassign.capability.test](../modules/TaskReassign.capability.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
+| `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `actorName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `agentStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `rosterActorLabel` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `cardAgents` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
-| `ModelCardsView.test` | import | [ModelCardsView.test](../modules/ModelCardsView.test.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

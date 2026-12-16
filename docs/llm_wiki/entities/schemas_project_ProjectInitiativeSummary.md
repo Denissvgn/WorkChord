@@ -1,6 +1,6 @@
 # ProjectInitiativeSummary
 
-**Location:** `backend/app/schemas/project.py:101`
+**Location:** `backend/app/schemas/project.py:106`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_project](../modules/schemas_project.md)
@@ -19,6 +19,7 @@ Compact initiative identity embedded in project responses.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `team_id` | `int \| None` | `team_id` | No | Yes | `None` | — | — | — |
 | `id` | `int` | `id` | Yes | No | — | — | — | — |
 | `name` | `str` | `name` | Yes | No | — | — | — | — |
 | `owner_id` | `Optional[int]` | `owner_id` | No | Yes | `None` | — | — | — |
@@ -50,7 +51,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_project](../modules/schemas_project.md) | 0 | `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date` |
+| [schemas_project](../modules/schemas_project.md) | 0 | `health`, `id`, `name`, `owner`, `owner_id`, `owner_profile`, `owner_profile_id`, `target_date`, `team_id` |
 
 ### Structure
 

@@ -32,9 +32,10 @@ export const resultsNeedingRouting = (results: TaskBulkOperationResult[]) => (
     results.filter(result => routingNeedsResolution(result.routing_check))
 );
 
-/** A model catalog entry as people read it: its key, effort and publisher. */
+/** Show the configured runtime when the routing snapshot includes it. */
 export const rungLabel = (t: TFunction, rung: RoutingRung | RoutingReviewer) => {
-    const label = rung.effort && rung.effort !== 'unknown' ? t('taskReassign.withEffort', { key: rung.catalog_key, effort: rung.effort }) : rung.catalog_key;
+    const key = rung.configured_model_alias || rung.catalog_key;
+    const label = rung.effort && rung.effort !== 'unknown' ? t('taskReassign.withEffort', { key, effort: rung.effort }) : key;
     return rung.publisher_key ? t('taskReassign.withPublisher', { label, publisher: rung.publisher_key }) : label;
 };
 
@@ -46,7 +47,10 @@ export const routingChangeLines = (t: TFunction, before: TaskRouting | null | un
     const ladder = (value: TaskRouting | null | undefined) => (value?.escalation.length ? value.escalation.map(item => rungLabel(t, item)).join(', ') : none);
     const lines: string[] = [];
     if (before?.first_rung?.catalog_key !== after.first_rung?.catalog_key) lines.push(t('taskReassign.changeFirstRung', { before: rung(before?.first_rung), after: rung(after.first_rung) }));
-    if (ladder(before) !== ladder(after)) lines.push(t('taskReassign.changeEscalation', { before: ladder(before), after: ladder(after) }));
+    const keysChanged = after.escalation.some((row, i) => row.catalog_key !== before?.escalation[i]?.catalog_key);
+    if (keysChanged || ladder(before) !== ladder(after)) {
+        lines.push(t('taskReassign.changeEscalation', { before: ladder(before), after: ladder(after) }));
+    }
     if (before?.reviewer?.catalog_key !== after.reviewer?.catalog_key) lines.push(t('taskReassign.changeReviewer', { before: rung(before?.reviewer), after: rung(after.reviewer) }));
     return lines;
 };

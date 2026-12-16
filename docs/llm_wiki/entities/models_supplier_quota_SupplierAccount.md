@@ -44,17 +44,17 @@ flowchart LR
     n0["SupplierAccount (backend/app/models/supplier_quota.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["IterationModelTargetService._account_for (backend/app/services/quota_planning.py)"]
-    n4["QuotaPlanner._allocation_units (backend/app/services/quota_planning.py)"]
-    n5["QuotaPlanner._instances (backend/app/services/quota_planning.py)"]
-    n6["QuotaPlanner._windows (backend/app/services/quota_planning.py)"]
-    n7["SupplierCapacityService._actor_account (backend/app/services/supplier_capacity_service.py)"]
-    n8["SupplierCapacityService._compute (backend/app/services/supplier_capacity_service.py)"]
-    n9["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
-    n10["SupplierCapacityService.capacity (backend/app/services/supplier_capacity_service.py)"]
-    n11["SupplierCapacityService.expected_charge (backend/app/services/supplier_capacity_service.py)"]
-    n12["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
-    n13["SupplierCapacityService.samples (backend/app/services/supplier_capacity_service.py)"]
+    n3["backend/app/services/quota_coverage.py"]
+    n4["IterationModelTargetService._account_for (backend/app/services/quota_planning.py)"]
+    n5["QuotaPlanner._allocation_units (backend/app/services/quota_planning.py)"]
+    n6["QuotaPlanner._instances (backend/app/services/quota_planning.py)"]
+    n7["QuotaPlanner._windows (backend/app/services/quota_planning.py)"]
+    n8["SupplierCapacityService._actor_account (backend/app/services/supplier_capacity_service.py)"]
+    n9["SupplierCapacityService._compute (backend/app/services/supplier_capacity_service.py)"]
+    n10["SupplierCapacityService._measure (backend/app/services/supplier_capacity_service.py)"]
+    n11["SupplierCapacityService.capacity (backend/app/services/supplier_capacity_service.py)"]
+    n12["SupplierCapacityService.expected_charge (backend/app/services/supplier_capacity_service.py)"]
+    n13["SupplierCapacityService.refresh_weight (backend/app/services/supplier_capacity_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -71,11 +71,11 @@ flowchart LR
     click n0 "../modules/models_supplier_quota.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/quota_planning.md"
+    click n3 "../modules/quota_coverage.md"
     click n4 "../modules/quota_planning.md"
     click n5 "../modules/quota_planning.md"
     click n6 "../modules/quota_planning.md"
-    click n7 "../modules/supplier_capacity_service.md"
+    click n7 "../modules/quota_planning.md"
     click n8 "../modules/supplier_capacity_service.md"
     click n9 "../modules/supplier_capacity_service.md"
     click n10 "../modules/supplier_capacity_service.md"
@@ -101,6 +101,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `quota_coverage` | import | [quota_coverage](../modules/quota_coverage.md) | — |
 | `IterationModelTargetService._account_for` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `QuotaPlanner._allocation_units` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
 | `QuotaPlanner._instances` | type_reference | [quota_planning](../modules/quota_planning.md) | — |
@@ -111,6 +112,5 @@ flowchart LR
 | `SupplierCapacityService.capacity` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService.expected_charge` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 | `SupplierCapacityService.refresh_weight` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
-| `SupplierCapacityService.samples` | type_reference | [supplier_capacity_service](../modules/supplier_capacity_service.md) | — |
 
-> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.
+> References: showing 12 of 72 logical references; 60 omitted by the 12-row generated summary limit.

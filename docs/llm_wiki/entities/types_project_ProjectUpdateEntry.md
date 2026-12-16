@@ -1,6 +1,6 @@
 # ProjectUpdateEntry
 
-**Location:** `frontend/src/types/project.ts:103`
+**Location:** `frontend/src/types/project.ts:116`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_project](../modules/types_project.md)

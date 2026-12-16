@@ -201,17 +201,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_team_cleanup | observe_team_cleanup | 68 | `observe_team_cleanup(db, operator)` |
+| preview_team_cleanup | observe_team_cleanup | 71 | `observe_team_cleanup(db, operator)` |
 | observe_team_cleanup | TeamService.list_profiles | 18 | `TeamService(db).list_profiles(data not statically known)` |
-| TeamService.list_profiles | self.db.execute (backend/app/services/team…TeamService.list_profiles) | 191 | `self.db.execute(...)` |
-| TeamService.list_profiles | select(…).options(…).where(…).order_by(…).limit | 192 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id).limit(...)` |
-| TeamService.list_profiles | select(…).options(…).where(…).order_by | 192 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id)` |
-| TeamService.list_profiles | select(…).options(…).where (backend/app/services/team…TeamService.list_profiles) | 192 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(...))` |
-| TeamService.list_profiles | select(…).options (backend/app/services/team…TeamService.list_profiles) | 192 | `select(TeamMemberProfile).options(self._profile_options(...))` |
-| TeamService.list_profiles | select (backend/app/services/team…TeamService.list_profiles) | 192 | `select(TeamMemberProfile)` |
-| TeamService.list_profiles | TeamService._profile_options | 193 | `self._profile_options(data not statically known)` |
-| TeamService._profile_options | selectinload (backend/app/services/team…mService._profile_options) | 55 | `selectinload(TeamMemberProfile.skills)` |
-| TeamService.list_profiles | TeamMemberProfile.merged_into_profile_id.is_ | 194 | `TeamMemberProfile.merged_into_profile_id.is_(None)` |
+| TeamService.list_profiles | self.db.execute (backend/app/services/team…TeamService.list_profiles) | 196 | `self.db.execute(...)` |
+| TeamService.list_profiles | select(…).options(…).where(…).order_by(…).limit | 197 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id).limit(...)` |
+| TeamService.list_profiles | select(…).options(…).where(…).order_by | 197 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id)` |
+| TeamService.list_profiles | select(…).options(…).where (backend/app/services/team…TeamService.list_profiles) | 197 | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(...))` |
+| TeamService.list_profiles | select(…).options (backend/app/services/team…TeamService.list_profiles) | 197 | `select(TeamMemberProfile).options(self._profile_options(...))` |
+| TeamService.list_profiles | select (backend/app/services/team…TeamService.list_profiles) | 197 | `select(TeamMemberProfile)` |
+| TeamService.list_profiles | TeamService._profile_options | 198 | `self._profile_options(data not statically known)` |
+| TeamService._profile_options | selectinload (backend/app/services/team…mService._profile_options) | 56 | `selectinload(TeamMemberProfile.skills)` |
+| TeamService.list_profiles | TeamMemberProfile.merged_into_profile_id.is_ | 199 | `TeamMemberProfile.merged_into_profile_id.is_(None)` |
 
 ### Boundary effects
 
@@ -221,14 +221,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `TeamService.list_profiles` | `self.db.execute` | 191 |
-| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id).limit` | 192 |
-| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by` | 192 |
-| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where` | 192 |
-| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options` | 192 |
-| external_call | `TeamService.list_profiles` | `select` | 192 |
-| external_call | `TeamService._profile_options` | `selectinload` | 55 |
-| unresolved_call | `TeamService.list_profiles` | `TeamMemberProfile.merged_into_profile_id.is_` | 194 |
+| unresolved_call | `TeamService.list_profiles` | `self.db.execute` | 196 |
+| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by(TeamMemberProfile.display_name, TeamMemberProfile.id).limit` | 197 |
+| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where(TeamMemberProfile.merged_into_profile_id.is_(None)).order_by` | 197 |
+| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options(self._profile_options()).where` | 197 |
+| unresolved_call | `TeamService.list_profiles` | `select(TeamMemberProfile).options` | 197 |
+| external_call | `TeamService.list_profiles` | `select` | 197 |
+| external_call | `TeamService._profile_options` | `selectinload` | 56 |
+| unresolved_call | `TeamService.list_profiles` | `TeamMemberProfile.merged_into_profile_id.is_` | 199 |
 | step_limit | `preview_team_cleanup` | `first 12 steps` | 0 |
 | truncated_flow | `preview_team_cleanup` | `depth limit` | 0 |
 

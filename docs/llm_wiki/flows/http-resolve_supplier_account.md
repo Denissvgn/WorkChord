@@ -175,17 +175,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| resolve_supplier_account | _access | 109 | `_access(request)` |
-| _access | read_access | 62 | `read_access(getattr(...))` |
-| read_access | authority.scopes.intersection | 185 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 188 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 194 | `any(...)` |
-| read_access | authority.allows | 194 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 197 | `AuthorityError(data not statically known)` |
-| _access | getattr | 62 | `getattr(request.state, 'authority', None)` |
-| resolve_supplier_account | SupplierQuotaService.resolve | 111 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
-| SupplierQuotaService.resolve | SupplierQuotaError | 466 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
-| SupplierQuotaService.resolve | internal_authority | 467 | `internal_authority(self.db)` |
+| resolve_supplier_account | _access | 112 | `_access(request)` |
+| _access | read_access | 65 | `read_access(getattr(...))` |
+| read_access | authority.scopes.intersection | 189 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 192 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 198 | `any(...)` |
+| read_access | authority.allows | 198 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 201 | `AuthorityError(data not statically known)` |
+| _access | getattr | 65 | `getattr(request.state, 'authority', None)` |
+| resolve_supplier_account | SupplierQuotaService.resolve | 114 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
+| SupplierQuotaService.resolve | SupplierQuotaError | 470 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
+| SupplierQuotaService.resolve | internal_authority | 471 | `internal_authority(self.db)` |
 
 ### Boundary effects
 
@@ -195,10 +195,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 185 |
-| external_call | `read_access` | `any` | 194 |
-| unresolved_call | `read_access` | `authority.allows` | 194 |
-| external_call | `_access` | `getattr` | 62 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 189 |
+| external_call | `read_access` | `any` | 198 |
+| unresolved_call | `read_access` | `authority.allows` | 198 |
+| external_call | `_access` | `getattr` | 65 |
 | step_limit | `resolve_supplier_account` | `first 12 steps` | 0 |
 
 ## Behavior

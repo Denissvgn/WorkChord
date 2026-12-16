@@ -7,7 +7,7 @@
 **Target:**
 
 ```typescript
-{ profile_id?: number | null; name?: string; email?: string | null; text?: string; csv_text?: string }
+{ profile_id?: number | null; name?: string; email?: string | null; text?: string; csv_text?: string; profile_ids?: number[]; agent_ids?: (number | null)[] }
 ```
 
 ## Description

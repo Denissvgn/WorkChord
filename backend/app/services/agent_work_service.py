@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.services.model_identity import matches_runtime_model
+from app.services import retained_work
 from app.utils.not_found import NotFoundError
 from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 
@@ -63,6 +65,8 @@ from app.schemas.agent import (
     AgentRecoveryItem,
     AgentActorDrain,
     AgentActorDrainResponse,
+    AgentRetainedEstimate,
+    AgentRetainedEstimateReceipt,
     AgentRecoveryRelease,
     AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
@@ -166,14 +170,7 @@ REQUIRED_BRIEF_SECTIONS = (
     "acceptance criteria",
     "verification",
 )
-RECOVERY_LIFECYCLE_EVENT_TYPES = (
-    "agent.work_began",
-    "agent.work_submitted",
-    "agent.work_recovery_required",
-    "agent.recovery_requeued",
-    "agent.recovery_released",
-    "agent.verification_verdict",
-)
+RECOVERY_LIFECYCLE_EVENT_TYPES = retained_work.LIFECYCLE
 PENDING_RECOVERY_SIGNAL_TYPES = {
     "agent.work_began",
     "agent.work_recovery_required",
@@ -1360,27 +1357,7 @@ class AgentWorkService:
 
     async def latest_recovery_events(self, task_ids: list[int]) -> dict[int, TaskEvent]:
         """Load the latest recovery lifecycle event for each selected task."""
-        if not task_ids:
-            return {}
-        ranked = (
-            select(
-                TaskEvent.id.label("event_id"),
-                func.row_number().over(
-                    partition_by=TaskEvent.task_id,
-                    order_by=(TaskEvent.created_at.desc(), TaskEvent.id.desc()),
-                ).label("event_rank"),
-            )
-            .where(
-                TaskEvent.task_id.in_(task_ids),
-                TaskEvent.event_type.in_(RECOVERY_LIFECYCLE_EVENT_TYPES),
-            )
-            .subquery()
-        )
-        events = await self.db.scalars(
-            select(TaskEvent).join(ranked, TaskEvent.id == ranked.c.event_id)
-            .where(ranked.c.event_rank == 1)
-        )
-        return {event.task_id: event for event in events}
+        return await retained_work.latest_events(self.db, task_ids, RECOVERY_LIFECYCLE_EVENT_TYPES)
 
     async def recovery_signal(
         self,
@@ -2678,31 +2655,27 @@ class AgentWorkService:
         ):
             raise AgentPermissionError("Task context requires a live assignment to this actor")
         brief = parse_task_brief(task.description)
-        definition_blockers = self._definition_blockers(task)
         assignment_view = self.assignment_response(assignment) if assignment else None
         started = False
-        if assignment and assignment.queue_class in {"rework", "recovery"} and assignment.state == "accepted":
-            active_runs = (await self.db.scalars(select(AgentRun).where(
-                AgentRun.assignment_id == assignment.id, AgentRun.task_id == task.id,
-                AgentRun.actor_id == assignment.actor_id, AgentRun.claim_generation == task.claim_generation,
-                AgentRun.status == LIVE_RUN_STATE).limit(2))).all()
+        interrupted = False
+        if assignment and assignment.purpose == "execution" and assignment.state == "accepted":
+            active_runs = list(await self.db.scalars(select(AgentRun).where(
+                AgentRun.task_id == task.id, AgentRun.status == LIVE_RUN_STATE).limit(2)))
             owner = await self.db.get(AgentActor, assignment.actor_id)
-            try:
-                if owner is None:
-                    raise ValueError("Assignment actor is missing")
-                self._validate_assignment_actor(owner, assignment.purpose)
-                eligible = True
-            except ValueError:
-                eligible = False
-            # An ineligible owner can neither renew nor submit, so the work is not running.
-            if len(active_runs) == 1 and eligible:
-                started = True
-                if assignment.queue_class == "rework":
-                    assignment_view = self._execution_assignment_view(assignment, active_runs[0])
+            interrupted = self._interrupted(active_runs)
+            started = await self._healthy_execution(
+                task, [assignment], active_runs,
+                self._live_claim(task, {owner.id: owner} if owner else {}, utc_now()), lock=False,
+            )
+            if started and assignment.queue_class == "rework":
+                assignment_view = self._execution_assignment_view(assignment, active_runs[0])
+        definition_blockers = self._definition_blockers(task, started=started)
         if started:
             # Already-begun work is judged like the worker queue judges it: selection and
             # claim gates were settled at begin, so only drift that stops the run remains.
             start_blockers = await self._started_blockers(task, assignment)
+        elif interrupted:
+            start_blockers = ["execution_interrupted"]
         else:
             start_blockers = await self._start_blockers(task, assignment, utc_now(), assignment_view=assignment_view)
         parent_chain: list[dict[str, Any]] = []
@@ -2837,7 +2810,7 @@ class AgentWorkService:
             supervised, rework_evidence = await self._supervised_handoff(task, assignment, actor, mode, rework_read, lock=True)
         if rework_evidence:
             binding = rework_evidence["worker_binding"]
-            if not data.model or data.model not in (binding["catalog_key"], binding["configured_model_alias"]):
+            if not matches_runtime_model(data.model, binding["configured_model_alias"]):
                 raise AgentRoutingConflictError("execution_publisher_unverifiable",
                     "Report the original supervised model for this authenticated rework handback.")
         if self._selection_pending(assignment) and not supervised:
@@ -2970,10 +2943,8 @@ class AgentWorkService:
             assert selected_binding.model_catalog is not None
             assert configured_model_alias is not None
             resolved_model_id = data.resolved_model_id
-            if resolved_model_id == configured_model_alias:
+            if matches_runtime_model(resolved_model_id, configured_model_alias):
                 model_match_basis = "configured_alias"
-            elif resolved_model_id == selected_binding.model_catalog.key:
-                model_match_basis = "catalog_key"
             else:
                 await record_routing_operational_event(
                     self.db,
@@ -3010,7 +2981,7 @@ class AgentWorkService:
                 )
                 raise AgentRoutingConflictError(
                     "resolved_model_mismatch",
-                    "The observed model does not match the selected configured alias or catalog key",
+                    "The reported model must match the configured runtime alias, including any effort suffix.",
                     assignment_id=assignment.id,
                     model_binding_id=selected_binding.id,
                     observed_model_sha256=opaque_value_digest(
@@ -3070,9 +3041,31 @@ class AgentWorkService:
         actor.queue_revision += 1
         observed_model = resolved_model_id if model_aware_request else data.model
         strict_review = await different_publisher_required(self.db, task.project_id)
-        provenance = await actor_provenance(self.db, actor, observed_model=observed_model or "",
-                                            binding_id=selected_binding.id if selected_binding else None, lock=strict_review)
-        if strict_review and not (provenance["publisher_key"] and provenance["profile_id"]):
+        # Select the intended binding independently of the worker's report. A
+        # report must never select a different eligible model for a planned task.
+        planned_id = task.planned_binding_id if task.planned_actor_id == actor.id else None
+        binding_id = selected_binding.id if selected_binding else planned_id
+        if rework_evidence:
+            binding_id = rework_evidence["worker_binding"]["binding_id"]
+        provenance = await actor_provenance(
+            self.db, actor, observed_model=None,
+            binding_id=binding_id, lock=True,
+        )
+        expected_alias = provenance.get("configured_model_alias")
+        if binding_id and not expected_alias:
+            raise AgentRoutingConflictError("execution_publisher_unverifiable",
+                "The planned model binding is no longer available. Refresh the assignment.")
+        if observed_model and expected_alias and not matches_runtime_model(observed_model, expected_alias):
+            raise AgentRoutingConflictError(
+                "execution_publisher_unverifiable" if strict_review else "resolved_model_mismatch",
+                "The reported model must match the configured runtime alias.",
+                assignment_id=assignment.id, observed_model_sha256=opaque_value_digest(observed_model))
+        if not model_aware_request:
+            configured_model_alias = expected_alias
+            if observed_model and expected_alias:
+                resolved_model_id = observed_model
+                model_match_basis = "configured_alias"
+        if strict_review and not (observed_model and provenance["publisher_key"] and provenance["profile_id"]):
             raise AgentRoutingConflictError("execution_publisher_unverifiable",
                 "The authenticated worker must report a uniquely bound model with a known publisher.")
         if rework_evidence:
@@ -3105,7 +3098,7 @@ class AgentWorkService:
             resolved_model_id=resolved_model_id,
             model_trust_state=(
                 "matched"
-                if model_aware_request
+                if model_match_basis
                 else "unverifiable"
                 if (data.model or "").strip()
                 else "unreported"
@@ -3127,6 +3120,10 @@ class AgentWorkService:
         await self.db.flush()
         from app.services.supplier_run_service import SupplierRunService
         await SupplierRunService(self.db).on_run_started(run)
+        # Project the flushed claim into the preloaded graph without mutating actor membership.
+        from sqlalchemy.orm.attributes import set_committed_value
+        set_committed_value(task, "claimed_agent", actor)
+        task.__dict__["_agent_working"] = True
         response = AgentWorkBeginResponse(
             assignment=self._execution_assignment_view(
                 assignment, run,
@@ -3156,7 +3153,7 @@ class AgentWorkService:
                 "model_match_basis": run.model_match_basis,
                 "model_evidence_source": (
                     "worker_report"
-                    if model_aware_request
+                    if model_match_basis
                     else "legacy_report"
                     if run.model_trust_state == "unverifiable"
                     else "unreported"
@@ -3272,11 +3269,10 @@ class AgentWorkService:
                 self.task_service._metadata_from_task(task),
             )
         self._require_current_execution_policy(task)
+        if self._interrupted([run]):
+            raise AgentConflictError("The worker already sealed this execution. Replay its original checkpoint.")
         if data.interruption_checkpoint:
             from app.services.review_provenance import record_terminal_observation
-            previous = (run.execution_provenance or {}).get("interruption_checkpoint")
-            if previous:
-                raise AgentConflictError("The worker already sealed this execution. Replay its original checkpoint.")
             checkpoint = data.interruption_checkpoint
             await record_terminal_observation(self.db, actor, run, checkpoint.observed_model, submitting=False,
                 output_state=checkpoint.output_state, commit_urls=checkpoint.commit_urls, checkpoint=True)
@@ -3432,11 +3428,14 @@ class AgentWorkService:
             )
         if success:
             self._require_current_execution_policy(task)
-        if ((run.execution_provenance or {}).get("interruption_checkpoint") or
-                (run.execution_provenance or {}).get("different_publisher_required") or
-                await different_publisher_required(self.db, task.project_id)):
+        initial = run.execution_provenance or {}
+        strict = (initial.get("different_publisher_required")
+                  or await different_publisher_required(self.db, task.project_id))
+        if (strict or initial.get("interruption_checkpoint")
+                or (initial.get("configured_model_alias") and data.observed_model)):
             from app.services.review_provenance import record_terminal_observation
-            await record_terminal_observation(self.db, actor, run, data.observed_model, submitting=success,
+            await record_terminal_observation(
+                self.db, actor, run, data.observed_model, submitting=success, require_publisher=bool(strict),
                 output_state=getattr(data, "output_state", None), commit_urls=data.commit_urls, evidence=data.evidence)
         if run.execution_provenance:
             # Review independence counts a profile changed during the run as a second contributor.
@@ -3485,6 +3484,7 @@ class AgentWorkService:
         task.claimed_by = None
         task.claim_expires_at = None
         task.claim_id = None
+        task.__dict__["_agent_working"] = False
         assignment.task_version = task.version
         actor.queue_revision += 1
         evidence = data.evidence
@@ -3708,6 +3708,13 @@ class AgentWorkService:
         else:
             await require_independent_profile(self.db, task_assignments, actor, assignment.reviewer_profile_id,
                                               task_id=task.id)
+            if data.observed_model:
+                from app.services.review_provenance import actor_provenance
+                reviewer = await actor_provenance(self.db, actor, binding_id=assignment.model_binding_id, lock=True)
+                if (reviewer["configured_model_alias"] or assignment.model_binding_id) and not matches_runtime_model(
+                        data.observed_model, reviewer["configured_model_alias"]):
+                    raise AgentRoutingConflictError("verification_publisher_unverifiable",
+                        "The reported review model must match the configured alias.")
         findings = self._review_findings(data.evidence)
         if data.verdict == "pass" and (not verified_review or findings or data.reviewed_candidate_digest is not None):
             submitted_run = await latest_submitted_run(self.db, task)
@@ -4206,6 +4213,7 @@ class AgentWorkService:
         )
         result = await self.db.execute(
             select(Task)
+            .options(selectinload(Task.assignee), selectinload(Task.claimed_agent))
             .where(
                 Task.status.in_((TaskStatus.ACTIVE.value, TaskStatus.RESOLVED.value)),
                 or_(
@@ -4349,20 +4357,11 @@ class AgentWorkService:
             elif queued and not accepted and not running and not live_claim:
                 inconsistent = False
             else:
-                consistent_current = (
-                    len(accepted) == 1
-                    and len(running) == 1
-                    and live_claim
-                    and accepted[0].actor_id == task.claimed_by
-                    and running[0].actor_id == task.claimed_by
-                    and running[0].assignment_id == accepted[0].id
-                    and running[0].task_id == accepted[0].task_id == task.id
-                    and running[0].claim_generation == task.claim_generation
-                    and await window_authority_matches(self.db, task, accepted[0])
-                )
-                inconsistent = not consistent_current
+                inconsistent = not await self._healthy_execution(task, accepted, running, live_claim, lock=False)
             if inconsistent or handoff is not None:
                 codes: list[str] = []
+                if self._interrupted(running):
+                    codes.append("execution_interrupted")
                 if handoff is not None:
                     codes.extend(handoff.reason_codes)
                 if task.status == TaskStatus.RESOLVED.value:
@@ -4436,7 +4435,15 @@ class AgentWorkService:
             cursor=cursor,
             key=lambda entry: [entry[0].priority, entry[0].id],
         )
-        ancestry = await self.policy_ancestry([task for task, _ in page], collection="recovery task ancestry")
+        page_tasks = [task for task, _ in page]
+        retained = await retained_work.retained_work(self.db, page_tasks, events=latest_events)
+        for task, fields in page:
+            task.__dict__["_retained_work"] = retained.get(task.id)
+            if task.id in retained:
+                generic = {"active_execution_inconsistent", "pending_recovery_signal", "released_without_owner"}
+                fields["recovery_codes"] = sorted((set(fields["recovery_codes"]) - generic)
+                                                   | {"retained_output_pending_delivery"})
+        ancestry = await self.policy_ancestry(page_tasks, collection="recovery task ancestry")
         items = [
             AgentRecoveryItem(
                 task=self.task_service.task_to_response(
@@ -4513,12 +4520,18 @@ class AgentWorkService:
             and claim_actor_compatible
         )
 
+    @staticmethod
+    def _interrupted(runs: list[AgentRun]) -> bool:
+        return any((run.execution_provenance or {}).get("interruption_checkpoint") for run in runs)
+
     async def _healthy_execution(
         self,
         task: Task,
         accepted_assignments: list[AgentTaskAssignment],
         running_runs: list[AgentRun],
         live_claim: bool,
+        *,
+        lock: bool = True,
     ) -> bool:
         """Whether one accepted assignment, one run and a live claim form current, uninterrupted ownership."""
         healthy = (
@@ -4529,10 +4542,11 @@ class AgentWorkService:
             and accepted_assignments[0].actor_id == task.claimed_by
             and running_runs[0].actor_id == task.claimed_by
             and running_runs[0].assignment_id == accepted_assignments[0].id
+            and running_runs[0].task_id == accepted_assignments[0].task_id == task.id
             and running_runs[0].claim_generation == task.claim_generation
-            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=True)
+            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=lock)
         )
-        return bool(healthy) and not (running_runs[0].execution_provenance or {}).get("interruption_checkpoint")
+        return bool(healthy) and not self._interrupted(running_runs)
 
     async def _end_recovered_run(self, task: Task, run: AgentRun, now: datetime, error: str) -> None:
         """End a stale run with its server-recorded profile, as recovery does."""
@@ -4814,6 +4828,7 @@ class AgentWorkService:
         # Retain the pending model lineage in case enforcement changes before begin.
         if supervised:
             recovery_snapshot["supervised_actor_id"] = target.id
+        retained = task.__dict__.pop("_retained_work", None)
         recovery_assignment = AgentTaskAssignment(
             pm_authority=decision,
             task_id=task.id,
@@ -4840,6 +4855,7 @@ class AgentWorkService:
             "cancelled_assignment_ids": cancelled_assignment_ids,
             "cancelled_run_ids": [run.id for run in stale_runs],
         }
+        task.__dict__["_agent_working"] = True
         response = AgentRecoveryRequeueResponse(
             task=self.task_service.task_to_response(task),
             assignment=self.assignment_response(recovery_assignment),
@@ -4854,6 +4870,8 @@ class AgentWorkService:
                 "actor_id": target.id,
                 "task_version": task.version,
                 "reason": data.reason,
+                "retained_work": retained.model_dump(mode="json") if retained else None,
+                "retained_release_id": retained._release_id if retained else None,
                 "routing_selection_pending": not supervised,
                 "returned_for_evidence": data.return_for_evidence,
                 "routing_lineage_digest": hashlib.sha256(
@@ -4880,6 +4898,54 @@ class AgentWorkService:
         )
         await commit_or_flush(self.db)
         return response
+
+    @atomic_command
+    async def estimate_retained_work(
+        self, principal: AgentActor, task_id: int, data: AgentRetainedEstimate, *,
+        idempotency_key: str, rationale: str, correlation_id: str,
+    ) -> AgentRetainedEstimateReceipt:
+        """Review one retained candidate without starting work or changing its baseline."""
+        from app.authority import require_project
+
+        self._require_any_scope(principal, "recovery:write")
+        self._require_any_scope(principal, "planning:write")
+        if principal.role != "pm":
+            raise AgentPermissionError("A project PM must review retained effort")
+        command, payload = self._audited_command_request(
+            data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)
+        task = await self._lock_task(task_id)
+        if task is None:
+            raise NotFoundError("Task not found")
+        require_project(self.db, task.project_id, "manage")
+        self._pm_decision(principal, task.project_id)
+        replay = await self._idempotent_replay(
+            principal, "recovery.estimate", "task", task_id, command.idempotency_key, payload)
+        if replay:
+            receipt = AgentRetainedEstimateReceipt.model_validate(replay["response"])
+            await self.db.rollback()
+            return receipt
+        if task.version != data.expected_task_version:
+            raise TaskVersionConflictError(data.expected_task_version, self.task_service._metadata_from_task(task))
+        retained = task.__dict__.get("_retained_work")
+        if not retained or retained.run_id != data.run_id:
+            raise AgentConflictError("Refresh recovery. This output is no longer waiting for delivery.")
+        owner = await self.db.scalar(select(AgentRun.actor_id).where(
+            AgentRun.id == data.run_id, AgentRun.task_id == task_id))
+        boundary = await self._team_boundary(principal, project_id=task.project_id)
+        self._require_dispatch_owners(boundary, [owner])
+        await self.task_service.reserve_task_version(task, task.version)
+        receipt = AgentRetainedEstimateReceipt(
+            **data.model_dump(), task_id=task_id, task_version=task.version, reviewed_by=principal.id)
+        response = receipt.model_dump(mode="json")
+        await self.task_service.record_task_event(
+            task_id, retained_work.ESTIMATE, {**response, "rationale": command.rationale,
+                **await retained_work.estimate_basis(self.db, task_id, retained, data)},
+            actor_type="agent", actor_id=principal.id, correlation_id=command.correlation_id,
+            idempotency_key=command.idempotency_key)
+        await self._record_idempotency(principal, "recovery.estimate", "task", task_id,
+                                       command.idempotency_key, payload, {"response": response})
+        await commit_or_flush(self.db)
+        return receipt
 
     @atomic_command
     async def release_recovery(
@@ -4978,6 +5044,7 @@ class AgentWorkService:
         )
         if not released_actor_ids:
             raise AgentConflictError("Task has no live execution ownership to release")
+        carried = await retained_work.unstarted_output(self.db, task, live_assignments, running)
         boundary = await self._team_boundary(principal, project_id=task.project_id)
         self._require_dispatch_owners(boundary, released_actor_ids)
         now = utc_now()
@@ -5002,6 +5069,8 @@ class AgentWorkService:
         task.claim_expires_at = None
         task.claim_id = None
         await self.db.flush()
+        task.__dict__["_agent_working"] = False
+        task.__dict__["_retained_work"] = carried
         response = AgentRecoveryReleaseResponse(
             task=self.task_service.task_to_response(task),
             cancelled_assignment_ids=sorted(cancelled_assignment_ids),
@@ -5016,6 +5085,8 @@ class AgentWorkService:
                 "task_id": task.id,
                 "cancelled_assignment_ids": response.cancelled_assignment_ids,
                 "cancelled_run_ids": response.cancelled_run_ids,
+                "retained_work": carried.model_dump(mode="json") if carried else None,
+                "retained_release_id": carried._release_id if carried else None,
                 "released_claim_actor_id": released_claim_actor_id,
                 "released_actor_ids": released_actor_ids,
                 "task_version": task.version,
@@ -5608,11 +5679,12 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
-    def _definition_blockers(self, task: Task) -> list[str]:
+    def _definition_blockers(self, task: Task, *, started: bool = False) -> list[str]:
         brief = parse_task_brief(task.description)
         blockers: list[str] = []
         from app.services.work_metrics import effective_work_flags
-        if task.status != TaskStatus.PLANNED.value or effective_work_flags(task)["effective_is_deferred"] or task.canceled_at or task.blocked_reason:
+        expected = TaskStatus.ACTIVE.value if started else TaskStatus.PLANNED.value
+        if task.status != expected or effective_work_flags(task)["effective_is_deferred"] or task.canceled_at or task.blocked_reason:
             blockers.append("definition_status")
         if task.children or task.is_summary:
             blockers.append("composite_task")
@@ -5925,6 +5997,8 @@ class AgentWorkService:
                 self._validate_assignment_actor(actor, "execution")
             except ValueError:
                 codes.append("actor_execution_authority_revoked")
+        if self._interrupted(running):
+            codes.append("execution_interrupted")
         if len(accepted) > actor.max_parallel_work:
             codes.append("too_many_accepted_assignments")
         if len(running) > actor.max_parallel_work:

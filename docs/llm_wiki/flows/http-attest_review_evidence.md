@@ -2,7 +2,7 @@
 
 **Entry point:** `attest_review_evidence` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 28 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 29 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,7 @@
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
+- [model_identity](../modules/model_identity.md)
 - [models_agent](../modules/models_agent.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
@@ -108,9 +109,9 @@ sequenceDiagram
     p1-->>p30: TypeAdapter(…).validate_python(payload)
 ```
 
-> Call sequence diagram shows 30 of 839 interactions; 809 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 842 interactions; 812 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 380 (379 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 211 (210 omitted); unresolved 1 of 381 (380 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 12 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
 | `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
 | `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-> Omission summary shows 8 of 197 groups; 189 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 200 groups; 192 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -137,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 250; effect analysis evaluated: 190, partial: 6, unavailable: 54. Counts include steps omitted from the displayed trace.
+Source steps: 251; effect analysis evaluated: 191, partial: 6, unavailable: 54. Counts include steps omitted from the displayed trace.
 
-Collector observations for 196 source steps with known totals: observed: 1089, emitted: 1056, omitted: 33. Unavailable totals are excluded.
+Collector observations for 197 source steps with known totals: observed: 1092, emitted: 1059, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

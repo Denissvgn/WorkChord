@@ -1,6 +1,6 @@
 # TeamMemberProfileCreate
 
-**Location:** `backend/app/schemas/team.py:247`
+**Location:** `backend/app/schemas/team.py:249`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_team](../modules/schemas_team.md)

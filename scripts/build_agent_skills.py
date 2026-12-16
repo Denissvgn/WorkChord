@@ -47,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.26.7"
+CATALOG_VERSION = "1.26.13"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -131,6 +131,7 @@ def _assigned_work_operation(
     body_required: Iterable[str] = (),
     body_optional: Iterable[str] = (),
     path_required: Iterable[str] = (),
+    query_required: Iterable[str] = (),
     query_optional: Iterable[str] = (),
     header_required: Iterable[str] = (),
     header_optional: Iterable[str] = (),
@@ -155,7 +156,7 @@ def _assigned_work_operation(
             "path": path,
             "body": body,
             "path_parameters": _contract_parameters(path_required),
-            "query_parameters": _contract_parameters(optional=query_optional),
+            "query_parameters": _contract_parameters(query_required, query_optional),
             "header_parameters": _contract_parameters(
                 header_required, header_optional
             ),
@@ -315,6 +316,22 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
                 "correlation_id",
             ),
             required_feature=MODEL_AWARE_ROUTING_FEATURE,
+        ),
+        _assigned_work_operation(
+            "reviewer-feasibility",
+            "PM",
+            "GET",
+            "/api/agent/tasks/{task_id}/reviewer-feasibility",
+            "agent_get_reviewer_feasibility",
+            "Read reviewer eligibility before selection and again before assignment or recovery.",
+            path_required=("task_id",),
+            query_required=("expected_task_version", "executor_actor_id", "executor_binding_id",
+                            "reviewer_profile_id", "reviewer_binding_id"),
+            query_optional=("assessment_id",),
+            tool_required=("task_id", "expected_task_version", "executor_actor_id", "executor_binding_id",
+                           "reviewer_profile_id", "reviewer_binding_id"),
+            tool_optional=("assessment_id",),
+            required_feature="reviewer-feasibility-v1",
         ),
         _assigned_work_operation(
             "routing-preview",
@@ -885,6 +902,21 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             ),
         ),
         _assigned_work_operation(
+            "recovery-estimate",
+            "PM",
+            "POST",
+            "/api/agent/recovery/{task_id}/estimate",
+            "agent_estimate_retained_work",
+            "Review remaining delivery effort against an exact released run.",
+            body_model="AgentRetainedEstimate",
+            body_required=("expected_task_version", "run_id", "kind", "evidence_revision", "remaining_hours"),
+            path_required=("task_id",),
+            header_required=("Idempotency-Key", "X-Agent-Rationale", "X-Correlation-ID"),
+            tool_required=("task_id", "payload", "idempotency_key", "rationale", "correlation_id"),
+            required_feature="retained-work-estimates-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
             "recovery-release",
             "PM",
             "POST",
@@ -1001,7 +1033,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.24.7",
+        "version": "1.24.13",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1042,7 +1074,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.23.5",
+        "version": "1.23.11",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1070,7 +1102,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.11.5",
+        "version": "1.11.11",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1776,7 +1808,7 @@ def load_runner_lifecycle(
         raise SkillPackError("Runner lifecycle operations must be a non-empty list")
     for index, operation in enumerate(operations):
         where = f"runner lifecycle operations[{index}]"
-        if not isinstance(operation, dict) or set(operation) != {
+        if not isinstance(operation, dict) or set(operation) - {"scope_all"} != {
             "id", "roles", "rest", "mcp", "scope_any", "advertised_by",
             "requires", "when_missing", "fallback",
         }:
@@ -1800,8 +1832,8 @@ def load_runner_lifecycle(
             raise SkillPackError(f"{where} names an unknown advertisement")
         if operation["when_missing"] not in RUNNER_LIFECYCLE_WHEN_MISSING:
             raise SkillPackError(f"{where} names an unknown missing-operation rule")
-        for field in ("roles", "scope_any", "requires"):
-            value = operation[field]
+        for field in ("roles", "scope_any", "scope_all", "requires"):
+            value = operation.get(field, [])
             if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
                 raise SkillPackError(f"{where}.{field} must be a list of text")
         if not operation["roles"] or set(operation["roles"]) - set(role_by_code):
@@ -1811,7 +1843,8 @@ def load_runner_lifecycle(
         for role_code in operation["roles"]:
             meta = ROLE_METADATA[role_by_code[role_code]]
             granted = {*meta["required_scopes"], *meta["optional_scopes"]}
-            if operation["scope_any"] and not granted.intersection(operation["scope_any"]):
+            if (not set(operation.get("scope_all", [])) <= granted
+                    or operation["scope_any"] and not granted.intersection(operation["scope_any"])):
                 raise SkillPackError(
                     f"{where} needs a scope the {role_code} role package does not declare"
                 )
@@ -1853,16 +1886,20 @@ def render_runner_lifecycle_markdown(
         "",
         "Server features: " + advertisements["server_features"],
         "",
-        "| Operation | Roles | REST | MCP | Scope (any) | Needs | Advertised by | Without it |",
+        "| Operation | Roles | REST | MCP | Scopes | Needs | Advertised by | Without it |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for operation in contract["operations"]:
+        alternatives = " or ".join(f"`{scope}`" for scope in operation["scope_any"])
+        scopes = [f"`{scope}`" for scope in operation.get("scope_all", [])]
+        if alternatives:
+            scopes.append(f"({alternatives})" if scopes and len(operation["scope_any"]) > 1 else alternatives)
         cells = (
             f"`{operation['id']}`",
             ", ".join(f"`{role}`" for role in operation["roles"]),
             f"`{operation['rest']['method']} {operation['rest']['path']}`",
             f"`{operation['mcp']}`" if operation["mcp"] else "none",
-            ", ".join(f"`{scope}`" for scope in operation["scope_any"]) or "none",
+            " and ".join(scopes) or "none",
             ", ".join(f"`{feature}`" for feature in operation["requires"]) or "none",
             RUNNER_LIFECYCLE_ADVERTISED_BY[operation["advertised_by"]],
             ("**Stop.** " if operation["when_missing"] == "stop" else "")

@@ -8,6 +8,7 @@ from contextlib import nullcontext
 
 from sqlalchemy import select, update
 
+from app.services.model_identity import matches_runtime_model
 from app.authority import AuthorityError, require_operator
 from app.commands import command_transaction
 from app.models.agent import AgentIdempotencyRecord, AgentRun, AgentTeamTopologyMember, TaskEvent
@@ -211,7 +212,7 @@ async def _model_at_begin(db, run, original, governed, ack):
         if binding.get("actor_id") != run.actor_id or binding.get("enabled") is not True:
             continue
         embedded = binding.get("model_catalog") or {}
-        if observed not in (embedded.get("key"), embedded.get("configured_model_alias")):
+        if not matches_runtime_model(observed, embedded.get("configured_model_alias")):
             continue
         catalog, catalog_sources = await _latest_configuration(db, run, "model_catalog", embedded.get("id"))
         if (

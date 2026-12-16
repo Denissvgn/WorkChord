@@ -65,6 +65,31 @@ describe('read-first task view', () => {
         expect(screen.getByText('Sam Ortiz')).toBeInTheDocument();
     });
 
+    it('identifies who reviewed the remaining effort and when', () => {
+        renderView({ task: { ...task, retained_work: { run_id: 17, kind: 'local_commit', estimate_state: 'current',
+            reviewed_by: 3, reviewed_at: '2026-10-28T15:15:00Z', remaining_hours: 2.5 } } });
+        expect(screen.getByText(/2.5 h left/)).toBeInTheDocument();
+        expect(screen.getByText(/Reviewed by PM #3 on .*2026/)).toBeInTheDocument();
+        expect(screen.queryByText(/Previous estimate/)).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['basis_changed', 'The work or its evidence changed.'],
+        ['missing_evidence', 'The earlier estimate lacks evidence.'],
+    ] as const)('shows a historical estimate separately when %s', (review_reason, copy) => {
+        renderView({ task: { ...task, retained_work: { run_id: 17, kind: 'draft', estimate_state: 'review_required',
+            review_reason, previous_hours: 2.5, reviewed_by: 3, reviewed_at: '2026-10-28T15:15:00Z' } } });
+        expect(screen.getByText('Previous estimate of 2.5 h is excluded from planning.')).toBeInTheDocument();
+        expect(screen.getByText(copy, { exact: false })).toHaveTextContent('The PM needs to');
+        expect(screen.queryByText(/2.5 h left/)).not.toBeInTheDocument();
+    });
+
+    it('keeps never reviewed work distinct from a stale estimate', () => {
+        renderView({ task: { ...task, retained_work: { run_id: 17, kind: 'unclassified', estimate_state: 'never_reviewed' } } });
+        expect(screen.getByText(/check the saved work and estimate what remains/)).toBeInTheDocument();
+        expect(screen.queryByText(/Previous estimate/)).not.toBeInTheDocument();
+    });
+
     it('keeps the part in the URL', async () => {
         const { user } = renderView();
         await user.click(screen.getByRole('button', { name: 'Work & review · 1 of 2 criteria' }));

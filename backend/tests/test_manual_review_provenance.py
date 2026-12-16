@@ -109,7 +109,7 @@ async def test_authenticated_manual_submission_and_assigned_agent_verdict(db_ses
             "brief_revision": resolved["brief_revision"], "artifact_revision": resolved["artifact_revision"],
             "verdict": "accept", "reason": "Owner acceptance"})).status_code == 403
         verdict={"assignment_id": assignment["id"], "expected_task_version": resolved["version"], "verdict": "pass",
-                 "observed_model": verifier.default_model_binding_key, "reviewed_candidate_digest": selection["candidate"]["digest"],
+                 "observed_model": f"runtime-{verifier.default_model_binding_key}", "reviewed_candidate_digest": selection["candidate"]["digest"],
                  "evidence": {"artifact": artifacts[0]}}
         await agent("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
             payload={**verdict, "reviewed_candidate_digest": "f"*64}, receipt="stale-manual-candidate", error="verification_candidate_stale")

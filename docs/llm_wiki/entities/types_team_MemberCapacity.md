@@ -1,6 +1,6 @@
 # MemberCapacity
 
-**Location:** `frontend/src/types/team.ts:223`
+**Location:** `frontend/src/types/team.ts:224`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_team](../modules/types_team.md)

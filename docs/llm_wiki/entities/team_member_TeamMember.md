@@ -43,18 +43,18 @@ Team member model with availability and capacity settings.
 flowchart LR
     n0["TeamMember (backend/app/models/team_member.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["_seed_planning (backend/app/cli/demo_workspace.py)"]
-    n3["backend/app/models/__init__.py"]
-    n4["backend/app/models/agent.py"]
-    n5["backend/app/models/iteration.py"]
-    n6["backend/app/models/project.py"]
-    n7["backend/app/models/task.py"]
-    n8["backend/app/models/triage.py"]
-    n9["backend/app/services/agent_definition_gaps.py"]
-    n10["backend/app/services/agent_dispatchability.py"]
-    n11["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
-    n12["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
-    n13["AgentPlanningService.update_profile (backend/app/services/agent_planning_service.py)"]
+    n2["_seed_operating_team (backend/app/cli/demo_workspace.py)"]
+    n3["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n4["backend/app/models/__init__.py"]
+    n5["backend/app/models/agent.py"]
+    n6["backend/app/models/iteration.py"]
+    n7["backend/app/models/project.py"]
+    n8["backend/app/models/task.py"]
+    n9["backend/app/models/triage.py"]
+    n10["backend/app/services/agent_definition_gaps.py"]
+    n11["backend/app/services/agent_dispatchability.py"]
+    n12["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
+    n13["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -71,15 +71,15 @@ flowchart LR
     click n0 "../modules/team_member.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/demo_workspace.md"
-    click n3 "../modules/models___init__.md"
-    click n4 "../modules/models_agent.md"
-    click n5 "../modules/models_iteration.md"
-    click n6 "../modules/models_project.md"
-    click n7 "../modules/models_task.md"
-    click n8 "../modules/models_triage.md"
-    click n9 "../modules/agent_definition_gaps.md"
-    click n10 "../modules/agent_dispatchability.md"
-    click n11 "../modules/agent_planning_service.md"
+    click n3 "../modules/demo_workspace.md"
+    click n4 "../modules/models___init__.md"
+    click n5 "../modules/models_agent.md"
+    click n6 "../modules/models_iteration.md"
+    click n7 "../modules/models_project.md"
+    click n8 "../modules/models_task.md"
+    click n9 "../modules/models_triage.md"
+    click n10 "../modules/agent_definition_gaps.md"
+    click n11 "../modules/agent_dispatchability.md"
     click n12 "../modules/agent_planning_service.md"
     click n13 "../modules/agent_planning_service.md"
 ```
@@ -100,6 +100,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_operating_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent` | import | [models_agent](../modules/models_agent.md) | — |
@@ -111,6 +112,5 @@ flowchart LR
 | `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentPlanningService.create_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
-| `AgentPlanningService.update_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 
-> References: showing 12 of 138 logical references; 126 omitted by the 12-row generated summary limit.
+> References: showing 12 of 144 logical references; 132 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # ImportTeamModalProps
 
-**Location:** `frontend/src/components/team/ImportTeamModal.tsx:15`
+**Location:** `frontend/src/components/team/ImportTeamModal.tsx:19`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ImportTeamModal](../modules/ImportTeamModal.md)
@@ -14,6 +14,7 @@ _Auto-generated from `ImportTeamModalProps` in `frontend/src/components/team/Imp
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `iterationId` | `number` | Yes | — | — |
+| `projectId` | `number \| null` | No | — | — |
 | `onClose` | `() => void` | Yes | — | — |
 | `onSuccess` | `() => void` | No | — | — |
 | `onStateChange` | `(state: { dirty: boolean; pending: boolean }) => void` | No | — | — |
@@ -38,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [ImportTeamModal](../modules/ImportTeamModal.md) | 0 | `iterationId`, `onClose`, `onStateChange`, `onSuccess` |
+| [ImportTeamModal](../modules/ImportTeamModal.md) | 0 | `iterationId`, `onClose`, `onStateChange`, `onSuccess`, `projectId` |
 
 ### References
 

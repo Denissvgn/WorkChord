@@ -85,4 +85,4 @@ flowchart LR
 | `test_iteration_restore_preserves_current_shared_absence` | *(async)* `(db_session)` | `@pytest.mark.asyncio` | — |
 | `test_reassigning_allocation_does_not_transfer_private_absence` | *(async)* `(db_session)` | `@pytest.mark.asyncio` | — |
 | `test_person_calendar_cannot_be_deleted_while_selected` | *(async)* `(db_session)` | `@pytest.mark.asyncio` | — |
-| `test_overflow_forecast_cannot_commit_outside_allocation_dates` | *(async)* `(db_session)` | `@pytest.mark.asyncio` | — |
+| `test_overflow_forecast_cannot_commit_outside_allocation_dates` | *(async)* `(db_session, monkeypatch)` | `@pytest.mark.asyncio` | — |

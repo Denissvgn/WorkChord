@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { renderWithProviders } from '../../test/renderWithProviders';
+import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { projectService } from '../../services/projectService';
+import type { Project } from '../../types/project';
 import { useScopeStore } from '../scope/scopeStore';
 import { FirstRunLanding } from './FirstRunLanding';
 
@@ -59,6 +60,24 @@ describe('the first-run landing and a remembered scope', () => {
 
         await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/tasks?project=12&iteration=34'));
         expect(useScopeStore.getState()).toMatchObject({ project: 12, iteration: 34 });
+    });
+
+    it('keeps the requested page while a cached empty project list is rechecked', async () => {
+        const queryClient = createTestQueryClient();
+        queryClient.setQueryData(['projects'], [], { updatedAt: 1 });
+        let finish!: () => void;
+        vi.mocked(projectService.getAll).mockImplementationOnce(async () => {
+            await new Promise<void>(resolve => { finish = resolve; });
+            return projects.list as Project[];
+        });
+        renderWithProviders(<><FirstRunLanding /><LocationProbe /></>, { initialEntries: ['/tasks'], queryClient });
+
+        await waitFor(() => expect(finish).toBeDefined());
+        expect(screen.getByTestId('location').textContent).toBe('/tasks');
+        projects.list = [{ id: 12, name: 'Launch' }];
+        await act(async () => { finish(); });
+        await waitFor(() => expect(queryClient.getQueryState(['projects'])?.fetchStatus).toBe('idle'));
+        expect(screen.getByTestId('location').textContent).toBe('/tasks');
     });
 
     it('leaves a later move away from Overview alone', async () => {

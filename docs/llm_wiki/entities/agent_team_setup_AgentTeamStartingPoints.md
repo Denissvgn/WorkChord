@@ -1,7 +1,7 @@
 # AgentTeamStartingPoints
 
 **Location:** `backend/app/schemas/agent_team_setup.py:934`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -13,6 +13,7 @@ _Auto-generated from `AgentTeamStartingPoints` in `backend/app/schemas/agent_tea
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `existing_actors_only` | `bool` | `existing_actors_only` | No | No | `False` | — | — | — |
 | `current` | `dict[str, Any] \| None` | `current` | Yes | Yes | — | — | — | — |
 | `template` | `dict[str, Any]` | `template` | Yes | No | — | — | — | — |
 | `topology_revision` | `int` | `topology_revision` | Yes | No | — | ge=0 | — | — |
@@ -43,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `archive_cleanup`, `current`, `reserved_actor_keys`, `role_packages`, `template`, `topology_revision` |
+| [agent_team_setup](../modules/agent_team_setup.md) | 0 | `archive_cleanup`, `current`, `existing_actors_only`, `reserved_actor_keys`, `role_packages`, `template`, `topology_revision` |
 
 ### Structure
 

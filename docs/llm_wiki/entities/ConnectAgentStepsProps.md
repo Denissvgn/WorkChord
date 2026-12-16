@@ -1,6 +1,6 @@
 # ConnectAgentStepsProps
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:96`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:100`
 **Kind:** Interface
 **Bases:** `ConnectActorSelection`
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)

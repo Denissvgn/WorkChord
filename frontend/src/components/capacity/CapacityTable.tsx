@@ -1,3 +1,4 @@
+import { quotaModelName } from '../team/quotaAdminModel';
 import { TeamRecordLink } from '../team/TeamRecordLink';
 import { Fragment } from 'react';
 import { Bot, User } from 'lucide-react';
@@ -74,7 +75,7 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-secondary" aria-label={t(agent ? 'capacity.agent' : 'capacity.person')} />
                             <span>
                                 {member.profile_id ? <TeamRecordLink target={{ tab: 'members', profileId: member.profile_id }}>{member.profile?.display_name ?? member.name}</TeamRecordLink> : member.name}
-                                {planned && <span className="block text-xs font-normal text-content-secondary">{planned.catalog_key} · {planned.account_name}</span>}
+                                {planned && <span className="block text-xs font-normal text-content-secondary"><span title={planned.catalog_key}>{quotaModelName(planned, t)}</span> · {planned.account_name}</span>}
                             </span>
                         </span>
                     </th>
@@ -82,7 +83,7 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                         {planned ? <>
                             <span className="block">{t('capacity.quota.target', { percent: formatDecimal(quotaNumber(planned.target_percent), i18n.language, 1) })}</span>
                             {onEditTarget && iterationId !== undefined && <Button size="sm" variant="ghost" className="mt-1"
-                                aria-expanded={editing} aria-label={t('capacity.quota.editTarget', { model: planned.catalog_key })}
+                                aria-expanded={editing} aria-label={t('capacity.quota.editTarget', { model: quotaModelName(planned, t) })}
                                 onClick={() => onEditTarget(editing ? null : quotaKey(planned))}>{t('capacity.quota.edit')}</Button>}
                         </> : <>{member.availability_percent}%</>}
                         {Boolean(member.active_adjustments?.length) && <ul aria-label={t('capacity.adjustmentsLabel', { name: member.profile?.display_name ?? member.name })}

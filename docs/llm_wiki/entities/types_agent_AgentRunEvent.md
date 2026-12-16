@@ -1,6 +1,6 @@
 # AgentRunEvent
 
-**Location:** `frontend/src/types/agent.ts:785`
+**Location:** `frontend/src/types/agent.ts:851`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

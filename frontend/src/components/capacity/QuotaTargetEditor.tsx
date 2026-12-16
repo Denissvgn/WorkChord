@@ -1,3 +1,4 @@
+import { quotaModelName } from '../team/quotaAdminModel';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ export const QuotaTargetEditor = ({ iterationId, item, accountItems = [item], on
     const unchanged = valid && value === stored && item.target_source === 'iteration';
     return (
         <form onSubmit={submit} className="space-y-3 rounded-md border border-border bg-surface-muted p-3"
-            aria-label={t('capacity.quota.editTitle', { model: item.catalog_key })}>
+            aria-label={t('capacity.quota.editTitle', { model: quotaModelName(item, t) })}>
             <div className="flex flex-wrap items-end gap-3">
                 <div className="w-32">
                     <Input label={t('capacity.quota.targetLabel')} type="number" inputMode="decimal" min={0.01} max={100} step="any"
@@ -72,7 +73,7 @@ export const QuotaTargetEditor = ({ iterationId, item, accountItems = [item], on
                         aria-describedby={`quota-target-help-${item.account_id}-${item.catalog_entry_id}`} />
                 </div>
                 <p id={`quota-target-help-${item.account_id}-${item.catalog_entry_id}`} className="min-w-0 flex-1 text-xs text-content-secondary">
-                    {t('capacity.quota.targetHelp', { model: item.catalog_key, supplier: item.account_name, fill: formatDecimal(quotaNumber(item.utilization_percent), locale, 0) })}
+                    {t('capacity.quota.targetHelp', { model: quotaModelName(item, t), supplier: item.account_name, fill: formatDecimal(quotaNumber(item.utilization_percent), locale, 0) })}
                 </p>
             </div>
             <div role="status" className="space-y-1 text-sm" data-testid="quota-target-preview">

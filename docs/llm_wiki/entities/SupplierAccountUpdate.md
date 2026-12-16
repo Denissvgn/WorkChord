@@ -1,6 +1,6 @@
 # SupplierAccountUpdate
 
-**Location:** `backend/app/schemas/supplier_quota.py:85`
+**Location:** `backend/app/schemas/supplier_quota.py:128`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -44,15 +44,18 @@ flowchart LR
     n1["BaseModel"]
     n2["update_supplier_account (backend/app/routers/supplier_accounts.py)"]
     n3["SupplierQuotaService.update_account (backend/app/services/supplier_quota_service.py)"]
-    n4["backend/tests/test_supplier_quota.py"]
+    n4["test_report_and_versioned_admin_repair (backend/tests/test_quota_coverage.py)"]
+    n5["backend/tests/test_supplier_quota.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
     click n2 "../modules/supplier_accounts.md"
     click n3 "../modules/supplier_quota_service.md"
-    click n4 "../modules/test_supplier_quota.md"
+    click n4 "../modules/test_quota_coverage.md"
+    click n5 "../modules/test_supplier_quota.md"
 ```
 
 ### Summary
@@ -73,4 +76,5 @@ flowchart LR
 |---|---|---|---:|
 | `update_supplier_account` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `SupplierQuotaService.update_account` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
+| `test_report_and_versioned_admin_repair` | call | [test_quota_coverage](../modules/test_quota_coverage.md) | 1 |
 | `test_supplier_quota` | import | [test_supplier_quota](../modules/test_supplier_quota.md) | — |
