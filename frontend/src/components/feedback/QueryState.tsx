@@ -17,6 +17,7 @@ interface QueryErrorStateProps extends SharedStateProps {
     fallback?: string;
     headingLevel?: 2 | 3;
     isRetrying?: boolean;
+    keepRetryFocus?: boolean;
     message?: string;
     onRetry?: () => void;
     retryButtonRef?: Ref<HTMLButtonElement>;
@@ -54,6 +55,7 @@ export const QueryErrorState = ({
     fallback,
     headingLevel,
     isRetrying = false,
+    keepRetryFocus = false,
     message,
     onRetry,
     retryButtonRef,
@@ -64,6 +66,8 @@ export const QueryErrorState = ({
     const { t } = useTranslation();
     const safeFallback = fallback ?? t('queryFeedback.fallback');
     const detail = message ?? getApiErrorMessage(error, safeFallback);
+    // A native disabled button loses focus before a recovery flow can restore it.
+    const pendingWithFocus = isRetrying && keepRetryFocus;
     const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
     return (
@@ -85,12 +89,17 @@ export const QueryErrorState = ({
                     {onRetry && (
                         <Button
                             ref={retryButtonRef}
-                            className="mt-3"
-                            isLoading={isRetrying}
-                            onClick={onRetry}
+                            className={pendingWithFocus ? 'mt-3 cursor-not-allowed opacity-70' : 'mt-3'}
+                            aria-busy={isRetrying || undefined}
+                            aria-disabled={pendingWithFocus || undefined}
+                            isLoading={isRetrying && !keepRetryFocus}
+                            onClick={isRetrying ? undefined : onRetry}
                             size="sm"
                             variant="secondary"
                         >
+                            {pendingWithFocus && (
+                                <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                            )}
                             {!isRetrying && (
                                 <RefreshCw aria-hidden="true" className="mr-2 h-4 w-4" />
                             )}

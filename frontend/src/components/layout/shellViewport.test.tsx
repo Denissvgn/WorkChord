@@ -69,6 +69,10 @@ const stylesheetAt = (viewport: Viewport) => {
     return out;
 };
 
+// Use a non-default root size to check that computed widths scale with the user's font.
+const rootPixels = 18;
+const rem = (units: number) => `${units * rootPixels}px`;
+
 const setViewport = (width: number, height = 768) => {
     const viewport = { width, height };
     vi.stubGlobal('innerWidth', width);
@@ -85,7 +89,7 @@ const setViewport = (width: number, height = 768) => {
     })) as typeof window.matchMedia;
     const style = document.createElement('style');
     style.dataset.viewport = String(width);
-    style.textContent = stylesheetAt(viewport);
+    style.textContent = `:root { font-size: ${rootPixels}px; }\n${stylesheetAt(viewport)}`;
     document.head.appendChild(style);
 };
 
@@ -169,7 +173,8 @@ describe('shell at fixed viewport widths', () => {
         expect(display(document.querySelector('.sidebar')!)).toBe('none');
 
         const menu = screen.getByRole('button', { name: 'Open navigation menu' });
-        expect(display(menu)).toBe('inline-flex');
+        // An inline-flex item in the navigation flex container computes to flex.
+        expect(display(menu)).toBe('flex');
         await user.click(menu);
 
         const drawer = screen.getByRole('dialog', { name: 'Primary navigation' });
@@ -231,8 +236,8 @@ describe('shell at fixed viewport widths', () => {
         expect(screen.getByTestId('admin-view-indicator')).toHaveAttribute('data-admin-view', 'on');
 
         // The fields keep a minimum width, so the label and the value both fit beside the admin indicator.
-        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('16rem');
-        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe('17rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe(rem(16));
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe(rem(17));
         // At this width the indicator keeps its icon; its words stay in the DOM for assistive technology.
         const indicatorText = document.querySelector('.admin-view-indicator-text')!;
         expect(window.getComputedStyle(indicatorText).position).toBe('absolute');
@@ -246,7 +251,7 @@ describe('shell at fixed viewport widths', () => {
         renderShell('/plan?project=1&iteration=11');
 
         await waitFor(() => expect(screen.getByRole('combobox', { name: 'Проект' })).toHaveValue('Внедрение системы управления проектами и итерациями'));
-        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('10rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe(rem(10));
         expect(window.getComputedStyle(document.querySelector('.command-menu-trigger span')!).position).toBe('absolute');
     });
 
@@ -290,8 +295,8 @@ describe('shell at fixed viewport widths', () => {
         const help = screen.getByRole('button', { name: /Открыть помощь/ });
         expect(help).toHaveAttribute('title', 'Помощь');
         expect(window.getComputedStyle(help.querySelector('.context-help-trigger-label')!).position).toBe('absolute');
-        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe('10rem');
-        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe('11rem');
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-project')!).minWidth).toBe(rem(10));
+        expect(window.getComputedStyle(document.querySelector('.scope-picker-iteration')!).minWidth).toBe(rem(11));
     });
 
     it('cuts a long account name with an ellipsis, so the name never pushes the bar wider', () => {
@@ -303,7 +308,7 @@ describe('shell at fixed viewport widths', () => {
         try {
             const name = badge.querySelector('strong')!;
             const style = window.getComputedStyle(name);
-            expect(style.maxWidth).toBe('9rem');
+            expect(style.maxWidth).toBe(rem(9));
             expect(style.overflow).toBe('hidden');
             expect(style.textOverflow).toBe('ellipsis');
             expect(style.whiteSpace).toBe('nowrap');

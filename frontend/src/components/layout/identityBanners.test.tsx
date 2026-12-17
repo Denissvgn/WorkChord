@@ -48,7 +48,8 @@ const insideShell = (banner: HTMLElement) => {
     expect(shell.previousElementSibling).toBeNull();
     const style = window.getComputedStyle(shell);
     expect(style.overflow).toBe('hidden');
-    expect(style.height).toBe('100dvh');
+    expect(css).toMatch(/\.wc\.app\s*\{[^}]*height:\s*100dvh;/);
+    expect(style.height).toBe(`${window.innerHeight}px`);
 };
 
 describe('identity banners and the app shell', () => {
