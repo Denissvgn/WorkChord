@@ -982,6 +982,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    from app.cli import iteration_coordinator
+    iteration_coordinator.add_arguments(commands)
     iteration_dispatch.add_arguments(commands)
     iteration_release.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
@@ -1048,6 +1050,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
 
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "coordinate":
+            from app.cli.iteration_coordinator import coordinate
+            return coordinate(args)
         if args.command == "quota-capture":
             from app.cli.subscription_sources import capture
             return capture(args)
