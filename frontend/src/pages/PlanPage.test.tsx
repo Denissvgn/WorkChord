@@ -1072,6 +1072,7 @@ describe('schedule and review inside Plan', () => {
             expect(issues).toHaveTextContent('или укажите причину пересмотра базового плана в поле ниже, чтобы зафиксированные задачи этой итерации получили новые даты; применение всё равно могут отклонить, если эти дни занимает другая работа.');
             const field = within(issues).getByRole('textbox', { name: 'Причина пересмотра базового плана' });
             expect(field).toHaveAccessibleDescription(/Напишите не меньше 8 символов/);
+            await waitFor(() => expect(field).toBeEnabled());
             await user.type(field, 'Заказчик перенёс запуск');
             services.gantt.previewSchedule.mockResolvedValue({ ...preview, schedule_result: { ...preview.schedule_result,
                 capacity_issues: [commitmentIssue('committed_capacity_exceeded')] } });
