@@ -2143,7 +2143,7 @@ def validate_generated_skill_sources(
     expected_block = render_assigned_work_contract_markdown()
     observed_blocks: list[str] = []
     for relative in ASSIGNED_WORK_CONTRACT_DOCUMENTS:
-        path = repository_root / relative
+        path = skills_dir / relative.removeprefix("agent-skills/")
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:
@@ -2520,6 +2520,34 @@ def branch_requires_strict_validation(branch: str | None) -> bool:
     return name == "main" or name.startswith(("release/", "release-"))
 
 
+def _retain_frozen_text_metadata(
+    expected: dict[str, Any],
+    catalog: dict[str, Any],
+    changed_files: dict[str, dict[str, dict[str, Any]]],
+) -> None:
+    """Use frozen byte metadata for comparison wherever a text edit affects it."""
+    expected["source_revision"] = catalog["source_revision"]
+    for frozen_skill, current_skill in zip(
+        catalog["skills"], expected["skills"], strict=True
+    ):
+        files = changed_files.get(current_skill["name"])
+        if not files or frozen_skill["name"] != current_skill["name"]:
+            continue
+        for current_file in current_skill["files"]:
+            frozen_file = files.get(current_file["path"])
+            if frozen_file is not None:
+                current_file["sha256"] = frozen_file.get("sha256")
+                current_file["size"] = frozen_file.get("size")
+        frozen_archives = frozen_skill.get("archives")
+        if isinstance(frozen_archives, list):
+            for frozen_archive, current_archive in zip(
+                frozen_archives, current_skill["archives"]
+            ):
+                if isinstance(frozen_archive, dict):
+                    current_archive["sha256"] = frozen_archive.get("sha256")
+                    current_archive["size"] = frozen_archive.get("size")
+
+
 def validate_catalog(
     skills_dir: Path,
     *,
@@ -2528,10 +2556,11 @@ def validate_catalog(
 ) -> dict[str, Any]:
     """Validate catalog fields, file coverage, digests, and generated archive metadata.
 
-    Pass a list as ``drift`` for the lenient mode: baseline drift is collected
-    there instead of failing; all other checks stay strict.
+    Pass a list as ``drift`` to collect baseline drift and editable Markdown
+    changes against an exact frozen catalog. Other checks stay strict.
     """
-    if skills_dir.resolve() == DEFAULT_SKILLS_DIR.resolve():
+    canonical_sources = skills_dir.resolve() == DEFAULT_SKILLS_DIR.resolve()
+    if canonical_sources:
         validate_generated_skill_sources(REPOSITORY_ROOT, skills_dir)
     catalog_path = skills_dir / CATALOG_FILENAME
     try:
@@ -2556,6 +2585,7 @@ def validate_catalog(
         raise SkillPackError("Catalog skills must be a list")
 
     catalog_names: list[str] = []
+    changed_files: dict[str, dict[str, dict[str, Any]]] = {}
     for skill in catalog["skills"]:
         if not isinstance(skill, dict):
             raise SkillPackError("Each catalog skill entry must be an object")
@@ -2581,10 +2611,23 @@ def validate_catalog(
             )
         for path, content in files.items():
             record = records[path]
-            if record.get("sha256") != _sha256(content):
+            digest_changed = record.get("sha256") != _sha256(content)
+            frozen_size = record.get("size")
+            if not digest_changed:
+                if frozen_size != len(content):
+                    raise SkillPackError(f"Size mismatch for {name}/{path}")
+                continue
+            if (
+                drift is None
+                or not path.endswith(".md")
+                or path == RUNNER_LIFECYCLE_REFERENCE
+            ):
                 raise SkillPackError(f"Digest mismatch for {name}/{path}")
-            if record.get("size") != len(content):
-                raise SkillPackError(f"Size mismatch for {name}/{path}")
+            changed_files.setdefault(name, {})[path] = record
+            message = f"Digest mismatch for {name}/{path}"
+            if frozen_size != len(content):
+                message += f" (size changed from {frozen_size} to {len(content)} bytes)"
+            drift.append(message)
 
     if len(catalog_names) != len(set(catalog_names)):
         raise SkillPackError("Catalog contains duplicate skill names")
@@ -2594,15 +2637,23 @@ def validate_catalog(
         )
 
     expected, _ = generate_catalog(skills_dir)
+    if changed_files:
+        if not canonical_sources:
+            validate_generated_skill_sources(REPOSITORY_ROOT, skills_dir)
+        # A frozen identity proves that stale byte metadata belongs to the
+        # retained catalog and was not changed independently of the text.
+        _validate_release_baseline(skills_dir, catalog, require_current=True)
+        _retain_frozen_text_metadata(expected, catalog, changed_files)
     if catalog != expected:
         raise SkillPackError(
             "Catalog metadata or archive digests are stale; run the generate command"
         )
     if raw != _canonical_json(catalog):
         raise SkillPackError("catalog.json is not in canonical deterministic JSON form")
-    _validate_release_baseline(
-        skills_dir, catalog, require_current=require_frozen, drift=drift
-    )
+    if not changed_files:
+        _validate_release_baseline(
+            skills_dir, catalog, require_current=require_frozen, drift=drift
+        )
     return catalog
 
 
@@ -4240,9 +4291,8 @@ def _parser() -> argparse.ArgumentParser:
     validate_parser.add_argument(
         "--skills-only",
         action="store_true",
-        help="Lenient mode for skill-text work: run every source, generated-source, "
-        "runner-lifecycle and catalog check, but report drift from the frozen "
-        "release baseline as an expected status instead of failing",
+        help="Report validated role Markdown changes against the frozen catalog "
+        "and release-baseline drift as expected statuses on ordinary branches",
     )
     validate_parser.add_argument(
         "--branch",

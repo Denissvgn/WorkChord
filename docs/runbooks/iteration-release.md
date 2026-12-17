@@ -23,6 +23,8 @@ The runner marks the WorkChord release shipped only after the stage named by `sh
 
 Write the plan once. The journal binds its digest, and every decision names that digest.
 
+For this repository, the release coordinator [confirms wiki freshness](../local-development.md#confirm-the-wiki-on-main) against the latest merged source before starting the cut on `main` and records the full SHA checked. If the writer handoff is pending or the check fails, wait for the merge coordinator to complete the handoff and repeat the confirmation. Repeat the check if `main` advances before the cut. Refresh work stays in the [per-merge writer handoff](../local-development.md#refresh-after-a-main-merge).
+
 ```json
 {
   "schema_version": 1, "instance": "https://workchord.example.com", "project_id": 9, "release_id": 10,
@@ -63,10 +65,15 @@ Write the plan once. The journal binds its digest, and every decision names that
 
 Pass one or more decisions with `--decision`. The runner records each one in the journal and then continues.
 
+When `docs` is configured, supply its decision first. The release coordinator withholds `tag` until the freshness confirmation covers the exact SHA recorded by the `docs` receipt, or the cut SHA if `docs` is skipped. If the check was missed at that SHA or failed transiently, run the read-only freshness check again from a clean checkout of that SHA. Only a pass there clears the hold.
+
+If freshness requires a committed writer refresh, keep the old journal on hold. Once the writer merge lands, the coordinator starts a new journal and cuts at the revision covered by a passing freshness check.
+
 ```sh
 workchord-iteration release --journal "$journal" --plan "$plan"
 workchord-iteration release --journal "$journal" --decision cut.json
-workchord-iteration release --journal "$journal" --decision docs.json --decision tag.json
+workchord-iteration release --journal "$journal" --decision docs.json
+workchord-iteration release --journal "$journal" --decision tag.json
 workchord-iteration release-status --journal "$journal"
 ```
 

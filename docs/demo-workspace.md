@@ -39,22 +39,23 @@ seed stores no credential, and the folder goes with the data.
 
 ## Turn the admin view on
 
-Once the backend is ready, the command issues a local admin code against the demo
-database and prints it with its expiry and a command for a fresh one:
+Once the demo is ready, the command prints its address and a local admin code
+with its expiry and a command for a fresh one:
 
 ```text
 Local admin code: JNVHP7UA
 It works once, until 09:30:45 (five minutes).
-To turn the admin view on in the browser, open http://localhost:5173, then Settings, then Access: enter it under Admin access in the Admin code field and choose Confirm.
+To turn the admin view on in the browser, open <printed address>, then Settings, then Access: enter it under Admin access in the Admin code field and choose Confirm.
 Unlock admin view on any hidden admin section opens the same field.
 For a fresh code while the demo runs:
   cd /tmp/workchord-demo-.../run && env -i PYTHONPATH=... DATABASE_URL=sqlite+aiosqlite:///... ... python -m app.cli.local_admin_code
 ```
 
-Open [localhost:5173](http://localhost:5173), then Settings, then Access. Under
-Admin access, enter the code in the Admin code field and choose Confirm. The
-browser session is then admin until it ends. Unlock admin view on any hidden
-admin section opens the same field.
+Open the address printed by the launcher for the demo you want to use, then go
+to Settings, then Access. Under Admin access, enter the code printed by that
+launcher in the Admin code field and choose Confirm. The browser session is then
+admin until it ends. Unlock admin view on any hidden admin section opens the
+same field.
 
 A code works once and expires after five minutes. If it has expired or was used,
 copy the printed command into another terminal: it issues a fresh code for the
