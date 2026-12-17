@@ -1338,6 +1338,7 @@ const AgentManifestEditor = ({
                             title={t('agentTeamSetup.statusUnavailableTitle')}
                             message={statusError}
                             isRetrying={readiness.isFetching}
+                            keepRetryFocus
                             onRetry={statusAccessDenied ? undefined : () => {
                                 const origin = captureFocusOrigin();
                                 if (origin) void retryStatus(origin);

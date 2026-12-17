@@ -1138,7 +1138,12 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         expect(screen.getByRole('button', {
             name: i18n.t('queryFeedback.retry'),
         })).toBe(retry);
-        expect(retry).toBeDisabled();
+        expect(retry).toHaveAttribute('aria-disabled', 'true');
+        expect(retry).toHaveAttribute('aria-busy', 'true');
+        expect(retry).toHaveFocus();
+        await user.keyboard('{Enter}');
+        await user.click(retry);
+        expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalledTimes(2);
         expect(retry).toHaveFocus();
 
         await act(async () => {
