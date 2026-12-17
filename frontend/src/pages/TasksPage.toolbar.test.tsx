@@ -466,7 +466,9 @@ describe('Tasks header and toolbar', () => {
         expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
         expect(toolbar.getByRole('combobox', { name: 'Status' })).toHaveDisplayValue('Planned');
         expect(toolbar.queryByRole('button', { name: /More filters/ })).not.toBeInTheDocument();
-        expect(screen.getByTestId('location-search')).not.toHaveTextContent('panel=filters');
+        // The router commits the replacement URL after the panel receives focus.
+        await waitFor(() => expect(screen.getByTestId('location-search')).not.toHaveTextContent('panel=filters'));
+        expect(assignee).toHaveFocus();
 
         await first.user.keyboard('{Escape}');
         expect(filterToggle).toHaveFocus();
