@@ -1,6 +1,8 @@
 """Exercise the PM generation fence and independent role clients against disposable queues."""
 
 import asyncio
+from contextlib import AsyncExitStack
+from dataclasses import replace
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -8,6 +10,170 @@ import httpx
 import pytest
 
 from app.cli.iteration_coordinator import Connection, Pause, Scope, activate, tick
+from app.cli.iteration_queue import Runtime
+from app.main import app
+from app.schemas.task_brief import BriefCriterion, TaskBrief
+from app.services.task_brief_service import TaskBriefService
+from tests.test_pm_harnesses_and_ownership import (
+    DATABASES, attach_installation, create_project, routing_base, setup,
+)
+from tests.test_team_pm_dispatch import db_session_factory
+
+pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
+
+
+@pytest.mark.parametrize("db_session_factory", DATABASES, indirect=True)
+@pytest.mark.parametrize("kinds", [
+    ("pi", "claude-code", "antigravity"),
+    ("claude-code", "pi", "codex"),
+    ("antigravity", "external-queue", "pi"),
+    ("codex", "antigravity", "claude-code"),
+    ("remote", "remote", "remote"),
+])
+async def test_independent_queues(db_session, db_session_factory, team_member_factory, task_factory,
+                                  tmp_path, monkeypatch, kinds):
+    team = await setup(monkeypatch, db_session, db_session_factory, "trusted_local", tmp_path)
+    controller = team.manifest.controller
+    worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
+    pm, owner, qa = (team.actors[x.actor_key] for x in (controller, worker, verifier))
+    base = await routing_base(db_session, topology=team, actor_key=worker.actor_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory, title="Update guide")
+    task = base.task
+    project = await create_project(db_session, "Guides", (pm,), task, "trusted_local")
+    task.effort_hours = 4
+    await TaskBriefService(db_session).apply_brief(task, TaskBrief(
+        goal="Update guide", scope="Check instructions", verification="Repeat the example",
+        acceptance_criteria=[BriefCriterion(id="example", text="The example is reproducible")]), enforce=False)
+    await db_session.commit()
+    async with AsyncExitStack() as stack:
+        async def new_client():
+            return await stack.enter_async_context(httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001"))
+
+        client = await new_client()
+        async def installation(kind):
+            identifier, credential = await attach_installation(
+                client, pm, team.sink.keys[controller.actor_key], controller.default_model_binding_key, tmp_path, kind)
+            return Scope(project.id, task.iteration_id, pm.id, identifier), Connection(client, credential)
+
+        first, second = await installation("standby"), await installation(kinds[0])
+        writer = await activate(*first, 0)
+        await writer.check(datetime.now(timezone.utc))
+        with pytest.raises(Pause):
+            await activate(*second, 1)
+        replacement = await activate(*second, 1, handover=True)
+        with pytest.raises(Pause):
+            await writer.check(datetime.now(timezone.utc))
+
+        async def runtime(spec, kind):
+            return Runtime(Connection(await new_client(), team.sink.keys[spec.actor_key]), team.actors[spec.actor_key].id,
+                           project.id, task.iteration_id, "runtime-" + spec.default_model_binding_key, kind)
+
+        executor, reviewer = await runtime(worker, kinds[1]), await runtime(verifier, kinds[2])
+        command = dict(task_id=task.id, actor_id=owner.id, expected_task_version=task.version,
+                       purpose="execution", team_member_id=base.member.id, reviewer_profile_id=qa.profile_id)
+        with pytest.raises(Pause):
+            await writer.session.call("/agent/assignments", command, key="expired-owner")
+        # Isolate scheduling/telemetry inputs from the real assignment, writer and role transactions.
+        async def route(version, review):
+            _, views, signal, _, _ = workspace()
+            scoped = replacement.scope
+            selected = views["/tasks/31"]
+            selected.update(id=task.id, project_id=project.id, iteration_id=task.iteration_id,
+                            version=version, status="resolved" if review else "planned",
+                            assignee={"id": base.member.id})
+            selected["routing_check"]["assignee_profile_id"] = owner.profile_id
+            selected["brief"]["routing"]["reviewer"]["profile_id"] = qa.profile_id
+            owners = [pm, owner, qa]
+            signals = {}
+            for i, current in enumerate(owners):
+                row = views["/agent/actors"][i]
+                signals[current.id] = dict(signal[row["id"]], actor_id=current.id)
+                row.update(id=current.id, profile_id=current.profile_id)
+                views["/agent/team-setup/status"]["members"][i]["actor_id"] = current.id
+            eligibility = views["/agent/tasks/31/reviewer-feasibility"]
+            eligibility.update(task_id=task.id, task_version=version, executor_actor_id=owner.id,
+                               reviewer_actor_id=qa.id, reviewer_profile_id=qa.profile_id)
+            eligibility["revisions"]["task"] = str(version)
+            opts = views["/agent/tasks/31/routing-preview"]
+            opts.update(task_id=task.id, current_task_version=version, purpose="verification" if review else "execution")
+            opts["eligible_candidates"][0].update(actor_id=qa.id if review else owner.id,
+                                                   model_binding_id=47 if review else 46)
+            plan = views["/agent/planning/iterations/9/readiness"]
+            plan["iteration_id"] = task.iteration_id
+            assessment = views["/agent/planning/tasks/31/routing-assessment"]
+            assessment["assessment"].update(task_id=task.id, task_version=version)
+
+            class Inputs:
+                async def call(self, path, body=None, **options):
+                    if path in ("/agent/assignments", "/agent/me/pm-harnesses"):
+                        result = await replacement.session.call(path, body, **options)
+                        if path == "/agent/me/pm-harnesses":
+                            for installation in result["installations"]:
+                                installation["model_binding_key"] = "pm"
+                        return result
+                    if path.startswith("/supplier-capacity?"):
+                        return {"agents": [signals[int(path.split("=")[-1])]]}
+                    if path.startswith("/projects/"):
+                        return dict(views["/projects/4"], id=project.id)
+                    if path == f"/iterations/{scoped.iteration}":
+                        return dict(views["/iterations/9"], project_id=project.id, id=scoped.iteration)
+                    if path.endswith("/approvals"):
+                        return dict(task_id=task.id, waiting_on=[])
+                    name = path.split("?")[0].replace(f"/tasks/{task.id}", "/tasks/31")
+                    return views[name.replace(f"/iterations/{scoped.iteration}/", "/iterations/9/")]
+
+            return await tick(replace(replacement, session=Inputs()))
+
+        assigned = await route(task.version, False)
+        assert assigned["actor"] == owner.id
+        with pytest.raises(Pause):
+            await replace(executor, project=project.id + 1).begin()
+        with pytest.raises(Pause):
+            await replace(executor, kind=kinds[2]).review()
+        competitors = await asyncio.gather(executor.begin(), replace(executor, kind="remote").begin(),
+                                           return_exceptions=True)
+        attempt, = [r for r in competitors if not isinstance(r, BaseException)]
+        assert sum(isinstance(r, Pause) for r in competitors) == 1
+        with pytest.raises(Pause):
+            await replace(executor, kind="other").begin()
+        renewed = await attempt.renew()
+        for index in range(2):
+            version = await renewed.submit(summary="Revised instructions", evidence={"revision": index},
+                criteria=[dict(criterion_id="example", criterion_revision=1,
+                               state="completed", evidence="Repeated example")])
+            routed = await route(version, True)
+            assert routed["actor"] == qa.id and routed["purpose"] == "verification"
+            review = await reviewer.review()
+            assert review.submission["evidence"]["revision"] == index
+            if index == 0:
+                with pytest.raises(Pause, match="check_original_worker"):
+                    await review.decide("reject", reason="Missing a step", evidence={"issue": "missing command"},
+                                        return_to=pm.id)
+                rejected = await review.decide("reject", reason="Missing a step",
+                    evidence={"issue": "missing command"}, return_to=owner.id)
+                assert rejected["task"]["status"] == "active"
+                assert rejected["rework_assignment"]["actor_id"] == owner.id
+                stale = review
+                renewed = await (await runtime(worker, "remote")).begin()
+                assert "missing command" in str(renewed.context["timeline"])
+                assert renewed.context["task"]["brief"]["acceptance_criteria"][0]["id"] == "example"
+                reviewer = await runtime(verifier, "remote")
+                replacement = await activate(*first, replacement.generation, handover=True)
+            else:
+                with pytest.raises(Pause):
+                    await replace(review, version=stale.version).decide(
+                        "pass", reason="Old revision", evidence={"revision": 0})
+                accepted = await review.decide("pass", reason="Reproduced", evidence={"revision": 1})
+                assert accepted["task"]["is_accepted"] and accepted["task"]["status"] == "closed"
+        races = await asyncio.gather(
+            *(activate(*installation, replacement.generation, handover=True) for installation in (first, second)),
+            return_exceptions=True)
+        winner, = [r for r in races if not isinstance(r, BaseException)]
+        assert sum(isinstance(r, Pause) for r in races) == 1
+        await winner.check(datetime.now(timezone.utc))
+        with pytest.raises(Pause, match="writer_changed"):
+            await winner.check(winner.expiry)
 
 
 def workspace():
@@ -217,3 +383,15 @@ async def test_ambiguous_write_stops_with_no_credential_or_body():
         with pytest.raises(Pause) as result:
             await Connection(http, "sensitive").call("/agent/assignments", {})
         assert str(result.value) == "reconcile_write"
+
+
+@pytest.mark.parametrize("purpose,role", [("execution", "worker"), ("verification", "verifier")])
+def test_role_queue_reports_only_known_blockers(purpose, role):
+    runtime = Runtime(Connection(None, ""), 5, 1, 2, "model", "listener")
+    item = dict(assignment=dict(actor_id=5, purpose=purpose, task_id=4),
+                task=dict(id=4, project_id=1, iteration_id=2),
+                blocker_codes=["assignment_task_version_stale", "sensitive"])
+    with pytest.raises(Pause) as denied:
+        runtime.check(item, purpose)
+    assert denied.value.owner == role
+    assert denied.value.codes == ["assignment_task_version_stale"]

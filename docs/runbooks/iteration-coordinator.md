@@ -37,3 +37,12 @@ Polling accepts intervals from 10 to 300 seconds. `--once` runs a single pass an
 The host handles structured tasks in shadow routing mode with current independent assessments and matching default bindings. It prioritizes verification, then priority and task ID, and skips work before its scheduled date. Keep the assessment current after the task version advances, including after submission. The host checks both selection and the latest readiness before one assignment. WorkChord checks the writer and task version in the assignment transaction. This serial host waits while its team has active or queued work.
 
 A hold reports the responsible role and last contact when available. Reconnect a stale runtime, reconcile missing capacity or scope, or ask the PM to check the plan and assessment. Resolve approval gates through the normal owner process. If an assignment response is lost, check its receipt before restarting. No automatic retry of an uncertain mutation occurs.
+
+## Connect a queue listener
+
+Each trusted runtime creates its own `app.cli.iteration_queue.Runtime` with an `iteration_coordinator.Connection` using a dedicated `httpx.AsyncClient` for the instance origin and that role's private credential. Supply the authenticated actor ID, project, iteration, observed model and runtime kind. Keep these clients separate. An existing listener may instead use the [WorkChord role endpoints](../external-agent-runtime.md) directly.
+
+- A worker awaits `begin()`. An empty queue returns `None`. An existing claim requires reconciliation. Work from the returned attempt's `context`. Replace the attempt with the result of `await attempt.renew()` before expiry. Use `submit` with evidence, revisioned criteria and the actual artifact links. Keep claim data inside that runtime.
+- A verifier awaits `review()`. Inspect the returned task and submission independently before calling `decide`. A rejection returns work to the submitting actor. A later submission needs a fresh review. Respect a returned merge hold and use WorkChord's existing merge verification procedure. A held approval leaves the task open.
+
+These adapters confer no publication, merge, deployment, credential or approval authority. Leave specialized review packets, interrupted attempts and other blocked cases with their designated owner.
