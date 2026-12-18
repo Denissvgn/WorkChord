@@ -22,11 +22,15 @@ from app.services.agent_routing_policy import RoutingBlockerCode
 from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
 
+_MEMBER_BLOCKERS = (
+    ("actor_scope_mismatch", {"actor_scope_mismatch"}),
+    ("verify_binding", {"model_binding_missing_or_disabled", "default_model_binding_mismatch"}),
+)
 _KNOWN_BLOCKERS = {code.value for code in RoutingBlockerCode} | {
     "assignment_missing", "assignment_task_version_stale", "assignment_actor_ineligible",
     "routing_selection_pending", "model_aware_assignment_inactive", "not_before_future",
     "assignment_not_queued_execution", "execution_interrupted",
-}
+} | {code for _, codes in _MEMBER_BLOCKERS for code in codes}
 
 
 class Pause(Exception):
@@ -109,9 +113,14 @@ class Writer:
 
     async def check(self, now):
         data = await self.session.call("/agent/me/pm-harnesses")
-        require(data["active_installation_id"] == self.scope.installation
+        require(data["sessions_required"] is True and data["active_installation_id"] == self.scope.installation
                 and data["generation"] == self.generation and now < self.expiry
-                and instant(data["expires_at"]) == self.expiry, "writer_changed", "operator")
+                and data["expires_at"] and instant(data["expires_at"]) == self.expiry,
+                "writer_changed", "operator")
+        current = [row for row in data["installations"] if row["id"] == self.scope.installation
+                   and row["current"] is True]
+        require(len(current) == 1, "check_installation", "operator")
+        return current[0]
 
 
 async def activate(scope, installation, expected, *, handover=False):
@@ -141,6 +150,31 @@ _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execut
            "verifier": {"verification:read", "verification:write"}}
 
 
+def _last_contact(row):
+    seen = row.get("last_seen_at")
+    return instant(seen).isoformat() if seen else None
+
+
+def _check_member_blockers(rows):
+    for reason, codes in _MEMBER_BLOCKERS:
+        for row in rows:
+            blockers = codes.intersection(row.get("blocker_codes", ()))
+            if blockers:
+                raise Pause(reason, row["role"], _last_contact(row), blockers)
+
+
+def _check_team(team, pm_id):
+    if team["runtime_ready"]:
+        return
+    unavailable = [row for row in team["members"] if not row["runtime_ready"] and row["role"] in _SCOPES
+                   and (row["role"] != "pm" or row["actor_id"] == pm_id or row.get("primary_pm") is True)]
+    _check_member_blockers(unavailable)
+    if unavailable:
+        row = unavailable[0]
+        raise Pause("reconnect_runtime", row["role"], _last_contact(row))
+    raise Pause("check_team", "operator")
+
+
 def member(scope, team, actors, role, profile, catalog, now):
     matches = [a for a in actors if a["profile_id"] == profile and a["role"] == role]
     require(len(matches) == 1, "check_registered_actor", role)
@@ -148,8 +182,7 @@ def member(scope, team, actors, role, profile, catalog, now):
     rows = [m for m in team["members"] if m["actor_id"] == actor["id"] and m["role"] == role]
     require(len(rows) == 1, "check_team_membership", role)
     row = rows[0]
-    seen = row.get("last_seen_at")
-    contact = instant(seen).isoformat() if seen else None
+    contact = _last_contact(row)
     try:
         return _validate_member(scope, team, actor, row, role, catalog, now, contact)
     except (KeyError, ValueError, TypeError, AttributeError):
@@ -157,14 +190,15 @@ def member(scope, team, actors, role, profile, catalog, now):
 
 
 def _validate_member(scope, team, actor, row, role, catalog, now, contact):
-    seen = row.get("last_seen_at")
-    require(row["runtime_ready"] and row["acknowledgement_state"] == "current"
-            and row["runtime_identity"]["state"] == "current" and seen
-            and 0 <= (now - instant(seen)).total_seconds() <= scope.freshness,
-            "reconnect_runtime", role, contact)
+    _check_member_blockers((row,))
     require(actor["enabled"] and actor["project_access"] and _SCOPES[role] <= set(actor["scopes"])
             and actor["topology_revision"] == team["topology_revision"]
             and actor["topology_key"] == team["topology_key"], "check_role_access", role, contact)
+    current_runtime = (row.get("pm_harness_sessions_required") is True if role == "pm"
+                       else row["runtime_identity"]["state"] == "current")
+    require(row["runtime_ready"] and row["acknowledgement_state"] == "current" and current_runtime
+            and contact and 0 <= (now - instant(contact)).total_seconds() <= scope.freshness,
+            "reconnect_runtime", role, contact)
     require(not any(actor[k] for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work", role, contact)
     bindings = [b for b in actor["eligible_model_bindings"] if b["selectable"] and b["is_default"]
@@ -191,12 +225,28 @@ def capacity(data, actor, binding, role, contact, now):
                 "refresh_capacity", role, contact)
 
 
+def _unavailable(task):
+    return (task.get("canceled_at") or task["blocked_reason"] or task["effective_is_deferred"]
+            or task["claimed_by"] or task["agent_working"] or task["delivery_holds"] or task["accepted_awaiting_merge"])
+
+
+def _leaves(tasks, scope, today):
+    for task in tasks:
+        if not scope.contains(task) or task.get("canceled_at") or task["effective_is_deferred"]:
+            continue
+        starts_after_today = max(task.get("min_start_date") or "", task["start_date"] or "") > today
+        if task["children"]:
+            if (task["status"] in ("planned", "active", "resolved") and not _unavailable(task)
+                    and "dependencies" not in task["agent_readiness"]["blocker_codes"]
+                    and not (task["status"] == "planned" and starts_after_today)):
+                yield from _leaves(task["children"], scope, today)
+        elif task["status"] == "resolved" or (task["status"] == "planned" and not starts_after_today):
+            yield task
+
+
 def _eligible(task, scope, today):
-    if not scope.contains(task) or task["status"] not in ("planned", "resolved"):
-        return False
-    if task.get("canceled_at") or task["blocked_reason"] or task["effective_is_deferred"] or task["children"]:
-        return False
-    if task["claimed_by"] or task["agent_working"] or task["delivery_holds"] or task["accepted_awaiting_merge"]:
+    if (not scope.contains(task) or task["status"] not in ("planned", "resolved") or _unavailable(task)
+            or task["children"] or task["is_composite"]):
         return False
     return task["status"] == "resolved" or (
         task["agent_readiness"]["start_ready"] and task["start_date"]
@@ -211,8 +261,13 @@ async def select(writer, clock):
     await writer.check(clock())
     caps = await call("/agent/capabilities")
     require(caps["actor"]["id"] == scope.pm and caps["actor"]["role"] == "pm"
-            and not caps.get("access_notice") and caps["model_aware_routing"]["effective_mode"] == "shadow"
-            and {"reviewer-feasibility-v1", "model-aware-routing-v1"} <= set(caps["features"]),
+            and caps["actor"]["enabled"] and not caps.get("access_notice")
+            and "reviewer-feasibility-v1" in caps["features"], "check_routing_contract", "operator")
+    routing = caps["model_aware_routing"]
+    if (routing["effective_mode"] == "off" and routing["configured_mode"] == "shadow"
+            and "model_aware_routing_topology_not_ready" in routing["blocker_codes"]):
+        _check_team(await call("/agent/team-setup/status"), scope.pm)
+    require(routing["effective_mode"] == "shadow" and "model-aware-routing-v1" in caps["features"],
             "check_routing_contract", "operator")
     iteration = await call(f"/iterations/{scope.iteration}")
     require(iteration["id"] == scope.iteration and iteration["project_id"] == scope.project
@@ -224,13 +279,7 @@ async def select(writer, clock):
     tasks = await call(f"/iterations/{scope.iteration}/tasks")
     # A missing input on one leaf must not permanently starve other eligible work.
     first_hold = None
-    for picked in sorted(tasks, key=lambda t: (t["status"] != "resolved", t["priority"], t["id"])):
-        if not scope.contains(picked) or picked["status"] not in ("planned", "resolved"):
-            continue
-        if picked.get("canceled_at") or picked["effective_is_deferred"] or picked["children"]:
-            continue
-        if picked["status"] == "planned" and max(picked.get("min_start_date") or "", picked["start_date"] or "") > today:
-            continue
+    for picked in sorted(_leaves(tasks, scope, today), key=lambda t: (t["status"] != "resolved", t["priority"], t["id"])):
         try:
             require(_eligible(picked, scope, today), "resolve_task_blockers")
             return await _candidate(writer, clock, caps, today, picked)
@@ -256,14 +305,13 @@ async def _candidate(writer, clock, caps, today, picked):
     route = (task.get("brief") or {}).get("routing")
     require(route and route.get("first_rung") and route.get("reviewer"), "complete_routing")
     team = await call("/agent/team-setup/status")
+    _check_team(team, scope.pm)
     actors = await call("/agent/actors?include_disabled=true")
     now = clock()
     pm = caps["actor"]
-    status = await call("/agent/me/pm-harnesses")
-    current = [r for r in status["installations"] if r["id"] == scope.installation and r["current"]]
-    require(len(current) == 1, "check_installation", "operator")
+    installation = await writer.check(now)
     roles = {
-        "pm": member(scope, team, actors, "pm", pm["profile_id"], current[0]["model_binding_key"], now),
+        "pm": member(scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now),
         "worker": member(scope, team, actors, "worker", task["routing_check"]["assignee_profile_id"],
                          route["first_rung"]["catalog_key"], now),
         "verifier": member(scope, team, actors, "verifier", route["reviewer"]["profile_id"],
@@ -274,7 +322,7 @@ async def _candidate(writer, clock, caps, today, picked):
         if expected:
             require(roles[label][1]["model_catalog"]["configured_model_alias"] == expected,
                     "verify_binding", label, roles[label][2])
-    require(roles["pm"][0]["id"] == scope.pm and team["runtime_ready"], "check_team", "operator")
+    require(roles["pm"][0]["id"] == scope.pm, "check_team", "operator")
     require(len({role[0]["profile_id"] for role in roles.values()}) == 3, "independent_review_required")
     # The host intentionally serializes its team across runtime adapters.
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
