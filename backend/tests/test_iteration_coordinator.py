@@ -474,6 +474,7 @@ async def test_nested_selection_skips_unavailable_ancestors(blocker):
 @pytest.mark.parametrize("issue, reason, role", [
     ("pm_flag", "reconnect_runtime", "pm"),
     ("pm_unready", "reconnect_runtime", "pm"),
+    ("multiple_unready", "reconnect_runtime", "worker"),
     ("pm_stale", "reconnect_runtime", "pm"),
     ("worker_identity", "reconnect_runtime", "worker"),
     ("reviewer_identity", "reconnect_runtime", "verifier"),
@@ -495,6 +496,9 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
         pm["runtime_identity"]["state"] = "current"
     elif issue == "pm_unready":
         team["runtime_ready"] = pm["runtime_ready"] = False
+    elif issue == "multiple_unready":
+        team["runtime_ready"] = pm["runtime_ready"] = worker["runtime_ready"] = False
+        pm["last_seen_at"] = None
     elif issue == "pm_stale":
         pm["last_seen_at"] = "2020-01-01T00:00:00Z"
     elif issue == "worker_identity":
@@ -521,6 +525,9 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
         assert denied.value.owner == role
         if issue == "binding_blocker":
             assert denied.value.contact and denied.value.codes == ["default_model_binding_mismatch"]
+        if issue == "multiple_unready":
+            assert denied.value.task == views["/tasks/31"]["id"]
+            assert denied.value.contact == worker["last_seen_at"]
     assert not dispatched
 
 
@@ -572,6 +579,193 @@ async def test_hold_before_dispatch(issue):
         if issue == "stale":
             assert denied.value.owner == "worker" and denied.value.contact.startswith("2020")
     assert not dispatched
+
+
+def add_earlier_leaf(views, task_id):
+    task = dict(deepcopy(views["/tasks/31"]), id=task_id)
+    views[f"/tasks/{task_id}"] = task
+    views["/iterations/9/tasks"].append(task)
+    for template in (
+        "/tasks/{}/approvals", "/agent/planning/tasks/{}/routing-assessment",
+        "/agent/tasks/{}/reviewer-feasibility", "/agent/tasks/{}/routing-preview",
+    ):
+        reply = deepcopy(views[template.format(31)])
+        reply.get("assessment", reply)["task_id"] = task_id
+        views[template.format(task_id)] = reply
+    return task
+
+
+@pytest.mark.parametrize("issue, role, reason, code, action", [
+    ("stale", "worker", "reconnect_runtime", None, "Reconnect"),
+    ("permission", "worker", "check_role_access", None, "required scopes"),
+    ("scope_mismatch", "worker", "actor_scope_mismatch", "actor_scope_mismatch", "required scopes"),
+    ("profile", "verifier", "check_registered_actor", None, "planned profile"),
+    ("binding", "worker", "verify_binding", None, "planned model binding"),
+    ("tool", "worker", "review_routing_preview", "model_tool_missing", "required tools"),
+    ("reviewer", "verifier", "check_independent_reviewer", "required_skill_level_insufficient", "independence"),
+    ("review_routing", "verifier", "review_routing_preview", "model_tool_missing", "required tools"),
+    ("shared_profile", "verifier", "independent_review_required", None, "independent of the PM and worker"),
+])
+async def test_host_prefers_actionable_role_hold_to_incomplete_routing(
+    issue, role, reason, code, action, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    candidate = add_earlier_leaf(views, 30)
+    earlier = add_earlier_leaf(views, 29)
+    earlier["brief"] = None
+    later = views["/tasks/31"]
+    _, worker, reviewer = views["/agent/team-setup/status"]["members"]
+    _, worker_actor, reviewer_actor = views["/agent/actors"]
+    private_detail = "private service detail"
+    if issue == "stale":
+        worker["last_seen_at"] = "2020-01-01T01:00:00+00:00"
+    elif issue == "permission":
+        worker_actor["scopes"].remove("work:execute")
+    elif issue == "scope_mismatch":
+        worker["blocker_codes"] = [code, private_detail]
+    elif issue == "profile":
+        views["/agent/actors"].remove(reviewer_actor)
+        profile_id = reviewer_actor["profile_id"]
+        views[f"/team-member-profiles/{profile_id}"] = dict(id=profile_id, seed_key=reviewer["profile_key"])
+    elif issue == "binding":
+        worker_actor["eligible_model_bindings"].clear()
+    elif issue == "shared_profile":
+        reviewer_actor["profile_id"] = worker_actor["profile_id"]
+        for task in (candidate, later):
+            task["brief"]["routing"]["reviewer"]["profile_id"] = reviewer_actor["profile_id"]
+    elif issue == "reviewer":
+        for task in (candidate, later):
+            views[f"/agent/tasks/{task['id']}/reviewer-feasibility"].update(
+                status="blocked", blocker_codes=[code, private_detail], next_step=private_detail)
+    else:
+        if issue == "review_routing":
+            earlier["status"] = candidate["status"] = later["status"] = "resolved"
+        for task in (candidate, later):
+            preview = views[f"/agent/tasks/{task['id']}/routing-preview"]
+            if issue == "review_routing":
+                preview.update(purpose="verification", eligible_candidates=[], exclusions=[dict(
+                    actor_id=reviewer_actor["id"], model_binding_id=reviewer_actor["eligible_model_bindings"][0]["id"],
+                    hard_blocker_codes=[code, private_detail])])
+            else:
+                preview["hard_blocker_codes"] = [code, private_detail]
+
+    task_paths = [f"/api/tasks/{task['id']}" for task in (earlier, candidate, later)]
+    task_reads = []
+    write_paths = []
+
+    def trace(request):
+        path = request.url.path
+        if path in task_paths:
+            task_reads.append(path)
+        if request.method != "GET" and not path.endswith("/routing-preview"):
+            write_paths.append(path)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr().out
+    hold = json.loads(output)
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"]) == ("hold", candidate["id"], role, reason)
+    assert hold["last_contact"] == (worker if role == "worker" else reviewer)["last_seen_at"]
+    assert hold["blocker_codes"] == ([code] if code else [])
+    assert action in hold["corrective_action"]
+    assert all(value not in output for value in (private_detail, credential, "wcpm-", "PM_INSTALLATION"))
+    assert task_reads == task_paths
+    assert write_paths == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
+    assert not dispatched
+
+
+@pytest.mark.parametrize("first_role, later_role, chosen", [
+    ("unknown", "worker", "later"),
+    ("verifier", "unknown", "first"),
+    ("worker", "verifier", "first"),
+])
+async def test_role_hold_order_preserves_known_contact(first_role, later_role, chosen):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    first = add_earlier_leaf(views, 30)
+    later = views["/tasks/31"]
+    members = {row["role"]: row for row in views["/agent/team-setup/status"]["members"]}
+    members["verifier"]["last_seen_at"] = (
+        datetime.fromisoformat(members["worker"]["last_seen_at"]) - timedelta(seconds=30)
+    ).isoformat()
+    for task, role in ((first, first_role), (later, later_role)):
+        route = task["brief"]["routing"]
+        if role == "unknown":
+            route["reviewer"].pop("profile_id")
+        elif role == "worker":
+            route["first_rung"] = {"configured_model_alias": "planned"}
+        else:
+            route["reviewer"].pop("catalog_key")
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^verify_binding$") as denied:
+            await tick(writer)
+    task, role = (first, first_role) if chosen == "first" else (later, later_role)
+    assert (denied.value.task, denied.value.owner, denied.value.contact) == (
+        task["id"], role, members[role]["last_seen_at"],
+    )
+    assert not dispatched
+
+
+@pytest.mark.parametrize("issue", ["stale", "permission", "binding", "reviewer", "tool", "server_access"])
+async def test_scans_role_holds_for_eligible_work_but_stops_on_server_access(issue):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 29)
+    earlier["brief"] = None
+    candidate = add_earlier_leaf(views, 30)
+    later = views["/tasks/31"]
+    if issue in {"stale", "permission"}:
+        actor = dict(deepcopy(views["/agent/actors"][1]), id=18, profile_id=28)
+        members = views["/agent/team-setup/status"]["members"]
+        member = dict(deepcopy(members[1]), actor_id=actor["id"], profile_key="other-worker-profile")
+        views["/agent/actors"].append(actor)
+        members.append(member)
+        candidate["routing_check"]["assignee_profile_id"] = actor["profile_id"]
+        if issue == "stale":
+            member["last_seen_at"] = "2020-01-01T01:00:00+00:00"
+        else:
+            actor["scopes"].remove("work:execute")
+    elif issue == "binding":
+        candidate["brief"]["routing"]["first_rung"]["catalog_key"] = "unavailable"
+    elif issue == "reviewer":
+        views[f"/agent/tasks/{candidate['id']}/reviewer-feasibility"].update(
+            status="blocked", blocker_codes=["required_skill_level_insufficient"])
+    elif issue == "tool":
+        views[f"/agent/tasks/{candidate['id']}/routing-preview"]["hard_blocker_codes"] = ["model_tool_missing"]
+
+    reached_later = False
+
+    def trace(request):
+        nonlocal reached_later
+        path = request.url.path
+        if path == f"/api/tasks/{later['id']}":
+            reached_later = True
+        if issue == "server_access" and path == f"/api/tasks/{candidate['id']}":
+            return httpx.Response(403, json={"detail": "private service detail"})
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        if issue == "server_access":
+            with pytest.raises(Pause, match="^check_access$"):
+                await tick(writer)
+        else:
+            receipt = await tick(writer)
+            assert (receipt["action"], receipt["task"]) == ("assigned", later["id"])
+    assert reached_later == (issue != "server_access")
+    assert [command["task_id"] for command in dispatched] == ([] if issue == "server_access" else [later["id"]])
 
 
 @pytest.mark.parametrize("role", ["pm", "worker", "verifier"])
@@ -793,13 +987,93 @@ async def test_missing_verifier_uses_only_unambiguous_profile_contact(issue):
 
     async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(read_profile)) as http:
         writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
-        with pytest.raises(Pause, match="^check_registered_actor$") as denied:
+        reason = "check_access" if issue == "denied" else "check_registered_actor"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
             await tick(writer)
     assert profile_reads == [("GET", f"/api/team-member-profiles/{verifier['profile_id']}")]
     assert denied.value.owner == "verifier"
     assert denied.value.contact == (reviewer["last_seen_at"] if issue is None else None)
     assert denied.value.codes == []
     assert not dispatched
+
+
+@pytest.mark.parametrize("failure, reason, action", [
+    (401, "check_access", "verify the PM session can read the planned profile"),
+    (403, "check_access", "verify the PM session can read the planned profile"),
+    ("timeout", "retry_read", "retry the planned profile read on a new poll"),
+    (404, None, None),
+])
+async def test_missing_verifier_profile_read_preserves_global_stops(failure, reason, action, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    earlier = add_earlier_leaf(views, 29)
+    earlier["brief"] = None
+    candidate = add_earlier_leaf(views, 30)
+    later = views["/tasks/31"]
+    missing_profile = 28
+    candidate["brief"]["routing"]["reviewer"]["profile_id"] = missing_profile
+    members = views["/agent/team-setup/status"]["members"]
+    missing = dict(members[-1], actor_id=18, profile_key="missing-verifier-profile",
+                   last_seen_at="2024-01-02T03:04:05+00:00")
+    members.append(missing)
+
+    task_paths = [f"/api/tasks/{task['id']}" for task in (earlier, candidate, later)]
+    profile_path = f"/api/team-member-profiles/{missing_profile}"
+    private_detail = "sensitive profile response detail"
+    task_reads = []
+    profile_reads = []
+    write_paths = []
+    session_keys = []
+
+    def trace(request):
+        path = request.url.path
+        if request.method != "GET":
+            write_paths.append(path)
+        if path in task_paths:
+            task_reads.append(path)
+        if path != profile_path:
+            return respond(request)
+        profile_reads.append((request.method, path))
+        session_key = request.headers["X-Agent-API-Key"]
+        session_keys.append(session_key)
+        if failure == "timeout":
+            raise httpx.ReadTimeout(private_detail, request=request)
+        return httpx.Response(failure, json={"detail": private_detail, "session": session_key,
+                                             "id": missing_profile, "seed_key": missing["profile_key"]})
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    transport = httpx.MockTransport(trace)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=transport, **kw))
+
+    assert await host(args) == (2 if reason else 0)
+    output = capsys.readouterr()
+    receipt = json.loads(output.out)
+    expected_profile_reads = [("GET", profile_path)]
+    if reason:
+        assert (receipt["action"], receipt["task"], receipt["owner"], receipt["reason"]) == (
+            "hold", candidate["id"], "verifier", reason,
+        )
+        assert receipt["last_contact"] is None and receipt["blocker_codes"] == []
+        assert action in receipt["corrective_action"]
+        assert task_reads == task_paths[:2]
+        assert write_paths == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
+        assert not dispatched
+    else:
+        assert (receipt["action"], receipt["task"]) == ("assigned", later["id"])
+        assert task_reads == task_paths * 2
+        assert [command["reviewer_profile_id"] for command in dispatched] == [
+            later["brief"]["routing"]["reviewer"]["profile_id"],
+        ]
+        expected_profile_reads *= 2
+    assert profile_reads == expected_profile_reads
+    assert all(key.startswith(SESSION_PREFIX) for key in session_keys)
+    assert all(value not in output.out + output.err for value in (
+        private_detail, missing["profile_key"], credential, SESSION_PREFIX, *session_keys,
+    ))
 
 
 @pytest.mark.parametrize("seen, expected_contact", [

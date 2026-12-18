@@ -31,6 +31,24 @@ _KNOWN_BLOCKERS = {code.value for code in RoutingBlockerCode} | {
     "routing_selection_pending", "model_aware_assignment_inactive", "not_before_future",
     "assignment_not_queued_execution", "execution_interrupted",
 } | {code for _, codes in _MEMBER_BLOCKERS for code in codes}
+_SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
+           "verifier": {"verification:read", "verification:write"}}
+_GLOBAL_STOPS = {"check_access", "retry_read", "reconcile_write", "writer_changed",
+                 "review_plan", "finish_current_work", "check_team"}
+_ROLE_ACTIONS = {
+    "check_registered_actor": "Have the PM verify that the planned profile has one registered actor for this role.",
+    "check_team_membership": "Have the PM reconcile the role's registered actor with the installed team.",
+    "check_role_access": "Have the operator verify the role's project access, required scopes and team topology.",
+    "actor_scope_mismatch": "Have the operator verify the registered actor's required scopes for this role.",
+    "reconnect_runtime": "Reconnect the role's runtime and verify its current acknowledgement and last contact.",
+    "verify_binding": "Have the PM verify the role's planned model binding, alias and revision.",
+    "independent_review_required": "Have the PM verify that the reviewer profile is independent of the PM and worker.",
+    "check_independent_reviewer": "Have the PM verify the proposed reviewer's independence, skills and eligibility.",
+    "review_routing_preview": (
+        "Refresh the routing preview and verify that the role's planned binding meets the task's "
+        "required tools and capabilities."
+    ),
+}
 
 
 class Pause(Exception):
@@ -42,6 +60,18 @@ class Pause(Exception):
         self.contact = contact
         self.task = None
         self.codes = sorted({c for c in codes if isinstance(c, str) and c in _KNOWN_BLOCKERS})
+        self.corrective_action = _ROLE_ACTIONS.get(reason) if owner in _SCOPES else None
+
+
+class _ProfileReadPause(Pause):
+    _ACTIONS = {
+        "check_access": "Have the operator verify the PM session can read the planned profile for this role.",
+        "retry_read": "Check service connectivity and retry the planned profile read on a new poll.",
+    }
+
+    def __init__(self, reason, role):
+        super().__init__(reason, role)
+        self.corrective_action = self._ACTIONS.get(reason, self.corrective_action)
 
 
 class _CapacityPause(Pause):
@@ -173,10 +203,6 @@ async def activate(scope, installation, expected, *, handover=False):
     return Writer(scope, Connection(installation.client, secret), expected + 1, instant(result["expires_at"]))
 
 
-_SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
-           "verifier": {"verification:read", "verification:write"}}
-
-
 def _last_contact(row):
     seen = row.get("last_seen_at")
     return instant(seen).isoformat() if seen else None
@@ -194,7 +220,10 @@ async def _missing_actor_contact(call, team, actors, role, profile_id):
         return None
     try:
         profile = await call(f"/team-member-profiles/{profile_id}")
-    except Pause:
+    except Pause as exc:
+        reason = str(exc)
+        if reason in _GLOBAL_STOPS:
+            raise _ProfileReadPause(reason, role) from None
         return None
     if (not isinstance(profile, dict) or not positive(profile.get("id")) or profile["id"] != profile_id
             or profile.get("merged_into_profile_id") is not None):
@@ -213,7 +242,7 @@ def _check_member_blockers(rows):
         for row in rows:
             blockers = codes.intersection(row.get("blocker_codes", ()))
             if blockers:
-                raise Pause(reason, row["role"], _last_contact(row), blockers)
+                raise Pause(reason, row["role"], _diagnostic_contact(row), blockers)
 
 
 def _check_team(team, pm_id):
@@ -221,15 +250,16 @@ def _check_team(team, pm_id):
         return
     unavailable = [row for row in team["members"] if not row["runtime_ready"] and row["role"] in _SCOPES
                    and (row["role"] != "pm" or row["actor_id"] == pm_id or row.get("primary_pm") is True)]
-    _check_member_blockers(unavailable)
-    if unavailable:
-        row = unavailable[0]
-        raise Pause("reconnect_runtime", row["role"], _last_contact(row))
-    raise Pause("check_team", "operator")
+    require(unavailable, "check_team", "operator")
+    candidates = [row for row in unavailable if _diagnostic_contact(row)] or unavailable
+    _check_member_blockers(candidates)
+    row = candidates[0]
+    raise Pause("reconnect_runtime", row["role"], _diagnostic_contact(row))
 
 
 async def member(call, scope, team, actors, role, profile, catalog, now):
-    matches = [a for a in actors if a["profile_id"] == profile and a["role"] == role]
+    require(positive(profile), "check_registered_actor", role)
+    matches = [a for a in actors if a.get("profile_id") == profile and a["role"] == role]
     if len(matches) != 1:
         contact = await _missing_actor_contact(call, team, actors, role, profile) if not matches else None
         raise Pause("check_registered_actor", role, contact)
@@ -240,7 +270,7 @@ async def member(call, scope, team, actors, role, profile, catalog, now):
         raise Pause("check_team_membership", role, _diagnostic_contact(actor))
     require(len(rows) == 1, "check_team_membership", role)
     row = rows[0]
-    contact = _last_contact(row)
+    contact = _diagnostic_contact(row)
     try:
         return _validate_member(scope, team, actor, row, role, catalog, now, contact)
     except (KeyError, ValueError, TypeError, AttributeError):
@@ -259,6 +289,7 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact):
             "reconnect_runtime", role, contact)
     require(not any(actor[k] for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work", role, contact)
+    require(isinstance(catalog, str) and catalog, "verify_binding", role, contact)
     bindings = [b for b in actor["eligible_model_bindings"] if b["selectable"] and b["is_default"]
                 and b["model_catalog_key"] == catalog and row["binding_revisions"].get(catalog) == b["revision"]]
     require(len(bindings) == 1, "verify_binding", role, contact)
@@ -351,22 +382,24 @@ async def select(writer, clock):
     require(iteration["start_date"] <= today <= iteration["end_date"], "outside_iteration")
     tasks = await call(f"/iterations/{scope.iteration}/tasks")
     # A missing input on one leaf must not permanently starve other eligible work.
-    first_hold = None
+    first_hold = role_hold = None
     for picked in sorted(_leaves(tasks, scope, today), key=lambda t: (t["status"] != "resolved", t["priority"], t["id"])):
         try:
             require(_eligible(picked, scope, today), "resolve_task_blockers")
             return await _candidate(writer, clock, caps, today, picked)
-        except _CapacityPause as exc:
+        except (_CapacityPause, _ProfileReadPause) as exc:
             exc.task = picked["id"]
             raise
         except Pause as exc:
-            if str(exc) in {"check_access", "retry_read", "reconcile_write", "writer_changed",
-                            "review_plan", "finish_current_work", "check_team"}:
+            if str(exc) in _GLOBAL_STOPS:
                 raise
             exc.task = picked["id"]
             first_hold = first_hold or exc
+            # Keep task order among equally informative holds, without borrowing another role's contact.
+            if exc.corrective_action and (role_hold is None or (exc.contact and not role_hold.contact)):
+                role_hold = exc
     if first_hold:
-        raise first_hold
+        raise role_hold or first_hold
     return None
 
 
@@ -388,18 +421,20 @@ async def _candidate(writer, clock, caps, today, picked):
     installation = await writer.check(now)
     roles = {
         "pm": await member(call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now),
-        "worker": await member(call, scope, team, actors, "worker", task["routing_check"]["assignee_profile_id"],
-                               route["first_rung"]["catalog_key"], now),
-        "verifier": await member(call, scope, team, actors, "verifier", route["reviewer"]["profile_id"],
-                                 route["reviewer"]["catalog_key"], now),
+        "worker": await member(call, scope, team, actors, "worker", task["routing_check"].get("assignee_profile_id"),
+                               route["first_rung"].get("catalog_key"), now),
+        "verifier": await member(call, scope, team, actors, "verifier", route["reviewer"].get("profile_id"),
+                                 route["reviewer"].get("catalog_key"), now),
     }
     for label, choice in (("worker", route["first_rung"]), ("verifier", route["reviewer"])):
         expected = choice.get("configured_model_alias")
         if expected:
-            require(roles[label][1]["model_catalog"]["configured_model_alias"] == expected,
+            catalog = roles[label][1].get("model_catalog") or {}
+            require(catalog.get("configured_model_alias") == expected,
                     "verify_binding", label, roles[label][2])
     require(roles["pm"][0]["id"] == scope.pm, "check_team", "operator")
-    require(len({role[0]["profile_id"] for role in roles.values()}) == 3, "independent_review_required")
+    require(len({role[0]["profile_id"] for role in roles.values()}) == 3,
+            "independent_review_required", "verifier", roles["verifier"][2])
     # The host intentionally serializes its team across runtime adapters.
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
@@ -517,7 +552,7 @@ async def host(args):
             except Pause as exc:
                 result = {"action": "hold", "task": exc.task, "reason": str(exc), "owner": exc.owner,
                           "last_contact": exc.contact, "blocker_codes": exc.codes}
-                if isinstance(exc, _CapacityPause):
+                if exc.corrective_action:
                     result["corrective_action"] = exc.corrective_action
             print(json.dumps(dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
                                   host=scope.installation, generation=writer.generation, at=utcnow().isoformat())),
