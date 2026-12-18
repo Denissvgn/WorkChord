@@ -737,6 +737,7 @@ async def _read_planning_readiness(call, iteration_id, pm_contact):
             or not positive(closure.get("revision")) or "closed_on" not in closure
             or (closure["closed_on"] is not None and not isinstance(closure["closed_on"], str))
             or not isinstance(plan.get("supplier_quota_issues"), list)
+            or any(not isinstance(issue, dict) for issue in plan["supplier_quota_issues"])
             or type(plan.get("checkpoints_done")) is not int or plan["checkpoints_done"] < 0
             or type(plan.get("risk_count")) is not int or plan["risk_count"] < 0
             or type(plan.get("has_schedule")) is not bool or not isinstance(plan.get("inverted_dependencies"), list)):

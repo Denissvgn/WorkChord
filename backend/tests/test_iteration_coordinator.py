@@ -2814,7 +2814,7 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
     ("missing_quota", "check_plan_quota_source", "supplier quota findings"),
     ("null_quota", "check_plan_quota_source", "supplier quota findings"),
     ("object_quota", "check_plan_quota_source", "supplier quota findings"),
-    ("malformed_issue", "review_plan_quota", "supplier quota on the iteration plan"),
+    ("malformed_issue", "check_plan_quota_source", "supplier quota findings"),
 ])
 async def test_planning_quota_read_failure_holds_poll(failure, reason, action, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
@@ -2828,7 +2828,7 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
     now = datetime.fromisoformat(pm["last_seen_at"])
     for seconds, row in enumerate((worker, verifier), start=1):
         row["last_seen_at"] = (now - timedelta(seconds=seconds)).isoformat()
-    pm_contact = None if failure == "malformed_issue" else pm["last_seen_at"]
+    pm_contact = pm["last_seen_at"]
     confirmation = failure == "confirmation_503"
     if confirmation:
         views["/tasks/30/approvals"]["waiting_on"] = [12]
@@ -2883,6 +2883,7 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
     hold = json.loads(output.out)
     assert (hold["action"], hold["task"], hold["owner"], hold["reason"]) == ("hold", 30, "pm", reason)
     assert (hold["last_contact"], hold["blocker_codes"]) == (pm_contact, [])
+    assert "role_details" not in hold
     assert action in hold["corrective_action"]
     hidden = [detail, credential, SESSION_PREFIX]
     hidden.extend(row["last_seen_at"] for row in (pm, worker, verifier) if row["last_seen_at"] != pm_contact)
