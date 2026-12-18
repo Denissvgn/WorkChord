@@ -578,12 +578,45 @@ async def test_hold_before_dispatch(issue):
 @pytest.mark.parametrize("failure, reason", [
     (401, "check_access"),
     (403, "check_access"),
+    (404, "reconcile_server_state"),
+    (429, "reconcile_server_state"),
     (503, "reconcile_server_state"),
     ("timeout", "retry_read"),
     ("invalid_json", "check_server_data"),
+    ("missing_agents", "check_capacity_source"),
     ("invalid_agents", "check_capacity_source"),
+    ("empty_agents", "check_capacity_source"),
+    ("duplicate_agents", "check_capacity_source"),
     ("invalid_row", "check_capacity_source"),
+    ("wrong_actor", "check_capacity_source"),
+    ("wrong_catalog_id", "check_capacity_source"),
+    ("wrong_catalog_key", "check_capacity_source"),
+    ("missing_account", "check_capacity_account"),
+    ("boolean_account", "check_capacity_account"),
+    ("invalid_account_kind", "check_capacity_account"),
+    ("unavailable_status", "check_capacity_availability"),
+    ("missing_status", "check_capacity_source"),
+    ("missing_units", "check_capacity_source"),
+    ("zero_units", "check_capacity_units"),
+    ("negative_units", "check_capacity_units"),
+    ("invalid_units", "check_capacity_source"),
+    ("boolean_units", "check_capacity_source"),
+    ("nonfinite_units", "check_capacity_source"),
+    ("invalid_windows", "check_capacity_source"),
+    ("empty_subscription_windows", "refresh_capacity"),
+    ("missing_subscription_windows", "refresh_capacity"),
+    ("invalid_window", "check_capacity_source"),
     ("invalid_window_timestamp", "check_capacity_source"),
+    ("invalid_window_flag", "check_capacity_source"),
+    ("stale_window", "refresh_capacity"),
+    ("reset_pending", "refresh_capacity"),
+    ("expired_window", "refresh_capacity"),
+    ("missing_observation", "refresh_capacity"),
+    ("future_observation", "refresh_capacity"),
+    ("zero_window_remaining", "refresh_capacity"),
+    ("boolean_window_remaining", "check_capacity_source"),
+    ("infinite_window_remaining", "check_capacity_source"),
+    ("nan_window_remaining", "check_capacity_source"),
 ])
 async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX
@@ -594,19 +627,23 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
     member["last_seen_at"] = (datetime.fromisoformat(member["last_seen_at"]) - timedelta(seconds=30)).isoformat()
     affected_actor = member["actor_id"]
 
-    # If capacity succeeds on a later candidate, task 31 is ready to dispatch.
-    first = dict(views["/tasks/31"], id=30)
-    views["/tasks/30"] = first
+    # A task-specific hold precedes the failed capacity read, and a dispatchable task follows it.
+    candidate = dict(views["/tasks/31"], id=30)
+    earlier = dict(candidate, id=29, brief=None)
+    views.update({"/tasks/29": earlier, "/tasks/30": candidate})
     views["/tasks/30/approvals"] = dict(task_id=30, waiting_on=[12])
-    views["/iterations/9/tasks"].insert(0, first)
+    views["/iterations/9/tasks"][:0] = [earlier, candidate]
 
     detail = "private service detail"
     task_reads = []
     capacity_reads = []
+    write_paths = []
 
     def fail_first_capacity_read(request):
         path = request.url.path
-        if path in {"/api/tasks/30", "/api/tasks/31"}:
+        if request.method != "GET":
+            write_paths.append(path)
+        if path in {"/api/tasks/29", "/api/tasks/30", "/api/tasks/31"}:
             task_reads.append(path)
         if path != "/api/supplier-capacity":
             return respond(request)
@@ -618,15 +655,59 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
             raise httpx.ReadTimeout(detail, request=request)
         if failure == "invalid_json":
             return httpx.Response(200, text=detail)
-        if failure == "invalid_agents":
-            return httpx.Response(200, json={"agents": {"detail": detail}})
-        if failure == "invalid_row":
-            return httpx.Response(200, json={"agents": [detail]})
-        if failure == "invalid_window_timestamp":
-            row = capacity_rows[actor_id]
-            window = dict(row["windows"][0], observed_at="2024-01-02T03:04:05", detail=detail)
-            return httpx.Response(200, json={"agents": [dict(row, windows=[window])]})
-        return httpx.Response(failure, json={"detail": detail})
+        if isinstance(failure, int):
+            return httpx.Response(failure, json={"detail": detail})
+
+        row = deepcopy(capacity_rows[actor_id])
+        agent_lists = {
+            "invalid_agents": {"detail": detail},
+            "empty_agents": [],
+            "duplicate_agents": [row, row],
+            "invalid_row": [detail],
+        }
+        if failure == "missing_agents":
+            return httpx.Response(200, json={"detail": detail})
+        if failure in agent_lists:
+            return httpx.Response(200, json={"agents": agent_lists[failure], "detail": detail})
+
+        row_changes = {
+            "wrong_actor": dict(actor_id=actor_id + 1),
+            "wrong_catalog_id": dict(catalog_entry_id=row["catalog_entry_id"] + 1),
+            "wrong_catalog_key": dict(catalog_key=detail),
+            "boolean_account": dict(account_id=True),
+            "invalid_account_kind": dict(account_kind=detail),
+            "unavailable_status": dict(status="unknown", reason=detail),
+            "zero_units": dict(available_units="0"),
+            "negative_units": dict(available_units=-1),
+            "invalid_units": dict(available_units=detail),
+            "boolean_units": dict(available_units=True),
+            "nonfinite_units": dict(available_units="NaN"),
+            "invalid_windows": dict(windows=None),
+            "empty_subscription_windows": dict(windows=[]),
+            "invalid_window": dict(windows=[detail]),
+        }
+        missing_fields = {"missing_account": "account_id", "missing_status": "status",
+                          "missing_units": "available_units", "missing_subscription_windows": "windows"}
+        window_changes = {
+            "invalid_window_timestamp": dict(observed_at="2024-01-02T03:04:05"),
+            "invalid_window_flag": dict(stale=0),
+            "stale_window": dict(stale=True),
+            "reset_pending": dict(reset_pending=True),
+            "expired_window": dict(resets_at="2020-01-01T00:00:00Z"),
+            "missing_observation": dict(observed_at=None),
+            "future_observation": dict(observed_at="2099-01-01T00:00:00Z"),
+            "zero_window_remaining": dict(remaining="0"),
+            "boolean_window_remaining": dict(remaining=True),
+            "infinite_window_remaining": dict(remaining="Infinity"),
+            "nan_window_remaining": dict(remaining="NaN"),
+        }
+        if failure in missing_fields:
+            row.pop(missing_fields[failure])
+        elif failure in row_changes:
+            row.update(row_changes[failure])
+        else:
+            row["windows"][0].update(window_changes[failure])
+        return httpx.Response(200, json={"agents": [row], "detail": detail})
 
     args = coordinator_args(tmp_path, monkeypatch, scope, INSTALLATION_PREFIX + "c" * 64)
     args.once = True
@@ -638,12 +719,40 @@ async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path,
     output = capsys.readouterr().out
     hold = json.loads(output)
     assert hold["action"] == "hold" and hold["reason"] == reason
-    assert hold["task"] == first["id"] and hold["owner"] == role
+    assert hold["task"] == candidate["id"] and hold["owner"] == role
     assert hold["last_contact"] == member["last_seen_at"]
     assert hold["blocker_codes"] == [] and detail not in output
-    assert task_reads == ["/api/tasks/30"]
+    expected_action = {
+        "check_access": "PM session",
+        "retry_read": "connectivity",
+        "reconcile_server_state": "capacity endpoint",
+        "check_server_data": "valid JSON",
+        "check_capacity_source": "valid record",
+        "check_capacity_account": "supplier account",
+        "check_capacity_availability": "quota measurements",
+        "check_capacity_units": "remaining quota",
+        "refresh_capacity": "Refresh the role's quota observations",
+    }
+    assert expected_action[reason] in hold["corrective_action"]
+    assert task_reads == ["/api/tasks/29", "/api/tasks/30"]
     assert capacity_reads == [row["actor_id"] for row in members[:members.index(member) + 1]]
+    assert write_paths == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
     assert not dispatched
+
+
+async def test_capacity_accepts_contract_quantities_and_optional_reset():
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, _, rows, dispatched, respond = workspace()
+    rows[15].update(available_units=14, account_kind="api", windows=[])
+    rows[16].update(available_units=1.5)
+    rows[16]["windows"][0].update(remaining=1, resets_at=None)
+    rows[17].update(available_units="1.25")
+    rows[17]["windows"][0].update(remaining=1.25, resets_at="2099-01-01T01:00:00+01:00")
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        assert (await tick(writer))["action"] == "assigned"
+    assert len(dispatched) == 1
 
 
 @pytest.mark.parametrize("issue", [

@@ -44,8 +44,31 @@ class Pause(Exception):
         self.codes = sorted({c for c in codes if isinstance(c, str) and c in _KNOWN_BLOCKERS})
 
 
-class _CapacityReadPause(Pause):
-    """Stop selection for this poll when capacity evidence could not be read."""
+class _CapacityPause(Pause):
+    """Stop selection for this poll when required capacity evidence is unusable."""
+
+    _ACTIONS = {
+        "check_access": "Have the operator verify the PM session can read supplier capacity.",
+        "retry_read": "Check service connectivity and retry the capacity read on a new poll.",
+        "reconcile_server_state": "Have the operator check the capacity endpoint before retrying.",
+        "check_server_data": "Have the operator check that the capacity endpoint returns valid JSON.",
+        "check_capacity_source": (
+            "Verify that the capacity source returns one valid record for the role's actor and model binding "
+            "with valid quantities and window fields."
+        ),
+        "check_capacity_account": "Have the PM verify the supplier account configured for this role.",
+        "check_capacity_availability": "Have the PM check the role's supplier quota measurements and capacity settings.",
+        "check_capacity_units": "Have the PM check the role's remaining quota and allocation.",
+        "refresh_capacity": (
+            "Refresh the role's quota observations and verify that the current windows have remaining capacity."
+        ),
+    }
+
+    def __init__(self, reason, role, contact):
+        if reason not in self._ACTIONS:
+            reason = "check_capacity_source"
+        super().__init__(reason, role, contact)
+        self.corrective_action = self._ACTIONS[reason]
 
 
 def require(condition, reason, owner="pm", contact=None, codes=()):
@@ -242,26 +265,36 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact):
     return actor, bindings[0], contact
 
 
+def _capacity_quantity(value):
+    require(type(value) in (str, int, float, Decimal), "check_capacity_source")
+    quantity = Decimal(str(value))
+    require(quantity.is_finite(), "check_capacity_source")
+    return quantity
+
+
 def capacity(data, actor, binding, role, contact, now):
-    if not isinstance(data, dict) or not isinstance(data.get("agents"), list):
-        raise _CapacityReadPause("check_capacity_source", role, contact)
+    require(isinstance(data, dict) and isinstance(data.get("agents"), list), "check_capacity_source", role, contact)
     rows = data["agents"]
     require(len(rows) == 1, "check_capacity_source", role, contact)
     row = rows[0]
-    units = Decimal(str(row.get("available_units") or 0))
-    require(row["actor_id"] == actor["id"] and row["catalog_entry_id"] == binding["model_catalog_id"]
-            and row["catalog_key"] == binding["model_catalog_key"] and row["account_id"]
-            and row["status"] == "available" and units.is_finite() and units > 0,
+    require(isinstance(row, dict) and positive(row.get("actor_id")) and row["actor_id"] == actor["id"]
+            and positive(row.get("catalog_entry_id")) and row["catalog_entry_id"] == binding["model_catalog_id"]
+            and row.get("catalog_key") == binding["model_catalog_key"],
             "check_capacity_source", role, contact)
-    windows = row.get("windows")
-    if windows is not None and not isinstance(windows, list):
-        raise _CapacityReadPause("check_capacity_source", role, contact)
-    windows = windows or []
+    require(positive(row.get("account_id")) and row.get("account_kind") in ("subscription", "api"),
+            "check_capacity_account", role, contact)
+    require(row["status"] == "available", "check_capacity_availability", role, contact)
+    require(_capacity_quantity(row["available_units"]) > 0, "check_capacity_units", role, contact)
+    windows = row.get("windows", [])
+    require(isinstance(windows, list), "check_capacity_source", role, contact)
     require(row["account_kind"] != "subscription" or windows, "refresh_capacity", role, contact)
     for window in windows:
-        require(not window["stale"] and not window["reset_pending"] and window.get("observed_at")
-                and datetime.fromisoformat(window["observed_at"]) <= now and Decimal(window["remaining"]) > 0
-                and (not window.get("resets_at") or datetime.fromisoformat(window["resets_at"]) > now),
+        require(isinstance(window, dict) and type(window.get("stale")) is bool
+                and type(window.get("reset_pending")) is bool, "check_capacity_source", role, contact)
+        resets = window.get("resets_at")
+        require(window["stale"] is False and window["reset_pending"] is False and window.get("observed_at") is not None
+                and datetime.fromisoformat(window["observed_at"]) <= now and _capacity_quantity(window["remaining"]) > 0
+                and (resets is None or datetime.fromisoformat(resets) > now),
                 "refresh_capacity", role, contact)
 
 
@@ -323,7 +356,7 @@ async def select(writer, clock):
         try:
             require(_eligible(picked, scope, today), "resolve_task_blockers")
             return await _candidate(writer, clock, caps, today, picked)
-        except _CapacityReadPause as exc:
+        except _CapacityPause as exc:
             exc.task = picked["id"]
             raise
         except Pause as exc:
@@ -373,12 +406,11 @@ async def _candidate(writer, clock, caps, today, picked):
     for role, (actor, binding, seen) in roles.items():
         try:
             data = await call(f"/supplier-capacity?actor_id={actor['id']}")
-        except Pause as exc:
-            raise _CapacityReadPause(str(exc), role, seen) from None
-        try:
             capacity(data, actor, binding, role, seen, clock())
-        except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError):
-            raise _CapacityReadPause("check_capacity_source", role, seen) from None
+        except Pause as exc:
+            raise _CapacityPause(str(exc), role, seen) from None
+        except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError, RecursionError):
+            raise _CapacityPause("check_capacity_source", role, seen) from None
     plan = await call(f"/agent/planning/iterations/{scope.iteration}/readiness")
     require(plan["iteration_id"] == scope.iteration and not plan["closure"]["closed_on"]
             and plan["checkpoints_done"] == 6 and not plan["risk_count"] and plan["has_schedule"]
@@ -485,6 +517,8 @@ async def host(args):
             except Pause as exc:
                 result = {"action": "hold", "task": exc.task, "reason": str(exc), "owner": exc.owner,
                           "last_contact": exc.contact, "blocker_codes": exc.codes}
+                if isinstance(exc, _CapacityPause):
+                    result["corrective_action"] = exc.corrective_action
             print(json.dumps(dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
                                   host=scope.installation, generation=writer.generation, at=utcnow().isoformat())),
                   flush=True)
