@@ -2828,7 +2828,7 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
     now = datetime.fromisoformat(pm["last_seen_at"])
     for seconds, row in enumerate((worker, verifier), start=1):
         row["last_seen_at"] = (now - timedelta(seconds=seconds)).isoformat()
-    pm_contact = pm["last_seen_at"] if reason == "check_access" else None
+    pm_contact = None if failure == "malformed_issue" else pm["last_seen_at"]
     confirmation = failure == "confirmation_503"
     if confirmation:
         views["/tasks/30/approvals"]["waiting_on"] = [12]

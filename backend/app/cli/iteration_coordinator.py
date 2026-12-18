@@ -728,10 +728,10 @@ async def _read_planning_readiness(call, iteration_id, pm_contact):
     except Pause as exc:
         reason = str(exc)
         if reason in {"check_access", "retry_read", "reconcile_server_state", "check_server_data"}:
-            raise _PlanQuotaReadPause(reason, pm_contact if reason == "check_access" else None) from None
+            raise _PlanQuotaReadPause(reason, pm_contact) from None
         raise
     except RecursionError:
-        raise _PlanQuotaReadPause() from None
+        raise _PlanQuotaReadPause(contact=pm_contact) from None
     closure = plan.get("closure") if isinstance(plan, dict) else None
     if (not isinstance(closure, dict) or not _matches_ids(plan, iteration_id=iteration_id)
             or not positive(closure.get("revision")) or "closed_on" not in closure
@@ -740,7 +740,7 @@ async def _read_planning_readiness(call, iteration_id, pm_contact):
             or type(plan.get("checkpoints_done")) is not int or plan["checkpoints_done"] < 0
             or type(plan.get("risk_count")) is not int or plan["risk_count"] < 0
             or type(plan.get("has_schedule")) is not bool or not isinstance(plan.get("inverted_dependencies"), list)):
-        raise _PlanQuotaReadPause()
+        raise _PlanQuotaReadPause(contact=pm_contact)
     return plan
 
 
