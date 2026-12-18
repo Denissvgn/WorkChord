@@ -44,6 +44,10 @@ class Pause(Exception):
         self.codes = sorted({c for c in codes if isinstance(c, str) and c in _KNOWN_BLOCKERS})
 
 
+class _CapacityReadPause(Pause):
+    """Stop selection for this poll when capacity evidence could not be read."""
+
+
 def require(condition, reason, owner="pm", contact=None, codes=()):
     if not condition:
         raise Pause(reason, owner, contact, codes)
@@ -239,7 +243,9 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact):
 
 
 def capacity(data, actor, binding, role, contact, now):
-    rows = data.get("agents") or []
+    if not isinstance(data, dict) or not isinstance(data.get("agents"), list):
+        raise _CapacityReadPause("check_capacity_source", role, contact)
+    rows = data["agents"]
     require(len(rows) == 1, "check_capacity_source", role, contact)
     row = rows[0]
     units = Decimal(str(row.get("available_units") or 0))
@@ -247,12 +253,15 @@ def capacity(data, actor, binding, role, contact, now):
             and row["catalog_key"] == binding["model_catalog_key"] and row["account_id"]
             and row["status"] == "available" and units.is_finite() and units > 0,
             "check_capacity_source", role, contact)
-    windows = row.get("windows") or []
+    windows = row.get("windows")
+    if windows is not None and not isinstance(windows, list):
+        raise _CapacityReadPause("check_capacity_source", role, contact)
+    windows = windows or []
     require(row["account_kind"] != "subscription" or windows, "refresh_capacity", role, contact)
     for window in windows:
         require(not window["stale"] and not window["reset_pending"] and window.get("observed_at")
-                and instant(window["observed_at"]) <= now and Decimal(window["remaining"]) > 0
-                and (not window.get("resets_at") or instant(window["resets_at"]) > now),
+                and datetime.fromisoformat(window["observed_at"]) <= now and Decimal(window["remaining"]) > 0
+                and (not window.get("resets_at") or datetime.fromisoformat(window["resets_at"]) > now),
                 "refresh_capacity", role, contact)
 
 
@@ -314,6 +323,9 @@ async def select(writer, clock):
         try:
             require(_eligible(picked, scope, today), "resolve_task_blockers")
             return await _candidate(writer, clock, caps, today, picked)
+        except _CapacityReadPause as exc:
+            exc.task = picked["id"]
+            raise
         except Pause as exc:
             if str(exc) in {"check_access", "retry_read", "reconcile_write", "writer_changed",
                             "review_plan", "finish_current_work", "check_team"}:
@@ -359,11 +371,14 @@ async def _candidate(writer, clock, caps, today, picked):
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
     for role, (actor, binding, seen) in roles.items():
-        data = await call(f"/supplier-capacity?actor_id={actor['id']}")
+        try:
+            data = await call(f"/supplier-capacity?actor_id={actor['id']}")
+        except Pause as exc:
+            raise _CapacityReadPause(str(exc), role, seen) from None
         try:
             capacity(data, actor, binding, role, seen, clock())
         except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError):
-            raise Pause("check_capacity_source", role, seen) from None
+            raise _CapacityReadPause("check_capacity_source", role, seen) from None
     plan = await call(f"/agent/planning/iterations/{scope.iteration}/readiness")
     require(plan["iteration_id"] == scope.iteration and not plan["closure"]["closed_on"]
             and plan["checkpoints_done"] == 6 and not plan["risk_count"] and plan["has_schedule"]

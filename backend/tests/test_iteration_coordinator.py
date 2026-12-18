@@ -4,7 +4,7 @@ import asyncio
 from contextlib import AsyncExitStack
 from copy import deepcopy
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 
 import httpx
@@ -571,6 +571,78 @@ async def test_hold_before_dispatch(issue):
             assert denied.value.owner == "worker" and denied.value.contact
         if issue == "stale":
             assert denied.value.owner == "worker" and denied.value.contact.startswith("2020")
+    assert not dispatched
+
+
+@pytest.mark.parametrize("role", ["pm", "worker", "verifier"])
+@pytest.mark.parametrize("failure, reason", [
+    (401, "check_access"),
+    (403, "check_access"),
+    (503, "reconcile_server_state"),
+    ("timeout", "retry_read"),
+    ("invalid_json", "check_server_data"),
+    ("invalid_agents", "check_capacity_source"),
+    ("invalid_row", "check_capacity_source"),
+    ("invalid_window_timestamp", "check_capacity_source"),
+])
+async def test_capacity_read_failure_holds_poll(role, failure, reason, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, capacity_rows, dispatched, respond = workspace()
+    members = views["/agent/team-setup/status"]["members"]
+    member = next(row for row in members if row["role"] == role)
+    member["last_seen_at"] = (datetime.fromisoformat(member["last_seen_at"]) - timedelta(seconds=30)).isoformat()
+    affected_actor = member["actor_id"]
+
+    # If capacity succeeds on a later candidate, task 31 is ready to dispatch.
+    first = dict(views["/tasks/31"], id=30)
+    views["/tasks/30"] = first
+    views["/tasks/30/approvals"] = dict(task_id=30, waiting_on=[12])
+    views["/iterations/9/tasks"].insert(0, first)
+
+    detail = "private service detail"
+    task_reads = []
+    capacity_reads = []
+
+    def fail_first_capacity_read(request):
+        path = request.url.path
+        if path in {"/api/tasks/30", "/api/tasks/31"}:
+            task_reads.append(path)
+        if path != "/api/supplier-capacity":
+            return respond(request)
+        actor_id = int(request.url.params["actor_id"])
+        capacity_reads.append(actor_id)
+        if actor_id != affected_actor or capacity_reads.count(actor_id) > 1:
+            return respond(request)
+        if failure == "timeout":
+            raise httpx.ReadTimeout(detail, request=request)
+        if failure == "invalid_json":
+            return httpx.Response(200, text=detail)
+        if failure == "invalid_agents":
+            return httpx.Response(200, json={"agents": {"detail": detail}})
+        if failure == "invalid_row":
+            return httpx.Response(200, json={"agents": [detail]})
+        if failure == "invalid_window_timestamp":
+            row = capacity_rows[actor_id]
+            window = dict(row["windows"][0], observed_at="2024-01-02T03:04:05", detail=detail)
+            return httpx.Response(200, json={"agents": [dict(row, windows=[window])]})
+        return httpx.Response(failure, json={"detail": detail})
+
+    args = coordinator_args(tmp_path, monkeypatch, scope, INSTALLATION_PREFIX + "c" * 64)
+    args.once = True
+    client_class = httpx.AsyncClient
+    transport = httpx.MockTransport(fail_first_capacity_read)
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=transport, **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr().out
+    hold = json.loads(output)
+    assert hold["action"] == "hold" and hold["reason"] == reason
+    assert hold["task"] == first["id"] and hold["owner"] == role
+    assert hold["last_contact"] == member["last_seen_at"]
+    assert hold["blocker_codes"] == [] and detail not in output
+    assert task_reads == ["/api/tasks/30"]
+    assert capacity_reads == [row["actor_id"] for row in members[:members.index(member) + 1]]
     assert not dispatched
 
 
