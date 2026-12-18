@@ -2733,6 +2733,7 @@ async def test_routing_capacity_denial_holds_poll(
         {"profile_id": 26, "catalog_key": "worker", "code": "actor_disabled"},
     ], "pm", {"verifier": ["supplier_quota_unknown"]}, id="verified-role-and-conflicting-evidence"),
     ("actor_disabled", {"profile_id": 27, "catalog_key": "verifier"}, "pm", {}),
+    ("supplier_quota_future_finding", {"profile_id": 27, "catalog_key": "verifier"}, "pm", {}),
     (None, {}, "pm", {}),
 ])
 async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
@@ -2778,8 +2779,10 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
     contacts = {"worker": worker["last_seen_at"], "verifier": verifier["last_seen_at"]}
     contact = contacts.get(owner)
     assert hold["last_contact"] == contact
-    quota_codes = {issue["code"] for issue in issues if issue["code"].startswith("supplier_quota_")}
-    assert hold["blocker_codes"] == sorted(quota_codes)
+    known_codes = {"supplier_quota_overcommitted", "supplier_quota_shared_overcommit",
+                   "supplier_quota_drift", "supplier_quota_unknown"}
+    issue_codes = {issue["code"] for issue in issues}
+    assert hold["blocker_codes"] == sorted(issue_codes & known_codes)
     if issues:
         assert hold["task"] == 30
         assert "supplier quota on the iteration plan" in hold["corrective_action"]
@@ -2793,7 +2796,7 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
             assert "supplier quota measurements and active limits for this role" in detail["corrective_action"]
     else:
         assert "role_details" not in hold
-    hidden = [private, credential, SESSION_PREFIX, pm["last_seen_at"]]
+    hidden = [private, credential, SESSION_PREFIX, pm["last_seen_at"], *(issue_codes - known_codes)]
     hidden.extend(seen for role, seen in contacts.items() if role not in expected_details and seen != contact)
     assert all(value not in output.out + output.err for value in hidden)
     assert candidate_reads == ["/api/tasks/30"]
@@ -2812,9 +2815,29 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
     ("wrong_iteration", "check_plan_quota_source", "supplier quota findings"),
     ("missing_closure_revision", "check_plan_quota_source", "supplier quota findings"),
     ("missing_quota", "check_plan_quota_source", "supplier quota findings"),
-    ("null_quota", "check_plan_quota_source", "supplier quota findings"),
-    ("object_quota", "check_plan_quota_source", "supplier quota findings"),
-    ("malformed_issue", "check_plan_quota_source", "supplier quota findings"),
+] + [
+    pytest.param(issues, "check_plan_quota_source", "supplier quota findings", id=case)
+    for case, issues in [
+        ("null_quota", None),
+        ("object_quota", {"detail": "private planning readiness detail"}),
+        ("malformed_issue", ["private planning readiness detail"]),
+        ("empty_issue", [{}]),
+        ("missing_code", [{"account_id": 3}]),
+        ("null_code", [{"account_id": 3, "code": None}]),
+        ("wrong_type_code", [{"account_id": 3, "code": ["supplier_quota_unknown"]}]),
+        ("empty_code", [{"account_id": 3, "code": ""}]),
+        ("whitespace_code", [{"account_id": 3, "code": " \t\n"}]),
+        ("missing_account_id", [{"code": "supplier_quota_unknown"}]),
+        ("null_account_id", [{"code": "supplier_quota_unknown", "account_id": None}]),
+        ("string_account_id", [{"code": "supplier_quota_unknown", "account_id": "3"}]),
+        ("boolean_account_id", [{"code": "supplier_quota_unknown", "account_id": True}]),
+        ("zero_account_id", [{"code": "supplier_quota_unknown", "account_id": 0}]),
+        ("negative_account_id", [{"code": "supplier_quota_unknown", "account_id": -3}]),
+        ("malformed_after_valid_issue", [
+            {"code": "supplier_quota_unknown", "account_id": 3, "profile_id": 26, "catalog_key": "worker"},
+            {"code": " ", "account_id": 3},
+        ]),
+    ]
 ])
 async def test_planning_quota_read_failure_holds_poll(failure, reason, action, tmp_path, monkeypatch, capsys):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
@@ -2868,8 +2891,7 @@ async def test_planning_quota_read_failure_holds_poll(failure, reason, action, t
         elif failure == "missing_quota":
             del plan["supplier_quota_issues"]
         else:
-            plan["supplier_quota_issues"] = {"null_quota": None, "object_quota": {"detail": detail},
-                                             "malformed_issue": [detail]}[failure]
+            plan["supplier_quota_issues"] = failure
         return httpx.Response(200, json=plan)
 
     credential = INSTALLATION_PREFIX + "c" * 64

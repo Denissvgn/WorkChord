@@ -677,6 +677,11 @@ def _matches_ids(data, **expected):
     return all(positive(value) and positive(data.get(key)) and data[key] == value for key, value in expected.items())
 
 
+def _readable_quota_issue(issue):
+    code = issue.get("code") if isinstance(issue, dict) else None
+    return isinstance(code, str) and bool(code.strip()) and positive(issue.get("account_id"))
+
+
 def _quota_issue_role(issue, assignee_id, roles, capacity_accounts):
     code = issue.get("code") if isinstance(issue, dict) else None
     if not isinstance(code, str) or code not in _PLAN_QUOTA_CODES:
@@ -737,7 +742,7 @@ async def _read_planning_readiness(call, iteration_id, pm_contact):
             or not positive(closure.get("revision")) or "closed_on" not in closure
             or (closure["closed_on"] is not None and not isinstance(closure["closed_on"], str))
             or not isinstance(plan.get("supplier_quota_issues"), list)
-            or any(not isinstance(issue, dict) for issue in plan["supplier_quota_issues"])
+            or any(not _readable_quota_issue(issue) for issue in plan["supplier_quota_issues"])
             or type(plan.get("checkpoints_done")) is not int or plan["checkpoints_done"] < 0
             or type(plan.get("risk_count")) is not int or plan["risk_count"] < 0
             or type(plan.get("has_schedule")) is not bool or not isinstance(plan.get("inverted_dependencies"), list)):
