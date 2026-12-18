@@ -155,6 +155,32 @@ def _last_contact(row):
     return instant(seen).isoformat() if seen else None
 
 
+def _diagnostic_contact(row):
+    try:
+        return _last_contact(row)
+    except (Pause, TypeError, ValueError):
+        return None
+
+
+async def _missing_actor_contact(call, team, actors, role, profile_id):
+    if not positive(profile_id):
+        return None
+    try:
+        profile = await call(f"/team-member-profiles/{profile_id}")
+    except Pause:
+        return None
+    if (not isinstance(profile, dict) or not positive(profile.get("id")) or profile["id"] != profile_id
+            or profile.get("merged_into_profile_id") is not None):
+        return None
+    key = profile.get("seed_key")
+    if not isinstance(key, str) or not key:
+        return None
+    rows = [row for row in team["members"] if row["role"] == role and row.get("profile_key") == key]
+    if len(rows) != 1 or any(actor["id"] == rows[0].get("actor_id") for actor in actors):
+        return None
+    return _diagnostic_contact(rows[0])
+
+
 def _check_member_blockers(rows):
     for reason, codes in _MEMBER_BLOCKERS:
         for row in rows:
@@ -175,11 +201,16 @@ def _check_team(team, pm_id):
     raise Pause("check_team", "operator")
 
 
-def member(scope, team, actors, role, profile, catalog, now):
+async def member(call, scope, team, actors, role, profile, catalog, now):
     matches = [a for a in actors if a["profile_id"] == profile and a["role"] == role]
-    require(len(matches) == 1, "check_registered_actor", role)
+    if len(matches) != 1:
+        contact = await _missing_actor_contact(call, team, actors, role, profile) if not matches else None
+        raise Pause("check_registered_actor", role, contact)
     actor = matches[0]
-    rows = [m for m in team["members"] if m["actor_id"] == actor["id"] and m["role"] == role]
+    actor_rows = [m for m in team["members"] if m["actor_id"] == actor["id"]]
+    rows = [m for m in actor_rows if m["role"] == role]
+    if not actor_rows and sum(a["id"] == actor["id"] for a in actors) == 1:
+        raise Pause("check_team_membership", role, _diagnostic_contact(actor))
     require(len(rows) == 1, "check_team_membership", role)
     row = rows[0]
     contact = _last_contact(row)
@@ -311,11 +342,11 @@ async def _candidate(writer, clock, caps, today, picked):
     pm = caps["actor"]
     installation = await writer.check(now)
     roles = {
-        "pm": member(scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now),
-        "worker": member(scope, team, actors, "worker", task["routing_check"]["assignee_profile_id"],
-                         route["first_rung"]["catalog_key"], now),
-        "verifier": member(scope, team, actors, "verifier", route["reviewer"]["profile_id"],
-                           route["reviewer"]["catalog_key"], now),
+        "pm": await member(call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now),
+        "worker": await member(call, scope, team, actors, "worker", task["routing_check"]["assignee_profile_id"],
+                               route["first_rung"]["catalog_key"], now),
+        "verifier": await member(call, scope, team, actors, "verifier", route["reviewer"]["profile_id"],
+                                 route["reviewer"]["catalog_key"], now),
     }
     for label, choice in (("worker", route["first_rung"]), ("verifier", route["reviewer"])):
         expected = choice.get("configured_model_alias")

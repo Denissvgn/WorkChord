@@ -351,7 +351,7 @@ def workspace():
     for actor, role, scopes in [(15, "pm", ["planning:read", "assignments:write"]),
                                 (16, "worker", ["work:execute", "runs:write"]),
                                 (17, "verifier", ["verification:read", "verification:write"])]:
-        team["members"].append(dict(actor_id=actor, role=role, last_seen_at=when.isoformat(),
+        team["members"].append(dict(actor_id=actor, role=role, profile_key=f"{role}-profile", last_seen_at=when.isoformat(),
             runtime_ready=True, acknowledgement_state="current",
             runtime_identity={"state": "unknown" if role == "pm" else "current"},
             pm_harness_sessions_required=role == "pm", blocker_codes=[],
@@ -525,7 +525,7 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
 
 
 @pytest.mark.parametrize("issue", ["stale", "missing_scope", "missing_status", "scope", "busy", "approval", "capacity", "quota", "binding",
-                                    "absent", "routing", "expired", "conflict", "plan", "unavailable", "eligibility"])
+                                    "routing", "expired", "conflict", "plan", "unavailable", "eligibility"])
 async def test_hold_before_dispatch(issue):
     from app.services.pm_harness_service import INSTALLATION_PREFIX
 
@@ -549,8 +549,6 @@ async def test_hold_before_dispatch(issue):
         signal[16]["windows"][0]["remaining"] = "0"
     elif issue == "binding":
         workers[1]["eligible_model_bindings"][0]["revision"] += 1
-    elif issue == "absent":
-        workers.pop()
     elif issue == "routing":
         views["/agent/tasks/31/routing-preview"]["hard_blocker_codes"] = ["model_tool_missing", "sensitive"]
     elif issue == "expired":
@@ -573,6 +571,72 @@ async def test_hold_before_dispatch(issue):
             assert denied.value.owner == "worker" and denied.value.contact
         if issue == "stale":
             assert denied.value.owner == "worker" and denied.value.contact.startswith("2020")
+    assert not dispatched
+
+
+@pytest.mark.parametrize("issue", [
+    None, "ambiguous_status", "wrong_key_for_role", "wrong_profile_id", "conflicting_actor", "denied", "not_found",
+])
+async def test_missing_verifier_uses_only_unambiguous_profile_contact(issue):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    actors = views["/agent/actors"]
+    verifier = actors.pop()
+    members = views["/agent/team-setup/status"]["members"]
+    reviewer = members[-1]
+    reviewer["last_seen_at"] = "2024-01-02T03:04:05+00:00"
+    other = dict(reviewer, actor_id=18, profile_key="other-profile", last_seen_at="2024-01-02T06:07:08+00:00")
+    members.append(other)
+    profile = dict(id=verifier["profile_id"], seed_key=reviewer["profile_key"])
+    status = 200
+    if issue == "ambiguous_status":
+        other["profile_key"] = reviewer["profile_key"]
+    elif issue == "wrong_key_for_role":
+        profile["seed_key"] = members[1]["profile_key"]
+    elif issue == "wrong_profile_id":
+        profile["id"] = actors[1]["profile_id"]
+    elif issue == "conflicting_actor":
+        reviewer["actor_id"] = actors[1]["id"]
+    elif issue in {"denied", "not_found"}:
+        status = 403 if issue == "denied" else 404
+        profile = {"detail": "sensitive service detail"}
+
+    profile_reads = []
+
+    def read_profile(request):
+        if request.url.path.startswith("/api/team-member-profiles/"):
+            profile_reads.append((request.method, request.url.path))
+            return httpx.Response(status, json=profile)
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(read_profile)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^check_registered_actor$") as denied:
+            await tick(writer)
+    assert profile_reads == [("GET", f"/api/team-member-profiles/{verifier['profile_id']}")]
+    assert denied.value.owner == "verifier"
+    assert denied.value.contact == (reviewer["last_seen_at"] if issue is None else None)
+    assert denied.value.codes == []
+    assert not dispatched
+
+
+@pytest.mark.parametrize("seen, expected_contact", [
+    ("2024-01-02T03:04:05Z", "2024-01-02T03:04:05+00:00"), ("2024-01-02T03:04:05", None),
+])
+async def test_missing_team_status_uses_matching_roster_contact(seen, expected_contact):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    views["/agent/team-setup/status"]["members"].pop()
+    views["/agent/actors"][-1]["last_seen_at"] = seen
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match="^check_team_membership$") as denied:
+            await tick(writer)
+    assert denied.value.owner == "verifier"
+    assert denied.value.contact == expected_contact
     assert not dispatched
 
 
