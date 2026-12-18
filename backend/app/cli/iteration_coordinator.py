@@ -23,23 +23,40 @@ from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
 
 _MEMBER_BLOCKERS = (
+    ("check_registered_actor", {"member_not_configured"}),
+    ("check_team_membership", {"actor_role_mismatch", "actor_profile_mismatch"}),
+    ("check_team_contract", {"stored_contract_outdated"}),
     ("actor_scope_mismatch", {"actor_scope_mismatch"}),
+    ("check_role_access", {"actor_not_active"}),
     ("verify_binding", {"model_binding_missing_or_disabled", "default_model_binding_mismatch"}),
+    ("check_role_credentials", {"credential_not_delivered", "credential_delivery_uncertain"}),
+    ("configure_runtime", {"runtime_instance_not_issued"}),
 )
+_RUNTIME_BLOCKERS = {
+    "runtime_stale", "runtime_unobserved", "runtime_acknowledgement_stale",
+    "role_package_not_acknowledged", "pm_harness_session_required",
+}
 _KNOWN_BLOCKERS = {code.value for code in RoutingBlockerCode} | {
     "assignment_missing", "assignment_task_version_stale", "assignment_actor_ineligible",
     "routing_selection_pending", "model_aware_assignment_inactive", "not_before_future",
     "assignment_not_queued_execution", "execution_interrupted",
-} | {code for _, codes in _MEMBER_BLOCKERS for code in codes}
+} | {code for _, codes in _MEMBER_BLOCKERS for code in codes} | _RUNTIME_BLOCKERS
 _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
            "verifier": {"verification:read", "verification:write"}}
 _GLOBAL_STOPS = {"check_access", "retry_read", "reconcile_write", "writer_changed",
                  "review_plan", "finish_current_work", "check_team"}
 _ROLE_ACTIONS = {
     "check_registered_actor": "Have the PM verify that the planned profile has one registered actor for this role.",
-    "check_team_membership": "Have the PM reconcile the role's registered actor with the installed team.",
-    "check_role_access": "Have the operator verify the role's project access, required scopes and team topology.",
+    "check_team_membership": "Have the PM reconcile the registered actor's role and profile with the installed team.",
+    "check_team_contract": "Have the operator update the installed team member to the current role contract.",
+    "check_role_access": (
+        "Have the operator verify that the actor is active and check project access, required scopes and team topology."
+    ),
     "actor_scope_mismatch": "Have the operator verify the registered actor's required scopes for this role.",
+    "check_role_credentials": "Have the operator reconcile credential delivery for this role.",
+    "configure_runtime": (
+        "Have the operator issue a runtime instance for the registered actor and complete its acknowledgement."
+    ),
     "reconnect_runtime": "Reconnect the role's runtime and verify its current acknowledgement and last contact.",
     "verify_binding": "Have the PM verify the role's planned model binding, alias and revision.",
     "independent_review_required": "Have the PM verify that the reviewer profile is independent of the PM and worker.",
@@ -242,7 +259,8 @@ def _check_member_blockers(rows):
         for row in rows:
             blockers = codes.intersection(row.get("blocker_codes", ()))
             if blockers:
-                raise Pause(reason, row["role"], _diagnostic_contact(row), blockers)
+                contact = _diagnostic_contact(row) if positive(row.get("actor_id")) else None
+                raise Pause(reason, row["role"], contact, blockers)
 
 
 def _check_team(team, pm_id):
@@ -253,8 +271,11 @@ def _check_team(team, pm_id):
     require(unavailable, "check_team", "operator")
     candidates = [row for row in unavailable if _diagnostic_contact(row)] or unavailable
     _check_member_blockers(candidates)
+    if len(candidates) < len(unavailable):
+        _check_member_blockers(unavailable)
     row = candidates[0]
-    raise Pause("reconnect_runtime", row["role"], _diagnostic_contact(row))
+    raise Pause("reconnect_runtime", row["role"], _diagnostic_contact(row),
+                _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
 
 
 async def member(call, scope, team, actors, role, profile, catalog, now):
@@ -286,7 +307,7 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact):
                        else row["runtime_identity"]["state"] == "current")
     require(row["runtime_ready"] and row["acknowledgement_state"] == "current" and current_runtime
             and contact and 0 <= (now - instant(contact)).total_seconds() <= scope.freshness,
-            "reconnect_runtime", role, contact)
+            "reconnect_runtime", role, contact, _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
     require(not any(actor[k] for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work", role, contact)
     require(isinstance(catalog, str) and catalog, "verify_binding", role, contact)

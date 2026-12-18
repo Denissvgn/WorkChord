@@ -9,6 +9,7 @@ import json
 
 import httpx
 import pytest
+from sqlalchemy import select
 
 from app.cli.iteration_coordinator import Connection, Pause, Scope, activate, host, tick
 from app.cli.iteration_publish import build_parser
@@ -19,6 +20,7 @@ from app.models.iteration import Iteration
 from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement
 from app.schemas.task_brief import BriefCriterion, TaskBrief
 from app.schemas.task_routing import RoutingReviewer, RoutingRung, TaskRouting
+from app.services.agent_team_setup_service import AgentTeamTopologyMember
 from app.services.task_brief_service import TaskBriefService
 from tests.test_agent_team_setup_qualification import default_candidate
 from tests.test_pm_harnesses_and_ownership import (
@@ -205,6 +207,23 @@ secret_ref = "writer"
     return build_parser().parse_args(args + (["--handover"] if handover else []))
 
 
+async def acknowledge_runtimes(client, team, *specs):
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    for spec in specs:
+        status = await Connection(client, pm_key).call("/agent/team-setup/status")
+        handoff = next(row["handoff"] for row in status["members"] if row["actor_key"] == spec.actor_key)
+        ack = AgentTeamRuntimeAcknowledgement(
+            topology_key=handoff["topology_key"], topology_revision=handoff["topology_revision"],
+            actor_key=spec.actor_key, role=spec.role, skill_package=handoff["skill_package"],
+            profile_revision=handoff["profile_revision"], model_binding_revisions=handoff["model_binding_revisions"],
+            server_features=handoff["required_server_features"], runtime_instance_id=handoff["runtime_instance_id"],
+            supported_assignment_modes=handoff["supported_assignment_modes"],
+            expected_previous_acknowledgement_digest=handoff["previous_acknowledgement_digest"],
+        )
+        await Connection(client, team.sink.keys[spec.actor_key]).call(
+            "/agent/team-setup/onboarding/acknowledge", ack.model_dump(mode="json"))
+
+
 @pytest.mark.sqlite
 async def test_handoff_dispatch_with_real_readiness_and_revoked_grant(
     db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch, capsys,
@@ -246,19 +265,7 @@ async def test_handoff_dispatch_with_real_readiness_and_revoked_grant(
 
     pm_key = team.sink.keys[controller.actor_key]
     async with api_client() as initiator:
-        for spec in (worker, verifier):
-            status = await Connection(initiator, pm_key).call("/agent/team-setup/status")
-            handoff = next(row["handoff"] for row in status["members"] if row["actor_key"] == spec.actor_key)
-            ack = AgentTeamRuntimeAcknowledgement(
-                topology_key=handoff["topology_key"], topology_revision=handoff["topology_revision"],
-                actor_key=spec.actor_key, role=spec.role, skill_package=handoff["skill_package"],
-                profile_revision=handoff["profile_revision"], model_binding_revisions=handoff["model_binding_revisions"],
-                server_features=handoff["required_server_features"], runtime_instance_id=handoff["runtime_instance_id"],
-                supported_assignment_modes=handoff["supported_assignment_modes"],
-                expected_previous_acknowledgement_digest=handoff["previous_acknowledgement_digest"],
-            )
-            await Connection(initiator, team.sink.keys[spec.actor_key]).call(
-                "/agent/team-setup/onboarding/acknowledge", ack.model_dump(mode="json"))
+        await acknowledge_runtimes(initiator, team, worker, verifier)
 
         primary_id, primary_key = await attach_installation(
             initiator, pm, pm_key, controller.default_model_binding_key, tmp_path, "desktop")
@@ -338,6 +345,65 @@ async def test_handoff_dispatch_with_real_readiness_and_revoked_grant(
         assert attempt is not None
         assert attempt.receipt["assignment"]["id"] == receipt["assignment"]
         assert attempt.receipt["task"]["status"] == "active"
+
+
+@pytest.mark.sqlite
+async def test_team_status_distinguishes_unconfigured_member_from_stale_runtime(
+    db_session, db_session_factory, team_member_factory, task_factory, tmp_path, monkeypatch,
+):
+    team = await setup(monkeypatch, db_session, db_session_factory, "trusted_local", tmp_path)
+    controller = team.manifest.controller
+    worker, verifier = team.manifest.workers[0], team.manifest.verifiers[0]
+    pm, reviewer = (team.actors[spec.actor_key] for spec in (controller, verifier))
+    base = await routing_base(db_session, topology=team, actor_key=worker.actor_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory,
+                              title="Update guide", skill_key="code")
+    project = await create_project(db_session, "Guides", (pm,), base.task, "trusted_local")
+    service = httpx.ASGITransport(app=app)
+    assignment_requests = []
+
+    async def serve(request):
+        if request.method == "POST" and request.url.path == "/api/agent/assignments":
+            assignment_requests.append(request.url.path)
+        return await service.handle_async_request(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost:8001", transport=httpx.MockTransport(serve)) as client:
+        await acknowledge_runtimes(client, team, worker, verifier)
+        installation, credential = await attach_installation(
+            client, pm, team.sink.keys[controller.actor_key], controller.default_model_binding_key, tmp_path, "host")
+        scope = Scope(project.id, base.task.iteration_id, pm.id, installation)
+        writer = await activate(scope, Connection(client, credential), 0)
+        status = await writer.session.call("/agent/team-setup/status")
+        assert status["runtime_ready"]
+
+        reviewer.last_seen_at = datetime.now(timezone.utc) - timedelta(days=1)
+        await db_session.commit()
+        status = await writer.session.call("/agent/team-setup/status")
+        row = next(row for row in status["members"] if row["actor_key"] == verifier.actor_key)
+        assert row["configured"] and row["connection_state"] == "stale"
+        assert row["blocker_codes"] == ["runtime_stale"]
+        with pytest.raises(Pause, match="^reconnect_runtime$") as stale:
+            await tick(writer)
+        assert stale.value.owner == "verifier"
+        assert datetime.fromisoformat(stale.value.contact) == datetime.fromisoformat(row["last_seen_at"])
+        assert stale.value.codes == ["runtime_stale"]
+        assert not assignment_requests
+
+        member_record = await db_session.scalar(
+            select(AgentTeamTopologyMember).where(AgentTeamTopologyMember.actor == reviewer))
+        assert member_record is not None
+        await db_session.delete(member_record)
+        await db_session.commit()
+        status = await writer.session.call("/agent/team-setup/status")
+        row = next(row for row in status["members"] if row["actor_key"] == verifier.actor_key)
+        assert not row["configured"] and row["actor_id"] is None and row["last_seen_at"] is None
+        assert row["blocker_codes"] == ["member_not_configured"]
+        with pytest.raises(Pause, match="^check_registered_actor$") as missing:
+            await tick(writer)
+        assert missing.value.owner == "verifier" and missing.value.contact is None
+        assert missing.value.codes == ["member_not_configured"]
+        assert "registered actor" in missing.value.corrective_action
+        assert not assignment_requests
 
 
 def workspace():
@@ -528,6 +594,57 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
         if issue == "multiple_unready":
             assert denied.value.task == views["/tasks/31"]["id"]
             assert denied.value.contact == worker["last_seen_at"]
+    assert not dispatched
+
+
+@pytest.mark.parametrize("gated", [False, True])
+@pytest.mark.parametrize("role, blocker, reason, action", [
+    ("worker", "member_not_configured", "check_registered_actor", "registered actor"),
+    ("verifier", "member_not_configured", "check_registered_actor", "registered actor"),
+    ("worker", "actor_role_mismatch", "check_team_membership", "role and profile"),
+    ("verifier", "actor_profile_mismatch", "check_team_membership", "role and profile"),
+    ("worker", "actor_not_active", "check_role_access", "actor is active"),
+    ("worker", "model_binding_missing_or_disabled", "verify_binding", "model binding"),
+    ("verifier", "credential_not_delivered", "check_role_credentials", "credential delivery"),
+    ("worker", "credential_delivery_uncertain", "check_role_credentials", "credential delivery"),
+    ("worker", "stored_contract_outdated", "check_team_contract", "current role contract"),
+    ("verifier", "runtime_instance_not_issued", "configure_runtime", "issue a runtime instance"),
+    ("verifier", "runtime_stale", "reconnect_runtime", "Reconnect"),
+    ("worker", "runtime_unobserved", "reconnect_runtime", "Reconnect"),
+    ("worker", "runtime_acknowledgement_stale", "reconnect_runtime", "acknowledgement"),
+])
+async def test_team_status_reports_specific_blocker(gated, role, blocker, reason, action):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    caps = views["/agent/capabilities"]
+    if gated:
+        caps["model_aware_routing"].update(
+            effective_mode="off", blocker_codes=["model_aware_routing_topology_not_ready"])
+        caps["features"].remove("model-aware-routing-v1")
+    team = views["/agent/team-setup/status"]
+    row = next(row for row in team["members"] if row["role"] == role)
+    team["runtime_ready"] = row["runtime_ready"] = False
+    row["blocker_codes"] = [blocker, "private service detail"]
+    if blocker == "member_not_configured":
+        actors = views["/agent/actors"]
+        actors.remove(next(actor for actor in actors if actor["id"] == row["actor_id"]))
+        row.update(actor_id=None, configured=False, last_seen_at=None)
+        other = next(row for row in team["members"] if row["role"] not in ("pm", role))
+        other.update(runtime_ready=False, blocker_codes=["runtime_stale"],
+                     last_seen_at="2020-01-01T00:00:00+00:00")
+    elif blocker == "runtime_unobserved":
+        row["last_seen_at"] = None
+    elif blocker == "runtime_stale":
+        row["last_seen_at"] = "2020-01-01T00:00:00+00:00"
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(respond)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer)
+    assert denied.value.owner == role and denied.value.contact == row["last_seen_at"]
+    assert denied.value.codes == [blocker]
+    assert action in denied.value.corrective_action
     assert not dispatched
 
 
