@@ -17,8 +17,9 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app.cli.iteration_profiles import _read, _service_origin
-from app.cli.reviewer_preflight import check_reviewer
-from app.services.agent_routing_policy import RoutingBlockerCode
+from app.cli.reviewer_preflight import REVISIONS, check_reviewer
+from app.services.agent_routing_policy import ROUTING_POLICY_VERSION, RoutingBlockerCode
+from app.services.agent_routing_rollout import AgentRoutingRolloutMode
 from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
 
@@ -32,15 +33,109 @@ _MEMBER_BLOCKERS = (
     ("check_role_credentials", {"credential_not_delivered", "credential_delivery_uncertain"}),
     ("configure_runtime", {"runtime_instance_not_issued"}),
 )
+_MEMBER_BLOCKER_CODES = {code for _, codes in _MEMBER_BLOCKERS for code in codes}
+_RUNTIME_HOLD_REASONS = {reason for reason, _ in _MEMBER_BLOCKERS} | {
+    "reconnect_runtime", "check_routing_eligibility", "review_routing_preview", "check_independent_reviewer",
+    "check_executor_skills", "check_pair_capabilities", "reconcile_planned_binding",
+}
 _RUNTIME_BLOCKERS = {
     "runtime_stale", "runtime_unobserved", "runtime_acknowledgement_stale",
     "role_package_not_acknowledged", "pm_harness_session_required",
 }
-_KNOWN_BLOCKERS = {code.value for code in RoutingBlockerCode} | {
-    "assignment_missing", "assignment_task_version_stale", "assignment_actor_ineligible",
-    "routing_selection_pending", "model_aware_assignment_inactive", "not_before_future",
-    "assignment_not_queued_execution", "execution_interrupted",
-} | {code for _, codes in _MEMBER_BLOCKERS for code in codes} | _RUNTIME_BLOCKERS
+_ROUTING_ISSUES = {
+    ("assignee_models_unknown", "assignee"): ("worker", "check_routing_eligibility"),
+    ("first_rung_not_assignee_model", "first_rung"): ("worker", "verify_binding"),
+    ("first_rung_missing", "first_rung"): ("worker", "complete_role_routing"),
+    ("catalog_entry_unavailable", "first_rung"): ("worker", "check_routing_catalog"),
+    ("catalog_entry_unavailable", "escalation"): ("worker", "check_routing_catalog"),
+    ("catalog_entry_unavailable", "reviewer"): ("verifier", "check_routing_catalog"),
+    ("suggested_first_rung_lower", "first_rung"): ("worker", "check_routing_model"),
+    ("suggested_first_rung_missing_qualifications", "first_rung"): ("worker", "check_routing_model"),
+    ("reviewer_has_no_verifier", "reviewer"): ("verifier", "check_routing_eligibility"),
+    ("reviewer_profile_lacks_model", "reviewer"): ("verifier", "check_routing_eligibility"),
+    ("reviewer_missing", "reviewer"): ("verifier", "complete_role_routing"),
+    ("reviewer_profile_is_assignee_profile", "reviewer"): ("verifier", "independent_review_required"),
+    ("reviewer_is_first_rung", "reviewer"): ("verifier", "check_routing_independence"),
+    ("contributor_publishers_unknown", "reviewer"): ("verifier", "check_routing_independence"),
+    ("reviewer_publisher_unknown", "reviewer"): ("verifier", "check_routing_independence"),
+    ("reviewer_shares_assignee_publisher", "reviewer"): ("verifier", "check_routing_independence"),
+    ("reviewer_shares_escalation_publisher", "reviewer"): ("verifier", "check_routing_independence"),
+}
+_ROUTING_ISSUE_CODES = {code for code, _ in _ROUTING_ISSUES}
+_SKILL_BLOCKERS = {
+    RoutingBlockerCode.REQUIRED_SKILL_MISSING,
+    RoutingBlockerCode.REQUIRED_SKILL_LEVEL_INSUFFICIENT,
+    RoutingBlockerCode.REQUIRED_SKILL_BLOCKING_WEAKNESS,
+}
+_EXECUTOR_SKILL_BLOCKERS = {
+    "executor_required_skill_missing",
+    "executor_required_skill_level_insufficient",
+    "executor_required_skill_blocking_weakness",
+}
+_FEASIBILITY_UNAVAILABLE = {"executor_unavailable": "worker", "reviewer_unavailable": "verifier"}
+_REVIEWER_SKILL_BLOCKERS = _SKILL_BLOCKERS | {RoutingBlockerCode.VERIFICATION_SPECIALIST_SKILL_MISSING}
+_INDEPENDENCE_BLOCKERS = {
+    RoutingBlockerCode.REVIEWER_PROFILE_MISMATCH,
+    RoutingBlockerCode.VERIFICATION_ACTOR_NOT_INDEPENDENT,
+    RoutingBlockerCode.VERIFICATION_PROFILE_NOT_INDEPENDENT,
+    RoutingBlockerCode.VERIFICATION_PUBLISHER_NOT_INDEPENDENT,
+}
+_INDEPENDENCE_CONFLICT_CODES = _INDEPENDENCE_BLOCKERS | {"reviewer_publisher_unknown", "reviewer_shares_assignee_publisher"}
+_REVIEWER_BLOCKERS = _REVIEWER_SKILL_BLOCKERS | _INDEPENDENCE_BLOCKERS | {RoutingBlockerCode.REVIEWER_PROFILE_MISSING}
+# Only the execution compatibility check can report these two ownership codes in feasibility.
+_EXECUTOR_CAPACITY_OWNERSHIP_BLOCKERS = {
+    RoutingBlockerCode.CAPACITY_OWNER_PROFILE_MISSING,
+    RoutingBlockerCode.ACTOR_CAPACITY_PROFILE_MISMATCH,
+}
+_CAPACITY_OWNERSHIP_BLOCKERS = _EXECUTOR_CAPACITY_OWNERSHIP_BLOCKERS | {RoutingBlockerCode.CAPACITY_OWNER_MISSING}
+_CAPACITY_BLOCKERS = _CAPACITY_OWNERSHIP_BLOCKERS | {
+    RoutingBlockerCode.CAPACITY_UNAVAILABLE,
+    RoutingBlockerCode.QUOTA_UNAVAILABLE,
+}
+_PLAN_QUOTA_CODES = {
+    "supplier_quota_overcommitted", "supplier_quota_shared_overcommit", "supplier_quota_drift", "supplier_quota_unknown",
+}
+_ACTOR_BLOCKERS = {
+    RoutingBlockerCode.ACTOR_DISABLED,
+    RoutingBlockerCode.ACTOR_ROLE_INCOMPATIBLE,
+    RoutingBlockerCode.ACTOR_SCOPE_MISSING,
+    RoutingBlockerCode.ACTOR_POLICY_INCOMPATIBLE,
+    RoutingBlockerCode.ACTOR_TOPOLOGY_INCOMPATIBLE,
+    RoutingBlockerCode.ACTOR_PROFILE_MISSING,
+    RoutingBlockerCode.PROFILE_KIND_HUMAN,
+    RoutingBlockerCode.PROFILE_KIND_UNSUPPORTED,
+    RoutingBlockerCode.PROFILE_AUTOMATION_DISABLED,
+    RoutingBlockerCode.PROFILE_ASSIGNMENT_MODE_MISSING,
+}
+_MODEL_BLOCKERS = {
+    RoutingBlockerCode.MODEL_BINDING_DISABLED,
+    RoutingBlockerCode.MODEL_CATALOG_MISSING,
+    RoutingBlockerCode.MODEL_CATALOG_DISABLED,
+    RoutingBlockerCode.MODEL_REASONING_TIER_INSUFFICIENT,
+    RoutingBlockerCode.MODEL_CONTEXT_TIER_INSUFFICIENT,
+    RoutingBlockerCode.MODEL_EFFORT_INSUFFICIENT,
+    RoutingBlockerCode.MODEL_QUALIFICATION_MISSING,
+    RoutingBlockerCode.MODEL_MODALITY_MISSING,
+    RoutingBlockerCode.MODEL_TOOL_MISSING,
+    RoutingBlockerCode.MODEL_DATA_POLICY_MISSING,
+}
+_FEASIBILITY_PAIR_BLOCKERS = _ACTOR_BLOCKERS | _MODEL_BLOCKERS | _RUNTIME_BLOCKERS | _MEMBER_BLOCKER_CODES | {
+    RoutingBlockerCode.MODEL_BINDING_MISSING,
+}
+_SCHEDULING_BLOCKERS = {
+    # These depend on the task's effort or dates.
+    RoutingBlockerCode.WORKLOAD_LIMIT_EXCEEDED,
+    RoutingBlockerCode.VACATION_CONFLICT,
+}
+_PREVIEW_ROLE_BLOCKERS = _SKILL_BLOCKERS | _ACTOR_BLOCKERS | _MODEL_BLOCKERS | _SCHEDULING_BLOCKERS
+_KNOWN_BLOCKERS = (
+    {code.value for code in RoutingBlockerCode} | _EXECUTOR_SKILL_BLOCKERS | _PLAN_QUOTA_CODES | _RUNTIME_BLOCKERS
+    | set(_FEASIBILITY_UNAVAILABLE) | {"reviewer_inputs_unavailable"}
+    | _MEMBER_BLOCKER_CODES | _ROUTING_ISSUE_CODES
+    | {"assignment_missing", "assignment_task_version_stale", "assignment_actor_ineligible",
+       "routing_selection_pending", "model_aware_assignment_inactive", "not_before_future",
+       "assignment_not_queued_execution", "execution_interrupted"}
+)
 _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
            "verifier": {"verification:read", "verification:write"}}
 _GLOBAL_STOPS = {"check_access", "retry_read", "reconcile_write", "writer_changed",
@@ -59,11 +154,45 @@ _ROLE_ACTIONS = {
     ),
     "reconnect_runtime": "Reconnect the role's runtime and verify its current acknowledgement and last contact.",
     "verify_binding": "Have the PM verify the role's planned model binding, alias and revision.",
+    "reconcile_planned_binding": (
+        "Have the PM reconcile the task's planned execution actor, model binding and binding revision "
+        "with the current worker proposal and operating team revision."
+    ),
+    "check_routing_eligibility": (
+        "Check that the planned role has an active registered actor with project access, "
+        "membership in the project's operating team and an enabled binding for the planned model."
+    ),
+    "complete_role_routing": "Have the PM complete the planned profile and model for this role in the task routing.",
+    "check_routing_catalog": "Have the PM check that the planned routing model is enabled in the catalog.",
+    "check_routing_model": "Have the PM review the proposed model's reasoning tier and task qualifications.",
+    "check_routing_independence": (
+        "Have the PM verify that the reviewer actor, profile, model and publisher meet the independence policy "
+        "for the execution models, escalation ladder and recorded contributors."
+    ),
     "independent_review_required": "Have the PM verify that the reviewer profile is independent of the PM and worker.",
-    "check_independent_reviewer": "Have the PM verify the proposed reviewer's independence, skills and eligibility.",
+    "check_independent_reviewer": (
+        "Have the PM verify the proposed reviewer's required skills and select a qualified reviewer who meets "
+        "the independence policy."
+    ),
+    "check_executor_skills": (
+        "Have the PM select a worker with the required skills and recheck reviewer feasibility."
+    ),
+    "check_pm_project_responsibility": (
+        "Verify the PM's project responsibility, project access and membership in the project's operating team."
+    ),
+    "check_pair_capabilities": (
+        "Have the PM check actor eligibility, runtime readiness and required skills for both proposed roles. "
+        "Confirm project access, operating team membership and current acknowledgements. Reconcile each model binding "
+        "with its proposed actor and check that the model bindings meet the task's required tools and capabilities."
+    ),
+    "refresh_reviewer_feasibility": "Have the PM refresh reviewer feasibility for the current task and proposed pair.",
+    "refresh_routing_preview": "Have the PM refresh the routing preview for the current task and planned binding.",
+    "check_routing_availability": (
+        "Have the PM check workload limits and vacation availability against the task's effort and planned dates."
+    ),
     "review_routing_preview": (
-        "Refresh the routing preview and verify that the role's planned binding meets the task's "
-        "required tools and capabilities."
+        "Check the planned actor's eligibility and required skills, and verify that its binding meets "
+        "the task's required tools and capabilities."
     ),
 }
 
@@ -80,6 +209,11 @@ class Pause(Exception):
         self.corrective_action = _ROLE_ACTIONS.get(reason) if owner in _SCOPES else None
 
 
+class _AccessPause(Pause):
+    def __init__(self):
+        super().__init__("check_access", "operator")
+
+
 class _ProfileReadPause(Pause):
     _ACTIONS = {
         "check_access": "Have the operator verify the PM session can read the planned profile for this role.",
@@ -92,7 +226,7 @@ class _ProfileReadPause(Pause):
 
 
 class _CapacityPause(Pause):
-    """Stop selection for this poll when required capacity evidence is unusable."""
+    """Stop selection for this poll when capacity is blocked or cannot be verified."""
 
     _ACTIONS = {
         "check_access": "Have the operator verify the PM session can read supplier capacity.",
@@ -104,18 +238,44 @@ class _CapacityPause(Pause):
             "with valid quantities and window fields."
         ),
         "check_capacity_account": "Have the PM verify the supplier account configured for this role.",
-        "check_capacity_availability": "Have the PM check the role's supplier quota measurements and capacity settings.",
+        "check_capacity_availability": (
+            "Have the PM check available capacity, supplier quota measurements and active limits for this role."
+        ),
+        "check_capacity_ownership": "Have the PM restore the capacity row and verify that it links to the role's profile.",
+        "check_pair_capacity": (
+            "Have the PM check capacity ownership, availability and supplier quota for both proposed roles."
+        ),
         "check_capacity_units": "Have the PM check the role's remaining quota and allocation.",
         "refresh_capacity": (
             "Refresh the role's quota observations and verify that the current windows have remaining capacity."
         ),
+        "review_plan_quota": (
+            "Have the PM review supplier quota on the iteration plan and reconcile planned usage with current quota "
+            "observations and available allocation."
+        ),
     }
 
-    def __init__(self, reason, role, contact):
+    def __init__(self, reason, role, contact, codes=()):
         if reason not in self._ACTIONS:
             reason = "check_capacity_source"
-        super().__init__(reason, role, contact)
+        super().__init__(reason, role, contact, codes)
         self.corrective_action = self._ACTIONS[reason]
+
+
+class _PlanQuotaReadPause(_CapacityPause):
+    _ACTIONS = {
+        **_CapacityPause._ACTIONS,
+        "check_access": "Have the operator verify the PM session can read iteration planning readiness.",
+        "retry_read": "Check service connectivity and retry iteration planning readiness on a new poll.",
+        "reconcile_server_state": "Have the operator restore the iteration planning readiness read before checking quota.",
+        "check_server_data": "Have the operator check that iteration planning readiness returns valid JSON.",
+        "check_plan_quota_source": (
+            "Have the PM verify that iteration planning readiness returns the current plan and supplier quota findings."
+        ),
+    }
+
+    def __init__(self, reason="check_plan_quota_source", contact=None):
+        super().__init__(reason, "pm", contact)
 
 
 def require(condition, reason, owner="pm", contact=None, codes=()):
@@ -170,8 +330,9 @@ class Connection:
             raise Pause("reconcile_write" if body is not None else "retry_read", "runtime") from None
         if body is not None and response.is_server_error:
             raise Pause("reconcile_write", "runtime")
-        require(response.is_success, "check_access" if response.status_code in (401, 403)
-                else "reconcile_server_state", "operator" if response.status_code in (401, 403) else "pm")
+        if response.status_code in (401, 403):
+            raise _AccessPause()
+        require(response.is_success, "reconcile_server_state")
         try:
             return response.json()
         except ValueError:
@@ -191,10 +352,9 @@ class Writer:
                 and data["generation"] == self.generation and now < self.expiry
                 and data["expires_at"] and instant(data["expires_at"]) == self.expiry,
                 "writer_changed", "operator")
-        current = [row for row in data["installations"] if row["id"] == self.scope.installation
-                   and row["current"] is True]
-        require(len(current) == 1, "check_installation", "operator")
-        return current[0]
+        matching = [row for row in data["installations"] if row["id"] == self.scope.installation]
+        require(len(matching) == 1 and matching[0]["current"] is True, "check_installation", "operator")
+        return matching[0]
 
 
 async def activate(scope, installation, expected, *, handover=False):
@@ -249,9 +409,95 @@ async def _missing_actor_contact(call, team, actors, role, profile_id):
     if not isinstance(key, str) or not key:
         return None
     rows = [row for row in team["members"] if row["role"] == role and row.get("profile_key") == key]
-    if len(rows) != 1 or any(actor["id"] == rows[0].get("actor_id") for actor in actors):
+    if len(rows) != 1:
+        return None
+    actor_id = rows[0].get("actor_id")
+    if (not positive(actor_id) or any(actor["id"] == actor_id for actor in actors)
+            or sum(row.get("actor_id") == actor_id for row in team["members"]) != 1):
         return None
     return _diagnostic_contact(rows[0])
+
+
+async def _routing_contact(call, team, actors, role, profile_id):
+    matches = [actor for actor in actors if actor.get("role") == role and actor.get("profile_id") == profile_id]
+    if not matches:
+        return await _missing_actor_contact(call, team, actors, role, profile_id)
+    actor_id = matches[0].get("id")
+    if (len(matches) != 1 or not positive(matches[0].get("profile_id")) or not positive(actor_id)
+            or sum(actor.get("id") == actor_id for actor in actors) != 1):
+        return None
+    rows = [row for row in team["members"] if row.get("actor_id") == actor_id]
+    if not rows:
+        return _diagnostic_contact(matches[0])
+    if len(rows) == 1 and rows[0].get("role") == role and positive(rows[0].get("actor_id")):
+        return _diagnostic_contact(rows[0])
+    return None
+
+
+def _hold_priority(hold):
+    if not hold.corrective_action:
+        return (-1, False)
+    reason = str(hold)
+    contact_known = bool(hold.contact)
+    # Prefer failures that prevent a role from running before plan and policy diagnostics.
+    if reason in _RUNTIME_HOLD_REASONS:
+        return (4 if _ROUTING_ISSUE_CODES.intersection(hold.codes) else 5, contact_known)
+    if reason == "independent_review_required" or (
+        reason == "check_routing_independence" and _INDEPENDENCE_CONFLICT_CODES.intersection(hold.codes)
+    ):
+        return (3, contact_known)
+    if reason in {"check_routing_catalog", "check_routing_independence"}:
+        return (2, contact_known)
+    if reason == "complete_role_routing":
+        return (0, contact_known)
+    return (1, contact_known)
+
+
+async def _routing_hold(call, check, route, evidence, pm_id):
+    profiles = {"worker": check.get("assignee_profile_id"), "verifier": None}
+    reviewer = route.get("reviewer")
+    if isinstance(reviewer, dict):
+        profiles["verifier"] = reviewer.get("profile_id")
+
+    problems = []
+    for issue in check["issues"]:
+        if not isinstance(issue, dict) or issue.get("severity") not in ("warning", "conflict"):
+            continue
+        code, field = issue.get("code"), issue.get("field")
+        if isinstance(code, str) and isinstance(field, str) and (code, field) in _ROUTING_ISSUES:
+            role, reason = _ROUTING_ISSUES[code, field]
+            profile_id = profiles[role] if field != "escalation" else None
+            if code == "assignee_models_unknown" and not positive(profile_id):
+                # The routing check also emits this when the assignee row has no linked profile.
+                reason = "complete_role_routing"
+            problems.append((Pause(reason, role, codes=(code,)), profile_id))
+    if check["consistent"] and not check["issues"]:
+        # A structured route can omit one of these choices without a server issue.
+        for field, role in (("first_rung", "worker"), ("reviewer", "verifier")):
+            if route.get(field) is None:
+                problems.append((Pause("complete_role_routing", role), profiles[role]))
+
+    if not problems:
+        return Pause("refresh_task")
+    best, _ = max(problems, key=lambda problem: _hold_priority(problem[0]))
+    contact_candidates = [(hold, profile_id) for hold, profile_id in problems
+                          if _hold_priority(hold) == _hold_priority(best) and positive(profile_id)]
+    if contact_candidates:
+        team = await evidence.read_team(call, pm_id)
+        actors = await call("/agent/actors?include_disabled=true")
+        require(isinstance(team, dict) and isinstance(team.get("members"), list)
+                and all(isinstance(row, dict) and "role" in row for row in team["members"])
+                and isinstance(actors, list) and all(isinstance(actor, dict) and "id" in actor for actor in actors),
+                "check_server_data", "operator")
+        contacts = {}
+        for hold, profile_id in contact_candidates:
+            key = (hold.owner, profile_id)
+            if key not in contacts:
+                contacts[key] = await _routing_contact(call, team, actors, hold.owner, profile_id)
+            if contacts[key]:
+                hold.contact = contacts[key]
+                return hold
+    return best
 
 
 def _check_member_blockers(rows):
@@ -279,7 +525,7 @@ def _check_team(team, pm_id):
 
 
 async def member(call, scope, team, actors, role, profile, catalog, now):
-    require(positive(profile), "check_registered_actor", role)
+    require(positive(profile), "check_registered_actor" if role == "pm" else "complete_role_routing", role)
     matches = [a for a in actors if a.get("profile_id") == profile and a["role"] == role]
     if len(matches) != 1:
         contact = await _missing_actor_contact(call, team, actors, role, profile) if not matches else None
@@ -310,7 +556,8 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact):
             "reconnect_runtime", role, contact, _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
     require(not any(actor[k] for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work", role, contact)
-    require(isinstance(catalog, str) and catalog, "verify_binding", role, contact)
+    require(isinstance(catalog, str) and catalog,
+            "verify_binding" if role == "pm" else "complete_role_routing", role, contact)
     bindings = [b for b in actor["eligible_model_bindings"] if b["selectable"] and b["is_default"]
                 and b["model_catalog_key"] == catalog and row["binding_revisions"].get(catalog) == b["revision"]]
     require(len(bindings) == 1, "verify_binding", role, contact)
@@ -348,6 +595,7 @@ def capacity(data, actor, binding, role, contact, now):
                 and datetime.fromisoformat(window["observed_at"]) <= now and _capacity_quantity(window["remaining"]) > 0
                 and (resets is None or datetime.fromisoformat(resets) > now),
                 "refresh_capacity", role, contact)
+    return row["account_id"]
 
 
 def _unavailable(task):
@@ -379,11 +627,244 @@ def _eligible(task, scope, today):
     )
 
 
-async def select(writer, clock):
+def _matches_ids(data, **expected):
+    return all(positive(value) and positive(data.get(key)) and data[key] == value for key, value in expected.items())
+
+
+def _quota_issue_role(issue, assignee_id, roles, capacity_accounts):
+    code = issue.get("code") if isinstance(issue, dict) else None
+    if not isinstance(code, str) or code not in _PLAN_QUOTA_CODES:
+        return None
+    profile_id = issue.get("profile_id")
+    catalog_key = issue.get("catalog_key")
+    member_ids = issue.get("team_member_ids", [])
+    if not isinstance(member_ids, list):
+        return None
+    if member_ids:
+        # A model finding can name capacity rows. The current assignee row links to the worker profile.
+        worker_profile = roles["worker"][0]["profile_id"]
+        if (not positive(assignee_id) or member_ids != [assignee_id] or not positive(member_ids[0])
+                or catalog_key is None or code not in {"supplier_quota_overcommitted", "supplier_quota_unknown"}
+                or (profile_id is not None and (not positive(profile_id) or profile_id != worker_profile))):
+            return None
+        profile_id = worker_profile
+    if not positive(profile_id):
+        return None
+    matches = [role for role, (actor, binding, _) in roles.items()
+               if _matches_ids(actor, profile_id=profile_id) and _matches_ids(issue, account_id=capacity_accounts[role])
+               and (catalog_key is None or catalog_key == binding["model_catalog_key"])]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _plan_quota_hold(issues, assignee_id, roles, capacity_accounts):
+    affected = {_quota_issue_role(issue, assignee_id, roles, capacity_accounts) for issue in issues}
+    role = next(iter(affected)) if len(affected) == 1 else None
+    codes = _PLAN_QUOTA_CODES.intersection(
+        issue["code"] for issue in issues if isinstance(issue, dict) and isinstance(issue.get("code"), str)
+    )
+    return _CapacityPause("review_plan_quota", role or "pm", roles[role][2] if role else None, codes)
+
+
+async def _read_planning_readiness(call, iteration_id, pm_contact):
+    try:
+        plan = await call(f"/agent/planning/iterations/{iteration_id}/readiness")
+    except Pause as exc:
+        reason = str(exc)
+        if reason in {"check_access", "retry_read", "reconcile_server_state", "check_server_data"}:
+            raise _PlanQuotaReadPause(reason, pm_contact if reason == "check_access" else None) from None
+        raise
+    except RecursionError:
+        raise _PlanQuotaReadPause() from None
+    closure = plan.get("closure") if isinstance(plan, dict) else None
+    if (not isinstance(closure, dict) or not _matches_ids(plan, iteration_id=iteration_id)
+            or not positive(closure.get("revision")) or "closed_on" not in closure
+            or (closure["closed_on"] is not None and not isinstance(closure["closed_on"], str))
+            or not isinstance(plan.get("supplier_quota_issues"), list)
+            or type(plan.get("checkpoints_done")) is not int or plan["checkpoints_done"] < 0
+            or type(plan.get("risk_count")) is not int or plan["risk_count"] < 0
+            or type(plan.get("has_schedule")) is not bool or not isinstance(plan.get("inverted_dependencies"), list)):
+        raise _PlanQuotaReadPause()
+    return plan
+
+
+def _reviewer_blocker_reason(blockers):
+    if blockers & _REVIEWER_SKILL_BLOCKERS:
+        return "check_independent_reviewer"
+    if blockers & _INDEPENDENCE_BLOCKERS:
+        return "check_routing_independence"
+    return "complete_role_routing"
+
+
+def _reviewer_fingerprint(reply, tid, params, roles, topology_revision, project):
+    refresh = "refresh_reviewer_feasibility"
+    verifier, _, seen = roles["verifier"]
+    expected = dict(params)
+    expected["task_version"] = expected.pop("expected_task_version")
+    expected["task_id"] = tid
+    # Task status and assessment failures occur before the service confirms an assessment identity.
+    require(isinstance(reply, dict) and positive(verifier["id"]) and verifier["id"] != params["executor_actor_id"]
+            and _matches_ids(reply, **expected), refresh)
+    revisions = reply.get("revisions")
+    team_revision = project.get("team_revision")
+    publisher_policy = project.get("require_different_review_publisher")
+    require(isinstance(team_revision, str) and team_revision and type(publisher_policy) is bool
+            and reply.get("different_publisher_required") is publisher_policy, refresh)
+    current = dict(task=str(expected["task_version"]), assessment=str(expected["assessment_id"]),
+                   policy=ROUTING_POLICY_VERSION, team=team_revision)
+    codes = reply.get("blocker_codes")
+    status = reply.get("status")
+    if revisions == current:
+        # These returns have an assessment but precede collection of readiness and binding revisions.
+        require(isinstance(codes, list) and len(codes) == 1 and isinstance(codes[0], str), refresh)
+        code = codes[0]
+        if "reviewer_actor_id" in reply and reply["reviewer_actor_id"] is None:
+            require(status == "blocked", refresh)
+            if code == RoutingBlockerCode.ACTOR_TOPOLOGY_INCOMPATIBLE:
+                # Before reviewer resolution this denies the requesting PM's project responsibility.
+                raise Pause("check_pm_project_responsibility", "pm", roles["pm"][2], codes)
+            require(code in _FEASIBILITY_UNAVAILABLE, refresh)
+            role = _FEASIBILITY_UNAVAILABLE[code]
+            raise Pause("check_routing_eligibility", role, roles[role][2], codes)
+        require(_matches_ids(reply, reviewer_actor_id=verifier["id"]) and (status, code) in (
+            ("blocked", RoutingBlockerCode.MODEL_BINDING_MISSING), ("insufficient", "reviewer_inputs_unavailable"),
+        ), refresh)
+        raise Pause("check_pair_capabilities", codes=codes)
+
+    require(_matches_ids(reply, reviewer_actor_id=verifier["id"]), refresh)
+    current.update(topology=str(topology_revision), publisher_policy=str(publisher_policy))
+    for label, role in (("executor", "worker"), ("reviewer", "verifier")):
+        actor, binding, _ = roles[role]
+        current[f"{label}_binding"] = str(binding["revision"])
+        current[f"{label}_queue"] = str(actor["queue_revision"])
+        catalog = binding.get("model_catalog")
+        if catalog is not None:
+            require(isinstance(catalog, dict) and positive(catalog.get("revision")), refresh)
+            current[f"{label}_catalog"] = str(catalog["revision"])
+    require(isinstance(revisions, dict) and all(isinstance(revisions.get(k), str) and revisions[k] for k in REVISIONS)
+            and revisions["rollout"] in tuple(AgentRoutingRolloutMode)
+            and all(revisions.get(k) == v for k, v in current.items()), refresh)
+    # Current denials can coexist with rollout disablement. Dispatch requires shadow below.
+    if status == "blocked" and isinstance(codes, list) and all(isinstance(code, str) for code in codes):
+        capacity_blockers = _CAPACITY_BLOCKERS.intersection(codes)
+        if capacity_blockers:
+            if capacity_blockers <= _EXECUTOR_CAPACITY_OWNERSHIP_BLOCKERS:
+                raise _CapacityPause("check_capacity_ownership", "worker", roles["worker"][2], capacity_blockers)
+            raise _CapacityPause("check_pair_capacity", "pm", None, capacity_blockers)
+        executor_blockers = _EXECUTOR_SKILL_BLOCKERS.intersection(codes)
+        reviewer_blockers = _REVIEWER_BLOCKERS.intersection(codes)
+        pair_blockers = _FEASIBILITY_PAIR_BLOCKERS.intersection(codes)
+        if pair_blockers or (executor_blockers and reviewer_blockers):
+            raise Pause("check_pair_capabilities", codes=pair_blockers | executor_blockers | reviewer_blockers)
+        if executor_blockers:
+            raise Pause("check_executor_skills", "worker", roles["worker"][2], executor_blockers)
+        planned_binding = RoutingBlockerCode.PLANNED_MODEL_CHANGED
+        if planned_binding in codes and reviewer_blockers <= _INDEPENDENCE_BLOCKERS:
+            raise Pause("reconcile_planned_binding", "worker", roles["worker"][2], (planned_binding,))
+        if reviewer_blockers:
+            raise Pause(_reviewer_blocker_reason(reviewer_blockers), "verifier", seen, reviewer_blockers)
+        scheduling_blockers = _SCHEDULING_BLOCKERS.intersection(codes)
+        if scheduling_blockers:
+            raise Pause("check_routing_availability", codes=scheduling_blockers)
+    require(revisions["rollout"] == AgentRoutingRolloutMode.SHADOW, refresh)
+    feasible = check_reviewer(lambda _: reply, tid, **params)
+    require(feasible["status"] == "eligible", refresh)
+    return feasible["fingerprint"]
+
+
+def _check_routing_preview(preview, tid, purpose, basis, team, verifier, role, member, now):
+    refresh = "refresh_routing_preview"
+    actor, binding, seen = member
+    require(isinstance(preview, dict) and _matches_ids(
+        preview, task_id=tid, assessment_id=basis["id"], current_task_version=basis["task_version"],
+        assessment_task_version=basis["task_version"], topology_revision=team["topology_revision"],
+        reviewer_profile_id=verifier["profile_id"])
+        and preview.get("purpose") == purpose and preview.get("topology_key") == team["topology_key"]
+        and preview.get("policy_version") == ROUTING_POLICY_VERSION and preview.get("review_mode") == basis["review_mode"],
+        refresh)
+    try:
+        fresh = instant(preview["generated_at"]) <= now < instant(preview["expires_at"])
+    except (Pause, KeyError, TypeError, ValueError):
+        fresh = False
+    require(fresh, refresh)
+    candidates, exclusions = preview.get("eligible_candidates"), preview.get("exclusions")
+    require(all(isinstance(rows, list) and all(isinstance(row, dict) for row in rows)
+                for rows in (candidates, exclusions)), refresh)
+    # Global blockers describe the task. An exact exclusion can explain why the focus was ruled out.
+    require(preview.get("hard_blocker_codes") == ([] if candidates else [RoutingBlockerCode.NO_ELIGIBLE_CANDIDATE]),
+            refresh)
+    focused = []
+    for eligible, rows in ((True, candidates), (False, exclusions)):
+        focused.extend((eligible, row) for row in rows if row.get("actor_id") == actor["id"]
+                       and row.get("model_binding_id") == binding["id"])
+    require(len(focused) == 1, refresh)
+    eligible, row = focused[0]
+    require(_matches_ids(row, actor_id=actor["id"], profile_id=actor["profile_id"], model_binding_id=binding["id"],
+                         model_binding_revision=binding["revision"], actor_queue_revision=actor["queue_revision"]),
+            refresh)
+    catalog = binding.get("model_catalog")
+    if catalog is not None:
+        require(isinstance(catalog, dict) and _matches_ids(
+            row, model_catalog_id=binding["model_catalog_id"], model_catalog_revision=catalog.get("revision")), refresh)
+    codes = row.get("hard_blocker_codes")
+    require(row.get("eligible") is eligible and isinstance(codes, list) and all(isinstance(code, str) for code in codes),
+            refresh)
+    if not eligible:
+        capacity_blockers = _CAPACITY_BLOCKERS.intersection(codes)
+        if capacity_blockers:
+            reason = ("check_capacity_ownership" if capacity_blockers & _CAPACITY_OWNERSHIP_BLOCKERS
+                      else "check_capacity_availability")
+            raise _CapacityPause(reason, role, seen, capacity_blockers)
+        allowed = _PREVIEW_ROLE_BLOCKERS | _REVIEWER_BLOCKERS if role == "verifier" else _PREVIEW_ROLE_BLOCKERS
+        blockers = allowed.intersection(codes)
+        role_blockers = blockers - _SCHEDULING_BLOCKERS
+        planned_binding = RoutingBlockerCode.PLANNED_MODEL_CHANGED
+        if purpose == "execution" and role == "worker" and planned_binding in codes and not role_blockers:
+            raise Pause("reconcile_planned_binding", role, seen, (planned_binding,))
+        if blockers:
+            if not role_blockers:
+                reason = "check_routing_availability"
+            elif role == "verifier" and role_blockers <= _REVIEWER_BLOCKERS:
+                reason = _reviewer_blocker_reason(role_blockers)
+            else:
+                reason = "review_routing_preview"
+            raise Pause(reason, role, seen, blockers)
+    require(eligible and not codes, refresh)
+
+
+@dataclass
+class _PollEvidence:
+    """Diagnostic evidence shared across selection, confirmation and dispatch in one poll."""
+
+    task: int | None = None
+    pm_contact: str | None = None
+
+    def _remember_pm_contact(self, row):
+        contact = _diagnostic_contact(row)
+        if contact and (self.pm_contact is None or instant(contact) > instant(self.pm_contact)):
+            self.pm_contact = contact
+
+    async def check_writer(self, writer, now):
+        installation = await writer.check(now)
+        self._remember_pm_contact(installation)
+        return installation
+
+    async def read_team(self, call, pm_id):
+        team = await call("/agent/team-setup/status")
+        members = team.get("members") if isinstance(team, dict) else None
+        if isinstance(members, list) and all(isinstance(row, dict) for row in members):
+            rows = [row for row in members if row.get("actor_id") == pm_id]
+            if (len(rows) == 1 and _matches_ids(rows[0], actor_id=pm_id) and rows[0].get("role") == "pm"
+                    and rows[0].get("pm_harness_sessions_required") is True):
+                # Team status reports installation presence for a shared PM.
+                self._remember_pm_contact(rows[0])
+        return team
+
+
+async def select(writer, clock, evidence):
     """Authorize a single operation from current WorkChord evidence, never from a heartbeat."""
     scope = writer.scope
     call = writer.session.call
-    await writer.check(clock())
+    await evidence.check_writer(writer, clock())
     caps = await call("/agent/capabilities")
     require(caps["actor"]["id"] == scope.pm and caps["actor"]["role"] == "pm"
             and caps["actor"]["enabled"] and not caps.get("access_notice")
@@ -391,7 +872,7 @@ async def select(writer, clock):
     routing = caps["model_aware_routing"]
     if (routing["effective_mode"] == "off" and routing["configured_mode"] == "shadow"
             and "model_aware_routing_topology_not_ready" in routing["blocker_codes"]):
-        _check_team(await call("/agent/team-setup/status"), scope.pm)
+        _check_team(await evidence.read_team(call, scope.pm), scope.pm)
     require(routing["effective_mode"] == "shadow" and "model-aware-routing-v1" in caps["features"],
             "check_routing_contract", "operator")
     iteration = await call(f"/iterations/{scope.iteration}")
@@ -403,11 +884,12 @@ async def select(writer, clock):
     require(iteration["start_date"] <= today <= iteration["end_date"], "outside_iteration")
     tasks = await call(f"/iterations/{scope.iteration}/tasks")
     # A missing input on one leaf must not permanently starve other eligible work.
-    first_hold = role_hold = None
+    best_hold = None
     for picked in sorted(_leaves(tasks, scope, today), key=lambda t: (t["status"] != "resolved", t["priority"], t["id"])):
+        evidence.task = picked["id"] if positive(picked["id"]) else None
         try:
             require(_eligible(picked, scope, today), "resolve_task_blockers")
-            return await _candidate(writer, clock, caps, today, picked)
+            return await _candidate(writer, clock, evidence, caps, today, picked, project)
         except (_CapacityPause, _ProfileReadPause) as exc:
             exc.task = picked["id"]
             raise
@@ -415,62 +897,88 @@ async def select(writer, clock):
             if str(exc) in _GLOBAL_STOPS:
                 raise
             exc.task = picked["id"]
-            first_hold = first_hold or exc
-            # Keep task order among equally informative holds, without borrowing another role's contact.
-            if exc.corrective_action and (role_hold is None or (exc.contact and not role_hold.contact)):
-                role_hold = exc
-    if first_hold:
-        raise role_hold or first_hold
+            if str(exc) == "check_pm_project_responsibility":
+                raise
+            if best_hold is None or _hold_priority(exc) > _hold_priority(best_hold):
+                best_hold = exc
+    if best_hold is not None:
+        raise best_hold
     return None
 
 
-async def _candidate(writer, clock, caps, today, picked):
+async def _candidate(writer, clock, evidence, caps, today, picked, project):
     scope = writer.scope
     call = writer.session.call
     tid = picked["id"]
     task = await call(f"/tasks/{tid}")
     require(scope.contains(task) and task["id"] == tid and task["version"] == picked["version"]
-            and _eligible(task, scope, today) and task.get("routing_check") and task["routing_check"]["consistent"]
-            and not task["routing_check"]["issues"], "refresh_task")
-    route = (task.get("brief") or {}).get("routing")
-    require(route and route.get("first_rung") and route.get("reviewer"), "complete_routing")
-    team = await call("/agent/team-setup/status")
+            and _eligible(task, scope, today), "refresh_task")
+    check = task.get("routing_check")
+    brief = task.get("brief")
+    route = brief.get("routing") if isinstance(brief, dict) else None
+    assignee = task.get("assignee")
+    assignee_id = assignee.get("id") if isinstance(assignee, dict) else None
+    require(isinstance(check, dict) and type(check.get("consistent")) is bool and isinstance(check.get("issues"), list)
+            and ("task_id" not in check or (positive(check["task_id"]) and check["task_id"] == tid))
+            and ("assignee_id" not in check or (check["assignee_id"] == assignee_id
+                                                and (assignee_id is None or positive(check["assignee_id"]))))
+            and (check.get("routing") is None or check["routing"] == route),
+            "refresh_task")
+    if (not check["consistent"] or check["issues"]
+            or isinstance(route, dict) and (route.get("first_rung") is None or route.get("reviewer") is None)):
+        raise await _routing_hold(call, check, route if isinstance(route, dict) else {}, evidence, scope.pm)
+    require(isinstance(route, dict), "complete_routing")
+    team = await evidence.read_team(call, scope.pm)
     _check_team(team, scope.pm)
     actors = await call("/agent/actors?include_disabled=true")
     now = clock()
     pm = caps["actor"]
-    installation = await writer.check(now)
-    roles = {
-        "pm": await member(call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now),
-        "worker": await member(call, scope, team, actors, "worker", task["routing_check"].get("assignee_profile_id"),
-                               route["first_rung"].get("catalog_key"), now),
-        "verifier": await member(call, scope, team, actors, "verifier", route["reviewer"].get("profile_id"),
-                                 route["reviewer"].get("catalog_key"), now),
-    }
-    for label, choice in (("worker", route["first_rung"]), ("verifier", route["reviewer"])):
+    installation = await evidence.check_writer(writer, now)
+    planner = await member(call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now)
+    require(_matches_ids(planner[0], id=scope.pm), "check_team", "operator")
+    planned_roles = (
+        ("worker", route["first_rung"], check.get("assignee_profile_id")),
+        ("verifier", route["reviewer"], route["reviewer"].get("profile_id")),
+    )
+    roles = {"pm": planner}
+    incomplete = []
+    # Check the other planned role when an incomplete choice already prevents dispatch.
+    for role, choice, profile_id in planned_roles:
+        try:
+            roles[role] = await member(call, scope, team, actors, role, profile_id, choice.get("catalog_key"), now)
+        except Pause as exc:
+            if str(exc) != "complete_role_routing":
+                raise
+            incomplete.append(exc)
+    for label, choice, _ in planned_roles:
         expected = choice.get("configured_model_alias")
-        if expected:
+        if expected and label in roles:
             catalog = roles[label][1].get("model_catalog") or {}
             require(catalog.get("configured_model_alias") == expected,
                     "verify_binding", label, roles[label][2])
-    require(roles["pm"][0]["id"] == scope.pm, "check_team", "operator")
+    if incomplete:
+        raise max(incomplete, key=_hold_priority)
     require(len({role[0]["profile_id"] for role in roles.values()}) == 3,
             "independent_review_required", "verifier", roles["verifier"][2])
     # The host intentionally serializes its team across runtime adapters.
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
+    capacity_accounts = {}
     for role, (actor, binding, seen) in roles.items():
         try:
             data = await call(f"/supplier-capacity?actor_id={actor['id']}")
-            capacity(data, actor, binding, role, seen, clock())
+            capacity_accounts[role] = capacity(data, actor, binding, role, seen, clock())
         except Pause as exc:
             raise _CapacityPause(str(exc), role, seen) from None
         except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError, RecursionError):
             raise _CapacityPause("check_capacity_source", role, seen) from None
-    plan = await call(f"/agent/planning/iterations/{scope.iteration}/readiness")
-    require(plan["iteration_id"] == scope.iteration and not plan["closure"]["closed_on"]
-            and plan["checkpoints_done"] == 6 and not plan["risk_count"] and plan["has_schedule"]
-            and not plan["inverted_dependencies"] and not plan["supplier_quota_issues"], "review_plan")
+    plan = await _read_planning_readiness(call, scope.iteration, evidence.pm_contact)
+    require(plan["closure"]["closed_on"] is None, "review_plan")
+    issues = plan["supplier_quota_issues"]
+    if issues:
+        raise _plan_quota_hold(issues, assignee_id, roles, capacity_accounts)
+    require(plan["checkpoints_done"] == 6 and not plan["risk_count"] and plan["has_schedule"]
+            and not plan["inverted_dependencies"], "review_plan")
     review = task["status"] == "resolved"
     if not review:
         approvals = await call(f"/tasks/{tid}/approvals")
@@ -482,45 +990,28 @@ async def _candidate(writer, clock, caps, today, picked):
             and basis["review_mode"] == "independent", "refresh_assessment")
     worker, executor, _ = roles["worker"]
     verifier, reviewer, _ = roles["verifier"]
-    actor, binding, _ = roles["verifier" if review else "worker"]
+    role = "verifier" if review else "worker"
+    actor, binding, _ = roles[role]
     purpose = "verification" if review else "execution"
+    fingerprint = None
     if not review:
         params = dict(expected_task_version=task["version"], assessment_id=basis["id"],
                       executor_actor_id=worker["id"], executor_binding_id=executor["id"],
                       reviewer_profile_id=verifier["profile_id"], reviewer_binding_id=reviewer["id"])
         reply = await call(f"/agent/tasks/{tid}/reviewer-feasibility?" + urlencode(params))
-        feasible = check_reviewer(lambda _: reply, tid, **params)
-        require(feasible["status"] == "eligible" and not feasible["blocker_codes"]
-                and feasible["reviewer_actor_id"] == verifier["id"] and feasible["task_version"] == task["version"]
-                and feasible["assessment_id"] == basis["id"], "check_independent_reviewer",
-                "verifier", roles["verifier"][2], feasible.get("blocker_codes") or [])
+        fingerprint = _reviewer_fingerprint(reply, tid, params, roles, team["topology_revision"], project)
     preview = await call(f"/agent/tasks/{tid}/routing-preview", dict(
         expected_task_version=task["version"], assessment_id=basis["id"], purpose=purpose,
         reviewer_profile_id=verifier["profile_id"], focus_actor_id=actor["id"],
         focus_model_binding_id=binding["id"]))
-    blockers = list(preview["hard_blocker_codes"])
-    for excluded in preview.get("exclusions", []):
-        if excluded.get("actor_id") == actor["id"] and excluded.get("model_binding_id") == binding["id"]:
-            blockers.extend(excluded["hard_blocker_codes"])
-    require(preview["task_id"] == tid and preview["purpose"] == purpose
-            and preview["assessment_id"] == basis["id"] and preview["current_task_version"] == task["version"]
-            and preview["topology_key"] == team["topology_key"]
-            and preview["topology_revision"] == team["topology_revision"]
-            and instant(preview["generated_at"]) <= clock() < instant(preview["expires_at"])
-            and not blockers and any(
-                c["actor_id"] == actor["id"] and c["model_binding_id"] == binding["id"]
-                and c["model_binding_revision"] == binding["revision"]
-                and c["actor_queue_revision"] == actor["queue_revision"]
-                and c["eligible"] and not c["hard_blocker_codes"] for c in preview["eligible_candidates"]),
-            "review_routing_preview", "verifier" if review else "worker",
-            roles["verifier" if review else "worker"][2], blockers)
+    _check_routing_preview(preview, tid, purpose, basis, team, verifier, role, roles[role], clock())
     command = dict(task_id=tid, actor_id=actor["id"], purpose=purpose,
                    expected_task_version=task["version"], reviewer_profile_id=verifier["profile_id"])
     if not review:
         command["team_member_id"] = task["assignee"]["id"]
     return command, (basis["id"], plan["closure"]["revision"], team["topology_revision"],
                      tuple((a["id"], b["id"], b["revision"], a["queue_revision"]) for a, b, _ in roles.values()),
-                     None if review else feasible["fingerprint"])
+                     fingerprint)
 
 
 def utcnow():
@@ -528,19 +1019,28 @@ def utcnow():
 
 
 async def tick(writer, *, clock=utcnow):
-    selected = await select(writer, clock)
-    if selected is None:
-        return {"action": "waiting"}
-    command, _ = selected
-    require(await select(writer, clock) == selected, "refresh_selection")
-    await writer.check(clock())
-    tid = command["task_id"]
-    # The service repeats the writer check under lock, in the mutation transaction.
-    key = f"coordinate-{writer.scope.pm}-{tid}-{command['expected_task_version']}-{command['purpose']}"
-    receipt = await writer.session.call("/agent/assignments", command, key=key)
-    require(isinstance(receipt, dict) and all(receipt.get(k) == command[k] for k in ("purpose", "actor_id", "task_id"))
-            and positive(receipt.get("id")), "reconcile_assignment")
-    await writer.check(clock())
+    evidence = _PollEvidence()
+    try:
+        selected = await select(writer, clock, evidence)
+        if selected is None:
+            return {"action": "waiting"}
+        command, _ = selected
+        require(await select(writer, clock, evidence) == selected, "refresh_selection")
+        await evidence.check_writer(writer, clock())
+        tid = command["task_id"]
+        # The service repeats the writer check under lock, in the mutation transaction.
+        key = f"coordinate-{writer.scope.pm}-{tid}-{command['expected_task_version']}-{command['purpose']}"
+        receipt = await writer.session.call("/agent/assignments", command, key=key)
+        require(isinstance(receipt, dict) and all(receipt.get(k) == command[k] for k in ("purpose", "actor_id", "task_id"))
+                and positive(receipt.get("id")), "reconcile_assignment")
+        await evidence.check_writer(writer, clock())
+    except _AccessPause as exc:
+        exc.owner, exc.task, exc.contact = "pm", evidence.task, evidence.pm_contact
+        exc.corrective_action = (
+            "Have the operator verify the PM session, planning permission and project access. "
+            "Check assignment write permission for dispatch."
+        )
+        raise
     return {"action": "assigned", "task": tid, "version": command["expected_task_version"],
             "assignment": receipt["id"], "actor": receipt["actor_id"], "purpose": receipt["purpose"]}
 
