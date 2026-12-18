@@ -718,7 +718,7 @@ async def test_team_status_reports_specific_blocker(gated, role, blocker, reason
         actors.remove(next(actor for actor in actors if actor["id"] == row["actor_id"]))
         row.update(actor_id=None, configured=False, last_seen_at=None)
         other = next(row for row in team["members"] if row["role"] not in ("pm", role))
-        other.update(runtime_ready=False, blocker_codes=["runtime_stale"],
+        other.update(runtime_ready=False, blocker_codes=["runtime_stale", "private service detail"],
                      last_seen_at="2020-01-01T00:00:00+00:00")
     elif blocker == "runtime_unobserved":
         row["last_seen_at"] = None
@@ -732,6 +732,97 @@ async def test_team_status_reports_specific_blocker(gated, role, blocker, reason
     assert denied.value.owner == role and denied.value.contact == row["last_seen_at"]
     assert denied.value.codes == [blocker]
     assert action in denied.value.corrective_action
+    if blocker == "member_not_configured":
+        details = denied.value.role_details
+        assert details.keys() == {other["role"]}
+        detail = details[other["role"]]
+        assert (detail["last_contact"], detail["blocker_codes"]) == (other["last_seen_at"], ["runtime_stale"])
+        assert "Reconnect the role's runtime" in detail["corrective_action"]
+        assert "private service detail" not in json.dumps(details)
+    else:
+        assert not denied.value.role_details
+    assert not dispatched
+
+
+@pytest.mark.parametrize("gated", [False, True])
+@pytest.mark.parametrize("evidence", [
+    "verified", "missing_with_contact", "ambiguous_role", "duplicate_row", "conflicting_actor_id",
+    "conflicting_actor_key", "actor_role_mismatch", "invalid_contact",
+])
+async def test_mixed_team_status_reports_only_verified_contacts(gated, evidence, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    if gated:
+        caps = views["/agent/capabilities"]
+        caps["model_aware_routing"].update(
+            effective_mode="off", blocker_codes=["model_aware_routing_topology_not_ready"])
+        caps["features"].remove("model-aware-routing-v1")
+    team = views["/agent/team-setup/status"]
+    team["runtime_ready"] = False
+    pm, worker, verifier = team["members"]
+    private = "private service detail"
+    pm_contact = "2020-01-01T00:00:01+00:00"
+    worker_contact = "2020-01-01T00:00:00+00:00"
+    unverified_contact = "2020-01-01T00:00:02+00:00"
+    pm.update(runtime_ready=False, last_seen_at=pm_contact, blocker_codes=["runtime_acknowledgement_stale", private])
+    worker.update(runtime_ready=False, last_seen_at=worker_contact, blocker_codes=["runtime_stale", private],
+                  actor_key="execution-actor", corrective_action=private, handoff={"credential": private})
+    verifier.update(runtime_ready=False, configured=False, actor_id=None, last_seen_at=None,
+                    blocker_codes=["member_not_configured", private])
+    if evidence == "missing_with_contact":
+        verifier.update(actor_id=17, last_seen_at=unverified_contact)
+    elif evidence == "ambiguous_role":
+        team["members"].append(dict(worker, actor_id=18, actor_key="another-worker", last_seen_at=unverified_contact))
+    elif evidence == "duplicate_row":
+        team["members"].append(dict(worker))
+    elif evidence == "conflicting_actor_id":
+        team["members"].append(dict(worker, role="verifier", actor_key="another-verifier", runtime_ready=True))
+    elif evidence == "conflicting_actor_key":
+        team["members"].append(dict(worker, role="verifier", actor_id=18, runtime_ready=True))
+    elif evidence == "actor_role_mismatch":
+        worker["blocker_codes"].append("actor_role_mismatch")
+    elif evidence == "invalid_contact":
+        worker["last_seen_at"] = private
+
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path))
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    assert (hold["action"], hold["owner"], hold["reason"]) == ("hold", "verifier", "check_registered_actor")
+    assert hold["task"] == (None if gated else views["/tasks/31"]["id"])
+    assert (hold["last_contact"], hold["blocker_codes"]) == (None, ["member_not_configured"])
+    assert "registered actor" in hold["corrective_action"]
+    expected = {"pm": (pm_contact, "runtime_acknowledgement_stale")}
+    hidden = [private, credential, SESSION_PREFIX, worker["actor_key"], unverified_contact]
+    if evidence in {"verified", "missing_with_contact"}:
+        expected["worker"] = (worker_contact, "runtime_stale")
+    else:
+        hidden.append(worker_contact)
+    details = hold["role_details"]
+    assert details.keys() == expected.keys()
+    for role, (contact, code) in expected.items():
+        detail = details[role]
+        assert set(detail) == {"last_contact", "blocker_codes", "corrective_action"}
+        assert (detail["last_contact"], detail["blocker_codes"]) == (contact, [code])
+        assert "Reconnect the role's runtime" in detail["corrective_action"]
+    assert all(value not in output.out + output.err for value in hidden)
+    team_read = ("GET", "/api/agent/team-setup/status")
+    assert calls[-1] == team_read and calls.count(team_read) == 1
+    assert [path for method, path in calls if method != "GET"] == [
+        f"/api/agent/me/pm-harnesses/{scope.installation}/activate",
+    ]
     assert not dispatched
 
 
@@ -910,6 +1001,76 @@ async def test_mixed_routing_issues_prefer_verifier_eligibility(earlier_code, fi
     assert hold.contact == (None if ambiguous_verifier else verifier["last_seen_at"])
     assert "active registered actor with project access" in hold.corrective_action
     assert "private service detail" not in hold.corrective_action
+    if field == "first_rung":
+        assert hold.role_details.keys() == ({"worker"} if ambiguous_verifier else {"worker", "verifier"})
+        assert hold.role_details["worker"]["last_contact"] == worker["last_seen_at"]
+        assert hold.role_details["worker"]["blocker_codes"] == [earlier_code]
+    else:
+        assert not hold.role_details
+    assert not dispatched
+
+
+@pytest.mark.parametrize("verifier_evidence", ["verified", "ambiguous", "missing", "access_denied"])
+async def test_mixed_routing_preserves_verified_contacts_without_extra_reads(verifier_evidence):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    task = views["/tasks/31"]
+    actors = views["/agent/actors"]
+    pm, worker, verifier = views["/agent/team-setup/status"]["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    for seconds, row in enumerate((worker, verifier), start=1):
+        row["last_seen_at"] = (now - timedelta(seconds=seconds)).isoformat()
+    if verifier_evidence == "ambiguous":
+        actors.append(dict(actors[-1], id=actors[-1]["id"] + 1))
+    elif verifier_evidence == "missing":
+        actors.pop()
+    worker_code, verifier_code = "first_rung_not_assignee_model", "reviewer_profile_lacks_model"
+    task["brief"]["routing"]["first_rung"]["catalog_key"] = "other-execution-model"
+    private = "private service detail"
+    task["routing_check"].update(consistent=False, issues=[
+        dict(code=worker_code, field="first_rung", severity="conflict", message=private),
+        dict(code=verifier_code, field="reviewer", severity="warning", message=private),
+        dict(code="catalog_entry_unavailable", field="escalation", severity="warning"),
+        dict(code=private, field="reviewer", severity="warning"),
+    ])
+    reads, writes = [], []
+
+    def trace(request):
+        path = request.url.path
+        if request.method != "GET":
+            writes.append(path)
+        if path in {"/api/agent/team-setup/status", "/api/agent/actors", "/api/supplier-capacity"} or (
+            path.startswith("/api/team-member-profiles/")
+        ):
+            reads.append(path)
+        if verifier_evidence == "access_denied" and path == "/api/agent/actors":
+            return httpx.Response(403, json={"detail": private})
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        reason = "check_access" if verifier_evidence == "access_denied" else "verify_binding"
+        with pytest.raises(Pause, match=f"^{reason}$") as denied:
+            await tick(writer)
+    hold = denied.value
+    assert hold.task == task["id"]
+    if verifier_evidence == "access_denied":
+        assert (hold.owner, hold.contact) == ("pm", pm["last_seen_at"])
+        assert not hold.codes and not hold.role_details
+    else:
+        assert (hold.owner, hold.contact, hold.codes) == ("worker", worker["last_seen_at"], [worker_code])
+        expected = {"worker": (worker, worker_code, "planned model binding, alias and revision")}
+        if verifier_evidence == "verified":
+            expected["verifier"] = (verifier, verifier_code, "active registered actor with project access")
+        assert hold.role_details.keys() == expected.keys()
+        for role, (row, code, guidance) in expected.items():
+            detail = hold.role_details[role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (row["last_seen_at"], [code])
+            assert guidance in detail["corrective_action"]
+            assert private not in detail["corrective_action"]
+    assert reads == ["/api/agent/team-setup/status", "/api/agent/actors"]
+    assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
     assert not dispatched
 
 
@@ -1561,40 +1722,64 @@ async def test_feasibility_denial_before_assessment_requires_refresh(status, cod
     assert not dispatched
 
 
-@pytest.mark.parametrize("codes, routing_issue, field", [
-    (["model_tool_missing"], "first_rung_missing", "first_rung"),
-    (["model_tool_missing", "planned_model_changed"], "first_rung_missing", "first_rung"),
-    (["actor_profile_missing"], "first_rung_missing", "first_rung"),
-    (["actor_topology_incompatible"], "first_rung_not_assignee_model", "first_rung"),
-    (["model_binding_missing"], "reviewer_profile_lacks_model", "reviewer"),
-    (["model_binding_disabled"], "reviewer_profile_lacks_model", "reviewer"),
-    (["runtime_acknowledgement_stale"], "reviewer_profile_lacks_model", "reviewer"),
-    (["executor_required_skill_missing", "required_skill_missing"], "reviewer_profile_lacks_model", "reviewer"),
+@pytest.mark.parametrize("codes, routing_issue, field, expected_details", [
+    (["model_tool_missing"], "first_rung_missing", "first_rung", {}),
+    (["model_tool_missing", "planned_model_changed"], "first_rung_missing", "first_rung",
+     {"worker": ["planned_model_changed"]}),
+    (["actor_profile_missing"], "first_rung_missing", "first_rung", {}),
+    (["actor_topology_incompatible"], "first_rung_not_assignee_model", "first_rung", {}),
+    (["model_binding_missing"], "reviewer_profile_lacks_model", "reviewer", {}),
+    (["model_binding_disabled"], "reviewer_profile_lacks_model", "reviewer", {}),
+    (["runtime_acknowledgement_stale"], "reviewer_profile_lacks_model", "reviewer", {}),
+    (["executor_required_skill_missing", "required_skill_missing"], "reviewer_profile_lacks_model", "reviewer",
+     {"worker": ["executor_required_skill_missing"], "verifier": ["required_skill_missing"]}),
+    pytest.param(["executor_required_skill_missing", "required_skill_missing"], "model_tool_missing", None,
+                 {"worker": ["executor_required_skill_missing"], "verifier": ["required_skill_missing"]},
+                 id="earlier-anonymous-pair-hold"),
     (["executor_required_skill_missing", "verification_profile_not_independent"], "reviewer_profile_lacks_model",
-     "reviewer"),
-    (["verification_profile_not_independent", "model_tool_missing"], "reviewer_profile_lacks_model", "reviewer"),
-    (["executor_required_skill_missing", "verification_profile_not_independent", "model_tool_missing"],
-     "reviewer_profile_lacks_model", "reviewer"),
+     "reviewer", {"worker": ["executor_required_skill_missing"], "verifier": ["verification_profile_not_independent"]}),
+    (["verification_profile_not_independent", "model_tool_missing"], "reviewer_profile_lacks_model", "reviewer",
+     {"verifier": ["verification_profile_not_independent"]}),
+    (["executor_required_skill_missing", "model_tool_missing"], "reviewer_profile_lacks_model", "reviewer",
+     {"worker": ["executor_required_skill_missing"]}),
+    (["verification_profile_not_independent", "model_tool_missing", "executor_required_skill_missing"],
+     "reviewer_profile_lacks_model", "reviewer",
+     {"worker": ["executor_required_skill_missing"], "verifier": ["verification_profile_not_independent"]}),
+    (["planned_model_changed", "model_binding_missing", "required_skill_missing", "executor_required_skill_missing"],
+     "reviewer_profile_lacks_model", "reviewer",
+     {"worker": ["executor_required_skill_missing", "planned_model_changed"], "verifier": ["required_skill_missing"]}),
 ])
 @pytest.mark.parametrize("later_eligible", [False, True])
 async def test_pair_feasibility_hold_outranks_routing_issues(
-    codes, routing_issue, field, later_eligible, tmp_path, monkeypatch, capsys,
+    codes, routing_issue, field, expected_details, later_eligible, tmp_path, monkeypatch, capsys,
 ):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
     scope, views, _, dispatched, respond = workspace()
     earlier = add_earlier_leaf(views, 29)
     add_earlier_leaf(views, 30)
-    if routing_issue == "first_rung_missing":
-        earlier["brief"]["routing"]["first_rung"] = None
-    severity = "conflict" if routing_issue == "first_rung_not_assignee_model" else "warning"
-    earlier["routing_check"].update(consistent=severity == "warning", issues=[
-        dict(code=routing_issue, field=field, severity=severity)])
+    feasibility_tasks = (30, 31)
+    if field is None:
+        views["/agent/tasks/29/reviewer-feasibility"].update(status="blocked", blocker_codes=[routing_issue])
+        feasibility_tasks = (29, 30, 31)
+    else:
+        if routing_issue == "first_rung_missing":
+            earlier["brief"]["routing"]["first_rung"] = None
+        severity = "conflict" if routing_issue == "first_rung_not_assignee_model" else "warning"
+        earlier["routing_check"].update(consistent=severity == "warning", issues=[
+            dict(code=routing_issue, field=field, severity=severity)])
+    contacts = {}
+    members = views["/agent/team-setup/status"]["members"]
+    now = datetime.fromisoformat(members[0]["last_seen_at"])
+    for seconds, row in enumerate(members):
+        row["last_seen_at"] = contacts[row["role"]] = (now - timedelta(seconds=seconds)).isoformat()
     private = "private service detail"
-    blockers = codes if codes == ["model_tool_missing"] else [*codes, private]
+    unknown = "executor_required_skill_unrecognized"
+    blockers = codes if codes == ["model_tool_missing"] else [*codes[:1], unknown, *codes[1:], private]
     for tid in (30,) if later_eligible else (30, 31):
         views[f"/agent/tasks/{tid}/reviewer-feasibility"].update(
-            status="blocked", blocker_codes=blockers, responsible_role="verifier", next_step=private)
+            status="blocked", blocker_codes=blockers, responsible_role="verifier", next_step=private,
+            last_contact=private, role_details={"worker": {"last_contact": private}})
 
     task_reads, feasibility_reads, previews, writes = [], [], [], []
 
@@ -1621,15 +1806,16 @@ async def test_pair_feasibility_hold_outranks_routing_issues(
     result = json.loads(output.out)
     passes = 2 if later_eligible else 1
     assert task_reads == ["/api/tasks/29", "/api/tasks/30", "/api/tasks/31"] * passes
-    assert feasibility_reads == [f"/api/agent/tasks/{tid}/reviewer-feasibility" for tid in (30, 31)] * passes
+    assert feasibility_reads == [f"/api/agent/tasks/{tid}/reviewer-feasibility" for tid in feasibility_tasks] * passes
     assert previews == ["/api/agent/tasks/31/routing-preview"] * (2 if later_eligible else 0)
     assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"] + (
         ["/api/agent/assignments"] if later_eligible else [])
-    hidden = [private, credential, SESSION_PREFIX]
-    hidden.extend(row["last_seen_at"] for row in views["/agent/team-setup/status"]["members"])
+    hidden = [private, unknown, credential, SESSION_PREFIX]
+    hidden.extend(contact for role, contact in contacts.items() if later_eligible or role not in expected_details)
     assert all(value not in output.out + output.err for value in hidden)
     if later_eligible:
         assert (result["action"], result["task"]) == ("assigned", 31)
+        assert "role_details" not in result
         assert [command["task_id"] for command in dispatched] == [31]
     else:
         assert (result["action"], result["task"], result["owner"], result["reason"]) == (
@@ -1639,12 +1825,31 @@ async def test_pair_feasibility_hold_outranks_routing_issues(
         assert all(text in result["corrective_action"] for text in (
             "both proposed roles", "runtime readiness", "required skills", "model bindings", "required tools",
         ))
+        details = result.get("role_details", {})
+        assert details.keys() == expected_details.keys()
+        guidance = {
+            "executor_required_skill_missing": "select a worker with the required skills",
+            "planned_model_changed": "planned execution actor, model binding and binding revision",
+            "required_skill_missing": "proposed reviewer's required skills",
+            "verification_profile_not_independent": "reviewer actor, profile, model and publisher",
+        }
+        for role, role_codes in expected_details.items():
+            detail = details[role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (contacts[role], role_codes)
+            assert all(guidance[code] in detail["corrective_action"] for code in role_codes)
         assert not dispatched
 
 
-@pytest.mark.parametrize("source", ["feasibility", "preview"])
+@pytest.mark.parametrize("source, reviewer_code", [
+    ("feasibility", None),
+    ("preview", None),
+    ("feasibility", "verification_profile_not_independent"),
+    ("feasibility", "required_skill_missing"),
+])
 @pytest.mark.parametrize("later_eligible", [False, True])
-async def test_planned_binding_hold_outranks_independence(source, later_eligible, tmp_path, monkeypatch, capsys):
+async def test_planned_binding_hold_outranks_independence(
+    source, reviewer_code, later_eligible, tmp_path, monkeypatch, capsys,
+):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
     scope, views, _, dispatched, respond = workspace()
@@ -1669,7 +1874,8 @@ async def test_planned_binding_hold_outranks_independence(source, later_eligible
             continue
         # The task still stores the previous revision, while the proposals use the current binding.
         if source == "feasibility":
-            reply.update(status="blocked", blocker_codes=[code, private], responsible_role="verifier", next_step=private)
+            blockers = [code, private, reviewer_code] if reviewer_code else [code, private]
+            reply.update(status="blocked", blocker_codes=blockers, responsible_role="verifier", next_step=private)
         else:
             exclude_routing_candidate(preview, worker, code, private)["rationale"] = private
 
@@ -1696,18 +1902,97 @@ async def test_planned_binding_hold_outranks_independence(source, later_eligible
     assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"] + (
         ["/api/agent/assignments"] if later_eligible else [])
     assert [command["task_id"] for command in dispatched] == ([31] if later_eligible else [])
-    hidden = [private, credential, SESSION_PREFIX, members[0]["last_seen_at"], members[2]["last_seen_at"]]
+    hidden = [private, credential, SESSION_PREFIX, members[0]["last_seen_at"]]
+    if later_eligible or reviewer_code is None:
+        hidden.append(members[2]["last_seen_at"])
     if later_eligible:
         assert (result["action"], result["task"]) == ("assigned", 31)
         hidden.append(members[1]["last_seen_at"])
     else:
+        skill_failure = reviewer_code == "required_skill_missing"
+        owner, reason, member, summary_code = (
+            ("verifier", "check_independent_reviewer", members[2], reviewer_code) if skill_failure else
+            ("worker", "reconcile_planned_binding", members[1], code)
+        )
         assert (result["action"], result["task"], result["owner"], result["reason"]) == (
-            "hold", 30, "worker", "reconcile_planned_binding")
-        assert (result["last_contact"], result["blocker_codes"]) == (members[1]["last_seen_at"], [code])
-        assert all(text in result["corrective_action"] for text in (
+            "hold", 30, owner, reason)
+        assert (result["last_contact"], result["blocker_codes"]) == (member["last_seen_at"], [summary_code])
+        if reviewer_code:
+            details = result["role_details"]
+            assert details.keys() == {"worker", "verifier"}
+            verifier = details["verifier"]
+            assert (verifier["last_contact"], verifier["blocker_codes"]) == (members[2]["last_seen_at"], [reviewer_code])
+            guidance = "proposed reviewer's required skills" if skill_failure else "reviewer actor, profile, model"
+            assert guidance in verifier["corrective_action"]
+            worker = details["worker"]
+            assert (worker["last_contact"], worker["blocker_codes"]) == (members[1]["last_seen_at"], [code])
+        else:
+            assert "role_details" not in result
+            worker = result
+        assert ("required skills" if skill_failure else "execution actor") in result["corrective_action"]
+        assert all(text in worker["corrective_action"] for text in (
             "execution actor", "binding revision", "team revision",
         ))
     assert all(value not in output.out + output.err for value in hidden)
+
+
+@pytest.mark.parametrize("evidence", ["stale", "partial", "unknown", "access_denied"])
+async def test_mixed_feasibility_hides_unverified_details(evidence, tmp_path, monkeypatch, capsys):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    pm, worker, verifier = views["/agent/team-setup/status"]["members"]
+    now = datetime.fromisoformat(pm["last_seen_at"])
+    worker["last_seen_at"] = (now - timedelta(seconds=1)).isoformat()
+    verifier["last_seen_at"] = (now - timedelta(seconds=2)).isoformat()
+    private = "private service detail"
+    unknown = "executor_required_skill_unrecognized"
+    blocked = ["executor_required_skill_missing", private, "required_skill_missing"]
+    tid = 31
+    if evidence == "access_denied":
+        tid = 30
+        add_earlier_leaf(views, tid)
+    reply = views[f"/agent/tasks/{tid}/reviewer-feasibility"]
+    reply.update(status="blocked", blocker_codes=blocked, responsible_role="worker", next_step=private)
+    if evidence == "stale":
+        reply["revisions"]["executor_binding"] = "2"
+    elif evidence == "partial":
+        early_feasibility_reply(views, 31, "model_binding_missing")["blocker_codes"] = blocked
+    elif evidence == "unknown":
+        reply["blocker_codes"] = [unknown, private]
+
+    task_reads, writes = [], []
+
+    def trace(request):
+        path = request.url.path
+        if path in {"/api/tasks/30", "/api/tasks/31"}:
+            task_reads.append(path)
+        if request.method != "GET":
+            writes.append(path)
+        if evidence == "access_denied" and path.endswith("/reviewer-feasibility"):
+            return httpx.Response(403, json=reply)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    reason = "check_access" if evidence == "access_denied" else "refresh_reviewer_feasibility"
+    contact = pm["last_seen_at"] if evidence == "access_denied" else None
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"]) == ("hold", tid, "pm", reason)
+    assert (hold["last_contact"], hold["blocker_codes"]) == (contact, [])
+    assert "role_details" not in hold
+    hidden = [private, "private service guidance", unknown, credential, SESSION_PREFIX,
+              worker["last_seen_at"], verifier["last_seen_at"]]
+    assert all(value not in output.out + output.err for value in hidden)
+    assert task_reads == [f"/api/tasks/{tid}"]
+    assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
+    assert not dispatched
 
 
 @pytest.mark.parametrize("code", ["quota_unavailable", "model_tool_missing", "actor_topology_incompatible",
@@ -1947,6 +2232,11 @@ async def test_scheduling_holds_yield_to_capability_or_eligible_work(source, cod
         assert (result["last_contact"], result["blocker_codes"]) == (verifier["last_seen_at"], [skill])
         assert "required skills" in result["corrective_action"]
         assert worker["last_seen_at"] not in output.out + output.err
+        if later == "mixed_skill":
+            assert result["role_details"] == {"verifier": {
+                "last_contact": verifier["last_seen_at"], "blocker_codes": [skill],
+                "corrective_action": result["corrective_action"],
+            }}
 
 
 @pytest.mark.parametrize("first_role, later_role, chosen", [
@@ -2314,7 +2604,7 @@ async def test_select_captures_pm_contact_from_team_when_routing_is_unready():
     assert not dispatched
 
 
-@pytest.mark.parametrize("source, role, reason, code, rollout, rollout_blockers", [
+@pytest.mark.parametrize("source, role, reason, code, rollout, additional_codes", [
     (source, role, reason, code, "shadow", [])
     for source, role, reason in (
         ("execution", "worker", "check_capacity_availability"),
@@ -2336,12 +2626,16 @@ async def test_select_captures_pm_contact_from_team_when_routing_is_unready():
     ("feasibility", "pm", "check_pair_capacity", "quota_unavailable", "shadow",
      ["actor_topology_incompatible", "model_binding_missing"]),
     ("feasibility", "pm", "check_pair_capacity", "quota_unavailable", "shadow", ["planned_model_changed"]),
+    ("feasibility", "pm", "check_pair_capacity", "quota_unavailable", "shadow",
+     ["required_skill_missing", "executor_required_skill_missing"]),
+    ("feasibility", "worker", "check_capacity_ownership", "capacity_owner_profile_missing", "shadow",
+     ["required_skill_missing"]),
     ("feasibility", "pm", "check_pair_capacity", "quota_unavailable", "off",
      ["model_aware_routing_disabled"]),
     ("feasibility", "pm", "check_pair_capacity", "quota_unavailable", "enforced", []),
 ])
 async def test_routing_capacity_denial_holds_poll(
-    source, role, reason, code, rollout, rollout_blockers, tmp_path, monkeypatch, capsys,
+    source, role, reason, code, rollout, additional_codes, tmp_path, monkeypatch, capsys,
 ):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
@@ -2353,7 +2647,7 @@ async def test_routing_capacity_denial_holds_poll(
     private = "private service detail"
     if source == "feasibility":
         reply = views["/agent/tasks/30/reviewer-feasibility"]
-        reply.update(status="blocked", blocker_codes=[*rollout_blockers, code] if rollout_blockers else [code, private],
+        reply.update(status="blocked", blocker_codes=[*additional_codes, code, private],
                      responsible_role="verifier", next_step=private)
         reply["revisions"]["rollout"] = rollout
     else:
@@ -2387,31 +2681,62 @@ async def test_routing_capacity_denial_holds_poll(
     assert (hold["last_contact"], hold["blocker_codes"]) == (contact, [code])
     action = "capacity row" if reason == "check_capacity_ownership" else "supplier quota"
     assert action in hold["corrective_action"]
-    hidden = [private, credential, SESSION_PREFIX, *rollout_blockers]
-    hidden.extend(row["last_seen_at"] for row in (worker, verifier) if row["last_seen_at"] != contact)
+    expected_details = {}
+    if "planned_model_changed" in additional_codes:
+        expected_details["worker"] = (worker, "planned_model_changed", "planned execution actor")
+    if "executor_required_skill_missing" in additional_codes:
+        expected_details["worker"] = (worker, "executor_required_skill_missing", "select a worker")
+    if "required_skill_missing" in additional_codes:
+        expected_details["verifier"] = (verifier, "required_skill_missing", "proposed reviewer's required skills")
+        if role == "worker":
+            expected_details["worker"] = (worker, code, "capacity row")
+    details = hold.get("role_details", {})
+    assert details.keys() == expected_details.keys()
+    for affected, (member, role_code, guidance) in expected_details.items():
+        detail = details[affected]
+        assert (detail["last_contact"], detail["blocker_codes"]) == (member["last_seen_at"], [role_code])
+        assert guidance in detail["corrective_action"]
+    emitted_codes = {role_code for _, role_code, _ in expected_details.values()}
+    hidden = [private, credential, SESSION_PREFIX, *(set(additional_codes) - emitted_codes)]
+    hidden.extend(row["last_seen_at"] for row in (worker, verifier)
+                  if row["last_seen_at"] != contact and row["role"] not in expected_details)
     assert all(value not in output.out + output.err for value in hidden)
     assert task_reads == ["/api/tasks/30"]
     assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
     assert not dispatched
 
 
-@pytest.mark.parametrize("code, evidence, owner", [
-    ("supplier_quota_overcommitted", {"catalog_key": "worker", "team_member_ids": [13]}, "worker"),
-    ("supplier_quota_unknown", {"profile_id": 27, "catalog_key": "verifier"}, "verifier"),
-    ("supplier_quota_unknown", {"catalog_key": "worker", "team_member_ids": [13, 14]}, "pm"),
-    ("supplier_quota_unknown", {"catalog_key": "worker", "team_member_ids": [14]}, "pm"),
-    ("supplier_quota_unknown", {"profile_id": 27, "catalog_key": "worker", "team_member_ids": [13]}, "pm"),
-    ("supplier_quota_unknown", {"profile_id": 26, "catalog_key": "worker", "account_id": 4}, "pm"),
-    ("supplier_quota_shared_overcommit", {}, "pm"),
+@pytest.mark.parametrize("code, evidence, owner, expected_details", [
+    ("supplier_quota_overcommitted", {"catalog_key": "worker", "team_member_ids": [13]}, "worker", {}),
+    ("supplier_quota_unknown", {"profile_id": 27, "catalog_key": "verifier"}, "verifier", {}),
+    ("supplier_quota_unknown", {"catalog_key": "worker", "team_member_ids": [13, 14]}, "pm", {}),
+    ("supplier_quota_unknown", {"catalog_key": "worker", "team_member_ids": [14]}, "pm", {}),
+    ("supplier_quota_unknown", {"profile_id": 27, "catalog_key": "worker", "team_member_ids": [13]}, "pm", {}),
+    ("supplier_quota_unknown", {"profile_id": 26, "catalog_key": "worker", "account_id": 4}, "pm", {}),
+    ("supplier_quota_shared_overcommit", {}, "pm", {}),
     ("supplier_quota_drift", {"tasks_at_risk": [{"task_id": 30, "catalog_key": "worker"},
-                                              {"task_id": 31, "catalog_key": "verifier"}]}, "pm"),
+                                              {"task_id": 31, "catalog_key": "verifier"}]}, "pm", {}),
     ("supplier_quota_unknown", [{"profile_id": 27, "catalog_key": "verifier"},
-                                {"profile_id": 26, "catalog_key": "worker"}], "pm"),
-    ("actor_disabled", {"profile_id": 27, "catalog_key": "verifier"}, "pm"),
-    (None, {}, "pm"),
+                                {"profile_id": 26, "catalog_key": "worker"}], "pm",
+     {"worker": ["supplier_quota_unknown"], "verifier": ["supplier_quota_unknown"]}),
+    pytest.param("supplier_quota_unknown", [
+        {"profile_id": 27, "catalog_key": "verifier"},
+        {"profile_id": 26, "catalog_key": "worker", "code": "supplier_quota_overcommitted"},
+        {"code": "supplier_quota_shared_overcommit"},
+    ], "pm", {"worker": ["supplier_quota_overcommitted"], "verifier": ["supplier_quota_unknown"]},
+        id="both-roles-and-account-wide"),
+    pytest.param("supplier_quota_unknown", [
+        {"profile_id": 27, "catalog_key": "verifier"},
+        {"profile_id": 26, "catalog_key": "worker", "account_id": 4, "code": "supplier_quota_overcommitted"},
+        {"profile_id": 26, "catalog_key": "worker", "team_member_ids": [14], "code": "supplier_quota_overcommitted"},
+        {"profile_id": 27, "catalog_key": "worker", "team_member_ids": [13], "code": "supplier_quota_overcommitted"},
+        {"profile_id": 26, "catalog_key": "worker", "code": "actor_disabled"},
+    ], "pm", {"verifier": ["supplier_quota_unknown"]}, id="verified-role-and-conflicting-evidence"),
+    ("actor_disabled", {"profile_id": 27, "catalog_key": "verifier"}, "pm", {}),
+    (None, {}, "pm", {}),
 ])
 async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
-    code, evidence, owner, tmp_path, monkeypatch, capsys,
+    code, evidence, owner, expected_details, tmp_path, monkeypatch, capsys,
 ):
     from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
 
@@ -2425,16 +2750,18 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
                         message_key=code, message=private, params={"detail": private}, last_contact=private,
                         responsible_role="verifier", profile_id=None, catalog_key=None, team_member_ids=[])
     details = evidence if isinstance(evidence, list) else [evidence]
-    issues = [{**quota_fields, **fields, "code": code} for fields in details] if code else []
+    issues = [{**quota_fields, "code": code, **fields} for fields in details] if code else []
     views["/agent/planning/iterations/9/readiness"].update(
         checkpoints_done=5, risk_count=1, supplier_quota_issues=issues)
 
-    candidate_reads = []
+    candidate_reads, writes = [], []
 
     def trace(request):
         path = request.url.path
         if "/tasks/" in path:
             candidate_reads.append(path)
+        if request.method != "GET":
+            writes.append(path)
         return respond(request)
 
     credential = INSTALLATION_PREFIX + "c" * 64
@@ -2448,18 +2775,29 @@ async def test_planning_quota_hold_uses_only_unambiguous_role_evidence(
     hold = json.loads(output.out)
     reason = "review_plan_quota" if issues else "review_plan"
     assert (hold["action"], hold["owner"], hold["reason"]) == ("hold", owner, reason)
-    contact = {"worker": worker["last_seen_at"], "verifier": verifier["last_seen_at"], "pm": None}[owner]
+    contacts = {"worker": worker["last_seen_at"], "verifier": verifier["last_seen_at"]}
+    contact = contacts.get(owner)
     assert hold["last_contact"] == contact
-    assert hold["blocker_codes"] == ([code] if code and code.startswith("supplier_quota_") else [])
+    quota_codes = {issue["code"] for issue in issues if issue["code"].startswith("supplier_quota_")}
+    assert hold["blocker_codes"] == sorted(quota_codes)
     if issues:
         assert hold["task"] == 30
         assert "supplier quota on the iteration plan" in hold["corrective_action"]
     else:
         assert "corrective_action" not in hold
-    hidden = [private, credential, SESSION_PREFIX]
-    hidden.extend(row["last_seen_at"] for row in (pm, worker, verifier) if row["last_seen_at"] != contact)
+    if expected_details:
+        assert hold["role_details"].keys() == expected_details.keys()
+        for role, codes in expected_details.items():
+            detail = hold["role_details"][role]
+            assert (detail["last_contact"], detail["blocker_codes"]) == (contacts[role], codes)
+            assert "supplier quota measurements and active limits for this role" in detail["corrective_action"]
+    else:
+        assert "role_details" not in hold
+    hidden = [private, credential, SESSION_PREFIX, pm["last_seen_at"]]
+    hidden.extend(seen for role, seen in contacts.items() if role not in expected_details and seen != contact)
     assert all(value not in output.out + output.err for value in hidden)
     assert candidate_reads == ["/api/tasks/30"]
+    assert writes == [f"/api/agent/me/pm-harnesses/{scope.installation}/activate"]
     assert not dispatched
 
 

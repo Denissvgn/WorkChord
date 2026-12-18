@@ -207,6 +207,7 @@ class Pause(Exception):
         self.task = None
         self.codes = sorted({c for c in codes if isinstance(c, str) and c in _KNOWN_BLOCKERS})
         self.corrective_action = _ROLE_ACTIONS.get(reason) if owner in _SCOPES else None
+        self.role_details = {}
 
 
 class _AccessPause(Pause):
@@ -418,10 +419,10 @@ async def _missing_actor_contact(call, team, actors, role, profile_id):
     return _diagnostic_contact(rows[0])
 
 
-async def _routing_contact(call, team, actors, role, profile_id):
+async def _routing_contact(call, team, actors, role, profile_id, *, read_missing_profile=True):
     matches = [actor for actor in actors if actor.get("role") == role and actor.get("profile_id") == profile_id]
     if not matches:
-        return await _missing_actor_contact(call, team, actors, role, profile_id)
+        return await _missing_actor_contact(call, team, actors, role, profile_id) if read_missing_profile else None
     actor_id = matches[0].get("id")
     if (len(matches) != 1 or not positive(matches[0].get("profile_id")) or not positive(actor_id)
             or sum(actor.get("id") == actor_id for actor in actors) != 1):
@@ -438,7 +439,7 @@ def _hold_priority(hold):
     if not hold.corrective_action:
         return (-1, False)
     reason = str(hold)
-    contact_known = bool(hold.contact)
+    contact_known = bool(hold.contact or any(detail["last_contact"] for detail in hold.role_details.values()))
     # Prefer failures that prevent a role from running before plan and policy diagnostics.
     if reason in _RUNTIME_HOLD_REASONS:
         return (4 if _ROUTING_ISSUE_CODES.intersection(hold.codes) else 5, contact_known)
@@ -451,6 +452,11 @@ def _hold_priority(hold):
     if reason == "complete_role_routing":
         return (0, contact_known)
     return (1, contact_known)
+
+
+def _role_detail(contact, issues):
+    return dict(last_contact=contact, blocker_codes=sorted({code for issue in issues for code in issue.codes}),
+                corrective_action=" ".join(dict.fromkeys(issue.corrective_action for issue in issues)))
 
 
 async def _routing_hold(call, check, route, evidence, pm_id):
@@ -482,46 +488,84 @@ async def _routing_hold(call, check, route, evidence, pm_id):
     best, _ = max(problems, key=lambda problem: _hold_priority(problem[0]))
     contact_candidates = [(hold, profile_id) for hold, profile_id in problems
                           if _hold_priority(hold) == _hold_priority(best) and positive(profile_id)]
-    if contact_candidates:
-        team = await evidence.read_team(call, pm_id)
-        actors = await call("/agent/actors?include_disabled=true")
-        require(isinstance(team, dict) and isinstance(team.get("members"), list)
-                and all(isinstance(row, dict) and "role" in row for row in team["members"])
-                and isinstance(actors, list) and all(isinstance(actor, dict) and "id" in actor for actor in actors),
-                "check_server_data", "operator")
-        contacts = {}
-        for hold, profile_id in contact_candidates:
-            key = (hold.owner, profile_id)
-            if key not in contacts:
-                contacts[key] = await _routing_contact(call, team, actors, hold.owner, profile_id)
-            if contacts[key]:
-                hold.contact = contacts[key]
-                return hold
+    if not contact_candidates:
+        return best
+    team = await evidence.read_team(call, pm_id)
+    actors = await call("/agent/actors?include_disabled=true")
+    require(isinstance(team, dict) and isinstance(team.get("members"), list)
+            and all(isinstance(row, dict) and "role" in row for row in team["members"])
+            and isinstance(actors, list) and all(isinstance(actor, dict) and "id" in actor for actor in actors),
+            "check_server_data", "operator")
+    contacts = {}
+    for hold, profile_id in contact_candidates:
+        role = hold.owner
+        if role not in contacts:
+            contacts[role] = await _routing_contact(call, team, actors, role, profile_id)
+        if contacts[role]:
+            best = hold
+            best.contact = contacts[role]
+            break
+
+    if len({hold.owner for hold, _ in problems if hold.codes}) < 2:
+        return best
+    # Reuse the evidence read to choose the summary hold.
+    for role, profile_id in profiles.items():
+        if not positive(profile_id):
+            continue
+        issues = [hold for hold, profile in problems if hold.owner == role and profile == profile_id and hold.codes]
+        if not issues:
+            continue
+        contact = contacts[role] if role in contacts else await _routing_contact(
+            call, team, actors, role, profile_id, read_missing_profile=False)
+        if contact:
+            best.role_details[role] = _role_detail(contact, issues)
     return best
 
 
-def _check_member_blockers(rows):
+def _member_blocker(members):
     for reason, codes in _MEMBER_BLOCKERS:
-        for row in rows:
+        for row, contact in members:
             blockers = codes.intersection(row.get("blocker_codes", ()))
             if blockers:
-                contact = _diagnostic_contact(row) if positive(row.get("actor_id")) else None
-                raise Pause(reason, row["role"], contact, blockers)
+                return Pause(reason, row["role"], contact if positive(row.get("actor_id")) else None, blockers)
+    return None
+
+
+def _team_member_contact(row, members, unavailable):
+    actor_id, actor_key = row.get("actor_id"), row.get("actor_key")
+    if (not positive(actor_id) or row.get("configured") is False
+            or {"member_not_configured", "actor_role_mismatch", "actor_profile_mismatch"}.intersection(
+                row.get("blocker_codes", ()))
+            or sum(other["role"] == row["role"] for other in unavailable) != 1
+            or sum(other.get("actor_id") == actor_id for other in members) != 1
+            or (actor_key and sum(other.get("actor_key") == actor_key for other in members) != 1)):
+        return None
+    return _diagnostic_contact(row)
+
+
+def _runtime_hold(row, contact):
+    return Pause("reconnect_runtime", row["role"], contact,
+                 _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
 
 
 def _check_team(team, pm_id):
     if team["runtime_ready"]:
         return
-    unavailable = [row for row in team["members"] if not row["runtime_ready"] and row["role"] in _SCOPES
+    members = team["members"]
+    unavailable = [row for row in members if not row["runtime_ready"] and row["role"] in _SCOPES
                    and (row["role"] != "pm" or row["actor_id"] == pm_id or row.get("primary_pm") is True)]
     require(unavailable, "check_team", "operator")
-    candidates = [row for row in unavailable if _diagnostic_contact(row)] or unavailable
-    _check_member_blockers(candidates)
-    if len(candidates) < len(unavailable):
-        _check_member_blockers(unavailable)
-    row = candidates[0]
-    raise Pause("reconnect_runtime", row["role"], _diagnostic_contact(row),
-                _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
+    mixed_roles = len({row["role"] for row in unavailable}) > 1
+    contacts = [(row, _team_member_contact(row, members, unavailable) if mixed_roles else _diagnostic_contact(row))
+                for row in unavailable]
+    candidates = [entry for entry in contacts if entry[1]] or contacts
+    hold = _member_blocker(candidates) or _member_blocker(contacts) or _runtime_hold(*candidates[0])
+    if mixed_roles:
+        for row, contact in contacts:
+            if contact:
+                issue = _member_blocker(((row, contact),)) or _runtime_hold(row, contact)
+                hold.role_details[issue.owner] = _role_detail(contact, (issue,))
+    raise hold
 
 
 async def member(call, scope, team, actors, role, profile, catalog, now):
@@ -545,7 +589,9 @@ async def member(call, scope, team, actors, role, profile, catalog, now):
 
 
 def _validate_member(scope, team, actor, row, role, catalog, now, contact):
-    _check_member_blockers((row,))
+    blocker = _member_blocker(((row, contact),))
+    if blocker:
+        raise blocker
     require(actor["enabled"] and actor["project_access"] and _SCOPES[role] <= set(actor["scopes"])
             and actor["topology_revision"] == team["topology_revision"]
             and actor["topology_key"] == team["topology_key"], "check_role_access", role, contact)
@@ -657,12 +703,23 @@ def _quota_issue_role(issue, assignee_id, roles, capacity_accounts):
 
 
 def _plan_quota_hold(issues, assignee_id, roles, capacity_accounts):
-    affected = {_quota_issue_role(issue, assignee_id, roles, capacity_accounts) for issue in issues}
-    role = next(iter(affected)) if len(affected) == 1 else None
-    codes = _PLAN_QUOTA_CODES.intersection(
-        issue["code"] for issue in issues if isinstance(issue, dict) and isinstance(issue.get("code"), str)
-    )
-    return _CapacityPause("review_plan_quota", role or "pm", roles[role][2] if role else None, codes)
+    by_role = {}
+    for issue in issues:
+        role = _quota_issue_role(issue, assignee_id, roles, capacity_accounts)
+        codes = by_role.setdefault(role, set())
+        code = issue.get("code") if isinstance(issue, dict) else None
+        if isinstance(code, str) and code in _PLAN_QUOTA_CODES:
+            codes.add(code)
+    role = next(iter(by_role)) if len(by_role) == 1 else None
+    hold = _CapacityPause("review_plan_quota", role or "pm", roles[role][2] if role else None,
+                          set().union(*by_role.values()))
+    if len(by_role) > 1:
+        hold.role_details = {
+            role: dict(last_contact=roles[role][2], blocker_codes=sorted(codes),
+                       corrective_action=_CapacityPause._ACTIONS["check_capacity_availability"])
+            for role, codes in by_role.items() if role is not None
+        }
+    return hold
 
 
 async def _read_planning_readiness(call, iteration_id, pm_contact):
@@ -695,9 +752,57 @@ def _reviewer_blocker_reason(blockers):
     return "complete_role_routing"
 
 
+def _feasibility_hold(codes, roles):
+    capacity_blockers = _CAPACITY_BLOCKERS.intersection(codes)
+    worker_capacity = capacity_blockers & _EXECUTOR_CAPACITY_OWNERSHIP_BLOCKERS
+    executor_blockers = _EXECUTOR_SKILL_BLOCKERS.intersection(codes)
+    reviewer_blockers = _REVIEWER_BLOCKERS.intersection(codes)
+    pair_blockers = _FEASIBILITY_PAIR_BLOCKERS.intersection(codes)
+    planned_binding = {RoutingBlockerCode.PLANNED_MODEL_CHANGED}.intersection(codes)
+    scheduling_blockers = _SCHEDULING_BLOCKERS.intersection(codes)
+    worker_contact, verifier_contact = roles["worker"][2], roles["verifier"][2]
+    reviewer_reason = _reviewer_blocker_reason(reviewer_blockers)
+
+    if capacity_blockers:
+        if capacity_blockers == worker_capacity:
+            hold = _CapacityPause("check_capacity_ownership", "worker", worker_contact, capacity_blockers)
+        else:
+            hold = _CapacityPause("check_pair_capacity", "pm", None, capacity_blockers)
+    elif pair_blockers or (executor_blockers and reviewer_blockers):
+        hold = Pause("check_pair_capabilities", codes=pair_blockers | executor_blockers | reviewer_blockers)
+    elif executor_blockers:
+        hold = Pause("check_executor_skills", "worker", worker_contact, executor_blockers)
+    elif planned_binding and reviewer_blockers <= _INDEPENDENCE_BLOCKERS:
+        hold = Pause("reconcile_planned_binding", "worker", worker_contact, planned_binding)
+    elif reviewer_blockers:
+        hold = Pause(reviewer_reason, "verifier", verifier_contact, reviewer_blockers)
+    elif scheduling_blockers:
+        hold = Pause("check_routing_availability", codes=scheduling_blockers)
+    else:
+        return None
+
+    # Feasibility flattens the pair's codes. Only role-specific codes carry a contact.
+    known_codes = _KNOWN_BLOCKERS.intersection(codes)
+    for role, checks in (
+        ("worker", (
+            (worker_capacity, _CapacityPause._ACTIONS["check_capacity_ownership"]),
+            (planned_binding, _ROLE_ACTIONS["reconcile_planned_binding"]),
+            (executor_blockers, _ROLE_ACTIONS["check_executor_skills"]),
+        )),
+        ("verifier", ((reviewer_blockers, _ROLE_ACTIONS[reviewer_reason]),)),
+    ):
+        role_codes = {code for blockers, _ in checks for code in blockers}
+        if role_codes and known_codes - role_codes:
+            hold.role_details[role] = dict(
+                last_contact=roles[role][2], blocker_codes=sorted(role_codes),
+                corrective_action=" ".join(action for blockers, action in checks if blockers),
+            )
+    return hold
+
+
 def _reviewer_fingerprint(reply, tid, params, roles, topology_revision, project):
     refresh = "refresh_reviewer_feasibility"
-    verifier, _, seen = roles["verifier"]
+    verifier = roles["verifier"][0]
     expected = dict(params)
     expected["task_version"] = expected.pop("expected_task_version")
     expected["task_id"] = tid
@@ -745,26 +850,9 @@ def _reviewer_fingerprint(reply, tid, params, roles, topology_revision, project)
             and all(revisions.get(k) == v for k, v in current.items()), refresh)
     # Current denials can coexist with rollout disablement. Dispatch requires shadow below.
     if status == "blocked" and isinstance(codes, list) and all(isinstance(code, str) for code in codes):
-        capacity_blockers = _CAPACITY_BLOCKERS.intersection(codes)
-        if capacity_blockers:
-            if capacity_blockers <= _EXECUTOR_CAPACITY_OWNERSHIP_BLOCKERS:
-                raise _CapacityPause("check_capacity_ownership", "worker", roles["worker"][2], capacity_blockers)
-            raise _CapacityPause("check_pair_capacity", "pm", None, capacity_blockers)
-        executor_blockers = _EXECUTOR_SKILL_BLOCKERS.intersection(codes)
-        reviewer_blockers = _REVIEWER_BLOCKERS.intersection(codes)
-        pair_blockers = _FEASIBILITY_PAIR_BLOCKERS.intersection(codes)
-        if pair_blockers or (executor_blockers and reviewer_blockers):
-            raise Pause("check_pair_capabilities", codes=pair_blockers | executor_blockers | reviewer_blockers)
-        if executor_blockers:
-            raise Pause("check_executor_skills", "worker", roles["worker"][2], executor_blockers)
-        planned_binding = RoutingBlockerCode.PLANNED_MODEL_CHANGED
-        if planned_binding in codes and reviewer_blockers <= _INDEPENDENCE_BLOCKERS:
-            raise Pause("reconcile_planned_binding", "worker", roles["worker"][2], (planned_binding,))
-        if reviewer_blockers:
-            raise Pause(_reviewer_blocker_reason(reviewer_blockers), "verifier", seen, reviewer_blockers)
-        scheduling_blockers = _SCHEDULING_BLOCKERS.intersection(codes)
-        if scheduling_blockers:
-            raise Pause("check_routing_availability", codes=scheduling_blockers)
+        hold = _feasibility_hold(codes, roles)
+        if hold:
+            raise hold
     require(revisions["rollout"] == AgentRoutingRolloutMode.SHADOW, refresh)
     feasible = check_reviewer(lambda _: reply, tid, **params)
     require(feasible["status"] == "eligible", refresh)
@@ -1075,6 +1163,8 @@ async def host(args):
                           "last_contact": exc.contact, "blocker_codes": exc.codes}
                 if exc.corrective_action:
                     result["corrective_action"] = exc.corrective_action
+                if exc.role_details:
+                    result["role_details"] = exc.role_details
             print(json.dumps(dict(result, project=scope.project, iteration=scope.iteration, pm=scope.pm,
                                   host=scope.installation, generation=writer.generation, at=utcnow().isoformat())),
                   flush=True)
