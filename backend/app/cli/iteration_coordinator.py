@@ -18,6 +18,7 @@ import httpx
 
 from app.cli.iteration_profiles import _read, _service_origin
 from app.cli.reviewer_preflight import REVISIONS, check_reviewer
+from app.project_access import NO_PROJECT_MEMBERSHIP
 from app.services.agent_routing_policy import ROUTING_POLICY_VERSION, RoutingBlockerCode
 from app.services.agent_routing_rollout import AgentRoutingRolloutMode
 from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
@@ -138,6 +139,10 @@ _KNOWN_BLOCKERS = (
 )
 _SCOPES = {"pm": {"planning:read", "assignments:write"}, "worker": {"work:execute", "runs:write"},
            "verifier": {"verification:read", "verification:write"}}
+_PM_MEMBERSHIP_ACTION = "Have the operator check the PM principal's project membership and restore the required role."
+_PM_MEMBER_DIAGNOSTICS = {
+    "check_team_contract", "actor_scope_mismatch", "check_role_access", "verify_binding", "check_role_credentials",
+}
 _GLOBAL_STOPS = {"check_access", "retry_read", "reconcile_write", "writer_changed",
                  "review_plan", "finish_current_work", "check_team"}
 _ROLE_ACTIONS = {
@@ -208,11 +213,22 @@ class Pause(Exception):
         self.codes = sorted({c for c in codes if isinstance(c, str) and c in _KNOWN_BLOCKERS})
         self.corrective_action = _ROLE_ACTIONS.get(reason) if owner in _SCOPES else None
         self.role_details = {}
+        self._priority_detail_codes = None
+        self._pm_writer_attributed = False
 
 
 class _AccessPause(Pause):
-    def __init__(self):
+    def __init__(
+        self, corrective_action="Have the operator verify the PM credential, project access and required permissions.",
+    ):
         super().__init__("check_access", "operator")
+        self.corrective_action = corrective_action
+
+
+class _RoutingContractPause(Pause):
+    def __init__(self, corrective_action, contact):
+        super().__init__("check_routing_contract", "operator", contact)
+        self.corrective_action = corrective_action
 
 
 class _ProfileReadPause(Pause):
@@ -346,6 +362,16 @@ class Writer:
     session: Connection
     generation: int
     expiry: datetime
+    # A replacement starts without contact history, even with the same session and scope.
+    _last_pm_contact: str | None = field(default=None, init=False, repr=False, compare=False)
+    _pending_pm_contact: str | None = field(default=None, init=False, repr=False, compare=False)
+
+    def _remember_pm_contact(self, contact):
+        if contact and (self._last_pm_contact is None or instant(contact) > instant(self._last_pm_contact)):
+            object.__setattr__(self, "_last_pm_contact", contact)
+
+    def _set_pending_pm_contact(self, contact):
+        object.__setattr__(self, "_pending_pm_contact", contact)
 
     async def check(self, now):
         data = await self.session.call("/agent/me/pm-harnesses")
@@ -358,11 +384,19 @@ class Writer:
         return matching[0]
 
 
+def _pm_membership_denied(caps, pm_id):
+    actor, notice = caps["actor"], caps.get("access_notice")
+    return (isinstance(notice, dict) and notice.get("code") == NO_PROJECT_MEMBERSHIP
+            and _matches_ids(actor, id=pm_id) and actor.get("role") == "pm" and actor.get("enabled") is True)
+
+
 async def activate(scope, installation, expected, *, handover=False):
     """Consume only an explicitly observed generation. Never chase a competing writer."""
     require(type(expected) is int and expected >= 0 and installation.credential.startswith(INSTALLATION_PREFIX),
             "check_installation", "operator")
     caps = await installation.call("/agent/capabilities")
+    if _pm_membership_denied(caps, scope.pm):
+        raise _AccessPause(_PM_MEMBERSHIP_ACTION)
     require(caps["actor"]["id"] == scope.pm and caps["actor"]["role"] == "pm"
             and caps["actor"]["enabled"] and not caps.get("access_notice"), "wrong_planner", "operator")
     iteration = await installation.call(f"/iterations/{scope.iteration}")
@@ -439,10 +473,18 @@ def _hold_priority(hold):
     if not hold.corrective_action:
         return (-1, False)
     reason = str(hold)
-    contact_known = bool(hold.contact or any(detail["last_contact"] for detail in hold.role_details.values()))
+    routing_issue = bool(_ROUTING_ISSUE_CODES.intersection(hold.codes))
+    # Routing issue summaries already select a contact from their highest-priority issues.
+    priority_codes = hold._priority_detail_codes
+    contact_known = bool(hold.contact or (
+        not routing_issue and any(
+            detail["last_contact"] and (priority_codes is None or priority_codes.intersection(detail["blocker_codes"]))
+            for detail in hold.role_details.values()
+        )
+    ))
     # Prefer failures that prevent a role from running before plan and policy diagnostics.
     if reason in _RUNTIME_HOLD_REASONS:
-        return (4 if _ROUTING_ISSUE_CODES.intersection(hold.codes) else 5, contact_known)
+        return (4 if routing_issue else 5, contact_known)
     if reason == "independent_review_required" or (
         reason == "check_routing_independence" and _INDEPENDENCE_CONFLICT_CODES.intersection(hold.codes)
     ):
@@ -531,16 +573,23 @@ def _member_blocker(members):
     return None
 
 
-def _team_member_contact(row, members, unavailable):
+def _unambiguous_team_member(row, members, unavailable):
     actor_id, actor_key = row.get("actor_id"), row.get("actor_key")
-    if (not positive(actor_id) or row.get("configured") is False
-            or {"member_not_configured", "actor_role_mismatch", "actor_profile_mismatch"}.intersection(
+    return (positive(actor_id) and row.get("configured") is not False
+            and not {"member_not_configured", "actor_role_mismatch", "actor_profile_mismatch"}.intersection(
                 row.get("blocker_codes", ()))
-            or sum(other["role"] == row["role"] for other in unavailable) != 1
-            or sum(other.get("actor_id") == actor_id for other in members) != 1
-            or (actor_key and sum(other.get("actor_key") == actor_key for other in members) != 1)):
-        return None
-    return _diagnostic_contact(row)
+            and sum(other["role"] == row["role"] for other in unavailable) == 1
+            and sum(other.get("actor_id") == actor_id for other in members) == 1
+            and (not actor_key or sum(other.get("actor_key") == actor_key for other in members) == 1))
+
+
+def _refresh_pm_member_hold(hold, pm_contact):
+    if hold.owner == "pm" and str(hold) in _PM_MEMBER_DIAGNOSTICS:
+        hold._pm_writer_attributed = True
+        if pm_contact:
+            hold.contact = pm_contact
+            if "pm" in hold.role_details:
+                hold.role_details["pm"]["last_contact"] = pm_contact
 
 
 def _runtime_hold(row, contact):
@@ -548,7 +597,7 @@ def _runtime_hold(row, contact):
                  _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ())))
 
 
-def _check_team(team, pm_id):
+def _check_team(team, pm_id, pm_contact):
     if team["runtime_ready"]:
         return
     members = team["members"]
@@ -556,19 +605,29 @@ def _check_team(team, pm_id):
                    and (row["role"] != "pm" or row["actor_id"] == pm_id or row.get("primary_pm") is True)]
     require(unavailable, "check_team", "operator")
     mixed_roles = len({row["role"] for row in unavailable}) > 1
-    contacts = [(row, _team_member_contact(row, members, unavailable) if mixed_roles else _diagnostic_contact(row))
-                for row in unavailable]
+    contacts = [
+        (row, _diagnostic_contact(row)
+         if not mixed_roles or _unambiguous_team_member(row, members, unavailable) else None)
+        for row in unavailable
+    ]
     candidates = [entry for entry in contacts if entry[1]] or contacts
     hold = _member_blocker(candidates) or _member_blocker(contacts) or _runtime_hold(*candidates[0])
+    pm_row = next((row for row in unavailable if row["role"] == "pm" and _matches_ids(row, actor_id=pm_id)
+                   and _unambiguous_team_member(row, members, unavailable)), None)
+    if pm_row is not None:
+        _refresh_pm_member_hold(hold, pm_contact)
     if mixed_roles:
         for row, contact in contacts:
-            if contact:
+            if contact or (row is pm_row and pm_contact):
                 issue = _member_blocker(((row, contact),)) or _runtime_hold(row, contact)
-                hold.role_details[issue.owner] = _role_detail(contact, (issue,))
+                if row is pm_row:
+                    _refresh_pm_member_hold(issue, pm_contact)
+                if issue.contact:
+                    hold.role_details[issue.owner] = _role_detail(issue.contact, (issue,))
     raise hold
 
 
-async def member(call, scope, team, actors, role, profile, catalog, now):
+async def member(call, scope, team, actors, role, profile, catalog, now, *, pm_contact=None):
     require(positive(profile), "check_registered_actor" if role == "pm" else "complete_role_routing", role)
     matches = [a for a in actors if a.get("profile_id") == profile and a["role"] == role]
     if len(matches) != 1:
@@ -582,10 +641,20 @@ async def member(call, scope, team, actors, role, profile, catalog, now):
     require(len(rows) == 1, "check_team_membership", role)
     row = rows[0]
     contact = _diagnostic_contact(row)
+    pm_writer_attributed = (role == "pm" and _matches_ids(actor, id=scope.pm) and _matches_ids(row, actor_id=scope.pm)
+                            and len(actor_rows) == 1 and sum(a.get("id") == scope.pm for a in actors) == 1
+                            and row.get("configured") is not False)
     try:
         return _validate_member(scope, team, actor, row, role, catalog, now, contact)
+    except Pause as exc:
+        if pm_writer_attributed:
+            _refresh_pm_member_hold(exc, pm_contact)
+        raise
     except (KeyError, ValueError, TypeError, AttributeError):
-        raise Pause("check_role_access", role, contact) from None
+        hold = Pause("check_role_access", role, contact)
+        if pm_writer_attributed:
+            _refresh_pm_member_hold(hold, pm_contact)
+        raise hold from None
 
 
 def _validate_member(scope, team, actor, row, role, catalog, now, contact):
@@ -787,6 +856,14 @@ def _feasibility_hold(codes, roles):
     else:
         return None
 
+    # A detail can break a tie only if it explains a blocker in the summary's priority class.
+    priority_codes = set(hold.codes)
+    if str(hold) in _RUNTIME_HOLD_REASONS:
+        priority_codes = executor_blockers | planned_binding | (reviewer_blockers & _REVIEWER_SKILL_BLOCKERS)
+    elif str(hold) == "check_routing_independence":
+        priority_codes &= _INDEPENDENCE_BLOCKERS
+    hold._priority_detail_codes = priority_codes
+
     # Feasibility flattens the pair's codes. Only role-specific codes carry a contact.
     known_codes = _KNOWN_BLOCKERS.intersection(codes)
     for role, checks in (
@@ -931,15 +1008,34 @@ class _PollEvidence:
 
     task: int | None = None
     pm_contact: str | None = None
+    pending_pm_contact: str | None = None
 
-    def _remember_pm_contact(self, row):
-        contact = _diagnostic_contact(row)
+    def pm_access_hold(self, corrective_action, *, task=None):
+        hold = Pause("check_access", "pm", self.pm_contact)
+        hold.task = task
+        hold.corrective_action = corrective_action
+        return hold
+
+    def _remember_pm_contact(self, contact):
         if contact and (self.pm_contact is None or instant(contact) > instant(self.pm_contact)):
             self.pm_contact = contact
+            return True
+        return False
 
     async def check_writer(self, writer, now):
-        installation = await writer.check(now)
-        self._remember_pm_contact(installation)
+        try:
+            installation = await writer.check(now)
+        except Pause as exc:
+            if str(exc) in ("writer_changed", "check_installation"):
+                self.pending_pm_contact = None
+                writer._set_pending_pm_contact(None)
+            raise
+        # A successful fence check binds team contact from either poll to this writer.
+        self._remember_pm_contact(writer._pending_pm_contact)
+        self._remember_pm_contact(_diagnostic_contact(installation))
+        writer._remember_pm_contact(self.pm_contact)
+        self.pending_pm_contact = None
+        writer._set_pending_pm_contact(None)
         return installation
 
     async def read_team(self, call, pm_id):
@@ -950,7 +1046,9 @@ class _PollEvidence:
             if (len(rows) == 1 and _matches_ids(rows[0], actor_id=pm_id) and rows[0].get("role") == "pm"
                     and rows[0].get("pm_harness_sessions_required") is True):
                 # Team status reports installation presence for a shared PM.
-                self._remember_pm_contact(rows[0])
+                contact = _diagnostic_contact(rows[0])
+                if self._remember_pm_contact(contact):
+                    self.pending_pm_contact = contact
         return team
 
 
@@ -960,15 +1058,34 @@ async def select(writer, clock, evidence):
     call = writer.session.call
     await evidence.check_writer(writer, clock())
     caps = await call("/agent/capabilities")
-    require(caps["actor"]["id"] == scope.pm and caps["actor"]["role"] == "pm"
-            and caps["actor"]["enabled"] and not caps.get("access_notice")
-            and "reviewer-feasibility-v1" in caps["features"], "check_routing_contract", "operator")
+    actor = caps["actor"]
+    if _pm_membership_denied(caps, scope.pm):
+        raise evidence.pm_access_hold(_PM_MEMBERSHIP_ACTION)
+    require(actor["id"] == scope.pm and actor["role"] == "pm" and actor["enabled"] and not caps.get("access_notice"),
+            "check_routing_contract", "operator")
+    verified_pm = _matches_ids(actor, id=scope.pm) and actor["enabled"] is True
+    features = caps["features"]
+    if "reviewer-feasibility-v1" not in features:
+        raise _RoutingContractPause(
+            "Have the operator restore the server's reviewer-feasibility-v1 capability before dispatch.",
+            evidence.pm_contact if verified_pm else None,
+        )
     routing = caps["model_aware_routing"]
     if (routing["effective_mode"] == "off" and routing["configured_mode"] == "shadow"
             and "model_aware_routing_topology_not_ready" in routing["blocker_codes"]):
-        _check_team(await evidence.read_team(call, scope.pm), scope.pm)
-    require(routing["effective_mode"] == "shadow" and "model-aware-routing-v1" in caps["features"],
-            "check_routing_contract", "operator")
+        team = await evidence.read_team(call, scope.pm)
+        _check_team(team, scope.pm, evidence.pm_contact)
+    contact = evidence.pm_contact if verified_pm else None
+    if "model-aware-routing-v1" not in features:
+        raise _RoutingContractPause(
+            "Have the operator restore the server's model-aware-routing-v1 capability in shadow mode before dispatch.",
+            contact,
+        )
+    if routing["effective_mode"] != "shadow":
+        raise _RoutingContractPause(
+            "Have the operator restore effective shadow mode for model-aware routing before dispatch.",
+            contact,
+        )
     iteration = await call(f"/iterations/{scope.iteration}")
     require(iteration["id"] == scope.iteration and iteration["project_id"] == scope.project
             and not iteration["closed_on"], "check_iteration")
@@ -996,6 +1113,12 @@ async def select(writer, clock, evidence):
             if best_hold is None or _hold_priority(exc) > _hold_priority(best_hold):
                 best_hold = exc
     if best_hold is not None:
+        # The writer caches contact only after a successful fence check.
+        verified_contact = writer._last_pm_contact
+        if best_hold._pm_writer_attributed and verified_contact and (
+            best_hold.contact is None or instant(verified_contact) > instant(best_hold.contact)
+        ):
+            _refresh_pm_member_hold(best_hold, verified_contact)
         raise best_hold
     return None
 
@@ -1023,18 +1146,22 @@ async def _candidate(writer, clock, evidence, caps, today, picked, project):
         raise await _routing_hold(call, check, route if isinstance(route, dict) else {}, evidence, scope.pm)
     require(isinstance(route, dict), "complete_routing")
     team = await evidence.read_team(call, scope.pm)
-    _check_team(team, scope.pm)
+    _check_team(team, scope.pm, evidence.pm_contact)
     actors = await call("/agent/actors?include_disabled=true")
     now = clock()
     pm = caps["actor"]
     installation = await evidence.check_writer(writer, now)
-    planner = await member(call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now)
-    require(_matches_ids(planner[0], id=scope.pm), "check_team", "operator")
+    planner, planner_binding, _ = await member(
+        call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], now,
+        pm_contact=evidence.pm_contact,
+    )
+    require(_matches_ids(planner, id=scope.pm), "check_team", "operator")
     planned_roles = (
         ("worker", route["first_rung"], check.get("assignee_profile_id")),
         ("verifier", route["reviewer"], route["reviewer"].get("profile_id")),
     )
-    roles = {"pm": planner}
+    # Member validation has already checked runtime freshness using the team row.
+    roles = {"pm": (planner, planner_binding, evidence.pm_contact)}
     incomplete = []
     # Check the other planned role when an incomplete choice already prevents dispatch.
     for role, choice, profile_id in planned_roles:
@@ -1058,14 +1185,14 @@ async def _candidate(writer, clock, evidence, caps, today, picked, project):
     require(not any(a[k] for a in actors for k in ("running_runs", "queued_assignments", "accepted_assignments")),
             "finish_current_work")
     capacity_accounts = {}
-    for role, (actor, binding, seen) in roles.items():
+    for role, (actor, binding, contact) in roles.items():
         try:
             data = await call(f"/supplier-capacity?actor_id={actor['id']}")
-            capacity_accounts[role] = capacity(data, actor, binding, role, seen, clock())
+            capacity_accounts[role] = capacity(data, actor, binding, role, contact, clock())
         except Pause as exc:
-            raise _CapacityPause(str(exc), role, seen) from None
+            raise _CapacityPause(str(exc), role, contact) from None
         except (KeyError, ValueError, ArithmeticError, AttributeError, TypeError, RecursionError):
-            raise _CapacityPause("check_capacity_source", role, seen) from None
+            raise _CapacityPause("check_capacity_source", role, contact) from None
     plan = await _read_planning_readiness(call, scope.iteration, evidence.pm_contact)
     require(plan["closure"]["closed_on"] is None, "review_plan")
     issues = plan["supplier_quota_issues"]
@@ -1113,7 +1240,7 @@ def utcnow():
 
 
 async def tick(writer, *, clock=utcnow):
-    evidence = _PollEvidence()
+    evidence = _PollEvidence(pm_contact=writer._last_pm_contact)
     try:
         selected = await select(writer, clock, evidence)
         if selected is None:
@@ -1128,13 +1255,16 @@ async def tick(writer, *, clock=utcnow):
         require(isinstance(receipt, dict) and all(receipt.get(k) == command[k] for k in ("purpose", "actor_id", "task_id"))
                 and positive(receipt.get("id")), "reconcile_assignment")
         await evidence.check_writer(writer, clock())
-    except _AccessPause as exc:
-        exc.owner, exc.task, exc.contact = "pm", evidence.task, evidence.pm_contact
-        exc.corrective_action = (
+    except _AccessPause:
+        raise evidence.pm_access_hold(
             "Have the operator verify the PM session, planning permission and project access. "
-            "Check assignment write permission for dispatch."
-        )
-        raise
+            "Check assignment write permission for dispatch.",
+            task=evidence.task,
+        ) from None
+    finally:
+        if evidence.pending_pm_contact:
+            # This poll ended before confirming the pending contact.
+            writer._set_pending_pm_contact(evidence.pending_pm_contact)
     return {"action": "assigned", "task": tid, "version": command["expected_task_version"],
             "assignment": receipt["id"], "actor": receipt["actor_id"], "purpose": receipt["purpose"]}
 
@@ -1183,7 +1313,10 @@ def coordinate(args):
     try:
         return asyncio.run(host(args))
     except Pause as exc:
-        print(json.dumps({"action": "hold", "reason": str(exc), "owner": exc.owner}))
+        result = {"action": "hold", "reason": str(exc), "owner": exc.owner}
+        if exc.corrective_action:
+            result["corrective_action"] = exc.corrective_action
+        print(json.dumps(result))
     except (ValueError, KeyError, TypeError, ArithmeticError, OSError, AttributeError):
         print(json.dumps({"action": "hold", "reason": "check_profile_and_server_data", "owner": "operator"}))
     return 2
