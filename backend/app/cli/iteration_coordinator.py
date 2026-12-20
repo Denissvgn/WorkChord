@@ -423,6 +423,16 @@ def positive(value):
     return type(value) is int and value > 0
 
 
+def _identity_id(value):
+    # Malformed aliases count as conflicts, but only positive integers can identify an actor.
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+    return value if isinstance(value, (int, float)) else None
+
+
 def _token_list(value):
     return isinstance(value, list) and all(
         isinstance(token, str) and token and token == token.strip() for token in value
@@ -618,24 +628,30 @@ async def _missing_actor_contact(call, team, actors, role, profile_id, evidence,
             raise _ProfileReadPause(reason, role, prior) from None
         return prior
     evidence.discard_profile(role, profile_id)
+    members = _team_members(team)
+    row = _profile_team_row(profile, members, role, profile_id)
+    if row is None:
+        return None
+    actor_id = row.get("actor_id")
+    if (role not in _DISPATCH_ROLES or not _attributable_team_member(row, members)
+            or actor_id == pm_id or (prior is not None and prior.actor_id != actor_id)
+            or any(_identity_id(actor.get("id")) == actor_id
+                   or (row.get("actor_name") and actor.get("name") == row["actor_name"])
+                   for actor in actors)):
+        return None
+    evidence.observe_role(role, actor_id, _diagnostic_contact(row, now), profile_id=profile_id, team_row=row)
+    return evidence.profile_contact(role, profile_id)
+
+
+def _profile_team_row(profile, members, role, profile_id):
     if (not isinstance(profile, dict) or not positive(profile.get("id")) or profile["id"] != profile_id
             or profile.get("merged_into_profile_id") is not None):
         return None
     key = profile.get("seed_key")
     if not isinstance(key, str) or not key:
         return None
-    rows = [row for row in team["members"] if row["role"] == role and row.get("profile_key") == key]
-    if len(rows) != 1:
-        return None
-    row = rows[0]
-    actor_id = row.get("actor_id")
-    if (role not in _DISPATCH_ROLES or not _attributable_team_member(row, team["members"])
-            or actor_id == pm_id or (prior is not None and prior.actor_id != actor_id)
-            or any(actor["id"] == actor_id or (row.get("actor_name") and actor.get("name") == row["actor_name"])
-                   for actor in actors)):
-        return None
-    evidence.observe_role(role, actor_id, _diagnostic_contact(row, now), profile_id=profile_id, team_row=row)
-    return evidence.profile_contact(role, profile_id)
+    rows = [row for row in members if row.get("role") == role and row.get("profile_key") == key]
+    return rows[0] if len(rows) == 1 else None
 
 
 def _hold_priority(hold, evidence=None):
@@ -731,8 +747,8 @@ async def _routing_hold(call, check, route, evidence, pm, clock, *, verified_pm_
     contacts = {}
     for role, profile_id in profiles.items():
         contact = evidence.profile_contact(role, profile_id)
-        if contact is not None or (actors is not None and any(
-            actor.get("role") == role and actor.get("profile_id") == profile_id for actor in actors
+        if contact is not None or (actors is not None and positive(profile_id) and any(
+            actor.get("role") == role and _identity_id(actor.get("profile_id")) == profile_id for actor in actors
         )):
             contacts[role] = contact
     if actors is not None:
@@ -859,8 +875,42 @@ def _member_blocker(members):
     return None
 
 
+def _team_actor_rows(members, actor):
+    actor_id, name = actor["id"], actor.get("name")
+    return [row for row in members if _identity_id(row.get("actor_id")) == actor_id
+            or (name and row.get("actor_name") == name)]
+
+
+def _matches_team_actor(row, actor):
+    name = actor.get("name")
+    return (_matches_ids(row, actor_id=actor["id"]) and row.get("role") == actor["role"]
+            and (not name or not row.get("actor_name") or row["actor_name"] == name))
+
+
+def _registered_role_actors(actors, role, profile_id):
+    return [actor for actor in actors if actor.get("role") == role
+            and _identity_id(actor.get("profile_id")) == profile_id]
+
+
+async def _check_conflicting_reviewer_registration(call, actors, members, actor_rows, actor, profile_id):
+    if (not positive(profile_id) or not any(row.get("role") == "verifier" for row in actor_rows)
+            or not any(_matches_team_actor(row, actor) for row in actor_rows)
+            or _registered_role_actors(actors, "verifier", profile_id)):
+        return
+    try:
+        profile = await call(f"/team-member-profiles/{profile_id}")
+    except Pause as exc:
+        if str(exc) in _GLOBAL_STOPS:
+            raise _ProfileReadPause(str(exc), "verifier", None) from None
+        return
+    row = _profile_team_row(profile, members, "verifier", profile_id)
+    # The profile identifies which registration is missing. The collision still withholds contact.
+    if any(row is other for other in actor_rows):
+        raise Pause("check_registered_actor", "verifier")
+
+
 def _attributable_team_member(row, members):
-    actor_id, actor_key = row.get("actor_id"), row.get("actor_key")
+    actor_id, actor_key, actor_name = row.get("actor_id"), row.get("actor_key"), row.get("actor_name")
     role, profile_key = row.get("role"), row.get("profile_key")
     blockers = row.get("blocker_codes", ())
     return (positive(actor_id) and row.get("configured", True) is True and row.get("enabled", True) is True
@@ -870,8 +920,9 @@ def _attributable_team_member(row, members):
             and not {"member_not_configured", "actor_role_mismatch", "actor_profile_mismatch",
                      "actor_not_active"}.intersection(blockers)
             and (role == "pm" or row.get("pm_harness_sessions_required") is not True)
-            and sum(other.get("actor_id") == actor_id for other in members) == 1
+            and sum(_identity_id(other.get("actor_id")) == actor_id for other in members) == 1
             and (not actor_key or sum(other.get("actor_key") == actor_key for other in members) == 1)
+            and (not actor_name or sum(other.get("actor_name") == actor_name for other in members) == 1)
             and (role not in _DISPATCH_ROLES or not profile_key or sum(
                 other.get("role") == role and other.get("profile_key") == profile_key for other in members
             ) == 1))
@@ -997,9 +1048,11 @@ def _check_team(team, pm_id, evidence, *, verified_pm_contact, now, observed=Non
 
 
 async def member(call, scope, team, actors, role, profile, catalog, clock, evidence, *, team_now, role_contact=None,
-                 verified_pm_contact=None):
+                 verified_pm_contact=None, reviewer_profile=None):
     require(positive(profile), "check_registered_actor" if role == "pm" else "complete_role_routing", role)
-    matches = [a for a in actors if a.get("profile_id") == profile and a["role"] == role]
+    require(isinstance(actors, list) and all(isinstance(actor, dict) for actor in actors),
+            "check_registered_actor", role)
+    matches = _registered_role_actors(actors, role, profile)
     if len(matches) != 1:
         hold = Pause("check_registered_actor", role)
         if not matches:
@@ -1014,18 +1067,39 @@ async def member(call, scope, team, actors, role, profile, catalog, clock, evide
                 raise
         raise hold
     actor = matches[0]
-    actor_rows = [m for m in team["members"] if m["actor_id"] == actor["id"]]
-    rows = [m for m in actor_rows if m["role"] == role]
-    if not actor_rows and sum(a["id"] == actor["id"] for a in actors) == 1:
-        if (role == "pm" and _matches_ids(actor, id=scope.pm, profile_id=profile)
-                and actor.get("enabled") is True and actor.get("lifecycle_state", "active") == "active"
-                and not any(m.get("role") == "pm" for m in team["members"])):
+    actor_id, name = actor.get("id"), actor.get("name")
+    require(positive(actor_id) and positive(actor.get("profile_id")), "check_registered_actor", role)
+    # A row for another role can still claim the selected actor's identity.
+    roster_unique = (sum(_identity_id(a.get("id")) == actor_id for a in actors) == 1
+                     and (not name or sum(a.get("name") == name for a in actors) == 1))
+    require(actor_id == scope.pm if role == "pm" else roster_unique, "check_team_membership", role)
+    members = _team_members(team)
+    require(isinstance(members, list), "check_team_membership", role)
+    actor_rows = _team_actor_rows(members, actor)
+    require(roster_unique or actor_rows, "check_team_membership", role)
+    if not actor_rows:
+        if (role == "pm" and actor.get("enabled") is True and actor.get("lifecycle_state", "active") == "active"
+                and not any(m.get("role") == "pm" for m in members)):
             role_contact = _RoleContact(scope.pm, verified_pm_contact)
         raise Pause("check_team_membership", role, role_contact)
-    require(len(rows) == 1, "check_team_membership", role)
-    row = rows[0]
-    team_contact = _diagnostic_contact(row, team_now)
+    if len(actor_rows) > 1:
+        if role == "worker":
+            await _check_conflicting_reviewer_registration(call, actors, members, actor_rows, actor, reviewer_profile)
+        raise Pause("check_team_membership", role)
+    row = actor_rows[0]
+    require(_matches_team_actor(row, actor), "check_team_membership", role)
     try:
+        attributable = _attributable_team_member(row, members)
+        if not roster_unique:
+            # A matching PM team row can explain an access failure even when roster contact is ambiguous.
+            role_contact = None
+            if attributable:
+                _check_role_access(team, actor, role, role_contact)
+            raise Pause("check_team_membership", role)
+        if not attributable:
+            role_contact = None
+            raise _member_blocker(((row, None),)) or Pause("check_team_membership", role)
+        team_contact = _diagnostic_contact(row, team_now)
         return _validate_member(scope, team, actor, row, role, catalog, clock(), role_contact, team_contact=team_contact)
     except (KeyError, ValueError, TypeError, AttributeError):
         raise Pause("check_role_access", role, role_contact) from None
@@ -1036,14 +1110,20 @@ def _require_fresh_runtime(scope, role, seen, now, contact, codes=()):
     require(validity.includes(now), "reconnect_runtime", role, contact, codes)
 
 
+def _check_role_access(team, actor, role, contact):
+    scopes = actor.get("scopes")
+    require(actor.get("enabled") is True and actor.get("lifecycle_state", "active") == "active"
+            and actor["project_access"] and _token_list(scopes) and _SCOPES[role] <= set(scopes)
+            and actor["topology_revision"] == team["topology_revision"]
+            and actor["topology_key"] == team["topology_key"], "check_role_access", role, contact)
+    return scopes
+
+
 def _validate_member(scope, team, actor, row, role, catalog, now, contact, *, team_contact):
     blocker = _member_blocker(((row, contact),))
     if blocker:
         raise blocker
-    scopes = actor.get("scopes")
-    require(actor["enabled"] and actor["project_access"] and _token_list(scopes) and _SCOPES[role] <= set(scopes)
-            and actor["topology_revision"] == team["topology_revision"]
-            and actor["topology_key"] == team["topology_key"], "check_role_access", role, contact)
+    scopes = _check_role_access(team, actor, role, contact)
     read_scopes = _QUEUE_READ_SCOPES.get(role)
     if read_scopes and set(scopes).isdisjoint(read_scopes):
         hold = Pause("actor_scope_mismatch", role, contact, ("actor_scope_mismatch",))
@@ -1548,18 +1628,18 @@ class _PollEvidence:
             raise
         now = clock()
         observed = {}
-        if not isinstance(actors, list) or not all(isinstance(actor, dict) and "id" in actor for actor in actors):
+        if not isinstance(actors, list) or not all(isinstance(actor, dict) for actor in actors):
             return actors, observed
         prior_profiles, self._profile_actors = self._profile_actors, {}
 
         # Match across the full response, including actors outside this leaf's planned pair.
-        ids = Counter(actor.get("id") for actor in actors if isinstance(actor.get("id"), (int, float)))
+        ids = Counter(_identity_id(actor.get("id")) for actor in actors)
         profiles = Counter(
-            (actor.get("role"), actor.get("profile_id")) for actor in actors
-            if isinstance(actor.get("role"), str) and isinstance(actor.get("profile_id"), (int, float))
+            (actor["role"], _identity_id(actor.get("profile_id"))) for actor in actors
+            if isinstance(actor.get("role"), str) and _identity_id(actor.get("profile_id")) is not None
         )
-        team_rows = {row["actor_id"]: row for row in members if isinstance(row.get("actor_id"), (int, float))}
-        roster_names = {actor["name"] for actor in actors if isinstance(actor.get("name"), str)}
+        team_rows = {_identity_id(row.get("actor_id")): row for row in members}
+        roster_names = Counter(actor["name"] for actor in actors if isinstance(actor.get("name"), str))
         unmatched_roles = {
             actor["role"] for actor in actors if actor.get("role") in _DISPATCH_ROLES and (
                 not positive(actor.get("id")) or team_rows.get(actor["id"], {}).get("role") != actor["role"]
@@ -1571,8 +1651,14 @@ class _PollEvidence:
                     or ids[actor_id] != 1 or profiles[role, profile_id] != 1
                     or actor.get("enabled") is not True or actor.get("lifecycle_state", "active") != "active"):
                 continue
-            row = team_rows.get(actor_id)
-            if row is not None and (row.get("role") != role or not _attributable_team_member(row, members)):
+            name = actor.get("name")
+            if isinstance(name, str) and roster_names[name] > 1:
+                continue
+            rows = _team_actor_rows(members, actor)
+            if len(rows) > 1:
+                continue
+            row = rows[0] if rows else None
+            if row is not None and (not _matches_team_actor(row, actor) or not _attributable_team_member(row, members)):
                 continue
             if role == "pm":
                 if row is not None and actor_id == pm_id and _matches_ids(pm, profile_id=profile_id):
@@ -1846,10 +1932,10 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
         call, scope, team, actors, "pm", pm["profile_id"], installation["model_binding_key"], clock,
         evidence, team_now=team_now, role_contact=pm_contact, verified_pm_contact=writer._last_pm_contact,
     )
-    require(_matches_ids(planner[0], id=scope.pm), "check_team", "operator")
+    reviewer_profile = route["reviewer"].get("profile_id")
     planned_roles = (
         ("worker", route["first_rung"], check.get("assignee_profile_id")),
-        ("verifier", route["reviewer"], route["reviewer"].get("profile_id")),
+        ("verifier", route["reviewer"], reviewer_profile),
     )
     roles = {"pm": planner}
     ready_at = {"pm": pm_seen}
@@ -1860,6 +1946,7 @@ async def _candidate(writer, clock, evidence, pm, today, picked, task, project, 
             roles[role], ready_at[role] = await member(
                 call, scope, team, actors, role, profile_id, choice.get("catalog_key"), clock,
                 evidence, team_now=team_now, role_contact=evidence.profile_contact(role, profile_id),
+                reviewer_profile=reviewer_profile if role == "worker" else None,
             )
         except Pause as exc:
             if str(exc) != "complete_role_routing":

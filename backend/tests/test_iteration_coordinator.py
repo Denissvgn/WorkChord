@@ -1183,6 +1183,7 @@ async def test_dispatch_requires_current_role_and_writer_evidence(issue, reason,
     ("future", "check_team_membership"),
     ("disabled", "check_team_membership"),
     ("duplicate_id", "check_team_membership"),
+    ("duplicate_id_missing_permission", "check_team_membership"),
     ("duplicate_profile", "check_registered_actor"),
     ("profile_mismatch", "check_registered_actor"),
     ("replacement", "check_team_membership"),
@@ -1214,7 +1215,9 @@ async def test_missing_pm_team_row_reports_only_verified_installation_contact(
     held_task = add_earlier_leaf(views, 30) if case == "later_leaf" else views["/tasks/31"]
     if case == "disabled":
         pm["enabled"] = False
-    elif case == "duplicate_id":
+    elif case in {"duplicate_id", "duplicate_id_missing_permission"}:
+        if case == "duplicate_id_missing_permission":
+            pm["scopes"].remove("planning:read")
         actors.append(dict(pm, role="worker"))
     elif case == "duplicate_profile":
         actors.append(dict(pm, id=18))
@@ -1267,6 +1270,130 @@ async def test_missing_pm_team_row_reports_only_verified_installation_contact(
     assert all(value not in output.out + output.err for value in hidden if value != contact)
     assert writes == [f"{harness_path}/{scope.installation}/activate"]
     assert not dispatched
+
+
+@pytest.mark.parametrize("source, id_field", [("roster", "id"), ("team", "actor_id")])
+@pytest.mark.parametrize("role", ["pm", "worker", "verifier"])
+@pytest.mark.parametrize("read_number", [1, 2], ids=["selection", "confirmation"])
+@pytest.mark.parametrize("conflict", [
+    "cross_role_duplicate", "same_role_duplicate", "string_alias", "malformed_id", "wrong_role", "disabled",
+])
+async def test_dispatch_holds_for_conflicting_actor_identity(
+    source, id_field, role, read_number, conflict, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    roster_path, team_path = "/agent/actors", "/agent/team-setup/status"
+    actor = next(row for row in views[roster_path] if row["role"] == role)
+    member = next(row for row in views[team_path]["members"] if row["role"] == role)
+    actor.update(name=f"{role}-actor", last_seen_at=member["last_seen_at"])
+    member["actor_name"] = actor["name"]
+    views[f"/team-member-profiles/{actor['profile_id']}"] = dict(id=actor["profile_id"], seed_key=member["profile_key"])
+    seen = member["last_seen_at"]
+    unverified = (datetime.fromisoformat(seen) - timedelta(seconds=1)).isoformat()
+    private = "private service identity detail"
+    path = roster_path if source == "roster" else team_path
+    conflicting = deepcopy(views[path])
+    rows = conflicting if source == "roster" else conflicting["members"]
+    row = next(item for item in rows if item["role"] == role)
+    unrelated_role = "worker" if role == "pm" else "pm"
+    changes = {"last_seen_at": unverified, "detail": private, "corrective_action": private}
+    if conflict in {"cross_role_duplicate", "string_alias", "wrong_role"}:
+        changes["role"] = unrelated_role
+    if conflict in {"cross_role_duplicate", "string_alias"}:
+        changes["name" if source == "roster" else "actor_name"] = f"{unrelated_role}-conflicting-actor"
+    if conflict == "string_alias":
+        changes[id_field] = str(row[id_field])
+    elif conflict == "malformed_id":
+        changes[id_field] = {"detail": private}
+    elif conflict == "disabled":
+        changes["enabled"] = False
+    if conflict in {"wrong_role", "disabled"}:
+        row.update(changes)
+    else:
+        rows.append(dict(row, **changes))
+
+    calls = []
+
+    def trace(request):
+        requested = request.url.path.removeprefix("/api")
+        calls.append((request.method, requested))
+        if requested == path and calls.count(("GET", path)) == read_number:
+            return httpx.Response(200, json=conflicting)
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    reason = "check_team_membership"
+    if source == "roster":
+        if conflict in {"same_role_duplicate", "malformed_id", "wrong_role"}:
+            reason = "check_registered_actor"
+        elif conflict == "disabled":
+            reason = "check_role_access"
+    guidance = {
+        "check_team_membership": "reconcile the registered actor's role and profile",
+        "check_registered_actor": "one registered actor for this role",
+        "check_role_access": "verify that the actor is active",
+    }
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"], hold["last_contact"]) == (
+        "hold", views["/tasks/31"]["id"], role, reason, None,
+    )
+    assert guidance[reason] in hold["corrective_action"]
+    assert hold["blocker_codes"] == [] and "role_details" not in hold
+    assert all(value not in output.out + output.err for value in (
+        private, credential, SESSION_PREFIX, actor["name"], seen, unverified,
+    ))
+    assert calls.count(("GET", path)) == read_number
+    assert calls.count(("POST", "/agent/tasks/31/routing-preview")) == read_number - 1
+    assert ("POST", "/agent/assignments") not in calls and not dispatched
+
+
+@pytest.mark.parametrize("extra", ["none", "valid_peers", "roster_conflict", "team_conflict"])
+async def test_dispatch_keeps_unambiguous_work_eligible(extra):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    actors = views["/agent/actors"]
+    members = views["/agent/team-setup/status"]["members"]
+    earlier = None
+    if extra != "none":
+        for actor, member in zip(actors.copy(), members.copy(), strict=True):
+            peer_id = actor["id"] + 10
+            actors.append(dict(actor, id=peer_id, profile_id=actor["profile_id"] + 10))
+            members.append(dict(member, actor_id=peer_id, profile_key=f"peer-{actor['role']}"))
+    if extra in {"roster_conflict", "team_conflict"}:
+        peer_worker, peer_member = actors[-2], members[-2]
+        earlier = add_earlier_leaf(views, 30)
+        earlier["routing_check"]["assignee_profile_id"] = peer_worker["profile_id"]
+        if extra == "roster_conflict":
+            actors.append(dict(peer_worker, role="verifier"))
+        else:
+            members.append(dict(peer_member, role="verifier"))
+
+    calls = []
+
+    def trace(request):
+        calls.append((request.method, request.url.path.removeprefix("/api")))
+        return respond(request)
+
+    async with httpx.AsyncClient(base_url="http://localhost", transport=httpx.MockTransport(trace)) as http:
+        writer = await activate(scope, Connection(http, INSTALLATION_PREFIX + "c" * 64), 0)
+        result = await tick(writer)
+
+    assert (result["action"], result["task"], result["actor"]) == ("assigned", views["/tasks/31"]["id"], actors[1]["id"])
+    if earlier is not None:
+        assert calls.count(("GET", f"/tasks/{earlier['id']}")) == 2
+        assert ("POST", f"/agent/tasks/{earlier['id']}/routing-preview") not in calls
+    assert calls.count(("POST", "/agent/assignments")) == len(dispatched) == 1
+    assert dispatched[0]["task_id"] == result["task"]
 
 
 @pytest.mark.parametrize("gated", [False, True])
@@ -6889,7 +7016,8 @@ async def test_capacity_accepts_contract_quantities_and_optional_reset():
 
 
 @pytest.mark.parametrize("issue", [
-    None, "ambiguous_status", "wrong_key_for_role", "wrong_profile_id", "conflicting_actor", "denied", "not_found",
+    None, "ambiguous_status", "wrong_key_for_role", "wrong_profile_id", "conflicting_actor",
+    "conflicting_actor_alias", "unrelated_conflicting_actor", "denied", "not_found",
 ])
 @pytest.mark.parametrize("routing_warning", [False, True])
 async def test_missing_verifier_uses_only_unambiguous_profile_contact(issue, routing_warning):
@@ -6917,13 +7045,19 @@ async def test_missing_verifier_uses_only_unambiguous_profile_contact(issue, rou
         profile["id"] = actors[1]["profile_id"]
     elif issue == "conflicting_actor":
         reviewer["actor_id"] = actors[1]["id"]
+    elif issue == "conflicting_actor_alias":
+        reviewer["actor_id"] = str(actors[1]["id"])
+    elif issue == "unrelated_conflicting_actor":
+        other["actor_id"] = actors[1]["id"]
     elif issue in {"denied", "not_found"}:
         status = 403 if issue == "denied" else 404
         profile = {"detail": "sensitive service detail"}
 
-    profile_reads = []
+    profile_reads, assignment_attempts = [], []
 
     def read_profile(request):
+        if request.url.path == "/api/agent/assignments":
+            assignment_attempts.append(request.method)
         if request.url.path.startswith("/api/team-member-profiles/"):
             profile_reads.append((request.method, request.url.path))
             return httpx.Response(status, json=profile)
@@ -6934,13 +7068,25 @@ async def test_missing_verifier_uses_only_unambiguous_profile_contact(issue, rou
         reason = "check_routing_eligibility" if routing_warning else "check_registered_actor"
         if issue == "denied":
             reason = "check_access"
+        worker_conflict = not routing_warning and issue == "unrelated_conflicting_actor"
+        if worker_conflict:
+            reason = "check_team_membership"
         with pytest.raises(Pause, match=f"^{reason}$") as denied:
             await tick(writer)
     assert profile_reads == [("GET", f"/api/team-member-profiles/{verifier['profile_id']}")]
-    assert denied.value.owner == "verifier"
-    assert denied.value.contact == (reviewer["last_seen_at"] if issue is None else None)
-    assert denied.value.codes == ([code] if routing_warning and issue != "denied" else [])
-    assert not dispatched
+    hold = denied.value
+    assert (hold.task, hold.owner) == (31, "worker" if worker_conflict else "verifier")
+    contact_known = issue is None or (routing_warning and issue == "unrelated_conflicting_actor")
+    assert hold.contact == (reviewer["last_seen_at"] if contact_known else None)
+    assert hold.codes == ([code] if routing_warning and issue != "denied" else [])
+    guidance = {
+        "check_access": "verify the PM session can read",
+        "check_registered_actor": "one registered actor for this role",
+        "check_routing_eligibility": "active registered actor",
+        "check_team_membership": "reconcile the registered actor's role and profile",
+    }
+    assert guidance[reason] in hold.corrective_action
+    assert not assignment_attempts and not dispatched
 
 
 @pytest.mark.parametrize("failure, reason, action", [
