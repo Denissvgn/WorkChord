@@ -1396,6 +1396,79 @@ async def test_dispatch_keeps_unambiguous_work_eligible(extra):
     assert dispatched[0]["task_id"] == result["task"]
 
 
+@pytest.mark.parametrize("role", ["worker", "verifier"])
+@pytest.mark.parametrize("read_number, change", [
+    pytest.param(1, "missing", id="selection-missing"),
+    pytest.param(2, "missing", id="confirmation-missing"),
+    pytest.param(2, "missing_with_newer_roster", id="confirmation-missing-with-newer-roster"),
+    pytest.param(1, "stale", id="selection-stale"),
+    pytest.param(2, "stale", id="confirmation-stale"),
+    pytest.param(1, "synthetic_stale", id="selection-synthetic-stale-blocker"),
+    pytest.param(2, "synthetic_stale", id="confirmation-synthetic-stale-blocker"),
+])
+async def test_dispatch_holds_for_missing_team_row_or_stale_acknowledgement(
+    role, read_number, change, tmp_path, monkeypatch, capsys,
+):
+    from app.services.pm_harness_service import INSTALLATION_PREFIX, SESSION_PREFIX
+
+    scope, views, _, dispatched, respond = workspace()
+    team_path, roster_path = "/agent/team-setup/status", "/agent/actors"
+    members = views[team_path]["members"]
+    member = next(row for row in members if row["role"] == role)
+    actor = next(row for row in views[roster_path] if row["role"] == role)
+    other_contact = member["last_seen_at"]
+    now = datetime.fromisoformat(other_contact)
+    seen, newer, unverified = [(now - timedelta(seconds=seconds)).isoformat() for seconds in (5, 3, 1)]
+    private = "private service runtime detail"
+    member.update(last_seen_at=seen, actor_name=f"{role}-actor")
+    actor.update(name=member["actor_name"], last_contact=unverified, detail=private)
+    missing = change in {"missing", "missing_with_newer_roster"}
+    blocker = "runtime_acknowledgement_stale"
+    calls = []
+
+    def trace(request):
+        path = request.url.path.removeprefix("/api")
+        calls.append((request.method, path))
+        if path == team_path and calls.count(("GET", team_path)) == read_number:
+            if missing:
+                members.remove(member)
+                if change == "missing_with_newer_roster":
+                    actor["last_seen_at"] = newer
+            else:
+                member.update(blocker_codes=[blocker], detail=private, corrective_action=private, last_contact=unverified)
+                if change == "stale":
+                    member.update(runtime_ready=False, acknowledgement_state="stale")
+        return respond(request)
+
+    credential = INSTALLATION_PREFIX + "c" * 64
+    args = coordinator_args(tmp_path, monkeypatch, scope, credential)
+    args.once = True
+    client_class = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client_class(transport=httpx.MockTransport(trace), **kw))
+
+    assert await host(args) == 2
+    output = capsys.readouterr()
+    hold = json.loads(output.out)
+    reason = "check_team_membership" if missing else "reconnect_runtime"
+    action = "reconcile the registered actor's role and profile" if missing else "verify its current acknowledgement"
+    expected_contact = newer if change == "missing_with_newer_roster" else seen
+    if missing and read_number == 1:
+        expected_contact = None
+    assert (hold["action"], hold["task"], hold["owner"], hold["reason"], hold["last_contact"]) == (
+        "hold", views["/tasks/31"]["id"], role, reason, expected_contact,
+    )
+    assert action in hold["corrective_action"]
+    assert hold["blocker_codes"] == ([] if missing else [blocker]) and "role_details" not in hold
+    hidden = (private, credential, SESSION_PREFIX, actor["name"], unverified, other_contact, seen, newer)
+    assert all(value not in output.out + output.err for value in hidden if value != expected_contact)
+    assert calls.count(("GET", team_path)) == calls.count(("GET", roster_path)) == read_number
+    writes = [("POST", f"/agent/me/pm-harnesses/{scope.installation}/activate")]
+    if read_number == 2:
+        writes.append(("POST", "/agent/tasks/31/routing-preview"))
+    assert [call for call in calls if call[0] != "GET"] == writes
+    assert not dispatched
+
+
 @pytest.mark.parametrize("gated", [False, True])
 @pytest.mark.parametrize("role, blocker, reason, action", [
     ("worker", "member_not_configured", "check_registered_actor", "registered actor"),

@@ -1133,7 +1133,8 @@ def _validate_member(scope, team, actor, row, role, catalog, now, contact, *, te
                        else row["runtime_identity"]["state"] == "current")
     # Runtime freshness is tied to the team status that supplied readiness and acknowledgement.
     codes = _RUNTIME_BLOCKERS.intersection(row.get("blocker_codes", ()))
-    require(row["runtime_ready"] and row["acknowledgement_state"] == "current" and current_runtime and team_contact,
+    require((role == "pm" or "runtime_acknowledgement_stale" not in codes)
+            and row["runtime_ready"] and row["acknowledgement_state"] == "current" and current_runtime and team_contact,
             "reconnect_runtime", role, contact, codes)
     seen = instant(team_contact)
     _require_fresh_runtime(scope, role, seen, now, contact, codes)
@@ -1668,6 +1669,20 @@ class _PollEvidence:
             elif actor_id != pm_id:
                 team_contact = _diagnostic_contact(row, team_now) if row is not None else None
                 contact = _latest_diagnostic_contact(_diagnostic_contact(actor, now), team_contact)
+                prior = prior_profiles.get((role, profile_id))
+                if row is None and prior is not None and prior[0] == actor_id and prior[1] is not None:
+                    profile_key, actor_key = prior[1]
+                    if not any(
+                        (profile_key is not None and member.get("role") == role and member.get("profile_key") == profile_key)
+                        or (actor_key is not None and member.get("actor_key") == actor_key)
+                        for member in members
+                    ):
+                        # The roster still identifies the same actor and profile. Keep the prior team
+                        # association for diagnostics while member() holds on the missing team row.
+                        key = (role, actor_id, profile_id, prior[1])
+                        self._role_contacts[key] = _latest_diagnostic_contact(self._role_contacts[key], contact)
+                        self._profile_actors[role, profile_id] = prior
+                        continue
                 observed[role, actor_id] = self.observe_role(
                     role, actor_id, contact, profile_id=profile_id, team_row=row,
                 )
